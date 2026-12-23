@@ -1,0 +1,272 @@
+"""
+Euterpea.IO.Audio.Types (the Euterpea package): signal functions, from one
+stream of samples to another.
+
+A signal function is a function of how many samples there are in a second
+and an iterator of its input, to an iterator of its output. So, signals are
+Coconut's lazy iterators: arr(f) is map, and what has a state is a scan.
+Each sample that's taken from the output takes exactly one of the input,
+after which the output's sample is found, which lets proc give a signal
+function its input a sample at a time.
+
+    envLine(0, 1, 1) * oscFixed(440)
+
+    @proc
+    async def tremolo(x: float) -> float:
+        depth = await osc(sine, 0)(5)
+        return x * (1 + 0.2 * depth)
+"""
+
+import itertools as _itertools
+import math as _math
+import operator as _operator
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.types import Unit
+
+
+#: samples per second, of audio and of what controls it
+AudRate = 44100.0
+CtrRate = 4410.0
+
+
+data _Applied[B](sf: SigFun[T.Any, B], x: T.Any):
+    """A signal function and its input, to be awaited in a proc."""
+
+    def __await__(self) -> T.Generator[T.Any, T.Any, B]:
+        return (yield self)
+
+
+data SigFun[A, B](run: (float, T.Iterator[A]) -> T.Iterator[B]) from Monadic[B]:
+    """
+    type SigFun clk a b = ArrowP SF clk a b
+    -- (its clock is given when it's run, so it isn't in the type). It's an
+    --  Arrow and an Applicative, and + - * / work on signals and numbers
+    """
+
+    @staticmethod
+    def __arr__[X, Y](func: X -> Y) -> SigFun[X, Y] = SigFun((_, xs) => iter(map(func, xs)))
+
+    def __andThen__[C](self, other: SigFun[B, C]) -> SigFun[A, C] = SigFun(
+        (rate, xs) => other.run(rate, self.run(rate, xs))
+    )
+
+    def __first__(self) -> SigFun[(A; T.Any), (B; T.Any)]:
+        def run(rate: float, pairs: T.Iterator[(A; T.Any)]) -> T.Iterator[T.Any]:
+            one, other = _itertools.tee(pairs)
+            return zip(self.run(rate, map(.[0], one)), map(.[1], other))
+
+        return SigFun(run)
+
+    @staticmethod
+    def __pure__[C](x: C) -> SigFun[T.Any, C] = SigFun.__arr__(const(x))
+
+    def __fmap__[C](self, func: B -> C) -> SigFun[A, C] = SigFun((rate, xs) => iter(map(func, self.run(rate, xs))))
+
+    def __ap__(self, other: SigFun[A, T.Any]) -> SigFun[A, T.Any] = _both(call, self, other)
+
+    def __call__(self, x: A) -> _Applied[B] =
+        """What it gives for x, to be awaited in a proc."""
+        _Applied(self, x)
+
+    def __add__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.add, self, other)  # type: ignore[override]
+    def __radd__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.add, other, self)
+    def __sub__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.sub, self, other)
+    def __rsub__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.sub, other, self)
+    def __mul__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.mul, self, other)  # type: ignore[override]
+    def __rmul__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.mul, other, self)  # type: ignore[override]
+    def __truediv__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.truediv, self, other)
+    def __rtruediv__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.truediv, other, self)
+    def __neg__(self) -> SigFun[A, T.Any] = self.__fmap__(x => -T.cast(T.Any, x))
+
+    def __repr__(self) -> str = "<SigFun>"
+
+
+case def _both:
+    """A function of what two signals (or a number and a signal) are at each moment."""
+    type(func: (T.Any, T.Any) -> T.Any, one: T.Any, other: T.Any) -> SigFun[T.Any, T.Any]
+    case(func, SigFun(one), SigFun(other)):
+        def run(rate: float, xs: T.Iterator[T.Any]) -> T.Iterator[T.Any]:
+            xs1, xs2 = _itertools.tee(xs)
+            return iter(map(func, one(rate, xs1), other(rate, xs2)))
+
+        return SigFun(run)
+    case(func, SigFun(_) as one, y) = one.__fmap__(x => func(x, y))
+    case(func, x, other) = other.__fmap__(y => func(x, y))
+
+
+type AudSF[A, B] = SigFun[A, B]
+type CtrSF[A, B] = SigFun[A, B]
+type Signal[A, B] = SigFun[A, B]
+
+type Mono = SigFun[Unit, float]
+type Stereo = SigFun[Unit, (float; float)]
+
+
+# What signal functions are made from:
+
+
+def samplesUntil(seconds: T.Any, rate: float) -> int =
+    """
+    How many samples there are before some time (nearly the same time as a
+    sample's is that one's).
+    """
+    _math.ceil(round(float(seconds * rate), 6))
+
+
+def source[B](make: float -> B$[]) -> SigFun[T.Any, B] =
+    """
+    One whose output doesn't depend on its input, from a function of the
+    number of samples in a second.
+    """
+    SigFun((rate, xs) => iter(map((_, y) => y, xs, make(rate))))
+
+
+def stateful[A, B, S](init: S, step: float -> (S, A) -> S, output: S -> B) -> SigFun[A, B] =
+    """
+    One that has a state, which each input changes, and what it gives for
+    each state.
+    """
+    SigFun(
+        (rate, xs) => iter(
+            map(output, _itertools.islice(_itertools.accumulate(xs, step(rate), initial=init), 1, None))
+        )
+    )
+
+
+def delayed[A, S](init: S, step: float -> (S, A) -> S) -> SigFun[A, S]:
+    """
+    One whose output is a state, before the input at the same time changes
+    it.
+    """
+
+    def run(rate: float, xs: T.Iterator[A]) -> T.Iterator[S]:
+        now, before = _itertools.tee(xs)
+        return iter(map((_, state) => state, now, _itertools.accumulate(before, step(rate), initial=init)))
+
+    return SigFun(run)
+
+
+def delay[A](init: A) -> SigFun[A, A] =
+    """
+    delay :: ArrowCircuit a => b -> a b b
+    -- what the input was one sample ago
+    """
+    delayed(init, _ => (_, x) => x)
+
+
+_NEVER = object()
+
+
+def loopPre[A, B, S](init: S, sf: SigFun[(A; S), (B; S)]) -> SigFun[A, B]:
+    """
+    loopPre :: s -> SigFun clk (a, s) (b, s) -> SigFun clk a b
+    -- feeds back the second part of its output, one sample later (this is
+    --  how to write rec and delay)
+    """
+
+    def run(rate: float, xs: T.Iterator[A]) -> T.Iterator[B]:
+        fed_back: T.List[S] = [init]
+
+        def note(output: (B; S)) -> B:
+            fed_back.append(output[1])  # NOQA (what the next sample gets)
+            return output[0]
+
+        return iter(map(note, sf.run(rate, zip(xs, iter(fed_back.pop, _NEVER)))))
+
+    return SigFun(run)
+
+
+# Arrow notation:
+
+
+def _started(rate: float, sf: SigFun[T.Any, T.Any]) -> (T.Any -> T.Any):
+    """A signal function that's running, as a function of its next input."""
+    waiting: T.List[T.Any] = []
+    outputs = sf.run(rate, iter(waiting.pop, _NEVER))
+
+    def after(x: T.Any) -> T.Any:
+        waiting.append(x)  # NOQA (taken as the output is)
+        return next(outputs)
+
+    return after
+
+
+def _moment(
+    rate: float, running: T.List[T.Any -> T.Any], moment: T.Coroutine[T.Any, T.Any, T.Any], i: int, answer: T.Any
+) -> T.Any:
+    """The rest of one moment: each thing that's awaited goes on from the one in the same place before."""
+    try:
+        applied = moment.send(answer)
+    except StopIteration as done:
+        return done.value
+    if i == len(running):
+        running.append(_started(rate, applied.sf))  # NOQA (it's kept for the next moments)
+    return _moment(rate, running, moment, i + 1, running[i](applied.x))
+
+
+def proc[X, Y](func: X -> T.Coroutine[T.Any, T.Any, Y]) -> SigFun[X, Y]:
+    """
+    -- arrow notation: a signal function from an async function, which
+    --  describes one sample. In it, y = await sf(x) is y <- sf -< x. Every
+    --  sample has to reach the same signal functions, in the same order
+    """
+
+    def run(rate: float, xs: T.Iterator[X]) -> T.Iterator[Y]:
+        running: T.List[T.Any -> T.Any] = []
+        return iter(map(x => _moment(rate, running, func(x), 0, None), xs))
+
+    return SigFun(run)
+
+
+# Samples:
+
+
+case def mix:
+    """
+    mix :: AudioSample a => a -> a -> a
+    -- a sample is a number, or a tuple of one for each channel
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` tuple, y `isinstance` tuple) = tuple(a + b for a, b in zip(x, y))
+    # (what's silent can be 0 for any number of channels)
+    case(x `isinstance` tuple, _) = x
+    case(_, y `isinstance` tuple) = y
+    case(x, y) = x + y
+
+
+def collapse(x: T.Any) -> float[] =
+    """
+    collapse :: AudioSample a => a -> [Double]
+    """
+    x if x `isinstance` tuple else (x,)
+
+
+def numChans(x: T.Any) -> int =
+    """
+    numChans :: AudioSample a => a -> Int
+    """
+    len(collapse(x))
+
+
+__all__ = [
+    "AudRate",
+    "CtrRate",
+    "SigFun",
+    "AudSF",
+    "CtrSF",
+    "Signal",
+    "Mono",
+    "Stereo",
+    "samplesUntil",
+    "source",
+    "stateful",
+    "delayed",
+    "delay",
+    "loopPre",
+    "proc",
+    "mix",
+    "collapse",
+    "numChans",
+]

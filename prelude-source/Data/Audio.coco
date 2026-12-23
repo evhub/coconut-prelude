@@ -1,0 +1,145 @@
+"""
+Data.Audio (the HCodecs package): sounds as arrays of samples.
+
+The type of a sound's samples is one of Data.Int's and Data.Word's, or
+Double (which Float is too), and is given first, as in convert(Int16, samples).
+"""
+
+import array as _array
+import typing as T
+
+from prelude.base.num import Double
+from prelude.Data.Int import Int8, Int16, Int32, Int64
+from prelude.Data.Word import Word8, Word16, Word32, Word64
+
+
+#: type Sample = Double, from -1 to 1
+type Sample = float
+
+#: type SampleData a = UArray Int a, which is Python's kind of array
+type SampleData = _array.array[T.Any]
+
+
+data Audio(sampleRate: int, channelNumber: int, sampleData: SampleData):
+    """
+    data Audio a = Audio { sampleRate :: Int, channelNumber :: Int, sampleData :: SampleData a }
+    -- the samples of its channels take turns
+    """
+    __hash__ = None  # type: ignore
+
+    def __showsPrec__(self, _: int) -> str -> str =
+        ("Sample Rate: " + str(self.sampleRate)
+            + "\nChannel Number: " + str(self.channelNumber)
+            + f"\nSample Data Array Bounds: (0,{len(self.sampleData) - 1})"
+            + .)
+
+
+union SampleMode:
+    """
+    data SampleMode = NoLoop | ContLoop | PressLoop
+    """
+    data NoLoop()
+    data ContLoop()
+    data PressLoop()
+
+
+# what each type is in an array, how many bits it has, and whether it can be negative
+_ints: T.Dict[T.Any, (str; int; bool)] = {
+    Int8: ("b", 8, True),
+    Int16: ("h", 16, True),
+    Int32: ("i", 32, True),
+    Int64: ("q", 64, True),
+    Word8: ("B", 8, False),
+    Word16: ("H", 16, False),
+    Word32: ("I", 32, False),
+    Word64: ("Q", 64, False),
+}
+_code_ints: T.Dict[str, (int; bool)] = {code: (bits, signed) for code, bits, signed in _ints.values()}
+
+
+case def _code:
+    """What a type is in an array."""
+    type(kind: T.Any) -> str
+    case(kind if kind in _ints) = _ints[kind][0]
+    case(_) = "d"
+
+
+def _samples_to(code: str, xs: float$[]) -> SampleData:
+    """Samples as numbers of a type, the nearest that there is if they're too loud."""
+    if code not in _code_ints:
+        return _array.array(code, xs)
+    bits, signed = _code_ints[code]
+    half = 1 << (bits - 1)
+    low, high = (-half, half - 1) if signed else (0, 2 * half - 1)
+    offset = 0.0 if signed else 1.0
+    return _array.array(code, [min(max(round((x + offset) * half), low), high) for x in xs])
+
+
+def _samples_from(samples: SampleData) -> float[]:
+    if samples.typecode not in _code_ints:
+        return samples
+    bits, signed = _code_ints[samples.typecode]
+    half = float(1 << (bits - 1))
+    offset = 0.0 if signed else 1.0
+    return [x / half - offset for x in samples]
+
+
+def fromSample(kind: T.Any, x: Sample) -> T.Any =
+    """
+    fromSample :: Audible a => Sample -> a
+    -- (samples past 1 and -1 stay at the ends, where Haskell's wrap around)
+    """
+    kind(_samples_to(_code(kind), [x])[0])
+
+
+def toSample(x: T.Any) -> Sample =
+    """
+    toSample :: Audible a => a -> Sample
+    """
+    _samples_from(_array.array(_code(type(x)), [x]))[0]
+
+
+def sampleArray(kind: T.Any, xs: T.Any$[]) -> SampleData =
+    """
+    An array of samples from numbers of that type.
+    """
+    _array.array(_code(kind), xs)
+
+
+def sampleNumber(samples: SampleData) -> int =
+    """
+    sampleNumber :: SampleData a -> Int
+    """
+    len(samples)
+
+
+def sampleType(samples: SampleData) -> T.Any =
+    """
+    sampleType :: SampleData a -> a
+    -- (the type itself)
+    """
+    next(iter(kind for kind in _ints if _code(kind) == samples.typecode), Double)
+
+
+def convert(kind: T.Any, samples: SampleData) -> SampleData =
+    """
+    convert :: (Audible a, Audible b) => SampleData a -> SampleData b
+    """
+    _samples_to(_code(kind), _samples_from(samples))
+
+
+__all__ = [
+    "Sample",
+    "SampleData",
+    "Audio",
+    "SampleMode",
+    "NoLoop",
+    "ContLoop",
+    "PressLoop",
+    "fromSample",
+    "toSample",
+    "sampleArray",
+    "sampleNumber",
+    "sampleType",
+    "convert",
+]

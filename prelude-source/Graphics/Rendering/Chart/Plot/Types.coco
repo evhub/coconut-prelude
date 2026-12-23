@@ -1,0 +1,88 @@
+"""
+Graphics.Rendering.Chart.Plot.Types (the Chart package): what every kind of
+plot can be turned into.
+
+For another kind of plot, define __toPlot__(self) -> Plot[…].
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
+from prelude.Graphics.Rendering.Chart.Geometry import LValue, Point, PointMapFn, Rect
+
+
+type LegendItem = (str; Rect -> BackendProgram[Unit])
+
+
+data Plot[X, Y](
+    render: PointMapFn[X, Y] -> BackendProgram[Unit],
+    legend: LegendItem[] = (),
+    all_points: (X[]; Y[]) = ((), ()),
+):
+    """
+    data Plot x y = Plot {_plot_render, _plot_legend, _plot_all_points}
+    -- how to draw it, given where values go; how to draw it in the legend, for
+    --  each of its titles; and the values that have to be on the axes
+    """
+    def __toPlot__(self) -> Plot[X, Y] = self
+
+
+#: plot_render :: Lens' (Plot x y) (PointMapFn x y -> BackendProgram ())
+plot_render: Lens = field("render")
+#: plot_legend :: Lens' (Plot x y) [(String, Rect -> BackendProgram ())]
+plot_legend: Lens = field("legend")
+#: plot_all_points :: Lens' (Plot x y) ([x], [y])
+plot_all_points: Lens = field("all_points")
+
+
+class SupportsToPlot[X, Y](T.Protocol):
+    """
+    class ToPlot a where toPlot :: a x y -> Plot x y
+    """
+
+    def __toPlot__(self) -> Plot[X, Y]:
+        raise NotImplementedError
+
+
+def toPlot[X, Y](x: SupportsToPlot[X, Y]) -> Plot[X, Y]:
+    """
+    toPlot :: ToPlot a => a x y -> Plot x y
+    """
+    if not x `defines` "__toPlot__":
+        raise TypeError(f"can't be plotted: {x!r}")
+    return method(x, "__toPlot__")()
+
+
+def joinPlot[X, Y](a: Plot[X, Y], b: Plot[X, Y]) -> Plot[X, Y] =
+    """
+    joinPlot :: Plot x y -> Plot x y -> Plot x y
+    """
+    Plot(
+        place => a.render(place).__bind__(_ => b.render(place)),
+        [*a.legend, *b.legend],
+        ([*a.all_points[0], *b.all_points[0]], [*a.all_points[1], *b.all_points[1]]),
+    )
+
+
+def mapXY[X, Y](place: PointMapFn[X, Y], x: X, y: Y) -> Point =
+    """
+    mapXY :: PointMapFn x y -> (x, y) -> Point
+    """
+    place(LValue(x), LValue(y))
+
+
+__all__ = [
+    "LegendItem",
+    "Plot",
+    "plot_render",
+    "plot_legend",
+    "plot_all_points",
+    "SupportsToPlot",
+    "toPlot",
+    "joinPlot",
+    "mapXY",
+]

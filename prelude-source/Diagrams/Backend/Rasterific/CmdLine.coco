@@ -1,0 +1,138 @@
+"""
+Diagrams.Backend.Rasterific.CmdLine (the diagrams-rasterific package): programs
+that write diagrams as images.
+
+    if __name__ == "__main__":
+        circle(1) |> mainWith |> unsafePerformIO
+
+is then run with "-o circle.png -w 400". See Diagrams.Backend.CmdLine for
+programs with arguments.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, liftA3
+from prelude.base.io import IO, putStrLn
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit
+from prelude.Codec.Picture.Gif import GifLooping, LoopingForever, LoopingNever, LoopingRepeat
+from prelude.Data.Active import Active
+from prelude.Data.ByteString import writeFile
+from prelude.Diagrams.Backend.CmdLine import DiagramOpts, _options, diagramOpts, mainWithRender, output
+from prelude.Diagrams.Backend.Rasterific import (
+    B,
+    GifDelay,
+    Rasterific,
+    defaultPaletteOptions,
+    rasterGif,
+    renderRasterific,
+)
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Size import mkSizeSpec2D
+from prelude.Options.Applicative import Parser, auto, help as help_, long, option, optional, switch
+
+
+_no_file: IO[Unit] = putStrLn("No output file given. Specify output file with -o")
+
+
+def _render(options: DiagramOpts, d: QDiagram) -> IO[Unit] = (
+    renderRasterific(options.output, mkSizeSpec2D(options.width, options.height), d) if options.output else _no_file
+)
+
+
+def mainWith(d: T.Any) -> IO[Unit] =
+    """
+    mainWith :: (Mainable d, Parseable (MainOpts d)) => d -> IO ()
+    -- for a diagram, several of them with names, an animation, an IO action
+    --  that makes one of these, or a function to one
+    """
+    mainWithRender(diagramOpts, output, _render, d)
+
+
+def defaultMain(d: QDiagram) -> IO[Unit] =
+    """
+    defaultMain :: Diagram Rasterific -> IO ()
+    """
+    mainWith(d)
+
+
+def multiMain(ds: T.Mapping[str, QDiagram] | (str; QDiagram)[]) -> IO[Unit] =
+    """
+    multiMain :: [(String, Diagram Rasterific)] -> IO ()
+    -- with -S for the name of the one to draw, and -L to list them
+    """
+    mainWith(ds)
+
+
+def animMain(animation: Active[QDiagram]) -> IO[Unit] =
+    """
+    animMain :: Animation Rasterific V2 Double -> IO ()
+    -- a file for each frame
+    """
+    mainWith(animation)
+
+
+data GifOpts(dither: bool, noLooping: bool, loopRepeat: Maybe[int]):
+    """
+    data GifOpts = GifOpts { _dither :: Bool, _noLooping :: Bool, _loopRepeat :: Maybe Int }
+    """
+
+
+#: gifOpts :: Parser GifOpts
+gifOpts: Parser[GifOpts] = liftA3(
+    GifOpts,
+    switch(long("dither") <> help_("Turn on dithering.")),
+    switch(long("looping-off") <> help_("Turn looping off")),
+    optional(option(auto, long("loop-repeat") <> help_("Number of times to repeat"))),
+)
+
+
+case def _looping:
+    type(options: GifOpts) -> GifLooping
+    case(GifOpts(_, True, _)) = LoopingNever()
+    case(GifOpts(_, _, Just(times))) = LoopingRepeat(times)
+    case(GifOpts(_, _, Nothing())) = LoopingForever()
+
+
+def gifMain(frames: (QDiagram; GifDelay)$[]) -> IO[Unit]:
+    """
+    gifMain :: [(Diagram Rasterific, GifDelay)] -> IO ()
+    -- an animated GIF, from diagrams and how long each is shown, in hundredths
+    --  of a second
+    """
+
+    def render(options: DiagramOpts, gif: GifOpts) -> IO[Unit]:
+        if not options.output:
+            return _no_file
+        size = mkSizeSpec2D(options.width, options.height)
+        palette = defaultPaletteOptions._replace(enableImageDithering=gif.dither)
+        match rasterGif(size, _looping(gif), palette, frames):
+            case Right(contents):
+                return writeFile(options.output, contents)
+            case Left(e):
+                return putStrLn(e)
+
+    return _options(liftA2((,), diagramOpts, gifOpts)).__bind__(opts => render(*opts))
+
+
+def uniformGifMain(delay: GifDelay, ds: QDiagram$[]) -> IO[Unit] =
+    """
+    uniformGifMain :: GifDelay -> [Diagram Rasterific] -> IO ()
+    -- where every frame is shown for as long. An animation's frames come from
+    --  Data.Active's simulate
+    """
+    gifMain([(d, delay) for d in ds])
+
+
+__all__ = [
+    "mainWith",
+    "defaultMain",
+    "multiMain",
+    "animMain",
+    "gifMain",
+    "uniformGifMain",
+    "GifOpts",
+    "gifOpts",
+    "Rasterific",
+    "B",
+]

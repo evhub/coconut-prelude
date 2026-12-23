@@ -1,0 +1,536 @@
+"""
+Codec.Midi (the HCodecs package): reading, writing, and changing standard
+MIDI files.
+
+    tune = Midi(SingleTrack(), TicksPerBeat(96), [[
+        (0, NoteOn(0, 60, 80)), (96, NoteOff(0, 60, 0)), (0, TrackEnd()),
+    ]])
+    exportFile("tune.mid", tune)
+
+A track is a list of messages, each with how long it is after the one
+before it. parseMidi is a function from bytes to an Either, rather than a
+Parser.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.foldable import foldMap
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.base.operators import operator <>
+from prelude.Data.ByteString import readFile, writeFile
+from prelude.Data.ByteString.Builder import Builder, byteString, int8, toLazyByteString, word8, word16BE, word32BE
+from prelude.util import deriving
+
+
+type Ticks = int
+type Time = float
+
+type Channel = int
+type Key = int
+type Velocity = int
+type Pressure = int
+type Preset = int
+type Bank = int
+type Tempo = int
+
+#: type Track a = [(a, Message)]
+type Track[A] = (A; Message)[]
+
+
+union FileType:
+    """
+    data FileType = SingleTrack | MultiTrack | MultiPattern
+    -- whether there's one track, tracks that are played together, or tracks
+    --  that aren't related
+    """
+    data SingleTrack()
+    data MultiTrack()
+    data MultiPattern()
+
+
+deriving("Read")(FileType)
+
+
+union TimeDiv:
+    """
+    data TimeDiv = TicksPerBeat Int | TicksPerSecond Int Int
+    -- how long a tick is (TicksPerSecond has frames per second, and ticks
+    --  per frame)
+    """
+    data TicksPerBeat(ticks: int)
+    data TicksPerSecond(frames: int, ticks: int)
+
+
+deriving("Read")(TimeDiv)
+
+
+union Message:
+    """
+    data Message = NoteOff Channel Key Velocity | NoteOn Channel Key Velocity | ... | Text String | ... | TrackEnd | ...
+    -- the messages of channels (0 to 15), which come first; those about the
+    --  file; and those for one maker's instruments (Sysex)
+    """
+    data NoteOff(channel: Channel, key: Key, velocity: Velocity)
+    data NoteOn(channel: Channel, key: Key, velocity: Velocity)
+    data KeyPressure(channel: Channel, key: Key, pressure: Pressure)
+    data ControlChange(channel: Channel, controllerNumber: int, controllerValue: int)
+    data ProgramChange(channel: Channel, preset: Preset)
+    data ChannelPressure(channel: Channel, pressure: Pressure)
+    data PitchWheel(channel: Channel, pitchWheel: int)
+    data SequenceNumber(number: int)
+    data Text(text: str)
+    data Copyright(text: str)
+    data TrackName(text: str)
+    data InstrumentName(text: str)
+    data Lyrics(text: str)
+    data Marker(text: str)
+    data CuePoint(text: str)
+    data ChannelPrefix(prefix: Channel)
+    data ProgramName(text: str)
+    data DeviceName(text: str)
+    data TrackEnd()
+    data TempoChange(tempo: Tempo)
+    data SMPTEOffset(hours: int, minutes: int, seconds: int, frames: int, hundredths: int)
+    data TimeSignature(numerator: int, power: int, clocks: int, notated: int)
+    data KeySignature(sharps: int, minor: int)
+    data Reserved(kind: int, contents: bytes)
+    data Sysex(status: int, contents: bytes)
+
+
+deriving("Read")(Message)
+
+
+data Midi(fileType: FileType, timeDiv: TimeDiv, tracks: Track[Ticks][]):
+    """
+    data Midi = Midi { fileType :: FileType, timeDiv :: TimeDiv, tracks :: [Track Ticks] }
+    """
+
+
+# Kinds of messages:
+
+#: isNoteOff :: Message -> Bool
+isNoteOff = isinstance$(?, NoteOff)
+#: isNoteOn :: Message -> Bool
+isNoteOn = isinstance$(?, NoteOn)
+#: isKeyPressure :: Message -> Bool
+isKeyPressure = isinstance$(?, KeyPressure)
+#: isControlChange :: Message -> Bool
+isControlChange = isinstance$(?, ControlChange)
+#: isProgramChange :: Message -> Bool
+isProgramChange = isinstance$(?, ProgramChange)
+#: isChannelPressure :: Message -> Bool
+isChannelPressure = isinstance$(?, ChannelPressure)
+#: isPitchWheel :: Message -> Bool
+isPitchWheel = isinstance$(?, PitchWheel)
+#: isTrackEnd :: Message -> Bool
+isTrackEnd = isinstance$(?, TrackEnd)
+#: isSysexMessage :: Message -> Bool
+isSysexMessage = isinstance$(?, Sysex)
+#: isChannelMessage :: Message -> Bool
+isChannelMessage = isinstance$(?, (
+    NoteOff, NoteOn, KeyPressure, ControlChange, ProgramChange, ChannelPressure, PitchWheel,
+))
+
+
+def isMetaMessage(message: Message) -> bool =
+    """
+    isMetaMessage :: Message -> Bool
+    """
+    not isChannelMessage(message) and not isSysexMessage(message)
+
+
+# Tracks:
+
+
+def removeTrackEnds[A](track: Track[A]) -> Track[A] =
+    """
+    removeTrackEnds :: Track a -> Track a
+    """
+    [(when, message) for when, message in track if not isTrackEnd(message)]
+
+
+def toAbsTime[A](track: Track[A]) -> Track[A] =
+    """
+    toAbsTime :: Num a => Track a -> Track a
+    -- with times from the start of the track
+    """
+    list(zip(_itertools.accumulate(T.cast(T.Any, when) for when, _ in track), [message for _, message in track]))
+
+
+def fromAbsTime[A](track: Track[A]) -> Track[A]:
+    """
+    fromAbsTime :: Num a => Track a -> Track a
+    -- the opposite of toAbsTime
+    """
+    times: T.List[T.Any] = [when for when, _ in track]
+    return [
+        (when - before, message)
+        for when, before, (_, message) in zip(times, [0, *times], track)
+    ]
+
+
+def merge[A](track1: Track[A], track2: Track[A]) -> Track[A]:
+    """
+    merge :: (Num a, Ord a) => Track a -> Track a -> Track a
+    -- both tracks as one
+    """
+    timed: T.List[(T.Any; Message)] = [*toAbsTime(removeTrackEnds(track1)), *toAbsTime(removeTrackEnds(track2))]
+    both = sorted(timed, key=.[0])
+    return [*fromAbsTime(both), (T.cast(A, 0), TrackEnd())]
+
+
+case def toSingleTrack:
+    """
+    toSingleTrack :: Midi -> Midi
+    -- all of the tracks as one: together, or one after another if they
+    --  aren't related
+    """
+    type(midi: Midi) -> Midi
+    case(Midi(SingleTrack(), _, _) as midi) = midi
+    case(Midi(MultiTrack(), division, tracks)) = Midi(SingleTrack(), division, [reduce(merge, tracks, [])])
+    case(Midi(MultiPattern(), division, tracks)) =
+        Midi(SingleTrack(), division, [[*(tracks |> map$(removeTrackEnds) |> flatten), (0, TrackEnd())]])
+
+
+#: in microseconds per beat, until a message changes it
+_DEFAULT_TEMPO = 500_000
+
+
+def _with_tempos[A](track: Track[A]) -> (A; Tempo; Message)$[]:
+    """Each time and message, with the tempo at it (where it changes, the time before it is already at the new one)."""
+    tempos: Tempo$[] = scan(
+        (tempo, timed) => timed[1].tempo if timed[1] `isinstance` TempoChange else tempo, track, _DEFAULT_TEMPO,
+    )
+    return ((when, tempo, message) for (when, message), tempo in zip(track, tempos$[1:]))
+
+
+case def toRealTime:
+    """
+    toRealTime :: TimeDiv -> Track Ticks -> Track Time
+    -- with times in seconds
+    """
+    type(division: TimeDiv, track: Track[Ticks]) -> Track[Time]
+    case(TicksPerBeat(ticks), track) =
+        [(when / ticks * tempo * 1.0e-6, message) for when, tempo, message in _with_tempos(track)]
+    case(TicksPerSecond(frames, ticks), track) = [(when / (frames * ticks), message) for when, message in track]
+
+
+case def fromRealTime:
+    """
+    fromRealTime :: TimeDiv -> Track Time -> Track Ticks
+    """
+    type(division: TimeDiv, track: Track[Time]) -> Track[Ticks]
+    case(TicksPerBeat(ticks), track) =
+        [(round(when * ticks / (tempo * 1.0e-6)), message) for when, tempo, message in _with_tempos(track)]
+    case(TicksPerSecond(frames, ticks), track) = [(round(when * frames * ticks), message) for when, message in track]
+
+
+# Writing:
+
+
+def _var_len(n: int) -> Builder =
+    """A number as its groups of 7 bits, all but the last of which have the high bit set."""
+    byteString(
+        bytes(
+            (n >> shift) & 0x7f | (0x80 if shift else 0)
+            for shift in range((max(n.bit_length(), 1) - 1) // 7 * 7, -1, -7)
+        )
+    )
+
+
+def _meta(kind: int, contents: bytes) -> Builder =
+    word8(0xff) <> word8(kind) <> _var_len(len(contents)) <> byteString(contents)
+
+
+case def buildMessage:
+    """
+    buildMessage :: Message -> Builder
+    """
+    type(message: Message) -> Builder
+    case(NoteOff(channel, key, velocity)) = byteString(bytes([0x80 | channel, key, velocity]))
+    case(NoteOn(channel, key, velocity)) = byteString(bytes([0x90 | channel, key, velocity]))
+    case(KeyPressure(channel, key, pressure)) = byteString(bytes([0xa0 | channel, key, pressure]))
+    case(ControlChange(channel, number, value)) = byteString(bytes([0xb0 | channel, number, value]))
+    case(ProgramChange(channel, preset)) = byteString(bytes([0xc0 | channel, preset]))
+    case(ChannelPressure(channel, pressure)) = byteString(bytes([0xd0 | channel, pressure]))
+    case(PitchWheel(channel, wheel)) = byteString(bytes([0xe0 | channel, wheel & 0x7f, wheel >> 7]))
+    case(SequenceNumber(number)) = _meta(0x00, number.to_bytes(2, "big"))
+    case(Text(text)) = _meta(0x01, text.encode("latin-1"))
+    case(Copyright(text)) = _meta(0x02, text.encode("latin-1"))
+    case(TrackName(text)) = _meta(0x03, text.encode("latin-1"))
+    case(InstrumentName(text)) = _meta(0x04, text.encode("latin-1"))
+    case(Lyrics(text)) = _meta(0x05, text.encode("latin-1"))
+    case(Marker(text)) = _meta(0x06, text.encode("latin-1"))
+    case(CuePoint(text)) = _meta(0x07, text.encode("latin-1"))
+    case(ProgramName(text)) = _meta(0x08, text.encode("latin-1"))
+    case(DeviceName(text)) = _meta(0x09, text.encode("latin-1"))
+    case(ChannelPrefix(prefix)) = _meta(0x20, bytes([prefix]))
+    case(TrackEnd()) = _meta(0x2f, b"")
+    case(TempoChange(tempo)) = _meta(0x51, tempo.to_bytes(3, "big"))
+    case(SMPTEOffset(hours, minutes, seconds, frames, hundredths)) =
+        _meta(0x54, bytes([hours, minutes, seconds, frames, hundredths]))
+    case(TimeSignature(numerator, power, clocks, notated)) = _meta(0x58, bytes([numerator, power, clocks, notated]))
+    case(KeySignature(sharps, minor)) = _meta(0x59, bytes([sharps % 256, minor]))
+    case(Reserved(kind, contents)) = _meta(kind, contents)
+    case(Sysex(status, contents)) = word8(status) <> _var_len(len(contents)) <> byteString(contents)
+
+
+def buildTrack(track: Track[Ticks]) -> Builder:
+    """
+    buildTrack :: Track Ticks -> Builder
+    """
+    contents = toLazyByteString(foldMap((def ((when, message)) => _var_len(when) <> buildMessage(message)), track))
+    return byteString(b"MTrk") <> word32BE(len(contents)) <> byteString(contents)
+
+
+case def _build_division:
+    type(division: TimeDiv) -> Builder
+    case(TicksPerBeat(ticks)) = word16BE(ticks)
+    # (frames per second are written as a negative number, by which they're
+    # recognized)
+    case(TicksPerSecond(frames, ticks)) = int8(-frames) <> word8(ticks)
+
+
+_formats: FileType[] = (SingleTrack(), MultiTrack(), MultiPattern())
+
+
+def buildMidi(midi: Midi) -> Builder =
+    """
+    buildMidi :: Midi -> Builder
+    """
+    (byteString(b"MThd")
+        <> word32BE(6)
+        <> word16BE(_formats.index(midi.fileType))
+        <> word16BE(len(midi.tracks))
+        <> _build_division(midi.timeDiv)
+        <> foldMap(buildTrack, midi.tracks))
+
+
+def exportFile(path: str, midi: Midi) -> IO[Unit] =
+    """
+    exportFile :: FilePath -> Midi -> IO ()
+    """
+    IO(() => toLazyByteString(buildMidi(midi))).__bind__(writeFile$(path))
+
+
+# Reading:
+
+
+class _Invalid(ValueError):
+    """What's wrong with some bytes."""
+
+
+def _taken(data: bytes, at: int, size: int) -> bytes:
+    """That many bytes from there."""
+    found = data[at : at + size]
+    if len(found) < size:
+        raise _Invalid("the file ends too early")
+    return found
+
+
+def _get_var_len(data: bytes, at: int, so_far: int = 0) -> (int; int):
+    """The number there, and where it ends."""
+    (byte,) = _taken(data, at, 1)
+    n = so_far << 7 | byte & 0x7f
+    return _get_var_len(data, at + 1, n) if byte & 0x80 else (n, at + 1)
+
+
+_channel_messages: ((Channel, int, int) -> Message)[] = (
+    NoteOff,
+    NoteOn,
+    KeyPressure,
+    ControlChange,
+    (channel, x, _) => ProgramChange(channel, x),
+    (channel, x, _) => ChannelPressure(channel, x),
+    (channel, low, high) => PitchWheel(channel, high << 7 | low),
+)
+
+_texts: T.Dict[int, str -> Message] = {
+    0x01: Text,
+    0x02: Copyright,
+    0x03: TrackName,
+    0x04: InstrumentName,
+    0x05: Lyrics,
+    0x06: Marker,
+    0x07: CuePoint,
+    0x08: ProgramName,
+    0x09: DeviceName,
+}
+
+
+case def _meta_message:
+    """The message of some kind with those contents (Reserved if it isn't known, or isn't as long as it should be)."""
+    type(kind: int, contents: bytes) -> Message
+    case(kind, contents if kind in _texts) = _texts[kind](contents.decode("latin-1"))
+    case(0x00, contents if len(contents) == 2) = SequenceNumber(int.from_bytes(contents, "big"))
+    case(0x20, contents if len(contents) == 1) = ChannelPrefix(contents[0])
+    case(0x2f, _) = TrackEnd()
+    case(0x51, contents if len(contents) == 3) = TempoChange(int.from_bytes(contents, "big"))
+    case(0x54, contents if len(contents) == 5) = SMPTEOffset(*contents)
+    case(0x58, contents if len(contents) == 4) = TimeSignature(*contents)
+    case(0x59, contents if len(contents) == 2) = KeySignature(
+        int.from_bytes(contents[:1], "big", signed=True), contents[1]
+    )
+    case(kind, contents) = Reserved(kind, contents)
+
+
+def _channel_message(data: bytes, status: int, at: int) -> (Message; int):
+    kind = (status >> 4) - 8
+    size = 1 if kind in (4, 5) else 2
+    x, y, *_ = [*_taken(data, at, size), 0]
+    return (_channel_messages[kind](status & 0xf, x, y), at + size)
+
+
+def _message(data: bytes, at: int, before: int) -> (Message; int; int):
+    """The message there, where it ends, and the status that the next has if it doesn't say (that of the last channel message)."""
+    (first,) = _taken(data, at, 1)
+    if first < 0x80:
+        if not before:
+            raise _Invalid(f"there's no kind of message for the byte {first}")
+        same, same_end = _channel_message(data, before, at)
+        return (same, same_end, before)
+    if first < 0xf0:
+        message, end = _channel_message(data, first, at + 1)
+        return (message, end, first)
+    if first not in (0xf0, 0xf7, 0xff):
+        raise _Invalid(f"a file can't have messages of the kind {first}")
+    start = at + 2 if first == 0xff else at + 1
+    size, contents_start = _get_var_len(data, start)
+    contents = _taken(data, contents_start, size)
+    found = _meta_message(data[at + 1], contents) if first == 0xff else Sysex(first, contents)
+    return (found, contents_start + size, before)
+
+
+def _messages(data: bytes) -> Track[Ticks]:
+    """Those of a track's bytes, up to its end."""
+
+    def step(state: (int; int)?) -> ((Ticks; Message); (int; int)?)?:
+        if state is None or state[0] == len(data):
+            return None
+        at, status = state
+        when, message_start = _get_var_len(data, at)
+        message, end, after = _message(data, message_start, status)
+        return ((when, message), None if message `isinstance` TrackEnd else (end, after))
+
+    return list(unfold(step, (0, 0)))
+
+
+def _chunks(data: bytes, start: int) -> (bytes; bytes)$[]:
+    """The names and contents of the parts of a file."""
+
+    def step(at: int) -> ((bytes; bytes); int)?:
+        if at + 8 > len(data):
+            return None
+        size = int.from_bytes(data[at + 4 : at + 8], "big")
+        return ((data[at : at + 4], _taken(data, at + 8, size)), at + 8 + size)
+
+    return unfold(step, start)
+
+
+def _parse_division(two: bytes) -> TimeDiv =
+    TicksPerSecond(256 - two[0], two[1]) if two[0] & 0x80 else TicksPerBeat(int.from_bytes(two, "big"))
+
+
+def _parsed(data: bytes) -> Midi:
+    if data[:4] != b"MThd":
+        raise _Invalid("it doesn't start with MThd")
+    size = int.from_bytes(_taken(data, 4, 4), "big")
+    header = _taken(data, 8, max(size, 6))
+    kind, count_ = (int.from_bytes(header[i : i + 2], "big") for i in (0, 2))
+    tracks = [_messages(contents) for name, contents in _chunks(data, 8 + size) if name == b"MTrk"]
+    if kind >= len(_formats) or len(tracks) < count_ or (kind == 0 and count_ != 1):
+        raise _Invalid("Invalid Midi file format")
+    return Midi(_formats[kind], _parse_division(header[4:6]), tracks[:count_])
+
+
+def parseMidi(data: bytes) -> Either[str, Midi]:
+    """
+    parseMidi :: ByteString -> Either String Midi
+    -- (a note that's on with a velocity of 0 is one that's off, but it's
+    --  given as it's written)
+    """
+    try:
+        return Right(_parsed(data))
+    except _Invalid as err:
+        return Left(str(err))
+
+
+def importFile(path: str) -> IO[Either[str, Midi]] =
+    """
+    importFile :: FilePath -> IO (Either String Midi)
+    """
+    readFile(path).__fmap__(parseMidi)
+
+
+__all__ = [
+    "Ticks",
+    "Time",
+    "Channel",
+    "Key",
+    "Velocity",
+    "Pressure",
+    "Preset",
+    "Bank",
+    "Tempo",
+    "Track",
+    "FileType",
+    "SingleTrack",
+    "MultiTrack",
+    "MultiPattern",
+    "TimeDiv",
+    "TicksPerBeat",
+    "TicksPerSecond",
+    "Message",
+    "NoteOff",
+    "NoteOn",
+    "KeyPressure",
+    "ControlChange",
+    "ProgramChange",
+    "ChannelPressure",
+    "PitchWheel",
+    "SequenceNumber",
+    "Text",
+    "Copyright",
+    "TrackName",
+    "InstrumentName",
+    "Lyrics",
+    "Marker",
+    "CuePoint",
+    "ChannelPrefix",
+    "ProgramName",
+    "DeviceName",
+    "TrackEnd",
+    "TempoChange",
+    "SMPTEOffset",
+    "TimeSignature",
+    "KeySignature",
+    "Reserved",
+    "Sysex",
+    "Midi",
+    "isNoteOff",
+    "isNoteOn",
+    "isKeyPressure",
+    "isControlChange",
+    "isProgramChange",
+    "isChannelPressure",
+    "isPitchWheel",
+    "isTrackEnd",
+    "isSysexMessage",
+    "isChannelMessage",
+    "isMetaMessage",
+    "removeTrackEnds",
+    "toAbsTime",
+    "fromAbsTime",
+    "merge",
+    "toSingleTrack",
+    "toRealTime",
+    "fromRealTime",
+    "buildMessage",
+    "buildTrack",
+    "buildMidi",
+    "exportFile",
+    "parseMidi",
+    "importFile",
+]

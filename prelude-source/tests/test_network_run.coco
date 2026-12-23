@@ -1,0 +1,183 @@
+"""Tests for Network.Run.TCP and Network.Run.UDP (the network-run package)."""
+
+import typing as T
+
+from prelude import Just, maybe, nothing, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import cancel, mapConcurrently, wait, withAsync
+from prelude.Control.Exception import bracket
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Network.Run.TCP import (
+    ServerSettings,
+    defaultSettings,
+    openTCPServerSocket,
+    resolve,
+    runTCPClient,
+    runTCPClientWithSettings,
+    runTCPServerWithSocketAndSettings,
+)
+from prelude.Network.Run.UDP import openServerSocket, runUDPClient, runUDPServer, runUDPServerFork
+from prelude.Network.Socket import (
+    AI_PASSIVE,
+    Datagram,
+    SockAddr,
+    Socket,
+    Stream,
+    close,
+    fdSocket,
+    openSocket,
+    socketPort,
+)
+from prelude.Network.Socket.ByteString import getContents, recv, recvFrom, sendAll, sendTo
+from prelude.System.Timeout import timeout
+
+HOST = "127.0.0.1"
+
+
+@do
+async def echo(s: Socket) -> IO[Unit]:
+    message = await recv(s, 1024)
+    return sendAll(s, message) `seqM` echo(s) if message else pure(())
+
+
+def serving[A](
+    settings: ServerSettings, server: Socket -> IO[T.Any], use: (str, T.Any) -> IO[A],
+) -> A:
+    """The result of an action that's given the port of a server, and the Async that runs it."""
+
+    @do
+    async def ran(s: Socket) -> IO[A]:
+        port = await socketPort(s)
+        return withAsync(runTCPServerWithSocketAndSettings(settings, s, server), running => use(str(port), running))
+
+    return unIO(bracket(resolve(Stream, Just(HOST), "0", [AI_PASSIVE()]).__bind__(openTCPServerSocket), close, ran))
+
+
+def ask(port: str, message: bytes) -> IO[bytes] =
+    runTCPClient(HOST, port, s => sendAll(s, message) `seqM` recv(s, 1024))
+
+
+def test_tcp() -> None:
+    questions = [b"one", b"two", b"three"]
+    assert serving(ServerSettings(), echo, (port, _) => mapConcurrently(ask$(port), questions)) == questions
+
+
+def test_exceptions_of_connections() -> None:
+    errors: IORef[T.List[(bool; str)]] = unIO(newIORef([]))
+
+    def failing(s: Socket) -> IO[int] = recv(s, 10).__bind__(message => IO(() => int(message)))
+
+    @do
+    async def asked(port: str, _: T.Any) -> IO[bytes]:
+        await runTCPClient(HOST, port, s => sendAll(s, b"x") `seqM` getContents(s))
+        # the server goes on
+        return runTCPClient(HOST, port, s => sendAll(s, b"3") `seqM` getContents(s))
+
+    note = (peer, err) => modifyIORef(errors, seen => [*seen, (peer != nothing, type(err).__name__)])
+    assert serving(ServerSettings(settingsOnException=note), failing, asked) == b""
+    assert unIO(readIORef(errors)) == [(True, "ValueError")]
+
+
+def test_stopping() -> None:
+    stop: IORef[IO[Unit]] = unIO(newIORef(pure(())))
+
+    @do
+    async def stopped(port: str, running: T.Any) -> IO[bytes]:
+        @do
+        async def talking(s: Socket) -> IO[bytes]:
+            await sendAll(s, b"a")
+            first = await recv(s, 1)
+            await (await readIORef(stop))
+            await threadDelay(120_000)
+            # this connection can still finish
+            await sendAll(s, b"b")
+            return pure(first + await recv(s, 1))
+
+        answer = await runTCPClient(HOST, port, talking)
+        await wait(running)
+        return pure(answer)
+
+    assert serving(ServerSettings(settingsInstallShutdownHandler=writeIORef$(stop)), echo, stopped) == b"ab"
+
+    # with a limit, connections that don't end are stopped
+    @do
+    async def given_up_on(port: str, running: T.Any) -> IO[bytes]:
+        @do
+        async def talking(s: Socket) -> IO[bytes]:
+            await ask(port, b"to be sure that it's accepting")
+            await (await readIORef(stop))
+            return getContents(s)
+
+        rest = await runTCPClient(HOST, port, talking)
+        await wait(running)
+        return pure(rest)
+
+    limited = ServerSettings(settingsInstallShutdownHandler=writeIORef$(stop), settingsGracefulShutdownTimeout=Just(0))
+    assert serving(limited, echo, given_up_on) == b""
+
+
+def test_cancelling() -> None:
+    @do
+    async def cancelled(port: str, running: T.Any) -> IO[bytes]:
+        @do
+        async def talking(s: Socket) -> IO[bytes]:
+            await sendAll(s, b"a")
+            await recv(s, 1)
+            await cancel(running)
+            return getContents(s)
+
+        return runTCPClient(HOST, port, talking)
+
+    assert serving(ServerSettings(), echo, cancelled) == b""
+
+
+def test_client_settings() -> None:
+    made: IORef[T.List[int]] = unIO(newIORef([]))
+
+    @do
+    async def opened(info: T.Any) -> IO[Socket]:
+        s = await openSocket(info)
+        await modifyIORef(made, seen => [*seen, info.addrProtocol])
+        return pure(s)
+
+    settings = defaultSettings._replace(settingsOpenClientSocket=opened)
+    assert unIO(runTCPClientWithSettings(settings, HOST, "1", fdSocket)) >= 0
+    assert len(unIO(readIORef(made))) == 1
+
+
+def _free_port() -> str =
+    unIO(bracket(resolve(Datagram, Just(HOST), "0", []).__bind__(openServerSocket), close, socketPort)) |> str
+
+
+def _asked_until_answered(message: bytes) -> (Socket, SockAddr) -> IO[bytes]:
+    """Datagrams sent before the server's there are lost."""
+
+    @do
+    async def asked(s: Socket, server: SockAddr) -> IO[bytes]:
+        await sendTo(s, message, server)
+        answer = await timeout(100_000, recvFrom(s, 1024))
+        return maybe(asked(s, server), (def ((found, _)) => pure(found)), answer)
+
+    return asked
+
+
+def test_udp() -> None:
+    @do
+    async def server(s: Socket) -> IO[Unit]:
+        message, peer = await recvFrom(s, 1024)
+        await sendTo(s, message.upper(), peer)
+        return server(s)
+
+    port = _free_port()
+    client = runUDPClient(HOST, port, _asked_until_answered(b"hello"))
+    assert unIO(withAsync(runUDPServer(Just(HOST), port, server), _ => client)) == b"HELLO"
+
+
+def test_udp_fork() -> None:
+    port = _free_port()
+    server = (s, message) => sendAll(s, message + b"!")
+    clients = mapConcurrently(message => runUDPClient(HOST, port, _asked_until_answered(message)), [b"a", b"b"])
+    assert unIO(withAsync(runUDPServerFork([HOST], port, server), _ => clients)) == [b"a!", b"b!"]

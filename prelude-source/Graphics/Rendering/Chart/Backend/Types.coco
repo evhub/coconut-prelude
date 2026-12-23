@@ -1,0 +1,186 @@
+"""
+Graphics.Rendering.Chart.Backend.Types (the Chart package): the styles that
+charts are drawn with.
+
+    LineStyle(width=2, color=blue, dashes=(5, 3))
+    FontStyle(size=15, weight=FontWeightBold())
+
+A record's field has a lens with the name it has in Haskell, such as
+line_width. The caps, joins, slants, and weights are those of the diagrams
+package, and a color can be a Colour, without opaque.
+"""
+
+
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Lens.Lens import field
+from prelude.Data.Colour import AnyColour, black
+from prelude.Data.Colour.Names import white
+from prelude.Diagrams.Attributes import (
+    LineCap,
+    LineCapButt,
+    LineCapRound,
+    LineCapSquare,
+    LineJoin,
+    LineJoinBevel,
+    LineJoinMiter,
+    LineJoinRound,
+)  # NOQA (re-exported)
+from prelude.Diagrams.TwoD.Text import (
+    FontSlant,
+    FontSlantItalic,
+    FontSlantNormal,
+    FontSlantOblique,
+    FontWeight,
+    FontWeightBold,
+    FontWeightNormal,
+)  # NOQA (re-exported)
+from prelude.Graphics.Rendering.Chart.Geometry import Point
+
+
+data LineStyle(
+    width: float = 1.0,
+    color: AnyColour = black,
+    dashes: float[] = (),
+    cap: LineCap = LineCapButt(),
+    join: LineJoin = LineJoinBevel(),
+):
+    """
+    data LineStyle = LineStyle {_line_width, _line_color, _line_dashes, _line_cap, _line_join}
+    """
+
+
+#: line_width :: Lens' LineStyle Double
+line_width: Lens = field("width")
+#: line_color :: Lens' LineStyle (AlphaColour Double)
+line_color: Lens = field("color")
+#: line_dashes :: Lens' LineStyle [Double]
+line_dashes: Lens = field("dashes")
+#: line_cap :: Lens' LineStyle LineCap
+line_cap: Lens = field("cap")
+#: line_join :: Lens' LineStyle LineJoin
+line_join: Lens = field("join")
+
+
+data FontStyle(
+    name: str = "sans-serif",
+    size: float = 10.0,
+    slant: FontSlant = FontSlantNormal(),
+    weight: FontWeight = FontWeightNormal(),
+    color: AnyColour = black,
+):
+    """
+    data FontStyle = FontStyle {_font_name, _font_size, _font_slant, _font_weight, _font_color}
+    """
+
+
+#: font_name :: Lens' FontStyle String
+font_name: Lens = field("name")
+#: font_size :: Lens' FontStyle Double
+font_size: Lens = field("size")
+#: font_slant :: Lens' FontStyle FontSlant
+font_slant: Lens = field("slant")
+#: font_weight :: Lens' FontStyle FontWeight
+font_weight: Lens = field("weight")
+#: font_color :: Lens' FontStyle (AlphaColour Double)
+font_color: Lens = field("color")
+
+
+union HTextAnchor:
+    """
+    data HTextAnchor = HTA_Left | HTA_Centre | HTA_Right
+    """
+    data HTA_Left()
+    data HTA_Centre()
+    data HTA_Right()
+
+
+union VTextAnchor:
+    """
+    data VTextAnchor = VTA_Top | VTA_Centre | VTA_Bottom | VTA_BaseLine
+    """
+    data VTA_Top()
+    data VTA_Centre()
+    data VTA_Bottom()
+    data VTA_BaseLine()
+
+
+data TextSize(
+    textSizeWidth: float,
+    textSizeAscent: float,
+    textSizeDescent: float,
+    textSizeYBearing: float,
+    textSizeHeight: float,
+):
+    """
+    data TextSize = TextSize {textSizeWidth, textSizeAscent, textSizeDescent, textSizeYBearing, textSizeHeight :: Double}
+    -- where the bearing is how tall a capital letter is
+    """
+
+
+data FillStyle(color: AnyColour = white):
+    """
+    newtype FillStyle = FillStyleSolid {_fill_color :: AlphaColour Double}
+    """
+
+
+def FillStyleSolid(color: AnyColour) -> FillStyle =
+    """
+    FillStyleSolid :: AlphaColour Double -> FillStyle
+    """
+    FillStyle(color)
+
+
+#: fill_color :: Lens' FillStyle (AlphaColour Double)
+fill_color: Lens = field("color")
+
+
+data AlignmentFns(afPointAlignFn: Point -> Point, afCoordAlignFn: Point -> Point):
+    """
+    data AlignmentFns = AlignmentFns {afPointAlignFn, afCoordAlignFn :: Point -> Point}
+    -- how to move points so that lines (or the edges of what's filled) are
+    --  exactly on pixels
+    """
+
+
+#: bitmapAlignmentFns :: AlignmentFns
+#: -- for pictures made of pixels
+bitmapAlignmentFns: AlignmentFns = AlignmentFns(
+    p => Point(round(p.x - 0.5) + 0.5, round(p.y - 0.5) + 0.5),
+    p => Point(float(round(p.x)), float(round(p.y))),
+)
+
+#: vectorAlignmentFns :: AlignmentFns
+#: -- leaves points where they are
+vectorAlignmentFns: AlignmentFns = AlignmentFns(ident, ident)
+
+
+__all__ = [
+    "LineStyle",
+    "line_width",
+    "line_color",
+    "line_dashes",
+    "line_cap",
+    "line_join",
+    "FontStyle",
+    "font_name",
+    "font_size",
+    "font_slant",
+    "font_weight",
+    "font_color",
+    "HTextAnchor",
+    "HTA_Left",
+    "HTA_Centre",
+    "HTA_Right",
+    "VTextAnchor",
+    "VTA_Top",
+    "VTA_Centre",
+    "VTA_Bottom",
+    "VTA_BaseLine",
+    "TextSize",
+    "FillStyle",
+    "FillStyleSolid",
+    "fill_color",
+    "AlignmentFns",
+    "bitmapAlignmentFns",
+    "vectorAlignmentFns",
+]

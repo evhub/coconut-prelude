@@ -1,0 +1,252 @@
+"""
+Network.Socket.Cmsg (the network package): control messages, which go with
+what a socket sends or receives, for Network.Socket.ByteString's sendMsg and
+recvMsg.
+
+    ttl = lookupCmsg(CmsgIdIPv4TTL, messages) `bind` decodeCmsg$(IPv4TTL)
+"""
+
+import socket as _socket
+import sys as _sys
+import typing as T
+from array import array
+from struct import calcsize, pack, unpack_from
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Network.Socket.Options import _number
+from prelude.Network.Socket.Types import HostAddress, HostAddress6, hostAddress6ToTuple, hostAddressToTuple
+
+
+data CmsgId(level: int, kind: int):
+    """
+    data CmsgId = CmsgId CInt CInt
+    -- what kind of control message it is
+    """
+    def __show__(self) -> str = _names.get((self.level, self.kind)) ?? f"CmsgId {self.level} {self.kind}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+# (on other systems, some are received under the names of the options that ask for them)
+_BSD: bool = _sys.platform == "darwin" or "bsd" in _sys.platform
+
+
+def _id(level: str, name: str) -> CmsgId:
+    number = _number(name)
+    return CmsgId(_number(level) if number >= 0 else -1, number)
+
+
+UnsupportedCmsgId: CmsgId = CmsgId(-1, -1)
+CmsgIdIPv4TTL: CmsgId = _id("IPPROTO_IP", "IP_RECVTTL" if _BSD else "IP_TTL")
+CmsgIdIPv6HopLimit: CmsgId = _id("IPPROTO_IPV6", "IPV6_HOPLIMIT")
+CmsgIdIPv4TOS: CmsgId = _id("IPPROTO_IP", "IP_RECVTOS" if _BSD else "IP_TOS")
+CmsgIdIPv6TClass: CmsgId = _id("IPPROTO_IPV6", "IPV6_TCLASS")
+CmsgIdIPv4PktInfo: CmsgId = _id("IPPROTO_IP", "IP_PKTINFO")
+CmsgIdIPv6PktInfo: CmsgId = _id("IPPROTO_IPV6", "IPV6_PKTINFO")
+#: CmsgIdFds :: CmsgId
+#: -- file descriptors, through a socket of AF_UNIX
+CmsgIdFds: CmsgId = CmsgId(_socket.SOL_SOCKET, _number("SCM_RIGHTS"))
+
+_names: T.Dict[(int; int), str] = {
+    (i.level, i.kind): name for name, i in globals().items() if i `isinstance` CmsgId and i.kind >= 0
+} | {(-1, -1): "UnsupportedCmsgId"}
+
+
+data Cmsg(cmsgId: CmsgId, cmsgData: bytes):
+    """
+    data Cmsg = Cmsg {cmsgId :: CmsgId, cmsgData :: ByteString}
+    """
+
+
+def lookupCmsg(which: CmsgId, messages: Cmsg[]) -> Maybe[Cmsg] =
+    """
+    lookupCmsg :: CmsgId -> [Cmsg] -> Maybe Cmsg
+    """
+    next((Just(m) for m in messages if m.cmsgId == which), nothing)
+
+
+def filterCmsg(which: CmsgId, messages: Cmsg[]) -> Cmsg[] =
+    """
+    filterCmsg :: CmsgId -> [Cmsg] -> [Cmsg]
+    """
+    [m for m in messages if m.cmsgId == which]
+
+
+# Their types:
+
+
+class ControlMessage(T.Protocol):
+    """
+    class ControlMessage a where {controlMessageId :: CmsgId; encodeCmsg :: a -> Cmsg; decodeCmsg :: Cmsg -> Maybe a}
+    -- __controlMessageId__ gives the kind, __encodeCmsg__ the bytes of a
+    --  value, and __decodeCmsg__ the value of some bytes, if they're long enough
+    """
+
+    @staticmethod
+    def __controlMessageId__() -> CmsgId:
+        raise NotImplementedError
+
+    def __encodeCmsg__(self) -> bytes:
+        raise NotImplementedError
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[T.Any]:
+        raise NotImplementedError
+
+
+def _decoded(form: str, make: (...) -> T.Any, bs: bytes) -> Maybe[T.Any] =
+    Just(make(*unpack_from(form, bs))) if len(bs) >= calcsize(form) else nothing
+
+
+data IPv4TTL(ttl: int):
+    """
+    newtype IPv4TTL = IPv4TTL CInt
+    -- how many more routers it could have gone through
+    """
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdIPv4TTL
+
+    def __encodeCmsg__(self) -> bytes = pack("b" if _BSD else "i", self.ttl)
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4TTL] = _decoded("b" if _BSD else "i", IPv4TTL, bs)
+
+
+data IPv6HopLimit(hops: int):
+    """
+    newtype IPv6HopLimit = IPv6HopLimit CInt
+    """
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdIPv6HopLimit
+
+    def __encodeCmsg__(self) -> bytes = pack("i", self.hops)
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6HopLimit] = _decoded("i", IPv6HopLimit, bs)
+
+
+data IPv4TOS(tos: int):
+    """
+    newtype IPv4TOS = IPv4TOS CChar
+    """
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdIPv4TOS
+
+    def __encodeCmsg__(self) -> bytes = pack("b", self.tos)
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4TOS] = _decoded("b", IPv4TOS, bs)
+
+
+data IPv6TClass(tclass: int):
+    """
+    newtype IPv6TClass = IPv6TClass CInt
+    """
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdIPv6TClass
+
+    def __encodeCmsg__(self) -> bytes = pack("i", self.tclass)
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6TClass] = _decoded("i", IPv6TClass, bs)
+
+
+data IPv4PktInfo(interface: int, source: HostAddress, host: HostAddress):
+    """
+    data IPv4PktInfo = IPv4PktInfo Int HostAddress HostAddress
+    -- the interface that it came by, the address there, and the address that it was sent to
+    """
+
+    def __show__(self) -> str =
+        f"IPv4PktInfo {self.interface} {_tuple(hostAddressToTuple(self.source))} {_tuple(hostAddressToTuple(self.host))}"
+
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdIPv4PktInfo
+
+    def __encodeCmsg__(self) -> bytes = pack("iII", self.interface, self.source, self.host)
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4PktInfo] = _decoded("iII", IPv4PktInfo, bs)
+
+
+data IPv6PktInfo(interface: int, host: HostAddress6):
+    """
+    data IPv6PktInfo = IPv6PktInfo Int HostAddress6
+    """
+    def __show__(self) -> str = f"IPv6PktInfo {self.interface} {_tuple(hostAddress6ToTuple(self.host))}"
+
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdIPv6PktInfo
+
+    def __encodeCmsg__(self) -> bytes = pack(">4I", *self.host) + pack("i", self.interface)
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6PktInfo] =
+        IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)) |> Just if len(bs) >= 20 else nothing
+
+
+def _tuple(xs: int[]) -> str = "(" + ",".join(map(str, xs)) + ")"
+
+
+data Fds(fds: int[]):
+    """
+    -- file descriptors ([Fd] in Haskell)
+    """
+    @staticmethod
+    def __controlMessageId__() -> CmsgId = CmsgIdFds
+
+    def __encodeCmsg__(self) -> bytes = array("i", self.fds).tobytes()
+
+    @staticmethod
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[Fds] =
+        Just(Fds(list(array("i", bs[: len(bs) - len(bs) % array("i").itemsize]))))
+
+
+def controlMessageId(tp: type[ControlMessage]) -> CmsgId =
+    """
+    controlMessageId :: ControlMessage a => CmsgId
+    -- the kind of a type of control messages
+    """
+    tp.__controlMessageId__()
+
+
+def encodeCmsg(message: ControlMessage) -> Cmsg =
+    """
+    encodeCmsg :: ControlMessage a => a -> Cmsg
+    """
+    Cmsg(message.__controlMessageId__(), message.__encodeCmsg__())
+
+
+def decodeCmsg[A <: ControlMessage](tp: type[A], message: Cmsg) -> Maybe[A] =
+    """
+    decodeCmsg :: ControlMessage a => Cmsg -> Maybe a
+    -- a message as that type, unless it's of another
+    """
+    tp.__decodeCmsg__(message.cmsgData) if message.cmsgId == tp.__controlMessageId__() else nothing
+
+
+__all__ = [
+    "CmsgId",
+    "UnsupportedCmsgId",
+    "CmsgIdIPv4TTL",
+    "CmsgIdIPv6HopLimit",
+    "CmsgIdIPv4TOS",
+    "CmsgIdIPv6TClass",
+    "CmsgIdIPv4PktInfo",
+    "CmsgIdIPv6PktInfo",
+    "CmsgIdFds",
+    "Cmsg",
+    "lookupCmsg",
+    "filterCmsg",
+    "ControlMessage",
+    "IPv4TTL",
+    "IPv6HopLimit",
+    "IPv4TOS",
+    "IPv6TClass",
+    "IPv4PktInfo",
+    "IPv6PktInfo",
+    "Fds",
+    "controlMessageId",
+    "encodeCmsg",
+    "decodeCmsg",
+]

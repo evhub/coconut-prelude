@@ -1,0 +1,297 @@
+"""
+Graphics.Rendering.Chart.Axis.Time (the Chart package): axes for dates and
+times: Data.Time's Day, LocalTime, and UTCTime, and Python's date and datetime
+(whose time zones aren't looked at).
+
+Time axes have two rows of labels, such as for days and for months.
+"""
+
+import typing as T
+from datetime import date as _date, datetime as _datetime, timedelta as _timedelta
+
+from prelude.Data.Time.Calendar import (
+    Day,
+    ModifiedJulianDay,
+    addGregorianMonthsClip,
+    fromGregorian,
+    toGregorian,
+)
+from prelude.Data.Time.Clock import UTCTime, diffUTCTime, nominalDiffTimeToSeconds, picosecondsToDiffTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Data.Time.LocalTime import LocalTime, timeOfDayToTime, timeToTimeOfDay
+from prelude.Graphics.Rendering.Chart.Axis.Types import AxisData, invLinMap, linMap
+
+
+_DAY = 86400 * 10**12
+_epoch = _datetime(1858, 11, 17)
+
+
+case def utctimeFromTV:
+    """
+    utctimeFromTV :: TimeValue t => t -> UTCTime
+    """
+    type(t: T.Any) -> UTCTime
+    case(t `isinstance` UTCTime) = t
+    case(LocalTime(day, tod)) = UTCTime(day, timeOfDayToTime(tod))
+    case(t `isinstance` Day) = UTCTime(t, picosecondsToDiffTime(0))
+    case(t `isinstance` _datetime):
+        since = t.replace(tzinfo=None) - _epoch
+        return UTCTime(
+            ModifiedJulianDay(since.days), picosecondsToDiffTime((since.seconds * 10**6 + since.microseconds) * 10**6)
+        )
+    case(t `isinstance` _date) = utctimeFromTV(_datetime(t.year, t.month, t.day))
+    case(t):
+        raise TypeError(f"can't be plotted: {t!r}")
+
+
+case def tvFromUTCTime:
+    """
+    tvFromUTCTime :: TimeValue t => UTCTime -> t
+    -- of the same type as the first argument
+    """
+    type(like: T.Any, t: UTCTime) -> T.Any
+    case(_ `isinstance` UTCTime, t) = t
+    case(_ `isinstance` LocalTime, UTCTime(day, time)) = LocalTime(day, timeToTimeOfDay(time))
+    case(_ `isinstance` Day, UTCTime(day, _)) = day
+    case(_ `isinstance` _datetime, UTCTime(day, time)) = _epoch + _timedelta(
+        days=day.toModifiedJulianDay, microseconds=time.picoseconds // 10**6
+    )
+    case(_ `isinstance` _date, t) = tvFromUTCTime(_epoch, t).date()
+    case(like, _):
+        raise TypeError(f"can't be plotted: {like!r}")
+
+
+def doubleFromTimeValue(t: T.Any) -> float:
+    """
+    doubleFromTimeValue :: TimeValue t => t -> Double
+    -- in days
+    """
+    utc = utctimeFromTV(t)
+    return utc.utctDay.toModifiedJulianDay + utc.utctDayTime.picoseconds / _DAY
+
+
+def timeValueFromDouble(like: T.Any, d: float) -> T.Any =
+    """
+    timeValueFromDouble :: TimeValue t => Double -> t
+    -- of the same type as the first argument
+    """
+    tvFromUTCTime(like, UTCTime(ModifiedJulianDay(int(d // 1)), picosecondsToDiffTime(round(d % 1 * _DAY))))
+
+
+# Sequences of times:
+
+
+type TimeSeq = UTCTime -> (UTCTime$[]; UTCTime$[])
+type TimeLabelFn = UTCTime -> str
+
+
+union TimeLabelAlignment:
+    """
+    data TimeLabelAlignment = UnderTicks | BetweenTicks
+    """
+    data UnderTicks()
+    data BetweenTicks()
+
+
+def _sequence(start: UTCTime -> UTCTime, move: (int, UTCTime) -> UTCTime) -> TimeSeq:
+    """
+    The times before one (the latest first), and those from it on, given the
+    one that's at it or before it and how to go to others.
+    """
+
+    def times(t: UTCTime) -> (UTCTime$[]; UTCTime$[]):
+        first = start(t)
+        before = first if first < t else move(-1, first)
+        return (iterate(move$(-1), before), iterate(move$(1), move(1, before)))
+
+    return times
+
+
+def secondSeq(seconds_: float) -> TimeSeq:
+    """
+    secondSeq :: NominalDiffTime -> TimeSeq
+    -- every so many seconds, since midnight
+    """
+    step = round(seconds_ * 1000) * 10**9
+
+    def move(n: int, t: UTCTime) -> UTCTime:
+        day, pico = divmod(t.utctDayTime.picoseconds + n * step, _DAY)
+        return UTCTime(ModifiedJulianDay(t.utctDay.toModifiedJulianDay + day), picosecondsToDiffTime(pico))
+
+    return _sequence(
+        t => UTCTime(t.utctDay, picosecondsToDiffTime(t.utctDayTime.picoseconds // step * step)), move
+    )
+
+
+def _midnight(day: Day) -> UTCTime = UTCTime(day, picosecondsToDiffTime(0))
+
+
+#: seconds :: TimeSeq
+seconds: TimeSeq = secondSeq(1)
+#: minutes :: TimeSeq
+minutes: TimeSeq = secondSeq(60)
+#: hours :: TimeSeq
+hours: TimeSeq = secondSeq(3600)
+#: days :: TimeSeq
+days: TimeSeq = secondSeq(86400)
+
+
+def _first_of_month(t: UTCTime) -> UTCTime:
+    year, month, _ = toGregorian(t.utctDay)
+    return _midnight(fromGregorian(year, month, 1))
+
+
+#: months :: TimeSeq
+months: TimeSeq = _sequence(_first_of_month, (n, t) => _midnight(addGregorianMonthsClip(n, t.utctDay)))
+
+#: years :: TimeSeq
+years: TimeSeq = _sequence(
+    t => _midnight(fromGregorian(toGregorian(t.utctDay)[0], 1, 1)),
+    (n, t) => _midnight(addGregorianMonthsClip(12 * n, t.utctDay)),
+)
+
+#: noTime :: TimeSeq
+noTime: TimeSeq = const(((), ()))
+
+
+def _covering(times: TimeSeq, lo: UTCTime, hi: UTCTime) -> UTCTime[]:
+    """
+    coverTS :: TimeSeq -> UTCTime -> UTCTime -> [UTCTime]
+    -- the times between two, and also one before and one after unless those
+    --  are times of the sequence
+    """
+    before, after = times(lo)
+    inside = list(takewhile(t => t <= hi, after))
+    return [
+        *(before$[:1] if not inside or inside[0] != lo else ()),
+        *inside,
+        *(t for t in times(hi)[1]$[:1] if t != hi),
+    ]
+
+
+# Axes:
+
+
+def _with_length(sequence: TimeSeq, times: UTCTime[]) -> UTCTime[] =
+    """With another time, if there's only one."""
+    times if len(times) > 1 else [*times, *sequence(times[0])[1]$[1:2]]
+
+
+def timeValueAxis(
+    ticks: TimeSeq,
+    labels: TimeSeq,
+    show_label: TimeLabelFn,
+    align: TimeLabelAlignment,
+    contexts: TimeSeq,
+    show_context: TimeLabelFn,
+    context_align: TimeLabelAlignment,
+    xs: T.Any[],
+) -> AxisData[T.Any]:
+    """
+    timeValueAxis :: TimeValue t => TimeSeq -> TimeSeq -> TimeLabelFn -> TimeLabelAlignment -> TimeSeq -> TimeLabelFn -> TimeLabelAlignment -> AxisFn t
+    -- when to have small ticks; when to have big ones, with labels; and when
+    --  the labels in the second row change
+    """
+    times = [utctimeFromTV(x) for x in xs] or [_midnight(ModifiedJulianDay(0))]
+    like = xs[0] if xs else times[0]
+    small = _with_length(ticks, _covering(ticks, min(times), max(times)))
+    first, last = small[0], small[-1]
+    big = [t for t in _covering(labels, first, last) if first <= t <= last]
+    convert = tvFromUTCTime$(like)
+
+    def row(show: TimeLabelFn, sequence: TimeSeq, alignment: TimeLabelAlignment) -> (UTCTime; str)[]:
+        starts = _covering(sequence, first, last)
+        return [
+            (at, show(start)) for start, end in zip(starts, starts[1:])
+            for at in [_aligned(alignment, max(start, first), min(end, last))] if first <= at <= last
+        ]
+
+    ends = (first, last)
+    return AxisData(
+        # (dates are at the start of the day, and labels can be in the middle of it)
+        viewport=(range_, t) => linMap(doubleFromTimeValue, ends, range_, t),
+        tropweiv=invLinMap$(timeValueFromDouble$(like), doubleFromTimeValue, ends),
+        ticks=[(convert(t), 2.0) for t in small] + [(convert(t), 5.0) for t in big],
+        labels=[row(show_label, labels, align), row(show_context, contexts, context_align)],
+        grid=[convert(t) for t in big],
+    )
+
+
+case def _aligned:
+    type(align: TimeLabelAlignment, start: UTCTime, end: UTCTime) -> UTCTime
+    case(UnderTicks(), start, _) = start
+    case(BetweenTicks(), start, end) = timeValueFromDouble(
+        start, (doubleFromTimeValue(start) + doubleFromTimeValue(end)) / 2
+    )
+
+
+_under = UnderTicks()
+_between = BetweenTicks()
+_none = (noTime, "", _between)
+_seconds = (seconds, "%M:%S", _between)
+_minutes = (minutes, "%d-%b-%y %H:%M", _between)
+_hours = (hours, "%d-%b-%y %H:00", _between)
+_days = (days, "%d-%b-%y", _between)
+_months = (months, "%b-%y", _between)
+_years = (years, "%Y", _between)
+
+type _Row = (TimeSeq; str; TimeLabelAlignment)
+
+# For up to how many seconds, the ticks, the labels, and the second row's labels
+_scales: (float; TimeSeq; _Row; _Row)[] = [
+    (0.01, secondSeq(0.001), (secondSeq(0.001), "%S%Q", _under), _none),
+    (0.1, secondSeq(0.01), (secondSeq(0.01), "%S%Q", _under), _none),
+    (1, secondSeq(0.01), (secondSeq(0.1), "%S%Q", _under), _seconds),
+    (5, secondSeq(0.1), (seconds, "%M:%S%Q", _under), _seconds),
+    (32, seconds, (seconds, "%Ss", _under), _minutes),
+    (120, seconds, (secondSeq(5), "%Ss", _under), _minutes),
+    (7 * 60, secondSeq(5), (minutes, "%Mm", _under), _hours),
+    (32 * 60, minutes, (minutes, "%Mm", _under), _hours),
+    (90 * 60, minutes, (secondSeq(300), "%Mm", _under), _hours),
+    (4 * 3600, secondSeq(300), (hours, "%H:%M", _under), _days),
+    (32 * 3600, hours, (hours, "%H:%M", _under), _days),
+    (4 * 86400, hours, _days, _none),
+    (12 * 86400, days, (days, "%d-%b", _between), _years),
+    (45 * 86400, days, (days, "%d", _between), _months),
+    (95 * 86400, days, _months, _none),
+    (450 * 86400, months, _months, _none),
+    (735 * 86400, months, (months, "%b", _between), _years),
+    (1800 * 86400, months, _years, _none),
+]
+
+
+def autoTimeValueAxis(xs: T.Any[]) -> AxisData[T.Any]:
+    """
+    autoTimeValueAxis :: TimeValue t => AxisFn t
+    -- from thousandths of seconds to years, whichever fits
+    """
+    times = [utctimeFromTV(x) for x in xs]
+    length = nominalDiffTimeToSeconds(diffUTCTime(max(times), min(times))) if len(set(times)) > 1 else 86400
+    _, ticks, (labels, shown, align), (contexts, shown_context, context_align) = next(
+        filter((def ((most, _, _, _)) => length < most), _scales), (0, years, _years, _none)
+    )
+    show = def (style: str) => formatTime$(defaultTimeLocale, style)
+    return timeValueAxis(ticks, labels, show(shown), align, contexts, show(shown_context), context_align, xs)
+
+
+__all__ = [
+    "utctimeFromTV",
+    "tvFromUTCTime",
+    "doubleFromTimeValue",
+    "timeValueFromDouble",
+    "TimeSeq",
+    "TimeLabelFn",
+    "TimeLabelAlignment",
+    "UnderTicks",
+    "BetweenTicks",
+    "secondSeq",
+    "seconds",
+    "minutes",
+    "hours",
+    "days",
+    "months",
+    "years",
+    "noTime",
+    "timeValueAxis",
+    "autoTimeValueAxis",
+]

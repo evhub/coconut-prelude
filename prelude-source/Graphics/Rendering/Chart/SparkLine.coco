@@ -1,0 +1,118 @@
+"""
+Graphics.Rendering.Chart.SparkLine (the Chart package): small charts without
+axes, that fit in a line of text.
+
+    SparkLine(smoothSpark, [3, 5, 8, 6])
+
+This was made from Hitesh Jasani's library, as Haskell's was.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.Data.Colour import AnyColour
+from prelude.Data.Colour.Names import grey, white
+from prelude.Data.Colour.SRGB import sRGB24read
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, fillPath, withFillStyle, withLineStyle
+from prelude.Graphics.Rendering.Chart.Drawing import solidFillStyle, solidLine, strokePointPath
+from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect, rectPath
+from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable, nullPickFn
+
+
+data SparkOptions(
+    so_smooth: bool = True,
+    so_step: int = 2,
+    so_height: int = 20,
+    so_limits: (float; float) = (0, 100),
+    so_bgColor: AnyColour = white,
+    so_minColor: AnyColour = sRGB24read("#ec4647"),
+    so_maxColor: AnyColour = sRGB24read("#008a17"),
+    so_lastColor: AnyColour = sRGB24read("#257de0"),
+    so_minMarker: bool = True,
+    so_maxMarker: bool = True,
+    so_lastMarker: bool = True,
+):
+    """
+    data SparkOptions = SparkOptions {so_smooth, so_step, so_height, so_limits, so_bgColor, so_minColor, so_maxColor, so_lastColor, so_minMarker, so_maxMarker, so_lastMarker}
+    -- a line or bars, how far apart the values are, and markers for the least,
+    --  the greatest, and the last of them
+    """
+
+
+#: smoothSpark :: SparkOptions
+smoothSpark: SparkOptions = SparkOptions()
+
+#: barSpark :: SparkOptions
+barSpark: SparkOptions = SparkOptions(so_smooth=False)
+
+
+data SparkLine(sl_options: SparkOptions, sl_data: float[]):
+    """
+    data SparkLine = SparkLine {sl_options :: SparkOptions, sl_data :: [Double]}
+    """
+    def __toRenderable__(self) -> Renderable[T.Any] = sparkLineToRenderable(self)
+
+
+def sparkWidth(s: SparkLine) -> int =
+    """
+    sparkWidth :: SparkLine -> Int
+    """
+    4 + s.sl_options.so_step * (len(s.sl_data) - 1) + (0 if s.sl_options.so_smooth else 2 * len(s.sl_data))
+
+
+def sparkSize(s: SparkLine) -> (int; int) =
+    """
+    sparkSize :: SparkLine -> (Int, Int)
+    """
+    (sparkWidth(s), s.sl_options.so_height)
+
+
+def sparkLineToRenderable(s: SparkLine) -> Renderable[T.Any] =
+    """
+    sparkLineToRenderable :: SparkLine -> Renderable ()
+    """
+    Renderable(pure(sparkSize(s)), _ => renderSparkLine(s))
+
+
+@do
+async def renderSparkLine(s: SparkLine) -> BackendProgram[PickFn[T.Any]]:
+    """
+    renderSparkLine :: SparkLine -> BackendProgram (PickFn ())
+    """
+    options = s.sl_options
+    width, height = sparkSize(s)
+    low, high = options.so_limits
+    step = options.so_step + (0 if options.so_smooth else 2)
+    points = [
+        Point(1 + i * step, height - (y - low) * (height - 4) / (high - low + 1)) for i, y in enumerate(s.sl_data)
+    ]
+    box = (x0, y0, x1, y1) => fillPath(rectPath(Rect(Point(x0, y0), Point(x1, y1))))
+    await withFillStyle(solidFillStyle(options.so_bgColor), box(0, 0, width, height))
+    if options.so_smooth:
+        await withLineStyle(solidLine(1, grey), strokePointPath(points))
+    else:
+        await withFillStyle(solidFillStyle(grey), mapM_(p => box(p.x - 1, p.y, p.x + 1, height), points))
+    markers = [
+        (options.so_minMarker, options.so_minColor, max(points, key=.y)),
+        (options.so_maxMarker, options.so_maxColor, min(points, key=.y)),
+        (options.so_lastMarker, options.so_lastColor, points[-1]),
+    ] if points else []
+    await mapM_(
+        (def ((color, p)) => withFillStyle(solidFillStyle(color), box(p.x - 1, p.y - 1, p.x + 1, p.y + 1))),
+        [(color, p) for shown, color, p in markers if shown],
+    )
+    return pure(nullPickFn)
+
+
+__all__ = [
+    "SparkOptions",
+    "smoothSpark",
+    "barSpark",
+    "SparkLine",
+    "sparkWidth",
+    "sparkSize",
+    "sparkLineToRenderable",
+    "renderSparkLine",
+]

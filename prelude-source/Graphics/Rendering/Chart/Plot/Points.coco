@@ -1,0 +1,49 @@
+"""
+Graphics.Rendering.Chart.Plot.Points (the Chart package): points, such as for
+scatter plots.
+
+    PlotPoints("measured", values=[(1, 2.5), (2, 3.1)], style=filledCircles(3, blue))
+"""
+
+from prelude.base.foldable import mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
+from prelude.Graphics.Rendering.Chart.Drawing import PointStyle, drawPoint
+from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+
+
+data PlotPoints[X, Y](title: str = "", values: (X; Y)[] = (), style: PointStyle = PointStyle()):
+    """
+    data PlotPoints x y = PlotPoints {_plot_points_title, _plot_points_style, _plot_points_values}
+    """
+
+    def __toPlot__(self) -> Plot[X, Y] =
+        Plot(
+            place => mapM_(drawPoint$(self.style), [mapXY(place, x, y) for x, y in self.values]),
+            [(self.title, _in_legend$(self.style))],
+            ([x for x, _ in self.values], [y for _, y in self.values]),
+        )
+
+
+#: plot_points_title :: Lens' (PlotPoints x y) String
+plot_points_title: Lens = field("title")
+#: plot_points_style :: Lens' (PlotPoints x y) PointStyle
+plot_points_style: Lens = field("style")
+#: plot_points_values :: Lens' (PlotPoints x y) [(x, y)]
+plot_points_values: Lens = field("values")
+
+
+def _in_legend(style: PointStyle, r: Rect) -> BackendProgram[Unit]:
+    middle = (r.start.y + r.end.y) / 2
+    return mapM_(x => drawPoint(style, Point(x, middle)), [r.start.x, (r.start.x + r.end.x) / 2, r.end.x])
+
+
+__all__ = [
+    "PlotPoints",
+    "plot_points_title",
+    "plot_points_style",
+    "plot_points_values",
+]

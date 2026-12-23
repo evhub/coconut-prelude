@@ -16,5 +16,6 @@ Complete programs that use the prelude:
 - checks: a runner of checks (Tasty and others)
 - chat: a chat room (WebSockets, STM)
 - site: a build program that makes a website out of notes (Shake, Mustache)
+- weather: a command that draws a CSV file of the weather (Chart, Data.Csv)
 - board: a board of tasks in the terminal, whose keys can be changed (Brick)
 """

@@ -1,0 +1,439 @@
+"""
+Diagrams.Backend.Rasterific (the diagrams-rasterific package): drawing diagrams
+as images of pixels.
+
+    unsafePerformIO(renderRasterific("circle.png", mkWidth(400), circle(1) |> fc$(blue)))
+    renderDia(Rasterific(), RasterificOptions(mkWidth(400)), circle(1))  # an Image[PixelRGBA8]
+
+A diagram looks the same as it does as SVG. Its text is drawn with the system's
+fonts: see Diagrams.Backend.Rasterific.Text.
+"""
+
+import typing as T
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, ioError, putStrLn, unsafePerformIO, userError
+from prelude.base.types import Either, Left, Right, Unit, maybe
+from prelude.Codec.Picture import decodeImage, writePng
+from prelude.Codec.Picture.Bitmap import writeBitmap
+from prelude.Codec.Picture.ColorQuant import PaletteOptions, defaultPaletteOptions, palettize
+from prelude.Codec.Picture.Gif import GifLooping, LoopingForever, LoopingNever, LoopingRepeat, encodeGifImages
+from prelude.Codec.Picture.Jpg import encodeJpegAtQuality
+from prelude.Codec.Picture.Tiff import writeTiff
+from prelude.Codec.Picture.Types import Image, PixelRGB8, PixelRGBA8, PixelYCbCr8, convertImage, convertRGBA8
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.ByteString import readFile, writeFile
+from prelude.Diagrams.Attributes import (
+    Dashing,
+    FillOpacity,
+    LineCap,
+    LineCapButt,
+    LineCapRound,
+    LineCapSquare,
+    LineJoin,
+    LineJoinBevel,
+    LineJoinMiter,
+    LineJoinRound,
+    LineMiterLimit,
+    LineWidth,
+    Opacity,
+    StrokeOpacity,
+    _lineCap,
+    _lineJoin,
+    colorToSRGBA,
+)
+from prelude.Diagrams.Backend.Rasterific.Text import fontNamed, texterific, texterific_, textWidth
+from prelude.Diagrams.Core.Compile import renderDia
+from prelude.Diagrams.Core.Style import Style, getAttr
+from prelude.Diagrams.Core.Transform import Transformation, inv
+from prelude.Diagrams.Core.Types import Backend, OpacityGroup, QDiagram, RAnnot, RPrim, RStyle, RTree
+from prelude.Diagrams.Located import Located
+from prelude.Diagrams.Path import Path, pathLocSegments
+from prelude.Diagrams.Segment import Cubic, Linear, Segment
+from prelude.Diagrams.Size import SizeSpec, absolute, specToSize
+from prelude.Diagrams.Trail import isLoop
+from prelude.Diagrams.TwoD.Adjust import adjustDia2D
+from prelude.Diagrams.TwoD.Attributes import (
+    LG,
+    RG,
+    SC,
+    AnyColour,
+    FillTexture,
+    GradPad,
+    GradReflect,
+    GradRepeat,
+    GradientStop,
+    LGradient,
+    LineTexture,
+    RGradient,
+    SpreadMethod,
+    Texture,
+    getFillTexture,
+)
+from prelude.Diagrams.TwoD.Image import DImage, ImageData, ImageNative, ImageRaster, ImageRef
+from prelude.Diagrams.TwoD.Path import Clip, EvenOdd, _fillRule
+from prelude.Diagrams.TwoD.Text import (
+    BaselineText,
+    BoxAlignedText,
+    Font,
+    FontSize,
+    Text,
+    TextAlignment,
+    _fontSlant,
+    _fontWeight,
+    getFontSize,
+)
+from prelude.Diagrams.TwoD.Transform import reflectionY
+from prelude.Graphics.Rasterific import (
+    Cap,
+    CapRound,
+    CapStraight,
+    CubicBezier,
+    Drawing,
+    FillEvenOdd,
+    FillWinding,
+    Join,
+    JoinMiter,
+    JoinRound,
+    Line,
+    Primitive,
+    Sampler,
+    SamplerPad,
+    SamplerReflect,
+    SamplerRepeat,
+    dashedStrokeWithOffset,
+    drawImage,
+    fill,
+    fillWithMethod,
+    printTextAt,
+    renderDrawingAtDpi,
+    withClipping,
+    withGroupOpacity,
+    withTexture,
+    withTransformation,
+)
+from prelude.Graphics.Rasterific.Texture import (
+    linearGradientTexture,
+    radialGradientWithFocusTexture,
+    transformTexture,
+    uniformTexture,
+    withSampler,
+)
+from prelude.Graphics.Rasterific.Transformations import Transformation as RTransformation
+from prelude.Graphics.Text.TrueType import PointSize, fontHeightAtDpi
+from prelude.Linear.Affine import P
+from prelude.Linear.V2 import V2
+from prelude.System.FilePath import takeExtension
+
+
+data RasterificOptions(size: SizeSpec = absolute):
+    """
+    data Options Rasterific V2 n = RasterificOptions { _sizeSpec :: SizeSpec V2 n }
+    -- how large the image is, in pixels
+    """
+
+
+#: sizeSpec :: Lens' (Options Rasterific V2 n) (SizeSpec V2 n)
+sizeSpec = lens(.size, (opts, x) => opts._replace(size=x))
+
+#: how much later a frame of a GIF is shown, in hundredths of a second
+type GifDelay = int
+
+# (with this, fonts' sizes are in pixels)
+_DPI = 72
+
+
+# Styles:
+
+
+def _matrix(t: Transformation) -> RTransformation = RTransformation(t.xx, t.xy, t.dx, t.yx, t.yy, t.dy)
+
+
+def _color(opacity: float, c: AnyColour) -> PixelRGBA8:
+    red, green, blue, alpha = colorToSRGBA(c)
+    return PixelRGBA8(*(min(255, max(0, round(255 * x))) for x in (red, green, blue, alpha * opacity)))
+
+
+case def _sampler:
+    type(spread: SpreadMethod) -> Sampler
+    case(GradPad()) = SamplerPad()
+    case(GradReflect()) = SamplerReflect()
+    case(GradRepeat()) = SamplerRepeat()
+
+
+case def _texture:
+    """A color or a gradient, that can be seen through as much as the opacity says."""
+    type(opacity: float, texture: Texture) -> T.Any
+    case(opacity, SC(c)) = uniformTexture(_color(opacity, c))
+    case(opacity, LG(LGradient(stops, P(start), P(end), t, spread))) =
+        _placed(t, spread, linearGradientTexture(_stops(opacity, stops), start, end))
+    case(opacity, RG(RGradient(stops, P(c0), r0, P(c1), r1, t, spread))):
+        # (a gradient starts in the middle of the inner circle, which gets the first color)
+        circles = [
+            *(stop._replace(fraction=0.0) for stop in stops[:1]),
+            *(stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1) for stop in stops),
+        ]
+        return _placed(t, spread, radialGradientWithFocusTexture(_stops(opacity, circles), c1, r1, c0))
+
+
+def _placed(t: Transformation, spread: SpreadMethod, gradient: T.Any) -> T.Any =
+    transformTexture(_matrix(inv(t)), withSampler(_sampler(spread), gradient))
+
+
+def _stops(opacity: float, stops: GradientStop[]) -> T.List[(float; PixelRGBA8)] =
+    [(stop.fraction, _color(opacity, stop.color)) for stop in stops]
+
+
+def _part[A](style: Style, kind: type, func: T.Any -> A, default: A) -> A = maybe(default, func, getAttr(kind, style))
+
+
+case def _cap:
+    type(cap: LineCap) -> Cap
+    case(LineCapButt()) = CapStraight(0)
+    case(LineCapRound()) = CapRound()
+    case(LineCapSquare()) = CapStraight(1)
+
+
+case def _join:
+    type(join: LineJoin, limit: float) -> Join
+    case(LineJoinMiter(), limit) = JoinMiter(1 / limit if limit > 1 else 1.0)
+    case(LineJoinRound(), _) = JoinRound()
+    case(LineJoinBevel(), _) = JoinMiter(1.0)
+
+
+# Drawing:
+
+
+_nothing: Drawing[Unit] = Drawing.__mempty__()
+
+
+case def _primitive:
+    type(segment: Located[Segment]) -> Primitive
+    case(Located(P(p), Linear(v))) = Line(p, p + v)
+    case(Located(P(p), Cubic(c1, c2, v))) = CubicBezier(p, p + c1, p + c2, p + v)
+
+
+def _primitives(path: Path) -> T.List[T.List[Primitive]] =
+    [list(map(_primitive, segments)) for segments in pathLocSegments(path)]
+
+
+def _stroked(style: Style, opacity: float, path: Path) -> Drawing[Unit]:
+    """The line of a path."""
+    width = _part(style, LineWidth, .getLineWidth, 0.0)
+    texture = _part(style, LineTexture, .getLineTexture, None)
+    if not width or texture is None:
+        return _nothing
+    lengths, offset = _part(style, Dashing, x => (x.lengths, x.offset), ((), 0.0))
+    join = _join(style |> view$(_lineJoin), _part(style, LineMiterLimit, .getLineMiterLimit, 10.0))
+    cap = _cap(style |> view$(_lineCap))
+    drawn = dashedStrokeWithOffset(offset, lengths, width, join, (cap, cap), _primitives(path))
+    return withTexture(_texture(opacity * _part(style, StrokeOpacity, .getStrokeOpacity, 1.0), texture), drawn)
+
+
+def _filled(style: Style, opacity: float, path: Path) -> Drawing[Unit]:
+    """What's inside of a path, which it only has if it's all loops."""
+    texture = _part(style, FillTexture, getFillTexture, None)
+    if texture is None or not all(map(isLoop, path.trails)):
+        return _nothing
+    rule = FillEvenOdd() if style |> view$(_fillRule) |> (. `isinstance` EvenOdd) else FillWinding()
+    return withTexture(
+        _texture(opacity * _part(style, FillOpacity, .getFillOpacity, 1.0), texture),
+        fillWithMethod(rule, _primitives(path)),
+    )
+
+
+case def _drawn_prim:
+    type(style: Style, prim: T.Any) -> Drawing[Unit]
+    case(style, class Path() as path):
+        opacity = _part(style, Opacity, .getOpacity, 1.0)
+        return _filled(style, opacity, path).__mappend__(_stroked(style, opacity, path))
+    case(style, Text(t, alignment, s)):
+        font_ = fontNamed(
+            _part(style, Font, .getFont, "sans-serif"), style |> view$(_fontSlant), style |> view$(_fontWeight)
+        )
+        size = _part(style, FontSize, getFontSize, 1.0)
+        upright = t.__mappend__(reflectionY)
+        fill_ = _part(style, FillTexture, getFillTexture ..> .__transform__(inv(upright)), None)
+        opacity = _part(style, Opacity, .getOpacity, 1.0) * _part(style, FillOpacity, .getFillOpacity, 1.0)
+        return _nothing if fill_ is None else withTransformation(_matrix(upright), withTexture(
+            _texture(opacity, fill_), printTextAt(font_, PointSize(size), _start(alignment, font_, size, s), s)
+        ))
+    case(style, DImage(contents, w, h, t)):
+        opacity = _part(style, Opacity, .getOpacity, 1.0)
+        drawn = withTransformation(
+            _matrix(t.__mappend__(reflectionY)), drawImage(_pixels(contents), 0, V2(-w / 2, -h / 2))
+        )
+        return drawn if opacity == 1 else withGroupOpacity(round(255 * opacity), drawn)
+    case(_, drawing `isinstance` Drawing) = drawing
+    case(style, x if x `defines` "__render__") = _drawn_prim(style, method(x, "__render__")(Rasterific()))
+    case(_, x) = noInstance("Renderable", x, "__render__")
+
+
+case def _start:
+    """Where a text's baseline starts, if its origin is somewhere in the box around it."""
+    type(alignment: TextAlignment, font: T.Any, size: float, s: str) -> V2[float]
+    case(BaselineText(), _, _, _) = V2(0.0, 0.0)
+    case(BoxAlignedText(x, y), font, size, s):
+        above, below = fontHeightAtDpi(font, _DPI, PointSize(size))
+        return V2(-x * textWidth(font, size, s), y * above - (1 - y) * below)
+
+
+case def _pixels:
+    """An image, which is read now if it's only a link to a file."""
+    type(contents: ImageData) -> Image[PixelRGBA8]
+    case(ImageRaster(contents, _)):
+        match decodeImage(contents):
+            case Right(img):
+                return convertRGBA8(img)
+            case Left(e):
+                raise ValueError(f"Diagrams.Backend.Rasterific: {e}")
+    case(ImageRef(path)) = _pixels(ImageRaster(unsafePerformIO(readFile(path)), ""))
+    case(ImageNative(img)) = convertRGBA8(img)
+
+
+def _drawn(style: Style, tree: RTree) -> Drawing[Unit]:
+    def below(inner: Style) -> Drawing[Unit] = reduce(
+        (drawing, t) => drawing.__mappend__(_drawn(inner, t)), tree.subForest, _nothing
+    )
+
+    match tree.rootLabel:
+        case RPrim(prim):
+            return _drawn_prim(style, prim)
+        case RStyle(inner):
+            # (what clips is only in one place, however many things are in it)
+            clips = _part(inner, Clip, .paths, ())
+            return reduce(
+                (drawing, path) => withClipping(fill(_primitives(path)), drawing),
+                clips,
+                below(style.__mappend__(inner))
+            )
+        case RAnnot(OpacityGroup(opacity)):
+            return withGroupOpacity(round(255 * opacity), below(style))
+        case _:
+            return below(style)
+
+
+class Rasterific(Backend):
+    """
+    data Rasterific = Rasterific
+    -- which gives an Image PixelRGBA8, from RasterificOptions
+    """
+
+    def __adjustDia__(self, options: RasterificOptions, d: QDiagram) -> (RasterificOptions; Transformation; QDiagram):
+        size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))
+        return (RasterificOptions(size), t.__mappend__(reflectionY), adjusted)
+
+    def __renderRTree__(self, options: RasterificOptions, tree: RTree) -> Image[PixelRGBA8]:
+        w, h = specToSize(100, options.size)
+        return renderDrawingAtDpi(
+            max(1, round(w)), max(1, round(h)), _DPI, PixelRGBA8(0, 0, 0, 0), _drawn(Style(), tree)
+        )
+
+
+#: type B = Rasterific
+B = Rasterific
+
+
+# Files:
+
+
+def renderRasterific(path: str, size: SizeSpec, d: QDiagram) -> IO[Unit]:
+    """
+    renderRasterific :: TypeableFloat n => FilePath -> SizeSpec V2 n -> QDiagram Rasterific V2 n Any -> IO ()
+    -- as a PNG, a TIFF, a BMP, or a JPEG, by what the file's name ends in, or
+    --  a PNG otherwise. (There are no PDFs.)
+    """
+    if takeExtension(path).lower() == ".pdf":
+        return ioError(userError("renderRasterific: PDFs aren't supported"))
+    img = renderDia(Rasterific(), RasterificOptions(size), d)
+    match takeExtension(path).lower():
+        case ".tif" | ".tiff":
+            return writeTiff(path, img)
+        case ".bmp":
+            return writeBitmap(path, img)
+        case ".jpg" | ".jpeg":
+            return writeJpeg(80, path, img)
+        case _:
+            return writePng(path, img)
+
+
+def writeJpeg(quality: int, path: str, img: Image[PixelRGBA8]) -> IO[Unit] =
+    """
+    writeJpeg :: Word8 -> FilePath -> Result Rasterific V2 n -> IO ()
+    -- with a quality from 0 to 100. What's transparent is white, since JPEGs
+    --  can't be. (In Haskell, it's black.)
+    """
+    writeFile(path, encodeJpegAtQuality(quality, convertImage(PixelYCbCr8, _opaque(img))))
+
+
+def _opaque(img: Image[PixelRGBA8]) -> Image[PixelRGB8]:
+    """An image on something white."""
+    width, height = img.imageWidth, img.imageHeight
+    white = PixelRGB8(255, 255, 255)
+    return renderDrawingAtDpi(width, height, _DPI, white, drawImage(img, 0, V2(0, 0)))
+
+
+def rasterRgb8(size: SizeSpec, d: QDiagram) -> Image[PixelRGB8] =
+    """
+    rasterRgb8 :: TypeableFloat n => SizeSpec V2 n -> QDiagram Rasterific V2 n Any -> Image PixelRGB8
+    -- on something white, if it isn't on anything else
+    """
+    _opaque(renderDia(Rasterific(), RasterificOptions(size), d))
+
+
+def rasterGif(
+    size: SizeSpec, looping: GifLooping, options: PaletteOptions, frames: (QDiagram; GifDelay)$[]
+) -> Either[str, bytes]:
+    """
+    rasterGif
+        :: TypeableFloat n
+        => SizeSpec V2 n -> GifLooping -> PaletteOptions -> [(QDiagram Rasterific V2 n Any, Int)]
+        -> Either String ByteString
+    -- an animation, from diagrams and how long each is shown
+    """
+
+    def frame(d: QDiagram, delay: GifDelay) -> (Image[T.Any]; GifDelay; Image[T.Any]):
+        img, palette = palettize(options, rasterRgb8(size, d))
+        return (palette, delay, img)
+
+    return encodeGifImages(looping, list(starmap(frame, frames)))
+
+
+def animatedGif(path: str, size: SizeSpec, looping: GifLooping, delay: GifDelay, ds: QDiagram$[]) -> IO[Unit]:
+    """
+    animatedGif
+        :: TypeableFloat n
+        => FilePath -> SizeSpec V2 n -> GifLooping -> GifDelay -> [QDiagram Rasterific V2 n Any] -> IO ()
+    -- the frames of an animation come from Data.Active's simulate:
+    --
+    --     animatedGif("spin.gif", mkWidth(200), LoopingForever(), 4, simulate(25, spinning))
+    """
+    match rasterGif(size, looping, defaultPaletteOptions, ((d, delay) for d in ds)):
+        case Right(contents):
+            return writeFile(path, contents)
+        case Left(e):
+            return putStrLn(e)
+
+
+__all__ = [
+    "Rasterific",
+    "B",
+    "RasterificOptions",
+    "sizeSpec",
+    "renderRasterific",
+    "writeJpeg",
+    "GifDelay",
+    "GifLooping",
+    "LoopingNever",
+    "LoopingForever",
+    "LoopingRepeat",
+    "animatedGif",
+    "texterific",
+    "texterific_",
+    "PaletteOptions",
+    "defaultPaletteOptions",
+    "rasterGif",
+    "rasterRgb8",
+]

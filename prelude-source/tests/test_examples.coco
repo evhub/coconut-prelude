@@ -4,6 +4,7 @@ import io
 import os
 import re
 import typing as T
+from itertools import islice, repeat
 
 import pytest
 
@@ -11,10 +12,27 @@ from prelude import IO, Just, Left, Right, bind, either, error, mapM, nothing, p
 from prelude.Graphics.Vty import KDown, KEnter, KEsc
 from prelude.base.do_notation import do
 from prelude.base.io import unIO
+from prelude.Codec.Midi import importFile, Midi, NoteOn
 from prelude.Codec.Picture import decodeGifImages, LoopingForever, pixels, writeGifAnimation
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.examples import bank, board, bouncing, chat, checks, drawing, jobs, language, library, links, site, todo
+from prelude.examples import (
+    bank,
+    board,
+    bouncing,
+    canon,
+    chat,
+    checks,
+    drawing,
+    jobs,
+    language,
+    library,
+    links,
+    site,
+    todo,
+    weather,
+)
+from prelude.Euterpea import renderSF
 from prelude.examples.report import main as report_main
 from prelude.Data.Time import fromGregorian
 from prelude.Database.Persist.Sqlite import runSqlite
@@ -80,6 +98,37 @@ def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     sales.write_text("region,product,amount\nNorth,Tea,lots\n")
     assert raised(() => unIO(withArgs([str(sales)], report_main))) `isinstance` SystemExit
     assert "expected Double" in capsys.readouterr().err
+
+
+def test_weather(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    days = tmp_path / "weather.csv"
+    days.write_text("day,low,high,rain\n" + "".join(f"2025-03-{d:02},{d / 2},{d + 3},{d % 4}\n" for d in range(1, 29)))
+    drawn = tmp_path / "weather.svg"
+    unIO(withArgs([str(days), "-o", str(drawn)], weather.main))
+    texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text())
+    assert {"Temperature", "Rain", "each day", "mean of the week", "°C", "mm"} <= {*texts}
+    assert "Mar-25" in texts or "2025" in texts, texts
+    days.write_text("day,low\n2025-03-01,3\n")
+    assert raised(() => unIO(withArgs([str(days)], weather.main))) `isinstance` SystemExit
+    assert "high" in capsys.readouterr().err
+
+
+def test_canon(tmp_path: T.Any) -> None:
+    path = tmp_path / "canon.mid"
+    unIO(canon.write(str(path), 1))
+    match unIO(importFile(str(path))):
+        case Right(Midi(_, _, tracks)):
+            notes = [[(m.channel, m.key) for _, m in track if m `isinstance` NoteOn] for track in tracks]
+            assert [len(track) for track in notes] == [32] * 4
+            assert [track[0][1] for track in notes] == [72, 60, 60, 48]
+            assert len({channel for track in notes for channel, _ in track}) == 4
+        case other:
+            assert False, other
+    # as sound, it's louder once there's more than one voice
+    duration, sound = renderSF(canon.canon(1), canon.players)
+    assert duration == pytest.approx(22.4)
+    heard = [*islice(sound.run(2000.0, repeat(())), 20_000)]
+    assert 0.1 < max(heard[:1000]) < 0.3 < max(heard[10_000:20_000]) < 1
 
 
 def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:

@@ -1,0 +1,140 @@
+"""
+Graphics.Rendering.Chart.Plot.Vectors (the Chart package): vector fields, drawn
+as arrows.
+
+    plotVectorField(PlotVectors("wind", mapf=(x, y) => (-y, x), grid=grid))
+"""
+
+import math
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour import transparent
+from prelude.Graphics.Rendering.Chart.Axis.Types import fromValue, toValue
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, withLineStyle
+from prelude.Graphics.Rendering.Chart.Backend.Types import LineCapSquare, LineStyle
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    PointShapeArrowHead,
+    PointStyle,
+    defaultColorSeq,
+    drawPoint,
+    solidLine,
+    strokePointPath,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import Point, PointMapFn, Rect, psub, pvadd, vangle, vlen, vscale
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+
+
+data VectorStyle(
+    line_style: LineStyle = solidLine(2, defaultColorSeq$[0])._replace(cap=LineCapSquare()),
+    head_style: PointStyle = PointStyle(defaultColorSeq$[0], transparent, 2, 4, PointShapeArrowHead(0)),
+):
+    """
+    data VectorStyle = VectorStyle {_vector_line_style :: LineStyle, _vector_head_style :: PointStyle}
+    """
+
+
+#: vector_line_style :: Lens' VectorStyle LineStyle
+vector_line_style: Lens = field("line_style")
+#: vector_head_style :: Lens' VectorStyle PointStyle
+vector_head_style: Lens = field("head_style")
+
+
+data PlotVectors[X, Y](
+    title: str = "",
+    values: ((X; Y); (X; Y))[] = (),
+    style: VectorStyle = VectorStyle(),
+    scale: float = 1.0,
+    grid: (X; Y)[] = (),
+    mapf: (X, Y) -> (X; Y) = (x, y) => (x, y),
+):
+    """
+    data PlotVectors x y = PlotVectors {_plot_vectors_title, _plot_vectors_style, _plot_vectors_scale, _plot_vectors_grid, _plot_vectors_mapf, _plot_vectors_values}
+    -- starts and their vectors, and also mapf's vector for each of the grid's
+    --  points. A scale of 1 makes the longest fit between the first two
+    --  starts, and with 0 they're as long as they are
+    """
+    def __toPlot__(self) -> Plot[X, Y] = plotVectorField(self)
+
+
+#: plot_vectors_title :: Lens' (PlotVectors x y) String
+plot_vectors_title: Lens = field("title")
+#: plot_vectors_style :: Lens' (PlotVectors x y) VectorStyle
+plot_vectors_style: Lens = field("style")
+#: plot_vectors_scale :: Lens' (PlotVectors x y) Double
+plot_vectors_scale: Lens = field("scale")
+#: plot_vectors_grid :: Lens' (PlotVectors x y) [(x, y)]
+plot_vectors_grid: Lens = field("grid")
+#: plot_vectors_mapf :: Lens' (PlotVectors x y) ((x, y) -> (x, y))
+plot_vectors_mapf: Lens = field("mapf")
+#: plot_vectors_values :: Lens' (PlotVectors x y) [((x, y), (x, y))]
+plot_vectors_values: Lens = field("values")
+
+
+def _all_values(p: PlotVectors) -> ((T.Any; T.Any); (T.Any; T.Any))[] =
+    [*p.values, *(((x, y), p.mapf(x, y)) for x, y in p.grid)]
+
+
+def plotVectorField[X, Y](p: PlotVectors[X, Y]) -> Plot[X, Y]:
+    """
+    plotVectorField :: (PlotValue x, PlotValue y) => PlotVectors x y -> Plot x y
+    """
+    # (Haskell's has the vectors themselves on the axes, rather than their starts)
+    starts = [start for start, _ in _all_values(p)]
+    return Plot(
+        _render$(p),
+        [(p.title, r => _arrow(p.style, *_legend_ends(r)))],
+        ([x for x, _ in starts], [y for _, y in starts]),
+    )
+
+
+def _plus(a: T.Any, b: T.Any) -> T.Any = fromValue(a, toValue(a) + toValue(b))
+
+
+def _render(p: PlotVectors, place: PointMapFn[T.Any, T.Any]) -> BackendProgram[Unit]:
+    ends = [
+        (mapXY(place, x, y), mapXY(place, _plus(x, dx), _plus(y, dy))) for (x, y), (dx, dy) in _all_values(p)
+    ]
+    arrows = [(start, psub(end, start)) for start, end in ends if start != end]
+    longest = max((vlen(v) for _, v in arrows), default=1.0)
+    spacing = vlen(psub(arrows[1][0], arrows[0][0])) if len(arrows) > 1 else longest
+    factor = 1 + p.scale * (spacing / longest - 1)
+    return mapM_((def ((start, v)) => _arrow(p.style, start, pvadd(start, vscale(factor, v)))), arrows)
+
+
+@do
+async def _arrow(style: VectorStyle, start: Point, end: Point) -> BackendProgram[Unit]:
+    way = psub(end, start)
+    angle, length, radius = vangle(way), vlen(way), style.head_style.radius
+    turned = match style.head_style.shape:
+        case PointShapeArrowHead(more) = PointShapeArrowHead(more + angle)
+        case shape = shape
+    tail = pvadd(start, vscale(max(0.0, 1 - 1.5 * radius / length), way)) if length else start
+    await withLineStyle(style.line_style, strokePointPath([start, tail]))
+    return drawPoint(
+        style.head_style._replace(shape=turned),
+        Point(end.x - radius * math.cos(angle), end.y - radius * math.sin(angle)),
+    )
+
+
+def _legend_ends(r: Rect) -> (Point; Point) =
+    (Point(r.start.x, (r.start.y + r.end.y) / 2), Point(r.end.x, (r.start.y + r.end.y) / 2))
+
+
+__all__ = [
+    "VectorStyle",
+    "vector_line_style",
+    "vector_head_style",
+    "PlotVectors",
+    "plot_vectors_title",
+    "plot_vectors_style",
+    "plot_vectors_scale",
+    "plot_vectors_grid",
+    "plot_vectors_mapf",
+    "plot_vectors_values",
+    "plotVectorField",
+]

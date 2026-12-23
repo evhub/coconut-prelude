@@ -1,0 +1,70 @@
+"""
+Euterpea.IO.Audio.IO (the Euterpea package): WAVE files from signals.
+
+    outFile("a.wav", 2, envLine(1, 2, 0) * oscFixed(440))
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Codec.Wav import exportFile
+from prelude.Data.Audio import Audio, _samples_to
+from prelude.Euterpea.IO.Audio.Types import AudRate, SigFun, collapse, numChans
+
+
+def _samples(d: float, sf: SigFun[T.Any, T.Any], rate: float) -> T.Any$[] =
+    _itertools.islice(sf.run(rate, _itertools.repeat(())), int(d * rate))
+
+
+def toSamples(d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate) -> float$[] =
+    """
+    toSamples :: (AudioSample a, Clock p) => Double -> Signal p () a -> [Double]
+    -- that many seconds of a signal, with its channels' samples by turns
+    """
+    flatten(map(collapse, _samples(d, sf, rate)))
+
+
+def maxSample(d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate) -> float =
+    """
+    maxSample :: (AudioSample a, Clock p) => Double -> Signal p () a -> Double
+    -- how loud the loudest of them is
+    """
+    max(map(abs, toSamples(d, sf, rate)), default=0.0)
+
+
+def _audio(normalize: bool, d: float, sf: SigFun[T.Any, T.Any], rate: float) -> Audio:
+    found = list(_samples(d, sf, rate))
+    # (silence can be 0 for any number of channels)
+    channels = max(map(numChans, found), default=1)
+    samples = [x for y in found for x in (y if y `isinstance` tuple else (y,) * channels)]
+    loudest = max(map(abs, samples), default=0.0) if normalize else 1.0
+    return Audio(
+        int(rate), channels, _samples_to("i", [0.999 * max(-1.0, min(1.0, x / max(loudest, 1.0))) for x in samples])
+    )
+
+
+def outFile(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate) -> IO[Unit] =
+    """
+    outFile :: (AudioSample a, Clock p) => String -> Double -> Signal p () a -> IO ()
+    -- writes that many seconds of a signal to a WAVE file. What's louder
+    --  than 1 is cut off
+    """
+    IO(() => _audio(False, d, sf, rate)).__bind__(exportFile$(path))
+
+
+def outFileNorm(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate) -> IO[Unit] =
+    """
+    outFileNorm :: (AudioSample a, Clock p) => String -> Double -> Signal p () a -> IO ()
+    -- quieter as a whole, if any of it is louder than 1
+    """
+    IO(() => _audio(True, d, sf, rate)).__bind__(exportFile$(path))
+
+
+__all__ = [
+    "toSamples",
+    "maxSample",
+    "outFile",
+    "outFileNorm",
+]

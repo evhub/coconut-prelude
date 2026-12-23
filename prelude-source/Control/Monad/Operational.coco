@@ -1,0 +1,254 @@
+"""
+Control.Monad.Operational (the operational package): a monad made from a list
+of instructions, whose meaning an interpreter gives.
+
+    union StackInstr:
+        data Push(x: int)
+        data Pop()
+
+    def push(x) = singleton(Push(x))
+    pop = singleton(Pop())
+
+    @do
+    async def add():
+        x = await pop
+        y = await pop
+        return push(x + y)
+
+    case def interpret:
+        type(program: ProgramView, stack: int[]) -> int[]
+        case(Return(_), stack) = stack
+        case(Then(Push(x), k), stack) = interpret(view(k(())), [x, *stack])
+        case(Then(Pop(), k), [x] + stack) = interpret(view(k(x)), stack)
+
+    interpret(view(add()), [2, 3]) == [5]
+
+An instruction is any value, and a program is told its result by whatever
+interprets it. view(program) is the program's first step: Return(x) if it's
+over, or Then(instruction, k) (Haskell's :>>=), where k gives the rest of the
+program from the instruction's result. A ProgramT also has a monad below it,
+whose actions lift puts in between the instructions. Unlike with
+Control.Monad.Free, instructions don't have to be functors.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, Pure, asActionOf, bind, liftIO, pure
+from prelude.base.trampoline import Bind
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+data _Instr(instr: T.Any):
+    """An instruction, as what a ProgramT does."""
+
+
+data ProgramT[I, M, A](action: T.Any) from Monadic[A]:
+    """
+    data ProgramT instr m a
+    -- a program of instructions, and of the actions of a monad m
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> ProgramT[T.Any, T.Any, B] = ProgramT(Pure(x))
+
+    def __fmap__[B](self, func: A -> B) -> ProgramT[I, M, B] = self.__bind__(a => ProgramT(Pure(func(a))))
+
+    def __bind__[B](self, func: A -> ProgramT[I, M, B]) -> ProgramT[I, M, B] = ProgramT(Bind(self, func))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> ProgramT = ProgramT(m)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> ProgramT = ProgramT(liftIO(io))
+
+    def __repr__(self) -> str = "<ProgramT>"
+
+
+type Program[I, A] = ProgramT[I, Identity, A]
+
+
+union ProgramViewT[I, M, A] from Monadic[A]:
+    """
+    data ProgramViewT instr m a where
+        Return :: a -> ProgramViewT instr m a
+        (:>>=) :: instr b -> (b -> ProgramT instr m a) -> ProgramViewT instr m a
+    -- the first step of a program (Then is Haskell's :>>=)
+    """
+    data Return(x: A)
+    data Then(instr: I, cont: T.Any -> ProgramT[I, M, A])
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> ProgramViewT = Return(x)
+
+        def __fmap__(self, func: T.Any -> T.Any) -> ProgramViewT = self.__bind__(func ..> Return)
+
+        case def __bind__:
+            type(self, func: T.Any -> T.Any) -> ProgramViewT
+            case(Return(x), func) = func(x)
+            case(Then(instr, cont), func) = Then(instr, x => cont(x).__bind__(unviewT .. func))
+
+
+type ProgramView[I, A] = ProgramViewT[I, Identity, A]
+
+type _Stack = T.Tuple[T.Any, ...]
+
+
+data _Lifted(action: T.Any, conts: _Stack):
+    """A program that has got to an action of the monad below it."""
+
+
+data _Rest(conts: _Stack):
+    """The rest of a program, as a continuation."""
+
+    def __call__(self, x: T.Any) -> ProgramT = ProgramT(Bind(ProgramT(Pure(x)), self))
+
+
+_nullProgram: ProgramT = ProgramT(Pure(()))
+
+
+def _asProgram(m: T.Any) -> ProgramT = m if m `isinstance` ProgramT else m `asActionOf` _nullProgram
+
+
+def _advance(m: ProgramT, conts: _Stack) -> ProgramViewT | _Lifted:
+    match m.action:
+        case Bind(inner, cont):
+            return _advance(_asProgram(inner), (cont, conts))
+        case _Instr(instr):
+            return Then(instr, _Rest(conts))
+        case Pure(x):
+            return _apply(x, conts)
+        case action:
+            return _Lifted(action, conts)
+
+
+case def _apply:
+    """The rest of the program, given x."""
+    type(x: T.Any, conts: _Stack) -> ProgramViewT | _Lifted
+    case(x, conts if not conts) = Return(x)
+    case(x, (_Rest(inner), rest) if not inner) = _apply(x, rest)
+    case(x, (_Rest(inner), rest)) = _apply(x, (inner[0], (_Rest(inner[1]), rest)))
+    case(x, conts) = _advance(_asProgram(conts[0](x)), conts[1])
+
+
+def singleton(instr: T.Any) -> ProgramT[T.Any, T.Any, T.Any] =
+    """
+    singleton :: instr a -> ProgramT instr m a
+    -- the program of one instruction
+    """
+    ProgramT(_Instr(instr))
+
+
+def view(m: T.Any) -> ProgramView[T.Any, T.Any] =
+    """
+    view :: Program instr a -> ProgramView instr a
+    -- the program's first step
+    """
+    _through(_advance(_asProgram(m), ()))
+
+
+case def _through:
+    """Does a Program's lifted actions, which are Identity's."""
+    type(step: ProgramViewT | _Lifted) -> ProgramViewT
+    case(_Lifted(action, conts)) = _through(_apply(runIdentity(action `asActionOf` Identity(None)), conts))
+    case(step) = step
+
+
+def viewT(m: T.Any) -> T.Any =
+    """
+    viewT :: Monad m => ProgramT instr m a -> m (ProgramViewT instr m a)
+    -- does the actions before the program's first instruction
+    """
+    _viewed(_advance(_asProgram(m), ()))
+
+
+case def _viewed:
+    type(step: ProgramViewT | _Lifted) -> T.Any
+    case(_Lifted(action, conts)) = action `bind` (x => _viewed(_apply(x, conts)))
+    case(step) = pure(step)
+
+
+case def unviewT:
+    """
+    unviewT :: Monad m => ProgramViewT instr m a -> ProgramT instr m a
+    -- the program that starts with a step
+    """
+    type(step: T.Any) -> ProgramT
+    case(Return(x)) = ProgramT(Pure(x))
+    case(Then(instr, cont)) = singleton(instr).__bind__(cont)
+    case(step) = unviewT(step `asActionOf` Return(None))
+
+
+def interpretWithMonad(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    interpretWithMonad :: Monad m => (forall a. instr a -> m a) -> Program instr b -> m b
+    -- does each instruction as an action of a monad
+    """
+    _interpret(func, interpretWithMonad$(func), view(m))
+
+
+def interpretWithMonadT(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    interpretWithMonadT :: Monad m => (forall x. instr x -> m x) -> ProgramT instr m a -> m a
+    -- does each instruction as an action of the monad below the program
+    """
+    viewT(m) `bind` _interpret$(func, interpretWithMonadT$(func))
+
+
+case def _interpret:
+    type(func: T.Any -> T.Any, go: T.Any -> T.Any, step: ProgramViewT) -> T.Any
+    case(_, _, Return(x)) = pure(x)
+    case(func, go, Then(instr, cont)) = func(instr) `bind` (cont ..> go)
+
+
+def liftProgram(m: T.Any) -> ProgramT =
+    """
+    liftProgram :: Monad m => Program instr a -> ProgramT instr m a
+    -- a program with any monad below it
+    """
+    mapInstr(ident, _purely(_asProgram(m)))
+
+
+def _purely(m: ProgramT) -> ProgramT:
+    match m.action:
+        case Bind(inner, cont):
+            return ProgramT(Bind(_purely(_asProgram(inner)), cont ..> _asProgram ..> _purely))
+        case Pure(_) | _Instr(_):
+            return m
+        case action:
+            return ProgramT(Pure(runIdentity(action `asActionOf` Identity(None))))
+
+
+def mapInstr(func: T.Any -> T.Any, m: T.Any) -> ProgramT =
+    """
+    mapInstr :: Monad m => (forall x. instr1 x -> instr2 x) -> ProgramT instr1 m a -> ProgramT instr2 m a
+    -- a program with every instruction translated
+    """
+    _mapped(func, _asProgram(m))
+
+
+def _mapped(func: T.Any -> T.Any, m: ProgramT) -> ProgramT:
+    match m.action:
+        case Bind(inner, cont):
+            return ProgramT(Bind(_mapped(func, _asProgram(inner)), cont ..> _asProgram ..> _mapped$(func)))
+        case _Instr(instr):
+            return ProgramT(_Instr(func(instr)))
+        case _:
+            return m
+
+
+__all__ = [
+    "ProgramT",
+    "Program",
+    "singleton",
+    "ProgramViewT",
+    "Return",
+    "Then",
+    "ProgramView",
+    "view",
+    "viewT",
+    "unviewT",
+    "interpretWithMonad",
+    "interpretWithMonadT",
+    "liftProgram",
+    "mapInstr",
+]

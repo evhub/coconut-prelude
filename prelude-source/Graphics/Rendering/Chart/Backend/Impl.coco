@@ -1,0 +1,144 @@
+"""
+Graphics.Rendering.Chart.Backend.Impl (the Chart package): programs that draw
+charts, whose instructions a backend interprets.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Unit
+from prelude.Control.Monad.Operational import Program, singleton
+from prelude.Graphics.Rendering.Chart.Backend.Types import AlignmentFns, FillStyle, FontStyle, LineStyle, TextSize
+from prelude.Graphics.Rendering.Chart.Geometry import Matrix, Path, Point, Rect
+
+
+union ChartBackendInstr:
+    """
+    data ChartBackendInstr a where
+        StrokePath     :: Path -> ChartBackendInstr ()
+        FillPath       :: Path -> ChartBackendInstr ()
+        GetTextSize    :: String -> ChartBackendInstr TextSize
+        DrawText       :: Point -> String -> ChartBackendInstr ()
+        GetAlignments  :: ChartBackendInstr AlignmentFns
+        WithTransform  :: Matrix -> Program ChartBackendInstr a -> ChartBackendInstr a
+        WithFontStyle  :: FontStyle -> Program ChartBackendInstr a -> ChartBackendInstr a
+        WithFillStyle  :: FillStyle -> Program ChartBackendInstr a -> ChartBackendInstr a
+        WithLineStyle  :: LineStyle -> Program ChartBackendInstr a -> ChartBackendInstr a
+        WithClipRegion :: Rect -> Program ChartBackendInstr a -> ChartBackendInstr a
+    """
+    data StrokePath(path: Path)
+    data FillPath(path: Path)
+    data GetTextSize(text: str)
+    data DrawText(point: Point, text: str)
+    data GetAlignments()
+    data WithTransform(matrix: Matrix, program: T.Any)
+    data WithFontStyle(font_style: FontStyle, program: T.Any)
+    data WithFillStyle(fill_style: FillStyle, program: T.Any)
+    data WithLineStyle(line_style: LineStyle, program: T.Any)
+    data WithClipRegion(rect: Rect, program: T.Any)
+
+
+type BackendProgram[A] = Program[ChartBackendInstr, A]
+
+
+def strokePath(path: Path) -> BackendProgram[Unit] =
+    """
+    strokePath :: Path -> BackendProgram ()
+    -- draws lines along a path
+    """
+    singleton(StrokePath(path))
+
+
+def fillPath(path: Path) -> BackendProgram[Unit] =
+    """
+    fillPath :: Path -> BackendProgram ()
+    -- fills the inside of a path
+    """
+    singleton(FillPath(path))
+
+
+def textSize(text: str) -> BackendProgram[TextSize] =
+    """
+    textSize :: String -> BackendProgram TextSize
+    """
+    singleton(GetTextSize(text))
+
+
+def drawText(p: Point, text: str) -> BackendProgram[Unit] =
+    """
+    drawText :: Point -> String -> BackendProgram ()
+    -- draws text whose baseline starts at a point
+    """
+    singleton(DrawText(p, text))
+
+
+def withTransform[A](matrix: Matrix, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withTransform :: Matrix -> BackendProgram a -> BackendProgram a
+    """
+    singleton(WithTransform(matrix, program))
+
+
+def withFontStyle[A](style: FontStyle, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withFontStyle :: FontStyle -> BackendProgram a -> BackendProgram a
+    """
+    singleton(WithFontStyle(style, program))
+
+
+def withFillStyle[A](style: FillStyle, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withFillStyle :: FillStyle -> BackendProgram a -> BackendProgram a
+    """
+    singleton(WithFillStyle(style, program))
+
+
+def withLineStyle[A](style: LineStyle, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withLineStyle :: LineStyle -> BackendProgram a -> BackendProgram a
+    """
+    singleton(WithLineStyle(style, program))
+
+
+def withClipRegion[A](rect: Rect, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withClipRegion :: Rect -> BackendProgram a -> BackendProgram a
+    -- draws only what's inside of a rectangle
+    """
+    singleton(WithClipRegion(rect, program))
+
+
+_alignments: BackendProgram[AlignmentFns] = singleton(GetAlignments())
+
+#: getPointAlignFn :: BackendProgram (Point -> Point)
+getPointAlignFn: BackendProgram[Point -> Point] = fmap(.afPointAlignFn, _alignments)
+
+#: getCoordAlignFn :: BackendProgram (Point -> Point)
+getCoordAlignFn: BackendProgram[Point -> Point] = fmap(.afCoordAlignFn, _alignments)
+
+
+__all__ = [
+    "ChartBackendInstr",
+    "StrokePath",
+    "FillPath",
+    "GetTextSize",
+    "DrawText",
+    "GetAlignments",
+    "WithTransform",
+    "WithFontStyle",
+    "WithFillStyle",
+    "WithLineStyle",
+    "WithClipRegion",
+    "BackendProgram",
+    "strokePath",
+    "fillPath",
+    "textSize",
+    "drawText",
+    "withTransform",
+    "withFontStyle",
+    "withFillStyle",
+    "withLineStyle",
+    "withClipRegion",
+    "getPointAlignFn",
+    "getCoordAlignFn",
+]

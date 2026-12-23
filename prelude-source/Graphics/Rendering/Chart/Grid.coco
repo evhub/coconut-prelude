@@ -1,0 +1,331 @@
+"""
+Graphics.Rendering.Chart.Grid (the Chart package): tables whose columns and
+rows are as big as what's in them needs, and share the room that's left.
+
+    gridToRenderable(aboveN([
+        besideN([tval(title), tval(legend)]),
+        weights((1, 1), tspan(plot, (2, 1))),
+    ]))
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
+from prelude.Graphics.Rendering.Chart.Drawing import alignFillPoint, withTranslation
+from prelude.Graphics.Rendering.Chart.Geometry import Point, RectSize
+from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable, nullPickFn, toRenderable
+
+operator .|.
+operator ./.
+
+type Span = (int; int)
+type SpaceWeight = (float; float)
+
+
+union Grid[A]:
+    """
+    data Grid a
+        = Value (a, Span, SpaceWeight)
+        | Above (Grid a) (Grid a) Size
+        | Beside (Grid a) (Grid a) Size
+        | Overlay (Grid a) (Grid a) Size
+        | Empty
+        | Null
+    """
+    data Value(value: A, span: Span, weight: SpaceWeight)
+    data Above(top: Grid[A], bottom: Grid[A], size: (int; int))
+    data Beside(left: Grid[A], right: Grid[A], size: (int; int))
+    data Overlay(over: Grid[A], under: Grid[A], size: (int; int))
+    data Empty()
+    data Null()
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Grid[B]
+            case(Value(x, span, weight), func) = Value(func(x), span, weight)
+            case(Above(a, b, size), func) = Above(a.__fmap__(func), b.__fmap__(func), size)
+            case(Beside(a, b, size), func) = Beside(a.__fmap__(func), b.__fmap__(func), size)
+            case(Overlay(a, b, size), func) = Overlay(a.__fmap__(func), b.__fmap__(func), size)
+            case(Empty(), _) = Empty()
+            case(Null(), _) = Null()
+
+        case def __toRenderable__:
+            type(self) -> Renderable[T.Any]
+            case(grid) = gridToRenderable(grid.__fmap__(toRenderable))
+
+
+case def _size_of:
+    type(grid: Grid) -> (int; int)
+    case(Null()) = (0, 0)
+    case(Empty()) = (1, 1)
+    case(Value(_, _, _)) = (1, 1)
+    case(Above(_, _, size) or Beside(_, _, size) or Overlay(_, _, size)) = size
+
+
+def width(grid: Grid) -> int =
+    """
+    width :: Grid a -> Int
+    -- its number of columns
+    """
+    _size_of(grid)[0]
+
+
+def height(grid: Grid) -> int =
+    """
+    height :: Grid a -> Int
+    """
+    _size_of(grid)[1]
+
+
+def tval[A](x: A) -> Grid[A] =
+    """
+    tval :: a -> Grid a
+    -- one cell, which only gets as much room as it needs (see weights)
+    """
+    Value(x, (1, 1), (0, 0))
+
+
+def tspan[A](x: A, span: Span) -> Grid[A] =
+    """
+    tspan :: a -> Span -> Grid a
+    -- one cell that goes on over others
+    """
+    Value(x, span, (1, 1))
+
+
+#: empty :: Grid a
+#: -- one cell, with nothing in it
+empty: Grid[T.Any] = Empty()
+
+#: nullt :: Grid a
+#: -- without any cells
+nullt: Grid[T.Any] = Null()
+
+
+case def above[A]:
+    """
+    above :: Grid a -> Grid a -> Grid a
+    (./.) = above
+    """
+    type(a: Grid[A], b: Grid[A]) -> Grid[A]
+    case(Null(), b) = b
+    case(a, Null()) = a
+    case(a, b) = Above(a, b, (max(width(a), width(b)), height(a) + height(b)))
+
+
+case def beside[A]:
+    """
+    beside :: Grid a -> Grid a -> Grid a
+    (.|.) = beside
+    """
+    type(a: Grid[A], b: Grid[A]) -> Grid[A]
+    case(Null(), b) = b
+    case(a, Null()) = a
+    case(a, b) = Beside(a, b, (width(a) + width(b), max(height(a), height(b))))
+
+
+case def overlay[A]:
+    """
+    overlay :: Grid a -> Grid a -> Grid a
+    -- the first is on top
+    """
+    type(a: Grid[A], b: Grid[A]) -> Grid[A]
+    case(Null(), b) = b
+    case(a, Null()) = a
+    case(a, b) = Overlay(a, b, (max(width(a), width(b)), max(height(a), height(b))))
+
+
+def (a: Grid) .|. (b: Grid) -> Grid = beside(a, b)
+
+
+def (a: Grid) ./. (b: Grid) -> Grid = above(a, b)
+
+
+def aboveN[A](grids: Grid[A]$[]) -> Grid[A] =
+    """
+    aboveN :: [Grid a] -> Grid a
+    """
+    reduce(above, grids, nullt)
+
+
+def besideN[A](grids: Grid[A]$[]) -> Grid[A] =
+    """
+    besideN :: [Grid a] -> Grid a
+    """
+    reduce(beside, grids, nullt)
+
+
+def wideAbove[A](x: A, grid: Grid[A]) -> Grid[A] =
+    """
+    wideAbove :: a -> Grid a -> Grid a
+    -- with something above all of its columns
+    """
+    above(Value(x, (width(grid), 1), (0, 0)), grid)
+
+
+def aboveWide[A](grid: Grid[A], x: A) -> Grid[A] =
+    """
+    aboveWide :: Grid a -> a -> Grid a
+    """
+    above(grid, Value(x, (width(grid), 1), (0, 0)))
+
+
+def tallBeside[A](x: A, grid: Grid[A]) -> Grid[A] =
+    """
+    tallBeside :: a -> Grid a -> Grid a
+    -- with something to the left of all of its rows
+    """
+    beside(Value(x, (1, height(grid)), (0, 0)), grid)
+
+
+def besideTall[A](grid: Grid[A], x: A) -> Grid[A] =
+    """
+    besideTall :: Grid a -> a -> Grid a
+    """
+    beside(grid, Value(x, (1, height(grid)), (0, 0)))
+
+
+def fullOverlayUnder[A](x: A, grid: Grid[A]) -> Grid[A] =
+    """
+    fullOverlayUnder :: a -> Grid a -> Grid a
+    """
+    overlay(grid, tspan(x, _size_of(grid)))
+
+
+def fullOverlayOver[A](x: A, grid: Grid[A]) -> Grid[A] =
+    """
+    fullOverlayOver :: a -> Grid a -> Grid a
+    """
+    overlay(tspan(x, _size_of(grid)), grid)
+
+
+case def weights[A]:
+    """
+    weights :: SpaceWeight -> Grid a -> Grid a
+    -- how much of the width and height that's left each cell gets
+    """
+    type(weight: SpaceWeight, grid: Grid[A]) -> Grid[A]
+    case(weight, Value(x, span, _)) = Value(x, span, weight)
+    case(weight, Above(a, b, size)) = Above(weights(weight, a), weights(weight, b), size)
+    case(weight, Beside(a, b, size)) = Beside(weights(weight, a), weights(weight, b), size)
+    case(weight, Overlay(a, b, size)) = Overlay(weights(weight, a), weights(weight, b), size)
+    case(_, grid) = grid
+
+
+# Drawing:
+
+
+case def _cells:
+    """Every value, and its column and row."""
+    type(x: int, y: int, grid: Grid) -> (int; int; Value)$[]
+    case(x, y, class Value() as cell) = [(x, y, cell)]
+    case(x, y, Above(a, b, _)) = _cells(x, y, a) :: _cells(x, y + height(a), b)
+    case(x, y, Beside(a, b, _)) = _cells(x, y, a) :: _cells(x + width(a), y, b)
+    case(x, y, Overlay(a, b, _)) = _cells(x, y, a) :: _cells(x, y, b)
+    case(_, _, _) = []
+
+
+data _Tracks(sizes: float[], weights: float[]):
+    """How big columns (or rows) have to be, and how much they get of what's left."""
+
+    def borders(self, room: float) -> float[]:
+        """Where each of them starts, and where the last one ends."""
+        total = sum(self.weights)
+        extra = (room - sum(self.sizes)) / total if total else 0
+        return tuple(scan((+), (size + extra * w for size, w in zip(self.sizes, self.weights)), 0))
+
+
+def _tracks(amount: int, sized: (int; int; float; float)[]) -> _Tracks:
+    """From each cell's place, span, size, and weight; what spans several isn't counted."""
+    alone = [(at, size, weight) for at, span, size, weight in sized if span == 1]
+    return _Tracks(
+        [max((size for at, size, _ in alone if at == i), default=0) for i in range(amount)],
+        [max((weight for at, _, weight in alone if at == i), default=0) for i in range(amount)],
+    )
+
+
+@do
+async def _sizes(grid: Grid[Renderable]) -> BackendProgram[(_Tracks; _Tracks)]:
+    cells = tuple(_cells(0, 0, grid))
+    sizes: RectSize[] = await traverse((def ((_, _, cell)) => cell.value.minsize), cells)
+    sized = [(x, y, cell.span, size, cell.weight) for (x, y, cell), size in zip(cells, sizes)]
+    return pure((
+        _tracks(width(grid), [(x, span[0], size[0], weight[0]) for x, _, span, size, weight in sized]),
+        _tracks(height(grid), [(y, span[1], size[1], weight[1]) for _, y, span, size, weight in sized]),
+    ))
+
+
+def gridToRenderable[A](grid: Grid[Renderable[A]]) -> Renderable[A] =
+    """
+    gridToRenderable :: Grid (Renderable a) -> Renderable a
+    """
+    Renderable(
+        _sizes(grid).__fmap__((def ((columns, rows)) => (sum(columns.sizes), sum(rows.sizes)))),
+        size => _sizes(grid).__bind__(
+            (def ((columns, rows)) => _draw(columns.borders(size[0]), rows.borders(size[1]), 0, 0, grid))
+        ),
+    )
+
+
+case def _draw:
+    type(xs: float[], ys: float[], i: int, j: int, grid: Grid[Renderable]) -> BackendProgram[PickFn[T.Any]]
+    case(xs, ys, i, j, Value(r, (across, down), _)) = _draw_cell(
+        r, Point(xs[i], ys[j]), Point(xs[min(i + across, len(xs) - 1)], ys[min(j + down, len(ys) - 1)])
+    )
+    case(xs, ys, i, j, Above(a, b, _)) = _both(
+        (_, y) => y < ys[j + height(a)], _draw(xs, ys, i, j, a), _draw(xs, ys, i, j + height(a), b)
+    )
+    case(xs, ys, i, j, Beside(a, b, _)) = _both(
+        (x, _) => x < xs[i + width(a)], _draw(xs, ys, i, j, a), _draw(xs, ys, i + width(a), j, b)
+    )
+    case(xs, ys, i, j, Overlay(a, b, _)) = _draw(xs, ys, i, j, b).__bind__(
+        under => _draw(xs, ys, i, j, a).__fmap__(over => p => over(p).__alt__(under(p)))
+    )
+    case(_, _, _, _, _) = pure(nullPickFn)
+
+
+def _both(first: (float, float) -> bool, a: BackendProgram, b: BackendProgram) -> BackendProgram[PickFn[T.Any]] =
+    a.__bind__(pick_a => b.__fmap__(pick_b => p => (pick_a if first(p.x, p.y) else pick_b)(p)))
+
+
+@do
+async def _draw_cell(r: Renderable, start: Point, end: Point) -> BackendProgram[PickFn[T.Any]]:
+    p = await alignFillPoint(start)
+    q = await alignFillPoint(end)
+    pick = await withTranslation(p, r.render((q.x - p.x, q.y - p.y)))
+    return pure(at => pick(Point(at.x - p.x, at.y - p.y)))
+
+
+__all__ = [
+    "Span",
+    "SpaceWeight",
+    "Grid",
+    "Value",
+    "Above",
+    "Beside",
+    "Overlay",
+    "Empty",
+    "Null",
+    "width",
+    "height",
+    "tval",
+    "tspan",
+    "empty",
+    "nullt",
+    "above",
+    "beside",
+    "overlay",
+    "aboveN",
+    "besideN",
+    "wideAbove",
+    "aboveWide",
+    "tallBeside",
+    "besideTall",
+    "fullOverlayUnder",
+    "fullOverlayOver",
+    "weights",
+    "gridToRenderable",
+]

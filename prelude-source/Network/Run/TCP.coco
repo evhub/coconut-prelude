@@ -1,0 +1,177 @@
+"""
+Network.Run.TCP (the network-run package): clients and servers of connections.
+
+    @do
+    async def echo(s: Socket) -> IO[Unit]:
+        message = await recv(s, 1024)
+        return sendAll(s, message) `seqM` echo(s) if message else pure(())
+
+    runTCPServer(Just("127.0.0.1"), "3000", echo)
+    runTCPClient("127.0.0.1", "3000", s => sendAll(s, b"hello") `seqM` recv(s, 1024))
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Control.Exception import bracket, mask
+from prelude.Control.Monad.STM import STM
+from prelude.Network.Run.Core import (
+    Connections,
+    ServerSettings,
+    defaultServerSettings,
+    forkConnection,
+    newConnections,
+    nextConnection,
+    openClientSocket,
+    openClientSocketWith,
+    openClientSocketWithOptions,
+    openClientSocketWithOpts,
+    openTCPServerSocket,
+    openTCPServerSocketWithOptions,
+    openTCPServerSocketWithOpts,
+    resolve,
+    stopConnectionsAfter,
+    stopper,
+)  # NOQA (re-exported)
+from prelude.Network.Socket import (
+    AI_ADDRCONFIG,
+    AI_PASSIVE,
+    AddrInfo,
+    HostName,
+    ServiceName,
+    Socket,
+    Stream,
+    close,
+)
+
+
+# Servers:
+
+
+def runTCPServer(host: Maybe[HostName], port: ServiceName, server: Socket -> IO[T.Any]) -> IO[Unit] =
+    """
+    runTCPServer :: Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO ()
+    -- runs the server on each connection, in a thread of its own, until this
+    --  thread is interrupted. A connection's socket is closed after it
+    """
+    runTCPServerWithSettings(defaultServerSettings, host, port, server)
+
+
+def runTCPServerWithSettings(
+    settings: ServerSettings, host: Maybe[HostName], port: ServiceName, server: Socket -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    runTCPServerWithSettings :: ServerSettings -> Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO ()
+    -- (it also ends once the action that settingsInstallShutdownHandler is
+    --  given is run, when the connections have ended)
+    """
+    resolve(Stream, host, port, [AI_PASSIVE()]).__bind__(info => (
+        bracket(openTCPServerSocket(info), close, s => _serve(settings, close(s), s, server))
+    ))
+
+
+def runTCPServerWithSocket(s: Socket, server: Socket -> IO[T.Any]) -> IO[Unit] =
+    """
+    runTCPServerWithSocket :: Socket -> (Socket -> IO a) -> IO ()
+    -- with one that's listening already, and isn't closed
+    """
+    runTCPServerWithSocketAndSettings(defaultServerSettings, s, server)
+
+
+def runTCPServerWithSocketAndSettings(settings: ServerSettings, s: Socket, server: Socket -> IO[T.Any]) -> IO[Unit] =
+    """
+    runTCPServerWithSocketAndSettings :: ServerSettings -> Socket -> (Socket -> IO a) -> IO ()
+    """
+    _serve(settings, IO.__pure__(()), s, server)
+
+
+def _serve(settings: ServerSettings, stopped: IO[Unit], s: Socket, server: Socket -> IO[T.Any]) -> IO[Unit]:
+    @do
+    async def served() -> IO[Unit]:
+        stop = await stopper(settings)
+        conns = await newConnections
+        return stopConnectionsAfter(settings, conns, _accept_all(settings, conns, stop, s, server) `seqM` stopped)
+
+    return served()
+
+
+def _accept_all(
+    settings: ServerSettings, conns: Connections, stop: STM[Unit], s: Socket, server: Socket -> IO[T.Any],
+) -> IO[Unit]:
+    # (masked, since a socket would never be closed if something were thrown
+    # before its thread has it; waiting can still be interrupted)
+    @do
+    async def one() -> IO[bool]:
+        match await nextConnection(settings, stop, s):
+            case Nothing():
+                return IO.__pure__(False)
+            case Just((conn, peer)):
+                return forkConnection(settings, conns, settings.settingsClose, conn, peer, server(conn)).__fmap__(
+                    _ => True
+                )
+
+    return mask(_ => one()).__bind__(
+        more => _accept_all(settings, conns, stop, s, server) if more else IO.__pure__(())
+    )
+
+
+# Clients:
+
+
+data Settings(
+    settingsOpenClientSocket: AddrInfo -> IO[Socket] = openClientSocket,
+    settingsSelectAddrInfo: AddrInfo[] -> AddrInfo = .[0],
+):
+    """
+    data Settings
+        settingsOpenClientSocket :: Settings -> AddrInfo -> IO Socket
+        settingsSelectAddrInfo :: Settings -> NonEmpty AddrInfo -> AddrInfo
+    """
+
+
+#: defaultSettings :: Settings
+defaultSettings: Settings = Settings()
+
+
+def runTCPClient[A](host: HostName, port: ServiceName, client: Socket -> IO[A]) -> IO[A] =
+    """
+    runTCPClient :: HostName -> ServiceName -> (Socket -> IO a) -> IO a
+    -- the client's result, with a connection that's closed after it
+    """
+    runTCPClientWithSettings(defaultSettings, host, port, client)
+
+
+def runTCPClientWithSettings[A](
+    settings: Settings, host: HostName, port: ServiceName, client: Socket -> IO[A],
+) -> IO[A] =
+    """
+    runTCPClientWithSettings :: Settings -> HostName -> ServiceName -> (Socket -> IO a) -> IO a
+    """
+    resolve(Stream, Just(host), port, [AI_ADDRCONFIG()], settings.settingsSelectAddrInfo).__bind__(info => (
+        bracket(settings.settingsOpenClientSocket(info), close, client)
+    ))
+
+
+__all__ = [
+    "ServerSettings",
+    "defaultServerSettings",
+    "openClientSocket",
+    "openClientSocketWith",
+    "openClientSocketWithOptions",
+    "openClientSocketWithOpts",
+    "openTCPServerSocket",
+    "openTCPServerSocketWithOptions",
+    "openTCPServerSocketWithOpts",
+    "resolve",
+    "runTCPServer",
+    "runTCPServerWithSettings",
+    "runTCPServerWithSocket",
+    "runTCPServerWithSocketAndSettings",
+    "Settings",
+    "defaultSettings",
+    "runTCPClient",
+    "runTCPClientWithSettings",
+]

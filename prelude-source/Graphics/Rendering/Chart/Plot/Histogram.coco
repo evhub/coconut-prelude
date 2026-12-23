@@ -1,0 +1,142 @@
+"""
+Graphics.Rendering.Chart.Plot.Histogram (the Chart package): histograms.
+
+    histToPlot(defaultPlotHist._replace(title="heights", values=heights, bins=30))
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.types import Maybe, Unit, nothing
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Maybe import fromMaybe
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    fillPath,
+    strokePath,
+    withFillStyle,
+    withLineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import FillStyle, LineStyle
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    alignFillPath,
+    alignStrokePath,
+    defaultColorSeq,
+    solidFillStyle,
+    solidLine,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, Path, PointMapFn, polyline, rectPath
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+from prelude.Numeric.Histogram import binBounds, histWithBins
+
+
+data PlotHist[X, Y](
+    title: str = "",
+    values: X[] = (),
+    bins: int = 20,
+    no_zeros: bool = False,
+    range: Maybe[(X; X)] = nothing,
+    drop_lines: bool = False,
+    line_style: LineStyle = solidLine(1, defaultColorSeq$[0]),
+    fill_style: FillStyle = solidFillStyle(defaultColorSeq$[0]),
+    norm_func: (float, int) -> Y = (_, n) => n,
+):
+    """
+    data PlotHist x y = PlotHist {_plot_hist_title, _plot_hist_bins, _plot_hist_values, _plot_hist_no_zeros, _plot_hist_range, _plot_hist_drop_lines, _plot_hist_fill_style, _plot_hist_line_style, _plot_hist_norm_func}
+    -- where norm_func gives a bar's height, from the total area and how many
+    --  values it has
+    """
+    def __toPlot__(self) -> Plot[X, Y] = histToPlot(self)
+
+
+#: plot_hist_title :: Lens' (PlotHist x y) String
+plot_hist_title: Lens = field("title")
+#: plot_hist_bins :: Lens' (PlotHist x y) Int
+plot_hist_bins: Lens = field("bins")
+#: plot_hist_values :: Lens' (PlotHist x y) [x]
+plot_hist_values: Lens = field("values")
+#: plot_hist_no_zeros :: Lens' (PlotHist x y) Bool
+plot_hist_no_zeros: Lens = field("no_zeros")
+#: plot_hist_range :: Lens' (PlotHist x y) (Maybe (x, x))
+plot_hist_range: Lens = field("range")
+#: plot_hist_drop_lines :: Lens' (PlotHist x y) Bool
+plot_hist_drop_lines: Lens = field("drop_lines")
+#: plot_hist_line_style :: Lens' (PlotHist x y) LineStyle
+plot_hist_line_style: Lens = field("line_style")
+#: plot_hist_fill_style :: Lens' (PlotHist x y) FillStyle
+plot_hist_fill_style: Lens = field("fill_style")
+#: plot_hist_norm_func :: Lens' (PlotHist x y) (Double -> Int -> y)
+plot_hist_norm_func: Lens = field("norm_func")
+
+
+#: defaultPlotHist :: PlotHist x Int
+#: -- how many values each bin has
+defaultPlotHist: PlotHist[float, int] = PlotHist()
+
+#: defaultFloatPlotHist :: PlotHist x Double
+defaultFloatPlotHist: PlotHist[float, float] = PlotHist(norm_func=(_, n) => float(n))
+
+#: defaultNormedPlotHist :: PlotHist x Double
+#: -- with a total area of one
+defaultNormedPlotHist: PlotHist[float, float] = PlotHist(norm_func=(total, n) => n / total)
+
+
+type _Bin = ((float; float); T.Any)
+
+
+def histToBins(h: PlotHist) -> _Bin[]:
+    """
+    histToBins :: (RealFrac x, Num y, Ord y) => PlotHist x y -> [((x, x), y)]
+    """
+    lo, hi = fromMaybe((min(h.values, default=0), max(h.values, default=0)), h.range)
+    area = (hi - lo) / h.bins * len(h.values)
+    counted = histWithBins(binBounds(lo, hi, h.bins), ((1, x) for x in h.values)) if h.values else ()
+    bins = [(ends, h.norm_func(area, n)) for ends, n in counted]
+    return [(ends, y) for ends, y in bins if y > 0 or not h.no_zeros]
+
+
+def histToPlot(h: PlotHist) -> Plot[T.Any, T.Any]:
+    """
+    histToPlot :: (RealFrac x, Num y, Ord y) => PlotHist x y -> Plot x y
+    """
+    bins = histToBins(h)
+    return Plot(
+        _render$(h, bins),
+        [(h.title, r => withFillStyle(h.fill_style, fillPath(rectPath(r))))],
+        ([x for ends, _ in bins for x in ends], [0, *(y for _, y in bins)] if bins else []),
+    )
+
+
+@do
+async def _render(h: PlotHist, bins: _Bin[], place: PointMapFn[T.Any, T.Any]) -> BackendProgram[Unit]:
+    outline = polyline([mapXY(place, x, y) for x, y in [
+        *((x, 0) for (x, _), _ in bins[:1]),
+        *((x, y) for ends, y in bins for x in ends),
+        *((x, 0) for (_, x), _ in bins[-1:]),
+    ]])
+    inside = Path(tuple(
+        step for (x, _), y in bins[1:]
+        for step in (MoveTo(mapXY(place, x, 0)), LineTo(mapXY(place, x, y))) if h.drop_lines
+    ))
+    await withFillStyle(h.fill_style, alignFillPath(outline).__bind__(fillPath))
+    return withLineStyle(h.line_style, alignStrokePath(outline.__mappend__(inside)).__bind__(strokePath))
+
+
+__all__ = [
+    "PlotHist",
+    "plot_hist_title",
+    "plot_hist_bins",
+    "plot_hist_values",
+    "plot_hist_no_zeros",
+    "plot_hist_range",
+    "plot_hist_drop_lines",
+    "plot_hist_line_style",
+    "plot_hist_fill_style",
+    "plot_hist_norm_func",
+    "defaultPlotHist",
+    "defaultFloatPlotHist",
+    "defaultNormedPlotHist",
+    "histToBins",
+    "histToPlot",
+]

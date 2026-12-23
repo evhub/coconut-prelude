@@ -1,0 +1,1635 @@
+"""
+Euterpea.Music (the Euterpea package): music as a data type.
+
+    line([c(4, qn), e(4, qn), g(4, hn)]) | chord([c(3, wn), g(3, wn)])
+
+m1 + m2 is one after the other (:+:), m1 | m2 is both at once (:=:), and
+m1 & m2 is both until either ends (/=:). as_ is A sharp, since Python has
+another use for its name.
+"""
+
+import math as _math
+import itertools as _itertools
+import typing as T
+
+from prelude.base.foldable import foldr, foldr1
+from prelude.base.num import Rational
+from prelude.base.show import showParen, showsPrec
+
+
+type AbsPitch = int
+type Octave = int
+type Dur = Rational | int
+type Volume = int
+
+
+class _Named:
+    """
+    What the types that have a value for each of some names share: the
+    values are in order, and shown as their names.
+    """
+    name: str
+    number: int
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        (self.name+.) if self.number >= 0 else (
+            showParen(d > 10, (type(self).__custom__ + " " + .) <.. showsPrec(11, self.name))  # type: ignore
+        )
+
+    def __fromEnum__(self) -> int = self.number
+
+    def __lt__(self, other: T.Any) -> bool = self.number < other.number
+    def __le__(self, other: T.Any) -> bool = self.number <= other.number
+    def __gt__(self, other: T.Any) -> bool = self.number > other.number
+    def __ge__(self, other: T.Any) -> bool = self.number >= other.number
+
+
+# Pitches:
+
+
+data PitchClass(name: str, number: int) from _Named:
+    """
+    data PitchClass = Cff | Cf | C | Dff | Cs | Df | Css | D | ... | B | Bs | Bss
+    -- f is flat, and s is sharp
+    """
+
+
+Cff: PitchClass = PitchClass("Cff", 0)
+Cf: PitchClass = PitchClass("Cf", 1)
+C: PitchClass = PitchClass("C", 2)
+Dff: PitchClass = PitchClass("Dff", 3)
+Cs: PitchClass = PitchClass("Cs", 4)
+Df: PitchClass = PitchClass("Df", 5)
+Css: PitchClass = PitchClass("Css", 6)
+D: PitchClass = PitchClass("D", 7)
+Eff: PitchClass = PitchClass("Eff", 8)
+Ds: PitchClass = PitchClass("Ds", 9)
+Ef: PitchClass = PitchClass("Ef", 10)
+Fff: PitchClass = PitchClass("Fff", 11)
+Dss: PitchClass = PitchClass("Dss", 12)
+E: PitchClass = PitchClass("E", 13)
+Ff: PitchClass = PitchClass("Ff", 14)
+Es: PitchClass = PitchClass("Es", 15)
+F: PitchClass = PitchClass("F", 16)
+Gff: PitchClass = PitchClass("Gff", 17)
+Ess: PitchClass = PitchClass("Ess", 18)
+Fs: PitchClass = PitchClass("Fs", 19)
+Gf: PitchClass = PitchClass("Gf", 20)
+Fss: PitchClass = PitchClass("Fss", 21)
+G: PitchClass = PitchClass("G", 22)
+Aff: PitchClass = PitchClass("Aff", 23)
+Gs: PitchClass = PitchClass("Gs", 24)
+Af: PitchClass = PitchClass("Af", 25)
+Gss: PitchClass = PitchClass("Gss", 26)
+A: PitchClass = PitchClass("A", 27)
+Bff: PitchClass = PitchClass("Bff", 28)
+As: PitchClass = PitchClass("As", 29)
+Bf: PitchClass = PitchClass("Bf", 30)
+Ass: PitchClass = PitchClass("Ass", 31)
+B: PitchClass = PitchClass("B", 32)
+Bs: PitchClass = PitchClass("Bs", 33)
+Bss: PitchClass = PitchClass("Bss", 34)
+
+#: type Pitch = (PitchClass, Octave)
+type Pitch = (PitchClass; Octave)
+
+
+# Everything that can be said about how music is played:
+
+
+data Mode(name: str, number: int) from _Named:
+    """
+    data Mode = Major | Minor | Ionian | Dorian | ... | CustomMode String
+    """
+    __custom__ = "CustomMode"
+
+
+Major: Mode = Mode("Major", 0)
+Minor: Mode = Mode("Minor", 1)
+Ionian: Mode = Mode("Ionian", 2)
+Dorian: Mode = Mode("Dorian", 3)
+Phrygian: Mode = Mode("Phrygian", 4)
+Lydian: Mode = Mode("Lydian", 5)
+Mixolydian: Mode = Mode("Mixolydian", 6)
+Aeolian: Mode = Mode("Aeolian", 7)
+Locrian: Mode = Mode("Locrian", 8)
+
+
+def CustomMode(name: str) -> Mode = Mode(name, -1)
+
+
+data InstrumentName(name: str, number: int) from _Named:
+    """
+    data InstrumentName = AcousticGrandPiano | BrightAcousticPiano | ... | Percussion | CustomInstrument String
+    -- General MIDI's
+    """
+    __custom__ = "CustomInstrument"
+
+
+AcousticGrandPiano: InstrumentName = InstrumentName("AcousticGrandPiano", 0)
+BrightAcousticPiano: InstrumentName = InstrumentName("BrightAcousticPiano", 1)
+ElectricGrandPiano: InstrumentName = InstrumentName("ElectricGrandPiano", 2)
+HonkyTonkPiano: InstrumentName = InstrumentName("HonkyTonkPiano", 3)
+RhodesPiano: InstrumentName = InstrumentName("RhodesPiano", 4)
+ChorusedPiano: InstrumentName = InstrumentName("ChorusedPiano", 5)
+Harpsichord: InstrumentName = InstrumentName("Harpsichord", 6)
+Clavinet: InstrumentName = InstrumentName("Clavinet", 7)
+Celesta: InstrumentName = InstrumentName("Celesta", 8)
+Glockenspiel: InstrumentName = InstrumentName("Glockenspiel", 9)
+MusicBox: InstrumentName = InstrumentName("MusicBox", 10)
+Vibraphone: InstrumentName = InstrumentName("Vibraphone", 11)
+Marimba: InstrumentName = InstrumentName("Marimba", 12)
+Xylophone: InstrumentName = InstrumentName("Xylophone", 13)
+TubularBells: InstrumentName = InstrumentName("TubularBells", 14)
+Dulcimer: InstrumentName = InstrumentName("Dulcimer", 15)
+HammondOrgan: InstrumentName = InstrumentName("HammondOrgan", 16)
+PercussiveOrgan: InstrumentName = InstrumentName("PercussiveOrgan", 17)
+RockOrgan: InstrumentName = InstrumentName("RockOrgan", 18)
+ChurchOrgan: InstrumentName = InstrumentName("ChurchOrgan", 19)
+ReedOrgan: InstrumentName = InstrumentName("ReedOrgan", 20)
+Accordion: InstrumentName = InstrumentName("Accordion", 21)
+Harmonica: InstrumentName = InstrumentName("Harmonica", 22)
+TangoAccordion: InstrumentName = InstrumentName("TangoAccordion", 23)
+AcousticGuitarNylon: InstrumentName = InstrumentName("AcousticGuitarNylon", 24)
+AcousticGuitarSteel: InstrumentName = InstrumentName("AcousticGuitarSteel", 25)
+ElectricGuitarJazz: InstrumentName = InstrumentName("ElectricGuitarJazz", 26)
+ElectricGuitarClean: InstrumentName = InstrumentName("ElectricGuitarClean", 27)
+ElectricGuitarMuted: InstrumentName = InstrumentName("ElectricGuitarMuted", 28)
+OverdrivenGuitar: InstrumentName = InstrumentName("OverdrivenGuitar", 29)
+DistortionGuitar: InstrumentName = InstrumentName("DistortionGuitar", 30)
+GuitarHarmonics: InstrumentName = InstrumentName("GuitarHarmonics", 31)
+AcousticBass: InstrumentName = InstrumentName("AcousticBass", 32)
+ElectricBassFingered: InstrumentName = InstrumentName("ElectricBassFingered", 33)
+ElectricBassPicked: InstrumentName = InstrumentName("ElectricBassPicked", 34)
+FretlessBass: InstrumentName = InstrumentName("FretlessBass", 35)
+SlapBass1: InstrumentName = InstrumentName("SlapBass1", 36)
+SlapBass2: InstrumentName = InstrumentName("SlapBass2", 37)
+SynthBass1: InstrumentName = InstrumentName("SynthBass1", 38)
+SynthBass2: InstrumentName = InstrumentName("SynthBass2", 39)
+Violin: InstrumentName = InstrumentName("Violin", 40)
+Viola: InstrumentName = InstrumentName("Viola", 41)
+Cello: InstrumentName = InstrumentName("Cello", 42)
+Contrabass: InstrumentName = InstrumentName("Contrabass", 43)
+TremoloStrings: InstrumentName = InstrumentName("TremoloStrings", 44)
+PizzicatoStrings: InstrumentName = InstrumentName("PizzicatoStrings", 45)
+OrchestralHarp: InstrumentName = InstrumentName("OrchestralHarp", 46)
+Timpani: InstrumentName = InstrumentName("Timpani", 47)
+StringEnsemble1: InstrumentName = InstrumentName("StringEnsemble1", 48)
+StringEnsemble2: InstrumentName = InstrumentName("StringEnsemble2", 49)
+SynthStrings1: InstrumentName = InstrumentName("SynthStrings1", 50)
+SynthStrings2: InstrumentName = InstrumentName("SynthStrings2", 51)
+ChoirAahs: InstrumentName = InstrumentName("ChoirAahs", 52)
+VoiceOohs: InstrumentName = InstrumentName("VoiceOohs", 53)
+SynthVoice: InstrumentName = InstrumentName("SynthVoice", 54)
+OrchestraHit: InstrumentName = InstrumentName("OrchestraHit", 55)
+Trumpet: InstrumentName = InstrumentName("Trumpet", 56)
+Trombone: InstrumentName = InstrumentName("Trombone", 57)
+Tuba: InstrumentName = InstrumentName("Tuba", 58)
+MutedTrumpet: InstrumentName = InstrumentName("MutedTrumpet", 59)
+FrenchHorn: InstrumentName = InstrumentName("FrenchHorn", 60)
+BrassSection: InstrumentName = InstrumentName("BrassSection", 61)
+SynthBrass1: InstrumentName = InstrumentName("SynthBrass1", 62)
+SynthBrass2: InstrumentName = InstrumentName("SynthBrass2", 63)
+SopranoSax: InstrumentName = InstrumentName("SopranoSax", 64)
+AltoSax: InstrumentName = InstrumentName("AltoSax", 65)
+TenorSax: InstrumentName = InstrumentName("TenorSax", 66)
+BaritoneSax: InstrumentName = InstrumentName("BaritoneSax", 67)
+Oboe: InstrumentName = InstrumentName("Oboe", 68)
+Bassoon: InstrumentName = InstrumentName("Bassoon", 69)
+EnglishHorn: InstrumentName = InstrumentName("EnglishHorn", 70)
+Clarinet: InstrumentName = InstrumentName("Clarinet", 71)
+Piccolo: InstrumentName = InstrumentName("Piccolo", 72)
+Flute: InstrumentName = InstrumentName("Flute", 73)
+Recorder: InstrumentName = InstrumentName("Recorder", 74)
+PanFlute: InstrumentName = InstrumentName("PanFlute", 75)
+BlownBottle: InstrumentName = InstrumentName("BlownBottle", 76)
+Shakuhachi: InstrumentName = InstrumentName("Shakuhachi", 77)
+Whistle: InstrumentName = InstrumentName("Whistle", 78)
+Ocarina: InstrumentName = InstrumentName("Ocarina", 79)
+Lead1Square: InstrumentName = InstrumentName("Lead1Square", 80)
+Lead2Sawtooth: InstrumentName = InstrumentName("Lead2Sawtooth", 81)
+Lead3Calliope: InstrumentName = InstrumentName("Lead3Calliope", 82)
+Lead4Chiff: InstrumentName = InstrumentName("Lead4Chiff", 83)
+Lead5Charang: InstrumentName = InstrumentName("Lead5Charang", 84)
+Lead6Voice: InstrumentName = InstrumentName("Lead6Voice", 85)
+Lead7Fifths: InstrumentName = InstrumentName("Lead7Fifths", 86)
+Lead8BassLead: InstrumentName = InstrumentName("Lead8BassLead", 87)
+Pad1NewAge: InstrumentName = InstrumentName("Pad1NewAge", 88)
+Pad2Warm: InstrumentName = InstrumentName("Pad2Warm", 89)
+Pad3Polysynth: InstrumentName = InstrumentName("Pad3Polysynth", 90)
+Pad4Choir: InstrumentName = InstrumentName("Pad4Choir", 91)
+Pad5Bowed: InstrumentName = InstrumentName("Pad5Bowed", 92)
+Pad6Metallic: InstrumentName = InstrumentName("Pad6Metallic", 93)
+Pad7Halo: InstrumentName = InstrumentName("Pad7Halo", 94)
+Pad8Sweep: InstrumentName = InstrumentName("Pad8Sweep", 95)
+FX1Train: InstrumentName = InstrumentName("FX1Train", 96)
+FX2Soundtrack: InstrumentName = InstrumentName("FX2Soundtrack", 97)
+FX3Crystal: InstrumentName = InstrumentName("FX3Crystal", 98)
+FX4Atmosphere: InstrumentName = InstrumentName("FX4Atmosphere", 99)
+FX5Brightness: InstrumentName = InstrumentName("FX5Brightness", 100)
+FX6Goblins: InstrumentName = InstrumentName("FX6Goblins", 101)
+FX7Echoes: InstrumentName = InstrumentName("FX7Echoes", 102)
+FX8SciFi: InstrumentName = InstrumentName("FX8SciFi", 103)
+Sitar: InstrumentName = InstrumentName("Sitar", 104)
+Banjo: InstrumentName = InstrumentName("Banjo", 105)
+Shamisen: InstrumentName = InstrumentName("Shamisen", 106)
+Koto: InstrumentName = InstrumentName("Koto", 107)
+Kalimba: InstrumentName = InstrumentName("Kalimba", 108)
+Bagpipe: InstrumentName = InstrumentName("Bagpipe", 109)
+Fiddle: InstrumentName = InstrumentName("Fiddle", 110)
+Shanai: InstrumentName = InstrumentName("Shanai", 111)
+TinkleBell: InstrumentName = InstrumentName("TinkleBell", 112)
+Agogo: InstrumentName = InstrumentName("Agogo", 113)
+SteelDrums: InstrumentName = InstrumentName("SteelDrums", 114)
+Woodblock: InstrumentName = InstrumentName("Woodblock", 115)
+TaikoDrum: InstrumentName = InstrumentName("TaikoDrum", 116)
+MelodicDrum: InstrumentName = InstrumentName("MelodicDrum", 117)
+SynthDrum: InstrumentName = InstrumentName("SynthDrum", 118)
+ReverseCymbal: InstrumentName = InstrumentName("ReverseCymbal", 119)
+GuitarFretNoise: InstrumentName = InstrumentName("GuitarFretNoise", 120)
+BreathNoise: InstrumentName = InstrumentName("BreathNoise", 121)
+Seashore: InstrumentName = InstrumentName("Seashore", 122)
+BirdTweet: InstrumentName = InstrumentName("BirdTweet", 123)
+TelephoneRing: InstrumentName = InstrumentName("TelephoneRing", 124)
+Helicopter: InstrumentName = InstrumentName("Helicopter", 125)
+Applause: InstrumentName = InstrumentName("Applause", 126)
+Gunshot: InstrumentName = InstrumentName("Gunshot", 127)
+Percussion: InstrumentName = InstrumentName("Percussion", 128)
+
+
+#: General MIDI's, in order
+_instruments: InstrumentName[] = (
+    AcousticGrandPiano, BrightAcousticPiano, ElectricGrandPiano, HonkyTonkPiano,
+    RhodesPiano, ChorusedPiano, Harpsichord, Clavinet,
+    Celesta, Glockenspiel, MusicBox, Vibraphone,
+    Marimba, Xylophone, TubularBells, Dulcimer,
+    HammondOrgan, PercussiveOrgan, RockOrgan, ChurchOrgan,
+    ReedOrgan, Accordion, Harmonica, TangoAccordion,
+    AcousticGuitarNylon, AcousticGuitarSteel, ElectricGuitarJazz, ElectricGuitarClean,
+    ElectricGuitarMuted, OverdrivenGuitar, DistortionGuitar, GuitarHarmonics,
+    AcousticBass, ElectricBassFingered, ElectricBassPicked, FretlessBass,
+    SlapBass1, SlapBass2, SynthBass1, SynthBass2,
+    Violin, Viola, Cello, Contrabass,
+    TremoloStrings, PizzicatoStrings, OrchestralHarp, Timpani,
+    StringEnsemble1, StringEnsemble2, SynthStrings1, SynthStrings2,
+    ChoirAahs, VoiceOohs, SynthVoice, OrchestraHit,
+    Trumpet, Trombone, Tuba, MutedTrumpet,
+    FrenchHorn, BrassSection, SynthBrass1, SynthBrass2,
+    SopranoSax, AltoSax, TenorSax, BaritoneSax,
+    Oboe, Bassoon, EnglishHorn, Clarinet,
+    Piccolo, Flute, Recorder, PanFlute,
+    BlownBottle, Shakuhachi, Whistle, Ocarina,
+    Lead1Square, Lead2Sawtooth, Lead3Calliope, Lead4Chiff,
+    Lead5Charang, Lead6Voice, Lead7Fifths, Lead8BassLead,
+    Pad1NewAge, Pad2Warm, Pad3Polysynth, Pad4Choir,
+    Pad5Bowed, Pad6Metallic, Pad7Halo, Pad8Sweep,
+    FX1Train, FX2Soundtrack, FX3Crystal, FX4Atmosphere,
+    FX5Brightness, FX6Goblins, FX7Echoes, FX8SciFi,
+    Sitar, Banjo, Shamisen, Koto,
+    Kalimba, Bagpipe, Fiddle, Shanai,
+    TinkleBell, Agogo, SteelDrums, Woodblock,
+    TaikoDrum, MelodicDrum, SynthDrum, ReverseCymbal,
+    GuitarFretNoise, BreathNoise, Seashore, BirdTweet,
+    TelephoneRing, Helicopter, Applause, Gunshot,
+)
+
+
+def CustomInstrument(name: str) -> InstrumentName = InstrumentName(name, -1)
+
+
+data StdLoudness(name: str, number: int) from _Named:
+    """
+    data StdLoudness = PPP | PP | P | MP | SF | MF | NF | FF | FFF
+    """
+
+
+PPP: StdLoudness = StdLoudness("PPP", 0)
+PP: StdLoudness = StdLoudness("PP", 1)
+P: StdLoudness = StdLoudness("P", 2)
+MP: StdLoudness = StdLoudness("MP", 3)
+SF: StdLoudness = StdLoudness("SF", 4)
+MF: StdLoudness = StdLoudness("MF", 5)
+NF: StdLoudness = StdLoudness("NF", 6)
+FF: StdLoudness = StdLoudness("FF", 7)
+FFF: StdLoudness = StdLoudness("FFF", 8)
+
+
+data NoteHead(name: str, number: int) from _Named:
+    """
+    data NoteHead = DiamondHead | SquareHead | XHead | TriangleHead | TremoloHead | SlashHead | ArtHarmonic | NoHead
+    """
+
+
+DiamondHead: NoteHead = NoteHead("DiamondHead", 0)
+SquareHead: NoteHead = NoteHead("SquareHead", 1)
+XHead: NoteHead = NoteHead("XHead", 2)
+TriangleHead: NoteHead = NoteHead("TriangleHead", 3)
+TremoloHead: NoteHead = NoteHead("TremoloHead", 4)
+SlashHead: NoteHead = NoteHead("SlashHead", 5)
+ArtHarmonic: NoteHead = NoteHead("ArtHarmonic", 6)
+NoHead: NoteHead = NoteHead("NoHead", 7)
+
+
+union Dynamic:
+    """
+    data Dynamic = Accent Rational | Crescendo Rational | Diminuendo Rational | StdLoudness StdLoudness | Loudness Rational
+    -- (StdLoudness's is OfStdLoudness)
+    """
+    data Accent(amount: Dur)
+    data Crescendo(amount: Dur)
+    data Diminuendo(amount: Dur)
+    data OfStdLoudness(loudness: StdLoudness)
+    data Loudness(amount: Dur)
+
+
+union Tempo:
+    """
+    data Tempo = Ritardando Rational | Accelerando Rational
+    """
+    data Ritardando(amount: Dur)
+    data Accelerando(amount: Dur)
+
+
+union Articulation:
+    """
+    data Articulation = Staccato Rational | Legato Rational | Slurred Rational | Tenuto | Marcato | Pedal | ...
+    """
+    data Staccato(amount: Dur)
+    data Legato(amount: Dur)
+    data Slurred(amount: Dur)
+    data Tenuto()
+    data Marcato()
+    data Pedal()
+    data Fermata()
+    data FermataDown()
+    data Breath()
+    data DownBow()
+    data UpBow()
+    data Harmonic()
+    data Pizzicato()
+    data LeftPizz()
+    data BartokPizz()
+    data Swell()
+    data Wedge()
+    data Thumb()
+    data Stopped()
+
+
+union Ornament:
+    """
+    data Ornament = Trill | Mordent | InvMordent | ... | Instruction String | Head NoteHead | DiatonicTrans Int
+    """
+    data Trill()
+    data Mordent()
+    data InvMordent()
+    data DoubleMordent()
+    data Turn()
+    data TrilledTurn()
+    data ShortTrill()
+    data Arpeggio()
+    data ArpeggioUp()
+    data ArpeggioDown()
+    data Instruction(text: str)
+    data Head(head: NoteHead)
+    data DiatonicTrans(steps: int)
+
+
+union PhraseAttribute:
+    """
+    data PhraseAttribute = Dyn Dynamic | Tmp Tempo | Art Articulation | Orn Ornament
+    """
+    data Dyn(dynamic: Dynamic)
+    data Tmp(tempo: Tempo)
+    data Art(articulation: Articulation)
+    data Orn(ornament: Ornament)
+
+
+union NoteAttribute:
+    """
+    data NoteAttribute = Volume Int | Fingering Integer | Dynamics String | Params [Double]
+    -- (Volume's is OfVolume; 0 is silent, and 127 as loud as it can be)
+    """
+    data OfVolume(volume: Volume)
+    data Fingering(finger: int)
+    data Dynamics(text: str)
+    data Params(params: float[])
+
+
+union Control:
+    """
+    data Control = Tempo Rational | Transpose AbsPitch | Instrument InstrumentName
+                 | Phrase [PhraseAttribute] | KeySig PitchClass Mode | Custom String
+    -- (Tempo's is OfTempo, since Tempo is a type)
+    """
+    data OfTempo(ratio: Dur)
+    data Transpose(steps: AbsPitch)
+    data Instrument(instrument: InstrumentName)
+    data Phrase(attributes: PhraseAttribute[])
+    data KeySig(pitch: PitchClass, mode: Mode)
+    data Custom(text: str)
+
+
+# Music:
+
+
+union Primitive[A]:
+    """
+    data Primitive a = Note Dur a | Rest Dur
+    """
+    data Note(dur: Dur, pitch: A)
+    data Rest(dur: Dur)
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Primitive[B]
+            case(Note(d, x), func) = Note(d, func(x))
+            case(Rest(d), _) = Rest(d)
+
+
+union Music[A]:
+    """
+    data Music a = Prim (Primitive a) | Music a :+: Music a | Music a :=: Music a | Modify Control (Music a)
+    -- Seq is :+:, and Par is :=:. Forever's music never ends, which is for
+    --  cut and & to use part of (in Haskell, it's an infinite value)
+    """
+    data Prim(primitive: Primitive[A])
+    data Seq(first: Music[A], then: Music[A])
+    data Par(one: Music[A], other: Music[A])
+    data Modify(control: Control, music: Music[A])
+    data Forever(music: Music[A])
+    with:
+        def __add__[B](self, other: Music[B]) -> Music[A | B] = T.cast(T.Any, Seq)(self, other)
+
+        def __or__[B](self, other: Music[B]) -> Music[A | B] = T.cast(T.Any, Par)(self, other)
+
+        def __and__[B](self, other: Music[B]) -> Music[A | B]:
+            shorter = min(dur(self), dur(other))
+            return cut(shorter, self) | cut(shorter, other)
+
+        def __fmap__[B](self, func: A -> B) -> Music[B] = _fold(
+            p => Prim(p.__fmap__(func)), Seq, Par, Modify, Forever, self
+        )
+
+        def __eq__(self, other: T.Any) -> bool =
+            other `isinstance` (Prim, Seq, Par, Modify, Forever) and all(
+                _itertools.starmap((==), _itertools.zip_longest(_parts(self), _parts(other)))
+            )
+
+        def __ne__(self, other: T.Any) -> bool = not self == other
+
+        def __hash__(self) -> int = hash(tuple(_parts(self)))
+
+        def __showsPrec__(self, d: int) -> str -> str:
+            text, own = _fold(
+                p => ("Prim " + showsPrec(11, p)(""), 10),
+                _shown_infix$(" :+: "),
+                _shown_infix$(" :=: "),
+                (control, m) => ("Modify " + showsPrec(11, control)(" ") + _in_parens(10, m), 10),
+                m => ("forever " + _in_parens(10, m), 10),
+                self,
+            )
+            return (_in_parens(d - 1, (text, own)) + .)
+
+
+def _in_parens(d: int, shown: (str; int)) -> str =
+    """What's shown with some precedence, as an argument of something with that one."""
+    shown[0] if shown[1] > d else "(" + shown[0] + ")"
+
+
+def _shown_infix(operator_: str, x: (str; int), y: (str; int)) -> (str; int) =
+    (_in_parens(5, x) + operator_ + _in_parens(5, y), 5)
+
+
+def _next_part(todo: T.Any) -> (T.Any; T.Any)? =
+    match todo:
+        case None = None
+        case (Prim(p), rest_) = (p, rest_)
+        case (Modify(control, m), rest_) = (control, (m, rest_))
+        case (Forever(m), rest_) = (Forever, (m, rest_))
+        case (m, rest_) = (type(m), (m[0], (m[1], rest_)))
+
+
+def _parts(music: Music[T.Any]) -> T.Any$[] =
+    """
+    What music is made of, from the top down, which tells it from any other
+    music (and doesn't take a stack as deep as the music is).
+    """
+    unfold(_next_part, (music, None))
+
+
+type _Todo = T.Any
+
+
+def _run_fold(modified: (Control, T.Any) -> T.Any, prim: T.Any -> T.Any, steps: (_Todo; _Todo; _Todo), todo: _Todo, done: _Todo) -> T.Any:
+    """
+    The interpreter that folds music, however deep it is: todo holds the
+    music that's left and the functions that put results together, and done
+    the results, last first.
+    """
+    if todo is None:
+        return done[0]
+    after_seq, after_par, after_forever = steps
+    item, rest_ = todo
+    match item:
+        case Prim(p):
+            return _run_fold(modified, prim, steps, rest_, (prim(p), done))
+        case Seq(x, y):
+            return _run_fold(modified, prim, steps, (x, (y, (after_seq, rest_))), done)
+        case Par(x, y):
+            return _run_fold(modified, prim, steps, (x, (y, (after_par, rest_))), done)
+        case Modify(control, m):
+            after = (def ((x, below)) => (modified(control, x), below))
+            return _run_fold(modified, prim, steps, (m, (after, rest_)), done)
+        case Forever(m):
+            return _run_fold(modified, prim, steps, (m, (after_forever, rest_)), done)
+        case _:
+            return _run_fold(modified, prim, steps, rest_, item(done))
+
+
+def _fold[A, B](
+    prim: Primitive[A] -> B,
+    seq: (B, B) -> B,
+    par: (B, B) -> B,
+    modified: (Control, B) -> B,
+    endless: B -> B,
+    music: Music[A],
+) -> B:
+    two = func => (def ((y, (x, below))) => (func(x, y), below))
+    steps = (two(seq), two(par), (def ((x, below)) => (endless(x), below)))
+    return _run_fold(modified, prim, steps, (music, None), None)
+
+
+def _no_end(_: T.Any) -> T.Any:
+    raise ValueError("this music never ends (cut can make it end)")
+
+
+def mFold[A, B](
+    prim: Primitive[A] -> B, seq: (B, B) -> B, par: (B, B) -> B, modified: (Control, B) -> B, music: Music[A],
+) -> B =
+    """
+    mFold :: (Primitive a -> b) -> (b -> b -> b) -> (b -> b -> b) -> (Control -> b -> b) -> Music a -> b
+    """
+    _fold(prim, seq, par, modified, _no_end, music)
+
+
+def mMap[A, B](func: A -> B, music: Music[A]) -> Music[B] =
+    """
+    mMap :: (a -> b) -> Music a -> Music b
+    """
+    music.__fmap__(func)
+
+
+def pMap[A, B](func: A -> B, primitive: Primitive[A]) -> Primitive[B] =
+    """
+    pMap :: (a -> b) -> Primitive a -> Primitive b
+    """
+    primitive.__fmap__(func)
+
+
+# Making music:
+
+
+def note[A](d: Dur, x: A) -> Music[A] =
+    """
+    note :: Dur -> a -> Music a
+    """
+    Prim(Note(d, x))
+
+
+def rest(d: Dur) -> Music[T.Any] =
+    """
+    rest :: Dur -> Music a
+    """
+    Prim(Rest(d))
+
+
+def tempo[A](ratio: Dur, music: Music[A]) -> Music[A] =
+    """
+    tempo :: Dur -> Music a -> Music a
+    -- that many times as fast
+    """
+    Modify(OfTempo(ratio), music)
+
+
+def transpose[A](steps: AbsPitch, music: Music[A]) -> Music[A] =
+    """
+    transpose :: AbsPitch -> Music a -> Music a
+    """
+    Modify(Transpose(steps), music)
+
+
+def instrument[A](name: InstrumentName, music: Music[A]) -> Music[A] =
+    """
+    instrument :: InstrumentName -> Music a -> Music a
+    """
+    Modify(Instrument(name), music)
+
+
+def phrase[A](attributes: PhraseAttribute[], music: Music[A]) -> Music[A] =
+    """
+    phrase :: [PhraseAttribute] -> Music a -> Music a
+    """
+    Modify(Phrase(attributes), music)
+
+
+def keysig[A](pitch_class: PitchClass, mode: Mode, music: Music[A]) -> Music[A] =
+    """
+    keysig :: PitchClass -> Mode -> Music a -> Music a
+    """
+    Modify(KeySig(pitch_class, mode), music)
+
+
+def line[A](musics: Music[A]$[]) -> Music[A] =
+    """
+    line :: [Music a] -> Music a
+    -- one after another
+    """
+    foldr(Seq, rest(0), musics)
+
+
+def chord[A](musics: Music[A]$[]) -> Music[A] =
+    """
+    chord :: [Music a] -> Music a
+    -- all at once
+    """
+    foldr(Par, rest(0), musics)
+
+
+def line1[A](musics: Music[A]$[]) -> Music[A] =
+    """
+    line1 :: [Music a] -> Music a
+    -- without a rest at the end
+    """
+    foldr1(Seq, musics)
+
+
+def chord1[A](musics: Music[A]$[]) -> Music[A] =
+    """
+    chord1 :: [Music a] -> Music a
+    """
+    foldr1(Par, musics)
+
+
+def offset[A](d: Dur, music: Music[A]) -> Music[A] =
+    """
+    offset :: Dur -> Music a -> Music a
+    -- after a rest
+    """
+    rest(d) + music
+
+
+def times[A](n: int, music: Music[A]) -> Music[A] =
+    """
+    times :: Int -> Music a -> Music a
+    """
+    line([music] * n)
+
+
+def forever[A](music: Music[A]) -> Music[A] =
+    """
+    forever :: Music a -> Music a
+    """
+    Forever(music)
+
+
+# (each one's octave and duration)
+
+
+def _note_of(pitch_class: PitchClass) -> (Octave, Dur) -> Music[Pitch] =
+    (octave, d) => note(d, (pitch_class, octave))
+
+
+cff: (Octave, Dur) -> Music[Pitch] = _note_of(Cff)
+cf: (Octave, Dur) -> Music[Pitch] = _note_of(Cf)
+c: (Octave, Dur) -> Music[Pitch] = _note_of(C)
+dff: (Octave, Dur) -> Music[Pitch] = _note_of(Dff)
+cs: (Octave, Dur) -> Music[Pitch] = _note_of(Cs)
+df: (Octave, Dur) -> Music[Pitch] = _note_of(Df)
+css: (Octave, Dur) -> Music[Pitch] = _note_of(Css)
+d: (Octave, Dur) -> Music[Pitch] = _note_of(D)
+eff: (Octave, Dur) -> Music[Pitch] = _note_of(Eff)
+ds: (Octave, Dur) -> Music[Pitch] = _note_of(Ds)
+ef: (Octave, Dur) -> Music[Pitch] = _note_of(Ef)
+fff: (Octave, Dur) -> Music[Pitch] = _note_of(Fff)
+dss: (Octave, Dur) -> Music[Pitch] = _note_of(Dss)
+e: (Octave, Dur) -> Music[Pitch] = _note_of(E)
+ff: (Octave, Dur) -> Music[Pitch] = _note_of(Ff)
+es: (Octave, Dur) -> Music[Pitch] = _note_of(Es)
+f: (Octave, Dur) -> Music[Pitch] = _note_of(F)
+gff: (Octave, Dur) -> Music[Pitch] = _note_of(Gff)
+ess: (Octave, Dur) -> Music[Pitch] = _note_of(Ess)
+fs: (Octave, Dur) -> Music[Pitch] = _note_of(Fs)
+gf: (Octave, Dur) -> Music[Pitch] = _note_of(Gf)
+fss: (Octave, Dur) -> Music[Pitch] = _note_of(Fss)
+g: (Octave, Dur) -> Music[Pitch] = _note_of(G)
+aff: (Octave, Dur) -> Music[Pitch] = _note_of(Aff)
+gs: (Octave, Dur) -> Music[Pitch] = _note_of(Gs)
+af: (Octave, Dur) -> Music[Pitch] = _note_of(Af)
+gss: (Octave, Dur) -> Music[Pitch] = _note_of(Gss)
+a: (Octave, Dur) -> Music[Pitch] = _note_of(A)
+bff: (Octave, Dur) -> Music[Pitch] = _note_of(Bff)
+as_: (Octave, Dur) -> Music[Pitch] = _note_of(As)
+bf: (Octave, Dur) -> Music[Pitch] = _note_of(Bf)
+ass: (Octave, Dur) -> Music[Pitch] = _note_of(Ass)
+b: (Octave, Dur) -> Music[Pitch] = _note_of(B)
+bs: (Octave, Dur) -> Music[Pitch] = _note_of(Bs)
+bss: (Octave, Dur) -> Music[Pitch] = _note_of(Bss)
+
+# Durations, and rests:
+
+#: a brevis
+bn = Rational(2)
+#: a whole note
+wn = Rational(1)
+#: a half note
+hn = Rational(1, 2)
+#: a quarter note
+qn = Rational(1, 4)
+#: a eighth note
+en = Rational(1, 8)
+#: a sixteenth note
+sn = Rational(1, 16)
+#: a thirty-second note
+tn = Rational(1, 32)
+#: a sixty-fourth note
+sfn = Rational(1, 64)
+#: a dotted whole note
+dwn = Rational(3, 2)
+#: a dotted half note
+dhn = Rational(3, 4)
+#: a dotted quarter note
+dqn = Rational(3, 8)
+#: a dotted eighth note
+den = Rational(3, 16)
+#: a dotted sixteenth note
+dsn = Rational(3, 32)
+#: a dotted thirty-second note
+dtn = Rational(3, 64)
+#: a double-dotted half note
+ddhn = Rational(7, 8)
+#: a double-dotted quarter note
+ddqn = Rational(7, 16)
+#: a double-dotted eighth note
+dden = Rational(7, 32)
+
+bnr: Music[T.Any] = rest(bn)
+wnr: Music[T.Any] = rest(wn)
+hnr: Music[T.Any] = rest(hn)
+qnr: Music[T.Any] = rest(qn)
+enr: Music[T.Any] = rest(en)
+snr: Music[T.Any] = rest(sn)
+tnr: Music[T.Any] = rest(tn)
+sfnr: Music[T.Any] = rest(sfn)
+dwnr: Music[T.Any] = rest(dwn)
+dhnr: Music[T.Any] = rest(dhn)
+dqnr: Music[T.Any] = rest(dqn)
+denr: Music[T.Any] = rest(den)
+dsnr: Music[T.Any] = rest(dsn)
+dtnr: Music[T.Any] = rest(dtn)
+ddhnr: Music[T.Any] = rest(ddhn)
+ddqnr: Music[T.Any] = rest(ddqn)
+ddenr: Music[T.Any] = rest(dden)
+
+
+# Pitches as numbers:
+
+_in_octave: T.Dict[PitchClass, int] = {
+    Cff: -2,
+    Cf: -1,
+    C: 0,
+    Dff: 0,
+    Cs: 1,
+    Df: 1,
+    Css: 2,
+    D: 2,
+    Eff: 2,
+    Ds: 3,
+    Ef: 3,
+    Fff: 3,
+    Dss: 4,
+    E: 4,
+    Ff: 4,
+    Es: 5,
+    F: 5,
+    Gff: 5,
+    Ess: 6,
+    Fs: 6,
+    Gf: 6,
+    Fss: 7,
+    G: 7,
+    Aff: 7,
+    Gs: 8,
+    Af: 8,
+    Gss: 9,
+    A: 9,
+    Bff: 9,
+    As: 10,
+    Bf: 10,
+    Ass: 11,
+    B: 11,
+    Bs: 12,
+    Bss: 13,
+}
+
+_pitch_classes: PitchClass[] = (C, Cs, D, Ds, E, F, Fs, G, Gs, A, As, B)
+
+
+def pcToInt(pitch_class: PitchClass) -> int =
+    """
+    pcToInt :: PitchClass -> Int
+    """
+    _in_octave[pitch_class]
+
+
+def absPitch(p: Pitch) -> AbsPitch =
+    """
+    absPitch :: Pitch -> AbsPitch
+    -- as MIDI has it: (C, 4) is 60
+    """
+    12 * (p[1] + 1) + _in_octave[p[0]]
+
+
+def pitch(n: AbsPitch) -> Pitch =
+    """
+    pitch :: AbsPitch -> Pitch
+    """
+    (_pitch_classes[n % 12], n // 12 - 1)
+
+
+def trans(steps: int, p: Pitch) -> Pitch =
+    """
+    trans :: Int -> Pitch -> Pitch
+    """
+    pitch(absPitch(p) + steps)
+
+
+def shiftPitches(steps: AbsPitch, music: Music[Pitch]) -> Music[Pitch] =
+    """
+    shiftPitches :: AbsPitch -> Music Pitch -> Music Pitch
+    """
+    music.__fmap__(trans$(steps))
+
+
+def shiftPitches1[A](steps: AbsPitch, music: Music[(Pitch; A)]) -> Music[(Pitch; A)] =
+    """
+    shiftPitches1 :: AbsPitch -> Music (Pitch, b) -> Music (Pitch, b)
+    """
+    music.__fmap__((def ((p, x)) => (trans(steps, p), x)))
+
+
+# What music is made of:
+
+
+def _pieces[A](which: T.Any, todo: _Todo, found: T.List[Music[A]]) -> Music[A][]:
+    """What's joined by either kind of node, in order, however it's nested."""
+    if todo is None:
+        return found
+    item, rest_ = todo
+    if item `isinstance` which:
+        x, y = tuple(item)
+        return _pieces(which, (x, (y, rest_)), found)
+    found.append(item)  # NOQA (a new list)
+    return _pieces(which, rest_, found)
+
+
+def _sequence_of[A](music: Music[A]) -> Music[A][] = _pieces(Seq, (music, None), [])
+
+
+def _parts_of[A](music: Music[A]) -> Music[A][] = _pieces(Par, (music, None), [])
+
+
+def lineToList[A](music: Music[A]) -> Music[A][]:
+    """
+    lineToList :: Music a -> [Music a]
+    -- the opposite of line
+    """
+    *pieces, end = _sequence_of(music)
+    if end != rest(0):
+        raise ValueError("lineToList: argument not created by function line")
+    return pieces
+
+
+def _sum_of(control: Control, d: T.Any) -> T.Any = d / Rational(control.ratio) if control `isinstance` OfTempo else d
+
+
+def dur(music: Music[T.Any]) -> Rational =
+    """
+    dur :: Music a -> Dur
+    -- (infinity if it never ends)
+    """
+    _fold(.dur, (+), max, _sum_of, _ => _math.inf, music)
+
+
+def _notes[A](music: Music[A]) -> A[] =
+    """What each note has, in order."""
+    mFold(p => [p.pitch] if p `isinstance` Note else [], (+), (+), (_, xs) => xs, music)
+
+
+def invertAt(p: Pitch, music: Music[Pitch]) -> Music[Pitch] =
+    """
+    invertAt :: Pitch -> Music Pitch -> Music Pitch
+    -- upside down, around that pitch
+    """
+    music.__fmap__(x => pitch(2 * absPitch(p) - absPitch(x)))
+
+
+def invertAt1[A](p: Pitch, music: Music[(Pitch; A)]) -> Music[(Pitch; A)] =
+    """
+    invertAt1 :: Pitch -> Music (Pitch, a) -> Music (Pitch, a)
+    """
+    music.__fmap__((def ((x, y)) => (pitch(2 * absPitch(p) - absPitch(x)), y)))
+
+
+def invert(music: Music[Pitch]) -> Music[Pitch]:
+    """
+    invert :: Music Pitch -> Music Pitch
+    -- around its first pitch
+    """
+    pitches = _notes(music)
+    return invertAt(pitches[0], music) if pitches else music
+
+
+def invert1[A](music: Music[(Pitch; A)]) -> Music[(Pitch; A)]:
+    """
+    invert1 :: Music (Pitch, a) -> Music (Pitch, a)
+    """
+    found = _notes(music)
+    return invertAt1(found[0][0], music) if found else music
+
+
+def _retro_prim(primitive: Primitive[T.Any]) -> (Music[T.Any]; T.Any) = (Prim(primitive), primitive.dur)
+
+
+def _retro_seq(one: (Music[T.Any]; T.Any), other: (Music[T.Any]; T.Any)) -> (Music[T.Any]; T.Any) =
+    (other[0] + one[0], one[1] + other[1])
+
+
+def _retro_par(one: (Music[T.Any]; T.Any), other: (Music[T.Any]; T.Any)) -> (Music[T.Any]; T.Any):
+    (m1, d1), (m2, d2) = one, other
+    both = m1 | offset(d1 - d2, m2) if d1 > d2 else offset(d2 - d1, m1) | m2
+    return (both, max(d1, d2))
+
+
+def retro[A](music: Music[A]) -> Music[A] =
+    """
+    retro :: Music a -> Music a
+    -- backwards
+    """
+    mFold(
+        _retro_prim,
+        _retro_seq,
+        _retro_par,
+        (control, m) => (Modify(control, m[0]), _sum_of(control, m[1])),
+        music,
+    )[0]
+
+
+def retroInvert(music: Music[Pitch]) -> Music[Pitch] =
+    """
+    retroInvert :: Music Pitch -> Music Pitch
+    """
+    retro(invert(music))
+
+
+def invertRetro(music: Music[Pitch]) -> Music[Pitch] =
+    """
+    invertRetro :: Music Pitch -> Music Pitch
+    """
+    invert(retro(music))
+
+
+# Parts of music:
+
+
+def _cut_pieces[A](d: Dur, pieces: Music[A][]) -> Music[A]:
+    """What's within that time of music that's one after another."""
+    starts = [*scan((+), map(dur, pieces), 0)]
+    return line1([cut(d - start, piece) for start, piece in zip(starts, pieces) if start < d])
+
+
+case def cut[A]:
+    """
+    cut :: Dur -> Music a -> Music a
+    -- its beginning
+    """
+    type(d: Dur, music: Music[A]) -> Music[A]
+    case(d, _ if d <= 0) = rest(0)
+    case(d, Prim(Note(old, x))) = note(min(old, d), x) if old > 0 else rest(0)
+    case(d, Prim(Rest(old))) = rest(max(min(old, d), 0))
+    case(d, Par(_, _) as music) = chord1(cut$(d) |> map$(?, _parts_of(music)))
+    case(d, Seq(_, _) as music) = _cut_pieces(d, _sequence_of(music))
+    case(d, Modify(OfTempo(ratio), m)) = tempo(ratio, cut(d * ratio, m))
+    case(d, Modify(control, m)) = Modify(control, cut(d, m))
+    case(d, Forever(m)):
+        whole = dur(m)
+        if d == _math.inf:
+            return Forever(m)
+        if whole <= 0:
+            raise ValueError("cut: the music that's repeated forever takes no time")
+        return cut(d, times(_math.ceil(Rational(d) / whole), m))
+
+
+def _remove_pieces[A](d: Dur, pieces: Music[A][]) -> Music[A]:
+    starts = [*scan((+), map(dur, pieces), 0)]
+    return line1([remove(d - start, piece) for start, piece in zip(starts, pieces)])
+
+
+case def remove[A]:
+    """
+    remove :: Dur -> Music a -> Music a
+    -- what's left without its beginning
+    """
+    type(d: Dur, music: Music[A]) -> Music[A]
+    case(d, music if d <= 0) = music
+    case(d, Prim(Note(old, x))) = note(old - d, x) if old > d else rest(0)
+    case(d, Prim(Rest(old))) = rest(max(old - d, 0))
+    case(d, Par(_, _) as music) = chord1(remove$(d) |> map$(?, _parts_of(music)))
+    case(d, Seq(_, _) as music) = _remove_pieces(d, _sequence_of(music))
+    case(d, Modify(OfTempo(ratio), m)) = tempo(ratio, remove(d * ratio, m))
+    case(d, Modify(control, m)) = Modify(control, remove(d, m))
+    case(d, Forever(m)):
+        whole = dur(m)
+        if whole <= 0:
+            raise ValueError("remove: the music that's repeated forever takes no time")
+        left = Rational(d) % whole
+        return remove(left, m) + Forever(m) if left else Forever(m)
+
+
+def _is_nothing(music: Music[T.Any]) -> bool = music `isinstance` Prim and music.primitive.dur == 0
+
+
+def _without_nothing[A](join: (Music[A], Music[A]) -> Music[A]) -> (Music[A], Music[A]) -> Music[A] =
+    (one, other) => other if _is_nothing(one) else one if _is_nothing(other) else join(one, other)
+
+
+def removeZeros[A](music: Music[A]) -> Music[A] =
+    """
+    removeZeros :: Music a -> Music a
+    -- without notes and rests that take no time
+    """
+    _fold(Prim, _without_nothing(Seq), _without_nothing(Par), Modify, Forever, music)
+
+
+case def _scaled[A]:
+    type(ratio: Dur, primitive: Primitive[A]) -> Music[A]
+    case(ratio, Note(d, x)) = note(d / Rational(ratio), x)
+    case(ratio, Rest(d)) = rest(d / Rational(ratio))
+
+
+def scaleDurations[A](ratio: Dur, music: Music[A]) -> Music[A] =
+    """
+    scaleDurations :: Rational -> Music a -> Music a
+    -- with each one divided by the ratio
+    """
+    _fold(_scaled$(ratio), Seq, Par, Modify, Forever, music)
+
+
+def _without_instrument(control: Control, music: Music[T.Any]) -> Music[T.Any] =
+    music if control `isinstance` Instrument else Modify(control, music)
+
+
+def removeInstruments[A](music: Music[A]) -> Music[A] =
+    """
+    removeInstruments :: Music a -> Music a
+    """
+    _fold(Prim, Seq, Par, _without_instrument, Forever, music)
+
+
+def changeInstrument[A](name: InstrumentName, music: Music[A]) -> Music[A] =
+    """
+    changeInstrument :: InstrumentName -> Music a -> Music a
+    """
+    instrument(name, removeInstruments(music))
+
+
+# Notes with attributes:
+
+#: type Note1 = (Pitch, [NoteAttribute])
+type Note1 = (Pitch; NoteAttribute[])
+
+#: type Music1 = Music Note1
+type Music1 = Music[Note1]
+
+
+def addVolume[A](v: Volume, music: Music[A]) -> Music[(A; Volume)] =
+    """
+    addVolume :: Volume -> Music Pitch -> Music (Pitch, Volume)
+    """
+    music.__fmap__(p => (p, v))
+
+
+case def _to_note1:
+    """What a note has, as a pitch with attributes."""
+    type(x: T.Any) -> Note1
+    case(n `isinstance` int) = (pitch(n), ())
+    case((_ `isinstance` PitchClass, _) as p) = (p, ())
+    case((n `isinstance` int, v)) = _to_note1((pitch(n), v))
+    case((p, v `isinstance` int)) = (p, (OfVolume(v),))
+    case(x) = x
+
+
+def toMusic1(music: Music[T.Any]) -> Music1 =
+    """
+    toMusic1 :: ToMusic1 a => Music a -> Music1
+    -- from notes that are a Pitch or an AbsPitch, or either and a Volume
+    """
+    music.__fmap__(_to_note1)
+
+
+# Percussion:
+
+
+data PercussionSound(name: str, number: int) from _Named:
+    """
+    data PercussionSound = AcousticBassDrum | BassDrum1 | SideStick | ...
+    """
+
+
+AcousticBassDrum: PercussionSound = PercussionSound("AcousticBassDrum", 0)
+BassDrum1: PercussionSound = PercussionSound("BassDrum1", 1)
+SideStick: PercussionSound = PercussionSound("SideStick", 2)
+AcousticSnare: PercussionSound = PercussionSound("AcousticSnare", 3)
+HandClap: PercussionSound = PercussionSound("HandClap", 4)
+ElectricSnare: PercussionSound = PercussionSound("ElectricSnare", 5)
+LowFloorTom: PercussionSound = PercussionSound("LowFloorTom", 6)
+ClosedHiHat: PercussionSound = PercussionSound("ClosedHiHat", 7)
+HighFloorTom: PercussionSound = PercussionSound("HighFloorTom", 8)
+PedalHiHat: PercussionSound = PercussionSound("PedalHiHat", 9)
+LowTom: PercussionSound = PercussionSound("LowTom", 10)
+OpenHiHat: PercussionSound = PercussionSound("OpenHiHat", 11)
+LowMidTom: PercussionSound = PercussionSound("LowMidTom", 12)
+HiMidTom: PercussionSound = PercussionSound("HiMidTom", 13)
+CrashCymbal1: PercussionSound = PercussionSound("CrashCymbal1", 14)
+HighTom: PercussionSound = PercussionSound("HighTom", 15)
+RideCymbal1: PercussionSound = PercussionSound("RideCymbal1", 16)
+ChineseCymbal: PercussionSound = PercussionSound("ChineseCymbal", 17)
+RideBell: PercussionSound = PercussionSound("RideBell", 18)
+Tambourine: PercussionSound = PercussionSound("Tambourine", 19)
+SplashCymbal: PercussionSound = PercussionSound("SplashCymbal", 20)
+Cowbell: PercussionSound = PercussionSound("Cowbell", 21)
+CrashCymbal2: PercussionSound = PercussionSound("CrashCymbal2", 22)
+Vibraslap: PercussionSound = PercussionSound("Vibraslap", 23)
+RideCymbal2: PercussionSound = PercussionSound("RideCymbal2", 24)
+HiBongo: PercussionSound = PercussionSound("HiBongo", 25)
+LowBongo: PercussionSound = PercussionSound("LowBongo", 26)
+MuteHiConga: PercussionSound = PercussionSound("MuteHiConga", 27)
+OpenHiConga: PercussionSound = PercussionSound("OpenHiConga", 28)
+LowConga: PercussionSound = PercussionSound("LowConga", 29)
+HighTimbale: PercussionSound = PercussionSound("HighTimbale", 30)
+LowTimbale: PercussionSound = PercussionSound("LowTimbale", 31)
+HighAgogo: PercussionSound = PercussionSound("HighAgogo", 32)
+LowAgogo: PercussionSound = PercussionSound("LowAgogo", 33)
+Cabasa: PercussionSound = PercussionSound("Cabasa", 34)
+Maracas: PercussionSound = PercussionSound("Maracas", 35)
+ShortWhistle: PercussionSound = PercussionSound("ShortWhistle", 36)
+LongWhistle: PercussionSound = PercussionSound("LongWhistle", 37)
+ShortGuiro: PercussionSound = PercussionSound("ShortGuiro", 38)
+LongGuiro: PercussionSound = PercussionSound("LongGuiro", 39)
+Claves: PercussionSound = PercussionSound("Claves", 40)
+HiWoodBlock: PercussionSound = PercussionSound("HiWoodBlock", 41)
+LowWoodBlock: PercussionSound = PercussionSound("LowWoodBlock", 42)
+MuteCuica: PercussionSound = PercussionSound("MuteCuica", 43)
+OpenCuica: PercussionSound = PercussionSound("OpenCuica", 44)
+MuteTriangle: PercussionSound = PercussionSound("MuteTriangle", 45)
+OpenTriangle: PercussionSound = PercussionSound("OpenTriangle", 46)
+
+
+def perc(sound: PercussionSound, d: Dur) -> Music[Pitch] =
+    """
+    perc :: PercussionSound -> Dur -> Music Pitch
+    """
+    instrument(Percussion, note(d, pitch(sound.number + 35)))
+
+
+__all__ = [
+    "AbsPitch",
+    "Octave",
+    "Dur",
+    "Volume",
+    "PitchClass",
+    "Cff",
+    "Cf",
+    "C",
+    "Dff",
+    "Cs",
+    "Df",
+    "Css",
+    "D",
+    "Eff",
+    "Ds",
+    "Ef",
+    "Fff",
+    "Dss",
+    "E",
+    "Ff",
+    "Es",
+    "F",
+    "Gff",
+    "Ess",
+    "Fs",
+    "Gf",
+    "Fss",
+    "G",
+    "Aff",
+    "Gs",
+    "Af",
+    "Gss",
+    "A",
+    "Bff",
+    "As",
+    "Bf",
+    "Ass",
+    "B",
+    "Bs",
+    "Bss",
+    "Pitch",
+    "Mode",
+    "Major",
+    "Minor",
+    "Ionian",
+    "Dorian",
+    "Phrygian",
+    "Lydian",
+    "Mixolydian",
+    "Aeolian",
+    "Locrian",
+    "CustomMode",
+    "InstrumentName",
+    "AcousticGrandPiano",
+    "BrightAcousticPiano",
+    "ElectricGrandPiano",
+    "HonkyTonkPiano",
+    "RhodesPiano",
+    "ChorusedPiano",
+    "Harpsichord",
+    "Clavinet",
+    "Celesta",
+    "Glockenspiel",
+    "MusicBox",
+    "Vibraphone",
+    "Marimba",
+    "Xylophone",
+    "TubularBells",
+    "Dulcimer",
+    "HammondOrgan",
+    "PercussiveOrgan",
+    "RockOrgan",
+    "ChurchOrgan",
+    "ReedOrgan",
+    "Accordion",
+    "Harmonica",
+    "TangoAccordion",
+    "AcousticGuitarNylon",
+    "AcousticGuitarSteel",
+    "ElectricGuitarJazz",
+    "ElectricGuitarClean",
+    "ElectricGuitarMuted",
+    "OverdrivenGuitar",
+    "DistortionGuitar",
+    "GuitarHarmonics",
+    "AcousticBass",
+    "ElectricBassFingered",
+    "ElectricBassPicked",
+    "FretlessBass",
+    "SlapBass1",
+    "SlapBass2",
+    "SynthBass1",
+    "SynthBass2",
+    "Violin",
+    "Viola",
+    "Cello",
+    "Contrabass",
+    "TremoloStrings",
+    "PizzicatoStrings",
+    "OrchestralHarp",
+    "Timpani",
+    "StringEnsemble1",
+    "StringEnsemble2",
+    "SynthStrings1",
+    "SynthStrings2",
+    "ChoirAahs",
+    "VoiceOohs",
+    "SynthVoice",
+    "OrchestraHit",
+    "Trumpet",
+    "Trombone",
+    "Tuba",
+    "MutedTrumpet",
+    "FrenchHorn",
+    "BrassSection",
+    "SynthBrass1",
+    "SynthBrass2",
+    "SopranoSax",
+    "AltoSax",
+    "TenorSax",
+    "BaritoneSax",
+    "Oboe",
+    "Bassoon",
+    "EnglishHorn",
+    "Clarinet",
+    "Piccolo",
+    "Flute",
+    "Recorder",
+    "PanFlute",
+    "BlownBottle",
+    "Shakuhachi",
+    "Whistle",
+    "Ocarina",
+    "Lead1Square",
+    "Lead2Sawtooth",
+    "Lead3Calliope",
+    "Lead4Chiff",
+    "Lead5Charang",
+    "Lead6Voice",
+    "Lead7Fifths",
+    "Lead8BassLead",
+    "Pad1NewAge",
+    "Pad2Warm",
+    "Pad3Polysynth",
+    "Pad4Choir",
+    "Pad5Bowed",
+    "Pad6Metallic",
+    "Pad7Halo",
+    "Pad8Sweep",
+    "FX1Train",
+    "FX2Soundtrack",
+    "FX3Crystal",
+    "FX4Atmosphere",
+    "FX5Brightness",
+    "FX6Goblins",
+    "FX7Echoes",
+    "FX8SciFi",
+    "Sitar",
+    "Banjo",
+    "Shamisen",
+    "Koto",
+    "Kalimba",
+    "Bagpipe",
+    "Fiddle",
+    "Shanai",
+    "TinkleBell",
+    "Agogo",
+    "SteelDrums",
+    "Woodblock",
+    "TaikoDrum",
+    "MelodicDrum",
+    "SynthDrum",
+    "ReverseCymbal",
+    "GuitarFretNoise",
+    "BreathNoise",
+    "Seashore",
+    "BirdTweet",
+    "TelephoneRing",
+    "Helicopter",
+    "Applause",
+    "Gunshot",
+    "Percussion",
+    "CustomInstrument",
+    "StdLoudness",
+    "PPP",
+    "PP",
+    "P",
+    "MP",
+    "SF",
+    "MF",
+    "NF",
+    "FF",
+    "FFF",
+    "NoteHead",
+    "DiamondHead",
+    "SquareHead",
+    "XHead",
+    "TriangleHead",
+    "TremoloHead",
+    "SlashHead",
+    "ArtHarmonic",
+    "NoHead",
+    "Dynamic",
+    "Accent",
+    "Crescendo",
+    "Diminuendo",
+    "OfStdLoudness",
+    "Loudness",
+    "Tempo",
+    "Ritardando",
+    "Accelerando",
+    "Articulation",
+    "Staccato",
+    "Legato",
+    "Slurred",
+    "Tenuto",
+    "Marcato",
+    "Pedal",
+    "Fermata",
+    "FermataDown",
+    "Breath",
+    "DownBow",
+    "UpBow",
+    "Harmonic",
+    "Pizzicato",
+    "LeftPizz",
+    "BartokPizz",
+    "Swell",
+    "Wedge",
+    "Thumb",
+    "Stopped",
+    "Ornament",
+    "Trill",
+    "Mordent",
+    "InvMordent",
+    "DoubleMordent",
+    "Turn",
+    "TrilledTurn",
+    "ShortTrill",
+    "Arpeggio",
+    "ArpeggioUp",
+    "ArpeggioDown",
+    "Instruction",
+    "Head",
+    "DiatonicTrans",
+    "PhraseAttribute",
+    "Dyn",
+    "Tmp",
+    "Art",
+    "Orn",
+    "NoteAttribute",
+    "OfVolume",
+    "Fingering",
+    "Dynamics",
+    "Params",
+    "Control",
+    "OfTempo",
+    "Transpose",
+    "Instrument",
+    "Phrase",
+    "KeySig",
+    "Custom",
+    "Primitive",
+    "Note",
+    "Rest",
+    "Music",
+    "Prim",
+    "Seq",
+    "Par",
+    "Modify",
+    "Forever",
+    "mFold",
+    "mMap",
+    "pMap",
+    "note",
+    "rest",
+    "tempo",
+    "transpose",
+    "instrument",
+    "phrase",
+    "keysig",
+    "line",
+    "chord",
+    "line1",
+    "chord1",
+    "offset",
+    "times",
+    "forever",
+    "cff",
+    "cf",
+    "c",
+    "dff",
+    "cs",
+    "df",
+    "css",
+    "d",
+    "eff",
+    "ds",
+    "ef",
+    "fff",
+    "dss",
+    "e",
+    "ff",
+    "es",
+    "f",
+    "gff",
+    "ess",
+    "fs",
+    "gf",
+    "fss",
+    "g",
+    "aff",
+    "gs",
+    "af",
+    "gss",
+    "a",
+    "bff",
+    "as_",
+    "bf",
+    "ass",
+    "b",
+    "bs",
+    "bss",
+    "bn",
+    "wn",
+    "hn",
+    "qn",
+    "en",
+    "sn",
+    "tn",
+    "sfn",
+    "dwn",
+    "dhn",
+    "dqn",
+    "den",
+    "dsn",
+    "dtn",
+    "ddhn",
+    "ddqn",
+    "dden",
+    "bnr",
+    "wnr",
+    "hnr",
+    "qnr",
+    "enr",
+    "snr",
+    "tnr",
+    "sfnr",
+    "dwnr",
+    "dhnr",
+    "dqnr",
+    "denr",
+    "dsnr",
+    "dtnr",
+    "ddhnr",
+    "ddqnr",
+    "ddenr",
+    "pcToInt",
+    "absPitch",
+    "pitch",
+    "trans",
+    "shiftPitches",
+    "shiftPitches1",
+    "lineToList",
+    "dur",
+    "invertAt",
+    "invertAt1",
+    "invert",
+    "invert1",
+    "retro",
+    "retroInvert",
+    "invertRetro",
+    "cut",
+    "remove",
+    "removeZeros",
+    "scaleDurations",
+    "removeInstruments",
+    "changeInstrument",
+    "Note1",
+    "Music1",
+    "addVolume",
+    "toMusic1",
+    "PercussionSound",
+    "AcousticBassDrum",
+    "BassDrum1",
+    "SideStick",
+    "AcousticSnare",
+    "HandClap",
+    "ElectricSnare",
+    "LowFloorTom",
+    "ClosedHiHat",
+    "HighFloorTom",
+    "PedalHiHat",
+    "LowTom",
+    "OpenHiHat",
+    "LowMidTom",
+    "HiMidTom",
+    "CrashCymbal1",
+    "HighTom",
+    "RideCymbal1",
+    "ChineseCymbal",
+    "RideBell",
+    "Tambourine",
+    "SplashCymbal",
+    "Cowbell",
+    "CrashCymbal2",
+    "Vibraslap",
+    "RideCymbal2",
+    "HiBongo",
+    "LowBongo",
+    "MuteHiConga",
+    "OpenHiConga",
+    "LowConga",
+    "HighTimbale",
+    "LowTimbale",
+    "HighAgogo",
+    "LowAgogo",
+    "Cabasa",
+    "Maracas",
+    "ShortWhistle",
+    "LongWhistle",
+    "ShortGuiro",
+    "LongGuiro",
+    "Claves",
+    "HiWoodBlock",
+    "LowWoodBlock",
+    "MuteCuica",
+    "OpenCuica",
+    "MuteTriangle",
+    "OpenTriangle",
+    "perc",
+]

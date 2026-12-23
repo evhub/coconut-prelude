@@ -1,0 +1,531 @@
+"""
+Graphics.Rendering.Chart.Drawing (the Chart package): drawing points, lines,
+and text.
+
+    @do
+    async def drawing():
+        await withLineStyle(solidLine(2, blue), strokePointPath([Point(0, 0), Point(10, 5)]))
+        await drawPoint(filledCircles(3, red), Point(10, 5))
+        return drawTextA(HTA_Left(), VTA_Centre(), Point(15, 5), "here")
+"""
+
+import math
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.types import Unit
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Monad import zipWithM_
+from prelude.Data.Colour import AnyColour, Colour, black, transparent
+from prelude.Data.Colour.SRGB import sRGB24read
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    drawText,
+    fillPath,
+    getCoordAlignFn,
+    getPointAlignFn,
+    strokePath,
+    textSize,
+    withFillStyle,
+    withFontStyle,
+    withLineStyle,
+    withTransform,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FillStyle,
+    FontStyle,
+    HTA_Centre,
+    HTA_Left,
+    HTA_Right,
+    HTextAnchor,
+    LineCapButt,
+    LineJoinMiter,
+    LineStyle,
+    TextSize,
+    VTA_BaseLine,
+    VTA_Bottom,
+    VTA_Centre,
+    VTA_Top,
+    VTextAnchor,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Arc,
+    ArcNeg,
+    Close,
+    LineTo,
+    MoveTo,
+    Path,
+    PathStep,
+    Point,
+    Rect,
+    RectSize,
+    Vector,
+    arc,
+    close,
+    pointToVec,
+    polyline,
+    rotate,
+    scale,
+    translate,
+)
+
+
+def withRotation[A](angle: float, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withRotation :: Double -> BackendProgram a -> BackendProgram a
+    """
+    withTransform(rotate(angle), program)
+
+
+def withTranslation[A](p: Point, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withTranslation :: Point -> BackendProgram a -> BackendProgram a
+    -- with a point as the origin
+    """
+    withTransform(translate(pointToVec(p)), program)
+
+
+def withScale[A](v: Vector, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withScale :: Vector -> BackendProgram a -> BackendProgram a
+    """
+    withTransform(scale(v), program)
+
+
+def withScaleX[A](x: float, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withScaleX :: Double -> BackendProgram a -> BackendProgram a
+    """
+    withScale(Vector(x, 1), program)
+
+
+def withScaleY[A](y: float, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withScaleY :: Double -> BackendProgram a -> BackendProgram a
+    """
+    withScale(Vector(1, y), program)
+
+
+def withDefaultStyle[A](program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withDefaultStyle :: BackendProgram a -> BackendProgram a
+    """
+    withLineStyle(LineStyle(), withFillStyle(FillStyle(), withFontStyle(FontStyle(), program)))
+
+
+# Alignment:
+
+
+def alignPath(func: Point -> Point, path: Path) -> Path:
+    """
+    alignPath :: (Point -> Point) -> Path -> Path
+    """
+
+    case def aligned:
+        type(step: PathStep) -> PathStep
+        case(MoveTo(p)) = MoveTo(func(p))
+        case(LineTo(p)) = LineTo(func(p))
+        case(Arc(c, r, start, end)) = Arc(func(c), r, start, end)
+        case(ArcNeg(c, r, start, end)) = ArcNeg(func(c), r, start, end)
+        case(Close()) = Close()
+
+    return Path(tuple(map(aligned, path.steps)))
+
+
+def alignStrokePath(path: Path) -> BackendProgram[Path] =
+    """
+    alignStrokePath :: Path -> BackendProgram Path
+    """
+    getPointAlignFn.__fmap__(func => alignPath(func, path))
+
+
+def alignFillPath(path: Path) -> BackendProgram[Path] =
+    """
+    alignFillPath :: Path -> BackendProgram Path
+    """
+    getCoordAlignFn.__fmap__(func => alignPath(func, path))
+
+
+def alignStrokePoints(points: Point$[]) -> BackendProgram[Point[]] =
+    """
+    alignStrokePoints :: [Point] -> BackendProgram [Point]
+    """
+    getPointAlignFn.__fmap__(func => [func(p) for p in points])
+
+
+def alignFillPoints(points: Point$[]) -> BackendProgram[Point[]] =
+    """
+    alignFillPoints :: [Point] -> BackendProgram [Point]
+    """
+    getCoordAlignFn.__fmap__(func => [func(p) for p in points])
+
+
+def alignStrokePoint(p: Point) -> BackendProgram[Point] =
+    """
+    alignStrokePoint :: Point -> BackendProgram Point
+    """
+    getPointAlignFn.__fmap__(func => func(p))
+
+
+def alignFillPoint(p: Point) -> BackendProgram[Point] =
+    """
+    alignFillPoint :: Point -> BackendProgram Point
+    """
+    getCoordAlignFn.__fmap__(func => func(p))
+
+
+def strokePointPath(points: Point$[]) -> BackendProgram[Unit] =
+    """
+    strokePointPath :: [Point] -> BackendProgram ()
+    -- draws lines from each point to the next
+    """
+    strokePath(polyline(points))
+
+
+def fillPointPath(points: Point$[]) -> BackendProgram[Unit] =
+    """
+    fillPointPath :: [Point] -> BackendProgram ()
+    """
+    fillPath(polyline(points))
+
+
+# Text:
+
+
+def drawTextA(hta: HTextAnchor, vta: VTextAnchor, p: Point, s: str) -> BackendProgram[Unit] =
+    """
+    drawTextA :: HTextAnchor -> VTextAnchor -> Point -> String -> BackendProgram ()
+    -- draws text that has some part of it at a point
+    """
+    drawTextR(hta, vta, 0, p, s)
+
+
+def drawTextR(hta: HTextAnchor, vta: VTextAnchor, angle: float, p: Point, s: str) -> BackendProgram[Unit] =
+    """
+    drawTextR :: HTextAnchor -> VTextAnchor -> Double -> Point -> String -> BackendProgram ()
+    -- with an angle in degrees
+    """
+    withTranslation(p, withRotation(math.radians(angle), textSize(s).__bind__(size => drawText(
+        Point(_adjust_x(hta, size), _adjust_y(vta, size)), s
+    ))))
+
+
+def drawTextsR(hta: HTextAnchor, vta: VTextAnchor, angle: float, p: Point, s: str) -> BackendProgram[Unit]:
+    """
+    drawTextsR :: HTextAnchor -> VTextAnchor -> Double -> Point -> String -> BackendProgram ()
+    -- draws any number of lines of text
+    """
+    lines = s.splitlines()
+
+    @do
+    async def drawn() -> BackendProgram[Unit]:
+        sizes: TextSize[] = await mapM(textSize, lines)
+        tallest = max(size.textSizeYBearing for size in sizes)
+        first = _first_line(vta, sizes[0], tallest * (len(lines) + (len(lines) - 1) / 2))
+        # (with half a line in between lines)
+        return zipWithM_(
+            (def ((i, size), line) => drawText(Point(_adjust_x(hta, size), first + i * 1.5 * tallest), line)),
+            enumerate(sizes),
+            lines,
+        )
+
+    return (
+        pure(()) if not lines
+        else drawTextR(hta, vta, angle, p, lines[0]) if len(lines) == 1
+        else withTranslation(p, withRotation(math.radians(angle), drawn()))
+    )
+
+
+case def _first_line:
+    """Where the baseline of the first of some lines goes, with y going down."""
+    type(vta: VTextAnchor, size: TextSize, height: float) -> float
+    case(VTA_Top(), size, _) = size.textSizeAscent
+    case(VTA_Centre(), size, height) = size.textSizeYBearing - height / 2
+    case(VTA_Bottom(), size, height) = size.textSizeYBearing - height - size.textSizeDescent
+    case(VTA_BaseLine(), _, _) = 0
+
+
+case def _adjust_x:
+    type(hta: HTextAnchor, size: TextSize) -> float
+    case(HTA_Left(), _) = 0
+    case(HTA_Centre(), size) = -size.textSizeWidth / 2
+    case(HTA_Right(), size) = -size.textSizeWidth
+
+
+case def _adjust_y:
+    type(vta: VTextAnchor, size: TextSize) -> float
+    case(VTA_Top(), size) = size.textSizeAscent
+    case(VTA_Centre(), size) = size.textSizeYBearing / 2
+    case(VTA_BaseLine(), _) = 0
+    case(VTA_Bottom(), size) = -size.textSizeDescent
+
+
+def textDrawRect(hta: HTextAnchor, vta: VTextAnchor, p: Point, s: str) -> BackendProgram[Rect]:
+    """
+    textDrawRect :: HTextAnchor -> VTextAnchor -> Point -> String -> BackendProgram Rect
+    -- where drawTextA would draw
+    """
+
+    def rect(size: TextSize) -> Rect:
+        left = p.x + _adjust_x(hta, size)
+        bottom = p.y + _adjust_y(vta, size) + size.textSizeDescent
+        return Rect(Point(left, bottom - size.textSizeHeight), Point(left + size.textSizeWidth, bottom))
+
+    return textSize(s).__fmap__(rect)
+
+
+def textDimension(s: str) -> BackendProgram[RectSize] =
+    """
+    textDimension :: String -> BackendProgram RectSize
+    """
+    textSize(s).__fmap__(size => (size.textSizeWidth, size.textSizeHeight))
+
+
+# Points:
+
+
+union PointShape:
+    """
+    data PointShape
+        = PointShapeCircle
+        | PointShapePolygon Int Bool
+        | PointShapePlus
+        | PointShapeCross
+        | PointShapeStar
+        | PointShapeArrowHead Double
+        | PointShapeEllipse Double Double
+    -- a polygon's number of corners, and whether the first is at the top; an
+    --  arrow head's angle; or an ellipse's ratio of its axes, and its angle
+    """
+    data PointShapeCircle()
+    data PointShapePolygon(sides: int, upright: bool)
+    data PointShapePlus()
+    data PointShapeCross()
+    data PointShapeStar()
+    data PointShapeArrowHead(angle: float)
+    data PointShapeEllipse(ratio: float, angle: float)
+
+
+data PointStyle(
+    color: AnyColour = black,
+    border_color: AnyColour = transparent,
+    border_width: float = 0.0,
+    radius: float = 1.0,
+    shape: PointShape = PointShapeCircle(),
+):
+    """
+    data PointStyle = PointStyle {_point_color, _point_border_color, _point_border_width, _point_radius, _point_shape}
+    """
+
+
+#: point_color :: Lens' PointStyle (AlphaColour Double)
+point_color: Lens = field("color")
+#: point_border_color :: Lens' PointStyle (AlphaColour Double)
+point_border_color: Lens = field("border_color")
+#: point_border_width :: Lens' PointStyle Double
+point_border_width: Lens = field("border_width")
+#: point_radius :: Lens' PointStyle Double
+point_radius: Lens = field("radius")
+#: point_shape :: Lens' PointStyle PointShape
+point_shape: Lens = field("shape")
+
+
+def withPointStyle[A](style: PointStyle, program: BackendProgram[A]) -> BackendProgram[A] =
+    """
+    withPointStyle :: PointStyle -> BackendProgram a -> BackendProgram a
+    """
+    withLineStyle(
+        LineStyle(style.border_width, style.border_color, join=LineJoinMiter()),
+        withFillStyle(FillStyle(style.color), program),
+    )
+
+
+def drawPoint(style: PointStyle, p: Point) -> BackendProgram[Unit] =
+    """
+    drawPoint :: PointStyle -> Point -> BackendProgram ()
+    """
+    withPointStyle(style, _shape(style.shape, style, p))
+
+
+def _painted(style: PointStyle, path: Path) -> BackendProgram[Unit] =
+    """Fills a path and draws its outline, if they'd be seen."""
+    (
+        fillPath(path) if style.border_width <= 0 or style.border_color == transparent
+        else strokePath(path) if style.color == transparent
+        else fillPath(path).__bind__(_ => strokePath(path))
+    )
+
+
+def _strokes(r: float, p: Point, ends: (float; float)$[]) -> BackendProgram[Unit] =
+    """Lines through p, to a point on a unit circle and to the one across from it."""
+    strokePath(Path(tuple(
+        step for x, y in ends
+        for step in (MoveTo(Point(p.x + r * x, p.y + r * y)), LineTo(Point(p.x - r * x, p.y - r * y)))
+    )))
+
+
+_plus = [(1, 0), (0, -1)]
+_cross = [(math.sqrt(0.5), math.sqrt(0.5)), (math.sqrt(0.5), -math.sqrt(0.5))]
+
+
+case def _shape:
+    type(shape: PointShape, style: PointStyle, p: Point) -> BackendProgram[Unit]
+    case(PointShapeCircle(), style, p) =
+        _painted(style, arc(p, style.radius, 0, 2 * math.pi).__mappend__(close))
+    case(PointShapePolygon(sides, upright), style, p):
+        angles = [(i + (0 if upright else 0.5)) * 2 * math.pi / sides for i in range(sides)]
+        corners = [Point(p.x + style.radius * math.sin(a), p.y - style.radius * math.cos(a)) for a in angles]
+        return _painted(style, polyline(corners).__mappend__(close))
+    case(PointShapePlus(), style, p) = _strokes(style.radius, p, _plus)
+    case(PointShapeCross(), style, p) = _strokes(style.radius, p, _cross)
+    case(PointShapeStar(), style, p) = _strokes(style.radius, p, _plus + _cross)
+    case(PointShapeArrowHead(angle), style, p) = withTranslation(
+        p, withRotation(angle + math.pi / 2, _shape(PointShapePolygon(3, True), style, Point(0, 0)))
+    )
+    case(PointShapeEllipse(ratio, angle), style, p) = withTranslation(
+        p, withRotation(angle, withScaleX(ratio, _shape(PointShapeCircle(), style, Point(0, 0))))
+    )
+
+
+# Styles:
+
+
+#: defaultColorSeq :: [AlphaColour Double]
+#: -- the colors of a chart's series, which are chosen to be told apart by
+#: --  anyone who's color-blind as well (Haskell's are blue, red, green, …)
+defaultColorSeq: Colour$[] = cycle(map(sRGB24read, (
+    "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647",
+)))
+
+
+def solidLine(width: float, color: AnyColour) -> LineStyle =
+    """
+    solidLine :: Double -> AlphaColour Double -> LineStyle
+    """
+    LineStyle(width, color, (), LineCapButt(), LineJoinMiter())
+
+
+def dashedLine(width: float, dashes: float[], color: AnyColour) -> LineStyle =
+    """
+    dashedLine :: Double -> [Double] -> AlphaColour Double -> LineStyle
+    """
+    LineStyle(width, color, dashes, LineCapButt(), LineJoinMiter())
+
+
+def solidFillStyle(color: AnyColour) -> FillStyle =
+    """
+    solidFillStyle :: AlphaColour Double -> FillStyle
+    """
+    FillStyle(color)
+
+
+def filledCircles(radius: float, color: AnyColour) -> PointStyle =
+    """
+    filledCircles :: Double -> AlphaColour Double -> PointStyle
+    """
+    PointStyle(color, transparent, 0, radius, PointShapeCircle())
+
+
+def hollowCircles(radius: float, width: float, color: AnyColour) -> PointStyle =
+    """
+    hollowCircles :: Double -> Double -> AlphaColour Double -> PointStyle
+    -- with lines of some width
+    """
+    PointStyle(transparent, color, width, radius, PointShapeCircle())
+
+
+def hollowPolygon(radius: float, width: float, sides: int, upright: bool, color: AnyColour) -> PointStyle =
+    """
+    hollowPolygon :: Double -> Double -> Int -> Bool -> AlphaColour Double -> PointStyle
+    """
+    PointStyle(transparent, color, width, radius, PointShapePolygon(sides, upright))
+
+
+def filledPolygon(radius: float, sides: int, upright: bool, color: AnyColour) -> PointStyle =
+    """
+    filledPolygon :: Double -> Int -> Bool -> AlphaColour Double -> PointStyle
+    """
+    PointStyle(color, transparent, 0, radius, PointShapePolygon(sides, upright))
+
+
+def plusses(radius: float, width: float, color: AnyColour) -> PointStyle =
+    """
+    plusses :: Double -> Double -> AlphaColour Double -> PointStyle
+    """
+    PointStyle(transparent, color, width, radius, PointShapePlus())
+
+
+def exes(radius: float, width: float, color: AnyColour) -> PointStyle =
+    """
+    exes :: Double -> Double -> AlphaColour Double -> PointStyle
+    """
+    PointStyle(transparent, color, width, radius, PointShapeCross())
+
+
+def stars(radius: float, width: float, color: AnyColour) -> PointStyle =
+    """
+    stars :: Double -> Double -> AlphaColour Double -> PointStyle
+    """
+    PointStyle(transparent, color, width, radius, PointShapeStar())
+
+
+def arrows(radius: float, angle: float, width: float, color: AnyColour) -> PointStyle =
+    """
+    arrows :: Double -> Double -> Double -> AlphaColour Double -> PointStyle
+    -- which, unlike in Haskell, are filled with their color
+    """
+    PointStyle(color, transparent, width, radius, PointShapeArrowHead(angle))
+
+
+__all__ = [
+    "withRotation",
+    "withTranslation",
+    "withScale",
+    "withScaleX",
+    "withScaleY",
+    "withDefaultStyle",
+    "alignPath",
+    "alignStrokePath",
+    "alignFillPath",
+    "alignStrokePoints",
+    "alignFillPoints",
+    "alignStrokePoint",
+    "alignFillPoint",
+    "strokePointPath",
+    "fillPointPath",
+    "drawTextA",
+    "drawTextR",
+    "drawTextsR",
+    "textDrawRect",
+    "textDimension",
+    "PointShape",
+    "PointShapeCircle",
+    "PointShapePolygon",
+    "PointShapePlus",
+    "PointShapeCross",
+    "PointShapeStar",
+    "PointShapeArrowHead",
+    "PointShapeEllipse",
+    "PointStyle",
+    "point_color",
+    "point_border_color",
+    "point_border_width",
+    "point_radius",
+    "point_shape",
+    "withPointStyle",
+    "drawPoint",
+    "defaultColorSeq",
+    "solidLine",
+    "dashedLine",
+    "solidFillStyle",
+    "filledCircles",
+    "hollowCircles",
+    "hollowPolygon",
+    "filledPolygon",
+    "plusses",
+    "exes",
+    "stars",
+    "arrows",
+]

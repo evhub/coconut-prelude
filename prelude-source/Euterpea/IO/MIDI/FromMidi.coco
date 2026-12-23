@@ -1,0 +1,309 @@
+"""
+Euterpea.IO.MIDI.FromMidi (the Euterpea package, with FromMidi2): music
+from MIDI files.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.num import Rational
+from prelude.Codec.Midi import (
+    Message,
+    Midi,
+    MultiTrack,
+    NoteOff,
+    NoteOn,
+    ProgramChange,
+    TempoChange,
+    Ticks,
+    TicksPerBeat,
+    TimeDiv,
+    Track,
+    toAbsTime,
+)
+from prelude.Euterpea.IO.MIDI.GeneralMidi import fromGM
+from prelude.Euterpea.IO.MIDI.MEvent import MEvent, Performance, perform
+from prelude.Euterpea.IO.MIDI.ToMidi import _PERCUSSION, splitByInst
+from prelude.Euterpea.Music import (
+    AbsPitch,
+    Dur,
+    InstrumentName,
+    Music,
+    Music1,
+    OfVolume,
+    Percussion,
+    Pitch,
+    Volume,
+    chord,
+    instrument,
+    line,
+    note,
+    offset,
+    pitch,
+    removeZeros,
+    rest,
+    tempo,
+)
+
+
+data _Played(start: Dur, d: Dur, key: AbsPitch, volume: Volume):
+    """A note of a track, with times in whole notes."""
+
+
+data _NewTempo(start: Dur, tempo: int):
+    """Where the microseconds per beat change."""
+
+
+case def _whole_notes:
+    """How many whole notes some ticks are."""
+    type(division: TimeDiv, ticks: Ticks) -> Rational
+    case(TicksPerBeat(per_beat), ticks) = Rational(ticks, per_beat * 4)
+    case(division, ticks) = Rational(ticks, division.frames * division.ticks)  # type: ignore
+
+
+def _is_off(message: Message) -> bool =
+    """Whether a message ends a note (one that starts it silently does too)."""
+    message `isinstance` NoteOff or (message `isinstance` NoteOn and message.velocity == 0)
+
+
+def _ends(track: Track[Ticks]) -> T.Dict[(int; AbsPitch), T.List[(Ticks; int)]] =
+    """When each channel's notes of each pitch end, and which message that is."""
+    collectby(
+        .[0],
+        [((m.channel, m.key), (when, i)) for i, (when, m) in enumerate(track) if _is_off(m)],  # type: ignore
+        .[1],
+    )
+
+
+def _programs(track: Track[Ticks]) -> frozendict[int, int]$[] =
+    """What instrument each channel has before each message."""
+    scan(
+        (known, timed) => (
+            known | frozendict({timed[1].channel: timed[1].preset}) if timed[1] `isinstance` ProgramChange else known
+        ),
+        track,
+        frozendict(),
+    )
+
+
+def _notes(division: TimeDiv, track: Track[Ticks]) -> (InstrumentName; _Played)[]:
+    """A track's notes, by when they start. One that nothing ends lasts as long as the track."""
+    ends = _ends(track)
+    last = max(map(.[0], track), default=0)
+
+    def played(i: int, when: Ticks, m: NoteOn, programs: frozendict[int, int]) -> (InstrumentName; _Played):
+        end = next(iter(at for at, j in ends.get((m.channel, m.key), []) if j > i), last)
+        name = Percussion if m.channel == _PERCUSSION else fromGM(programs.get(m.channel, 0))
+        start = _whole_notes(division, when)
+        return (name, _Played(start, _whole_notes(division, end) - start, m.key, m.velocity))
+
+    return [
+        played(i, when, m, programs)
+        for i, ((when, m), programs) in enumerate(zip(track, _programs(track)))
+        if m `isinstance` NoteOn and m.velocity > 0
+    ]
+
+
+def _tempos(division: TimeDiv, tracks: Track[Ticks][]) -> _NewTempo[] =
+    sorted(
+        [
+            _NewTempo(_whole_notes(division, when), m.tempo)
+            for track in tracks
+            for when, m in track
+            if m `isinstance` TempoChange
+        ],
+        key=.start,
+    )
+
+
+def _offset[A](d: Dur, music: Music[A]) -> Music[A] = offset(d, music) if d else music
+
+
+def _to_music(notes: _Played[], tempos: _NewTempo[]) -> Music[(Pitch; Volume)]:
+    """Notes, with what's after each change of tempo inside of it."""
+    changes = [_NewTempo(0, 500_000), *(new for new in tempos if new.start <= max(map(.start, notes), default=0))]
+    ends = [*map(.start, changes[1:]), _math.inf]
+
+    def within(after: Music[T.Any], where: (_NewTempo; _NewTempo; Dur)) -> Music[T.Any]:
+        before, new, end = where
+        here = [
+            _offset(played.start - new.start, note(played.d, (pitch(played.key), played.volume)))
+            for played in notes if new.start <= played.start < end
+        ]
+        inside = chord([*here, *([] if end == _math.inf else [_offset(end - new.start, after)])])
+        return tempo(Rational(before.tempo, new.tempo), inside) if before.tempo != new.tempo else inside
+
+    return reduce(within, reversed([*zip([changes[0], *changes], changes, ends)]), rest(0))
+
+
+def fromMidi(midi: Midi) -> Music1:
+    """
+    fromMidi :: Midi -> Music1
+    -- with each track's notes of each instrument at once. (In a file with
+    --  more than one track, all of them follow the tempos that any has)
+    """
+    tracks = list(map(toAbsTime, midi.tracks))
+    division = midi.timeDiv
+    together = midi.fileType `isinstance` MultiTrack
+
+    def of_track(track: Track[Ticks]) -> Music[T.Any][]:
+        tempos = _tempos(division, tracks if together else [track])
+        by_instrument = collectby(.[0], _notes(division, track), .[1])
+        return [instrument(name, _to_music(notes, tempos)) for name, notes in by_instrument.items()]
+
+    found = [music for track in tracks for music in of_track(track)]
+    return chord(found).__fmap__((def ((p, v)) => (p, (OfVolume(v),))))
+
+
+# Finding melodies and chords:
+
+
+union Chunk:
+    """
+    data Chunk = Par [Chunk] | Seq [Chunk] | Chord [Chunk] | E MEvent | R Onset Dur
+    -- notes, put together by when they are
+    """
+    data ChunkPar(chunks: Chunk[])
+    data ChunkSeq(chunks: Chunk[])
+    data ChunkChord(chunks: Chunk[])
+    data ChunkEvent(event: MEvent)
+    data ChunkRest(onset: Dur, d: Dur)
+
+
+case def chunkOnset:
+    """
+    chunkOnset :: Chunk -> Onset
+    """
+    type(chunk: Chunk) -> Dur
+    case(ChunkPar(chunks)) = min(map(chunkOnset, chunks), default=0)
+    case(ChunkSeq(chunks)) = chunkOnset(chunks[0])
+    case(ChunkChord(chunks)) = chunkOnset(chunks[0])
+    case(ChunkEvent(event)) = event.eTime
+    case(ChunkRest(onset, _)) = onset
+
+
+def chunkEnd(chunk: Chunk) -> Dur =
+    """
+    chunkEnd :: Chunk -> Onset
+    """
+    chunkOnset(chunk) + chunkDur(chunk)
+
+
+case def chunkDur:
+    """
+    chunkDur :: Chunk -> Dur
+    """
+    type(chunk: Chunk) -> Dur
+    case(ChunkPar(chunks) as chunk) = max(map(chunkEnd, chunks), default=0) - chunkOnset(chunk)
+    case(ChunkSeq(chunks)) = sum(map(chunkDur, chunks))
+    case(ChunkChord(chunks)) = chunkDur(chunks[0])
+    case(ChunkEvent(event)) = event.eDur
+    case(ChunkRest(_, d)) = d
+
+
+def _chunk_chords(chunks: Chunk[]) -> Chunk[] =
+    """With what starts and ends at the same times as chords."""
+    [
+        ChunkChord(together) if len(together) > 1 else together[0]
+        for together in collectby(lift(,)(chunkOnset, chunkDur), chunks).values()
+    ]
+
+
+def _voices(follows: (Dur, Dur) -> bool, chunks: Chunk[], found: Chunk[][] = ()) -> Chunk[][]:
+    """
+    Chunks, in the order that they start, as sequences: each has the first
+    that's left, and then whatever can follow what it already has.
+    """
+    if not chunks:
+        return found
+    ends: T.List[Dur] = [*scan(
+        (end, chunk) => chunkEnd(chunk) if follows(end, chunkOnset(chunk)) else end, chunks, chunkOnset(chunks[0]),
+    )]
+    taken = [follows(end, chunkOnset(chunk)) for end, chunk in zip(ends, chunks)]
+    voice = [chunk for chunk, is_in in zip(chunks, taken) if is_in]
+    others = [chunk for chunk, is_in in zip(chunks, taken) if not is_in]
+    return _voices(follows, others, (*found, voice))
+
+
+def _with_rests(chunks: Chunk[]) -> Chunk[] =
+    """A sequence with the rests between what's in it."""
+    [
+        chunk
+        for before, after in zip([None, *chunks], chunks)
+        for chunk in (
+            [after] if before is None or chunkEnd(before) == chunkOnset(after)
+            else [ChunkRest(chunkEnd(before), chunkOnset(after) - chunkEnd(before)), after]
+        )
+    ]
+
+
+def _joined(voices: Chunk[][]) -> Chunk[] = [ChunkSeq(voice) if len(voice) > 1 else voice[0] for voice in voices]
+
+
+def chunkEvents(events: Performance) -> Chunk =
+    """
+    chunkEvents :: [MEvent] -> Chunk
+    -- chords, then melodies of notes that follow each other, and then those
+    --  with rests between them
+    """
+    (events
+        |> sorted$(?, key=lift(,)(.eTime, .ePitch))
+        |> map$(ChunkEvent)
+        |> list
+        |> _chunk_chords
+        |> _voices$((==))
+        |> _joined
+        |> _voices$((<=))
+        |> map$(_with_rests)
+        |> list
+        |> _joined
+        |> ChunkPar)
+
+
+case def chunkToMusic:
+    """
+    chunkToMusic :: Chunk -> Music (Pitch, Volume)
+    """
+    type(chunk: Chunk) -> Music[(Pitch; Volume)]
+    # (a whole note takes 2 seconds, unless something else is said)
+    case(ChunkEvent(event)) = note(event.eDur / 2, (pitch(event.ePitch), event.eVol))
+    case(ChunkRest(_, d)) = rest(Rational(d) / 2)
+    case(ChunkSeq(chunks)) = line(map(chunkToMusic, chunks))
+    case(ChunkChord(chunks)) = chord(map(chunkToMusic, chunks))
+    case(ChunkPar(chunks)) = chord(offset(Rational(chunkOnset(c)) / 2, chunkToMusic(c)) for c in chunks)
+
+
+def restructure(music: Music[T.Any]) -> Music[(Pitch; Volume)] =
+    """
+    restructure :: ToMusic1 a => Music a -> Music (Pitch, Volume)
+    -- the same notes, as melodies and chords
+    """
+    chord(
+        instrument(name, removeZeros(chunkToMusic(chunkEvents(events))))
+        for name, events in splitByInst(perform(music))
+    )
+
+
+def fromMidi2(midi: Midi) -> Music[(Pitch; Volume)] =
+    """
+    fromMidi2 :: Midi -> Music (Pitch, Volume)
+    """
+    restructure(fromMidi(midi))
+
+
+__all__ = [
+    "fromMidi",
+    "Chunk",
+    "ChunkPar",
+    "ChunkSeq",
+    "ChunkChord",
+    "ChunkEvent",
+    "ChunkRest",
+    "chunkOnset",
+    "chunkEnd",
+    "chunkDur",
+    "chunkEvents",
+    "chunkToMusic",
+    "restructure",
+    "fromMidi2",
+]

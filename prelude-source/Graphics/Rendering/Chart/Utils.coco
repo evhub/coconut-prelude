@@ -1,0 +1,45 @@
+"""
+Graphics.Rendering.Chart.Utils (the Chart package).
+"""
+
+import math
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Maybe, maybe
+
+
+def isValidNumber(x: float) -> bool =
+    """
+    isValidNumber :: RealFloat a => a -> Bool
+    """
+    math.isfinite(x)
+
+
+def log10(x: float) -> float =
+    """
+    log10 :: Floating a => a -> a
+    """
+    math.log10(x)
+
+
+def maybeM(default: T.Any, func: T.Any -> T.Any, x: Maybe[T.Any]) -> T.Any =
+    """
+    maybeM :: Monad m => b -> (a -> m b) -> Maybe a -> m b
+    """
+    maybe(pure(default), func, x)
+
+
+def whenJust(x: Maybe[T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    whenJust :: Monad m => Maybe a -> (a -> m ()) -> m ()
+    """
+    maybeM((), func, x)
+
+
+__all__ = [
+    "isValidNumber",
+    "log10",
+    "maybeM",
+    "whenJust",
+]

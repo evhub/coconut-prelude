@@ -1,0 +1,385 @@
+"""
+Graphics.Rendering.Chart.Plot.Bars (the Chart package): bar charts.
+
+    PlotBars(["2023", "2024"], values=addIndexes([[20, 45], [45, 30], [30, 20]]))
+
+plotHBars is for bars that go sideways, whose values are on the x axis.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Lens.Lens import field, lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour import AnyColour
+from prelude.Data.Colour.Names import white
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    fillPath,
+    strokePath,
+    withFillStyle,
+    withFontStyle,
+    withLineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FillStyle,
+    FontStyle,
+    HTA_Centre,
+    HTextAnchor,
+    LineStyle,
+    VTA_Bottom,
+    VTextAnchor,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    alignFillPath,
+    alignStrokePath,
+    defaultColorSeq,
+    drawTextR,
+    solidFillStyle,
+    solidLine,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import Point, PointMapFn, Rect, Vector, pvadd, rectPath
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+
+
+# Values:
+
+
+def barsIsNull(x: T.Any) -> bool =
+    """
+    barsIsNull :: BarsPlotValue a => a -> Bool
+    -- whether a value doesn't get a bar (see __barsIsNull__)
+    """
+    method(x, "__barsIsNull__")() if x `defines` "__barsIsNull__" else x == 0
+
+
+def barsReference(xs: T.Any[]) -> T.Any:
+    """
+    barsReference :: BarsPlotValue a => [a] -> a
+    -- where bars start, which is at zero for most values (see __barsReference__)
+    """
+    like = xs[0] if xs else 0
+    return method(like, "__barsReference__")(xs) if like `defines` "__barsReference__" else type(like)(0)
+
+
+# Settings:
+
+
+union PlotBarsStyle:
+    """
+    data PlotBarsStyle = BarsStacked | BarsClustered
+    -- whether a group's bars are on top of each other, or beside each other
+    """
+    data BarsStacked()
+    data BarsClustered()
+
+
+union PlotBarsSpacing:
+    """
+    data PlotBarsSpacing = BarsFixWidth Double | BarsFixGap Double Double
+    -- how wide each bar is, or how wide the gaps between groups are (and the
+    --  least width of a group)
+    """
+    data BarsFixWidth(width: float)
+    data BarsFixGap(gap: float, least: float)
+
+
+union PlotBarsAlignment:
+    """
+    data PlotBarsAlignment = BarsLeft | BarsCentered | BarsRight
+    -- which part of a group is at its value
+    """
+    data BarsLeft()
+    data BarsCentered()
+    data BarsRight()
+
+
+union BarHorizAnchor:
+    """
+    data BarHorizAnchor = BHA_Left | BHA_Centre | BHA_Right
+    """
+    data BHA_Left()
+    data BHA_Centre()
+    data BHA_Right()
+
+
+union BarVertAnchor:
+    """
+    data BarVertAnchor = BVA_Bottom | BVA_Centre | BVA_Top
+    """
+    data BVA_Bottom()
+    data BVA_Centre()
+    data BVA_Top()
+
+
+type ItemStyle = (FillStyle; Maybe[LineStyle])
+
+
+def _item_style(color: AnyColour) -> ItemStyle = (solidFillStyle(color), Just(solidLine(1, white)))
+
+
+data PlotBars[X, Y](
+    titles: str[] = (),
+    values: (X; (Y | (Y; str))[])[] = (),
+    style: PlotBarsStyle = BarsClustered(),
+    item_styles: ItemStyle$[] = cycle(map(_item_style, defaultColorSeq$[:8])),
+    spacing: PlotBarsSpacing = BarsFixGap(10, 2),
+    alignment: PlotBarsAlignment = BarsCentered(),
+    singleton_width: float = 20.0,
+    label_bar_hanchor: BarHorizAnchor = BHA_Centre(),
+    label_bar_vanchor: BarVertAnchor = BVA_Top(),
+    label_text_hanchor: HTextAnchor = HTA_Centre(),
+    label_text_vanchor: VTextAnchor = VTA_Bottom(),
+    label_angle: float = 0.0,
+    label_style: FontStyle = FontStyle(),
+    label_offset: Vector = Vector(0, 0),
+):
+    """
+    data PlotBars x y = PlotBars {_plot_bars_settings, _plot_bars_titles, _plot_bars_values_with_labels}
+    -- groups of bars at some values, each of which is a number, or a number
+    --  and its label. The settings are fields of this too; bars have white
+    --  outlines, to keep them apart, and black ones in Haskell
+    """
+    def __toPlot__(self) -> Plot[X, Y] = plotBars(self)
+
+
+#: plot_bars_titles :: Lens' (PlotBars x y) [String]
+plot_bars_titles: Lens = field("titles")
+#: plot_bars_style :: Lens' (PlotBars x y) PlotBarsStyle
+plot_bars_style: Lens = field("style")
+#: plot_bars_item_styles :: Lens' (PlotBars x y) [(FillStyle, Maybe LineStyle)]
+plot_bars_item_styles: Lens = field("item_styles")
+#: plot_bars_spacing :: Lens' (PlotBars x y) PlotBarsSpacing
+plot_bars_spacing: Lens = field("spacing")
+#: plot_bars_alignment :: Lens' (PlotBars x y) PlotBarsAlignment
+plot_bars_alignment: Lens = field("alignment")
+#: plot_bars_singleton_width :: Lens' (PlotBars x y) Double
+#: -- how much room there is for a group if it's the only one
+plot_bars_singleton_width: Lens = field("singleton_width")
+#: plot_bars_label_bar_hanchor :: Lens' (PlotBars x y) BarHorizAnchor
+plot_bars_label_bar_hanchor: Lens = field("label_bar_hanchor")
+#: plot_bars_label_bar_vanchor :: Lens' (PlotBars x y) BarVertAnchor
+plot_bars_label_bar_vanchor: Lens = field("label_bar_vanchor")
+#: plot_bars_label_text_hanchor :: Lens' (PlotBars x y) HTextAnchor
+plot_bars_label_text_hanchor: Lens = field("label_text_hanchor")
+#: plot_bars_label_text_vanchor :: Lens' (PlotBars x y) VTextAnchor
+plot_bars_label_text_vanchor: Lens = field("label_text_vanchor")
+#: plot_bars_label_angle :: Lens' (PlotBars x y) Double
+plot_bars_label_angle: Lens = field("label_angle")
+#: plot_bars_label_style :: Lens' (PlotBars x y) FontStyle
+plot_bars_label_style: Lens = field("label_style")
+#: plot_bars_label_offset :: Lens' (PlotBars x y) Vector
+plot_bars_label_offset: Lens = field("label_offset")
+
+
+case def _with_label:
+    type(value: T.Any) -> (T.Any; str)
+    case((value, str() as label) if type(value) is not str) = (value, label)
+    case(value) = (value, "")
+
+
+type _Group = (T.Any; (T.Any; str)[])
+
+
+def _groups(p: PlotBars) -> _Group[] = [(k, [_with_label(v) for v in vs]) for k, vs in p.values]
+
+
+#: plot_bars_values_with_labels :: Lens' (PlotBars x y) [(x, [(y, String)])]
+plot_bars_values_with_labels: Lens = lens(_groups, (p, values) => p._replace(values=values))
+
+#: plot_bars_values :: Lens' (PlotBars x y) [(x, [y])]
+plot_bars_values: Lens = lens(
+    p => [(k, [v for v, _ in vs]) for k, vs in _groups(p)], (p, values) => p._replace(values=values)
+)
+
+
+def addLabels(values: (T.Any; T.Any[])[]) -> (T.Any; (T.Any; str)[])[] =
+    """
+    addLabels :: Show y => [(x, [y])] -> [(x, [(y, String)])]
+    """
+    [(k, [(v, show(v)) for v in vs]) for k, vs in values]
+
+
+# Plots:
+
+
+def plotBars[X, Y](p: PlotBars[X, Y]) -> Plot[X, Y]:
+    """
+    plotBars :: BarsPlotValue y => PlotBars x y -> Plot x y
+    """
+
+    def rect(place: PointMapFn, offset: float, size: float, k: T.Any, v0: T.Any, v1: T.Any) -> Rect:
+        end = mapXY(place, k, v1)
+        return Rect(Point(end.x + offset, mapXY(place, k, v0).y), Point(end.x + offset + size, end.y))
+
+    keys, values = _points(p)
+    return _plot(p, rect, (place, k, v) => mapXY(place, k, v).x, (keys, values))
+
+
+def plotHBars[X, Y](p: PlotBars[Y, X]) -> Plot[X, Y]:
+    """
+    plotHBars :: BarsPlotValue x => PlotBars y x -> Plot x y
+    """
+
+    def rect(place: PointMapFn, offset: float, size: float, k: T.Any, v0: T.Any, v1: T.Any) -> Rect:
+        end = mapXY(place, v1, k)
+        return Rect(Point(mapXY(place, v0, k).x, end.y + offset), Point(end.x, end.y + offset + size))
+
+    keys, values = _points(p)
+    return _plot(p, rect, (place, k, v) => mapXY(place, v, k).y, (values, keys))
+
+
+type _RectOf = (PointMapFn, float, float, T.Any, T.Any, T.Any) -> Rect
+type _PlaceOf = (PointMapFn, T.Any, T.Any) -> float
+
+
+def _plot(p: PlotBars, rect: _RectOf, key_at: _PlaceOf, points: (T.Any[]; T.Any[])) -> Plot[T.Any, T.Any] =
+    Plot(
+        place => _render(p, rect$(place), key_at$(place)),
+        [(title, _in_legend$(fill)) for title, (fill, _) in zip(p.titles, p.item_styles)],
+        points,
+    )
+
+
+def _in_legend(fill: FillStyle, r: Rect) -> BackendProgram[Unit] = withFillStyle(fill, fillPath(rectPath(r)))
+
+
+def _stack(vs: (T.Any; str)[]) -> T.Any[] = list(scan((+), (v for v, _ in vs)))
+
+
+def _starts(p: PlotBars) -> T.Any[] =
+    """The values that decide where bars start."""
+    [
+        v for _, vs in _groups(p)
+        for v in (
+            _stack(vs) |> filter$(v => not barsIsNull(v)) |> .$[:1] if p.style == BarsStacked() else (v for v, _ in vs)
+        )
+    ]
+
+
+def _points(p: PlotBars) -> (T.Any[]; T.Any[]) =
+    (
+        [k for k, _ in p.values],
+        [barsReference(_starts(p))] + [
+            v for _, vs in _groups(p) for v in (_stack(vs) if p.style == BarsStacked() else [v for v, _ in vs])
+        ],
+    )
+
+
+data _Bar(start: T.Any, end: T.Any, offset: float, label: str, style: ItemStyle):
+    """One bar of a group, and where it goes beside the group's key."""
+
+
+def _bars(p: PlotBars, reference: T.Any, size: float, widest: int, vs: (T.Any; str)[]) -> _Bar[]:
+    """The bars that are drawn of one group."""
+    slots = 1 if p.style == BarsStacked() else widest
+    first = match p.alignment:
+        case BarsLeft() = 0.0
+        case BarsRight() = -slots * size
+        case BarsCentered() = -slots * size / 2
+    stacked = [reference if barsIsNull(v) else v for v in _stack(vs)]
+    ends = [(start, end) for start, end in zip([reference, *stacked], stacked)] if p.style == BarsStacked() else [
+        (reference, v) for v, _ in vs
+    ]
+    return [
+        _Bar(start, end, first + (0 if p.style == BarsStacked() else i * size), text, style)
+        for i, ((start, end), (_, text), style) in enumerate(zip(ends, vs, p.item_styles))
+        if (start < end if p.style == BarsStacked() else not barsIsNull(end))
+    ]
+
+
+@do
+async def _render(
+    p: PlotBars, rect: (float, float, T.Any, T.Any, T.Any) -> Rect, key_at: (T.Any, T.Any) -> float
+) -> BackendProgram[Unit]:
+    groups = _groups(p)
+    reference = barsReference(_starts(p))
+    widest = max((len(vs) for _, vs in groups), default=0)
+    places = sorted({key_at(k, reference) for k, _ in groups})
+    room = min((b - a for a, b in zip(places, places[1:])), default=p.singleton_width)
+    size = match p.spacing:
+        case BarsFixWidth(width) = width
+        case BarsFixGap(gap, least) = max(room - gap, least) / (widest if p.style == BarsClustered() and widest else 1)
+    drawn = [(k, bar) for k, vs in groups for bar in _bars(p, reference, size, widest, vs)]
+    boxes = [(rect(bar.offset, size, k, bar.start, bar.end), bar) for k, bar in drawn]
+    await mapM_(
+        (def ((r, bar)) => withFillStyle(bar.style[0], alignFillPath(rectPath(r)).__bind__(fillPath))), boxes
+    )
+    await mapM_((def ((r, bar)) => _outlined(bar.style[1], r)), boxes)
+    return withFontStyle(p.label_style, mapM_(
+        (def ((r, bar)) => drawTextR(
+            p.label_text_hanchor,
+            p.label_text_vanchor,
+            p.label_angle,
+            pvadd(_corner(p.label_bar_hanchor, p.label_bar_vanchor, r), p.label_offset),
+            bar.label,
+        )),
+        [(r, bar) for r, bar in boxes if bar.label],
+    ))
+
+
+case def _outlined:
+    type(style: Maybe[LineStyle], r: Rect) -> BackendProgram[Unit]
+    case(Just(style), r) = withLineStyle(style, alignStrokePath(rectPath(r)).__bind__(strokePath))
+    case(_, _) = pure(())
+
+
+def _corner(across: BarHorizAnchor, up: BarVertAnchor, r: Rect) -> Point:
+    x = match across:
+        case BHA_Left() = r.start.x
+        case BHA_Right() = r.end.x
+        case BHA_Centre() = (r.start.x + r.end.x) / 2
+    y = match up:
+        case BVA_Bottom() = r.start.y
+        case BVA_Top() = r.end.y
+        case BVA_Centre() = (r.start.y + r.end.y) / 2
+    return Point(x, y)
+
+
+__all__ = [
+    "barsIsNull",
+    "barsReference",
+    "PlotBarsStyle",
+    "BarsStacked",
+    "BarsClustered",
+    "PlotBarsSpacing",
+    "BarsFixWidth",
+    "BarsFixGap",
+    "PlotBarsAlignment",
+    "BarsLeft",
+    "BarsCentered",
+    "BarsRight",
+    "BarHorizAnchor",
+    "BHA_Left",
+    "BHA_Centre",
+    "BHA_Right",
+    "BarVertAnchor",
+    "BVA_Bottom",
+    "BVA_Centre",
+    "BVA_Top",
+    "ItemStyle",
+    "PlotBars",
+    "plot_bars_titles",
+    "plot_bars_style",
+    "plot_bars_item_styles",
+    "plot_bars_spacing",
+    "plot_bars_alignment",
+    "plot_bars_singleton_width",
+    "plot_bars_label_bar_hanchor",
+    "plot_bars_label_bar_vanchor",
+    "plot_bars_label_text_hanchor",
+    "plot_bars_label_text_vanchor",
+    "plot_bars_label_angle",
+    "plot_bars_label_style",
+    "plot_bars_label_offset",
+    "plot_bars_values_with_labels",
+    "plot_bars_values",
+    "addLabels",
+    "plotBars",
+    "plotHBars",
+]

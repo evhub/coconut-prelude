@@ -1,0 +1,23 @@
+"""
+Graphics.Rendering.Chart.Axis.Unit (the Chart package): an axis whose only
+value is ().
+"""
+
+from prelude.base.types import Unit
+from prelude.Graphics.Rendering.Chart.Axis.Types import AxisData, AxisVisibility
+
+
+#: unitAxis :: AxisData ()
+unitAxis: AxisData[Unit] = AxisData(
+    viewport=(range_, _) => (range_[0] + range_[1]) / 2,
+    tropweiv=(_x, _y) => (),
+    ticks=[((), 0.0)],
+    labels=[[((), "")]],
+    grid=[],
+    visibility=AxisVisibility(show_ticks=False, show_labels=False),
+)
+
+
+__all__ = [
+    "unitAxis",
+]

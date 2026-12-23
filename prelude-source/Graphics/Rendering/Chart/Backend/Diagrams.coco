@@ -1,0 +1,315 @@
+"""
+Graphics.Rendering.Chart.Backend.Diagrams (the Chart-diagrams package): draws
+charts with the diagrams package.
+
+    toFile(FileOptions(), "waves.svg", chart()) |> unIO
+    renderableToFile(FileOptions(size=(400, 300)), "pie.png", toRenderable(pie)) |> unIO
+
+A file is SVG, PNG, JPEG, TIFF, or BMP, by its name. Haskell's package comes
+with fonts, and this uses the system's. In an SVG, text stays text, so it looks
+best where that font is installed. runBackendR gives a chart as a diagram, to use as
+a part of another.
+"""
+
+import math
+import typing as T
+
+from prelude.base.classes import mconcat
+from prelude.base.instances import defines
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Monad.Operational import Return, Then, view
+from prelude.Diagrams.Angle import Angle
+from prelude.Diagrams.Attributes import dashingO, lineCap, lineJoin, lwO
+from prelude.Diagrams.Backend.Rasterific import renderRasterific
+from prelude.Diagrams.Backend.Rasterific.Text import fontNamed, textBoundingBox, textWidth
+from prelude.Diagrams.Backend.SVG import renderSVG
+from prelude.Diagrams.BoundingBox import fromCorners
+from prelude.Diagrams.Combinators import withEnvelope
+from prelude.Diagrams.Core.Transform import Transformation, transform
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Direction import direction
+from prelude.Diagrams.Located import Located, at
+from prelude.Diagrams.Path import Path as DPath
+from prelude.Diagrams.Segment import Segment, straight
+from prelude.Diagrams.Trail import Trail, closeTrail, trailFromSegments
+from prelude.Diagrams.TwoD.Arc import arcT
+from prelude.Diagrams.TwoD.Attributes import fc, lc
+from prelude.Diagrams.TwoD.Path import clipBy, stroke
+from prelude.Diagrams.TwoD.Size import dims2D
+from prelude.Diagrams.TwoD.Text import baselineText, font, fontSizeL, fontSlant, fontWeight
+from prelude.Diagrams.TwoD.Transform import reflectY, scale, translate
+from prelude.Diagrams.TwoD.Types import p2, r2
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    DrawText,
+    FillPath,
+    GetAlignments,
+    GetTextSize,
+    StrokePath,
+    WithClipRegion,
+    WithFillStyle,
+    WithFontStyle,
+    WithLineStyle,
+    WithTransform,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FillStyle,
+    FontSlant,
+    FontStyle,
+    FontWeight,
+    LineStyle,
+    TextSize,
+    bitmapAlignmentFns,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Arc,
+    ArcNeg,
+    Close,
+    LineTo,
+    MoveTo,
+    Path,
+    PathStep,
+    Point,
+    makeLinesExplicit,
+    rectPath,
+)
+from prelude.Graphics.Rendering.Chart.Layout import Layout
+from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable, toRenderable
+from prelude.Graphics.Rendering.Chart.State import execEC
+from prelude.Graphics.Text.TrueType import FontError, PointSize, descriptorOf, fontHeightAtDpi
+from prelude.System.FilePath import takeExtension
+
+
+# Interpreting:
+
+
+data _Env(
+    font_style: FontStyle = FontStyle(), fill_style: FillStyle = FillStyle(), line_style: LineStyle = LineStyle()
+):
+    """What things are drawn with."""
+
+
+type _Drawn = (QDiagram; _Drawn)?
+
+
+def _run(env: _Env, program: T.Any, drawn: _Drawn = None) -> (QDiagram; T.Any):
+    """A program's picture, whose y axis goes down as a chart's does, and its result."""
+    match view(program):
+        case Return(x):
+            # (what's drawn later is on top)
+            return (mconcat([QDiagram.__mempty__(), *(d for d, _ in unfold(_ident_pair, drawn))]), x)
+        case Then(instr, cont):
+            picture, y = _done(env, instr)
+            return _run(env, cont(y), drawn if picture is None else (picture, drawn))
+
+
+def _ident_pair(drawn: _Drawn) -> (T.Any; _Drawn)? = None if drawn is None else (drawn, drawn[1])
+
+
+case def _done:
+    """What an instruction draws, if anything, and its result."""
+    type(env: _Env, instr: T.Any) -> (QDiagram?; T.Any)
+    case(env, StrokePath(path)) = (_with_line_style(env.line_style, stroke(_path(path, False))), ())
+    case(env, FillPath(path)) =
+        (stroke(_path(path, True)) |> fc$(env.fill_style.color) |> lwO$(0), ())
+    case(env, GetTextSize(s)) = (None, _text_size(env.font_style, s))
+    case(env, DrawText(p, s)) = (_text(env.font_style, s) |> reflectY |> translate$(r2((p.x, p.y))), ())
+    case(_, GetAlignments()) = (None, bitmapAlignmentFns)
+    case(env, WithTransform(m, program)):
+        picture, x = _run(env, program)
+        return (transform(Transformation(m.xx, m.xy, m.yx, m.yy, m.x0, m.y0), picture), x)
+    case(env, WithFontStyle(style, program)) = _run(env._replace(font_style=style), program)
+    case(env, WithFillStyle(style, program)) = _run(env._replace(fill_style=style), program)
+    case(env, WithLineStyle(style, program)) = _run(env._replace(line_style=style), program)
+    case(env, WithClipRegion(r, program)):
+        picture, x = _run(env, program)
+        return (clipBy(_path(rectPath(r), True), picture), x)
+
+
+def _with_line_style(style: LineStyle, d: QDiagram) -> QDiagram =
+    (d
+        |> lwO$(style.width)
+        |> lc$(style.color)
+        |> lineCap$(style.cap)
+        |> lineJoin$(style.join)
+        |> (dashingO$(style.dashes, 0) if style.dashes else ident)
+    )
+
+
+# Paths:
+
+
+type _Place = (Point; Point)
+
+
+case def _moved:
+    """Where a path started and where it is, after a step."""
+    type(place: _Place, step: PathStep) -> _Place
+    case(_, MoveTo(p)) = (p, p)
+    case((start, _), LineTo(p)) = (start, p)
+    case((start, _), Arc(c, r, _, end) or ArcNeg(c, r, _, end)) =
+        (start, Point(c.x + r * math.cos(end), c.y + r * math.sin(end)))
+    case((start, _), Close()) = (start, start)
+
+
+case def _segments:
+    type(step: PathStep, p: Point) -> Segment$[]
+    case(LineTo(q), p) = [straight(r2((q.x - p.x, q.y - p.y)))]
+    case(Arc(_, r, start, end), _) = _arc(r, start, end - start if end >= start else (end - start) % (2 * math.pi))
+    case(ArcNeg(_, r, start, end), _) =
+        _arc(r, start, end - start if end <= start else -((start - end) % (2 * math.pi)))
+    case(_, _) = []
+
+
+def _arc(radius: float, start: float, sweep: float) -> Segment$[] =
+    scale(radius, arcT(direction(r2((math.cos(start), math.sin(start)))), Angle(sweep))).segments if radius > 0 else []
+
+
+case def _with_a_start:
+    """With where the first step starts, if it's an arc."""
+    type(steps: PathStep[]) -> PathStep[]
+    case([Arc(c, r, start, _) or ArcNeg(c, r, start, _)] + _ as steps) =
+        [MoveTo(Point(c.x + r * math.cos(start), c.y + r * math.sin(start))), *steps]
+    case(steps) = steps
+
+
+def _path(path: Path, closed: bool) -> DPath:
+    """A path of diagrams, whose lines can all be closed so that they can be filled."""
+    steps = _with_a_start(makeLinesExplicit(path).steps)
+    places = list(scan(_moved, steps, (Point(0, 0), Point(0, 0))))
+    # (each trail goes on until something moves, or it's closed)
+    starts = [
+        i for i, step in enumerate(steps) if i == 0 or step `isinstance` MoveTo or steps[i - 1] `isinstance` Close
+    ]
+
+    def trail(i: int, j: int) -> Located[Trail]:
+        begin = places[i + 1][1] if steps[i] `isinstance` MoveTo else places[i][1]
+        line = trailFromSegments(
+            segment for step, (_, p) in zip(steps[i:j], places[i:j]) for segment in _segments(step, p)
+        )
+        return (closeTrail(line) if closed or steps[j - 1] `isinstance` Close else line) `at` p2((begin.x, begin.y))
+
+    return DPath(tuple(starmap(trail, zip(starts, [*starts[1:], len(steps)]))))
+
+
+# Text:
+
+
+data _FontInfo(family: str, font: T.Any):
+    """What an SVG file calls a font, and the font, if there is one."""
+
+
+@memoize(None)
+def _font_info(name: str, slant: FontSlant, weight: FontWeight) -> _FontInfo:
+    try:
+        found = fontNamed(name, slant, weight)
+    except FontError:
+        return _FontInfo(name, None)
+    match descriptorOf(found):
+        case Just(descriptor):
+            return _FontInfo(descriptor.descriptorFamilyName, found)
+        case _:
+            return _FontInfo(name, found)
+
+
+@memoize(4096)
+def _text_size(style: FontStyle, s: str) -> TextSize:
+    found, size = _font_info(style.name, style.slant, style.weight).font, style.size
+    if found is None:
+        # (what's usual)
+        return TextSize(0.55 * size * len(s), 0.93 * size, 0.24 * size, 0.72 * size, 1.17 * size)
+    above, below = fontHeightAtDpi(found, 72, PointSize(size))
+    capital = textBoundingBox(found, size, "H").corners
+    return TextSize(
+        textWidth(found, size, s) if s else 0, above, below, capital[1].unP.y if capital else above, above + below
+    )
+
+
+def _text(style: FontStyle, s: str) -> QDiagram:
+    family = _font_info(style.name, style.slant, style.weight).family
+    generic = style.name if style.name in ("serif", "monospace") else "sans-serif"
+    return (baselineText(s)
+        |> font$(family if family == generic else f"{family}, {generic}")
+        |> fontSizeL$(style.size)
+        |> fontSlant$(style.slant)
+        |> fontWeight$(style.weight)
+        |> fc$(style.color)
+    )
+
+
+# Running:
+
+
+type _Size = (float; float)
+
+
+def runBackend[A](size: _Size, program: BackendProgram[A]) -> (QDiagram; A):
+    """
+    runBackend :: DEnv n -> BackendProgram a -> (QDiagram b V2 n Any, a)
+    -- a picture that takes up a size, and the program's result
+    """
+    picture, x = _run(_Env(), program)
+    w, h = size
+    return (withEnvelope(fromCorners(p2((0, -h)), p2((w, 0))), reflectY(picture)), x)
+
+
+def runBackendR[A](size: _Size, r: Renderable[A]) -> (QDiagram; PickFn[A]) =
+    """
+    runBackendR :: DEnv n -> Renderable a -> (QDiagram b V2 n Any, PickFn a)
+    """
+    runBackend(size, r.render(size))
+
+
+data FileOptions(size: _Size = (800, 600)):
+    """
+    data FileOptions = FileOptions {_fo_size :: (Double, Double), …}
+    -- (the format is by the file's name instead, and the fonts are the system's)
+    """
+
+
+#: fo_size :: Lens' FileOptions (Double, Double)
+fo_size: Lens = field("size")
+
+
+def cBackendToFile[A](options: FileOptions, program: BackendProgram[A], path: str) -> IO[A]:
+    """
+    cBackendToFile :: FileOptions -> BackendProgram a -> FilePath -> IO a
+    """
+    picture, x = runBackend(options.size, program)
+    write = renderSVG if takeExtension(path).lower() == ".svg" else renderRasterific
+    return write(path, dims2D(*options.size), picture).__fmap__(const(x))
+
+
+def renderableToFile[A](options: FileOptions, path: str, r: Renderable[A]) -> IO[PickFn[A]] =
+    """
+    renderableToFile :: FileOptions -> FilePath -> Renderable a -> IO (PickFn a)
+    -- gives what's at each point of the picture
+    """
+    cBackendToFile(options, r.render(options.size), path)
+
+
+def toFile(options: FileOptions, path: str, chart: T.Any, start: T.Any = Layout()) -> IO[Unit] =
+    """
+    toFile :: (Default r, ToRenderable r) => FileOptions -> FilePath -> EC r () -> IO ()
+    -- of a block, or of anything that toRenderable takes. The block starts with
+    --  an empty Layout unless it's given something else, such as a PieLayout
+    """
+    IO.__pure__(()).__bind__(_ => renderableToFile(
+        options,
+        path,
+        toRenderable(chart if chart `defines` "__toRenderable__" else execEC(chart, start)),
+    )).__fmap__(const(()))
+
+
+__all__ = [
+    "runBackend",
+    "runBackendR",
+    "FileOptions",
+    "fo_size",
+    "cBackendToFile",
+    "renderableToFile",
+    "toFile",
+]

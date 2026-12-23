@@ -1,0 +1,140 @@
+"""
+Graphics.Rasterific.Transformations: moving, turning, and scaling. They're joined
+with <>, whose second argument is done first.
+"""
+
+from math import cos, hypot, sin, tan
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Graphics.Rasterific.Types import Point, Vector
+from prelude.Linear.V2 import V2
+
+
+data Transformation(
+    transformA: float, transformC: float, transformE: float, transformB: float, transformD: float, transformF: float
+):
+    """
+    data Transformation = Transformation
+        { _transformA, _transformC, _transformE :: !Float
+        , _transformB, _transformD, _transformF :: !Float }
+    -- x is a * x + c * y + e, and y is b * x + d * y + f. A Monoid
+    """
+
+    def __mappend__(self, other: Transformation) -> Transformation:
+        a, c, e, b, d, f = tuple(self)
+        a2, c2, e2, b2, d2, f2 = tuple(other)
+        return Transformation(
+            a * a2 + c * b2,
+            a * c2 + c * d2,
+            a * e2 + c * f2 + e,
+            b * a2 + d * b2,
+            b * c2 + d * d2,
+            b * e2 + d * f2 + f,
+        )
+
+    @classmethod
+    def __mempty__(cls) -> Transformation = identity
+
+
+identity: Transformation = Transformation(1, 0, 0, 0, 1, 0)
+"""
+mempty :: Transformation
+"""
+
+
+def applyTransformation(trans: Transformation, point: Point) -> Point:
+    """
+    applyTransformation :: Transformation -> Point -> Point
+    """
+    a, c, e, b, d, f = tuple(trans)
+    return V2(a * point.x + c * point.y + e, b * point.x + d * point.y + f)
+
+
+def applyVectorTransformation(trans: Transformation, vector: Vector) -> Vector:
+    """
+    applyVectorTransformation :: Transformation -> Vector -> Vector
+    -- without moving it
+    """
+    a, c, _, b, d, _ = tuple(trans)
+    return V2(a * vector.x + c * vector.y, b * vector.x + d * vector.y)
+
+
+def translate(vector: Vector) -> Transformation =
+    """
+    translate :: Vector -> Transformation
+    """
+    Transformation(1, 0, vector.x, 0, 1, vector.y)
+
+
+def scale(x: float, y: float) -> Transformation =
+    """
+    scale :: Float -> Float -> Transformation
+    """
+    Transformation(x, 0, 0, 0, y, 0)
+
+
+def rotate(angle: float) -> Transformation =
+    """
+    rotate :: Float -> Transformation
+    -- by an angle in radians: clockwise, since y goes down
+    """
+    Transformation(cos(angle), -sin(angle), 0, sin(angle), cos(angle), 0)
+
+
+def rotateCenter(angle: float, center: Point) -> Transformation =
+    """
+    rotateCenter :: Float -> Point -> Transformation
+    """
+    translate(center).__mappend__(rotate(angle)).__mappend__(translate(-center))
+
+
+def skewX(angle: float) -> Transformation =
+    """
+    skewX :: Float -> Transformation
+    """
+    Transformation(1, tan(angle), 0, 0, 1, 0)
+
+
+def skewY(angle: float) -> Transformation =
+    """
+    skewY :: Float -> Transformation
+    """
+    Transformation(1, 0, 0, tan(angle), 1, 0)
+
+
+def toNewXBase(vector: Vector) -> Transformation:
+    """
+    toNewXBase :: Vector -> Transformation
+    -- turns things so that what was to the right is in a direction
+    """
+    size = hypot(vector.x, vector.y) or 1.0
+    dx, dy = vector.x / size, vector.y / size
+    return Transformation(dx, -dy, 0, dy, dx, 0)
+
+
+def inverseTransformation(trans: Transformation) -> Maybe[Transformation]:
+    """
+    inverseTransformation :: Transformation -> Maybe Transformation
+    -- Nothing if it makes everything flat
+    """
+    a, c, e, b, d, f = tuple(trans)
+    det = a * d - b * c
+    return nothing if det == 0 else Just(Transformation(
+        d / det, -c / det, (c * f - e * d) / det, -b / det, a / det, (e * b - a * f) / det
+    ))
+
+
+__all__ = [
+    "Transformation",
+    "identity",
+    "applyTransformation",
+    "applyVectorTransformation",
+    "translate",
+    "scale",
+    "rotate",
+    "rotateCenter",
+    "skewX",
+    "skewY",
+    "toNewXBase",
+    "inverseTransformation",
+]

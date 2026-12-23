@@ -1,0 +1,151 @@
+"""
+Graphics.Rendering.Chart.Plot.AreaSpots (the Chart package): spots whose areas
+show a third value, and whose colors can show a fourth.
+
+    AreaSpots("cities", values=[(longitude, latitude, people), …])
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.foldable import mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour import Colour, withOpacity
+from prelude.Data.Colour import AnyColour
+from prelude.Data.Colour.SRGB import sRGB24read
+from prelude.Graphics.Rendering.Chart.Axis.Types import toValue
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
+from prelude.Graphics.Rendering.Chart.Drawing import defaultColorSeq, drawPoint, filledCircles, hollowCircles
+from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+
+
+_blue: Colour = T.cast(Colour, defaultColorSeq$[0])
+
+
+data AreaSpots[Z, X, Y](
+    title: str = "",
+    values: (X; Y; Z)[] = (),
+    linethick: float = 0.1,
+    linecolour: AnyColour = _blue,
+    fillcolour: Colour = _blue,
+    opacity: float = 0.2,
+    max_radius: float = 20.0,
+):
+    """
+    data AreaSpots z x y = AreaSpots {_area_spots_title, _area_spots_linethick, _area_spots_linecolour, _area_spots_fillcolour, _area_spots_opacity, _area_spots_max_radius, _area_spots_values}
+    """
+
+    def __toPlot__(self) -> Plot[X, Y]:
+        spot = _spot$(self.linethick, self.linecolour, withOpacity(self.fillcolour, self.opacity))
+        radii = _radii(self.max_radius, [z for _, _, z in self.values])
+        return Plot(
+            place => mapM_(
+                (def ((radius, (x, y, _))) => spot(radius, mapXY(place, x, y))), list(zip(radii, self.values))
+            ),
+            [(self.title, _in_legend$(spot))],
+            ([x for x, _, _ in self.values], [y for _, y, _ in self.values]),
+        )
+
+
+#: area_spots_title :: Lens' (AreaSpots z x y) String
+area_spots_title: Lens = field("title")
+#: area_spots_linethick :: Lens' (AreaSpots z x y) Double
+area_spots_linethick: Lens = field("linethick")
+#: area_spots_linecolour :: Lens' (AreaSpots z x y) (AlphaColour Double)
+area_spots_linecolour: Lens = field("linecolour")
+#: area_spots_fillcolour :: Lens' (AreaSpots z x y) (Colour Double)
+area_spots_fillcolour: Lens = field("fillcolour")
+#: area_spots_opacity :: Lens' (AreaSpots z x y) Double
+area_spots_opacity: Lens = field("opacity")
+#: area_spots_max_radius :: Lens' (AreaSpots z x y) Double
+area_spots_max_radius: Lens = field("max_radius")
+#: area_spots_values :: Lens' (AreaSpots z x y) [(x, y, z)]
+area_spots_values: Lens = field("values")
+
+
+def _radii(largest: float, zs: T.Any[]) -> float[]:
+    """So that areas are in proportion to some values."""
+    most = max(map(toValue, zs), default=0)
+    return [largest * (toValue(z) / most) ** 0.5 if most > 0 else 0.0 for z in zs]
+
+
+def _spot(thick: float, line: AnyColour, fill: AnyColour, radius: float, p: Point) -> BackendProgram[Unit] =
+    drawPoint(filledCircles(radius, fill), p) `seqM` drawPoint(hollowCircles(radius, thick, line), p)
+
+
+def _in_legend(spot: (float, Point) -> BackendProgram[Unit], r: Rect) -> BackendProgram[Unit] =
+    spot(
+        min(r.end.x - r.start.x, r.end.y - r.start.y) / 2,
+        Point((r.start.x + r.end.x) / 2, (r.start.y + r.end.y) / 2),
+    )
+
+
+data AreaSpots4D[Z, C, X, Y](
+    title: str = "",
+    values: (X; Y; Z; C)[] = (),
+    linethick: float = 0.1,
+    palette: Colour[] = tuple(map(sRGB24read, ("#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96"))),
+    opacity: float = 0.2,
+    max_radius: float = 20.0,
+):
+    """
+    data AreaSpots4D z t x y = AreaSpots4D {_area_spots_4d_title, _area_spots_4d_linethick, _area_spots_4d_palette, _area_spots_4d_opacity, _area_spots_4d_max_radius, _area_spots_4d_values}
+    -- whose colors, from the palette, show a fourth value (they go from light
+    --  to dark, unlike Haskell's)
+    """
+
+    def __toPlot__(self) -> Plot[X, Y]:
+        radii = _radii(self.max_radius, [z for _, _, z, _ in self.values])
+        colours = _chosen(self.palette, [toValue(t) for _, _, _, t in self.values])
+        spot = (colour, radius, p) => _spot(self.linethick, colour, withOpacity(colour, self.opacity), radius, p)
+        return Plot(
+            place => mapM_(
+                (def ((colour, radius, (x, y, _x, _y))) => spot(colour, radius, mapXY(place, x, y))),
+                list(zip(colours, radii, self.values)),
+            ),
+            [(self.title, _in_legend$(spot$(self.palette[0])))],
+            ([x for x, _, _, _ in self.values], [y for _, y, _, _ in self.values]),
+        )
+
+
+#: area_spots_4d_title :: Lens' (AreaSpots4D z t x y) String
+area_spots_4d_title: Lens = field("title")
+#: area_spots_4d_linethick :: Lens' (AreaSpots4D z t x y) Double
+area_spots_4d_linethick: Lens = field("linethick")
+#: area_spots_4d_palette :: Lens' (AreaSpots4D z t x y) [Colour Double]
+area_spots_4d_palette: Lens = field("palette")
+#: area_spots_4d_opacity :: Lens' (AreaSpots4D z t x y) Double
+area_spots_4d_opacity: Lens = field("opacity")
+#: area_spots_4d_max_radius :: Lens' (AreaSpots4D z t x y) Double
+area_spots_4d_max_radius: Lens = field("max_radius")
+#: area_spots_4d_values :: Lens' (AreaSpots4D z t x y) [(x, y, z, t)]
+area_spots_4d_values: Lens = field("values")
+
+
+def _chosen(palette: Colour[], ts: float[]) -> Colour[]:
+    lo, hi = min(ts, default=0), max(ts, default=0)
+    return [
+        palette[0 if lo == hi else min(len(palette) - 1, int(len(palette) * (t - lo) / (hi - lo)))] for t in ts
+    ]
+
+
+__all__ = [
+    "AreaSpots",
+    "area_spots_title",
+    "area_spots_linethick",
+    "area_spots_linecolour",
+    "area_spots_fillcolour",
+    "area_spots_opacity",
+    "area_spots_max_radius",
+    "area_spots_values",
+    "AreaSpots4D",
+    "area_spots_4d_title",
+    "area_spots_4d_linethick",
+    "area_spots_4d_palette",
+    "area_spots_4d_opacity",
+    "area_spots_4d_max_radius",
+    "area_spots_4d_values",
+]

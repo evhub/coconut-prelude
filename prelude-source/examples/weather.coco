@@ -1,0 +1,120 @@
+"""
+A command that draws a CSV file of the weather: each day's temperatures, with
+how warm its week was, above how much rain there was.
+
+    python -m prelude.examples.weather weather.csv -o weather.svg
+
+The file has the columns day (2025-03-01), low, high, and rain.
+"""
+
+from datetime import date
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <**>, operator <*>, operator <>, operator <$>, operator >>>=
+from prelude.base.io import unsafePerformIO
+import prelude.Data.ByteString as B
+import prelude.Data.Csv as C
+from prelude.Data.Colour import withOpacity
+from prelude.Graphics.Rendering.Chart import (
+    BarsFixGap,
+    FillStyle,
+    Layout,
+    LayoutAxis,
+    PlotBars,
+    PlotFillBetween,
+    PlotLines,
+    StackedLayouts,
+    defaultColorSeq,
+    solidFillStyle,
+    solidLine,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Diagrams import FileOptions, toFile
+from prelude.Options.Applicative import (
+    Parser,
+    execParser,
+    fullDesc,
+    helper,
+    info,
+    long,
+    metavar,
+    progDesc,
+    short,
+    showDefault,
+    strArgument,
+    strOption,
+    value,
+)
+from prelude.Statistics.Sample import mean
+from prelude.System.Exit import die
+
+
+data Weather(day: str, low: float, high: float, rain: float):
+    @property
+    def date(self) -> date = date.fromisoformat(self.day)
+
+
+data Options(file: str, output: str)
+
+
+options: Parser = curried(Options) <$> strArgument(metavar("FILE")) <*> strOption(
+    long("output") <> short("o") <> metavar("FILE") <> value("weather.svg") <> showDefault
+)
+
+warm, wet = defaultColorSeq$[1], defaultColorSeq$[0]
+
+
+def weekly(days: Weather[]) -> (date; float)[] =
+    """The mean temperature of the week around each day that has one."""
+    (
+        windowsof(7, days)
+        |> map$(week => (week[3].date, mean([(d.low + d.high) / 2 for d in week])))
+        |> list
+    )
+
+
+def temperatures(days: Weather[]) -> Layout[date, float] = Layout(
+    "Temperature",
+    y_axis=LayoutAxis("°C"),
+    plots=[
+        PlotFillBetween(
+            "each day", [(d.date, (d.low, d.high)) for d in days], solidFillStyle(withOpacity(warm, 0.25))
+        ),
+        PlotLines("mean of the week", [weekly(days)], solidLine(2, warm)),
+    ],
+)
+
+
+def rain(days: Weather[]) -> Layout[date, float] = Layout(
+    "Rain",
+    y_axis=LayoutAxis("mm"),
+    plots=[
+        PlotBars(
+            ["rain"],
+            [(d.date, [d.rain]) for d in days],
+            item_styles=[(FillStyle(wet), nothing)],
+            spacing=BarsFixGap(2, 1),
+        )
+    ],
+    legend=nothing,
+)
+
+
+@do
+async def weather(opts: Options) -> IO[Unit]:
+    contents = await B.readFile(opts.file)
+    match C.decodeByName(Weather, contents):
+        case Left(err):
+            return die(f"{opts.file}: {err}")
+        case Right((_, days)):
+            return toFile(
+                FileOptions(), opts.output, StackedLayouts([temperatures(days), rain(days)], compress_legend=False)
+            )
+
+
+main: IO[Unit] = execParser(
+    info(options <**> helper, fullDesc <> progDesc("Draws the weather"))
+) >>>= weather
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main)

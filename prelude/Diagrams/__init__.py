@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x714f714a
+# __coconut_hash__ = 0x9ec4a4b6
 
 # Compiled with Coconut version 3.4.0-post_dev35
 # This file was compiled from ../../prelude-source/Diagrams/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -8,7 +8,7 @@
 
 """
 Diagrams (the diagrams package): vector graphics, which are put together from
-shapes, and drawn as SVG.
+shapes, and drawn as SVG, or as images (Diagrams.Backend.Rasterific).
 
     from prelude.Diagrams.Prelude import *
     from prelude.Diagrams.Prelude import operator |||, operator ===

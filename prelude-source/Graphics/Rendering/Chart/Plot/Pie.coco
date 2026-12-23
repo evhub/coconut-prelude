@@ -1,0 +1,225 @@
+"""
+Graphics.Rendering.Chart.Plot.Pie (the Chart package): pie charts.
+
+    PieLayout("Browsers", PieChart([PieItem("Firefox", 30), PieItem("Chrome", 60, offset=20)]))
+"""
+
+import math
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour import AnyColour, black
+from prelude.Data.Colour.Names import white
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    fillPath,
+    strokePath,
+    withFillStyle,
+    withFontStyle,
+    withLineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FillStyle,
+    FontStyle,
+    FontWeightBold,
+    HTA_Centre,
+    HTA_Left,
+    HTA_Right,
+    LineStyle,
+    VTA_Bottom,
+    VTA_Top,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    alignStrokePoint,
+    defaultColorSeq,
+    drawTextA,
+    solidFillStyle,
+    solidLine,
+    textDimension,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Point,
+    RectSize,
+    Vector,
+    arc,
+    close,
+    lineTo,
+    polyline,
+    pvadd,
+)
+from prelude.Graphics.Rendering.Chart.Grid import aboveN, gridToRenderable, tval, weights
+from prelude.Graphics.Rendering.Chart.Renderable import (
+    PickFn,
+    Renderable,
+    addMargins,
+    fillBackground,
+    label,
+    nullPickFn,
+)
+
+
+data PieItem(label: str = "", value: float = 0.0, offset: float = 0.0):
+    """
+    data PieItem = PieItem {_pitem_label :: String, _pitem_offset, _pitem_value :: Double}
+    -- where the offset is how far a slice is pulled out
+    """
+
+
+#: pitem_label :: Lens' PieItem String
+pitem_label: Lens = field("label")
+#: pitem_offset :: Lens' PieItem Double
+pitem_offset: Lens = field("offset")
+#: pitem_value :: Lens' PieItem Double
+pitem_value: Lens = field("value")
+
+
+data PieChart(
+    data_: PieItem[] = (),
+    colors: AnyColour$[] = defaultColorSeq,
+    label_style: FontStyle = FontStyle(),
+    label_line_style: LineStyle = solidLine(1, black),
+    start_angle: float = 0.0,
+):
+    """
+    data PieChart = PieChart {_pie_data, _pie_colors, _pie_label_style, _pie_label_line_style, _pie_start_angle}
+    -- which starts at an angle in degrees, and goes clockwise
+    """
+    def __toRenderable__(self) -> Renderable[T.Any] = pieChartToRenderable(self)
+
+
+#: pie_data :: Lens' PieChart [PieItem]
+pie_data: Lens = field("data_")
+#: pie_colors :: Lens' PieChart [AlphaColour Double]
+pie_colors: Lens = field("colors")
+#: pie_label_style :: Lens' PieChart FontStyle
+pie_label_style: Lens = field("label_style")
+#: pie_label_line_style :: Lens' PieChart LineStyle
+pie_label_line_style: Lens = field("label_line_style")
+#: pie_start_angle :: Lens' PieChart Double
+pie_start_angle: Lens = field("start_angle")
+
+
+data PieLayout(
+    title: str = "",
+    plot: PieChart = PieChart(),
+    title_style: FontStyle = FontStyle(size=15, weight=FontWeightBold()),
+    background: FillStyle = solidFillStyle(white),
+    margin: float = 10.0,
+):
+    """
+    data PieLayout = PieLayout {_pie_title, _pie_title_style, _pie_plot, _pie_background, _pie_margin}
+    """
+    def __toRenderable__(self) -> Renderable[T.Any] = pieToRenderable(self)
+
+
+#: pie_title :: Lens' PieLayout String
+pie_title: Lens = field("title")
+#: pie_title_style :: Lens' PieLayout FontStyle
+pie_title_style: Lens = field("title_style")
+#: pie_plot :: Lens' PieLayout PieChart
+pie_plot: Lens = field("plot")
+#: pie_background :: Lens' PieLayout FillStyle
+pie_background: Lens = field("background")
+#: pie_margin :: Lens' PieLayout Double
+pie_margin: Lens = field("margin")
+
+
+def pieToRenderable(p: PieLayout) -> Renderable[T.Any] =
+    """
+    pieToRenderable :: PieLayout -> Renderable (PickFn a)
+    """
+    fillBackground(p.background, gridToRenderable(aboveN([
+        tval(addMargins((p.margin / 2, 0, 0, 0), label(p.title_style, HTA_Centre(), VTA_Top(), p.title))),
+        weights((1, 1), tval(addMargins((p.margin, p.margin, p.margin, p.margin), pieChartToRenderable(p.plot)))),
+    ])))
+
+
+def pieChartToRenderable(p: PieChart) -> Renderable[T.Any] =
+    """
+    pieChartToRenderable :: PieChart -> Renderable (PickFn a)
+    """
+    Renderable(_extra(p).__fmap__((def ((x, y)) => (x * 2, y * 2))), _render$(p))
+
+
+_gap = 5.0
+_length = 15.0
+
+
+@do
+async def _extra(p: PieChart) -> BackendProgram[RectSize]:
+    """How much room there is on each side of the pie."""
+    sizes: RectSize[] = await mapM(item => withFontStyle(p.label_style, textDimension(item.label)), p.data_)
+    more = _gap + _length + max((item.offset for item in p.data_), default=0)
+    return pure((
+        more + max((w for w, _ in sizes), default=0), more + max((h for _, h in sizes), default=0)
+    ))
+
+
+@do
+async def _render(p: PieChart, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
+    extra = await _extra(p)
+    middle = Point(size[0] / 2, size[1] / 2)
+    radius = max(0.0, min(size[0] - 2 * extra[0], size[1] - 2 * extra[1]) / 2)
+    total = sum(item.value for item in p.data_)
+    angles = [
+        p.start_angle + 360 * part / total for part in scan((+), (item.value for item in p.data_), 0.0)
+    ] if total else []
+    await mapM_(
+        (def ((start, end, color, item)) => _slice(p, middle, radius, start, end, color, item)),
+        list(zip(angles, angles[1:], p.colors, p.data_)),
+    )
+    return pure(nullPickFn)
+
+
+def _ray(middle: Point, angle: float, length: float) -> Point =
+    pvadd(middle, Vector(length * math.cos(math.radians(angle)), length * math.sin(math.radians(angle))))
+
+
+@do
+async def _slice(
+    p: PieChart, middle: Point, radius: float, start: float, end: float, color: AnyColour, item: PieItem
+) -> BackendProgram[Unit]:
+    angle = (start + end) / 2
+    centre = _ray(middle, angle, item.offset)
+    path = arc(centre, radius, math.radians(start), math.radians(end)).__mconcat__([lineTo(centre), close])
+    await withFillStyle(solidFillStyle(color), fillPath(path))
+    await withLineStyle(LineStyle(color=white), strokePath(path))
+    if not item.label:
+        return pure(())
+    near = await alignStrokePoint(_ray(middle, angle, radius + _gap + item.offset))
+    far = await alignStrokePoint(_ray(middle, angle, radius + _gap + _length + item.offset))
+    width, _ = await withFontStyle(p.label_style, textDimension(item.label))
+    way = 1 if math.cos(math.radians(angle)) > 0 else -1
+    await withLineStyle(
+        p.label_line_style, strokePath(polyline([near, far, Point(far.x + way * (width + _gap), far.y)]))
+    )
+    return withFontStyle(p.label_style, drawTextA(
+        HTA_Left() if way > 0 else HTA_Right(), VTA_Bottom(), Point(far.x + way * _gap, far.y), item.label
+    ))
+
+
+__all__ = [
+    "PieItem",
+    "pitem_label",
+    "pitem_offset",
+    "pitem_value",
+    "PieChart",
+    "pie_data",
+    "pie_colors",
+    "pie_label_style",
+    "pie_label_line_style",
+    "pie_start_angle",
+    "PieLayout",
+    "pie_title",
+    "pie_title_style",
+    "pie_plot",
+    "pie_background",
+    "pie_margin",
+    "pieToRenderable",
+    "pieChartToRenderable",
+]

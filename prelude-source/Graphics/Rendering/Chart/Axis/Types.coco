@@ -1,0 +1,498 @@
+"""
+Graphics.Rendering.Chart.Axis.Types (the Chart package): axes, and the values
+that can be on one.
+
+What an axis is like comes from the values that are on it: autoAxis(xs) is
+different for ints, floats, and times. Python's ints, floats, Fractions,
+Decimals, dates, and datetimes can be plotted, and so can Data.Time's. For
+another type, define
+
+    def __toValue__(self) -> float
+    @staticmethod
+    def __fromValue__(d: float) -> …
+    @staticmethod
+    def __autoAxis__(xs) -> AxisData[…]
+
+(or an @instance). Where Haskell's functions find a type's fromValue by
+themselves, these are given a value to be like first.
+"""
+
+import typing as T
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Unit
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Lens.Lens import field
+from prelude.Data.Colour import black
+from prelude.Data.Colour.Names import lightgrey
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, withFontStyle, withLineStyle
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FontStyle,
+    HTA_Centre,
+    HTA_Left,
+    HTA_Right,
+    HTextAnchor,
+    LineCapButt,
+    LineCapSquare,
+    LineStyle,
+    VTA_Bottom,
+    VTA_Centre,
+    VTA_Top,
+    VTextAnchor,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    alignStrokePoints,
+    dashedLine,
+    drawTextA,
+    solidLine,
+    strokePointPath,
+    textDimension,
+    textDrawRect,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    E_Bottom,
+    E_Left,
+    E_Right,
+    E_Top,
+    Point,
+    Range,
+    Rect,
+    RectEdge,
+    RectSize,
+    Vector,
+    pvadd,
+    vscale,
+)
+from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable
+
+
+case def toValue:
+    """
+    toValue :: PlotValue a => a -> Double
+    """
+    type(x: T.Any) -> float
+    case(x `isinstance` (int, float)) = float(x) if type(x) in (int, float, bool) else _to_value(x)
+    case(x) = _to_value(x)
+
+
+case def _to_value:
+    type(x: T.Any) -> float
+    case(x if x `defines` "__toValue__") = method(x, "__toValue__")()
+    case(x `isinstance` (int, float, _Fraction, _Decimal)) = float(x)
+    case(x `isinstance` tuple if not x) = 0.0
+    case(x) = _time().doubleFromTimeValue(x)
+
+
+case def fromValue:
+    """
+    fromValue :: PlotValue a => Double -> a
+    -- of the same type as the first argument
+    """
+    type(like: T.Any, d: float) -> T.Any
+    case(like, d if like `defines` "__fromValue__") = method(like, "__fromValue__")(d)
+    case(bool() | int(), d) = round(d)
+    case(like `isinstance` (float, _Fraction, _Decimal), d) = type(like)(d)
+    case(like `isinstance` tuple, _ if not like) = ()
+    case(like, d) = _time().timeValueFromDouble(like, d)
+
+
+def _time() -> T.Any:
+    from prelude.Graphics.Rendering.Chart.Axis import Time
+    return Time
+
+
+type AxisFn[X] = X[] -> AxisData[X]
+
+
+def autoAxis(xs: T.Any$[]) -> AxisData[T.Any]:
+    """
+    autoAxis :: PlotValue a => AxisFn a
+    -- an axis for some values. If there aren't any, there's no type to go by,
+    --  and it's one for floats
+    """
+    from prelude.Graphics.Rendering.Chart.Axis.Floating import LinearAxisParams, autoScaledAxis
+    from prelude.Graphics.Rendering.Chart.Axis.Int import autoScaledIntAxis, defaultIntAxis
+    from prelude.Graphics.Rendering.Chart.Axis.Unit import unitAxis
+    values = tuple(xs)
+    # (any float makes it an axis for floats)
+    like = next(filter(x => not x `isinstance` int, values), values[0] if values else 0.0)
+    return (
+        method(like, "__autoAxis__")(values) if like `defines` "__autoAxis__"
+        else autoScaledIntAxis(defaultIntAxis, values) if like `isinstance` int
+        else autoScaledAxis(LinearAxisParams(), values) if like `isinstance` (float, _Fraction, _Decimal)
+        else unitAxis if like == ()
+        else _time().autoTimeValueAxis(values)
+    )
+
+
+data AxisVisibility(show_line: bool = True, show_ticks: bool = True, show_labels: bool = True):
+    """
+    data AxisVisibility = AxisVisibility {_axis_show_line, _axis_show_ticks, _axis_show_labels :: Bool}
+    """
+
+
+#: axis_show_line :: Lens' AxisVisibility Bool
+axis_show_line: Lens = field("show_line")
+#: axis_show_ticks :: Lens' AxisVisibility Bool
+axis_show_ticks: Lens = field("show_ticks")
+#: axis_show_labels :: Lens' AxisVisibility Bool
+axis_show_labels: Lens = field("show_labels")
+
+
+data AxisData[X](
+    viewport: (Range, X) -> float,
+    tropweiv: (Range, float) -> X,
+    ticks: (X; float)[] = (),
+    labels: (X; str)[][] = (),
+    grid: X[] = (),
+    visibility: AxisVisibility = AxisVisibility(),
+):
+    """
+    data AxisData x = AxisData {_axis_visibility, _axis_viewport, _axis_tropweiv, _axis_ticks, _axis_labels, _axis_grid}
+    -- where values go in a range of the picture, and the other way around;
+    --  the ticks, which have lengths; rows of labels; and where to have lines
+    """
+
+
+#: axis_visibility :: Lens' (AxisData x) AxisVisibility
+axis_visibility: Lens = field("visibility")
+#: axis_viewport :: Lens' (AxisData x) (Range -> x -> Double)
+axis_viewport: Lens = field("viewport")
+#: axis_tropweiv :: Lens' (AxisData x) (Range -> Double -> x)
+axis_tropweiv: Lens = field("tropweiv")
+#: axis_ticks :: Lens' (AxisData x) [(x, Double)]
+axis_ticks: Lens = field("ticks")
+#: axis_labels :: Lens' (AxisData x) [[(x, String)]]
+axis_labels: Lens = field("labels")
+#: axis_grid :: Lens' (AxisData x) [x]
+axis_grid: Lens = field("grid")
+
+
+#: defaultAxisLineStyle :: LineStyle
+defaultAxisLineStyle: LineStyle = solidLine(1, black)
+
+#: defaultGridLineStyle :: LineStyle
+defaultGridLineStyle: LineStyle = dashedLine(1, (5, 5), lightgrey)
+
+
+data AxisStyle(
+    line_style: LineStyle = defaultAxisLineStyle,
+    label_style: FontStyle = FontStyle(),
+    grid_style: LineStyle = defaultGridLineStyle,
+    label_gap: float = 10.0,
+):
+    """
+    data AxisStyle = AxisStyle {_axis_line_style, _axis_label_style, _axis_grid_style, _axis_label_gap}
+    """
+
+
+#: axis_line_style :: Lens' AxisStyle LineStyle
+axis_line_style: Lens = field("line_style")
+#: axis_label_style :: Lens' AxisStyle FontStyle
+axis_label_style: Lens = field("label_style")
+#: axis_grid_style :: Lens' AxisStyle LineStyle
+axis_grid_style: Lens = field("grid_style")
+#: axis_label_gap :: Lens' AxisStyle Double
+axis_label_gap: Lens = field("label_gap")
+
+
+data AxisT[X](edge: RectEdge, style: AxisStyle, reverse: bool, axis: AxisData[X]):
+    """
+    data AxisT x = AxisT RectEdge AxisStyle Bool (AxisData x)
+    -- an axis along one edge of a plot
+    """
+    def __toRenderable__(self) -> Renderable[X] = axisToRenderable(self)
+
+
+# Changes to an axis:
+
+
+def axisGridHide[X](ad: AxisData[X]) -> AxisData[X] =
+    """
+    axisGridHide :: AxisData x -> AxisData x
+    """
+    ad._replace(grid=[])
+
+
+def axisGridAtTicks[X](ad: AxisData[X]) -> AxisData[X] =
+    """
+    axisGridAtTicks :: AxisData x -> AxisData x
+    """
+    ad._replace(grid=[x for x, _ in ad.ticks])
+
+
+def axisGridAtBigTicks[X](ad: AxisData[X]) -> AxisData[X]:
+    """
+    axisGridAtBigTicks :: AxisData x -> AxisData x
+    -- at the ticks that are longer than the shortest
+    """
+    shortest = min((abs(size) for _, size in ad.ticks), default=0)
+    return ad._replace(grid=[x for x, size in ad.ticks if size > shortest])
+
+
+def axisGridAtLabels[X](ad: AxisData[X]) -> AxisData[X] =
+    """
+    axisGridAtLabels :: AxisData x -> AxisData x
+    """
+    ad._replace(grid=[x for row in ad.labels[:1] for x, _ in row])
+
+
+def axisLabelsOverride[X](labels: (X; str)[], ad: AxisData[X]) -> AxisData[X] =
+    """
+    axisLabelsOverride :: [(x, String)] -> AxisData x -> AxisData x
+    """
+    ad._replace(labels=[labels])
+
+
+# Drawing:
+
+
+def axisToRenderable[X](axis: AxisT[X]) -> Renderable[X] =
+    """
+    axisToRenderable :: AxisT x -> Renderable x
+    """
+    Renderable(_minsize(axis), _render$(axis))
+
+
+case def _by_edge[A]:
+    """What's first for a horizontal axis, or else the second."""
+    type(edge: RectEdge, across: A, down: A) -> A
+    case(E_Top() | E_Bottom(), across, _) = across
+    case(_, _, down) = down
+
+
+@do
+async def _minsize(axis: AxisT) -> BackendProgram[RectSize]:
+    style, ad = axis.style, axis.axis
+    rows = [[text for _, text in row] for row in ad.labels] if ad.visibility.show_labels else []
+    sizes: RectSize[][] = await withFontStyle(style.label_style, mapM(mapM$(textDimension), rows))
+    ticks = max((-size for _, size in ad.ticks), default=0) if ad.visibility.show_ticks else 0
+    # (along the axis, and away from it)
+    along, away = _by_edge(axis.edge, (0, 1), (1, 0))
+    length = max((size[along] for row in sizes for size in row), default=0)
+    depth = max(0, ticks) + sum(style.label_gap + max((size[away] for size in row), default=0) for row in sizes)
+    # (labels that aren't there still leave a gap, as in Haskell)
+    thick = depth if sizes else depth + style.label_gap
+    return pure(_by_edge(axis.edge, (length, thick), (thick, length)))
+
+
+@do
+async def axisOverhang(axis: AxisT) -> BackendProgram[(float; float)]:
+    """
+    axisOverhang :: Ord x => AxisT x -> BackendProgram (Double, Double)
+    -- how far the first and last labels go beyond the axis's ends
+    """
+    labels = [text for _, text in sorted(flatten(axis.axis.labels), key=(def ((x, _)) => toValue(x)))]
+    sizes: RectSize[] = await withFontStyle(axis.style.label_style, mapM(textDimension, labels[:1] + labels[-1:]))
+    along = _by_edge(axis.edge, 0, 1)
+    return pure((sizes[0][along] / 2, sizes[-1][along] / 2) if sizes else (0, 0))
+
+
+data _Mapping[X](start: Point, end: Point, tick: Vector, place: X -> Point, value: Point -> X):
+    """Where an axis goes, the way to its ticks' ends, and its values' places."""
+
+
+def _mapping[X](axis: AxisT[X], size: RectSize) -> _Mapping[X]:
+    w, h = size
+    ad = axis.axis
+    across = (w, 0) if axis.reverse else (0, w)
+    up = (0, h) if axis.reverse else (h, 0)
+    x_at = y => x => Point(ad.viewport(across, x), y)
+    y_at = x => y => Point(x, ad.viewport(up, y))
+    x_of = def (p: Point) => ad.tropweiv(across, p.x)
+    y_of = def (p: Point) => ad.tropweiv(up, p.y)
+    return match axis.edge:
+        case E_Top() = _Mapping(Point(0, h), Point(w, h), Vector(0, 1), x_at(h), x_of)
+        case E_Bottom() = _Mapping(Point(0, 0), Point(w, 0), Vector(0, -1), x_at(0), x_of)
+        case E_Left() = _Mapping(Point(w, h), Point(w, 0), Vector(1, 0), y_at(w), y_of)
+        case E_Right() = _Mapping(Point(0, h), Point(0, 0), Vector(-1, 0), y_at(0), y_of)
+
+
+case def _label_side:
+    """How labels are anchored, and which way they are from the axis."""
+    type(edge: RectEdge) -> (HTextAnchor; VTextAnchor; Vector)
+    case(E_Top()) = (HTA_Centre(), VTA_Bottom(), Vector(0, -1))
+    case(E_Bottom()) = (HTA_Centre(), VTA_Top(), Vector(0, 1))
+    case(E_Left()) = (HTA_Right(), VTA_Centre(), Vector(-1, 0))
+    case(E_Right()) = (HTA_Left(), VTA_Centre(), Vector(1, 0))
+
+
+@do
+async def _render(axis: AxisT, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
+    style, ad = axis.style, axis.axis
+    mapping = _mapping(axis, size)
+    if ad.visibility.show_line:
+        await withLineStyle(style.line_style._replace(cap=LineCapSquare()), _line(mapping.start, mapping.end))
+    if ad.visibility.show_ticks:
+        await withLineStyle(style.line_style._replace(cap=LineCapButt()), mapM_(
+            (def ((x, length)) => _line(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))),
+            ad.ticks,
+        ))
+    if ad.visibility.show_labels:
+        await withFontStyle(style.label_style, _draw_labels(axis, mapping, style.label_gap, ad.labels))
+    return pure(mapping.value ..> Just)
+
+
+def _line(p: Point, q: Point) -> BackendProgram[Unit] = alignStrokePoints([p, q]).__bind__(strokePointPath)
+
+
+case def _draw_labels:
+    """Draws rows of labels, each of them further away than the last."""
+    type(axis: AxisT, mapping: _Mapping, offset: float, rows: (T.Any; str)[][]) -> BackendProgram[Unit]
+    case(axis, mapping, offset, [row] + rows) = _draw_row(axis, mapping, offset, row).__bind__(
+        depth => _draw_labels(axis, mapping, offset + depth + axis.style.label_gap, rows)
+    )
+    case(_, _, _, _) = pure(())
+
+
+@do
+async def _draw_row(axis: AxisT, mapping: _Mapping, offset: float, row: (T.Any; str)[]) -> BackendProgram[float]:
+    """Draws a row of labels, without any that would overlap, and gives its thickness."""
+    hta, vta, away = _label_side(axis.edge)
+    placed = [(pvadd(mapping.place(x), vscale(offset, away)), text) for x, text in row]
+    rects: Rect[] = await mapM((def ((p, text)) => textDrawRect(hta, vta, p, text)), placed)
+    step = next(filter(n => not _any_overlap(rects[::n]), range(1, len(rects) + 1)), 1)
+    await mapM_((def ((p, text)) => drawTextA(hta, vta, p, text)), placed[::step])
+    thickness = _by_edge(axis.edge, r => r.end.y - r.start.y, r => r.end.x - r.start.x)
+    return pure(max(map(thickness, rects), default=0))
+
+
+def _any_overlap(rects: Rect[]) -> bool =
+    any(starmap(_overlap, zip(rects, rects[1:])))
+
+
+def _overlap(a: Rect, b: Rect) -> bool:
+    """Whether two labels touch, or are less than half of one's width apart."""
+    space = (a.end.x - a.start.x) / 2
+    return (
+        a.start.x <= b.end.x + space and b.start.x <= a.end.x + space
+        and a.start.y <= b.end.y and b.start.y <= a.end.y
+    )
+
+
+def renderAxisGrid(size: RectSize, axis: AxisT) -> BackendProgram[Unit]:
+    """
+    renderAxisGrid :: RectSize -> AxisT z -> BackendProgram ()
+    -- lines over the plot
+    """
+    place = _mapping(axis, size).place
+    w, h = size
+    line = _by_edge(
+        axis.edge,
+        x => _line(Point(place(x).x, 0), Point(place(x).x, h)),
+        y => _line(Point(0, place(y).y), Point(w, place(y).y)),
+    )
+    return withLineStyle(axis.style.grid_style, mapM_(line, axis.axis.grid))
+
+
+# Making axes:
+
+
+def makeAxis[X](show_labels: X[] -> str[], values: (X[]; X[]; X[])) -> AxisData[X] =
+    """
+    makeAxis :: PlotValue x => ([x] -> [String]) -> ([x], [x], [x]) -> AxisData x
+    -- from the values that have labels, ticks, and lines
+    """
+    makeAxis_(toValue, fromValue$(values[0][0]), show_labels, values)
+
+
+def makeAxis_[X](
+    to_value: X -> float,
+    from_value: float -> X,
+    show_labels: X[] -> str[],
+    values: (X[]; X[]; X[]),
+) -> AxisData[X]:
+    """
+    makeAxis' :: Ord x => (x -> Double) -> (Double -> x) -> ([x] -> [String]) -> ([x], [x], [x]) -> AxisData x
+    """
+    labelled, ticks, lines = values
+    ends = (min(labelled, key=to_value), max(labelled, key=to_value))
+    texts = show_labels(labelled)
+    if len(texts) != len(labelled):
+        raise ValueError("makeAxis: label function returned the wrong number of labels")
+    return AxisData(
+        linMap$(to_value, ends),
+        invLinMap$(from_value, to_value, ends),
+        [(x, 2.0) for x in ticks] + [(x, 5.0) for x in labelled],
+        [list(zip(labelled, texts))],
+        lines,
+    )
+
+
+def linMap[X](to_value: X -> float, ends: (X; X), range_: Range, x: X) -> float:
+    """
+    linMap :: (a -> Double) -> (a, a) -> Range -> a -> Double
+    """
+    v1, v2 = map(to_value, ends)
+    r1, r2 = range_
+    return (r1 + r2) / 2 if v1 == v2 else r1 + (r2 - r1) * (to_value(x) - v1) / (v2 - v1)
+
+
+def invLinMap[X](from_value: float -> X, to_value: X -> float, ends: (X; X), range_: Range, d: float) -> X:
+    """
+    invLinMap :: (Double -> a) -> (a -> Double) -> (a, a) -> Range -> Double -> a
+    """
+    v1, v2 = map(to_value, ends)
+    r1, r2 = range_
+    return from_value(v1 if r1 == r2 else v1 + (d - r1) * (v2 - v1) / (r2 - r1))
+
+
+def vmap[X](ends: (X; X), range_: Range, x: X) -> float =
+    """
+    vmap :: PlotValue x => (x, x) -> Range -> x -> Double
+    -- where a value goes in a range, if the range's ends are for some values
+    """
+    linMap(toValue, ends, range_, x)
+
+
+def invmap[X](ends: (X; X), range_: Range, d: float) -> X =
+    """
+    invmap :: PlotValue x => (x, x) -> Range -> Double -> x
+    """
+    invLinMap(fromValue$(ends[0]), toValue, ends, range_, d)
+
+
+__all__ = [
+    "toValue",
+    "fromValue",
+    "AxisFn",
+    "autoAxis",
+    "AxisVisibility",
+    "axis_show_line",
+    "axis_show_ticks",
+    "axis_show_labels",
+    "AxisData",
+    "axis_visibility",
+    "axis_viewport",
+    "axis_tropweiv",
+    "axis_ticks",
+    "axis_labels",
+    "axis_grid",
+    "defaultAxisLineStyle",
+    "defaultGridLineStyle",
+    "AxisStyle",
+    "axis_line_style",
+    "axis_label_style",
+    "axis_grid_style",
+    "axis_label_gap",
+    "AxisT",
+    "axisGridHide",
+    "axisGridAtTicks",
+    "axisGridAtBigTicks",
+    "axisGridAtLabels",
+    "axisLabelsOverride",
+    "axisToRenderable",
+    "axisOverhang",
+    "renderAxisGrid",
+    "makeAxis",
+    "makeAxis_",
+    "linMap",
+    "invLinMap",
+    "vmap",
+    "invmap",
+]

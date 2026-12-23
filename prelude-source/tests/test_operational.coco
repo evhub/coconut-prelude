@@ -1,0 +1,100 @@
+"""Tests for Control.Monad.Operational."""
+
+import typing as T
+
+from prelude.base.classes import \fmap, \lift, pure, seqM
+from prelude.base.types import Unit
+from prelude.base.do_notation import do
+from prelude.base.show import show
+from prelude.Control.Monad import replicateM_
+from prelude.Control.Monad.Operational import (
+    Program,
+    ProgramT,
+    ProgramView,
+    Return,
+    Then,
+    interpretWithMonad,
+    interpretWithMonadT,
+    liftProgram,
+    mapInstr,
+    singleton,
+    unviewT,
+    view,
+)
+from prelude.Control.Monad.State import execState, get, modify
+from prelude.Control.Monad.Trans.State import runStateT
+
+
+union StackInstr:
+    data Push(x: int)
+    data Pop()
+
+
+def push(x: int) -> Program[StackInstr, Unit] = singleton(Push(x))
+
+
+pop: Program[StackInstr, int] = singleton(Pop())
+
+
+@do
+async def add() -> Program[StackInstr, Unit]:
+    x = await pop
+    y = await pop
+    return push(x + y)
+
+
+case def interpret:
+    type(program: ProgramView, stack: int[]) -> int[]
+    case(Return(_), stack) = stack
+    case(Then(Push(x), k), stack) = interpret(view(k(())), [x, *stack])
+    case(Then(Pop(), k), [x] + stack) = interpret(view(k(x)), stack)
+
+
+def first_instr(program: T.Any) -> T.Any =
+    match view(program):
+        case Then(instr, _) = instr
+        case _ = None
+
+
+def test_interpret() -> None:
+    assert interpret(view(add()), [2, 3]) == [5]
+    assert interpret(view(push(1) `seqM` push(2) `seqM` add()), [7]) == [3, 7]
+    assert interpret(view(replicateM_(20000, push(1) `seqM` add())), [0]) == [20000]
+
+
+def test_view() -> None:
+    assert view(pure(3)) == Return(3)
+    match view(add()):
+        case Then(instr, k):
+            assert instr == Pop()
+            assert first_instr(k(1)) == Pop()
+            assert first_instr(k(1).__bind__(_ => push(9))) == Pop()
+        case _:
+            assert False
+    assert first_instr(unviewT(view(push(4)))) == Push(4)
+    assert interpret(fmap(x => x, view(add())), [2, 3]) == [5]
+    assert interpret(view(add()).__bind__(_ => view(push(1))), [2, 3]) == [1, 5]
+
+
+def test_interpretWithMonad() -> None:
+    log = interpretWithMonad(instr => modify(xs => [*xs, show(instr)]) `seqM` pure(1), add())
+    assert execState(log, []) == ["Pop", "Pop", "Push 2"]
+
+
+def test_programT() -> None:
+    @do
+    async def counted() -> ProgramT[StackInstr, T.Any, int]:
+        await lift(modify(x => x + 1))
+        x = await pop
+        await lift(modify(n => n * x))
+        await liftProgram(add())
+        return lift(get)
+
+    assert runStateT(interpretWithMonadT(_ => pure(5), counted()), 1) == pure((10, 10))
+
+
+def test_mapInstr() -> None:
+    doubled = mapInstr(
+        instr => Push(instr.x * 2) if instr `isinstance` Push else instr, push(1) `seqM` push(2) `seqM` add()
+    )
+    assert interpret(view(doubled), []) == [12]

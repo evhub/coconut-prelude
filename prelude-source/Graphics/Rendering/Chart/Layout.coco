@@ -1,0 +1,673 @@
+"""
+Graphics.Rendering.Chart.Layout (the Chart package): plots with axes, a title,
+and a legend.
+
+    Layout(
+        "Prices",
+        x_axis=LayoutAxis("day"),
+        y_axis=LayoutAxis("£", generate=scaledAxis$(LinearAxisParams(), (0, 100))),
+        plots=[PlotLines("ours", [prices]), hlinePlot("", dashedLine(1, (4, 4), grey), 50)],
+    )
+
+A LayoutLR has another y axis on its right, for plots in a Right; and
+StackedLayouts are above each other, with the same x axis.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Lens.Combinators import sets
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Prism import _Just
+from prelude.Control.Lens.Setter import \over
+from prelude.Control.Lens.Type import Lens, Setter
+from prelude.Control.Monad import unless, when
+from prelude.Data.Colour.Names import white
+from prelude.Graphics.Rendering.Chart.Axis.Types import (
+    AxisData,
+    AxisFn,
+    AxisStyle,
+    AxisT,
+    AxisVisibility,
+    autoAxis,
+    axisOverhang,
+    axisToRenderable,
+    axis_label_style,
+    axis_line_style,
+    renderAxisGrid,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, withClipRegion
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FillStyle,
+    FontStyle,
+    FontWeightBold,
+    HTA_Centre,
+    HTA_Left,
+    HTA_Right,
+    HTextAnchor,
+    VTA_Centre,
+    VTA_Top,
+    VTextAnchor,
+    font_color,
+    line_color,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import solidFillStyle
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    E_Bottom,
+    E_Left,
+    E_Right,
+    E_Top,
+    LMax,
+    LMin,
+    LValue,
+    Limit,
+    Point,
+    Range,
+    Rect,
+    RectEdge,
+    RectSize,
+)
+from prelude.Graphics.Rendering.Chart.Grid import (
+    Grid,
+    aboveN,
+    aboveWide,
+    besideN,
+    besideTall,
+    empty,
+    fullOverlayUnder,
+    gridToRenderable,
+    overlay,
+    tallBeside,
+    tval,
+    weights,
+    wideAbove,
+)
+from prelude.Graphics.Rendering.Chart.Legend import (
+    Legend,
+    LegendAbove,
+    LegendLeft,
+    LegendRight,
+    LegendStyle,
+    legendToRenderable,
+    legend_label_style,
+)
+from prelude.Graphics.Rendering.Chart.Plot.Types import LegendItem, Plot, SupportsToPlot, toPlot
+from prelude.Graphics.Rendering.Chart.Renderable import (
+    PickFn,
+    Renderable,
+    addMargins,
+    embedRenderable,
+    emptyRenderable,
+    fillBackground,
+    label,
+    mapPickFn,
+    rlabel,
+    spacer,
+)
+
+
+# Settings:
+
+
+data LayoutAxis[X](
+    title: str = "",
+    title_style: FontStyle = FontStyle(),
+    style: AxisStyle = AxisStyle(),
+    generate: AxisFn[X] = autoAxis,
+    override: AxisData[X] -> AxisData[X] = ident,
+    reverse: bool = False,
+):
+    """
+    data LayoutAxis x = LayoutAxis {_laxis_title_style, _laxis_title, _laxis_style, _laxis_generate, _laxis_override, _laxis_reverse}
+    -- an axis is made from all of the plots' values by generate, and then
+    --  changed by override
+    """
+
+
+#: laxis_title_style :: Lens' (LayoutAxis x) FontStyle
+laxis_title_style: Lens = field("title_style")
+#: laxis_title :: Lens' (LayoutAxis x) String
+laxis_title: Lens = field("title")
+#: laxis_style :: Lens' (LayoutAxis x) AxisStyle
+laxis_style: Lens = field("style")
+#: laxis_generate :: Lens' (LayoutAxis x) (AxisFn x)
+laxis_generate: Lens = field("generate")
+#: laxis_override :: Lens' (LayoutAxis x) (AxisData x -> AxisData x)
+laxis_override: Lens = field("override")
+#: laxis_reverse :: Lens' (LayoutAxis x) Bool
+laxis_reverse: Lens = field("reverse")
+
+
+union LayoutPick:
+    """
+    data LayoutPick x y1 y2
+        = LayoutPick_Legend String
+        | LayoutPick_Title String
+        | LayoutPick_XTopAxisTitle String
+        | LayoutPick_XBottomAxisTitle String
+        | LayoutPick_YLeftAxisTitle String
+        | LayoutPick_YRightAxisTitle String
+        | LayoutPick_PlotArea x y1 y2
+        | LayoutPick_XTopAxis x
+        | LayoutPick_XBottomAxis x
+        | LayoutPick_YLeftAxis y1
+        | LayoutPick_YRightAxis y2
+    -- what's at a point of the picture
+    """
+    data LayoutPick_Legend(title: str)
+    data LayoutPick_Title(title: str)
+    data LayoutPick_XTopAxisTitle(title: str)
+    data LayoutPick_XBottomAxisTitle(title: str)
+    data LayoutPick_YLeftAxisTitle(title: str)
+    data LayoutPick_YRightAxisTitle(title: str)
+    data LayoutPick_PlotArea(x: T.Any, y1: T.Any, y2: T.Any)
+    data LayoutPick_XTopAxis(value: T.Any)
+    data LayoutPick_XBottomAxis(value: T.Any)
+    data LayoutPick_YLeftAxis(value: T.Any)
+    data LayoutPick_YRightAxis(value: T.Any)
+
+
+_titleStyle: FontStyle = FontStyle(size=15, weight=FontWeightBold())
+_hidden: AxisVisibility = AxisVisibility(False, False, False)
+
+
+data Layout[X, Y](
+    title: str = "",
+    x_axis: LayoutAxis[X] = LayoutAxis(),
+    y_axis: LayoutAxis[Y] = LayoutAxis(),
+    plots: SupportsToPlot[X, Y][] = (),
+    legend: Maybe[LegendStyle] = Just(LegendStyle()),
+    background: FillStyle = solidFillStyle(white),
+    plot_background: Maybe[FillStyle] = nothing,
+    title_style: FontStyle = _titleStyle,
+    top_axis_visibility: AxisVisibility = _hidden,
+    bottom_axis_visibility: AxisVisibility = AxisVisibility(),
+    left_axis_visibility: AxisVisibility = AxisVisibility(),
+    right_axis_visibility: AxisVisibility = _hidden,
+    margin: float = 10.0,
+    grid_last: bool = False,
+):
+    """
+    data Layout x y = Layout {_layout_background, _layout_plot_background, _layout_title, _layout_title_style, _layout_x_axis, _layout_top_axis_visibility, _layout_bottom_axis_visibility, _layout_y_axis, _layout_left_axis_visibility, _layout_right_axis_visibility, _layout_plots, _layout_legend, _layout_margin, _layout_grid_last}
+    -- whose plots are anything that toPlot takes
+    """
+    def __toRenderable__(self) -> Renderable[LayoutPick] = layoutToRenderable(self)
+
+
+#: layout_background :: Lens' (Layout x y) FillStyle
+layout_background: Lens = field("background")
+#: layout_plot_background :: Lens' (Layout x y) (Maybe FillStyle)
+layout_plot_background: Lens = field("plot_background")
+#: layout_title :: Lens' (Layout x y) String
+layout_title: Lens = field("title")
+#: layout_title_style :: Lens' (Layout x y) FontStyle
+layout_title_style: Lens = field("title_style")
+#: layout_x_axis :: Lens' (Layout x y) (LayoutAxis x)
+layout_x_axis: Lens = field("x_axis")
+#: layout_top_axis_visibility :: Lens' (Layout x y) AxisVisibility
+layout_top_axis_visibility: Lens = field("top_axis_visibility")
+#: layout_bottom_axis_visibility :: Lens' (Layout x y) AxisVisibility
+layout_bottom_axis_visibility: Lens = field("bottom_axis_visibility")
+#: layout_y_axis :: Lens' (Layout x y) (LayoutAxis y)
+layout_y_axis: Lens = field("y_axis")
+#: layout_left_axis_visibility :: Lens' (Layout x y) AxisVisibility
+layout_left_axis_visibility: Lens = field("left_axis_visibility")
+#: layout_right_axis_visibility :: Lens' (Layout x y) AxisVisibility
+layout_right_axis_visibility: Lens = field("right_axis_visibility")
+#: layout_margin :: Lens' (Layout x y) Double
+layout_margin: Lens = field("margin")
+#: layout_plots :: Lens' (Layout x y) [Plot x y]
+layout_plots: Lens = field("plots")
+#: layout_legend :: Lens' (Layout x y) (Maybe LegendStyle)
+layout_legend: Lens = field("legend")
+#: layout_grid_last :: Lens' (Layout x y) Bool
+#: -- whether the lines from the axes are over the plots
+layout_grid_last: Lens = field("grid_last")
+
+
+data LayoutLR[X, Y1, Y2](
+    title: str = "",
+    x_axis: LayoutAxis[X] = LayoutAxis(),
+    left_axis: LayoutAxis[Y1] = LayoutAxis(),
+    right_axis: LayoutAxis[Y2] = LayoutAxis(),
+    plots: Either[SupportsToPlot[X, Y1], SupportsToPlot[X, Y2]][] = (),
+    legend: Maybe[LegendStyle] = Just(LegendStyle()),
+    background: FillStyle = solidFillStyle(white),
+    plot_background: Maybe[FillStyle] = nothing,
+    title_style: FontStyle = _titleStyle,
+    top_axis_visibility: AxisVisibility = _hidden,
+    bottom_axis_visibility: AxisVisibility = AxisVisibility(),
+    left_axis_visibility: AxisVisibility = AxisVisibility(),
+    right_axis_visibility: AxisVisibility = AxisVisibility(),
+    margin: float = 10.0,
+    grid_last: bool = False,
+):
+    """
+    data LayoutLR x y1 y2 = LayoutLR {_layoutlr_background, _layoutlr_plot_background, _layoutlr_title, _layoutlr_title_style, _layoutlr_x_axis, _layoutlr_top_axis_visibility, _layoutlr_bottom_axis_visibility, _layoutlr_left_axis, _layoutlr_right_axis, _layoutlr_left_axis_visibility, _layoutlr_right_axis_visibility, _layoutlr_plots, _layoutlr_legend, _layoutlr_margin, _layoutlr_grid_last}
+    """
+    def __toRenderable__(self) -> Renderable[LayoutPick] = layoutLRToRenderable(self)
+
+
+#: layoutlr_background :: Lens' (LayoutLR x y1 y2) FillStyle
+layoutlr_background: Lens = field("background")
+#: layoutlr_plot_background :: Lens' (LayoutLR x y1 y2) (Maybe FillStyle)
+layoutlr_plot_background: Lens = field("plot_background")
+#: layoutlr_title :: Lens' (LayoutLR x y1 y2) String
+layoutlr_title: Lens = field("title")
+#: layoutlr_title_style :: Lens' (LayoutLR x y1 y2) FontStyle
+layoutlr_title_style: Lens = field("title_style")
+#: layoutlr_x_axis :: Lens' (LayoutLR x y1 y2) (LayoutAxis x)
+layoutlr_x_axis: Lens = field("x_axis")
+#: layoutlr_top_axis_visibility :: Lens' (LayoutLR x y1 y2) AxisVisibility
+layoutlr_top_axis_visibility: Lens = field("top_axis_visibility")
+#: layoutlr_bottom_axis_visibility :: Lens' (LayoutLR x y1 y2) AxisVisibility
+layoutlr_bottom_axis_visibility: Lens = field("bottom_axis_visibility")
+#: layoutlr_left_axis :: Lens' (LayoutLR x y1 y2) (LayoutAxis y1)
+layoutlr_left_axis: Lens = field("left_axis")
+#: layoutlr_right_axis :: Lens' (LayoutLR x y1 y2) (LayoutAxis y2)
+layoutlr_right_axis: Lens = field("right_axis")
+#: layoutlr_left_axis_visibility :: Lens' (LayoutLR x y1 y2) AxisVisibility
+layoutlr_left_axis_visibility: Lens = field("left_axis_visibility")
+#: layoutlr_right_axis_visibility :: Lens' (LayoutLR x y1 y2) AxisVisibility
+layoutlr_right_axis_visibility: Lens = field("right_axis_visibility")
+#: layoutlr_plots :: Lens' (LayoutLR x y1 y2) [Either (Plot x y1) (Plot x y2)]
+layoutlr_plots: Lens = field("plots")
+#: layoutlr_legend :: Lens' (LayoutLR x y1 y2) (Maybe LegendStyle)
+layoutlr_legend: Lens = field("legend")
+#: layoutlr_margin :: Lens' (LayoutLR x y1 y2) Double
+layoutlr_margin: Lens = field("margin")
+#: layoutlr_grid_last :: Lens' (LayoutLR x y1 y2) Bool
+layoutlr_grid_last: Lens = field("grid_last")
+
+
+type AnyLayout = Layout | LayoutLR
+
+
+# (what's different between a Layout and a LayoutLR)
+
+
+case def _y_axes:
+    type(l: AnyLayout) -> (LayoutAxis; LayoutAxis)
+    case(class Layout() as l) = (l.y_axis, l.y_axis._replace(title=""))
+    case(class LayoutLR() as l) = (l.left_axis, l.right_axis)
+
+
+case def _sides:
+    """The plots of the left axis, and those of the right axis."""
+    type(l: AnyLayout) -> (Plot[]; Plot[])
+    case(class Layout() as l) = (list(map(toPlot, l.plots)), [])
+    case(class LayoutLR() as l) = (
+        [toPlot(p.x) for p in l.plots if p `isinstance` Left], [toPlot(p.x) for p in l.plots if p `isinstance` Right]
+    )
+
+
+# Drawing:
+
+
+data _Axes(bottom: AxisT, left: AxisT, top: AxisT, right: AxisT):
+    """A layout's axes, some of which might not be seen."""
+
+
+def _visible(axis: AxisT) -> bool = any(axis.axis.visibility)
+
+
+def _axes(l: AnyLayout) -> _Axes:
+    lefts, rights = _sides(l)
+    left_axis, right_axis = _y_axes(l)
+    xs = _x_values(l)
+    left_ys = [y for p in lefts for y in p.all_points[1]]
+    right_ys = left_ys if l `isinstance` Layout else [y for p in rights for y in p.all_points[1]]
+
+    def axis(edge: RectEdge, settings: LayoutAxis, visibility: AxisVisibility, values: T.Any[]) -> AxisT:
+        made = settings.override(settings.generate(values))
+        # (some axes hide parts of themselves)
+        both = AxisVisibility(*(a and b for a, b in zip(made.visibility, visibility)))
+        return AxisT(edge, settings.style, settings.reverse, made._replace(visibility=both))
+
+    return _Axes(
+        axis(E_Bottom(), l.x_axis, l.bottom_axis_visibility, xs),
+        axis(E_Left(), left_axis, l.left_axis_visibility, left_ys),
+        axis(E_Top(), l.x_axis, l.top_axis_visibility, xs),
+        axis(E_Right(), right_axis, l.right_axis_visibility, right_ys),
+    )
+
+
+def _x_values(l: AnyLayout) -> T.Any[] = [x for ps in _sides(l) for p in ps for x in p.all_points[0]]
+
+
+def layoutToRenderable(l: Layout) -> Renderable[LayoutPick] =
+    """
+    layoutToRenderable :: (Ord x, Ord y) => Layout x y -> Renderable (LayoutPick x y y)
+    """
+    fillBackground(l.background, gridToRenderable(layoutToGrid(l)))
+
+
+def layoutLRToRenderable(l: LayoutLR) -> Renderable[LayoutPick] =
+    """
+    layoutLRToRenderable :: (Ord x, Ord yl, Ord yr) => LayoutLR x yl yr -> Renderable (LayoutPick x yl yr)
+    """
+    fillBackground(l.background, gridToRenderable(layoutLRToGrid(l)))
+
+
+def layoutToGrid(l: Layout) -> Grid[Renderable[LayoutPick]] =
+    """
+    layoutToGrid :: (Ord x, Ord y) => Layout x y -> Grid (Renderable (LayoutPick x y y))
+    """
+    _to_grid(l)
+
+
+def layoutLRToGrid(l: LayoutLR) -> Grid[Renderable[LayoutPick]] =
+    """
+    layoutLRToGrid :: (Ord x, Ord yl, Ord yr) => LayoutLR x yl yr -> Grid (Renderable (LayoutPick x yl yr))
+    """
+    _to_grid(l)
+
+
+def _to_grid(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
+    plots = _margins(l.margin, _plot_area(l))
+    legend = _legends(l, _legend_items(l))
+    joined = match l.legend:
+        case Just(LegendStyle(position=LegendAbove())) = wideAbove(legend, plots)
+        case Just(LegendStyle(position=LegendRight())) = besideTall(plots, legend)
+        case Just(LegendStyle(position=LegendLeft())) = tallBeside(legend, plots)
+        case _ = aboveWide(plots, legend)
+    return wideAbove(_title(l), joined)
+
+
+def _title(l: AnyLayout) -> Renderable[LayoutPick] =
+    addMargins((l.margin / 2, 0, 0, 0), mapPickFn(
+        LayoutPick_Title, label(l.title_style, HTA_Centre(), VTA_Centre(), l.title)
+    )) if l.title else emptyRenderable
+
+
+def _margins(size: float, grid: Grid[Renderable[LayoutPick]]) -> Grid[Renderable[LayoutPick]]:
+    space = tval(spacer((size, size)))
+    return aboveN([besideN([empty, space, empty]), besideN([space, grid, space]), besideN([empty, space, empty])])
+
+
+def _legend_items(l: AnyLayout) -> (LegendItem[]; LegendItem[]):
+    lefts, rights = _sides(l)
+    items = ps => [item for p in ps for item in p.legend if item[0]]
+    return (items(lefts), items(rights))
+
+
+def _legends(l: AnyLayout, items: (LegendItem[]; LegendItem[])) -> Renderable[LayoutPick]:
+    """The left axis's legend, and the right one's."""
+    lefts, rights = items
+    room = weights((1, 1), tval(emptyRenderable))
+    return gridToRenderable(besideN([
+        tval(_legend(l, lefts)), room, *([tval(_legend(l, rights))] if l `isinstance` LayoutLR else []),
+    ]))
+
+
+def _legend(l: AnyLayout, items: LegendItem[]) -> Renderable[LayoutPick] =
+    match l.legend:
+        case Just(style) = addMargins(
+            (0, l.margin, l.margin, l.margin), mapPickFn(LayoutPick_Legend, legendToRenderable(Legend(style, items)))
+        ) if items else emptyRenderable
+        case _ = emptyRenderable
+
+
+def _plot_area(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
+    """The plots, with the axes and their titles around them."""
+    axes = _axes(l)
+    left_axis, right_axis = _y_axes(l)
+    nothing_there = tval(emptyRenderable)
+    plots = Renderable(pure((0, 0)), _render_plots$(l, axes))
+    filled = match l.plot_background:
+        case Just(style) = fillBackground(style, plots)
+        case _ = plots
+
+    def shown(pick: T.Any -> LayoutPick, axis: AxisT) -> Grid[Renderable[LayoutPick]] =
+        tval(mapPickFn(pick, axisToRenderable(axis)) if _visible(axis) else emptyRenderable)
+
+    def corner(across: AxisT, end: int, down: AxisT, side: int) -> Grid[Renderable[LayoutPick]]:
+        """Room for the labels that go on beyond the ends of the axes."""
+        overhang = axis => axisOverhang(axis) if _visible(axis) else pure((0, 0))
+        return tval(embedRenderable(
+            overhang(across).__bind__(x => overhang(down).__fmap__(y => spacer((x[end], y[side]))))
+        ))
+
+    def titled(
+        pick: str -> LayoutPick, hta: HTextAnchor, vta: VTextAnchor, angle: float, axis: LayoutAxis
+    ) -> (Grid[Renderable[LayoutPick]]; Grid[Renderable[LayoutPick]]) =
+        """An axis's title, and the gap beside it."""
+        (
+            tval(mapPickFn(pick, rlabel(axis.title_style, hta, vta, angle, axis.title))),
+            tval(spacer((l.margin, 0))),
+        ) if axis.title else (nothing_there, nothing_there)
+
+    left_title, left_gap = titled(LayoutPick_YLeftAxisTitle, HTA_Right(), VTA_Centre(), 270, left_axis)
+    right_title, right_gap = titled(LayoutPick_YRightAxisTitle, HTA_Left(), VTA_Centre(), 270, right_axis)
+    bottom_title, _ = titled(LayoutPick_XBottomAxisTitle, HTA_Centre(), VTA_Top(), 0, l.x_axis)
+    # (what's empty has to be there, for the columns of both to be the same)
+    under = aboveN([
+        besideN([nothing_there] * 4),
+        besideN([nothing_there, nothing_there, nothing_there, weights((1, 1), tval(filled))]),
+    ])
+    around = aboveN([
+        besideN([
+            nothing_there, nothing_there, corner(axes.top, 0, axes.left, 1),
+            shown(LayoutPick_XTopAxis, axes.top),
+            corner(axes.top, 1, axes.right, 1), nothing_there, nothing_there,
+        ]),
+        besideN([
+            left_title, left_gap, shown(LayoutPick_YLeftAxis, axes.left),
+            nothing_there,
+            shown(LayoutPick_YRightAxis, axes.right), right_gap, right_title,
+        ]),
+        besideN([
+            nothing_there, nothing_there, corner(axes.bottom, 0, axes.left, 0),
+            shown(LayoutPick_XBottomAxis, axes.bottom),
+            corner(axes.bottom, 1, axes.right, 0), nothing_there, nothing_there,
+        ]),
+        besideN([
+            nothing_there, nothing_there, nothing_there, bottom_title, nothing_there, nothing_there, nothing_there,
+        ]),
+    ])
+    return overlay(around, under)
+
+
+@do
+async def _render_plots(l: AnyLayout, axes: _Axes, size: RectSize) -> BackendProgram[PickFn[LayoutPick]]:
+    w, h = size
+    lefts, rights = _sides(l)
+    lines = mapM_(
+        renderAxisGrid$(size), [axis for axis in (axes.top, axes.bottom, axes.left, axes.right) if _visible(axis)]
+    )
+    await unless(l.grid_last, lines)
+    await withClipRegion(Rect(Point(0, 0), Point(w, h)), mapM_(_render_plot$(size, axes.bottom, axes.left), lefts) `seqM` mapM_(
+        _render_plot$(size, axes.bottom, axes.right), rights
+    ))
+    await when(l.grid_last, lines)
+    across, up = (0.0, w), (h, 0.0)
+    return pure(def (p: Point) => Just(LayoutPick_PlotArea(
+        axes.bottom.axis.tropweiv(_reversed(axes.bottom, across), p.x),
+        axes.left.axis.tropweiv(_reversed(axes.left, up), p.y),
+        axes.right.axis.tropweiv(_reversed(axes.right, up), p.y),
+    )))
+
+
+def _reversed(axis: AxisT, r: Range) -> Range = (r[1], r[0]) if axis.reverse else r
+
+
+def _render_plot(size: RectSize, x_axis: AxisT, y_axis: AxisT, plot: Plot) -> BackendProgram[Unit]:
+    across, up = _reversed(x_axis, (0, size[0])), _reversed(y_axis, (size[1], 0))
+    return plot.render((x, y) => Point(_place(x_axis.axis, across, x), _place(y_axis.axis, up, y)))
+
+
+case def _place:
+    type(axis: AxisData[T.Any], ends: Range, x: Limit[T.Any]) -> float
+    case(_, (start, _), LMin()) = start
+    case(_, (_, end), LMax()) = end
+    case(axis, ends, LValue(x)) = axis.viewport(ends, x)
+
+
+# Several layouts:
+
+
+data StackedLayouts(layouts: AnyLayout[] = (), compress_legend: bool = True):
+    """
+    data StackedLayouts x = StackedLayouts {_slayouts_layouts :: [StackedLayout x], _slayouts_compress_legend :: Bool}
+    -- which can have one legend for all of them, below the last
+    """
+    def __toRenderable__(self) -> Renderable[T.Any] = renderStackedLayouts(self)
+
+
+#: slayouts_layouts :: Lens' (StackedLayouts x) [StackedLayout x]
+#: -- a StackedLayout is just a Layout or a LayoutLR
+slayouts_layouts: Lens = field("layouts")
+#: slayouts_compress_legend :: Lens' (StackedLayouts x) Bool
+slayouts_compress_legend: Lens = field("compress_legend")
+
+
+def renderStackedLayouts(stacked: StackedLayouts) -> Renderable[LayoutPick]:
+    """
+    renderStackedLayouts :: Ord x => StackedLayouts x -> Renderable ()
+    """
+    layouts = stacked.layouts
+    if not layouts:
+        return emptyRenderable
+    xs = [x for l in layouts for x in _x_values(l)]
+    every = [_legend_items(l) for l in layouts]
+    together = ([x for lefts, _ in every for x in lefts], [x for _, rights in every for x in rights])
+
+    def one(i: int, l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
+        items = every[i] if not stacked.compress_legend else together if i == len(layouts) - 1 else ([], [])
+        # (all of the values, for every x axis to be the same)
+        same = l.x_axis._replace(generate=_ => l.x_axis.generate(xs))
+        area = _margins(l.margin, _plot_area(l._replace(x_axis=same)))
+        return aboveWide(wideAbove(_title(l), area), _legends(l, items) if any(items) else emptyRenderable)
+
+    return gridToRenderable(fullOverlayUnder(
+        fillBackground(layouts[0].background, emptyRenderable), aboveN(starmap(one, enumerate(layouts)))
+    ))
+
+
+# Changing the style of several things:
+
+
+def _all_of(*setters: Setter) -> Setter =
+    """
+    A setter of everything that any of some others set.
+    """
+    sets((func, s) => reduce((x, setter) => over(setter, func, x), setters, s))
+
+
+#: layout_axes_styles :: Setter' (Layout x y) AxisStyle
+layout_axes_styles: Setter = _all_of(layout_x_axis .. laxis_style, layout_y_axis .. laxis_style)
+
+#: layout_axes_title_styles :: Setter' (Layout x y) FontStyle
+layout_axes_title_styles: Setter = _all_of(layout_x_axis .. laxis_title_style, layout_y_axis .. laxis_title_style)
+
+#: layout_all_font_styles :: Setter' (Layout x y) FontStyle
+layout_all_font_styles: Setter = _all_of(
+    layout_axes_title_styles,
+    layout_axes_styles .. axis_label_style,
+    layout_legend .. _Just .. legend_label_style,
+    layout_title_style,
+)
+
+#: layout_foreground :: Setter' (Layout x y) (AlphaColour Double)
+layout_foreground: Setter = _all_of(
+    layout_all_font_styles .. font_color, layout_axes_styles .. axis_line_style .. line_color
+)
+
+#: layoutlr_axes_styles :: Setter' (LayoutLR x y1 y2) AxisStyle
+layoutlr_axes_styles: Setter = _all_of(
+    layoutlr_x_axis .. laxis_style, layoutlr_left_axis .. laxis_style, layoutlr_right_axis .. laxis_style
+)
+
+#: layoutlr_axes_title_styles :: Setter' (LayoutLR x y1 y2) FontStyle
+layoutlr_axes_title_styles: Setter = _all_of(
+    layoutlr_x_axis .. laxis_title_style,
+    layoutlr_left_axis .. laxis_title_style,
+    layoutlr_right_axis .. laxis_title_style,
+)
+
+#: layoutlr_all_font_styles :: Setter' (LayoutLR x y1 y2) FontStyle
+layoutlr_all_font_styles: Setter = _all_of(
+    layoutlr_axes_title_styles,
+    layoutlr_axes_styles .. axis_label_style,
+    layoutlr_legend .. _Just .. legend_label_style,
+    layoutlr_title_style,
+)
+
+#: layoutlr_foreground :: Setter' (LayoutLR x y1 y2) (AlphaColour Double)
+layoutlr_foreground: Setter = _all_of(
+    layoutlr_all_font_styles .. font_color, layoutlr_axes_styles .. axis_line_style .. line_color
+)
+
+
+__all__ = [
+    "LayoutAxis",
+    "laxis_title_style",
+    "laxis_title",
+    "laxis_style",
+    "laxis_generate",
+    "laxis_override",
+    "laxis_reverse",
+    "LayoutPick",
+    "LayoutPick_Legend",
+    "LayoutPick_Title",
+    "LayoutPick_XTopAxisTitle",
+    "LayoutPick_XBottomAxisTitle",
+    "LayoutPick_YLeftAxisTitle",
+    "LayoutPick_YRightAxisTitle",
+    "LayoutPick_PlotArea",
+    "LayoutPick_XTopAxis",
+    "LayoutPick_XBottomAxis",
+    "LayoutPick_YLeftAxis",
+    "LayoutPick_YRightAxis",
+    "Layout",
+    "layout_background",
+    "layout_plot_background",
+    "layout_title",
+    "layout_title_style",
+    "layout_x_axis",
+    "layout_top_axis_visibility",
+    "layout_bottom_axis_visibility",
+    "layout_y_axis",
+    "layout_left_axis_visibility",
+    "layout_right_axis_visibility",
+    "layout_margin",
+    "layout_plots",
+    "layout_legend",
+    "layout_grid_last",
+    "LayoutLR",
+    "layoutlr_background",
+    "layoutlr_plot_background",
+    "layoutlr_title",
+    "layoutlr_title_style",
+    "layoutlr_x_axis",
+    "layoutlr_top_axis_visibility",
+    "layoutlr_bottom_axis_visibility",
+    "layoutlr_left_axis",
+    "layoutlr_right_axis",
+    "layoutlr_left_axis_visibility",
+    "layoutlr_right_axis_visibility",
+    "layoutlr_plots",
+    "layoutlr_legend",
+    "layoutlr_margin",
+    "layoutlr_grid_last",
+    "AnyLayout",
+    "layoutToRenderable",
+    "layoutLRToRenderable",
+    "layoutToGrid",
+    "layoutLRToGrid",
+    "StackedLayouts",
+    "slayouts_layouts",
+    "slayouts_compress_legend",
+    "renderStackedLayouts",
+    "layout_axes_styles",
+    "layout_axes_title_styles",
+    "layout_all_font_styles",
+    "layout_foreground",
+    "layoutlr_axes_styles",
+    "layoutlr_axes_title_styles",
+    "layoutlr_all_font_styles",
+    "layoutlr_foreground",
+]

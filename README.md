@@ -313,6 +313,13 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Codec.Picture` (`.Types`, `.Png`, `.Jpg`, `.Gif`, `.Bitmap`, `.Tga`, `.Tiff`, `.HDR`, `.Metadata`, `.ColorQuant`, `.Saving`) | Reading and writing images (the JuicyPixels package), without any libraries: `readImage("photo.jpg")` for PNG, JPEG (progressive too), GIF, BMP, TGA, TIFF, and Radiance files, `generateImage((x, y) => PixelRGB8(x, y, 128), 256, 256)`, `pixelMap`, `convertImage(Pixel8, img)`, `savePngImage`, `writeGifAnimation`, `palettize`, and what a file says about its image, Exif included |
 | `prelude.FRP.Yampa` (`.Event`, `.Switches`, `.Task`, `.Conditional`, …) | Programs whose inputs and outputs change over time, like games and simulations (the Yampa package): signal functions such as `integral`, `edge`, and `hold`, which `@proc` puts together in an `async def` as Haskell's arrow notation does (`speed = await integral(gravity)`), `switch` from one to another when something happens, `parB` and `pSwitch` for collections of them, and `reactimate` and `embed` to run them |
 | `prelude.Diagrams` (`.Prelude`, `.Backend.SVG`, `.TwoD.*`, `.Trail`, `.Animation`, …) | Pictures, made by putting smaller ones together (the diagrams packages, in two dimensions): `circle(1) \|\|\| square(2)`, `\|> fc$(red) \|> rotateBy$(1/8)`, with paths, arrows between named parts, splines, offsets, gradients, clipping, text, and images, saved as SVG by `renderSVG`, or by a program that `mainWith` makes from a diagram or a function (`import *` from `.Diagrams.Prelude`) |
+| `prelude.Graphics.Rendering.Chart` (`.Easy`, `.Plot.*`, `.Axis.*`, `.Layout`, `.Backend.Diagrams`, …) | Charts (the Chart package): lines, points, bars, areas, histograms, pies, candles, error bars, and vectors, on axes that suit the type of the values (numbers, dates, percentages, logarithms, names), beside or above each other, as SVG or an image. `Layout("Prices", plots=[PlotLines("ours", [prices])])`, or `await plot(line("ours", [prices]))` in a block, changed with lenses as in Haskell |
+| `prelude.Graphics.Rasterific` (`.Texture`, `.Transformations`, `.Immediate`) | Drawing on images of pixels, anti-aliased (the Rasterific package), without any libraries: `fill(circle(V2(50, 50), 30))`, `stroke`, `dashedStroke`, `withClipping`, `printTextAt`, gradients, patterns, and groups with an opacity, for `renderDrawing` |
+| `prelude.Diagrams.Backend.Rasterific` (`.CmdLine`, `.Text`) | Diagrams as PNG, JPEG, TIFF, BMP, and animated GIF files (the diagrams-rasterific package): `renderRasterific("logo.png", mkWidth(400), d)` |
+| `prelude.Graphics.Text.TrueType` | The outlines, sizes, and kerning of the letters in TrueType fonts, and finding the system's fonts (the FontyFruity package) |
+| `prelude.Euterpea` (`.Music`, `.IO.MIDI`, `.IO.Audio`) | Music (the Euterpea package): notes and rests joined with `+` (one after another) and `|` (at once), transformations, phrases, and forever; to and from MIDI files, and to WAVE files with instruments made from signal functions: `writeMidi("tune.mid", instrument(Flute, line([c(4, qn), e(4, qn), g(4, hn)])))` |
+| `prelude.Codec.Midi`, `prelude.Codec.Wav`, `prelude.Data.Audio` | MIDI and WAVE files, and arrays of samples (the HCodecs package) |
+| `prelude.Network.Socket` (`.ByteString`), `prelude.Network.Run.TCP`, `.UDP` | Sockets (the network package), whose waits can be interrupted, and servers and clients on them (network-run): `runTCPServer(nothing, "8080", s => recv(s, 1024).__bind__(sendAll$(s)))` |
 | `prelude.Graphics.Svg` (`.Core`, `.Path`, `.Elements`, `.Attributes`) | SVG documents, written like Lucid's HTML (the svg-builder package) |
 | `prelude.Data.Active` | Values that change over time, with a start and an end (the active package): `ui`, `stretch(2, a)`, `a ->> b`, and `simulate`, which animations are made of |
 | `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
@@ -457,6 +464,17 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.42.0
+
+- New: `Graphics.Rendering.Chart` (**Chart**, **Chart-diagrams**): charts of all of Chart's kinds, as SVG, PNG, JPEG, and more. They start with other styles than Haskell's: colors that can be told apart by people who are colorblind, thicker lines, and white between bars.
+- New: `Graphics.Rasterific` (**Rasterific**): drawing on images in Coconut alone, and `Graphics.Text.TrueType` (**FontyFruity**), for text in the system's fonts. Rasterific's PDF files and mesh gradients aren't in it.
+- New: `Diagrams.Backend.Rasterific` (**diagrams-rasterific**): diagrams as images, and animations as GIFs.
+- New: `Control.Monad.Operational` (**operational**): monads made from their instructions, and `Numeric.Histogram`.
+- New: `Euterpea` (**Euterpea**): music as a value, to and from MIDI files, and to sound by signal functions. It doesn't play music: there's nothing for MIDI devices.
+- New: `Codec.Midi`, `Codec.Wav`, and `Data.Audio` (**HCodecs**). Unlike Haskell's, `Codec.Midi` reads running status and skips chunks it doesn't know, and samples that are too loud are clipped rather than wrapped.
+- New: `Network.Socket` (**network**) and `Network.Run` (**network-run**).
+- New examples: `examples/weather.coco`, a chart of a CSV file of the weather, and `examples/canon.coco`, a round for four voices as MIDI or sound.
 
 ## Changes in 0.41.0
 

@@ -1,0 +1,197 @@
+"""
+Tests for Diagrams.Backend.Rasterific, and its programs.
+"""
+
+import typing as T
+
+import os
+import sys
+
+import pytest
+
+from prelude import \fmap, Left, Right, operator <>
+from prelude.Codec.Picture import decodeGifImages, decodeImage, readImage
+from prelude.Codec.Picture.Gif import getDelaysGifImages
+from prelude.Codec.Picture.Types import Image, PixelRGB8, PixelRGBA8, convertRGBA8, pixelAt
+from prelude.Data.Active import simulate, ui
+from prelude.Diagrams.Backend.Rasterific import *  # NOQA
+from prelude.Diagrams.Backend.Rasterific.CmdLine import gifMain, mainWith, uniformGifMain
+from prelude.Diagrams.Prelude import *  # NOQA
+from prelude.Diagrams.Prelude import operator |||
+from prelude.Diagrams.TwoD.Image import ImageNative
+from prelude.System.IO.Unsafe import unsafePerformIO
+from prelude.tests.font_helpers import tinyFont
+
+RED, BLUE, CLEAR = PixelRGBA8(255, 0, 0, 255), PixelRGBA8(0, 0, 255, 255), PixelRGBA8(0, 0, 0, 0)
+
+
+def drawn(d: QDiagram, size: SizeSpec = absolute) -> Image[PixelRGBA8] = renderDia(
+    Rasterific(), RasterificOptions(size), d
+)
+
+
+def colors(d: QDiagram, *places: (int; int)) -> T.List[PixelRGBA8]:
+    img = drawn(d)
+    return [pixelAt(img, x, y) for x, y in places]
+
+
+def plain(d: QDiagram) -> QDiagram = d |> lw$(none)
+
+
+def test_shapes() -> None:
+    d = plain((square(4) |> fc$(red)) ||| (square(4) |> fc$(blue)))
+    img = drawn(d)
+    assert (img.imageWidth, img.imageHeight) == (8, 4)
+    assert colors(d, (0, 0), (3, 3), (4, 0), (7, 3)) == [RED, RED, BLUE, BLUE]
+    # y goes up, and nothing's behind it
+    corner = plain((square(1) |> fc$(red) |> translate$(r2(1.5, 1.5))) <> (square(4) |> fcA$(transparent)))
+    assert colors(corner, (3, 0), (0, 0), (3, 3)) == [RED, CLEAR, CLEAR]
+    larger = drawn(d, mkWidth(80))
+    assert (larger.imageWidth, larger.imageHeight) == (80, 40)
+
+
+def test_lines() -> None:
+    d = (square(8) |> lwO$(2) |> lc$(blue)) <> plain(square(12) |> fc$(red))
+    assert colors(d, (0, 0), (1, 1), (2, 2), (3, 3), (5, 5)) == [RED, BLUE, BLUE, RED, RED]
+    dashed = (hrule(12) |> lwO$(2) |> dashingO$([2, 2], 0) |> lc$(blue)) <> plain(square(12) |> fc$(red))
+    assert colors(dashed, *((x, 5) for x in range(0, 6))) == [BLUE, BLUE, RED, RED, BLUE, BLUE]
+    # a line on its own has no inside
+    assert colors((hrule(4) |> fc$(red) |> lw$(none)) <> plain(square(4)), (1, 1)) == [CLEAR]
+
+
+def test_opacity() -> None:
+    faint = plain(
+        square(4)
+        |> fc$(red)
+        |> opacity$(0.5)
+    )
+    assert colors(faint, (1, 1)) == [RED._replace(a=128)]
+    assert colors(plain(square(4) |> fcA$(red `withOpacity` 0.5)), (1, 1)) == [RED._replace(a=128)]
+    both = plain((square(4) |> fc$(red)) <> (square(4) |> fc$(blue)))
+    assert colors(both |> groupOpacity$(0.5), (1, 1)) == [RED._replace(a=128)]
+
+
+def test_clipping() -> None:
+    clip = plain(
+        square(4)
+        |> fc$(red)
+        |> clipBy$(square(2))
+    )
+    assert colors(clip, (0, 0), (1, 1), (2, 2), (3, 3)) == [CLEAR, RED, RED, CLEAR]
+    twice = clip |> clipBy$(square(2) |> translateX$(1))
+    assert colors(twice, (1, 1), (2, 1), (3, 1)) == [CLEAR, RED, CLEAR]
+
+
+def test_gradients() -> None:
+    stops = mkStops([(red, 0, 1), (blue, 1, 1)])
+    across = plain(square(10) |> fillTexture$(mkLinearGradient(stops, p2(-5, 0), p2(5, 0), GradPad())))
+    reds = [px.r for px in colors(across, *((x, 5) for x in range(10)))]
+    assert reds == sorted(reds, reverse=True) and reds[0] > 230 and reds[-1] < 25
+    # it turns with the shape
+    turned = across |> rotateBy$(1 / 4)
+    assert [px.r for px in colors(turned, *((5, 9 - y) for y in range(10)))] == pytest.approx(reds, abs=1)
+    radial = plain(circle(5) |> fillTexture$(mkRadialGradient(stops, origin, 2, origin, 5, GradPad())))
+    middle, side = colors(radial, (5, 5), (9, 5))
+    assert middle == RED and side.b > 180
+
+
+def test_images() -> None:
+    picture = raster((x, y) => red if x == y else blue, 4, 3)
+    d = image(picture)
+    assert colors(d, (0, 0), (1, 0), (2, 2), (3, 2)) == [RED, BLUE, RED, BLUE]
+    assert colors(d |> opacity$(0.5), (0, 0)) == [RED._replace(a=128)]
+    pixels = drawn(plain(square(4) |> fc$(red)))
+    assert colors(image(DImage(ImageNative(pixels), 4, 4)), (1, 1)) == [RED]
+    assert colors(plain(square(8) |> fc$(blue)) `atop` image(picture), (2, 2)) == [BLUE]
+
+
+@pytest.fixture
+def tiny_font(tmp_path: T.Any) -> str:
+    """The path of a font whose A is a triangle."""
+    path = tmp_path / "tiny.ttf"
+    path.write_bytes(tinyFont())
+    return str(path)
+
+
+def test_text(tiny_font: str) -> None:
+    letter = (
+        alignedText(0, 0, "A")
+        |> font$(tiny_font)
+        |> fontSizeO$(20)
+        |> fc$(red)
+    )
+    d = plain((letter |> translate$(r2(-10, -12))) <> rect(20, 24))
+    # its baseline is 4 from the bottom, and it's 12 wide, and 14 tall
+    assert colors(d, (6, 18), (1, 19), (6, 21), (6, 5), (15, 18)) == [RED, RED, CLEAR, CLEAR, CLEAR]
+    right = plain(
+        (alignedText(1, 0, "A") |> font$(tiny_font) |> fontSizeO$(20) |> fc$(red) |> translate$(r2(10, -12)))
+        <> rect(20, 24)
+    )
+    assert colors(right, (13, 18), (6, 18)) == [RED, CLEAR]
+    top = plain(
+        (topLeftText("A") |> font$(tiny_font) |> fontSizeO$(20) |> fc$(red) |> translate$(r2(-10, 12))) <> rect(20, 24)
+    )
+    assert colors(top, (6, 16), (6, 19), (6, 1)) == [RED, CLEAR, CLEAR]
+
+
+def test_files(tmp_path: T.Any) -> None:
+    d = plain(square(4) |> fc$(red))
+    for_each = [str(tmp_path / f"d.{kind}") for kind in ("png", "bmp", "tif", "jpg", "what")]
+    consume(unsafePerformIO(renderRasterific(path, mkWidth(6), d)) for path in for_each)
+    pixels = [
+        pixelAt(\fmap(convertRGBA8, unsafePerformIO(readImage(path))) |> (def (Right(img)) => img), 1, 1)
+        for path in for_each
+    ]
+    assert pixels[:3] == [RED] * 3 and pixels[4] == RED
+    assert pixels[3].r > 250 and pixels[3].g < 5
+    # (which a JPEG can't show)
+    unsafePerformIO(renderRasterific(for_each[3], mkWidth(8), circle(1) |> lw$(none)))
+    assert (
+        decodeImage(open(for_each[3], "rb").read()).__fmap__(img => pixelAt(convertRGBA8(img), 4, 4).g > 250)
+        == Right(True)
+    )
+    with pytest.raises(OSError):
+        unsafePerformIO(renderRasterific(str(tmp_path / "d.pdf"), mkWidth(6), d))
+
+
+def turning() -> Active[QDiagram] = \fmap(t => plain(square(2) |> fc$(red) |> rotateBy$(t)) <> plain(square(4)), ui)
+
+
+def test_animations(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "turning.gif")
+    unsafePerformIO(animatedGif(path, mkWidth(20), LoopingForever(), 4, simulate(5, turning())))
+    contents = open(path, "rb").read()
+    match decodeGifImages(contents):
+        case Right(frames):
+            assert len(frames) == 6
+            assert {(frame.imageWidth, frame.imageHeight) for frame in frames} == {(20, 20)}
+            assert pixelAt(T.cast(Image[PixelRGB8], frames[0]), 10, 10) == PixelRGB8(255, 0, 0)
+        case Left(e):
+            raise AssertionError(e)
+    assert getDelaysGifImages(contents) == Right([4] * 6)
+
+
+@pytest.fixture
+def program(monkeypatch: T.Any, capsys: T.Any, tmp_path: T.Any) -> (T.Any, str) -> str:
+    """Runs a program with arguments, in a directory of its own."""
+
+    def run(action: T.Any, args: str) -> str:
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(sys, "argv", ["draw", *args.split()])
+        unsafePerformIO(action)
+        return capsys.readouterr().out
+
+    return run
+
+
+def test_programs(program: T.Any) -> None:
+    assert "-o" in program(mainWith(circle(1)), "")
+    program(mainWith(circle(1)), "-o c.png -w 30 -h 40")
+    assert unsafePerformIO(readImage("c.png")).__fmap__(img => (img.imageWidth, img.imageHeight)) == Right((30, 40))
+    program(mainWith({"one": circle(1), "two": square(1)}), "-S two -o two.bmp")
+    assert os.path.exists("two.bmp")
+    program(mainWith(turning()), "-o t.png -w 10 -f 2")
+    assert sorted(name for name in os.listdir() if name[:2] in ("t1", "t2", "t3")) == ["t1.png", "t2.png", "t3.png"]
+    program(uniformGifMain(5, simulate(2, turning())), "-o u.gif -w 10 --loop-repeat 3")
+    assert getDelaysGifImages(open("u.gif", "rb").read()) == Right([5] * 3)
+    assert "-o" in program(gifMain([(circle(1), 5)]), "--dither")

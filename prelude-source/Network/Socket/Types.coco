@@ -1,0 +1,433 @@
+"""
+Network.Socket.Types (the network package): sockets, and what they're made
+with: families, types, and addresses.
+
+A family, or a type of socket, that this system doesn't have is there all the
+same, but isn't supported: see isSupportedFamily.
+"""
+
+import errno as _errno
+import os as _os
+import socket as _socket
+import sys as _sys
+import typing as T
+from ipaddress import IPv4Address, IPv6Address
+from struct import pack, unpack
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+
+
+# Families:
+
+
+data Family(number: int):
+    """
+    newtype Family = GeneralFamily CInt
+    """
+    def __show__(self) -> str = _family_names.get(self.number) ?? f"GeneralFamily {self.number}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: GeneralFamily :: CInt -> Family
+GeneralFamily = Family
+
+
+def _family(name: str) -> Family =
+    """The family that Python calls that."""
+    Family(getattr(_socket, name, -1))
+
+
+AF_UNSPEC: Family = _family("AF_UNSPEC")
+AF_UNIX: Family = _family("AF_UNIX")
+AF_INET: Family = _family("AF_INET")
+AF_INET6: Family = _family("AF_INET6")
+AF_AX25: Family = _family("AF_AX25")
+AF_IPX: Family = _family("AF_IPX")
+AF_APPLETALK: Family = _family("AF_APPLETALK")
+AF_NETROM: Family = _family("AF_NETROM")
+AF_BRIDGE: Family = _family("AF_BRIDGE")
+AF_ATMPVC: Family = _family("AF_ATMPVC")
+AF_X25: Family = _family("AF_X25")
+AF_ROSE: Family = _family("AF_ROSE")
+AF_DECnet: Family = _family("AF_DECnet")
+AF_NETBEUI: Family = _family("AF_NETBEUI")
+AF_SECURITY: Family = _family("AF_SECURITY")
+AF_ROUTE: Family = _family("AF_ROUTE")
+AF_PACKET: Family = _family("AF_PACKET")
+AF_ASH: Family = _family("AF_ASH")
+AF_ECONET: Family = _family("AF_ECONET")
+AF_ATMSVC: Family = _family("AF_ATMSVC")
+AF_SNA: Family = _family("AF_SNA")
+AF_IRDA: Family = _family("AF_IRDA")
+AF_PPPOX: Family = _family("AF_PPPOX")
+AF_WANPIPE: Family = _family("AF_WANPIPE")
+AF_BLUETOOTH: Family = _family("AF_BLUETOOTH")
+AF_CAN: Family = _family("AF_CAN")
+AF_LINK: Family = _family("AF_LINK")
+#: UnsupportedFamily :: Family
+UnsupportedFamily: Family = Family(-1)
+
+_family_names: T.Dict[int, str] = {-1: "UnsupportedFamily"} | {
+    getattr(_socket, name): name
+    for name in (
+        "AF_ROUTE", "AF_UNSPEC", "AF_UNIX", "AF_INET", "AF_INET6", "AF_AX25", "AF_IPX", "AF_APPLETALK", "AF_NETROM",
+        "AF_BRIDGE", "AF_ATMPVC", "AF_X25", "AF_ROSE", "AF_DECnet", "AF_NETBEUI", "AF_SECURITY", "AF_PACKET", "AF_ASH",
+        "AF_ECONET", "AF_ATMSVC", "AF_SNA", "AF_IRDA", "AF_PPPOX", "AF_WANPIPE", "AF_BLUETOOTH", "AF_CAN", "AF_LINK",
+    )
+    if _socket `hasattr` name
+}
+
+
+def isSupportedFamily(f: Family) -> bool =
+    """
+    isSupportedFamily :: Family -> Bool
+    """
+    f.number >= 0
+
+
+def packFamily(f: Family) -> int =
+    """
+    packFamily :: Family -> CInt
+    """
+    f.number
+
+
+def unpackFamily(number: int) -> Family =
+    """
+    unpackFamily :: CInt -> Family
+    """
+    Family(number)
+
+
+# Types of sockets:
+
+
+data SocketType(number: int):
+    """
+    newtype SocketType = GeneralSocketType CInt
+    """
+    def __show__(self) -> str = _type_names.get(self.number) ?? f"GeneralSocketType {self.number}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: GeneralSocketType :: CInt -> SocketType
+GeneralSocketType = SocketType
+
+#: NoSocketType :: SocketType
+#: -- any type, for hints
+NoSocketType: SocketType = SocketType(0)
+#: Stream :: SocketType
+#: -- a connection, such as TCP's
+Stream: SocketType = SocketType(int(_socket.SOCK_STREAM))
+#: Datagram :: SocketType
+#: -- separate messages, such as UDP's
+Datagram: SocketType = SocketType(int(_socket.SOCK_DGRAM))
+#: Raw :: SocketType
+Raw: SocketType = SocketType(int(getattr(_socket, "SOCK_RAW", -1)))
+#: RDM :: SocketType
+RDM: SocketType = SocketType(int(getattr(_socket, "SOCK_RDM", -1)))
+#: SeqPacket :: SocketType
+SeqPacket: SocketType = SocketType(int(getattr(_socket, "SOCK_SEQPACKET", -1)))
+#: UnsupportedSocketType :: SocketType
+UnsupportedSocketType: SocketType = SocketType(-1)
+
+_type_names: T.Dict[int, str] = {
+    -1: "UnsupportedSocketType",
+    0: "NoSocketType",
+    Stream.number: "Stream",
+    Datagram.number: "Datagram",
+} | {
+    getattr(_socket, python): name
+    for python, name in (("SOCK_RAW", "Raw"), ("SOCK_RDM", "RDM"), ("SOCK_SEQPACKET", "SeqPacket"))
+    if _socket `hasattr` python
+}
+
+
+def isSupportedSocketType(t: SocketType) -> bool =
+    """
+    isSupportedSocketType :: SocketType -> Bool
+    """
+    t.number >= 0
+
+
+# Numbers and names:
+
+#: type ProtocolNumber = CInt
+type ProtocolNumber = int
+
+#: defaultProtocol :: ProtocolNumber
+defaultProtocol: ProtocolNumber = 0
+
+#: type PortNumber = Word16
+type PortNumber = int
+
+#: defaultPort :: PortNumber
+#: -- any that's free
+defaultPort: PortNumber = 0
+
+#: type HostName = String
+type HostName = str
+
+#: type ServiceName = String
+#: -- "http" or "80"
+type ServiceName = str
+
+#: type HostAddress = Word32
+#: -- the four bytes as they're in memory: tupleToHostAddress makes one
+type HostAddress = int
+
+#: type HostAddress6 = (Word32, Word32, Word32, Word32)
+type HostAddress6 = (int; int; int; int)
+
+#: type FlowInfo = Word32
+type FlowInfo = int
+
+#: type ScopeID = Word32
+type ScopeID = int
+
+
+def tupleToHostAddress(parts: (int; int; int; int)) -> HostAddress =
+    """
+    tupleToHostAddress :: (Word8, Word8, Word8, Word8) -> HostAddress
+    -- tupleToHostAddress((127, 0, 0, 1)) is localhost
+    """
+    int.from_bytes(bytes(parts), _sys.byteorder)
+
+
+def hostAddressToTuple(host: HostAddress) -> (int; int; int; int) =
+    """
+    hostAddressToTuple :: HostAddress -> (Word8, Word8, Word8, Word8)
+    """
+    unpack("4B", host.to_bytes(4, _sys.byteorder)) |> T.cast$(type (int; int; int; int))
+
+
+def tupleToHostAddress6(parts: (int; int; int; int; int; int; int; int)) -> HostAddress6 =
+    """
+    tupleToHostAddress6 :: (Word16, Word16, Word16, Word16, Word16, Word16, Word16, Word16) -> HostAddress6
+    """
+    unpack(">4I", pack(">8H", *parts)) |> T.cast$(type (int; int; int; int))
+
+
+def hostAddress6ToTuple(host: HostAddress6) -> (int; int; int; int; int; int; int; int) =
+    """
+    hostAddress6ToTuple :: HostAddress6 -> (Word16, Word16, Word16, Word16, Word16, Word16, Word16, Word16)
+    """
+    unpack(">8H", pack(">4I", *host)) |> T.cast$(type (int; int; int; int; int; int; int; int))
+
+
+# Addresses:
+
+
+union SockAddr:
+    """
+    data SockAddr = SockAddrInet PortNumber HostAddress
+                  | SockAddrInet6 PortNumber FlowInfo HostAddress6 ScopeID
+                  | SockAddrUnix String
+    -- one is shown as 127.0.0.1:80, [::1]:80, or its path
+    """
+    data SockAddrInet(port: PortNumber, host: HostAddress)
+    data SockAddrInet6(port: PortNumber, flow: FlowInfo, host: HostAddress6, scope: ScopeID)
+    data SockAddrUnix(path: str)
+
+    with:
+        def __show__(self) -> str = match self:
+            case SockAddrInet(port, host) = f"{_dotted(host)}:{port}"
+            case SockAddrInet6(port, _, host, _) = f"[{_with_colons(host)}]:{port}"
+            case SockAddrUnix(path) = path
+
+        def __repr__(self) -> str = self.__show__()
+
+
+def _dotted(host: HostAddress) -> str = ".".join(map(str, hostAddressToTuple(host)))
+
+
+def _with_colons(host: HostAddress6) -> str = str(IPv6Address(pack(">4I", *host)))
+
+
+case def isSupportedSockAddr:
+    """
+    isSupportedSockAddr :: SockAddr -> Bool
+    """
+    type(address: SockAddr) -> bool
+    case(SockAddrInet(_, _)) = isSupportedFamily(AF_INET)
+    case(SockAddrInet6(_, _, _, _)) = isSupportedFamily(AF_INET6)
+    case(SockAddrUnix(_)) = isSupportedFamily(AF_UNIX)
+
+
+case def _to_python:
+    """The address as Python's socket module has it."""
+    type(address: SockAddr) -> T.Any
+    case(SockAddrInet(port, host)) = (_dotted(host), port)
+    case(SockAddrInet6(port, flow, host, scope)) = (_with_colons(host), port, flow, scope)
+    # (names that start with a zero byte aren't files, and can have any bytes in them)
+    case(SockAddrUnix(path)) = path.encode("latin-1") if path.startswith("\0") else path
+
+
+case def _from_python:
+    """An address of Python's."""
+    type(address: T.Any) -> SockAddr
+    case((str() as host, port)) = SockAddrInet(port, tupleToHostAddress(unpack("4B", IPv4Address(host).packed)))
+    case((str() as host, port, flow, scope)) =
+        # (a scope can be after the address too)
+        SockAddrInet6(port, flow, unpack(">4I", IPv6Address(host.partition("%")[0]).packed), scope)
+    case(str() as path) = SockAddrUnix(path)
+    case(bytes() as path) = SockAddrUnix(path.decode("latin-1"))
+    case(other):
+        raise ValueError(f"not an address that prelude.Network.Socket knows: {other!r}")
+
+
+# Sockets:
+
+
+class Socket:
+    """
+    data Socket
+    -- a socket, whose operations can always be interrupted
+    """
+    __slots__ = ("sock",)
+
+    def __init__(self, sock: _socket.socket) -> None:
+        sock.setblocking(False)
+        self.sock = sock  # NOQA (what it wraps, once)
+
+    def __show__(self) -> str = f"<socket: {self.sock.fileno()}>"
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Socket and self.sock is other.sock
+
+    def __hash__(self) -> int = hash(self.sock)
+
+    def fileno(self) -> int = self.sock.fileno()
+
+
+def _closed() -> OSError =
+    """What using a socket that's been closed raises."""
+    OSError(_errno.EBADF, _os.strerror(_errno.EBADF))
+
+
+def fdSocket(s: Socket) -> IO[int] =
+    """
+    fdSocket :: Socket -> IO CInt
+    -- its file descriptor, or -1 if it's been closed
+    """
+    IO(s.fileno)
+
+
+#: unsafeFdSocket :: Socket -> IO CInt
+unsafeFdSocket = fdSocket
+
+
+def withFdSocket[R](s: Socket, func: int -> IO[R]) -> IO[R] =
+    """
+    withFdSocket :: Socket -> (CInt -> IO r) -> IO r
+    """
+    fdSocket(s).__bind__(func)
+
+
+def touchSocket(s: Socket) -> IO[Unit] =
+    """
+    touchSocket :: Socket -> IO ()
+    -- keeps the socket from being closed before this, as it would be if
+    --  nothing else had it
+    """
+    IO.__pure__((s, ())[1])
+
+
+def mkSocket(fd: int) -> IO[Socket] =
+    """
+    mkSocket :: CInt -> IO Socket
+    -- a socket that has that file descriptor
+    """
+    IO(() => Socket(_socket.socket(fileno=fd)))
+
+
+def socketToFd(s: Socket) -> IO[int] =
+    """
+    socketToFd :: Socket -> IO CInt
+    -- a file descriptor of its own for what the socket's connected to, which
+    --  has to be closed; the socket is closed
+    """
+    IO(_detach$(s.sock))
+
+
+def _detach(sock: _socket.socket) -> int:
+    if sock.fileno() < 0:
+        raise _closed()
+    return sock.detach()
+
+
+__all__ = [
+    "Family",
+    "GeneralFamily",
+    "AF_UNSPEC",
+    "AF_UNIX",
+    "AF_INET",
+    "AF_INET6",
+    "AF_AX25",
+    "AF_IPX",
+    "AF_APPLETALK",
+    "AF_NETROM",
+    "AF_BRIDGE",
+    "AF_ATMPVC",
+    "AF_X25",
+    "AF_ROSE",
+    "AF_DECnet",
+    "AF_NETBEUI",
+    "AF_SECURITY",
+    "AF_ROUTE",
+    "AF_PACKET",
+    "AF_ASH",
+    "AF_ECONET",
+    "AF_ATMSVC",
+    "AF_SNA",
+    "AF_IRDA",
+    "AF_PPPOX",
+    "AF_WANPIPE",
+    "AF_BLUETOOTH",
+    "AF_CAN",
+    "AF_LINK",
+    "UnsupportedFamily",
+    "isSupportedFamily",
+    "packFamily",
+    "unpackFamily",
+    "SocketType",
+    "GeneralSocketType",
+    "NoSocketType",
+    "Stream",
+    "Datagram",
+    "Raw",
+    "RDM",
+    "SeqPacket",
+    "UnsupportedSocketType",
+    "isSupportedSocketType",
+    "ProtocolNumber",
+    "defaultProtocol",
+    "PortNumber",
+    "defaultPort",
+    "HostName",
+    "ServiceName",
+    "HostAddress",
+    "HostAddress6",
+    "FlowInfo",
+    "ScopeID",
+    "tupleToHostAddress",
+    "hostAddressToTuple",
+    "tupleToHostAddress6",
+    "hostAddress6ToTuple",
+    "SockAddr",
+    "SockAddrInet",
+    "SockAddrInet6",
+    "SockAddrUnix",
+    "isSupportedSockAddr",
+    "Socket",
+    "fdSocket",
+    "unsafeFdSocket",
+    "withFdSocket",
+    "touchSocket",
+    "mkSocket",
+    "socketToFd",
+]

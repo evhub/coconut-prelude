@@ -1,0 +1,707 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xb53e90a7
+
+# Compiled with Coconut version 3.4.0-post_dev35
+# This file was compiled from ../../../prelude-source/Network/Socket/Info.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Network.Socket.Info (the network package): finding the addresses of names, and
+the names of addresses.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev35', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import socket as _socket  #6 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+from prelude.base.io import IO  #9 (line in Coconut source)
+from prelude.base.types import Just  #10 (line in Coconut source)
+from prelude.base.types import Maybe  #10 (line in Coconut source)
+from prelude.base.types import Nothing  #10 (line in Coconut source)
+from prelude.base.types import nothing  #10 (line in Coconut source)
+from prelude.Network.Socket.Types import AF_UNSPEC  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import Family  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import HostName  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import NoSocketType  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import ProtocolNumber  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import ServiceName  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import SockAddr  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import SockAddrInet  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import SocketType  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import _from_python  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import _to_python  #11 (line in Coconut source)
+from prelude.Network.Socket.Types import defaultProtocol  #11 (line in Coconut source)
+from prelude.util import deriving  #25 (line in Coconut source)
+
+
+class _coconut_union_AddrInfoFlag(_coconut.union_base):  #28 (line in Coconut source)
+    """
+    data AddrInfoFlag
+    -- AI_ADDRCONFIG: only kinds of addresses that this system has
+    -- AI_ALL: with AI_V4MAPPED, IPv4 addresses as well as IPv6 ones
+    -- AI_CANONNAME: find the host's official name
+    -- AI_NUMERICHOST, AI_NUMERICSERV: don't look up the host, or the service
+    -- AI_PASSIVE: without a host, an address for servers (which is any)
+    -- AI_V4MAPPED: IPv4 addresses, written as IPv6 ones, if there are no others
+    """  #37 (line in Coconut source)
+    __slots__ = ()  #28 (line in Coconut source)
+    if TYPE_CHECKING:  #28 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AI_ADDRCONFIG], _coconut.typing.Type[AI_ALL], _coconut.typing.Type[AI_CANONNAME], _coconut.typing.Type[AI_NUMERICHOST], _coconut.typing.Type[AI_NUMERICSERV], _coconut.typing.Type[AI_PASSIVE], _coconut.typing.Type[AI_V4MAPPED]], ...]]'  #28 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_AddrInfoFlag]]'  #28 (line in Coconut source)
+    else:  #28 (line in Coconut source)
+        _coconut_union_variants = ('AI_ADDRCONFIG', 'AI_ALL', 'AI_CANONNAME', 'AI_NUMERICHOST', 'AI_NUMERICSERV', 'AI_PASSIVE', 'AI_V4MAPPED')  #28 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('AddrInfoFlag'))(_coconut_union_AddrInfoFlag)  #28 (line in Coconut source)
+class AI_ADDRCONFIG(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_ADDRCONFIG", ()), _coconut.union_variant):  #38 (line in Coconut source)
+    __slots__ = ()  #38 (line in Coconut source)
+    _coconut_is_data = True  #38 (line in Coconut source)
+    __match_args__ = ()  #38 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
+    def __eq__(self, other):  #38 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+    def __hash__(self):  #38 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
+    if not TYPE_CHECKING:  #38 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #38 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
+
+class AI_ALL(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_ALL", ()), _coconut.union_variant):  #39 (line in Coconut source)
+    __slots__ = ()  #39 (line in Coconut source)
+    _coconut_is_data = True  #39 (line in Coconut source)
+    __match_args__ = ()  #39 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
+    def __eq__(self, other):  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+    def __hash__(self):  #39 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
+    if not TYPE_CHECKING:  #39 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
+
+class AI_CANONNAME(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_CANONNAME", ()), _coconut.union_variant):  #40 (line in Coconut source)
+    __slots__ = ()  #40 (line in Coconut source)
+    _coconut_is_data = True  #40 (line in Coconut source)
+    __match_args__ = ()  #40 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
+    def __eq__(self, other):  #40 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+    def __hash__(self):  #40 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
+    if not TYPE_CHECKING:  #40 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #40 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
+
+class AI_NUMERICHOST(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_NUMERICHOST", ()), _coconut.union_variant):  #41 (line in Coconut source)
+    __slots__ = ()  #41 (line in Coconut source)
+    _coconut_is_data = True  #41 (line in Coconut source)
+    __match_args__ = ()  #41 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
+    def __eq__(self, other):  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+    def __hash__(self):  #41 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
+    if not TYPE_CHECKING:  #41 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
+
+class AI_NUMERICSERV(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_NUMERICSERV", ()), _coconut.union_variant):  #42 (line in Coconut source)
+    __slots__ = ()  #42 (line in Coconut source)
+    _coconut_is_data = True  #42 (line in Coconut source)
+    __match_args__ = ()  #42 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
+    def __eq__(self, other):  #42 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+    def __hash__(self):  #42 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
+    if not TYPE_CHECKING:  #42 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
+
+class AI_PASSIVE(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_PASSIVE", ()), _coconut.union_variant):  #43 (line in Coconut source)
+    __slots__ = ()  #43 (line in Coconut source)
+    _coconut_is_data = True  #43 (line in Coconut source)
+    __match_args__ = ()  #43 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
+    def __eq__(self, other):  #43 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+    def __hash__(self):  #43 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
+    if not TYPE_CHECKING:  #43 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
+
+class AI_V4MAPPED(_coconut_union_AddrInfoFlag, _coconut.collections.namedtuple("AI_V4MAPPED", ()), _coconut.union_variant):  #44 (line in Coconut source)
+    __slots__ = ()  #44 (line in Coconut source)
+    _coconut_is_data = True  #44 (line in Coconut source)
+    __match_args__ = ()  #44 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
+    def __eq__(self, other):  #44 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
+    def __hash__(self):  #44 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
+    if not TYPE_CHECKING:  #44 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #44 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    AddrInfoFlag = AI_ADDRCONFIG | AI_ALL | AI_CANONNAME | AI_NUMERICHOST | AI_NUMERICSERV | AI_PASSIVE | AI_V4MAPPED  #28 (line in Coconut source)
+else:  #28 (line in Coconut source)
+    _coconut_union_AddrInfoFlag.__union_variants__ = (AI_ADDRCONFIG, AI_ALL, AI_CANONNAME, AI_NUMERICHOST, AI_NUMERICSERV, AI_PASSIVE, AI_V4MAPPED)  #28 (line in Coconut source)
+    _coconut_union_AddrInfoFlag.__union__ = _coconut_union_AddrInfoFlag  #28 (line in Coconut source)
+    AddrInfoFlag = _coconut_union_AddrInfoFlag  #28 (line in Coconut source)
+
+deriving("Read")(AddrInfoFlag)  #47 (line in Coconut source)
+
+
+class _coconut_union_NameInfoFlag(_coconut.union_base):  #50 (line in Coconut source)
+    """
+    data NameInfoFlag
+    -- NI_DGRAM: the service's name for datagrams
+    -- NI_NAMEREQD: an error if the host has no name
+    -- NI_NOFQDN: only the first part of the name of a local host
+    -- NI_NUMERICHOST, NI_NUMERICSERV: don't look up the host, or the service
+    """  #57 (line in Coconut source)
+    __slots__ = ()  #50 (line in Coconut source)
+    if TYPE_CHECKING:  #50 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[NI_DGRAM], _coconut.typing.Type[NI_NAMEREQD], _coconut.typing.Type[NI_NOFQDN], _coconut.typing.Type[NI_NUMERICHOST], _coconut.typing.Type[NI_NUMERICSERV]], ...]]'  #50 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_NameInfoFlag]]'  #50 (line in Coconut source)
+    else:  #50 (line in Coconut source)
+        _coconut_union_variants = ('NI_DGRAM', 'NI_NAMEREQD', 'NI_NOFQDN', 'NI_NUMERICHOST', 'NI_NUMERICSERV')  #50 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('NameInfoFlag'))(_coconut_union_NameInfoFlag)  #50 (line in Coconut source)
+class NI_DGRAM(_coconut_union_NameInfoFlag, _coconut.collections.namedtuple("NI_DGRAM", ()), _coconut.union_variant):  #58 (line in Coconut source)
+    __slots__ = ()  #58 (line in Coconut source)
+    _coconut_is_data = True  #58 (line in Coconut source)
+    __match_args__ = ()  #58 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
+    def __eq__(self, other):  #58 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
+    def __hash__(self):  #58 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #58 (line in Coconut source)
+    if not TYPE_CHECKING:  #58 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #58 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #58 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #58 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #58 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #58 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #58 (line in Coconut source)
+
+class NI_NAMEREQD(_coconut_union_NameInfoFlag, _coconut.collections.namedtuple("NI_NAMEREQD", ()), _coconut.union_variant):  #59 (line in Coconut source)
+    __slots__ = ()  #59 (line in Coconut source)
+    _coconut_is_data = True  #59 (line in Coconut source)
+    __match_args__ = ()  #59 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #59 (line in Coconut source)
+    def __eq__(self, other):  #59 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #59 (line in Coconut source)
+    def __hash__(self):  #59 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #59 (line in Coconut source)
+    if not TYPE_CHECKING:  #59 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #59 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #59 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
+
+class NI_NOFQDN(_coconut_union_NameInfoFlag, _coconut.collections.namedtuple("NI_NOFQDN", ()), _coconut.union_variant):  #60 (line in Coconut source)
+    __slots__ = ()  #60 (line in Coconut source)
+    _coconut_is_data = True  #60 (line in Coconut source)
+    __match_args__ = ()  #60 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
+    def __eq__(self, other):  #60 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
+    def __hash__(self):  #60 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
+    if not TYPE_CHECKING:  #60 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #60 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #60 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
+
+class NI_NUMERICHOST(_coconut_union_NameInfoFlag, _coconut.collections.namedtuple("NI_NUMERICHOST", ()), _coconut.union_variant):  #61 (line in Coconut source)
+    __slots__ = ()  #61 (line in Coconut source)
+    _coconut_is_data = True  #61 (line in Coconut source)
+    __match_args__ = ()  #61 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #61 (line in Coconut source)
+    def __eq__(self, other):  #61 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #61 (line in Coconut source)
+    def __hash__(self):  #61 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #61 (line in Coconut source)
+    if not TYPE_CHECKING:  #61 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #61 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #61 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #61 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #61 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #61 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #61 (line in Coconut source)
+
+class NI_NUMERICSERV(_coconut_union_NameInfoFlag, _coconut.collections.namedtuple("NI_NUMERICSERV", ()), _coconut.union_variant):  #62 (line in Coconut source)
+    __slots__ = ()  #62 (line in Coconut source)
+    _coconut_is_data = True  #62 (line in Coconut source)
+    __match_args__ = ()  #62 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #62 (line in Coconut source)
+    def __eq__(self, other):  #62 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #62 (line in Coconut source)
+    def __hash__(self):  #62 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #62 (line in Coconut source)
+    if not TYPE_CHECKING:  #62 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #62 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #62 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #50 (line in Coconut source)
+    NameInfoFlag = NI_DGRAM | NI_NAMEREQD | NI_NOFQDN | NI_NUMERICHOST | NI_NUMERICSERV  #50 (line in Coconut source)
+else:  #50 (line in Coconut source)
+    _coconut_union_NameInfoFlag.__union_variants__ = (NI_DGRAM, NI_NAMEREQD, NI_NOFQDN, NI_NUMERICHOST, NI_NUMERICSERV)  #50 (line in Coconut source)
+    _coconut_union_NameInfoFlag.__union__ = _coconut_union_NameInfoFlag  #50 (line in Coconut source)
+    NameInfoFlag = _coconut_union_NameInfoFlag  #50 (line in Coconut source)
+
+deriving("Read")(NameInfoFlag)  #65 (line in Coconut source)
+
+
+@_coconut_tco  #68 (line in Coconut source)
+def _bit(flag: T.Any) -> int:  #68 (line in Coconut source)
+    return _coconut_tail_call_of(getattr)(_socket, type(flag).__name__, 0)  #68 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bit)  #68 (line in Coconut source)
+
+
+def _bits(flags: _coconut.typing.Sequence[T.Any]) -> int:  #71 (line in Coconut source)
+    return reduce((_coconut.operator.or_), map(_bit, flags), 0)  #71 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bits)  #71 (line in Coconut source)
+
+
+def addrInfoFlagImplemented(flag: AddrInfoFlag) -> bool:  #74 (line in Coconut source)
+    """
+    addrInfoFlagImplemented :: AddrInfoFlag -> Bool
+    """  #77 (line in Coconut source)
+    return _bit(flag) != 0  #78 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addrInfoFlagImplemented)  #74 (line in Coconut source)
+
+
+class AddrInfo(_coconut.typing.NamedTuple("AddrInfo", [("addrFlags", '_coconut.typing.Sequence[AddrInfoFlag]'), ("addrFamily", 'Family'), ("addrSocketType", 'SocketType'), ("addrProtocol", 'ProtocolNumber'), ("addrAddress", 'SockAddr'), ("addrCanonName", 'Maybe[str]')])):  #81 (line in Coconut source)
+    """
+    data AddrInfo = AddrInfo {addrFlags :: [AddrInfoFlag], addrFamily :: Family, addrSocketType :: SocketType,
+                              addrProtocol :: ProtocolNumber, addrAddress :: SockAddr, addrCanonName :: Maybe String}
+    -- what a socket has to be like to connect to an address, or what's
+    --  wanted: AddrInfo(addrSocketType=Stream) is a hint
+    """  #94 (line in Coconut source)
+
+
+#: defaultHints :: AddrInfo
+    __slots__ = ()  #81 (line in Coconut source)
+    _coconut_is_data = True  #81 (line in Coconut source)
+    __match_args__ = ('addrFlags', 'addrFamily', 'addrSocketType', 'addrProtocol', 'addrAddress', 'addrCanonName')  #81 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #81 (line in Coconut source)
+    def __eq__(self, other):  #81 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #81 (line in Coconut source)
+    def __hash__(self):  #81 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #81 (line in Coconut source)
+    if not TYPE_CHECKING:  #81 (line in Coconut source)
+        addrFlags: _coconut.typing.Sequence[AddrInfoFlag]  #81 (line in Coconut source)
+        addrFamily: Family  #81 (line in Coconut source)
+        addrSocketType: SocketType  #81 (line in Coconut source)
+        addrProtocol: ProtocolNumber  #81 (line in Coconut source)
+        addrAddress: SockAddr  #81 (line in Coconut source)
+        addrCanonName: Maybe[str]  #81 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #81 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #81 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #81 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #81 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #81 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (addrFlags, addrFamily, addrSocketType, addrProtocol, addrAddress, addrCanonName,) = _coconut.data_field_getters(6)  #81 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #81 (line in Coconut source)
+    def __new__(cls,  #81 (line in Coconut source)
+        addrFlags: _coconut.typing.Sequence[AddrInfoFlag]=(),  #82 (line in Coconut source)
+        addrFamily: Family=AF_UNSPEC,  #83 (line in Coconut source)
+        addrSocketType: SocketType=NoSocketType,  #84 (line in Coconut source)
+        addrProtocol: ProtocolNumber=defaultProtocol,  #85 (line in Coconut source)
+        addrAddress: SockAddr=SockAddrInet(0, 0),  #86 (line in Coconut source)
+        addrCanonName: Maybe[str]=nothing):  #87 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (addrFlags, addrFamily, addrSocketType, addrProtocol, addrAddress, addrCanonName))  #81 (line in Coconut source)
+    if not TYPE_CHECKING:  #81 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5]}  #81 (line in Coconut source)
+        _field_defaults = {"addrFlags": __new__.__defaults__[0], "addrFamily": __new__.__defaults__[1], "addrSocketType": __new__.__defaults__[2], "addrProtocol": __new__.__defaults__[3], "addrAddress": __new__.__defaults__[4], "addrCanonName": __new__.__defaults__[5]}  #81 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('addrFlags', 'addrFamily', 'addrSocketType', 'addrProtocol', 'addrAddress', 'addrCanonName'))  #81 (line in Coconut source)
+
+defaultHints: AddrInfo = AddrInfo()  #98 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+
+
+@_coconut_tco  #101 (line in Coconut source)
+def getAddrInfo(hints: Maybe[AddrInfo], host: Maybe[HostName], service: Maybe[ServiceName]) -> IO[_coconut.typing.Sequence[AddrInfo]]:  #101 (line in Coconut source)
+    """
+    getAddrInfo :: Maybe AddrInfo -> Maybe HostName -> Maybe ServiceName -> IO [AddrInfo]
+    -- the addresses of a service ("http" or "80") at a host, the best first.
+    --  There's always one, or an exception. Without a host, it's this one, or
+    --  any address of it with AI_PASSIVE
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _addresses(hints, _or_none(host), _or_none(service)))  #108 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAddrInfo)  #101 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #111 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #111 (line in Coconut source)
+    def _or_none(x: Maybe[_coconut_typevar_A_0]) -> _coconut.typing.Optional[_coconut_typevar_A_0]:  #111 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #111 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_0(x: Maybe[_coconut_typevar_A_0]) -> None:  #111 (line in Coconut source)
+        if _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #111 (line in Coconut source)
+            pass  #111 (line in Coconut source)
+        else:  #111 (line in Coconut source)
+            _coconut.match_must_be_total(x)  #111 (line in Coconut source)
+
+else:  #111 (line in Coconut source)
+    @_coconut_match_params('1 x')  #111 (line in Coconut source)
+    def _or_none(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #111 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #111 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #111 (line in Coconut source)
+
+        if TYPE_CHECKING:  #111 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #111 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #111 (line in Coconut source)
+        if not _coconut_match_check_0:  #113 (line in Coconut source)
+            if TYPE_CHECKING:  #113 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #113 (line in Coconut source)
+                x = _coconut_sentinel  #113 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #113 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #113 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #113 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #113 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #113 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #113 (line in Coconut source)
+                            _coconut_match_check_0 = True  #113 (line in Coconut source)
+            if _coconut_match_check_0:  #113 (line in Coconut source)
+                x = _coconut_match_set_name_x  #113 (line in Coconut source)
+
+                return x  #113 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #114 (line in Coconut source)
+            if TYPE_CHECKING:  #114 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #114 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #114 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #114 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #114 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #114 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #114 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #114 (line in Coconut source)
+                            _coconut_match_check_0 = True  #114 (line in Coconut source)
+            if _coconut_match_check_0:  #114 (line in Coconut source)
+
+                return None  #114 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _or_none[A]:', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #117 (line in Coconut source)
+def _addresses(hints: Maybe[AddrInfo], host: _coconut.typing.Optional[str], service: _coconut.typing.Optional[str]) -> _coconut.typing.Sequence[AddrInfo]:  #117 (line in Coconut source)
+    _coconut_case_match_to_0 = hints  #118 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
+    if TYPE_CHECKING:  #119 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #119 (line in Coconut source)
+        _coconut_match_set_name_h = _coconut_sentinel  #119 (line in Coconut source)
+        h = _coconut_sentinel  #119 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #119 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
+        if _coconut_match_temp_4 is not None:  #119 (line in Coconut source)
+            _coconut_match_set_name_h = _coconut_match_temp_4[0]  #119 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #119 (line in Coconut source)
+    if _coconut_case_match_check_0:  #119 (line in Coconut source)
+        h = _coconut_match_set_name_h  #119 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #119 (line in Coconut source)
+        return _coconut_tail_call_of(_looked_up)(h, host, service)  #120 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #121 (line in Coconut source)
+        if TYPE_CHECKING:  #121 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #121 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #121 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #121 (line in Coconut source)
+            if _coconut_match_temp_5 is not None:  #121 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #121 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #121 (line in Coconut source)
+            return _coconut_tail_call_of(_looked_up)(defaultHints, host, service)  #122 (line in Coconut source)
+
+
+    if _coconut_case_match_check_0 is False:  #118 (line in Coconut source)
+        if TYPE_CHECKING:  #118 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #118 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #118 (line in Coconut source)
+                _coconut.match_already_handled()  #118 (line in Coconut source)
+            else:  #118 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #118 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #118 (line in Coconut source)
+            try: assert not _coconut.isinstance(hints, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #118 (line in Coconut source)
+            finally: pass  #118 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_addresses)  #117 (line in Coconut source)
+
+
+def _looked_up(hints: AddrInfo, host: _coconut.typing.Optional[str], service: _coconut.typing.Optional[str]) -> _coconut.typing.Sequence[AddrInfo]:  #125 (line in Coconut source)
+    found = _socket.getaddrinfo(  #126 (line in Coconut source)
+        host,  #127 (line in Coconut source)
+        service,  #128 (line in Coconut source)
+        hints.addrFamily.number,  #129 (line in Coconut source)
+        hints.addrSocketType.number,  #130 (line in Coconut source)
+        hints.addrProtocol,  #131 (line in Coconut source)
+        _bits(hints.addrFlags))  #132 (line in Coconut source)
+    return [  #134 (line in Coconut source)
+        AddrInfo(  #135 (line in Coconut source)
+            hints.addrFlags, Family(int(family)), SocketType(int(kind)), protocol, _from_python(address),  #136 (line in Coconut source)
+            Just(name) if name else nothing)  #137 (line in Coconut source)
+        for family, kind, protocol, name, address in found]  #139 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_looked_up)  #125 (line in Coconut source)
+
+
+@_coconut_tco  #143 (line in Coconut source)
+def getNameInfo(  #143 (line in Coconut source)
+    flags: _coconut.typing.Sequence[NameInfoFlag], want_host: bool, want_service: bool, address: SockAddr,  #144 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Maybe[HostName], Maybe[ServiceName]])]:  #145 (line in Coconut source)
+    """
+    getNameInfo :: [NameInfoFlag] -> Bool -> Bool -> SockAddr -> IO (Maybe HostName, Maybe ServiceName)
+    -- the names of an address's host and service, or their numbers if they
+    --  have none; whether each is wanted is said first
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _names(_bits(flags), want_host, want_service, address))  #151 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNameInfo)  #143 (line in Coconut source)
+
+
+def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (_coconut.typing.Tuple[Maybe[str], Maybe[str]]):  #154 (line in Coconut source)
+# (without looking up what isn't wanted)
+    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (0 if want_service else _socket.NI_NUMERICSERV)  #156 (line in Coconut source)
+    host, service = _socket.getnameinfo(_to_python(address), flags | skipped)  #157 (line in Coconut source)
+    return (Just(host) if want_host else nothing, Just(service) if want_service else nothing)  #158 (line in Coconut source)
+
+
+#: getHostName :: IO HostName
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #154 (line in Coconut source)
+
+
+getHostName: IO[HostName] = IO(_socket.gethostname)  #162 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #162 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #165 (line in Coconut source)
+
+def _found(look: _coconut.typing.Callable[[], _coconut_typevar_A_1]) -> Maybe[_coconut_typevar_A_1]:  #165 (line in Coconut source)
+    try:  #166 (line in Coconut source)
+        return Just(look())  #167 (line in Coconut source)
+    except (OSError, OverflowError):  #168 (line in Coconut source)
+        return nothing  #169 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #165 (line in Coconut source)
+
+
+@_coconut_tco  #172 (line in Coconut source)
+def ifNameToIndex(name: str) -> IO[Maybe[int]]:  #172 (line in Coconut source)
+    """
+    ifNameToIndex :: String -> IO (Maybe Int)
+    -- the number of a network interface, for an address's scope
+    """  #176 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_nametoindex(name)))  #177 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifNameToIndex)  #172 (line in Coconut source)
+
+
+@_coconut_tco  #180 (line in Coconut source)
+def ifIndexToName(index: int) -> IO[Maybe[str]]:  #180 (line in Coconut source)
+    """
+    ifIndexToName :: Int -> IO (Maybe String)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_indextoname(index)))  #184 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifIndexToName)  #180 (line in Coconut source)
+
+
+__all__ = [  #187 (line in Coconut source)
+    "AddrInfoFlag",  #188 (line in Coconut source)
+    "AI_ADDRCONFIG",  #189 (line in Coconut source)
+    "AI_ALL",  #190 (line in Coconut source)
+    "AI_CANONNAME",  #191 (line in Coconut source)
+    "AI_NUMERICHOST",  #192 (line in Coconut source)
+    "AI_NUMERICSERV",  #193 (line in Coconut source)
+    "AI_PASSIVE",  #194 (line in Coconut source)
+    "AI_V4MAPPED",  #195 (line in Coconut source)
+    "NameInfoFlag",  #196 (line in Coconut source)
+    "NI_DGRAM",  #197 (line in Coconut source)
+    "NI_NAMEREQD",  #198 (line in Coconut source)
+    "NI_NOFQDN",  #199 (line in Coconut source)
+    "NI_NUMERICHOST",  #200 (line in Coconut source)
+    "NI_NUMERICSERV",  #201 (line in Coconut source)
+    "addrInfoFlagImplemented",  #202 (line in Coconut source)
+    "AddrInfo",  #203 (line in Coconut source)
+    "defaultHints",  #204 (line in Coconut source)
+    "getAddrInfo",  #205 (line in Coconut source)
+    "getNameInfo",  #206 (line in Coconut source)
+    "getHostName",  #207 (line in Coconut source)
+    "ifNameToIndex",  #208 (line in Coconut source)
+    "ifIndexToName"]  #209 (line in Coconut source)

@@ -1,0 +1,145 @@
+"""
+Network.Run.UDP (the network-run package): clients and servers of datagrams.
+
+    runUDPServer(Just("127.0.0.1"), "3000", s => recvFrom(s, 1024) `bind` (def ((message, peer)) => sendTo(s, message, peer)))
+    runUDPClient("127.0.0.1", "3000", (s, server) => sendTo(s, b"hello", server) `seqM` recvFrom(s, 1024))
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Concurrent.Async import mapConcurrently_
+from prelude.Control.Exception import bracket, bracketOnError, mask, try_
+from prelude.Control.Monad.STM import STM
+from prelude.Network.Run.Core import (
+    Connections,
+    ServerSettings,
+    _report,
+    defaultServerSettings,
+    forkConnection,
+    newConnections,
+    openServerSocket,
+    openServerSocketWithOptions,
+    openServerSocketWithOpts,
+    resolve,
+    stopConnectionsAfter,
+    stopper,
+)  # NOQA (re-exported)
+from prelude.Network.Socket import (
+    AF_INET,
+    AF_INET6,
+    AI_ADDRCONFIG,
+    AI_PASSIVE,
+    AddrInfo,
+    Datagram,
+    HostName,
+    ServiceName,
+    SockAddr,
+    SockAddrInet,
+    Socket,
+    close,
+    connect,
+    getAddrInfo,
+    openSocket,
+)
+from prelude.Network.Socket.ByteString import recvFromWith
+
+
+def runUDPClient[A](host: HostName, port: ServiceName, client: (Socket, SockAddr) -> IO[A]) -> IO[A] =
+    """
+    runUDPClient :: HostName -> ServiceName -> (Socket -> SockAddr -> IO a) -> IO a
+    -- the client gets a socket, and the address to send to
+    """
+    resolve(Datagram, Just(host), port, [AI_ADDRCONFIG()]).__bind__(info => (
+        bracket(openSocket(info), close, s => client(s, info.addrAddress))
+    ))
+
+
+def runUDPServer[A](host: Maybe[HostName], port: ServiceName, server: Socket -> IO[A]) -> IO[A] =
+    """
+    runUDPServer :: Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO a
+    -- the server gets the only socket, which datagrams from everyone come to
+    """
+    resolve(Datagram, host, port, [AI_PASSIVE()]).__bind__(info => bracket(openServerSocket(info), close, server))
+
+
+def runUDPServerFork(hosts: HostName[], port: ServiceName, server: (Socket, bytes) -> IO[T.Any]) -> IO[Unit] =
+    """
+    runUDPServerFork :: [HostName] -> ServiceName -> (Socket -> ByteString -> IO ()) -> IO ()
+    -- runs the server on each datagram, in a thread of its own, with a
+    --  socket that's connected to who sent it, on each of the hosts
+    """
+    runUDPServerForkWithSettings(defaultServerSettings, hosts, port, server)
+
+
+def runUDPServerForkWithSettings(
+    settings: ServerSettings, hosts: HostName[], port: ServiceName, server: (Socket, bytes) -> IO[T.Any],
+) -> IO[Unit]:
+    """
+    runUDPServerForkWithSettings :: ServerSettings -> [HostName] -> ServiceName -> (Socket -> ByteString -> IO ()) -> IO ()
+    """
+
+    @do
+    async def served() -> IO[Unit]:
+        stop = await stopper(settings)
+        conns = await newConnections
+        return stopConnectionsAfter(settings, conns, mapConcurrently_(
+            host => runUDPServer(Just(host), port, s => _receive_all(settings, conns, stop, port, s, server)), hosts,
+        ))
+
+    return served()
+
+
+def _receive_all(
+    settings: ServerSettings, conns: Connections, stop: STM[Unit], port: ServiceName, s: Socket,
+    server: (Socket, bytes) -> IO[T.Any],
+) -> IO[Unit]:
+    @do
+    async def received() -> IO[Unit]:
+        match await recvFromWith(s, 2048, stop):
+            case Left(_):
+                return IO.__pure__(())
+            case Right((message, peer)):
+                match await try_(mask(_ => _answer(settings, conns, port, peer, own => server(own, message))), OSError):
+                    case Left(err):
+                        await _report(settings, Just(peer), err)
+                    case Right(_):
+                        pass
+                return received()
+
+    return received()
+
+
+def _answer(
+    settings: ServerSettings, conns: Connections, port: ServiceName, peer: SockAddr, server: Socket -> IO[T.Any],
+) -> IO[Unit]:
+    """Runs the server with a socket for one peer, in a thread of its own."""
+
+    @do
+    async def answered() -> IO[Unit]:
+        family = AF_INET if peer `isinstance` SockAddrInet else AF_INET6
+        found = await getAddrInfo(
+            Just(AddrInfo([AI_PASSIVE()], addrFamily=family, addrSocketType=Datagram)), nothing, Just(port),
+        )
+        return bracketOnError(openServerSocket(found[0]), close, own => (
+            connect(own, peer) `seqM` forkConnection(settings, conns, close, own, peer, server(own))
+        ))
+
+    return answered()
+
+
+__all__ = [
+    "ServerSettings",
+    "defaultServerSettings",
+    "openServerSocket",
+    "openServerSocketWithOptions",
+    "openServerSocketWithOpts",
+    "resolve",
+    "runUDPClient",
+    "runUDPServer",
+    "runUDPServerFork",
+    "runUDPServerForkWithSettings",
+]

@@ -1,0 +1,467 @@
+"""Tests for the Chart package: geometry, axes, grids, plots, layouts, and drawing them."""
+
+import datetime
+import math
+import typing as T
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from prelude import Just, Left, Right, either, error, nothing, pure
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.Control.Lens import \set as put
+from prelude.Control.Monad.Operational import Return, Then, view
+from prelude.Data.Colour.Names import red, white
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Graphics.Rendering.Chart import (
+    AreaSpots,
+    BarsStacked,
+    Candle,
+    ErrValue,
+    FillStyle,
+    FontStyle,
+    HTA_Left,
+    LMax,
+    LMin,
+    LValue,
+    Layout,
+    LayoutAxis,
+    LayoutLR,
+    LayoutPick_Legend,
+    LayoutPick_PlotArea,
+    LayoutPick_Title,
+    LayoutPick_XBottomAxis,
+    LegendStyle,
+    LineStyle,
+    LogValue,
+    Percent,
+    PieChart,
+    PieItem,
+    PieLayout,
+    PlotBars,
+    PlotCandle,
+    PlotErrBars,
+    PlotFillBetween,
+    PlotHidden,
+    PlotHist,
+    PlotIndex,
+    PlotLines,
+    PlotPoints,
+    PlotVectors,
+    Point,
+    Rect,
+    StackedLayouts,
+    VTA_Top,
+    Vector,
+    addIndexes,
+    addLabels,
+    addMargins,
+    arc,
+    arcNeg,
+    autoAxis,
+    autoIndexAxis,
+    close,
+    defaultNormedPlotHist,
+    hlinePlot,
+    histToBins,
+    invert,
+    joinPlot,
+    label,
+    layout_all_font_styles,
+    layout_foreground,
+    makeLinesExplicit,
+    mapPickFn,
+    moveTo,
+    plotHBars,
+    polyline,
+    rectPath,
+    rotate,
+    scale,
+    scaledAxis,
+    spacer,
+    stepsInt,
+    symErrPoint,
+    toPlot,
+    toRenderable,
+    transformP,
+    translate,
+    vlinePlot,
+    within,
+)
+from prelude.Graphics.Rendering.Chart.Axis.Floating import LinearAxisParams
+from prelude.Graphics.Rendering.Chart.Backend.Diagrams import (
+    FileOptions,
+    cBackendToFile,
+    renderableToFile,
+    runBackendR,
+    toFile,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    DrawText,
+    FillPath,
+    GetAlignments,
+    GetTextSize,
+    StrokePath,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import TextSize, vectorAlignmentFns
+from prelude.Graphics.Rendering.Chart.Easy import (
+    bars,
+    layout_title,
+    layout_x_axis,
+    laxis_generate,
+    line,
+    line_width,
+    plot,
+    plotLeft,
+    plotRight,
+    plot_lines_style,
+    points,
+    setColors,
+    takeColor,
+)
+from prelude.Graphics.Rendering.Chart.Easy import operator .~, operator .~=
+from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, identity
+from prelude.Graphics.Rendering.Chart.Grid import (
+    above,
+    aboveN,
+    beside,
+    besideN,
+    empty,
+    gridToRenderable,
+    height,
+    overlay,
+    tspan,
+    tval,
+    weights,
+    width,
+)
+from prelude.Graphics.Rendering.Chart.SparkLine import SparkLine, barSpark, smoothSpark, sparkSize, sparkWidth
+from prelude.Graphics.Rendering.Chart.State import execEC
+from prelude.Numeric.Histogram import binBounds, histValues, histWeightedValues, histWithBins
+
+
+# A backend that lists what's drawn, whose letters are all 6 wide and 10 high:
+
+
+def drawn(program: BackendProgram[T.Any], done: T.Any[] = ()) -> (T.Any; T.Any[]):
+    """What a program gives, and the instructions that draw something, in order."""
+    match view(program):
+        case Return(x):
+            return (x, done)
+        case Then(GetTextSize(s), cont):
+            return drawn(cont(TextSize(6 * len(s), 8, 2, 7, 10)), done)
+        case Then(GetAlignments(), cont):
+            return drawn(cont(vectorAlignmentFns), done)
+        case Then(step, cont) if step `isinstance` (StrokePath, FillPath, DrawText):
+            return drawn(cont(()), [*done, step])
+        case Then(step, cont):
+            result, inside = drawn(step.program)
+            return drawn(cont(result), [*done, step._replace(program=inside)])
+
+
+def texts(steps: T.Any$[]) -> T.List[str] =
+    """The texts among some instructions, and those inside of them."""
+    [
+        s for step in steps
+        for s in (
+            [step.text] if step `isinstance` DrawText else [] if not step `hasattr` "program" else texts(step.program)
+        )
+    ]
+
+
+def rendered(x: T.Any, size: (float; float) = (400, 300)) -> (T.Any; T.Any[]) = drawn(toRenderable(x).render(size))
+
+
+def shown(x: T.Any) -> T.List[str] = texts(rendered(x)[1])
+
+
+# Geometry:
+
+
+def test_geometry() -> None:
+    r = Rect(Point(0, 0), Point(3, 2))
+    assert Point(1, 1) `within` r and not Point(4, 1) `within` r
+    assert rectPath(r).steps == (*polyline([Point(0, 0), Point(0, 2), Point(3, 2), Point(3, 0)]).steps, *close.steps)
+    assert polyline([Point(0, 0), Point(1, 2)]).steps == (MoveTo(Point(0, 0)), LineTo(Point(1, 2)))
+    arcs = makeLinesExplicit(moveTo(Point(0, 0)).__mappend__(arc(Point(5, 0), 1, 0, math.pi))).steps
+    assert arcs[1] == LineTo(Point(6, 0))
+    assert len(makeLinesExplicit(arcNeg(Point(5, 0), 1, 0, -math.pi)).steps) == 1
+
+
+def test_matrices() -> None:
+    m = (
+        identity
+        |> translate$(Vector(3, 4))
+        |> scale$(Vector(2, 2))
+        |> rotate$(math.pi / 2)
+    )
+    there = transformP(m, Point(1, 0))
+    assert (there.x, there.y) == pytest.approx((-8, 8))
+    back = transformP(invert(m), there)
+    assert (back.x, back.y) == pytest.approx((1, 0))
+
+
+# Axes:
+
+
+def labels_of(xs: T.Any[]) -> T.List[str] = [s for row in autoAxis(xs).labels for _, s in row]
+
+
+def test_number_axes() -> None:
+    assert labels_of([0.0, 1.0]) == ["0", "0.2", "0.4", "0.6", "0.8", "1"]
+    assert labels_of([0, 435]) == ["0", "100", "200", "300", "400", "500"]
+    assert labels_of([3, 3]) == ["2", "3", "4"]
+    assert labels_of([Percent(0.0), Percent(1.0)])[-1] == "100%"
+    assert labels_of([LogValue(1), LogValue(1000)]) == ["1", "5", "10", "50", "100", "500", "1000"]
+    assert list(stepsInt(5, (0, 7))) == [0, 2, 4, 6, 8]
+    axis = scaledAxis(LinearAxisParams(), (0.0, 10.0), [3.0])
+    assert axis.viewport((100, 200), 5.0) == pytest.approx(150)
+    assert axis.tropweiv((100, 200), 150) == pytest.approx(5.0)
+    # an int axis has no ticks beyond its labels
+    ints = autoAxis([0, 12])
+    ends = [x for x, _ in ints.labels[0]]
+    assert all(ends[0] <= x <= ends[-1] for x, _ in ints.ticks)
+
+
+@pytest.mark.parametrize("first, last, expected", [
+    (datetime.date(2025, 1, 3), datetime.date(2025, 4, 20), ["Jan-25", "Feb-25", "Mar-25", "Apr-25"]),
+    (fromGregorian(2025, 1, 3), fromGregorian(2025, 4, 20), ["Jan-25", "Feb-25", "Mar-25", "Apr-25"]),
+])
+def test_time_axes(first: T.Any, last: T.Any, expected: str[]) -> None:
+    assert labels_of([first, last])[:4] == expected
+    axis = autoAxis([first, last])
+    assert type(axis.tropweiv((0, 100), 50)) is type(first)
+
+
+def test_index_axis() -> None:
+    axis = autoIndexAxis(["a", "b", "c"], [PlotIndex(0), PlotIndex(2)])
+    assert [s for _, s in axis.labels[0]] == ["a", "b", "c"]
+    assert addIndexes(["x", "y"]) == [(PlotIndex(0), "x"), (PlotIndex(1), "y")]
+
+
+# Grids and renderables:
+
+
+def test_grids() -> None:
+    a, b = tval("a"), tval("b")
+    assert (width(a `beside` b), height(a `beside` b)) == (2, 1)
+    assert (width(a `above` b), height(a `above` b)) == (1, 2)
+    assert width(aboveN([besideN([a, b, a]), tspan("c", (3, 1))])) == 3
+    assert drawn(gridToRenderable(empty).minsize)[0] == (0, 0)
+    assert width(overlay(a, besideN([a, b]))) == 2
+
+
+def test_grid_sizes() -> None:
+    cell = (name, w, h) => mapPickFn(const(name), label(FontStyle(), HTA_Left(), VTA_Top(), "x" * w)) if h is None else (
+        spacer((w, h))._replace(render=(size => pure(p => Just((name, size)))))
+    )
+    # what's left over goes to the one with a weight
+    grid = besideN([tval(cell("left", 50, 20)), weights((1, 1), tval(cell("right", 30, 40)))])
+    pick, _ = drawn(gridToRenderable(grid).render((200, 100)))
+    assert drawn(gridToRenderable(grid).minsize)[0] == (80, 40)
+    assert pick(Point(10, 10)) == Just(("left", (50, 100)))
+    assert pick(Point(120, 10)) == Just(("right", (150, 100)))
+    margins = addMargins((1, 2, 3, 4), spacer((10, 20)))
+    assert drawn(margins.minsize)[0] == (17, 23)
+
+
+# Plots:
+
+
+def test_plots_have_values() -> None:
+    assert (
+        toPlot(PlotLines("", [[(1, 2), (3, 4)]], limit_values=[[(LMin(), LValue(9)), (LMax(), LValue(9))]])).all_points
+        == ([1, 3], [2, 4, 9, 9])
+    )
+    assert toPlot(PlotPoints("", [(1, 2)])).all_points == ([1], [2])
+    assert toPlot(PlotFillBetween("", [(1, (2, 3))])).all_points == ([1], [2, 3])
+    assert toPlot(PlotHidden([5], [6])).all_points == ([5], [6])
+    assert toPlot(PlotCandle("", [Candle(1, 2, 3, 4, 5, 6)])).all_points == ([1], [2, 6])
+    assert symErrPoint(1, 2, 0.5, 1).x == ErrValue(0.5, 1, 1.5)
+    assert toPlot(PlotErrBars("", [symErrPoint(1, 2, 0.5, 1)])).all_points == ([0.5, 1.5], [1, 3])
+    assert toPlot(AreaSpots("", [(1, 2, 3)])).all_points == ([1], [2])
+    assert toPlot(PlotVectors("", grid=[(1.0, 1.0)])).all_points == ([1.0], [1.0])
+    assert toPlot(PlotBars(["a"], [(0, [3, 4]), (1, [5, 6])])).all_points == ([0, 1], [0, 3, 4, 5, 6])
+    assert toPlot(PlotBars(["a"], [(0, [3, 4])], style=BarsStacked())).all_points == ([0], [0, 3, 7])
+    assert plotHBars(PlotBars(["a"], [(0, [3, 4])])).all_points == ([0, 3, 4], [0])
+    both = joinPlot(hlinePlot("h", LineStyle(), 1), vlinePlot("v", LineStyle(), 2))
+    assert both.all_points == ([2, 2], [1, 1]) and [title for title, _ in both.legend] == ["h", "v"]
+    with pytest.raises(TypeError, match="can't be plotted"):
+        toPlot("nothing")  # type: ignore
+
+
+def test_histograms() -> None:
+    assert binBounds(0, 3, 4) == [(0, 0.75), (0.75, 1.5), (1.5, 2.25), (2.25, 3)]
+    # (Haskell's examples)
+    assert histValues(0, 3, 4, [0, 0, 1, 2, 2, 2, 3]) == [
+        ((0, 0.75), 2), ((0.75, 1.5), 1), ((1.5, 2.25), 3), ((2.25, 3), 1)
+    ]
+    assert [n for _, n in histWeightedValues(0, 2, 2, [(0.5, 0), (2, 0.5), (1, 1.5), (9, 7)])] == [2.5, 1]
+    assert histWithBins([(0, 1), (2, 3)], [(1, 0.5), (1, 1.5), (1, 3)]) == [((0, 1), 1), ((2, 3), 1)]
+    values = [0.0, 1.0, 1.0, 4.0]
+    assert [y for _, y in histToBins(PlotHist("", values, 2))] == [3, 1]
+    assert [y for _, y in histToBins(defaultNormedPlotHist._replace(values=values, bins=2))] == [3 / 8, 1 / 8]
+    assert histToBins(PlotHist("", values, 4, no_zeros=True, range=Just((0, 8)))) == [((0, 2), 3), ((4, 6), 1)]
+    assert histToBins(PlotHist("", [])) == []
+
+
+def test_bars_with_labels() -> None:
+    chart = Layout(plots=[PlotBars(["a", "b"], addLabels(addIndexes([[3, 4], [0, 6]])))])
+    # nothing is drawn for a zero
+    assert shown(chart)[:3] == ["3", "4", "6"]
+
+
+# Layouts:
+
+
+simple = Layout("The title", x_axis=LayoutAxis("across"), y_axis=LayoutAxis("up"), plots=[
+    PlotLines("first", [[(0.0, 0.0), (10.0, 5.0)]]), PlotPoints("second", [(5.0, 2.0)]), PlotPoints("", [(5.0, 2.0)]),
+])
+
+
+def test_layout() -> None:
+    found = shown(simple)
+    assert {"The title", "across", "up", "first", "second", "0", "10", "5"} <= set(found)
+    assert found.count("The title") == found.count("first") == 1
+    no_legend = shown(simple._replace(legend=nothing))
+    assert "first" not in no_legend and "The title" in no_legend
+    assert "The title" not in shown(simple._replace(title=""))
+
+
+def test_picking() -> None:
+    pick, _ = rendered(simple)
+    match pick(Point(200, 100)):
+        case Just(LayoutPick_PlotArea(x, y, _)):
+            assert 0 < x < 10 and 0 < y < 5
+        case other:
+            assert False, other
+    found = {
+        type(p.x).__name__
+        for x in range(0, 400, 4)
+        for y in range(0, 300, 4)
+        for p in [pick(Point(x, y))]
+        if p `isinstance` Just
+    }
+    assert found == {
+        type(LayoutPick_Title("")).__name__,
+        type(LayoutPick_Legend("")).__name__,
+        type(LayoutPick_XBottomAxis(0)).__name__,
+        "LayoutPick_YLeftAxis", "LayoutPick_PlotArea", "LayoutPick_XBottomAxisTitle", "LayoutPick_YLeftAxisTitle",
+    }
+
+
+def test_reversed_axes() -> None:
+    pick, _ = rendered(simple._replace(y_axis=LayoutAxis("up", reverse=True)))
+    high, low = pick(Point(200, 60)).x, pick(Point(200, 200)).x
+    assert high.y1 < low.y1
+
+
+def test_two_axes_and_stacks() -> None:
+    two = LayoutLR(
+        "two",
+        plots=[
+            Left(PlotLines("l", [[(0.0, 1.0), (1.0, 2.0)]])), Right(PlotLines("r", [[(0.0, 700.0), (1.0, 900.0)]]))
+        ],
+    )
+    assert {"l", "r", "1", "2", "700", "900"} <= set(shown(two))
+    stacked = StackedLayouts([simple, two])
+    assert {"The title", "two", "first", "l", "r"} <= set(shown(stacked))
+    # one legend for all of them, or one each
+    assert (
+        shown(stacked).count("first")
+        == shown(StackedLayouts([simple, two], compress_legend=False)).count("first")
+        == 1
+    )
+    assert shown(StackedLayouts([])) == []
+
+
+def test_changing_styles() -> None:
+    bigger = put(layout_all_font_styles, FontStyle(size=20), simple)
+    assert bigger.title_style.size == bigger.x_axis.title_style.size == bigger.y_axis.style.label_style.size == 20
+    assert bigger.legend == Just(LegendStyle(label_style=FontStyle(size=20)))
+    colored = put(layout_foreground, red, simple)
+    assert colored.title_style.color == colored.x_axis.style.line_style.color == red
+
+
+def test_pie() -> None:
+    pie = PieLayout("pie", PieChart([PieItem("a", 1), PieItem("b", 2), PieItem("", 3)]))
+    assert shown(pie) == ["pie", "a", "b"]
+    assert shown(PieLayout("none", PieChart([]))) == ["none"]
+
+
+# Blocks:
+
+
+@do
+async def chart() -> T.Any:
+    await (layout_title .~= "chart")
+    await (layout_x_axis .. laxis_generate .~= scaledAxis$(LinearAxisParams(), (0.0, 20.0)))
+    await plot(line("one", [[(0.0, 1.0), (10.0, 2.0)]]))
+    await plot(line("two", [[(0.0, 1.0), (10.0, 2.0)]]).__fmap__(plot_lines_style .. line_width .~ 5))
+    await plot(points("three", [(1.0, 1.0)]))
+    return plot(hlinePlot("", LineStyle(), 1.5))
+
+
+def test_blocks() -> None:
+    made = execEC(chart())
+    assert made.title == "chart" and len(made.plots) == 4
+    assert {"one", "two", "three", "20"} <= set(shown(made))
+
+    @do
+    async def two_colors() -> T.Any:
+        await setColors([red, white])
+        taken = [await takeColor, await takeColor, await takeColor]
+        await (layout_title .~= " ".join("red" if c == red else "white" for c in taken))
+        return plot(bars(["a", "b"], [(0, [1, 2])]))
+
+    assert execEC(two_colors()).title == "red white red"
+
+    @do
+    async def both() -> T.Any:
+        await plotLeft(line("l", [[(0.0, 1.0)]]))
+        return plotRight(line("r", [[(0.0, 1.0)]]))
+
+    assert [type(p) for p in execEC(both(), LayoutLR()).plots] == [Left, Right]
+
+
+# Files:
+
+
+def test_svg_file(tmp_path) -> None:
+    path = str(tmp_path / "chart.svg")
+    unIO(toFile(FileOptions(size=(300, 200)), path, chart()))
+    root = ET.parse(path).getroot()
+    assert (float(root.get("width") or 0), float(root.get("height") or 0)) == (300, 200)
+    assert {"chart", "one", "two", "three"} <= {"".join(x.itertext()) for x in root.iter() if x.tag.endswith("text")}
+
+
+def test_png_file(tmp_path) -> None:
+    from prelude.Codec.Picture import convertRGB8, pixelAt, readImage
+
+    path = str(tmp_path / "red.png")
+    r = toRenderable(
+        Layout(background=FillStyle(red), plots=[PlotPoints("", [(1.0, 1.0)])], plot_background=Just(FillStyle(white)))
+    )
+    pick = unIO(renderableToFile(FileOptions(size=(200, 150)), path, r))
+    image = unIO(readImage(path)) |> either$(error, convertRGB8)
+    assert (image.imageWidth, image.imageHeight) == (200, 150)
+    assert tuple(pixelAt(image, 1, 1)) == (255, 0, 0)
+    inside = [Point(x, y) for x in range(200) for y in range(150) if pick(Point(x, y)) `isinstance` Just]
+    assert inside
+
+
+def test_sparklines(tmp_path) -> None:
+    spark = SparkLine(smoothSpark, [3, 5, 8, 6])
+    assert sparkSize(spark) == (10, 20) and sparkWidth(SparkLine(barSpark, [1, 2, 3])) == 14
+    picture, _ = runBackendR(sparkSize(spark), toRenderable(spark))
+    assert len(rendered(spark)[1]) == 5
+    assert len(rendered(SparkLine(barSpark, []))[1]) >= 1
+    assert picture is not None
+    assert (
+        unIO(cBackendToFile(FileOptions((10, 20)), toRenderable(spark).render((10, 20)), str(tmp_path / "x.svg")))(
+            Point(0, 0)
+        )
+        == nothing
+    )

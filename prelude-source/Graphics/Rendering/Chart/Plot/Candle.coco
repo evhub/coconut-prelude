@@ -1,0 +1,126 @@
+"""
+Graphics.Rendering.Chart.Plot.Candle (the Chart package): candlesticks, such as
+for how prices change.
+
+    PlotCandle("prices", values=[Candle(day, low, open, mid, close, high) for … in …], fill=True)
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour.Names import white
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    fillPath,
+    strokePath,
+    withFillStyle,
+    withLineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import FillStyle, LineStyle
+from prelude.Graphics.Rendering.Chart.Drawing import defaultColorSeq, solidFillStyle, solidLine
+from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, Path, Point, PointMapFn, Rect, rectPath
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+
+
+data Candle[X, Y](x: X, low: Y, open_: Y, mid: Y, close: Y, high: Y):
+    """
+    data Candle x y = Candle {candle_x :: x, candle_low, candle_open, candle_mid, candle_close, candle_high :: y}
+    """
+
+
+data PlotCandle[X, Y](
+    title: str = "",
+    values: Candle[X, Y][] = (),
+    line_style: LineStyle = solidLine(1, defaultColorSeq$[0]),
+    fill: bool = False,
+    rise_fill_style: FillStyle = solidFillStyle(white),
+    fall_fill_style: FillStyle = solidFillStyle(defaultColorSeq$[0]),
+    tick_length: float = 2.0,
+    width: float = 5.0,
+    centre: float = 0.0,
+):
+    """
+    data PlotCandle x y = PlotCandle {_plot_candle_title, _plot_candle_line_style, _plot_candle_fill, _plot_candle_rise_fill_style, _plot_candle_fall_fill_style, _plot_candle_tick_length, _plot_candle_width, _plot_candle_centre, _plot_candle_values}
+    -- where width is half of a candle's, and centre is how long the line for
+    --  mid is
+    """
+
+    def __toPlot__(self) -> Plot[X, Y] =
+        Plot(
+            place => mapM_(_mapped$(place) ..> _draw$(self), self.values),
+            [(self.title, _in_legend$(self))],
+            ([c.x for c in self.values], [y for c in self.values for y in (c.low, c.high)]),
+        )
+
+
+#: plot_candle_title :: Lens' (PlotCandle x y) String
+plot_candle_title: Lens = field("title")
+#: plot_candle_line_style :: Lens' (PlotCandle x y) LineStyle
+plot_candle_line_style: Lens = field("line_style")
+#: plot_candle_fill :: Lens' (PlotCandle x y) Bool
+plot_candle_fill: Lens = field("fill")
+#: plot_candle_rise_fill_style :: Lens' (PlotCandle x y) FillStyle
+plot_candle_rise_fill_style: Lens = field("rise_fill_style")
+#: plot_candle_fall_fill_style :: Lens' (PlotCandle x y) FillStyle
+plot_candle_fall_fill_style: Lens = field("fall_fill_style")
+#: plot_candle_tick_length :: Lens' (PlotCandle x y) Double
+plot_candle_tick_length: Lens = field("tick_length")
+#: plot_candle_width :: Lens' (PlotCandle x y) Double
+plot_candle_width: Lens = field("width")
+#: plot_candle_centre :: Lens' (PlotCandle x y) Double
+plot_candle_centre: Lens = field("centre")
+#: plot_candle_values :: Lens' (PlotCandle x y) [Candle x y]
+plot_candle_values: Lens = field("values")
+
+
+def _mapped[X, Y](place: PointMapFn[X, Y], c: Candle[X, Y]) -> Candle[float, float]:
+    points = [mapXY(place, c.x, y) for y in (c.low, c.open_, c.mid, c.close, c.high)]
+    return Candle(points[0].x, *(p.y for p in points))
+
+
+@do
+async def _draw(p: PlotCandle, c: Candle[float, float]) -> BackendProgram[Unit]:
+    top, bottom = sorted((c.open_, c.close))
+    box = rectPath(Rect(Point(c.x - p.width, top), Point(c.x + p.width, bottom)))
+    # (y goes down, so prices that rise have a smaller y at the end)
+    fill_style = p.rise_fill_style if c.open_ >= c.close else p.fall_fill_style
+    if p.fill:
+        await withFillStyle(fill_style, fillPath(box))
+    lines = [
+        ((c.x, min(c.low, c.high)), (c.x, top)),
+        ((c.x, bottom), (c.x, max(c.low, c.high))),
+        *(((c.x - p.tick_length, y), (c.x + p.tick_length, y)) for y in (c.low, c.high) if p.tick_length > 0),
+        *(((c.x - p.centre, y), (c.x + p.centre, y)) for y in (c.mid,) if p.centre > 0),
+    ]
+    whiskers = Path(tuple(
+        step for start, end in lines for step in (MoveTo(Point(*start)), LineTo(Point(*end)))
+    ))
+    return withLineStyle(p.line_style, strokePath(box.__mappend__(whiskers)))
+
+
+def _in_legend(p: PlotCandle, r: Rect) -> BackendProgram[Unit]:
+    low, high = r.end.y, r.start.y
+    mid = (low + high) / 2
+    first, second = (low + mid) / 2, (mid + high) / 2
+    size = r.end.x - r.start.x
+    return mapM_(_draw$(p._replace(width=2)), [
+        Candle(r.start.x + size / 4, low, first, mid, second, high),
+        Candle(r.start.x + size * 2 / 3, low, second, mid, first, high),
+    ])
+
+
+__all__ = [
+    "Candle",
+    "PlotCandle",
+    "plot_candle_title",
+    "plot_candle_line_style",
+    "plot_candle_fill",
+    "plot_candle_rise_fill_style",
+    "plot_candle_fall_fill_style",
+    "plot_candle_tick_length",
+    "plot_candle_width",
+    "plot_candle_centre",
+    "plot_candle_values",
+]

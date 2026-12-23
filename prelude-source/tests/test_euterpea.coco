@@ -1,0 +1,438 @@
+"""Tests for the Euterpea package."""
+
+import cmath
+import itertools
+import math
+
+import pytest
+
+from prelude import Just, Right, nothing, show
+from prelude.base.io import unIO
+from prelude.base.num import Rational
+from prelude.Codec.Midi import MultiTrack, NoteOff, NoteOn, ProgramChange, TempoChange, TrackEnd, toAbsTime
+import prelude.Codec.Wav as Wav
+from prelude.Control.Arrow import andThen
+from prelude.Data.Int import Int32
+from prelude.Euterpea import (
+    A,
+    Accent,
+    AcousticGrandPiano,
+    Art,
+    BassDrum1,
+    Bss,
+    C,
+    Cello,
+    Cs,
+    CustomInstrument,
+    Diminuendo,
+    Dyn,
+    Ef,
+    Flute,
+    Gs,
+    Loudness,
+    MEvent,
+    MF,
+    OfStdLoudness,
+    Percussion,
+    Ritardando,
+    SigFun,
+    SimpleAveraging,
+    Slurred,
+    Staccato,
+    Tmp,
+    Violin,
+    a,
+    absPitch,
+    addVolume,
+    apToHz,
+    balance,
+    c,
+    changeInstrument,
+    chord,
+    constA,
+    countDown,
+    countTime,
+    countUp,
+    cut,
+    d,
+    delay,
+    delayLine,
+    delayLine1,
+    delayLineT,
+    dqn,
+    dur,
+    e,
+    en,
+    envASR,
+    envCSEnvlpx,
+    envExpon,
+    envExponSeg,
+    envLine,
+    filterBandPass,
+    filterBandPassBW,
+    filterBandStopBW,
+    filterComb,
+    filterHighPass,
+    filterHighPassBW,
+    filterLowPass,
+    filterLowPassBW,
+    forever,
+    fromMidi,
+    g,
+    hn,
+    importFile,
+    instrument,
+    integral,
+    invert,
+    line,
+    line1,
+    lineToList,
+    loopPre,
+    maxSample,
+    milliseconds,
+    noiseBLH,
+    noiseBLI,
+    noiseWhite,
+    note,
+    offset,
+    osc,
+    oscDur,
+    oscFixed,
+    oscI,
+    oscPartials,
+    outFileNorm,
+    pcToInt,
+    pchToHz,
+    perc,
+    perform,
+    perform1Dur,
+    phrase,
+    pitch,
+    pluck,
+    proc,
+    qn,
+    remove,
+    removeZeros,
+    renderSF,
+    rest,
+    restructure,
+    retro,
+    samples,
+    scaleDurations,
+    shiftPitches,
+    sn,
+    tableBessel,
+    tableExpon,
+    tableLinear,
+    tableLinearN,
+    tableSines,
+    tableSines3,
+    tableSinesN,
+    tempo,
+    times,
+    toMidi,
+    toMusic1,
+    trans,
+    transpose,
+    upsample,
+    wn,
+    writeMidi,
+)
+from prelude.tests.helpers import raised
+
+tune = line([c(4, qn), d(4, en), rest(en), e(4, hn)])
+
+
+def test_pitches() -> None:
+    assert absPitch((C, 4)) == 60 and pitch(61) == (Cs, 4) and trans(12, (A, 4)) == (A, 5)
+    assert all(absPitch(pitch(n)) == n for n in range(128))
+    assert pcToInt(Bss) == 13 and C < Cs and show((Ef, 3)) == "(Ef,3)"
+    assert pchToHz((A, 4)) == 440 and apToHz(81) == 880
+
+
+def test_showing() -> None:
+    assert show(c(4, qn) + rest(1)) == "Prim (Note (1 % 4) (C,4)) :+: Prim (Rest 1)"
+    assert show(Just(c(4, 1) + d(4, 1) + e(4, 1))) == (
+        "Just ((Prim (Note 1 (C,4)) :+: Prim (Note 1 (D,4))) :+: Prim (Note 1 (E,4)))"
+    )
+    assert show(instrument(Flute, rest(1) | rest(2))) == (
+        "Modify (Instrument Flute) (Prim (Rest 1) :=: Prim (Rest 2))"
+    )
+    assert show(CustomInstrument("Kazoo")) == "CustomInstrument \"Kazoo\""
+
+
+def test_equality() -> None:
+    x, y, z = c(4, qn), d(4, qn), e(4, qn)
+    different = [
+        x, x + y, x | y, y + x, x + y + z, x + (y + z), x + (y | z), (x + y) | z, forever(x), tempo(1, x), tempo(2, x)
+    ]
+    assert [one == other for one in different for other in different] == [
+        i == j for i in range(len(different)) for j in range(len(different))
+    ]
+    assert len({*different, *different}) == len(different) and x != 3
+
+
+def test_structure() -> None:
+    assert dur(tune) == 1 and dur(tempo(2, tune) | rest(qn)) == hn
+    assert lineToList(tune) == [c(4, qn), d(4, en), rest(en), e(4, hn)]
+    assert raised(() => lineToList(c(4, qn))) `isinstance` ValueError
+    assert tune.__fmap__(x => x) == tune
+    assert removeZeros(retro(tune)) == (e(4, hn) + rest(en) + d(4, en)) + c(4, qn)
+    assert invert(line1([c(4, qn), e(4, qn)])) == line1([c(4, qn), note(qn, (Gs, 3))])
+    assert shiftPitches(2, c(4, qn)) == d(4, qn)
+    assert times(2, c(4, qn)) == line([c(4, qn), c(4, qn)])
+    assert scaleDurations(2, tune) == line([c(4, en), d(4, sn), rest(sn), e(4, qn)])
+    assert changeInstrument(Cello, instrument(Flute, c(4, qn))) == instrument(Cello, c(4, qn))
+
+
+def test_parts() -> None:
+    def heard(music) = [(ev.eTime, ev.ePitch, ev.eDur) for ev in perform(music)]
+
+    assert heard(cut(dqn, tune)) == [(0, 60, Rational(1, 2)), (Rational(1, 2), 62, Rational(1, 4))]
+    assert heard(cut(Rational(5, 16), tune))[1] == (Rational(1, 2), 62, Rational(1, 8))
+    assert heard(remove(hn, tune)) == [(0, 64, 1)]
+    assert heard(cut(hn, forever(c(4, qn)))) == heard(times(2, c(4, qn)))
+    assert heard(c(3, wn) & forever(e(4, hn))) == [(0, 64, 1), (0, 48, 2), (1, 64, 1)]
+    assert heard(cut(qn, remove(dqn, forever(line1([c(4, qn), d(4, qn)]))))) == [
+        (0, 62, Rational(1, 4)), (Rational(1, 4), 60, Rational(1, 4)),
+    ]
+    assert dur(forever(tune)) == math.inf
+    assert raised(() => perform(forever(tune))) `isinstance` ValueError
+    # what's cut and what's removed are all of it
+    assert dur(cut(dqn, tune)) + dur(remove(dqn, tune)) == dur(tune)
+
+
+def test_performing() -> None:
+    assert perform(tempo(2, transpose(12, instrument(Flute, c(4, qn))))) == [
+        MEvent(Rational(0), Flute, 72, Rational(1, 4), 127),
+    ]
+    assert [ev.eVol for ev in perform(addVolume(50, c(4, qn)) + addVolume(60, d(4, qn)))] == [50, 60]
+    four = line([c(4, qn), c(4, qn), c(4, qn), c(4, qn)])
+
+    def with_(*attributes) = perform(phrase(attributes, four))
+
+    assert [ev.eVol for ev in with_(Dyn(OfStdLoudness(MF)))] == [90] * 4
+    assert [ev.eVol for ev in with_(Dyn(Loudness(40)), Dyn(Accent(Rational(3, 2))))] == [60] * 4
+    assert [ev.eVol for ev in with_(Dyn(Diminuendo(Rational(1, 2))))] == [127, 111, 95, 79]
+    assert [ev.eDur for ev in with_(Art(Staccato(hn)))] == [Rational(1, 4)] * 4
+    assert [ev.eDur for ev in with_(Art(Slurred(2)))] == [1, 1, 1, Rational(1, 2)]
+    slower = with_(Tmp(Ritardando(Rational(1, 2))))
+    assert slower[0].eTime == 0 and slower[-1].eTime + slower[-1].eDur == 3
+    assert perform1Dur(toMusic1(phrase([Tmp(Ritardando(Rational(1, 2)))], four)))[1] == 3
+
+
+def test_deep_music() -> None:
+    # however it's nested
+    long = reduce((+), [c(4, sn)] * 20_000)
+    same = reduce((+), [c(4, sn)] * 20_000)
+    assert long == same and hash(long) == hash(same) and long != same + rest(1)
+    assert dur(long) == 1250 and dur(line([c(4, sn)] * 20_000)) == 1250
+    assert len(perform(long)) == 20_000
+    assert dur(cut(100, long.__fmap__(trans$(1)))) == 100
+    assert len(show(long)) > 100_000
+
+
+def test_writing_midi(tmp_path) -> None:
+    path = str(tmp_path / "tune.mid")
+    unIO(writeMidi(path, instrument(Flute, tune)))
+    match unIO(importFile(path)):
+        case Right(midi):
+            assert toAbsTime(midi.tracks[0]) == [
+                (0, ProgramChange(4, 73)), (0, TempoChange(500_000)),
+                (0, NoteOn(4, 60, 127)), (96, NoteOff(4, 60, 127)),
+                (96, NoteOn(4, 62, 127)), (144, NoteOff(4, 62, 127)),
+                (192, NoteOn(4, 64, 127)), (384, NoteOff(4, 64, 127)), (480, TrackEnd()),
+            ]
+            assert perform(fromMidi(midi)) == perform(instrument(Flute, tune))
+        case other:
+            assert False, other
+
+
+def test_reading_midi() -> None:
+    beat = times(4, perc(BassDrum1, en) + rest(en))
+    song = instrument(Cello, tune) | beat | instrument(CustomInstrument("Violin (first)"), g(5, wn))
+    midi = toMidi(perform(song))
+    assert midi.fileType == MultiTrack()
+    assert {m.channel for track in midi.tracks for _, m in track if m `isinstance` NoteOn} == {0, 1, 9}
+    key = ev => (ev.eTime, ev.ePitch)
+    back = sorted(perform(fromMidi(midi)), key=key)
+    assert [(ev.eTime, ev.ePitch, ev.eDur) for ev in back] == [
+        (ev.eTime, ev.ePitch, ev.eDur) for ev in sorted(perform(song), key=key)
+    ]
+    assert {ev.eInst for ev in back} == {Cello, Percussion, Violin}
+
+
+def test_tempo_changes() -> None:
+    from prelude.Codec.Midi import Midi, SingleTrack, TicksPerBeat
+
+    midi = Midi(SingleTrack(), TicksPerBeat(1), [[
+        (0, NoteOn(0, 60, 1)), (1, NoteOn(0, 60, 0)),
+        (0, TempoChange(1_000_000)), (0, NoteOn(0, 62, 1)), (2, NoteOff(0, 62, 1)),
+        (0, TempoChange(250_000)), (0, NoteOn(0, 64, 1)), (4, TrackEnd()),
+    ]])
+    assert [(ev.eTime, ev.eDur) for ev in perform(fromMidi(midi))] == [
+        (0, Rational(1, 2)), (Rational(1, 2), 2), (Rational(5, 2), 1),
+    ]
+
+
+def test_restructuring() -> None:
+    # melodies and chords, from notes that are only at once
+    notes = chord([offset(hn, e(4, hn)), c(4, qn), offset(qn, d(4, qn)), offset(hn, g(4, hn))])
+    assert restructure(notes) == chord([
+        instrument(AcousticGrandPiano, line1([
+            addVolume(127, c(4, qn)), addVolume(127, d(4, qn)), addVolume(127, e(4, hn) | g(4, hn)),
+        ])),
+    ])
+    assert perform(restructure(tune)) == perform(tune)
+
+
+# Sound:
+
+
+def taken(sf, n, xs=None, rate=1000.0) = list(sf.run(rate, iter(xs ?? itertools.repeat(())))$[:n])
+
+
+def test_signals() -> None:
+    assert taken(countUp, 3) == [0, 1, 2] and taken(countDown(3), 2) == [3, 2]
+    assert taken(integral, 3, [1000, 2000, 3000]) == [0, 1, 3]
+    assert taken(delay(0), 3, [1, 2, 3]) == [0, 1, 2]
+    assert taken(1 - countUp * 2, 3) == [1, -1, -3]
+    assert taken(countUp + countUp.__fmap__((.*10)), 3) == [0, 11, 22]
+    assert taken(andThen(countUp, delay(7)), 3) == [7, 0, 1]
+
+    def added(pair: (int; int)) -> (int; int) = (sum(pair), sum(pair))
+
+    assert taken(loopPre(0, SigFun.__arr__(added)), 4, [1, 2, 3, 4]) == [1, 3, 6, 10]
+    assert taken(upsample(countUp, 250.0), 9) == [0] * 4 + [1] * 4 + [2]
+    assert raised(() => taken(upsample(countUp, 2000.0), 1)) `isinstance` ValueError
+
+
+def test_proc() -> None:
+    @proc
+    async def together(x: int) -> (int; int; float):
+        before = await delay(0)(x)
+        total = await integral(before)
+        return (x, before, total)
+
+    assert taken(together, 3, [1000, 2000, 3000]) == [(1000, 0, 0), (2000, 1000, 0), (3000, 2000, 1)]
+    # what needs only part of its input so far gives the same as when it's run by itself
+    filters = [
+        osc(tableSines(64, [1]), 0.25), oscI(tableSines(64, [1]), 0), noiseBLI(1), noiseBLH(1), delayLine(0.003),
+        delayLineT(4, tableLinear(4, 0, [(1, 1)])), upsample(integral, 100.0),
+    ]
+    xs = [50 + 10 * i for i in range(40)]
+
+    def by_moments[X](sf: SigFun[float, X]) -> SigFun[float, X]:
+        @proc
+        async def moment(x: float) -> X:
+            return await sf(x)
+
+        return moment
+
+    assert [taken(by_moments(sf), 40, xs) for sf in filters] == [taken(sf, 40, xs) for sf in filters]
+
+
+def test_tables() -> None:
+    assert tableLinear(4, 0, [(0.5, 1), (0.5, 0)]).samples == [0, 0.5, 1, 0.5, 0]
+    assert tableLinearN(4, 0, [(1, 4), (1, 0)]).samples == [0, 0.5, 1, 0.5, 0]
+    assert tableSines(4, [2]).samples == pytest.approx([0, 2, 0, -2, 0])
+    assert tableSinesN(4, [2]).samples == pytest.approx([0, 1, 0, -1, 0])
+    assert tableSines3(4, [(1, 1, 90)]).samples == pytest.approx([1, 0, -1, 0, 1])
+    expon = tableExpon(4, 1, [(1, 2)]).samples
+    assert expon[0] == 1 and expon[2] == pytest.approx(1 + (math.exp(0.5) - 1) / (math.e - 1))
+    assert tableBessel(4, 3).samples[0] == 0
+
+
+def loudness(sf, freq, rate=8000.0) -> float:
+    """How much of a frequency there is in a second of a signal, after it has settled."""
+    xs = taken(sf, 8000, rate=rate)[4000:]
+    return 2 * abs(sum(x * cmath.exp(-2j * math.pi * freq * i / rate) for i, x in enumerate(xs))) / len(xs)
+
+
+def test_oscillators() -> None:
+    sine = tableSinesN(4096, [1])
+    assert taken(oscFixed(100), 8) == pytest.approx([math.sin(2 * math.pi * 0.1 * (i + 2)) for i in range(8)])
+    assert loudness(andThen(constA(440), osc(sine, 0)), 440) == pytest.approx(1, abs=0.01)
+    assert loudness(andThen(constA((200, 2)), oscPartials(sine, 0)), 400) == pytest.approx(0.5, abs=0.01)
+    assert taken(oscDur(tableLinear(4, 0, [(1, 1)]), 0.002, 0.004), 8) == [0, 0, 0, 0.25, 0.5, 0.75, 0.75, 0.75]
+
+
+def test_filters() -> None:
+    def filtered(sf, *settings) = [
+        loudness(oscFixed(freq).__fmap__(x => (x, *settings)).__andThen__(sf), freq) for freq in (100, 1000, 3000)
+    ]
+
+    low, _, high = filtered(filterLowPass, 500)
+    assert low > 0.9 and high < 0.3
+    low2, _, high2 = filtered(filterHighPass, 500)
+    assert low2 < 0.3 and high2 > 0.7
+    low3, mid3, high3 = filtered(filterBandPass(1), 1000, 100)
+    assert mid3 == pytest.approx(1, abs=0.05) and low3 < 0.1 and high3 < 0.1
+    low4, _, high4 = filtered(filterLowPassBW, 1000)
+    assert low4 == pytest.approx(1, abs=0.01) and high4 < 0.05
+    low5, _, high5 = filtered(filterHighPassBW, 1000)
+    assert low5 < 0.05 and high5 == pytest.approx(1, abs=0.05)
+    low6, mid6, high6 = filtered(filterBandPassBW, 1000, 100)
+    assert low6 < 0.1 and mid6 == pytest.approx(1, abs=0.01) and high6 < 0.1
+    low7, mid7, high7 = filtered(filterBandStopBW, 1000, 100)
+    assert low7 > 0.95 and mid7 < 0.01 and high7 > 0.95
+    assert taken(filterComb(0.002), 7, [(1, 1)] + [(0, 1)] * 9)[3] == 1
+    balanced = oscFixed(100).__fmap__(x => (x * 0.1, x)).__andThen__(balance(10))
+    assert loudness(balanced, 100) == pytest.approx(1, abs=0.05)
+
+
+def test_delays() -> None:
+    assert taken(delayLine(0.002), 5, [1, 2, 3, 4, 5]) == [0, 0, 0, 1, 2]
+    assert taken(delayLine1(0.003), 5, [(1, 0), (2, 0), (3, 0.001), (4, 0.001), (5, 0.003)]) == [0, 1, 1, 2, 1]
+    string = taken(pluck(tableSinesN(256, [1] * 16), 10, SimpleAveraging()), 2000)
+    assert max(map(abs, string[:100])) > 0.95 and 0 < max(map(abs, string[-100:])) < 0.9
+
+
+def test_noise() -> None:
+    noise = taken(noiseWhite(42), 5000)
+    assert noise == taken(noiseWhite(42), 5000) and noise != taken(noiseWhite(43), 5000)
+    assert -1 <= min(noise) < -0.9 and 0.9 < max(noise) <= 1 and abs(sum(noise)) < 200
+    held = taken(noiseBLH(1), 20, itertools.repeat(100))
+    assert len(set(held[:10])) == 1 and held[9] != held[10]
+
+
+def test_envelopes() -> None:
+    assert taken(envLine(0, 0.01, 1), 3) == pytest.approx([0, 0.1, 0.2])
+    assert taken(envExpon(1, 0.002, 4), 3) == pytest.approx([1, 2, 4])
+    assert taken(envASR(0.002, 0.006, 0.002), 8) == pytest.approx([0, 0.5, 1, 1, 1, 0.5, 0, 0])
+    assert taken(envExponSeg([1, 4, 1], [0.002, 0.001]), 5) == pytest.approx([1, 2, 4, 1, 1])
+    shaped = taken(envCSEnvlpx(0.01, 0.1, 0.01, tableLinear(64, 0, [(1, 1)]), 0.5, 0.01), 100)
+    assert shaped[0] == 0 and 0.8 < max(shaped) < 1 and shaped[89] == pytest.approx(max(shaped) / 2, abs=0.02)
+    assert shaped[99] == pytest.approx(shaped[89] / 100, rel=0.05)
+
+
+def test_events() -> None:
+    assert [i for i, ev in enumerate(taken(milliseconds, 10, rate=4000.0)) if ev != nothing] == [0, 4, 8]
+    assert [i for i, ev in enumerate(taken(countTime(2, samples), 7)) if ev != nothing] == [2, 4, 6]
+
+
+def test_rendering(tmp_path) -> None:
+    def beep(_d, n, volume, _) = oscFixed(apToHz(n)) * (volume / 127) * constA(1)
+
+    seconds_, sound = renderSF(
+        times(2, a(4, en)) | offset(qn, addVolume(127, a(5, en)).__fmap__(.[0])), [(AcousticGrandPiano, beep)]
+    )
+    assert seconds_ == 0.75
+    xs = taken(sound, 8000, rate=8000.0)
+    assert xs[:2000] == taken(oscFixed(440), 2000, rate=8000.0)
+    # (the second note starts again)
+    assert xs[2000:4000] == xs[:2000] and xs[4000:6000] == taken(oscFixed(880), 2000, rate=8000.0)
+    assert set(xs[6000:]) == {0}
+    assert raised(() => renderSF(instrument(Flute, a(4, en)), [(AcousticGrandPiano, beep)])) `isinstance` ValueError
+
+    path = str(tmp_path / "a.wav")
+    stereo = lift(,)(x => x, x => -3 * x)
+    unIO(outFileNorm(path, 0.1, oscFixed(440).__fmap__(stereo), 8000.0))
+    match unIO(Wav.importFile(Int32, path)):
+        case Right(audio):
+            assert (audio.sampleRate, audio.channelNumber, len(audio.sampleData)) == (8000, 2, 1600)
+            loudest = max(audio.sampleData) / 2**31
+            assert loudest == pytest.approx(0.999, abs=0.001)
+        case other:
+            assert False, other
+    assert maxSample(0.1, oscFixed(440) * 2, 8000.0) == pytest.approx(2, abs=0.01)

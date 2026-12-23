@@ -1,0 +1,204 @@
+"""
+Euterpea.IO.MIDI.ToMidi (the Euterpea package, with ExportMidiFile and
+ToMidi2): MIDI files from music.
+
+    writeMidi("tune.mid", line([c(4, qn), d(4, qn), e(4, hn)]))
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Codec.Midi import (
+    Channel,
+    Message,
+    Midi,
+    MultiTrack,
+    NoteOff,
+    NoteOn,
+    ProgramChange,
+    SingleTrack,
+    TempoChange,
+    Ticks,
+    TicksPerBeat,
+    Track,
+    TrackEnd,
+    exportFile,
+    fromAbsTime,
+    isTrackEnd,
+)
+from prelude.Euterpea.IO.MIDI.GeneralMidi import toGM
+from prelude.Euterpea.IO.MIDI.MEvent import MEvent, Performance, perform
+from prelude.Euterpea.Music import (
+    AcousticBass,
+    AcousticGrandPiano,
+    AcousticGuitarSteel,
+    Flute,
+    InstrumentName,
+    Marimba,
+    Music,
+    Percussion,
+    StringEnsemble1,
+    TenorSax,
+    Vibraphone,
+    Viola,
+    _instruments,
+)
+
+
+type ProgNum = int
+
+#: type UserPatchMap = [(InstrumentName, Channel)]
+type UserPatchMap = (InstrumentName; Channel)[]
+
+
+#: ticks per beat
+division = 96
+
+#: the channel that's for percussion
+_PERCUSSION = 9
+_others: Channel[] = (*range(9), *range(10, 16))
+
+
+def makeGMMap(names: InstrumentName[]) -> UserPatchMap:
+    """
+    makeGMMap :: [InstrumentName] -> UserPatchMap
+    -- with a channel for each of the instruments
+    """
+    melodic = [name for name in names if name != Percussion]
+    if len(melodic) > len(_others):
+        raise ValueError("makeGMMap: too many instruments.")
+    channels = dict(zip(melodic, _others))
+    return [(name, channels.get(name, _PERCUSSION)) for name in names]
+
+
+def upmLookup(patches: UserPatchMap, name: InstrumentName) -> (Channel; ProgNum):
+    """
+    upmLookup :: UserPatchMap -> InstrumentName -> (Channel, ProgNum)
+    """
+    channels = [channel for known, channel in patches if known == name]
+    if not channels:
+        raise ValueError(f"instrument {name.name} not in patch map")
+    return (channels[0], toGM(name))
+
+
+#: defUpm :: UserPatchMap
+defUpm: UserPatchMap = [
+    (AcousticGrandPiano, 0),
+    (Marimba, 1),
+    (Vibraphone, 2),
+    (AcousticBass, 3),
+    (Flute, 4),
+    (TenorSax, 5),
+    (AcousticGuitarSteel, 6),
+    (Viola, 7),
+    (StringEnsemble1, 8),
+    (AcousticGrandPiano, 9),
+]
+
+
+def splitByInst(events: Performance) -> (InstrumentName; Performance)[] =
+    """
+    splitByInst :: [MEvent] -> [(InstrumentName, [MEvent])]
+    """
+    list(collectby(.eInst, events).items())
+
+
+def _ticks(seconds: T.Any) -> Ticks = round(seconds * 2 * division)
+
+
+def _messages(channel: Channel, index: int, event: MEvent) -> (((int; int; int); Message))[]:
+    """
+    A note's start and end, with what puts them in order: a note ends
+    before one that starts then, unless it takes no time.
+    """
+    volume = max(0, min(127, event.eVol))
+    return [
+        ((_ticks(event.eTime), index, 0), NoteOn(channel, event.ePitch, volume)),
+        ((_ticks(event.eTime + event.eDur), index, 1), NoteOff(channel, event.ePitch, volume)),
+    ]
+
+
+def mevsToMessages(patches: UserPatchMap, name: InstrumentName, events: Performance) -> Track[Ticks]:
+    """
+    mevsToMessages :: UserPatchMap -> (InstrumentName, [MEvent]) -> [MidiEvent]
+    -- with times from the start
+    """
+    channel, program = upmLookup(patches, name)
+    notes = [message for i, event in enumerate(events) for message in _messages(channel, i, event)]
+    return [
+        (0, ProgramChange(channel, program)),
+        (0, TempoChange(500_000)),
+        *((when, message) for (when, _, _), message in sorted(notes, key=.[0])),
+    ]
+
+
+def toMidi(events: Performance) -> Midi =
+    """
+    toMidi :: [MEvent] -> Midi
+    """
+    toMidiUPM(defUpm, events)
+
+
+def toMidiUPM(patches: UserPatchMap, events: Performance) -> Midi:
+    """
+    toMidiUPM :: UserPatchMap -> [MEvent] -> Midi
+    -- with those channels, if they have all of the instruments
+    """
+    split = [(resolveInstrumentName(name), found) for name, found in splitByInst(events)]
+    names = [name for name, _ in split]
+    known = {name for name, _ in patches}
+    channels = patches if known.issuperset(names) else makeGMMap(names)
+    return Midi(
+        SingleTrack() if len(split) == 1 else MultiTrack(),
+        TicksPerBeat(division),
+        [fromAbsTime(mevsToMessages(channels, name, found)) for name, found in split],
+    )
+
+
+def resolveInstrumentName(name: InstrumentName) -> InstrumentName:
+    """
+    resolveInstrumentName :: InstrumentName -> InstrumentName
+    -- a custom instrument whose name starts with one of General MIDI's is
+    --  that one (toMidi does this itself, so there's no writeMidi2)
+    """
+    if name.number >= 0:
+        return name
+    first = name.name.split(" ")[0]
+    return next(iter(known for known in _instruments if known.name == first), name)
+
+
+def exportMidiFile(path: str, midi: Midi) -> IO[Unit]:
+    """
+    exportMidiFile :: FilePath -> Midi -> IO ()
+    -- (tracks that don't say where they end do so a beat after)
+    """
+    ended = [
+        track if track and isTrackEnd(track[-1][1]) else [*track, (96, TrackEnd())]
+        for track in midi.tracks
+    ]
+    return exportFile(path, midi._replace(tracks=ended))
+
+
+def writeMidi(path: str, music: Music[T.Any]) -> IO[Unit] =
+    """
+    writeMidi :: ToMusic1 a => FilePath -> Music a -> IO ()
+    """
+    IO(() => toMidi(perform(music))).__bind__(exportMidiFile$(path))
+
+
+__all__ = [
+    "ProgNum",
+    "UserPatchMap",
+    "division",
+    "makeGMMap",
+    "upmLookup",
+    "defUpm",
+    "splitByInst",
+    "mevsToMessages",
+    "toMidi",
+    "toMidiUPM",
+    "resolveInstrumentName",
+    "exportMidiFile",
+    "writeMidi",
+]

@@ -1,0 +1,447 @@
+"""
+Graphics.Rendering.Chart.Geometry (the Chart package): points, paths, and
+transformations of the plane that charts are drawn on, where y goes down.
+
+    moveTo(Point(0, 0)) <> lineTo(Point(10, 0)) <> lineTo_(10, 5) <> close
+
+Functions whose names end with a prime in Haskell end with an underscore here.
+"""
+
+import math
+import typing as T
+
+from prelude.base.classes import mconcat
+
+
+data Point(x: float, y: float):
+    """
+    data Point = Point {p_x :: Double, p_y :: Double}
+    """
+
+
+data Vector(x: float, y: float):
+    """
+    data Vector = Vector {v_x :: Double, v_y :: Double}
+    """
+
+
+type Range = (float; float)
+type RectSize = (float; float)
+
+
+def pointToVec(p: Point) -> Vector =
+    """
+    pointToVec :: Point -> Vector
+    """
+    Vector(p.x, p.y)
+
+
+def vangle(v: Vector) -> float =
+    """
+    vangle :: Vector -> Double
+    -- between -pi/2 and 3*pi/2
+    """
+    math.atan2(v.y, v.x) + (2 * math.pi if v.x < 0 and v.y < 0 else 0)
+
+
+def vlen(v: Vector) -> float =
+    """
+    vlen :: Vector -> Double
+    """
+    math.hypot(v.x, v.y)
+
+
+def vscale(c: float, v: Vector) -> Vector =
+    """
+    vscale :: Double -> Vector -> Vector
+    """
+    Vector(v.x * c, v.y * c)
+
+
+def pvadd(p: Point, v: Vector) -> Point =
+    """
+    pvadd :: Point -> Vector -> Point
+    """
+    Point(p.x + v.x, p.y + v.y)
+
+
+def pvsub(p: Point, v: Vector) -> Point =
+    """
+    pvsub :: Point -> Vector -> Point
+    """
+    Point(p.x - v.x, p.y - v.y)
+
+
+def psub(p: Point, q: Point) -> Vector =
+    """
+    psub :: Point -> Point -> Vector
+    -- the way from q to p
+    """
+    Vector(p.x - q.x, p.y - q.y)
+
+
+union Limit[A]:
+    """
+    data Limit a = LMin | LValue a | LMax
+    -- a value, or one of the ends of the axis that it's on
+    """
+    data LMin()
+    data LValue(value: A)
+    data LMax()
+
+
+type PointMapFn[X, Y] = (Limit[X], Limit[Y]) -> Point
+
+
+data Rect(start: Point, end: Point):
+    """
+    data Rect = Rect Point Point
+    -- from its top left corner to its bottom right one
+    """
+
+
+union RectEdge:
+    """
+    data RectEdge = E_Top | E_Bottom | E_Left | E_Right
+    """
+    data E_Top()
+    data E_Bottom()
+    data E_Left()
+    data E_Right()
+
+
+def mkrect(left: Point, top: Point, right: Point, bottom: Point) -> Rect =
+    """
+    mkrect :: Point -> Point -> Point -> Point -> Rect
+    -- with a point on each of its sides
+    """
+    Rect(Point(left.x, top.y), Point(right.x, bottom.y))
+
+
+def within(p: Point, r: Rect) -> bool =
+    """
+    within :: Point -> Rect -> Bool
+    """
+    r.start.x <= p.x <= r.end.x and r.start.y <= p.y <= r.end.y
+
+
+case def intersectRect:
+    """
+    intersectRect :: Limit Rect -> Limit Rect -> Limit Rect
+    -- LMax is everything, and LMin is nothing
+    """
+    type(a: Limit[Rect], b: Limit[Rect]) -> Limit[Rect]
+    case(LMax(), b) = b
+    case(a, LMax()) = a
+    case(LValue(a), LValue(b)):
+        start = Point(max(a.start.x, b.start.x), max(a.start.y, b.start.y))
+        end = Point(min(a.end.x, b.end.x), min(a.end.y, b.end.y))
+        return LMin() if end.x < start.x or end.y < start.y else LValue(Rect(start, end))
+    case(_, _) = LMin()
+
+
+# Paths:
+
+
+union PathStep:
+    """
+    -- Haskell's constructors of Path, without the rest of the path
+    """
+    data MoveTo(point: Point)
+    data LineTo(point: Point)
+    data Arc(centre: Point, radius: float, start: float, end: float)
+    data ArcNeg(centre: Point, radius: float, start: float, end: float)
+    data Close()
+
+
+data Path(steps: T.Tuple[PathStep, ...]):
+    """
+    data Path = MoveTo Point Path | LineTo Point Path | Arc … | ArcNeg … | End | Close
+    -- the steps of drawing something. Unlike in Haskell, there can be more
+    --  after it's closed
+    """
+    def __mappend__(self, other: Path) -> Path = Path(self.steps + other.steps)
+
+    def __mconcat__(self, others: Path$[]) -> Path = Path(tuple(flatten(p.steps for p in (self, *others))))
+
+    @staticmethod
+    def __mempty__() -> Path = Path(())
+
+
+def moveTo(p: Point) -> Path =
+    """
+    moveTo :: Point -> Path
+    """
+    Path((MoveTo(p),))
+
+
+def moveTo_(x: float, y: float) -> Path =
+    """
+    moveTo' :: Double -> Double -> Path
+    """
+    moveTo(Point(x, y))
+
+
+def lineTo(p: Point) -> Path =
+    """
+    lineTo :: Point -> Path
+    """
+    Path((LineTo(p),))
+
+
+def lineTo_(x: float, y: float) -> Path =
+    """
+    lineTo' :: Double -> Double -> Path
+    """
+    lineTo(Point(x, y))
+
+
+def arc(centre: Point, radius: float, start: float, end: float) -> Path =
+    """
+    arc :: Point -> Double -> Double -> Double -> Path
+    -- from one angle to another, in radians and clockwise (as y goes down),
+    --  after a line to its start if the path has already begun
+    """
+    Path((Arc(centre, radius, start, end),))
+
+
+def arc_(x: float, y: float, radius: float, start: float, end: float) -> Path =
+    """
+    arc' :: Double -> Double -> Double -> Double -> Double -> Path
+    """
+    arc(Point(x, y), radius, start, end)
+
+
+def arcNeg(centre: Point, radius: float, start: float, end: float) -> Path =
+    """
+    arcNeg :: Point -> Double -> Double -> Double -> Path
+    -- an arc that goes the other way
+    """
+    Path((ArcNeg(centre, radius, start, end),))
+
+
+def arcNeg_(x: float, y: float, radius: float, start: float, end: float) -> Path =
+    """
+    arcNeg' :: Double -> Double -> Double -> Double -> Double -> Path
+    """
+    arcNeg(Point(x, y), radius, start, end)
+
+
+#: close :: Path
+#: -- a line back to where the path started
+close: Path = Path((Close(),))
+
+
+def polyline(points: Point$[]) -> Path =
+    """
+    -- lines from each point to the next
+    """
+    Path(tuple(MoveTo(p) if i == 0 else LineTo(p) for i, p in enumerate(points)))
+
+
+def rectPath(r: Rect) -> Path =
+    """
+    rectPath :: Rect -> Path
+    """
+    polyline([r.start, Point(r.start.x, r.end.y), r.end, Point(r.end.x, r.start.y)]).__mappend__(close)
+
+
+def foldPath(
+    move_to: Point -> T.Any,
+    line_to: Point -> T.Any,
+    arc_to: (Point, float, float, float) -> T.Any,
+    arc_neg_to: (Point, float, float, float) -> T.Any,
+    closed: T.Any,
+    path: Path,
+) -> T.Any:
+    """
+    foldPath :: Monoid m => (Point -> m) -> (Point -> m) -> (Point -> Double -> Double -> Double -> m) -> (Point -> Double -> Double -> Double -> m) -> m -> Path -> m
+    """
+
+    case def folded:
+        type(step: PathStep) -> T.Any
+        case(MoveTo(p)) = move_to(p)
+        case(LineTo(p)) = line_to(p)
+        case(Arc(c, r, start, end)) = arc_to(c, r, start, end)
+        case(ArcNeg(c, r, start, end)) = arc_neg_to(c, r, start, end)
+        case(Close()) = closed
+
+    return mconcat(folded(step) for step in path.steps)
+
+
+def _on_circle(centre: Point, radius: float, angle: float) -> Point =
+    Point(centre.x + radius * math.cos(angle), centre.y + radius * math.sin(angle))
+
+
+def makeLinesExplicit(path: Path) -> Path:
+    """
+    makeLinesExplicit :: Path -> Path
+    -- with the lines to where arcs start
+    """
+
+    case def explicit:
+        type(i: int, step: PathStep) -> PathStep[]
+        case(
+            i, (Arc(c, r, start, _) or ArcNeg(c, r, start, _)) as step if i > 0
+        ) = [LineTo(_on_circle(c, r, start)), step]
+        case(_, step) = [step]
+
+    return Path(tuple(flatten(explicit(i, step) for i, step in enumerate(path.steps))))
+
+
+# Transformations:
+
+
+data Matrix(xx: float, yx: float, xy: float, yy: float, x0: float, y0: float):
+    """
+    data Matrix = Matrix {xx, yx, xy, yy, x0, y0 :: Double}
+    -- where a * b does a first
+    """
+
+    def __mul__(self, other: Matrix) -> Matrix =
+        Matrix(
+            self.xx * other.xx + self.yx * other.xy,
+            self.xx * other.yx + self.yx * other.yy,
+            self.xy * other.xx + self.yy * other.xy,
+            self.xy * other.yx + self.yy * other.yy,
+            self.x0 * other.xx + self.y0 * other.xy + other.x0,
+            self.x0 * other.yx + self.y0 * other.yy + other.y0,
+        )
+
+
+#: identity :: Matrix
+identity: Matrix = Matrix(1, 0, 0, 1, 0, 0)
+
+
+def translate(v: Vector, m: Matrix = identity) -> Matrix =
+    """
+    translate :: Vector -> Matrix -> Matrix
+    -- m, and then moving by v
+    """
+    m * Matrix(1, 0, 0, 1, v.x, v.y)
+
+
+def scale(v: Vector, m: Matrix = identity) -> Matrix =
+    """
+    scale :: Vector -> Matrix -> Matrix
+    """
+    m * Matrix(v.x, 0, 0, v.y, 0, 0)
+
+
+def rotate(angle: float, m: Matrix = identity) -> Matrix:
+    """
+    rotate :: Double -> Matrix -> Matrix
+    -- by an angle in radians, clockwise
+    """
+    s, c = math.sin(angle), math.cos(angle)
+    return m * Matrix(c, s, -s, c, 0, 0)
+
+
+def scalarMultiply(k: float, m: Matrix) -> Matrix =
+    """
+    scalarMultiply :: Double -> Matrix -> Matrix
+    """
+    Matrix(*map((.*k), tuple(m)))
+
+
+def adjoint(m: Matrix) -> Matrix =
+    """
+    adjoint :: Matrix -> Matrix
+    """
+    Matrix(m.yy, -m.yx, -m.xy, m.xx, m.xy * m.y0 - m.yy * m.x0, m.yx * m.x0 - m.xx * m.y0)
+
+
+def invert(m: Matrix) -> Matrix =
+    """
+    invert :: Matrix -> Matrix
+    """
+    scalarMultiply(1 / (m.xx * m.yy - m.yx * m.xy), adjoint(m))
+
+
+def transformP(m: Matrix, p: Point) -> Point =
+    """
+    transformP :: Matrix -> Point -> Point
+    """
+    Point(m.xx * p.x + m.xy * p.y + m.x0, m.yx * p.x + m.yy * p.y + m.y0)
+
+
+def rotateP(angle: float, p: Point) -> Point =
+    """
+    rotateP :: Double -> Point -> Point
+    """
+    transformP(rotate(angle), p)
+
+
+def scaleP(v: Vector, p: Point) -> Point =
+    """
+    scaleP :: Vector -> Point -> Point
+    """
+    transformP(scale(v), p)
+
+
+def translateP(v: Vector, p: Point) -> Point =
+    """
+    translateP :: Vector -> Point -> Point
+    """
+    pvadd(p, v)
+
+
+__all__ = [
+    "Point",
+    "Vector",
+    "Range",
+    "RectSize",
+    "pointToVec",
+    "vangle",
+    "vlen",
+    "vscale",
+    "pvadd",
+    "pvsub",
+    "psub",
+    "Limit",
+    "LMin",
+    "LValue",
+    "LMax",
+    "PointMapFn",
+    "Rect",
+    "RectEdge",
+    "E_Top",
+    "E_Bottom",
+    "E_Left",
+    "E_Right",
+    "mkrect",
+    "within",
+    "intersectRect",
+    "PathStep",
+    "MoveTo",
+    "LineTo",
+    "Arc",
+    "ArcNeg",
+    "Close",
+    "Path",
+    "moveTo",
+    "moveTo_",
+    "lineTo",
+    "lineTo_",
+    "arc",
+    "arc_",
+    "arcNeg",
+    "arcNeg_",
+    "close",
+    "polyline",
+    "rectPath",
+    "foldPath",
+    "makeLinesExplicit",
+    "Matrix",
+    "identity",
+    "translate",
+    "scale",
+    "rotate",
+    "scalarMultiply",
+    "adjoint",
+    "invert",
+    "transformP",
+    "rotateP",
+    "scaleP",
+    "translateP",
+]

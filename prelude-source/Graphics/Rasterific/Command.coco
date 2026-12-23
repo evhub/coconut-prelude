@@ -1,0 +1,144 @@
+"""
+Graphics.Rasterific.Command: what a Drawing is, which is a list of commands, and
+the textures that shapes are filled with.
+"""
+
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.classes import asTypeOf, Monadic
+from prelude.base.types import Unit
+from prelude.Codec.Picture.Types import Image
+from prelude.Graphics.Rasterific.Transformations import Transformation
+from prelude.Graphics.Rasterific.Types import (
+    Cap,
+    DashPattern,
+    FillMethod,
+    Join,
+    Line,
+    Path,
+    Point,
+    Primitive,
+    Sampler,
+)
+from prelude.Graphics.Text.TrueType import Font, PointSize
+
+#: type Gradient px = [(Float, px)]
+#: -- colors, and where they are from 0 to 1, in order
+type Gradient = (float; T.Any)[]
+
+#: type ShaderFunction px = Float -> Float -> px
+type ShaderFunction = (float, float) -> T.Any
+
+
+union Texture[P]:
+    """
+    data Texture px
+    -- the color of each point. The functions that make them are in
+    --  prelude.Graphics.Rasterific.Texture
+    """
+    data SolidTexture(px: P)
+    data LinearGradientTexture(gradient: Gradient, line: Line)
+    data RadialGradientTexture(gradient: Gradient, center: Point, radius: float)
+    data RadialGradientWithFocusTexture(gradient: Gradient, center: Point, radius: float, focus: Point)
+    data WithSampler(sampler: Sampler, texture: Texture[P])
+    data WithTextureTransform(transformation: Transformation, texture: Texture[P])
+    data SampledTexture(image: Image[P])
+    data RawTexture(image: Image[P])
+    data ShaderTexture(shader: ShaderFunction)
+    data ModulateTexture(texture: Texture[P], by: Texture[T.Any])
+    data AlphaModulateTexture(texture: Texture[P], by: Texture[T.Any])
+    data PatternTexture(width: int, height: int, background: P, drawing: Drawing[T.Any], image: Image[P])
+
+
+data TextRange(textFont: Font, textSize: PointSize, text: str, textTexture: Texture[T.Any] | None = None):
+    """
+    data TextRange px = TextRange
+        {_textFont :: Font, _textSize :: PointSize, _text :: String, _textTexture :: Maybe (Texture px)}
+    -- some text, whose texture is None if it's what everything else has
+    """
+
+
+union DrawCommand:
+    """
+    data DrawCommand px next
+    """
+    data Fill(method: FillMethod, prims: Primitive[])
+    data Stroke(width: float, join: Join, caps: (Cap; Cap), prims: Primitive[])
+    data DashedStroke(offset: float, pattern: DashPattern, width: float, join: Join, caps: (Cap; Cap), prims: Primitive[])
+    data TextFill(point: Point, texts: TextRange[])
+    data SetTexture(texture: Texture[T.Any], drawing: Drawing[T.Any])
+    data WithGlobalOpacity(opacity: int, drawing: Drawing[T.Any])
+    data WithClipping(path: Drawing[T.Any], drawing: Drawing[T.Any])
+    data WithTransform(transformation: Transformation, drawing: Drawing[T.Any])
+    data WithPathOrientation(path: Path, baseline: float, drawing: Drawing[T.Any])
+
+
+class _Commands(Rope):
+    """Lists of commands, that are joined in constant time."""
+    _empty = ()
+
+    def build(self) -> T.Tuple[DrawCommand, ...] = tuple(self.chunks() |> flatten)
+
+
+data Drawing[A](commands: _Commands, result: A) from Monadic[A]:
+    """
+    type Drawing px = F (DrawCommand px)
+    -- things that are drawn on top of each other. It's a Monad, so that they
+    --  can be in a do block, and a Monoid, so that they can be joined with <>
+    --  or mconcat
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Drawing[B] = Drawing(_Commands(()), x)
+
+    def __fmap__[B](self, func: A -> B) -> Drawing[B] = Drawing(self.commands, func(self.result))
+
+    def __bind__[B](self, func: A -> Drawing[B]) -> Drawing[B]:
+        after: Drawing[B] = T.cast(T.Any, asTypeOf)(func(self.result), self)
+        return Drawing(self.commands.__mappend__(after.commands), after.result)
+
+    @classmethod
+    def __mempty__(cls) -> Drawing[Unit] = Drawing(_Commands(()), ())
+
+    def __mappend__(self, other: Drawing[A]) -> Drawing[A] =
+        Drawing(self.commands.__mappend__(other.commands), other.result)
+
+    def __repr__(self) -> str = f"<Drawing {list(self.commands.build())!r}>"
+
+
+def drawCommand(command: DrawCommand) -> Drawing[Unit] =
+    """A Drawing with one command."""
+    Drawing(_Commands((command,)), ())
+
+
+__all__ = [
+    "Gradient",
+    "ShaderFunction",
+    "Texture",
+    "SolidTexture",
+    "LinearGradientTexture",
+    "RadialGradientTexture",
+    "RadialGradientWithFocusTexture",
+    "WithSampler",
+    "WithTextureTransform",
+    "SampledTexture",
+    "RawTexture",
+    "ShaderTexture",
+    "ModulateTexture",
+    "AlphaModulateTexture",
+    "PatternTexture",
+    "TextRange",
+    "DrawCommand",
+    "Fill",
+    "Stroke",
+    "DashedStroke",
+    "TextFill",
+    "SetTexture",
+    "WithGlobalOpacity",
+    "WithClipping",
+    "WithTransform",
+    "WithPathOrientation",
+    "Drawing",
+    "drawCommand",
+]

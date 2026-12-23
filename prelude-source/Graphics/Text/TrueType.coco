@@ -1,0 +1,647 @@
+"""
+Graphics.Text.TrueType (the FontyFruity package): the outlines of letters, from
+the files of TrueType fonts.
+
+    match unIO(loadFontFile("DejaVuSans.ttf")):
+        case Right(font):
+            contours = getStringCurveAtPoint(96, (0, 0), [(font, PointSize(12), "Hello")])
+
+Each letter is a list of contours, and each contour is a list of points: one
+that it goes through, one that it bends towards, one that it goes through, and
+so on, until it's back at the first one. y goes down, as it does in images.
+
+Nothing in a font is read until it's needed, since most of it never is. Fonts
+whose outlines are cubic curves (which are most files that end in .otf) aren't
+TrueType fonts, and are errors.
+"""
+
+import os
+import re
+import typing as T
+from functools import cached_property as _cached_property
+from struct import calcsize, error as StructError, unpack_from
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+from prelude.util import deriving
+
+type Dpi = int
+
+type Contour = T.List[(float; float)]
+
+
+data PointSize(getPointSize: float):
+    """newtype PointSize = PointSize {getPointSize :: Float}"""
+
+
+deriving("Ord", "Read")(PointSize)
+
+
+data FontStyle(fontStyleBold: bool = False, fontStyleItalic: bool = False):
+    """data FontStyle = FontStyle {_fontStyleBold, _fontStyleItalic :: !Bool}"""
+
+
+deriving("Ord", "Read")(FontStyle)
+
+
+data CompositeScaling(a: float, b: float, c: float, d: float):
+    """
+    data CompositeScaling = CompositeScaling {_a, _b, _c, _d :: !Int16}
+    -- how a part of a letter is scaled: x is a * x + c * y, and y is
+    --  b * x + d * y (as floats, rather than Haskell's 16384ths)
+    """
+
+
+data RawGlyph(rawGlyphCompositionScale: CompositeScaling[], rawGlyphIndex: int, rawGlyphContour: T.List[Contour]):
+    """
+    data RawGlyph = RawGlyph
+        { _rawGlyphCompositionScale :: ![CompositeScaling]
+        , _rawGlyphIndex :: !Int
+        , _rawGlyphContour :: ![Vector (Int16, Int16)]
+        }
+    -- a part of a letter, before it's scaled. y goes up
+    """
+
+
+data BoundingBox(xMin: float, yMin: float, xMax: float, yMax: float, baselineHeight: float = 0.0):
+    """
+    data BoundingBox = BoundingBox {_xMin, _yMin, _xMax, _yMax, _baselineHeight :: !Float}
+    -- of some text, relative to where its baseline starts. y goes up
+    """
+
+
+data FontDescriptor(descriptorFamilyName: str, descriptorStyle: FontStyle = FontStyle()):
+    """data FontDescriptor = FontDescriptor {_descriptorFamilyName :: !Text, _descriptorStyle :: !FontStyle}"""
+
+
+deriving("Ord", "Read")(FontDescriptor)
+
+
+data FontCache(fonts: T.Mapping[FontDescriptor, str]):
+    """
+    newtype FontCache = FontCache (Map FontDescriptor FilePath)
+    -- where fonts are
+    """
+
+
+class FontError(ValueError):
+    """What decodeFont turns into a Left."""
+
+
+data _Glyph(box: float[], content: T.Any):
+    """What's drawn is contours, or a list of (the index of another glyph, its scaling, and its offset)."""
+
+
+_EMPTY = _Glyph((0, 0, 0, 0), ([], []))
+
+
+class Font:
+    """
+    data Font
+    -- the tables that are in a font's file
+    """
+
+    def __init__(self, tables: T.Mapping[bytes, bytes]) -> None:
+        self._tables = tables  # NOQA (initialization)
+
+    def __repr__(self) -> str = f"<Font {self._family!r}>"
+
+    def _table(self, name: str) -> bytes:
+        if name.encode() not in self._tables:
+            raise FontError(f"Table not found {name}")
+        return self._tables[name.encode()]
+
+    @_cached_property
+    def _head(self) -> (int; int; int):
+        """The units in an em, the style, and how the places of glyphs are written."""
+        head = self._table("head")
+        return (*unpack_from(">H", head, 18), *unpack_from(">H", head, 44), *unpack_from(">h", head, 50))
+
+    @_cached_property
+    def _count(self) -> int = unpack_from(">H", self._table("maxp"), 4)[0]
+
+    @_cached_property
+    def _places(self) -> int[]:
+        """Where each glyph starts, and where the last one ends."""
+        loca, size = self._table("loca"), self._count + 1
+        return (
+            [x * 2 for x in unpack_from(f">{size}H", loca)] if self._head[2] == 0 else unpack_from(f">{size}I", loca)
+        )
+
+    @_cached_property
+    def _metrics(self) -> T.List[(int; int)]:
+        """How far to move after each glyph, and how far from its start its outline is."""
+        long_count, = unpack_from(">H", self._table("hhea"), 34)
+        hmtx, short_count = self._table("hmtx"), max(0, self._count - long_count)
+        both = unpack_from(">" + "Hh" * long_count, hmtx)
+        # (some fonts leave out the last few)
+        shorts = unpack_from(f">{min(short_count, (len(hmtx) - 4 * long_count) // 2)}h", hmtx, 4 * long_count)
+        return list(zip(both[::2], both[1::2])) + [(both[-2], bearing) for bearing in shorts]
+
+    @_cached_property
+    def _height(self) -> (int; int):
+        """How far letters go above the baseline, and below it."""
+        ascent, descent = unpack_from(">hh", self._table("hhea"), 4)
+        return (ascent, abs(descent))
+
+    @_cached_property
+    def _characters(self) -> int -> int = _character_map(self._table("cmap"))
+
+    @_cached_property
+    def _family(self) -> str = _family_name(self._tables.get(b"name", b""))
+
+    def _index(self, char: str) -> int:
+        """Which glyph is a character's: 0 if there isn't one."""
+        index = self._characters(ord(char))
+        return index if index < self._count else 0
+
+    def _advance(self, index: int) -> (int; int) =
+        self._metrics[index] if index < len(self._metrics) else (self._metrics[-1][0], int(self._glyph(index).box[0]))
+
+    @_cached_property
+    def _glyph(self) -> int -> _Glyph = memoize()(index => _read_glyph(self, index))
+
+
+# Reading tables:
+
+
+def _read_tables(raw: bytes) -> T.Mapping[bytes, bytes]:
+    """The tables in a file, or in the first font of a file with several."""
+    start = unpack_from(">I", raw, 12)[0] if raw[:4] == b"ttcf" else 0
+    if raw[start : start + 4] == b"OTTO":
+        raise FontError("The font has cubic outlines, which aren't supported")
+    if raw[start : start + 4] not in (b"\0\1\0\0", b"true"):
+        raise FontError("Not a TrueType font")
+    entries = [unpack_from(">4sIII", raw, start + 12 + 16 * i) for i in range(unpack_from(">H", raw, start + 4)[0])]
+    return frozendict({name: raw[offset : offset + size] for name, _, offset, size in entries})
+
+
+case def _character_map:
+    """From a character's code to the number of its glyph."""
+    type(cmap: bytes) -> int -> int
+    case(cmap):
+        records = {unpack_from(">HHI", cmap, 4 + 8 * i) for i in range(unpack_from(">H", cmap, 2)[0])}
+        # (the ones for all of Unicode first, then those for its first 65536 characters, and then the old ones)
+        ranked = sorted(records, key=record => (
+            {(3, 10): 0, (0, 4): 1, (0, 6): 1, (3, 1): 2, (0, 3): 2}.get(record[:2], 4 if record[0] == 1 else 3)
+        ))
+        found = [
+            _coded(platform, encoding, table)
+            for platform, encoding, offset in ranked
+            for table in [_subtable(cmap[offset:])]
+            if table is not None
+        ]
+        return code => next(filter(ident, (table(code) for table in found)), 0)
+
+
+case def _coded:
+    """A table of the characters of an encoding, as one of Unicode's."""
+    type(platform: int, encoding: int, table: int -> int) -> int -> int
+    case(1, _, table):
+        def look(code: int) -> int:
+            old = chr(code).encode("mac-roman", "ignore")
+            return table(old[0]) if old else 0
+
+        return look
+    # (symbols are at the end of a private part of Unicode)
+    case(3, 0, table) = code => table(code) or (table(0xF000 + code) if code < 256 else 0)
+    case(_, _, table) = table
+
+
+case def _subtable:
+    """One of the tables of characters, if it's in a format that's known."""
+    type(table: bytes) -> (int -> int) | None
+    case(table if table[:2] == b"\0\0") = code => table[6 + code] if code < 256 else 0
+    case(table if table[:2] == b"\0\4") = _segments(table)
+    case(table if table[:2] == b"\0\6"):
+        first, size = unpack_from(">HH", table, 6)
+        glyphs = unpack_from(f">{size}H", table, 10)
+        return code => glyphs[code - first] if first <= code < first + size else 0
+    case(table if table[:2] == b"\0\x0c"):
+        groups = [unpack_from(">III", table, 16 + 12 * i) for i in range(unpack_from(">I", table, 12)[0])]
+        return code => next((glyph + code - first for first, end, glyph in groups if first <= code <= end), 0)
+    case(_) = None
+
+
+def _segments(table: bytes) -> int -> int:
+    """Format 4: runs of characters."""
+    size, = unpack_from(">H", table, 6)
+    ends = unpack_from(f">{size // 2}H", table, 14)
+    starts, deltas, offsets = (unpack_from(f">{size // 2}H", table, 16 + size * i) for i in (1, 2, 3))
+
+    def look(code: int) -> int:
+        found = next((i for i, end in enumerate(ends) if code <= end), None)
+        if found is None or starts[found] > code:
+            return 0
+        elif offsets[found] == 0:
+            return (code + deltas[found]) % 65536
+        # (offsets are from where they are themselves)
+        place = 16 + size * 3 + 2 * found + offsets[found] + 2 * (code - starts[found])
+        glyph, = unpack_from(">H", table, place)
+        return (glyph + deltas[found]) % 65536 if glyph else 0
+
+    return look
+
+
+def _family_name(table: bytes) -> str:
+    """The name that a font's family has in the first of FontyFruity's places that's there."""
+    if not table:
+        return ""
+    amount, strings = unpack_from(">HH", table, 2)
+    records = [unpack_from(">HHHHHH", table, 6 + 12 * i) for i in range(amount)]
+    # (for Windows, English is chosen over other languages)
+    named = {
+        (platform, encoding): (table[strings + offset : strings + offset + size], platform)
+        for platform, encoding, language, name, size, offset in sorted(records, key=record => record[2] == 0x409)
+        if name == 1
+    }
+    order = [(0, 3), (0, 4), (3, 1), (3, 10), (1, 0), (3, 0)]
+    return next(
+        (
+            text.decode("mac-roman" if platform == 1 else "utf-16-be", "replace")
+            for text, platform in (named[key] for key in order if key in named)
+        ),
+        "",
+    )
+
+
+def _read_glyph(font: Font, index: int) -> _Glyph:
+    start, end = font._places[index : index + 2]
+    if end <= start:
+        return _EMPTY
+    raw = font._table("glyf")[start:end]
+    amount, *box = unpack_from(">hhhhh", raw)
+    return _Glyph(box, (_simple(raw, amount), []) if amount >= 0 else ([], _parts(raw, 10) |> list))
+
+
+def _simple(raw: bytes, amount: int) -> T.List[Contour]:
+    """The contours of a glyph that isn't made of others."""
+    if amount == 0:
+        return []
+    ends = unpack_from(f">{amount}H", raw, 10)
+    after = 12 + 2 * amount + unpack_from(">H", raw, 10 + 2 * amount)[0]
+    total = ends[-1] + 1
+    flags, xs_at = _flags(raw, total, after)
+    xs, ys_at = _coordinates(raw, flags, xs_at, 0x02, 0x10)
+    ys, _ = _coordinates(raw, flags, ys_at, 0x04, 0x20)
+    points = [(flag & 1 == 1, x, y) for flag, x, y in zip(flags, xs, ys)]
+    return [
+        _flat(points[first:end])
+        for first, end in zip([0, *(end + 1 for end in ends)], (end + 1 for end in ends))
+        if first < end
+    ]
+
+
+def _flags(raw: bytes, total: int, at: int) -> (int[]; int):
+    """The flags of each point, some of which are repeated, and where they end."""
+
+    def step(state: (int; int)) -> (int; int):
+        here, done = state
+        return (here + 2, done + raw[here + 1] + 1) if raw[here] & 8 else (here + 1, done + 1)
+
+    steps: T.List[(int; int)] = (
+        iterate(step, (at, 0))
+        |> takewhile$(state => state[1] < total)
+        |> list
+    )
+    place, _ = steps[-1]
+    runs = [(raw[here], raw[here + 1] + 1 if raw[here] & 8 else 1) for here, _ in steps]
+    return ([flag for flag, times in runs for _ in range(times)][:total], place + (2 if raw[place] & 8 else 1))
+
+
+def _coordinates(raw: bytes, flags: int[], at: int, short: int, same: int) -> (int[]; int):
+    """The xs or ys of points, each of which is written as a difference from the last, and where they end."""
+    sizes = [1 if flag & short else 0 if flag & same else 2 for flag in flags]
+    places = scan((+), sizes, at) |> list
+    moves = (
+        (raw[place] if flag & same else -raw[place]) if size == 1 else unpack_from(">h", raw, place)[0] if size else 0
+        for flag, size, place in zip(flags, sizes, places)
+    )
+    return (list(scan((+), moves)), places[-1])
+
+
+def _parts(raw: bytes, at: int) -> (int; CompositeScaling; bool; int; int)$[]:
+    """The glyphs that one is made of: which they are, how to scale them, whether their arguments are offsets, and those."""
+    flags, index = unpack_from(">HH", raw, at)
+    form = ">hh" if flags & 1 else ">bb"
+    first, second = unpack_from(form, raw, at + 4)
+    scale_at = at + 4 + calcsize(form)
+    amount = 1 if flags & 0x08 else 2 if flags & 0x40 else 4 if flags & 0x80 else 0
+    scales = [x / 0x4000 for x in unpack_from(f">{amount}h", raw, scale_at)]
+    part = (index, _scaling(scales), flags & 2 == 2, first, second)
+    return [part] :: (_parts(raw, scale_at + 2 * amount) if flags & 0x20 else [])
+
+
+case def _scaling:
+    type(scales: float[]) -> CompositeScaling
+    case([]) = CompositeScaling(1, 0, 0, 1)
+    case([x]) = CompositeScaling(x, 0, 0, x)
+    case([x, y]) = CompositeScaling(x, 0, 0, y)
+    case(scales) = CompositeScaling(*scales)
+
+
+def _flat(points: (bool; int; int)[]) -> Contour:
+    """
+    A contour whose points are on it and beside it by turns, from one with flags:
+    there's a point in the middle of any two that are next to each other and the same.
+    """
+    middle = (one, other) => ((one[1] + other[1]) / 2, (one[2] + other[2]) / 2)
+    pairs = zip(points, [*points[1:], points[0]])
+    filled = [
+        place
+        for one, other in pairs
+        for place in ([one[1:], middle(one, other)] if one[0] == other[0] else [one[1:]])
+    ]
+    turned = filled if points[0][0] else [filled[-1], *filled[:-1]]
+    return [*turned, turned[0]]
+
+
+# Fonts:
+
+
+def decodeFont(raw: bytes) -> Either[str, Font]:
+    """
+    decodeFont :: ByteString -> Either String Font
+    """
+    try:
+        font = Font(_read_tables(raw))
+        # (so that a font that's missing anything is an error here)
+        _ = (font._head, font._places, font._metrics, font._characters, font._table("glyf"))
+    except FontError as err:
+        return Left(str(err))
+    except (StructError, IndexError) as err:
+        return Left(f"The font is damaged: {err}")
+    return Right(font)
+
+
+def loadFontFile(path: str) -> IO[Either[str, Font]]:
+    """
+    loadFontFile :: FilePath -> IO (Either String Font)
+    """
+
+    def load() -> Either[str, Font]:
+        with open(path, "rb") as file:
+            return decodeFont(file.read())
+
+    return IO(load)
+
+
+def unitsPerEm(font: Font) -> int =
+    """
+    unitsPerEm :: Font -> Word16
+    -- how many units, which a RawGlyph's points are in, there are in the
+    --  size of the font
+    """
+    font._head[0]
+
+
+def isPlaceholder(font: Font, char: str) -> bool =
+    """
+    isPlaceholder :: Font -> Char -> Bool
+    -- whether the font doesn't have a character
+    """
+    font._index(char) == 0
+
+
+def pointInPixelAtDpi(size: PointSize, dpi: Dpi) -> float =
+    """
+    pointInPixelAtDpi :: PointSize -> Dpi -> Float
+    -- a size in pixels
+    """
+    size.getPointSize * dpi / 72
+
+
+def pixelSizeInPointAtDpi(pixels: float, dpi: Dpi) -> PointSize =
+    """
+    pixelSizeInPointAtDpi :: Float -> Dpi -> PointSize
+    """
+    PointSize(pixels * 72 / dpi)
+
+
+# Letters:
+
+
+def getCharacterGlyphsAndMetrics(font: Font, char: str) -> (float; T.List[RawGlyph]):
+    """
+    getCharacterGlyphsAndMetrics :: Font -> Char -> (Float, Vector RawGlyph)
+    -- how far to move after a letter, and its parts
+    """
+    index = font._index(char)
+    return (float(font._advance(index)[0]), _raw(font, index, ()))
+
+
+def _raw(font: Font, index: int, scales: T.Tuple[CompositeScaling, ...]) -> T.List[RawGlyph]:
+    contours, parts = font._glyph(index).content
+    simple = [RawGlyph(scales, index, contours)] if contours else []
+    return simple + [raw for part, scale, *_ in parts for raw in _raw(font, part, (*scales, scale))]
+
+
+def _contours(font: Font, index: int) -> T.List[Contour]:
+    """The contours of a glyph, in the font's units, with its parts where they belong."""
+    contours, parts = font._glyph(index).content
+    return reduce((done, part) => done + _placed(font, done, part), parts, contours)
+
+
+def _placed(font: Font, before: T.List[Contour], part: (int; CompositeScaling; bool; int; int)) -> T.List[Contour]:
+    """
+    A part of a glyph, which is moved by an offset, or so that one of its
+    points is where one of the points before it is.
+    """
+    index, scale, is_offset, first, second = part
+    a, b, c, d = scale
+    scaled = [[(a * x + c * y, b * x + d * y) for x, y in contour] for contour in _contours(font, index)]
+    (x1, y1), (x0, y0) = (
+        ((first, second), (0, 0))
+        if is_offset
+        else ((flatten(before) |> list)[first], (flatten(scaled) |> list)[second])
+    )
+    return [[(x + x1 - x0, y + y1 - y0) for x, y in contour] for contour in scaled]
+
+
+def getStringCurveAtPoint(dpi: Dpi, start: (float; float), texts: (Font; PointSize; str)[]) -> T.List[T.List[Contour]]:
+    """
+    getStringCurveAtPoint
+        :: Dpi -> (Float, Float) -> [(Font, PointSize, String)] -> [[Vector (Float, Float)]]
+    -- the contours of each letter of some texts, one after another, in
+    --  pixels, with the start of the baseline at a point
+    """
+    letters = [
+        (font, pointInPixelAtDpi(size, dpi) / unitsPerEm(font), font._index(char))
+        for font, size, text in texts for char in text
+    ]
+    xs = scan((+), (font._advance(index)[0] * scale for font, scale, index in letters), start[0])
+    return [_letter(font, scale, index, x, start[1]) for (font, scale, index), x in zip(letters, xs)]
+
+
+def _letter(font: Font, scale: float, index: int, x: float, y: float) -> T.List[Contour]:
+    # (an outline is moved so that its left is where the metrics say, which nearly always is where it was)
+    shift = font._advance(index)[1] - font._glyph(index).box[0]
+    return [[(x + (px + shift) * scale, y - py * scale) for px, py in contour] for contour in _contours(font, index)]
+
+
+def getGlyphForStrings(dpi: Dpi, texts: (Font; PointSize; str)[]) -> T.List[T.List[Contour]] =
+    """
+    getGlyphForStrings :: Dpi -> [(Font, PointSize, String)] -> [[Vector (Float, Float)]]
+    -- the contours of each letter, all of them at the origin
+    """
+    [
+        _letter(font, pointInPixelAtDpi(size, dpi) / unitsPerEm(font), font._index(char), 0, 0)
+        for font, size, text in texts for char in text
+    ]
+
+
+def stringBoundingBox(font: Font, dpi: Dpi, size: PointSize, text: str) -> BoundingBox:
+    """
+    stringBoundingBox :: Font -> Dpi -> PointSize -> String -> BoundingBox
+    -- its xMax is where the next letter would start
+    """
+    scale = pointInPixelAtDpi(size, dpi) / unitsPerEm(font)
+    indices = [font._index(char) for char in text]
+    boxes = [font._glyph(index).box for index in indices]
+    return BoundingBox(
+        boxes[0][0] * scale if boxes else 0.0,
+        min((box[1] for box in boxes), default=0) * scale |> min$(0.0),
+        sum(font._advance(index)[0] for index in indices) * scale,
+        max((box[3] for box in boxes), default=0) * scale |> max$(0.0),
+    )
+
+
+def fontHeightAtDpi(font: Font, dpi: Dpi, size: PointSize) -> (float; float):
+    """
+    -- how far any of a font's letters go above the baseline, and below it
+    """
+    scale = pointInPixelAtDpi(size, dpi) / unitsPerEm(font)
+    return (font._height[0] * scale, font._height[1] * scale)
+
+
+# Finding fonts:
+
+
+def _font_folders() -> T.List[str]:
+    """Where fonts usually are, on every system."""
+    conf = "/etc/fonts/fonts.conf"
+    home = os.path.expanduser("~")
+    return [
+        *(_dirs_in(conf) if os.path.isfile(conf) else ["/usr/share/fonts", "/usr/local/share/fonts"]),
+        os.path.join(home, ".fonts"),
+        os.path.join(home, ".local", "share", "fonts"),
+        *([os.path.join(os.environ["WINDIR"], "Fonts")] if "WINDIR" in os.environ else []),
+        os.path.join(home, "Library", "Fonts"),
+        "/Library/Fonts",
+        "/System/Library/Fonts",
+    ]
+
+
+def _dirs_in(conf: str) -> T.List[str]:
+    with open(conf, encoding="utf-8") as file:
+        return [os.path.expanduser(folder) for folder in re.findall(r"<dir>([^<]*)</dir>", file.read())]
+
+
+def _font_files() -> str$[] =
+    (
+        os.path.join(folder, name)
+        for top in dict.fromkeys(_font_folders())
+        for folder, _, names in os.walk(top)
+        for name in sorted(names)
+        if name.lower().endswith((".ttf", ".ttc"))
+    )
+
+
+def _described(path: str) -> (FontDescriptor; str) | None:
+    """The font that's in a file, if it's one that can be read."""
+    try:
+        with open(path, "rb") as file:
+            tables = _read_tables(file.read())
+        descriptor = _descriptor(Font(tables))
+    except (OSError, FontError, StructError, IndexError):
+        return None
+    return (descriptor, path) if b"glyf" in tables and descriptor.descriptorFamilyName else None
+
+
+def _all_fonts() -> (FontDescriptor; str)$[] =
+    (font for font in map(_described, _font_files()) if font is not None)
+
+
+def _descriptor(font: Font) -> FontDescriptor:
+    style = font._head[1]
+    return FontDescriptor(font._family, FontStyle(style & 1 == 1, style & 2 == 2))
+
+
+def descriptorOf(font: Font) -> Maybe[FontDescriptor] =
+    """
+    descriptorOf :: Font -> Maybe FontDescriptor
+    """
+    Just(_descriptor(font))
+
+
+emptyFontCache: FontCache = FontCache(frozendict({}))
+"""
+emptyFontCache :: FontCache
+"""
+
+
+buildCache: IO[FontCache] = IO(() => (
+    # (the first of two with the same name is kept)
+    FontCache(frozendict(reversed(_all_fonts() |> list)))
+))
+"""
+buildCache :: IO FontCache
+-- all of the fonts that there are, which can take a few seconds
+"""
+
+
+def enumerateFonts(cache: FontCache) -> T.List[FontDescriptor] =
+    """
+    enumerateFonts :: FontCache -> [FontDescriptor]
+    """
+    sorted(cache.fonts)
+
+
+def findFontInCache(cache: FontCache, descriptor: FontDescriptor) -> Maybe[str] =
+    """
+    findFontInCache :: FontCache -> FontDescriptor -> Maybe FilePath
+    """
+    Just(cache.fonts[descriptor]) if descriptor in cache.fonts else nothing
+
+
+def findFontOfFamily(family: str, style: FontStyle = FontStyle()) -> IO[Maybe[str]] =
+    """
+    findFontOfFamily :: String -> FontStyle -> IO (Maybe FilePath)
+    -- where a font's file is, without looking further than it has to
+    """
+    IO(() => (
+        (Just(path) for descriptor, path in _all_fonts() if descriptor == FontDescriptor(family, style))
+        |> next$(?, nothing)
+    ))
+
+
+__all__ = [
+    "Contour",
+    "Dpi",
+    "PointSize",
+    "FontStyle",
+    "CompositeScaling",
+    "RawGlyph",
+    "BoundingBox",
+    "FontDescriptor",
+    "FontCache",
+    "FontError",
+    "Font",
+    "decodeFont",
+    "loadFontFile",
+    "unitsPerEm",
+    "isPlaceholder",
+    "pointInPixelAtDpi",
+    "pixelSizeInPointAtDpi",
+    "getCharacterGlyphsAndMetrics",
+    "getStringCurveAtPoint",
+    "getGlyphForStrings",
+    "stringBoundingBox",
+    "fontHeightAtDpi",
+    "descriptorOf",
+    "emptyFontCache",
+    "buildCache",
+    "enumerateFonts",
+    "findFontInCache",
+    "findFontOfFamily",
+]

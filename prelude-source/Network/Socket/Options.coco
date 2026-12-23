@@ -1,0 +1,286 @@
+"""
+Network.Socket.Options (the network package): the settings of a socket.
+
+    setSocketOption(s, NoDelay, 1)
+    setSockOpt(s, Linger, StructLinger(1, 5))
+
+One that this system doesn't have is UnsupportedSocketOption, which
+isSupportedSocketOption and whenSupported look for.
+"""
+
+import socket as _socket
+import sys as _sys
+import typing as T
+from struct import calcsize, pack, unpack
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Network.Socket.Types import HostAddress, Socket, SocketType, hostAddressToTuple
+from prelude.typevars import TypeForm
+
+
+data SocketOption(level: int, name: int):
+    """
+    data SocketOption = SockOpt CInt CInt
+    -- the level that has the option, and its number there
+    """
+    def __show__(self) -> str = _names.get((self.level, self.name)) ?? f"SockOpt {self.level} {self.name}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: SockOpt :: CInt -> CInt -> SocketOption
+SockOpt = SocketOption
+
+# (some that Python's module doesn't have, or only has in later versions)
+_LINUX: T.Dict[str, int] = {
+    "SO_ACCEPTCONN": 30,
+    "SO_DOMAIN": 39,
+    "SO_PROTOCOL": 38,
+    "SO_REUSEPORT": 15,
+    "TCP_USER_TIMEOUT": 18,
+    "IP_PKTINFO": 8,
+    "IP_RECVTTL": 12, "IP_RECVTOS": 13, "IP_MTU_DISCOVER": 10,
+} if _sys.platform == "linux" else {}
+
+
+def _number(name: str) -> int = getattr(_socket, name, _LINUX.get(name, -1))
+
+
+def _option(level: str, *names: str) -> SocketOption:
+    """The first of the options that there is."""
+    number = next(filter((n) => n >= 0, map(_number, names)), -1)
+    return SocketOption(_number(level) if number >= 0 else -1, number)
+
+
+#: AcceptConn :: SocketOption
+#: -- 1 if it's listening; it can only be read
+AcceptConn: SocketOption = _option("SOL_SOCKET", "SO_ACCEPTCONN")
+Debug: SocketOption = _option("SOL_SOCKET", "SO_DEBUG")
+#: ReuseAddr :: SocketOption
+#: -- whether a server can use an address that was in use until just now
+ReuseAddr: SocketOption = _option("SOL_SOCKET", "SO_REUSEADDR")
+SoDomain: SocketOption = _option("SOL_SOCKET", "SO_DOMAIN")
+Type: SocketOption = _option("SOL_SOCKET", "SO_TYPE")
+SoProtocol: SocketOption = _option("SOL_SOCKET", "SO_PROTOCOL")
+SoError: SocketOption = _option("SOL_SOCKET", "SO_ERROR")
+DontRoute: SocketOption = _option("SOL_SOCKET", "SO_DONTROUTE")
+Broadcast: SocketOption = _option("SOL_SOCKET", "SO_BROADCAST")
+SendBuffer: SocketOption = _option("SOL_SOCKET", "SO_SNDBUF")
+RecvBuffer: SocketOption = _option("SOL_SOCKET", "SO_RCVBUF")
+KeepAlive: SocketOption = _option("SOL_SOCKET", "SO_KEEPALIVE")
+KeepInit: SocketOption = _option("IPPROTO_TCP", "TCP_KEEPINIT", "TCP_CONNECTIONTIMEOUT")
+OOBInline: SocketOption = _option("SOL_SOCKET", "SO_OOBINLINE")
+#: Linger :: SocketOption
+#: -- how many seconds closing it waits for what hasn't been sent; 0 is not at all
+Linger: SocketOption = _option("SOL_SOCKET", "SO_LINGER")
+ReusePort: SocketOption = _option("SOL_SOCKET", "SO_REUSEPORT")
+RecvLowWater: SocketOption = _option("SOL_SOCKET", "SO_RCVLOWAT")
+SendLowWater: SocketOption = _option("SOL_SOCKET", "SO_SNDLOWAT")
+#: RecvTimeOut :: SocketOption
+#: -- in microseconds; it does nothing to these sockets, which never block
+RecvTimeOut: SocketOption = _option("SOL_SOCKET", "SO_RCVTIMEO")
+SendTimeOut: SocketOption = _option("SOL_SOCKET", "SO_SNDTIMEO")
+UseLoopBack: SocketOption = _option("SOL_SOCKET", "SO_USELOOPBACK")
+MaxSegment: SocketOption = _option("IPPROTO_TCP", "TCP_MAXSEG")
+#: NoDelay :: SocketOption
+#: -- whether small pieces are sent at once, rather than waiting for more
+NoDelay: SocketOption = _option("IPPROTO_TCP", "TCP_NODELAY")
+UserTimeout: SocketOption = _option("IPPROTO_TCP", "TCP_USER_TIMEOUT")
+Cork: SocketOption = _option("IPPROTO_TCP", "TCP_CORK")
+TimeToLive: SocketOption = _option("IPPROTO_IP", "IP_TTL")
+RecvIPv4TTL: SocketOption = _option("IPPROTO_IP", "IP_RECVTTL")
+RecvIPv4TOS: SocketOption = _option("IPPROTO_IP", "IP_RECVTOS")
+RecvIPv4PktInfo: SocketOption = _option("IPPROTO_IP", "IP_RECVPKTINFO", "IP_PKTINFO")
+DontFragment: SocketOption = _option("IPPROTO_IP", "IP_DONTFRAG", "IP_MTU_DISCOVER")
+IPv6Only: SocketOption = _option("IPPROTO_IPV6", "IPV6_V6ONLY")
+RecvIPv6HopLimit: SocketOption = _option("IPPROTO_IPV6", "IPV6_RECVHOPLIMIT")
+RecvIPv6TClass: SocketOption = _option("IPPROTO_IPV6", "IPV6_RECVTCLASS")
+RecvIPv6PktInfo: SocketOption = _option("IPPROTO_IPV6", "IPV6_RECVPKTINFO", "IPV6_PKTINFO")
+MulticastIF: SocketOption = _option("IPPROTO_IP", "IP_MULTICAST_IF")
+MulticastTTL: SocketOption = _option("IPPROTO_IP", "IP_MULTICAST_TTL")
+MulticastLoop: SocketOption = _option("IPPROTO_IP", "IP_MULTICAST_LOOP")
+#: AddMembership :: SocketOption
+#: -- joins a MulticastGroup
+AddMembership: SocketOption = _option("IPPROTO_IP", "IP_ADD_MEMBERSHIP")
+DropMembership: SocketOption = _option("IPPROTO_IP", "IP_DROP_MEMBERSHIP")
+UnsupportedSocketOption: SocketOption = SocketOption(-1, -1)
+
+_names: T.Dict[(int; int), str] = {
+    (option.level, option.name): name for name, option in globals().items() if option `isinstance` SocketOption and option.name >= 0
+} | {(-1, -1): "UnsupportedSocketOption"}
+
+
+def isSupportedSocketOption(option: SocketOption) -> bool =
+    """
+    isSupportedSocketOption :: SocketOption -> Bool
+    """
+    option != UnsupportedSocketOption
+
+
+def whenSupported(option: SocketOption, action: IO[T.Any]) -> IO[Unit] =
+    """
+    whenSupported :: SocketOption -> IO a -> IO ()
+    """
+    action.__fmap__(_ => ()) if isSupportedSocketOption(option) else IO.__pure__(())
+
+
+# Values:
+
+
+data StructLinger(sl_onoff: int, sl_linger: int):
+    """
+    data StructLinger = StructLinger {sl_onoff :: CInt, sl_linger :: CInt}
+    -- whether closing a socket waits, and for how many seconds
+    """
+
+
+data SocketTimeout(microseconds: int):
+    """
+    newtype SocketTimeout = SocketTimeout Word32
+    """
+
+
+data MulticastGroup(group: HostAddress, interface: HostAddress = 0):
+    """
+    data MulticastGroup = MulticastGroup HostAddress HostAddress
+    -- a group's address, and the address of the interface to join it on (or
+    --  0 for the system's choice)
+    """
+
+
+#: data SockOptValue
+#: -- (which needs no constructor here)
+type SockOptValue = int | StructLinger | SocketTimeout | MulticastGroup | bytes
+
+
+case def _packed:
+    """What the system takes for a value."""
+    type(value: SockOptValue) -> int | bytes
+    case(StructLinger(on, seconds)) = pack("ii", on, seconds)
+    case(SocketTimeout(us)) = pack("@ll", us // 1_000_000, us % 1_000_000)
+    case(MulticastGroup(group, interface)) = bytes((*hostAddressToTuple(group), *hostAddressToTuple(interface)))
+    case(value) = value
+
+
+def setSockOpt(s: Socket, option: SocketOption, value: SockOptValue) -> IO[Unit] =
+    """
+    setSockOpt :: Storable a => Socket -> SocketOption -> a -> IO ()
+    -- sets an option to an int, or one of the types of values above
+    """
+    IO(() => s.sock.setsockopt(option.level, option.name, _packed(value)) or ())
+
+
+#: setSockOptValue :: Socket -> SocketOption -> SockOptValue -> IO ()
+setSockOptValue = setSockOpt
+
+
+def getSockOpt[A](tp: TypeForm[A], s: Socket, option: SocketOption) -> IO[A] =
+    """
+    getSockOpt :: Storable a => Socket -> SocketOption -> IO a
+    -- an option's value, as that type: getSockOpt(StructLinger, s, Linger)
+    """
+    IO(() => _unpacked(tp, s, option))
+
+
+case def _unpacked:
+    type(tp: T.Any, s: Socket, option: SocketOption) -> T.Any
+    case(tp, s, option if tp is StructLinger) =
+        StructLinger(*unpack("ii", s.sock.getsockopt(option.level, option.name, calcsize("ii"))))
+    case(tp, s, option if tp is SocketTimeout):
+        seconds, us = unpack("@ll", s.sock.getsockopt(option.level, option.name, calcsize("@ll")))
+        return SocketTimeout(seconds * 1_000_000 + us)
+    case(tp, s, option if tp is bytes) = s.sock.getsockopt(option.level, option.name, 1024)
+    case(_, s, option) = s.sock.getsockopt(option.level, option.name)
+
+
+def setSocketOption(s: Socket, option: SocketOption, value: int) -> IO[Unit] =
+    """
+    setSocketOption :: Socket -> SocketOption -> Int -> IO ()
+    -- (Linger's value is in seconds, and the timeouts' in microseconds)
+    """
+    setSockOpt(s, option, _as_value(option, value))
+
+
+case def _as_value:
+    type(option: SocketOption, value: int) -> SockOptValue
+    case(option, value if option == Linger) = StructLinger(int(value != 0), value)
+    case(option, value if option in (RecvTimeOut, SendTimeOut)) = SocketTimeout(value)
+    case(_, value) = value
+
+
+case def getSocketOption:
+    """
+    getSocketOption :: Socket -> SocketOption -> IO Int
+    """
+    type(s: Socket, option: SocketOption) -> IO[int]
+    case(s, option if option == Linger) =
+        getSockOpt(StructLinger, s, option).__fmap__(linger => linger.sl_linger if linger.sl_onoff else 0)
+    case(s, option if option in (RecvTimeOut, SendTimeOut)) =
+        getSockOpt(SocketTimeout, s, option).__fmap__(timeout => timeout.microseconds)
+    case(s, option) = getSockOpt(int, s, option)
+
+
+def getSocketType(s: Socket) -> IO[SocketType] =
+    """
+    getSocketType :: Socket -> IO SocketType
+    """
+    getSockOpt(int, s, Type).__fmap__(SocketType)
+
+
+__all__ = [
+    "SocketOption",
+    "SockOpt",
+    "AcceptConn",
+    "Debug",
+    "ReuseAddr",
+    "SoDomain",
+    "Type",
+    "SoProtocol",
+    "SoError",
+    "DontRoute",
+    "Broadcast",
+    "SendBuffer",
+    "RecvBuffer",
+    "KeepAlive",
+    "KeepInit",
+    "OOBInline",
+    "Linger",
+    "ReusePort",
+    "RecvLowWater",
+    "SendLowWater",
+    "RecvTimeOut",
+    "SendTimeOut",
+    "UseLoopBack",
+    "MaxSegment",
+    "NoDelay",
+    "UserTimeout",
+    "Cork",
+    "TimeToLive",
+    "RecvIPv4TTL",
+    "RecvIPv4TOS",
+    "RecvIPv4PktInfo",
+    "DontFragment",
+    "IPv6Only",
+    "RecvIPv6HopLimit",
+    "RecvIPv6TClass",
+    "RecvIPv6PktInfo",
+    "MulticastIF",
+    "MulticastTTL",
+    "MulticastLoop",
+    "AddMembership",
+    "DropMembership",
+    "UnsupportedSocketOption",
+    "isSupportedSocketOption",
+    "whenSupported",
+    "StructLinger",
+    "SocketTimeout",
+    "MulticastGroup",
+    "SockOptValue",
+    "setSockOpt",
+    "setSockOptValue",
+    "getSockOpt",
+    "setSocketOption",
+    "getSocketOption",
+    "getSocketType",
+]

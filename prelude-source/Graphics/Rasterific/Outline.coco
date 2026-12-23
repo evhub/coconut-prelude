@@ -1,0 +1,322 @@
+"""
+Graphics.Rasterific.Outline: the outlines of lines and curves that are drawn with
+a pen, and their dashes.
+
+In here (and in Rasterize) a point is a complex number, so that adding them,
+turning them, and measuring them is Python's own arithmetic, and a primitive is
+a Curve: a tuple of two to four points. Curves are turned into lines that are as
+near to them as can be seen, which are Samples until it's known how wide the pen
+is: places on a curve, and the directions that it goes in there.
+"""
+
+import typing as T
+from bisect import bisect_left, bisect_right
+from cmath import phase, rect
+from math import ceil, sqrt
+
+from prelude.Graphics.Rasterific.Types import (
+    Bezier,
+    Cap,
+    CapRound,
+    CapStraight,
+    CubicBezier,
+    DashPattern,
+    Join,
+    JoinMiter,
+    JoinRound,
+    Line,
+    Path,
+    Primitive,
+    Shape,
+    StrokeWidth,
+    toPrimitives,
+)
+from prelude.Linear.V2 import V2
+
+type Curve = T.Tuple[complex, ...]
+
+# places, and directions of length 1
+type Samples = T.List[(complex; complex)]
+
+# how far a line can be from its curve, in pixels
+_TOLERANCE = 0.05
+
+# points that are nearer than this are the same
+_NEAR = 1e-4
+
+
+def curvesOf(prims: Primitive$[]) -> T.List[Curve] =
+    """Primitives, with complex numbers for points."""
+    [tuple(complex(point.x, point.y) for point in tuple(prim)) for prim in prims]
+
+
+def primitivesOf(curves: Curve$[]) -> T.List[Primitive] =
+    """curvesOf, backwards."""
+    [_PRIMITIVES[len(curve)](*(V2(point.real, point.imag) for point in curve)) for curve in curves]
+
+
+_PRIMITIVES: T.Mapping[int, T.Any] = frozendict({2: Line, 3: Bezier, 4: CubicBezier})
+
+
+def subpaths(curves: Curve$[]) -> T.List[T.List[Curve]]:
+    """The runs of curves that each start where the one before them ends."""
+    all_ = list(curves)
+    breaks = [i for i, (one, other) in enumerate(zip(all_, all_[1:]), 1) if abs(other[0] - one[-1]) > _NEAR]
+    return [all_[start:end] for start, end in zip([0, *breaks], [*breaks, len(all_)]) if start < end]
+
+
+# From curves to lines:
+
+
+case def pointAt:
+    """Where a curve is at a time from 0 to 1."""
+    type(curve: Curve, t: float) -> complex
+    case((a, b), t) = a + (b - a) * t
+    case((a, b, c), t) = a + t * (2 * (b - a) + t * (a - 2 * b + c))
+    case((a, b, c, d), t) = a + t * (3 * (b - a) + t * (3 * (a - 2 * b + c) + t * (d - 3 * c + 3 * b - a)))
+    case(curve, _):
+        raise ValueError(f"not a curve: {curve!r}")
+
+
+def _steps(curve: Curve, tolerance: float) -> int:
+    """How many lines it takes to be as near to a curve as that."""
+    if len(curve) == 2:
+        return 1
+    bends = max(abs(a - 2 * b + c) for a, b, c in zip(curve, curve[1:], curve[2:]))
+    return max(1, ceil(sqrt(bends * (0.25 if len(curve) == 3 else 0.75) / tolerance)))
+
+
+def flattened(curve: Curve, tolerance: float = _TOLERANCE) -> T.List[complex]:
+    """The points of the lines that a curve is nearly the same as."""
+    steps = _steps(curve, tolerance)
+    return [curve[0], *(pointAt(curve, i / steps) for i in range(1, steps)), curve[-1]]
+
+
+def sampled(curve: Curve, radius: float, tolerance: float) -> Samples:
+    """The places on a curve that a pen of some radius needs, or none if it's only a point."""
+    legs = [q - p for p, q in zip(curve, curve[1:]) if abs(q - p) > _NEAR]
+    if not legs:
+        return []
+    directions = [leg / abs(leg) for leg in legs]
+    if len(curve) == 2:
+        return [(curve[0], directions[0]), (curve[1], directions[0])]
+    # (the outline of a curve that turns a lot is longer than the curve is)
+    turn = sum(abs(phase(after / before)) for before, after in zip(directions, directions[1:]))
+    steps = max(_steps(curve, tolerance), _arc_steps(turn, radius, tolerance))
+    points = [curve[0], *(pointAt(curve, i / steps) for i in range(1, steps)), curve[-1]]
+    middles = [
+        moved / abs(moved) if abs(moved) > 1e-9 else directions[0]
+        for moved in (after - before for before, after in zip(points, points[2:]))
+    ]
+    return list(zip(points, [directions[0], *middles, directions[-1]]))
+
+
+def _arc_steps(angle: float, radius: float, tolerance: float) -> int =
+    """How many lines it takes to be near to an arc."""
+    max(1, ceil(angle * sqrt(radius / (8 * tolerance))))
+
+
+# Strokes:
+
+
+def strokeCurves(
+    width: float, join: Join, caps: (Cap; Cap), curves: Curve$[], tolerance: float = _TOLERANCE
+) -> T.List[Curve] =
+    """The lines around what a pen of some width draws, along each run of curves."""
+    [
+        line
+        for run in subpaths(curves)
+        for line in _outline(
+            width / 2,
+            join,
+            caps,
+            [sampled(curve, width / 2, tolerance) for curve in run],
+            abs(run[-1][-1] - run[0][0]) <= _NEAR,
+            tolerance
+        )
+    ]
+
+
+def _outline(
+    radius: float, join: Join, caps: (Cap; Cap), groups: T.List[Samples], is_closed: bool, tolerance: float
+) -> T.List[Curve]:
+    """What's around curves that are joined: two loops if they are one themselves, and otherwise one, that goes there and back."""
+    there = [group for group in groups if group]
+    if not there:
+        return []
+    back = [[(place, -direction) for place, direction in reversed(group)] for group in reversed(there)]
+    side = _side$(radius, join, tolerance)
+    if is_closed:
+        return _loop(side(there, True)) + _loop(side(back, True))
+    start, end = caps
+    return _loop([
+        *side(there, False),
+        *_cap(end, radius, tolerance, *there[-1][-1]),
+        *side(back, False),
+        *_cap(start, radius, tolerance, *back[-1][-1]),
+    ])
+
+
+def _loop(points: complex[]) -> T.List[Curve] = list(zip(points, [*points[1:], points[0]]))
+
+
+def _side(radius: float, join: Join, tolerance: float, groups: T.List[Samples], is_closed: bool) -> T.List[complex]:
+    """The points on the left of curves (as seen with y going down), and at the corners between them."""
+    out = -1j * radius
+    nexts = [*groups[1:], *([groups[0]] if is_closed else [])]
+    corners = [_corner(join, radius, tolerance, *before[-1], after[0][1]) for before, after in zip(groups, nexts)]
+    return [
+        point
+        for group, corner in zip_longest(groups, corners, fillvalue=[])
+        for point in [*(place + direction * out for place, direction in group), *corner]
+    ]
+
+
+case def _corner:
+    """What's between the ends of two lines beside a place where the direction changes."""
+    type(join: Join, radius: float, tolerance: float, place: complex, before: complex, after: complex) -> T.List[
+        complex
+    ]
+    case(_, _, _, _, before, after if (before.conjugate() * after).real > 0.9999) = []
+    # (it's inside of the corner)
+    case(_, _, _, place, before, after if (before.conjugate() * after).imag < 0) = [place]
+    case(JoinRound(), radius, tolerance, place, before, after) =
+        _arc(place, -1j * radius * before, abs(phase(after / before)), radius, tolerance)
+    case(JoinMiter(limit), radius, _, place, before, after):
+        middle = (before + after) / 2
+        # (the cosine of half of the angle)
+        narrow = abs(middle)
+        return [place - 1j * radius * middle / narrow**2] if narrow > max(limit / max(1, limit), 0.01) else []
+
+
+def _arc(center: complex, start: complex, angle: float, radius: float, tolerance: float) -> T.List[complex]:
+    """The points that are between the ends of an arc."""
+    steps = _arc_steps(angle, radius, tolerance)
+    return [center + start * rect(1, angle * i / steps) for i in range(1, steps)]
+
+
+case def _cap:
+    """What's at the end of a line that goes in a direction, from its left to its right."""
+    type(cap: Cap, radius: float, tolerance: float, place: complex, direction: complex) -> T.List[complex]
+    case(CapRound(), radius, tolerance, place, direction) =
+        _arc(place, -1j * radius * direction, 3.141592653589793, radius, tolerance)
+    case(CapStraight(length), radius, _, place, direction):
+        ahead = place + direction * radius * length
+        return [ahead - 1j * radius * direction, ahead + 1j * radius * direction] if length else []
+
+
+# Dashes:
+
+
+def dashCurves(
+    offset: float,
+    pattern: DashPattern,
+    width: float,
+    join: Join,
+    caps: (Cap; Cap),
+    curves: Curve$[],
+    tolerance: float = _TOLERANCE,
+) -> T.List[T.List[Curve]]:
+    """The outlines of each dash. A pattern starts again with each run of curves."""
+    if sum(pattern) <= 0:
+        return [strokeCurves(width, join, caps, curves, tolerance)]
+    return [
+        _outline(width / 2, join, caps, groups, False, tolerance)
+        for run in subpaths(curves)
+        for groups in _dashes(offset, pattern, _polyline(run, tolerance))
+    ]
+
+
+def _polyline(run: Curve[], tolerance: float) -> T.List[complex]:
+    """The points of lines that are near to joined curves, without any that are in the same place."""
+    points = [run[0][0], *(point for curve in run for point in flattened(curve, tolerance)[1:])]
+    return [points[0], *(after for before, after in zip(points, points[1:]) if after != before)]
+
+
+def _dashes(offset: float, pattern: DashPattern, points: T.List[complex]) -> T.List[T.List[Samples]]:
+    """The parts of lines that are drawn: each is a list of the lines in it."""
+    lengths = [abs(after - before) for before, after in zip(points, points[1:])]
+    if not lengths:
+        return []
+    along = scan((+), lengths, 0.0) |> list
+    total = along[-1]
+    # (a pattern with an odd number of lengths is the other way around the second time)
+    whole = [*pattern, *pattern] if len(pattern) % 2 else list(pattern)
+    edges = scan((+), cycle(whole), -(offset % sum(whole)))
+    # (every second length is a gap)
+    dashes = zip(*[iter(edges)] * 2)
+    return [
+        _between(points, along, max(start, 0.0), min(end, total))
+        for start, end in takewhile(dash => dash[0] < total, dashes)
+        if end >= 0
+    ]
+
+
+def _between(points: T.List[complex], along: T.List[float], start: float, end: float) -> T.List[Samples]:
+    """The part of some lines that's between two distances."""
+    first = max(0, min(bisect_right(along, start) - 1, len(points) - 2))
+    last = max(first, min(bisect_left(along, end) - 1, len(points) - 2))
+
+    def place(i: int, distance: float) -> complex:
+        size = along[i + 1] - along[i]
+        return points[i] + (points[i + 1] - points[i]) * ((distance - along[i]) / size)
+
+    corners = [place(first, start), *points[first + 1 : last + 1], place(last, end)]
+    return [
+        [(one, direction), (other, direction)]
+        for i, (one, other) in enumerate(zip(corners, corners[1:]), first)
+        for direction in [(points[i + 1] - points[i]) / (along[i + 1] - along[i])]
+    ]
+
+
+# For shapes:
+
+
+def strokize(width: StrokeWidth, join: Join, caps: (Cap; Cap), shape: Shape) -> T.List[Primitive] =
+    """
+    strokize :: Geometry geom => StrokeWidth -> Join -> (Cap, Cap) -> geom -> [Primitive]
+    -- what's around the shape that a pen of some width draws, to be filled
+    """
+    primitivesOf(strokeCurves(width, join, caps, curvesOf(toPrimitives(shape))))
+
+
+def dashedStrokize(
+    offset: float, pattern: DashPattern, width: StrokeWidth, join: Join, caps: (Cap; Cap), shape: Shape
+) -> T.List[T.List[Primitive]] =
+    """
+    dashedStrokize
+        :: Geometry geom
+        => Float -> DashPattern -> StrokeWidth -> Join -> (Cap, Cap) -> geom -> [[Primitive]]
+    -- what's around each dash. The pattern starts at an offset
+    """
+    [primitivesOf(dash) for dash in dashCurves(offset, pattern, width, join, caps, curvesOf(toPrimitives(shape)))]
+
+
+def approximatePathLength(path: Path) -> float =
+    """
+    approximatePathLength :: Path -> Float
+    """
+    sum(
+        abs(after - before)
+        for curve in curvesOf(toPrimitives(path))
+        for points in [flattened(curve)]
+        for before, after in zip(points, points[1:])
+    )
+
+
+__all__ = [
+    "Curve",
+    "Samples",
+    "StrokeWidth",
+    "curvesOf",
+    "primitivesOf",
+    "subpaths",
+    "pointAt",
+    "flattened",
+    "sampled",
+    "strokeCurves",
+    "dashCurves",
+    "strokize",
+    "dashedStrokize",
+    "approximatePathLength",
+]

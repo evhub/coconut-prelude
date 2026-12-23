@@ -1,0 +1,561 @@
+"""
+Network.Socket.Syscall (the network package): making sockets, connecting
+them, and closing them. Whatever waits can be interrupted, or, if its name ends
+in With, given up on by an STM action.
+"""
+
+import errno as _errno
+import os as _os
+import socket as _socket
+import time as _time
+import typing as T
+
+from prelude.base.http1 import _is_ready
+from prelude.base.io import IO, unIO
+from prelude.base.masking import _interruptible_point
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Monad.STM import STM, atomically, orElse
+from prelude.Network.Socket.Info import AddrInfo
+from prelude.Network.Socket.Types import (
+    Family,
+    PortNumber,
+    ProtocolNumber,
+    SockAddr,
+    SockAddrInet,
+    SockAddrInet6,
+    SockAddrUnix,
+    Socket,
+    SocketType,
+    _closed,
+    _from_python,
+    _to_python,
+)
+from prelude.System.IO import IOMode
+
+
+# Waiting:
+
+
+def _ready(s: Socket, writing: bool, seconds: float) -> bool:
+    if s.sock.fileno() < 0:
+        raise _closed()
+    try:
+        return _is_ready(s.sock, writing, seconds)
+    except ValueError:
+        # (it was closed since)
+        raise _closed() from None
+
+
+def _wait(s: Socket, writing: bool) -> None:
+    """Wait until something can be received or sent, or there's an error to be told of; interruptible."""
+    _interruptible_point()
+    while not _ready(s, writing, 0.05):
+        _interruptible_point()
+
+
+def _once_ready[A](s: Socket, writing: bool, operation: () -> A) -> A:
+    """What the operation gives, once it doesn't have to wait."""
+    while True:
+        if s.sock.fileno() < 0:
+            raise _closed()
+        try:
+            return operation()
+        except (BlockingIOError, InterruptedError):
+            _wait(s, writing)
+
+
+def _given_up[A](giveUp: STM[A]) -> Maybe[A] =
+    """What the transaction gives, unless it retries."""
+    unIO(atomically(orElse(giveUp.__fmap__(Just), STM.__pure__(nothing))))
+
+
+def _ready_with[A](s: Socket, writing: bool, giveUp: STM[A]) -> Maybe[A]:
+    """Nothing once it's ready, or what giveUp gives if that's sooner."""
+    match _given_up(giveUp):
+        case Just(x):
+            return Just(x)
+        case Nothing():
+            if _ready(s, writing, 0.05):
+                return nothing
+            _interruptible_point()
+            return _ready_with(s, writing, giveUp)
+
+
+def _once_ready_with[A, B](s: Socket, writing: bool, giveUp: STM[A], operation: () -> B) -> Either[A, B]:
+    match _ready_with(s, writing, giveUp):
+        case Just(x):
+            return Left(x)
+        case Nothing():
+            pass
+    try:
+        return Right(operation())
+    except (BlockingIOError, InterruptedError):
+        # (something else took what there was)
+        pass
+    return _once_ready_with(s, writing, giveUp, operation)
+
+
+def withReadable[A, B](s: Socket, giveUp: STM[A], action: IO[B]) -> IO[Either[A, B]] =
+    """
+    withReadable :: Socket -> STM a -> IO b -> IO (Either a b)
+    -- the action's result, once the socket has something to receive, or what
+    --  giveUp gives, if it stops retrying first. giveUp is run again and
+    --  again, so it should only read
+    """
+    IO(() => _ready_with(s, False, giveUp) |> _or_else$(action))
+
+
+def withWritable[A, B](s: Socket, giveUp: STM[A], action: IO[B]) -> IO[Either[A, B]] =
+    """
+    withWritable :: Socket -> STM a -> IO b -> IO (Either a b)
+    """
+    IO(() => _ready_with(s, True, giveUp) |> _or_else$(action))
+
+
+case def _or_else[A, B]:
+    type(action: IO[B], gave: Maybe[A]) -> Either[A, B]
+    case(_, Just(x)) = Left(x)
+    case(action, Nothing()) = Right(unIO(action))
+
+
+# Making them:
+
+
+def socket(family: Family, kind: SocketType, protocol: ProtocolNumber) -> IO[Socket] =
+    """
+    socket :: Family -> SocketType -> ProtocolNumber -> IO Socket
+    """
+    IO(() => Socket(_socket.socket(family.number, kind.number, protocol)))
+
+
+def openSocket(info: AddrInfo) -> IO[Socket] =
+    """
+    openSocket :: AddrInfo -> IO Socket
+    -- one of the kind that an address needs
+    """
+    socket(info.addrFamily, info.addrSocketType, info.addrProtocol)
+
+
+def socketPair(family: Family, kind: SocketType, protocol: ProtocolNumber) -> IO[(Socket; Socket)] =
+    """
+    socketPair :: Family -> SocketType -> ProtocolNumber -> IO (Socket, Socket)
+    -- two that are connected to each other; the family is usually AF_UNIX
+    """
+    IO(() => _socket.socketpair(family.number, kind.number, protocol) |*> ((a, b) => (Socket(a), Socket(b))))
+
+
+# Servers:
+
+
+def bind(s: Socket, address: SockAddr) -> IO[Unit] =
+    """
+    bind :: Socket -> SockAddr -> IO ()
+    -- gives the socket an address. A SockAddrUnix's file is replaced if
+    --  nothing uses it any more
+    """
+    IO(() => _bind(s, address))
+
+
+case def _bind:
+    type(s: Socket, address: SockAddr) -> Unit
+    case(s, SockAddrUnix(path) as address):
+        try:
+            s.sock.bind(_to_python(address))
+        except OSError as err:
+            if err.errno != _errno.EADDRINUSE or _answers(s, path):
+                raise
+            _os.remove(path)
+            s.sock.bind(_to_python(address))
+        return ()
+    case(s, address) = s.sock.bind(_to_python(address)) or ()
+
+
+def _answers(s: Socket, path: str) -> bool:
+    """Whether something still has a Unix socket's path."""
+    with _socket.socket(s.sock.family, s.sock.type) as other:
+        # (which can't be anything but refused at once, or a socket that's still there)
+        return other.connect_ex(path) not in (_errno.ECONNREFUSED, _errno.ENOENT)
+
+
+#: maxListenQueue :: Int
+maxListenQueue: int = _socket.SOMAXCONN
+
+
+def listen(s: Socket, waiting: int) -> IO[Unit] =
+    """
+    listen :: Socket -> Int -> IO ()
+    -- starts taking connections, of which that many can wait to be accepted
+    """
+    IO(() => s.sock.listen(waiting) or ())
+
+
+def _accepted(s: Socket) -> (Socket; SockAddr):
+    # (without the errors for connections that ended while they waited, which are the next one's)
+    sock, address = s.sock.accept()
+    return (Socket(sock), _from_python(address))
+
+
+def accept(s: Socket) -> IO[(Socket; SockAddr)] =
+    """
+    accept :: Socket -> IO (Socket, SockAddr)
+    -- the next connection, and who it's from
+    """
+    IO(() => _once_ready(s, False, () => _accepted(s)))
+
+
+def acceptWith[A](s: Socket, giveUp: STM[A]) -> IO[Either[A, (Socket; SockAddr)]] =
+    """
+    acceptWith :: Socket -> STM a -> IO (Either a (Socket, SockAddr))
+    """
+    IO(() => _once_ready_with(s, False, giveUp, () => _accepted(s)))
+
+
+# Clients:
+
+
+def connect(s: Socket, address: SockAddr) -> IO[Unit] =
+    """
+    connect :: Socket -> SockAddr -> IO ()
+    """
+    IO(() => _wait(s, True) or _finish_connecting(s) if _is_connecting(s, address) else ())
+
+
+def connectWith[A](s: Socket, address: SockAddr, giveUp: STM[A]) -> IO[Either[A, Unit]] =
+    """
+    connectWith :: Socket -> SockAddr -> STM a -> IO (Either a ())
+    -- (a socket that was given up on has to be closed)
+    """
+    IO(() => _connect_with(s, address, giveUp))
+
+
+def _connect_with[A](s: Socket, address: SockAddr, giveUp: STM[A]) -> Either[A, Unit]:
+    match _given_up(giveUp):
+        case Just(x):
+            return Left(x)
+        case Nothing():
+            if _is_connecting(s, address):
+                return _once_ready_with(s, True, giveUp, () => _finish_connecting(s))
+            return Right(())
+
+
+def _is_connecting(s: Socket, address: SockAddr) -> bool:
+    """Start connecting it: whether there's anything to wait for."""
+    code = s.sock.connect_ex(_to_python(address))
+    if code == _errno.EAGAIN and address `isinstance` SockAddrUnix:
+        # (too many are waiting there, and nothing says when there won't be)
+        _interruptible_point()
+        _time.sleep(0.01)
+        return _is_connecting(s, address)
+    if code in (_errno.EINPROGRESS, _errno.EWOULDBLOCK, _errno.EINTR):
+        return True
+    if code != 0:
+        raise OSError(code, _os.strerror(code))
+    return False
+
+
+def _finish_connecting(s: Socket) -> Unit:
+    code = s.sock.getsockopt(_socket.SOL_SOCKET, _socket.SO_ERROR)
+    if code != 0:
+        raise OSError(code, _os.strerror(code))
+    return ()
+
+
+# Names:
+
+
+def getSocketName(s: Socket) -> IO[SockAddr] =
+    """
+    getSocketName :: Socket -> IO SockAddr
+    -- its own address
+    """
+    IO(() => _from_python(s.sock.getsockname()))
+
+
+def getPeerName(s: Socket) -> IO[SockAddr] =
+    """
+    getPeerName :: Socket -> IO SockAddr
+    -- the address of the other side
+    """
+    IO(() => _from_python(s.sock.getpeername()))
+
+
+def socketPort(s: Socket) -> IO[PortNumber] =
+    """
+    socketPort :: Socket -> IO PortNumber
+    -- its own port, which the system chose if it was bound to defaultPort
+    """
+    getSocketName(s).__fmap__(_port_of)
+
+
+case def _port_of:
+    type(address: SockAddr) -> PortNumber
+    case(SockAddrInet(port, _)) = port
+    case(SockAddrInet6(port, _, _, _)) = port
+    case(address):
+        raise OSError(_errno.EINVAL, f"Network.Socket.socketPort: {address} has no port")
+
+
+def socketPortSafe(s: Socket) -> IO[Maybe[PortNumber]] =
+    """
+    socketPortSafe :: Socket -> IO (Maybe PortNumber)
+    """
+    getSocketName(s).__fmap__(address => nothing if address `isinstance` SockAddrUnix else Just(_port_of(address)))
+
+
+def getPeerCredential(s: Socket) -> IO[(Maybe[int]; Maybe[int]; Maybe[int])] =
+    """
+    getPeerCredential :: Socket -> IO (Maybe CUInt, Maybe CUInt, Maybe CUInt)
+    -- the process, user, and group on the other side of a Unix socket, if they're known
+    """
+    IO(() => _credential(s))
+
+
+def _credential(s: Socket) -> (Maybe[int]; Maybe[int]; Maybe[int]):
+    from struct import calcsize, unpack
+
+    option = getattr(_socket, "SO_PEERCRED", None)
+    if option is None:
+        return (nothing, nothing, nothing)
+    pid, uid, gid = unpack("iII", s.sock.getsockopt(_socket.SOL_SOCKET, option, calcsize("iII")))
+    return (nothing, nothing, nothing) if uid == 0xffffffff else (Just(pid), Just(uid), Just(gid))
+
+
+#: isUnixDomainSocketAvailable :: Bool
+isUnixDomainSocketAvailable: bool = _socket `hasattr` "AF_UNIX"
+
+
+# Closing:
+
+
+union ShutdownCmd:
+    """
+    data ShutdownCmd = ShutdownReceive | ShutdownSend | ShutdownBoth
+    """
+    data ShutdownReceive()
+    data ShutdownSend()
+    data ShutdownBoth()
+
+
+case def _how:
+    type(which: ShutdownCmd) -> int
+    case(ShutdownReceive()) = _socket.SHUT_RD
+    case(ShutdownSend()) = _socket.SHUT_WR
+    case(ShutdownBoth()) = _socket.SHUT_RDWR
+
+
+def shutdown(s: Socket, which: ShutdownCmd) -> IO[Unit] =
+    """
+    shutdown :: Socket -> ShutdownCmd -> IO ()
+    -- ends one half of the connection, or both
+    """
+    IO(() => s.sock.shutdown(_how(which)) or ())
+
+
+def close(s: Socket) -> IO[Unit] =
+    """
+    close :: Socket -> IO ()
+    -- closes the socket, unless it is already, without any exceptions.
+    --  Whatever's waiting for it ends with one
+    """
+    IO(() => _close(s))
+
+
+def _close(s: Socket) -> Unit:
+    try:
+        s.sock.close()
+    except OSError:
+        pass
+    return ()
+
+
+def close_(s: Socket) -> IO[Unit] =
+    """
+    close' :: Socket -> IO ()
+    -- close, with an exception if that fails
+    """
+    IO(() => s.sock.close() or ())
+
+
+#: unsafeClose :: Socket -> IO ()
+unsafeClose = close
+
+
+def gracefulClose(s: Socket, ms: int) -> IO[Unit] =
+    """
+    gracefulClose :: Socket -> Int -> IO ()
+    -- closes the socket once the other side has read everything and closed
+    --  its own, or in that many milliseconds. (Closing it before that can
+    --  make the other side lose what it hasn't read)
+    """
+    IO(() => _close_gracefully(s, _time.monotonic() + ms / 1000))
+
+
+#: unsafeGracefulClose :: Socket -> Int -> IO ()
+unsafeGracefulClose = gracefulClose
+
+
+def _close_gracefully(s: Socket, deadline: float) -> Unit:
+    try:
+        s.sock.shutdown(_socket.SHUT_WR)
+        _drain(s, deadline, 128 * 1024)
+    except OSError:
+        pass
+    finally:
+        _close(s)
+    return ()
+
+
+def _drain(s: Socket, deadline: float, most: int) -> None:
+    """Receive what there is until the end, or the deadline."""
+    _interruptible_point()
+    left = deadline - _time.monotonic()
+    if left <= 0 or most <= 0:
+        return
+    if _ready(s, False, min(left, 0.05)):
+        size = len(s.sock.recv(1024))
+        if size == 0:
+            return
+        return _drain(s, deadline, most - size)
+    return _drain(s, deadline, most)
+
+
+# Handles:
+
+
+def socketToHandle(s: Socket, mode: IOMode) -> IO[T.Any] =
+    """
+    socketToHandle :: Socket -> IOMode -> IO Handle
+    -- a handle for what a connection sends and receives, whose characters
+    --  are bytes, as with hSetBinaryMode. It has to be closed, rather than the
+    --  socket, which can't be used any more
+    """
+    IO(() => _handle(s, mode))
+
+
+def _handle(s: Socket, mode: IOMode) -> T.Any:
+    from prelude.Network.Socket.Handle import SocketHandle
+
+    return SocketHandle(Socket(_socket.socket(fileno=s.sock.detach())), mode)
+
+
+# Settings that Python makes:
+
+
+def setNonBlockIfNeeded(fd: int) -> IO[Unit] =
+    """
+    setNonBlockIfNeeded :: CInt -> IO ()
+    """
+    IO(() => _os.set_blocking(fd, False) or ())
+
+
+def getNonBlock(fd: int) -> IO[bool] =
+    """
+    getNonBlock :: CInt -> IO Bool
+    """
+    IO(() => not _os.get_blocking(fd))
+
+
+def setCloseOnExecIfNeeded(fd: int) -> IO[Unit] =
+    """
+    setCloseOnExecIfNeeded :: CInt -> IO ()
+    -- (Python's file descriptors are already)
+    """
+    IO(() => _os.set_inheritable(fd, False) or ())
+
+
+def getCloseOnExec(fd: int) -> IO[bool] =
+    """
+    getCloseOnExec :: CInt -> IO Bool
+    """
+    IO(() => not _os.get_inheritable(fd))
+
+
+def withSocketsDo[A](action: IO[A]) -> IO[A] =
+    """
+    withSocketsDo :: IO a -> IO a
+    -- (which was needed on Windows once)
+    """
+    action
+
+
+# Errors:
+
+
+_TRANSIENT: T.Set[int] = {
+    getattr(_errno, name) for name in (
+        "ECONNABORTED",
+        "EHOSTDOWN",
+        "EHOSTUNREACH",
+        "ENETDOWN",
+        "ENETUNREACH",
+        "ENONET",
+        "ENOPROTOOPT",
+        "EPROTO",
+        "EINTR",
+    ) if _errno `hasattr` name
+}
+
+
+def isClosedSocketError(err: BaseException) -> bool =
+    """
+    isClosedSocketError :: IOException -> Bool
+    -- whether it's from using a socket that's been closed
+    """
+    err `isinstance` OSError and err.errno in (_errno.EBADF, _errno.EINVAL)
+
+
+def isTransientAcceptError(err: BaseException) -> bool =
+    """
+    isTransientAcceptError :: IOException -> Bool
+    -- whether an exception from accept is about one connection only, so that it can be tried again
+    """
+    err `isinstance` OSError and err.errno in _TRANSIENT
+
+
+def isPortUnreachableError(err: BaseException) -> bool =
+    """
+    isPortUnreachableError :: IOException -> Bool
+    -- whether nothing was at the address that a datagram went to
+    """
+    err `isinstance` OSError and err.errno == _errno.ECONNREFUSED
+
+
+__all__ = [
+    "withReadable",
+    "withWritable",
+    "socket",
+    "openSocket",
+    "socketPair",
+    "bind",
+    "maxListenQueue",
+    "listen",
+    "accept",
+    "acceptWith",
+    "connect",
+    "connectWith",
+    "getSocketName",
+    "getPeerName",
+    "socketPort",
+    "socketPortSafe",
+    "getPeerCredential",
+    "isUnixDomainSocketAvailable",
+    "ShutdownCmd",
+    "ShutdownReceive",
+    "ShutdownSend",
+    "ShutdownBoth",
+    "shutdown",
+    "close",
+    "close_",
+    "unsafeClose",
+    "gracefulClose",
+    "unsafeGracefulClose",
+    "socketToHandle",
+    "setNonBlockIfNeeded",
+    "getNonBlock",
+    "setCloseOnExecIfNeeded",
+    "getCloseOnExec",
+    "withSocketsDo",
+    "isClosedSocketError",
+    "isTransientAcceptError",
+    "isPortUnreachableError",
+]

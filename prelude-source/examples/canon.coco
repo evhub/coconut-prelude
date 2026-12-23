@@ -1,0 +1,130 @@
+"""
+A round for four voices, as a MIDI file and as sound, with Euterpea.
+
+    python -m prelude.examples.canon canon.mid
+    python -m prelude.examples.canon canon.wav
+
+The melody is written once: each voice is the same music, two bars later,
+an octave of its own, with its own instrument. For a WAVE file, each
+instrument is a signal function: an envelope times an oscillator, whose
+frequency vibrates a little.
+"""
+
+import sys
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.num import Rational
+from prelude.base.types import Unit
+from prelude.Control.Arrow import andThen
+from prelude.Euterpea import (
+    AbsPitch,
+    Dur,
+    Flute,
+    InstrMap,
+    InstrumentName,
+    Marimba,
+    Mono,
+    Music,
+    Pitch,
+    SigFun,
+    Table,
+    TenorSax,
+    Vibraphone,
+    Volume,
+    a,
+    apToHz,
+    c,
+    chord,
+    constA,
+    cut,
+    d,
+    dur,
+    e,
+    en,
+    envASR,
+    f,
+    forever,
+    g,
+    hn,
+    instrument,
+    line,
+    offset,
+    osc,
+    oscI,
+    outFileNorm,
+    qn,
+    renderSF,
+    tableSinesN,
+    tempo,
+    times,
+    transpose,
+    writeMidi,
+)
+
+
+def twice(music: Music[Pitch]) -> Music[Pitch] = times(2, music)
+
+
+melody: Music[Pitch] = line([
+    twice(line([c(4, qn), d(4, qn), e(4, qn), c(4, qn)])),
+    twice(line([e(4, qn), f(4, qn), g(4, hn)])),
+    twice(line([g(4, en), a(4, en), g(4, en), f(4, en), e(4, qn), c(4, qn)])),
+    twice(line([c(4, qn), g(3, qn), c(4, hn)])),
+])
+
+#: each voice's instrument, and how many half steps it's moved by
+voices: (InstrumentName; AbsPitch)[] = [(Flute, 12), (Vibraphone, 0), (TenorSax, 0), (Marimba, -12)]
+
+
+def canon(rounds: int) -> Music[Pitch] =
+    """The round, where every voice starts over until it's time to end."""
+    tempo(Rational(5, 4), chord(
+        offset(2 * i, instrument(name, transpose(steps, cut(rounds * dur(melody), forever(melody)))))
+        for i, (name, steps) in enumerate(voices)
+    ))
+
+
+sine: Table = tableSinesN(4096, [1])
+
+
+def player(strengths: float[], attack: float) -> (Dur, AbsPitch, Volume, float[]) -> Mono:
+    """An instrument, from how loud each of its partials is, and how many seconds its notes take to start."""
+    table = tableSinesN(4096, strengths)
+
+    def play(duration: Dur, n: AbsPitch, volume: Volume, _: float[]) -> Mono:
+        seconds = float(duration)
+        vibrato = andThen(constA(5.5), osc(sine, 0)) * 0.004 + 1
+        tone = andThen(apToHz(n) * vibrato, oscI(table, 0))
+        return envASR(attack, seconds, seconds / 2) * tone * (volume / 127 / len(voices))
+
+    return play
+
+
+players: InstrMap[SigFun[T.Any, T.Any]] = [
+    (Flute, player([1, 0.2, 0.05], 0.06)),
+    (Vibraphone, player([1, 0, 0, 0.3], 0.005)),
+    (TenorSax, player([1, 0.7, 0.5, 0.3, 0.2], 0.03)),
+    (Marimba, player([1, 0, 0, 0.5, 0, 0, 0, 0, 0.1], 0.003)),
+]
+
+
+case def write:
+    """Writes the round as whatever kind of file the path is for."""
+    type(path: str, rounds: int) -> IO[Unit]
+    case(path, rounds if path.endswith(".wav")):
+        duration, sound = renderSF(canon(rounds), players)
+        return outFileNorm(path, duration, sound)
+    case(path, rounds) = writeMidi(path, canon(rounds))
+
+
+if __name__ == "__main__":
+    unIO(write(sys.argv[1], 2))
+
+
+__all__ = [
+    "melody",
+    "canon",
+    "players",
+    "write",
+]

@@ -1,0 +1,218 @@
+"""
+Graphics.Rasterific.Shading: the pixels that textures have, a run of a row at a
+time.
+"""
+
+import typing as T
+from functools import lru_cache
+from math import atan2, cos, floor, hypot, sin, sqrt
+
+from prelude.Codec.Picture.Types import Image
+from prelude.Graphics.Rasterific.Command import (
+    AlphaModulateTexture,
+    Gradient,
+    LinearGradientTexture,
+    ModulateTexture,
+    PatternTexture,
+    RadialGradientTexture,
+    RadialGradientWithFocusTexture,
+    RawTexture,
+    SampledTexture,
+    ShaderTexture,
+    SolidTexture,
+    Texture,
+    WithSampler,
+    WithTextureTransform,
+)
+from prelude.Graphics.Rasterific.Compositor import bytesOf, Layout, layoutOf, mixed, modulated, typeOfPixel
+from prelude.Graphics.Rasterific.Transformations import identity, Transformation
+from prelude.Graphics.Rasterific.Types import Sampler, SamplerPad, SamplerReflect, SamplerRepeat
+
+
+union Shade:
+    """A texture that's ready to be drawn with: one color, or a function of x, y, and how many pixels there are after that."""
+    data Flat(color: bytes, opacity: int)
+    data Rows(row: (int, int, int) -> bytes, layout: Layout)
+
+
+# What color there is at a distance along a gradient, and at a point
+type _Ramp = float -> bytes
+type _Points = (float, float) -> bytes
+
+
+def shaded(texture: Texture[T.Any]) -> Shade = _shaded(identity, SamplerPad(), texture)
+
+
+case def _shaded:
+    """A texture, after a transformation of the points that it's asked for."""
+    type(trans: Transformation, sampler: Sampler, texture: Texture[T.Any]) -> Shade
+    case(_, _, SolidTexture(px)):
+        layout, color = layoutOf(typeOfPixel(px)), bytesOf(px)
+        return Flat(color[:-1], color[-1]) if layout.hasAlpha else Flat(color, 255)
+    case(trans, sampler, LinearGradientTexture(gradient, line)):
+        start, end = line.lineX0, line.lineX1
+        dx, dy = end.x - start.x, end.y - start.y
+        size = (dx**2 + dy**2) or 1e-12
+        a, c, e, b, d, f = tuple(trans)
+        # (along is x * across + y * down + here)
+        across, down = (a * dx + b * dy) / size, (c * dx + d * dy) / size
+        here = ((e - start.x) * dx + (f - start.y) * dy) / size + (across + down) / 2
+        ramp, layout = _ramp(gradient, sampler)
+
+        def row(x: int, y: int, amount: int) -> bytes:
+            first = x * across + y * down + here
+            if abs(across) < 1e-9:
+                return ramp(first) * amount
+            return b"".join(ramp(first + i * across) for i in range(amount))
+
+        return Rows(row, layout)
+    case(trans, sampler, RadialGradientTexture(gradient, center, radius)):
+        ramp, layout = _ramp(gradient, sampler)
+        return _by_points(trans, layout, (x, y) => ramp(hypot(x - center.x, y - center.y) / radius))
+    case(trans, sampler, RadialGradientWithFocusTexture(gradient, center, radius, focus)):
+        ramp, layout = _ramp(gradient, sampler)
+        distance = _from_focus(radius, focus.x - center.x, focus.y - center.y)
+        return _by_points(trans, layout, (x, y) => ramp(distance(x - center.x, y - center.y)))
+    case(trans, _, WithSampler(sampler, inner)) = _shaded(trans, sampler, inner)
+    case(trans, sampler, WithTextureTransform(before, inner)) = _shaded(before.__mappend__(trans), sampler, inner)
+    case(trans, sampler, SampledTexture(img)) = _of_image(trans, sampler, img, True)
+    case(trans, _, RawTexture(img)) = _of_image(trans, SamplerPad(), img, False)
+    case(trans, _, ShaderTexture(shader)) =
+        _by_points(trans, layoutOf(typeOfPixel(shader(0.5, 0.5))), (x, y) => bytesOf(shader(x, y)))
+    case(trans, _, PatternTexture(_, _, _, _, img)) = _of_image(trans, SamplerRepeat(), img, True)
+    case(trans, sampler, ModulateTexture(inner, by)):
+        colors, layout = _as_rows(_shaded(trans, sampler, inner))
+        amounts, _ = _as_rows(_shaded(trans, sampler, by))
+        return Rows((x, y, size) => modulated(colors(x, y, size), amounts(x, y, size), layout.size), layout)
+    case(trans, sampler, AlphaModulateTexture(inner, by)):
+        colors, layout = _as_rows(_shaded(trans, sampler, inner))
+        alphas, _ = _as_rows(_shaded(trans, sampler, by))
+        if not layout.hasAlpha:
+            return Rows(colors, layout)
+        last = layout.size - 1
+        return Rows(
+            (x, y, size) => b"".join(
+                colors(x, y, size)[i * layout.size : i * layout.size + last] + bytes([alpha])
+                for i, alpha in enumerate(alphas(x, y, size))
+            ),
+            layout,
+        )
+
+
+case def _as_rows:
+    type(shade: Shade) -> ((int, int, int) -> bytes; Layout)
+    case(Rows(row, layout)) = (row, layout)
+    case(Flat(color, 255)) = ((_x, _y, size) => color * size, Layout(len(color), False))
+    case(Flat(color, opacity)) = ((_x, _y, size) => (color + bytes([opacity])) * size, Layout(len(color) + 1, True))
+
+
+def _by_points(trans: Transformation, layout: Layout, func: _Points) -> Shade:
+    """A texture whose pixels each have the color of the point in the middle of them."""
+    a, c, e, b, d, f = tuple(trans)
+
+    def row(x: int, y: int, amount: int) -> bytes:
+        first_x, first_y = a * (x + 0.5) + c * (y + 0.5) + e, b * (x + 0.5) + d * (y + 0.5) + f
+        return b"".join(func(first_x + i * a, first_y + i * b) for i in range(amount))
+
+    return Rows(row, layout)
+
+
+# Gradients:
+
+
+def _ramp(gradient: Gradient, sampler: Sampler) -> (_Ramp; Layout):
+    """The colors of a gradient."""
+    stops = [(place, bytesOf(px)) for place, px in gradient]
+
+    # (4096 colors are more than can be told apart)
+    @lru_cache(maxsize=4097)
+    def color(step: int) -> bytes:
+        at = step / 4096
+        after = next((i for i, (place, _) in enumerate(stops) if at < place), None)
+        if after is None:
+            return stops[-1][1]
+        elif after == 0:
+            return stops[0][1]
+        (start, one), (end, other) = stops[after - 1 : after + 1]
+        return mixed(int((at - start) / (end - start) * 255 + 0.5), one, other)
+
+    wrapped = _wrapped(sampler)
+    return (at => color(int(wrapped(at) * 4096)), layoutOf(typeOfPixel(gradient[0][1])))
+
+
+case def _wrapped:
+    """Somewhere that's between 0 and 1, for anywhere."""
+    type(sampler: Sampler) -> float -> float
+    case(SamplerPad()) = at => min(1.0, max(0.0, at))
+    case(SamplerRepeat()) = at => at % 1
+    case(SamplerReflect()) = at => abs((at - 1) % 2 - 1)
+
+
+def _from_focus(radius: float, focus_x: float, focus_y: float) -> (float, float) -> float:
+    """How far a point is from the focus of a gradient to the edge of its circle, whose center is the origin."""
+    # (the focus has to be inside)
+    angle, inside = atan2(focus_y, focus_x), min(hypot(focus_x, focus_y), radius * 0.99)
+    fx, fy = inside * cos(angle), inside * sin(angle)
+    under = radius**2 - inside**2
+
+    def distance(x: float, y: float) -> float:
+        dx, dy = x - fx, y - fy
+        size = hypot(dx, dy)
+        if size == 0:
+            return 0.0
+        # (the edge is where a line from the focus through the point leaves the circle)
+        along = (fx * dx + fy * dy) / size
+        return size / (sqrt(along**2 + under) - along)
+
+    return distance
+
+
+# Images:
+
+
+def _of_image(trans: Transformation, sampler: Sampler, img: Image[T.Any], is_smooth: bool) -> Shade:
+    """An image, whose pixels each are 1 wide and tall."""
+    a, c, e, b, d, f = tuple(trans)
+    layout, width, height = layoutOf(img.pixelType), img.imageWidth, img.imageHeight
+    size, raw = layout.size, img.imageData
+    column, line = _index(sampler, width), _index(sampler, height)
+
+    def pixel(x: int, y: int) -> bytes:
+        at = (line(y) * width + column(x)) * size
+        return raw[at : at + size]
+
+    if (a, c, b, d) == (1, 0, 0, 1) and abs(e - round(e)) < 1e-6 and abs(f - round(f)) < 1e-6:
+        def copied(x: int, y: int, amount: int) -> bytes:
+            first, at = x + round(e), line(y + round(f)) * width
+            if first >= 0 and first + amount <= width:
+                return raw[(at + first) * size : (at + first + amount) * size]
+            return b"".join(pixel(i, y + round(f)) for i in range(first, first + amount))
+
+        return Rows(copied, layout)
+    elif not is_smooth:
+        return _by_points(trans, layout, (x, y) => pixel(floor(x), floor(y)))
+
+    def between(x: float, y: float) -> bytes:
+        """The colors of the four pixels around a point, by how near they are."""
+        left, top = floor(x - 0.5), floor(y - 0.5)
+        right_part, low_part = x - 0.5 - left, y - 0.5 - top
+        return bytes(
+            int((p + (q - p) * right_part) * (1 - low_part) + (r + (s - r) * right_part) * low_part + 0.5)
+            for p,
+            q,
+            r,
+            s in zip(pixel(left, top), pixel(left + 1, top), pixel(left, top + 1), pixel(left + 1, top + 1))
+        )
+
+    return _by_points(trans, layout, between)
+
+
+case def _index:
+    """Which row or column is seen at a place."""
+    type(sampler: Sampler, size: int) -> int -> int
+    case(SamplerPad(), size) = i => 0 if i < 0 else size - 1 if i >= size else i
+    case(SamplerRepeat(), size) = i => i % size
+    case(SamplerReflect(), size) = i => i % (2 * size) if i % (2 * size) < size else 2 * size - 1 - i % (2 * size)
+
+
+__all__ = ["Shade", "Flat", "Rows", "shaded"]

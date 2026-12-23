@@ -1,0 +1,47 @@
+"""
+Network.Socket.Handle (the network package): sockets as handles, for System.IO.
+"""
+
+import io as _io
+import typing as T
+
+from prelude.Network.Socket.Syscall import _once_ready, _close, socketToHandle  # NOQA (re-exported)
+from prelude.Network.Socket.Types import Socket
+from prelude.System.IO import IOMode, ReadMode, WriteMode
+
+
+class _Raw(_io.RawIOBase):
+    """What a socket sends and receives, for Python's buffers."""
+
+    def __init__(self, s: Socket, reads: bool, writes: bool) -> None:
+        self._socket = s  # NOQA (what it wraps, once)
+        self._reads = reads  # NOQA (what it was made for)
+        self._writes = writes  # NOQA (what it was made for)
+
+    def readable(self) -> bool = self._reads
+
+    def writable(self) -> bool = self._writes
+
+    def fileno(self) -> int = self._socket.fileno()
+
+    def readinto(self, buffer: T.Any) -> int = _once_ready(
+        self._socket, False, () => self._socket.sock.recv_into(buffer)
+    )
+
+    def write(self, data: T.Any) -> int = _once_ready(self._socket, True, () => self._socket.sock.send(data))
+
+    def close(self) -> None:
+        if not self.closed:
+            _close(self._socket)
+        super().close()
+
+
+def SocketHandle(s: Socket, mode: IOMode) -> T.Any:
+    """The handle that a socket turns into."""
+    raw = _Raw(s, not mode `isinstance` WriteMode, not mode `isinstance` ReadMode)
+    buffer = (
+        _io.BufferedReader(raw) if mode `isinstance` ReadMode
+        else _io.BufferedWriter(raw) if mode `isinstance` WriteMode
+        else _io.BufferedRWPair(raw, raw)
+    )
+    return _io.TextIOWrapper(T.cast(T.Any, buffer), encoding="latin-1", newline="")

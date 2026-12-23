@@ -1,0 +1,386 @@
+"""
+Graphics.Rasterific.Types: lines, curves, and the paths that they make.
+
+A shape is anything that toPrimitives takes: a primitive (a Line, a Bezier, or a
+CubicBezier), a Path, or a list of shapes. Haskell's LinePrim, BezierPrim, and
+CubicBezierPrim, which only put those three in one type, aren't needed here.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.Linear.V2 import V2
+from prelude.util import deriving
+
+#: type Point = V2 Float
+type Point = V2[float]
+#: type Vector = V2 Float
+type Vector = V2[float]
+
+
+union Primitive:
+    """
+    data Primitive = LinePrim !Line | BezierPrim !Bezier | CubicBezierPrim !CubicBezier
+    -- a line, or a curve that goes through its first and last points and
+    --  bends towards the others
+    """
+    data Line(lineX0: Point, lineX1: Point)
+    data Bezier(bezierX0: Point, bezierX1: Point, bezierX2: Point)
+    data CubicBezier(cBezierX0: Point, cBezierX1: Point, cBezierX2: Point, cBezierX3: Point)
+
+    with:
+        def __toPrimitives__(self) -> T.List[Primitive] = [self]
+
+        def __points__(self) -> T.List[Point] = list(tuple(self))
+
+        def __withPoints__(self, points: Point[]) -> Primitive = type(self)(*points)
+
+
+union PathCommand:
+    """
+    data PathCommand
+        = PathLineTo Point
+        | PathQuadraticBezierCurveTo Point Point
+        | PathCubicBezierCurveTo Point Point Point
+    -- what a path does from where it is
+    """
+    data PathLineTo(to: Point)
+    data PathQuadraticBezierCurveTo(control: Point, to: Point)
+    data PathCubicBezierCurveTo(control1: Point, control2: Point, to: Point)
+
+    with:
+        def __points__(self) -> T.List[Point] = list(tuple(self))
+
+        def __withPoints__(self, points: Point[]) -> PathCommand = type(self)(*points)
+
+
+data Path(pathOriginPoint: Point, pathClose: bool, pathCommand: PathCommand[]):
+    """data Path = Path {_pathOriginPoint :: Point, _pathClose :: Bool, _pathCommand :: [PathCommand]}"""
+
+    def __toPrimitives__(self) -> T.List[Primitive] = pathToPrimitives(self)
+
+    def __points__(self) -> T.List[Point] =
+        [self.pathOriginPoint, *(point for command in self.pathCommand for point in tuple(command))]
+
+    def __withPoints__(self, points: Point[]) -> Path:
+        # (each command takes as many of the points as it has)
+        ends = scan((+), (len(tuple(command)) for command in self.pathCommand), 1) |> list
+        commands = [
+            type(command)(*points[start:end]) for command, start, end in zip(self.pathCommand, ends, ends[1:])
+        ]
+        return Path(points[0], self.pathClose, commands)
+
+
+union Cap:
+    """
+    data Cap = CapStraight Float | CapRound
+    -- how a line ends. A CapStraight goes on for that many times half of the
+    --  line's width
+    """
+    data CapStraight(length: float)
+    data CapRound()
+
+
+union Join:
+    """
+    data Join = JoinRound | JoinMiter Float
+    -- what's at a corner. A JoinMiter is a point, unless it would be too long:
+    --  JoinMiter 0 always is one, and JoinMiter 1 never is
+    """
+    data JoinRound()
+    data JoinMiter(limit: float)
+
+
+union FillMethod:
+    """
+    data FillMethod = FillWinding | FillEvenOdd
+    -- what's inside of a shape that crosses itself: everything that it goes
+    --  around, or what's crossed into an odd number of times
+    """
+    data FillWinding()
+    data FillEvenOdd()
+
+
+deriving("Enum", "Bounded")(FillMethod)
+
+
+union Sampler:
+    """
+    data SamplerRepeat = SamplerPad | SamplerRepeat | SamplerReflect
+    -- what's outside of a texture: its edge, the texture again, or its reflection
+    """
+    data SamplerPad()
+    data SamplerRepeat()
+    data SamplerReflect()
+
+
+deriving("Enum", "Bounded")(Sampler)
+
+#: type DashPattern = [Float]
+#: -- the lengths of dashes and the gaps between them, by turns
+type DashPattern = float[]
+#: type StrokeWidth = Float
+type StrokeWidth = float
+
+# (anything that toPrimitives takes)
+type Shape = T.Any
+
+
+case def toPrimitives:
+    """
+    toPrimitives :: Geometry a => a -> [Primitive]
+    """
+    type(shape: Shape) -> T.List[Primitive]
+    case(shape if shape `hasattr` "__toPrimitives__") = shape.__toPrimitives__()
+    case(shapes) = [prim for shape in shapes for prim in toPrimitives(shape)]
+
+
+#: listToPrims :: (Geometry a, Foldable f) => f a -> [Primitive]
+listToPrims = toPrimitives
+
+
+def toPrim(prim: Primitive) -> Primitive =
+    """
+    toPrim :: Primitivable a => a -> Primitive
+    """
+    prim
+
+
+def pathToPrimitives(path: Path) -> T.List[Primitive]:
+    """
+    pathToPrimitives :: Path -> [Primitive]
+    """
+    places = [path.pathOriginPoint, *(command.to for command in path.pathCommand)]
+    drawn = [_from(place, command) for place, command in zip(places, path.pathCommand)]
+    return [*drawn, Line(places[-1], places[0])] if path.pathClose and places[-1] != places[0] else drawn
+
+
+case def _from:
+    type(place: Point, command: PathCommand) -> Primitive
+    case(place, PathLineTo(to)) = Line(place, to)
+    case(place, PathQuadraticBezierCurveTo(control, to)) = Bezier(place, control, to)
+    case(place, PathCubicBezierCurveTo(control1, control2, to)) = CubicBezier(place, control1, control2, to)
+
+
+# Points:
+
+
+case def transform[A]:
+    """
+    transform :: Transformable a => (Point -> Point) -> a -> a
+    -- applies a function to every point of a shape, or of a list of them
+    """
+    type(func: Point -> Point, x: A) -> A
+    case(func, x `isinstance` V2) = func(x)
+    case(func, x if x `hasattr` "__withPoints__") = x.__withPoints__([func(point) for point in x.__points__()])
+    case(func, xs) = [transform(func, x) for x in xs]
+
+
+case def transformM:
+    """
+    transformM :: (Transformable a, Monad m) => (Point -> m Point) -> a -> m a
+    """
+    type(func: Point -> T.Any, x: T.Any) -> T.Any
+    case(func, x `isinstance` V2) = func(x)
+    case(func, x if x `hasattr` "__withPoints__") = \fmap(x.__withPoints__, traverse(func, x.__points__()))
+    case(func, xs) = traverse(x => transformM(func, x), list(xs))
+
+
+case def pointsOf:
+    """
+    -- all of the points of a shape, or of a list of them
+    """
+    type(x: T.Any) -> T.List[Point]
+    case(x `isinstance` V2) = [x]
+    case(x if x `hasattr` "__points__") = x.__points__()
+    case(xs) = [point for x in xs for point in pointsOf(x)]
+
+
+def foldPoints[B](func: (B, Point) -> B, start: B, x: T.Any) -> B =
+    """
+    foldPoints :: PointFoldable a => (b -> Point -> b) -> b -> a -> b
+    """
+    reduce(func, pointsOf(x), start)
+
+
+def firstPointOf(prim: Primitive) -> Point =
+    """
+    firstPointOf :: Primitive -> Point
+    """
+    tuple(prim)[0]
+
+
+def lastPointOf(prim: Primitive) -> Point =
+    """
+    lastPointOf :: Primitive -> Point
+    """
+    tuple(prim)[-1]
+
+
+def firstTangeantOf(prim: Primitive) -> Vector:
+    """
+    firstTangeantOf :: Primitive -> Vector
+    -- the direction that it starts in
+    """
+    points = tuple(prim)
+    first = points[1] - points[0]
+    return first if len(points) == 2 or first.x**2 + first.y**2 > 1e-6 else points[2] - points[1]
+
+
+def lastTangeantOf(prim: Primitive) -> Vector:
+    """
+    lastTangeantOf :: Primitive -> Vector
+    """
+    points = tuple(prim)
+    return points[-1] - points[-2]
+
+
+def lineFromPath(points: Point[]) -> T.List[Primitive] =
+    """
+    lineFromPath :: [Point] -> [Line]
+    -- the lines between points
+    """
+    [Line(p, q) for p, q in zip(points, points[1:])]
+
+
+def bezierFromPath(points: Point[]) -> T.List[Primitive] =
+    """
+    bezierFromPath :: [Point] -> [Bezier]
+    -- curves through every second point
+    """
+    [Bezier(*points[i : i + 3]) for i in range(0, len(points) - 2, 2)]
+
+
+def cubicBezierFromPath(points: Point[]) -> T.List[Primitive] =
+    """
+    cubicBezierFromPath :: [Point] -> [CubicBezier]
+    -- curves through every third point
+    """
+    [CubicBezier(*points[i : i + 4]) for i in range(0, len(points) - 3, 3)]
+
+
+# Bounds:
+
+
+data PlaneBound(planeMinBound: Point, planeMaxBound: Point):
+    """
+    data PlaneBound = PlaneBound {_planeMinBound, _planeMaxBound :: !Point}
+    -- the smallest rectangle around something. A Monoid
+    """
+
+    def __mappend__(self, other: PlaneBound) -> PlaneBound:
+        PlaneBound(low1, high1), PlaneBound(low2, high2) = self, other
+        return PlaneBound(
+            V2(min(low1.x, low2.x), min(low1.y, low2.y)),
+            V2(max(high1.x, high2.x), max(high1.y, high2.y)),
+        )
+
+    @classmethod
+    def __mempty__(cls) -> PlaneBound = PlaneBound(V2(float("inf"), float("inf")), V2(float("-inf"), float("-inf")))
+
+
+def boundWidth(bound: PlaneBound) -> float =
+    """
+    boundWidth :: PlaneBound -> Float
+    """
+    bound.planeMaxBound.x - bound.planeMinBound.x
+
+
+def boundHeight(bound: PlaneBound) -> float =
+    """
+    boundHeight :: PlaneBound -> Float
+    """
+    bound.planeMaxBound.y - bound.planeMinBound.y
+
+
+def boundLowerLeftCorner(bound: PlaneBound) -> Point =
+    """
+    boundLowerLeftCorner :: PlaneBound -> Point
+    """
+    V2(bound.planeMinBound.x, bound.planeMaxBound.y)
+
+
+case def planeBounds:
+    """
+    planeBounds :: PlaneBoundable a => a -> PlaneBound
+    -- of a point, a primitive, or anything that has a list of those
+    """
+    type(x: T.Any) -> PlaneBound
+    case(x `isinstance` V2) = PlaneBound(x, x)
+    case(x if x `hasattr` "__planeBounds__") = x.__planeBounds__()
+    case(Bezier(p, q, r)) = planeBounds(CubicBezier(p, p + (q - p) * (2 / 3), r + (q - r) * (2 / 3), r))
+    case(CubicBezier(*points) as curve):
+        ends = [points[0], points[-1]]
+        extremes = [t for i in (0, 1) for t in _extremes(*(tuple(point)[i] for point in points))]
+        return planeBounds(ends + [_at(curve, t) for t in extremes])
+    case(x if x `hasattr` "__toPrimitives__" and not x `isinstance` Primitive) = planeBounds(x.__toPrimitives__())
+    case(xs) = reduce((one, other) => one.__mappend__(other), map(planeBounds, xs), PlaneBound.__mempty__())
+
+
+def _at(curve: CubicBezier, t: float) -> Point:
+    CubicBezier(p, q, r, s) = curve
+    return p * (1 - t) ** 3 + q * (3 * t * (1 - t) ** 2) + r * (3 * t**2 * (1 - t)) + s * t**3
+
+
+def _extremes(p: float, q: float, r: float, s: float) -> T.List[float]:
+    """When a coordinate of a curve turns around."""
+    a, b, c = s - 3 * r + 3 * q - p, 2 * (r - 2 * q + p), q - p
+    under = b**2 - 4 * a * c
+    roots = (
+        [] if under < 0
+        else ([-c / b] if b else []) if abs(a) < 1e-9
+        else [(-b + sign * under**0.5) / (2 * a) for sign in (-1, 1)]
+    )
+    return [t for t in roots if 0 < t < 1]
+
+
+__all__ = [
+    "Point",
+    "Vector",
+    "Primitive",
+    "Line",
+    "Bezier",
+    "CubicBezier",
+    "PathCommand",
+    "PathLineTo",
+    "PathQuadraticBezierCurveTo",
+    "PathCubicBezierCurveTo",
+    "Path",
+    "Cap",
+    "CapStraight",
+    "CapRound",
+    "Join",
+    "JoinRound",
+    "JoinMiter",
+    "FillMethod",
+    "FillWinding",
+    "FillEvenOdd",
+    "Sampler",
+    "SamplerPad",
+    "SamplerRepeat",
+    "SamplerReflect",
+    "DashPattern",
+    "StrokeWidth",
+    "Shape",
+    "toPrimitives",
+    "listToPrims",
+    "toPrim",
+    "pathToPrimitives",
+    "transform",
+    "transformM",
+    "pointsOf",
+    "foldPoints",
+    "firstPointOf",
+    "lastPointOf",
+    "firstTangeantOf",
+    "lastTangeantOf",
+    "lineFromPath",
+    "bezierFromPath",
+    "cubicBezierFromPath",
+    "PlaneBound",
+    "boundWidth",
+    "boundHeight",
+    "boundLowerLeftCorner",
+    "planeBounds",
+]

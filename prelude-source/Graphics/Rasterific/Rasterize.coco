@@ -1,0 +1,127 @@
+"""
+Graphics.Rasterific.Rasterize: which pixels are inside of a shape, and how much
+of each of them is.
+
+Each line changes what's to the right of it: a row of pixels that a line goes
+down through is inside of the shape from there on, and one that it goes up
+through isn't any more. So each pixel that a line goes through has a Cell, which
+says how much of the pixel is to the right of the line, and how much of the
+height of the row the line goes through, which is what changes for the rest of
+the row. Adding those up from the left is exact.
+"""
+
+import typing as T
+from itertools import groupby
+from math import ceil
+from operator import itemgetter
+
+from prelude.Graphics.Rasterific.Outline import Curve, curvesOf, flattened, subpaths
+from prelude.Graphics.Rasterific.Types import FillEvenOdd, FillMethod, FillWinding, Primitive
+
+
+# A row, a column, how much is covered in that pixel, and in the ones after it
+type Cell = (int; int; float; float)
+
+# Where some pixels in a row start, how many there are, and how much of them is covered, from 1 to 255
+type Run = (int; int; int)
+
+
+data CoverageSpan(coverageX: float, coverageY: float, coverageVal: float, coverageLength: float):
+    """
+    data CoverageSpan = CoverageSpan {_coverageX, _coverageY, _coverageVal, _coverageLength :: !Float}
+    -- some pixels in a row, that are covered as much as each other
+    """
+
+
+def rasterize(method: FillMethod, prims: Primitive[], width: int, height: int) -> T.List[CoverageSpan] =
+    """
+    rasterize :: FillMethod -> Container Primitive -> [CoverageSpan]
+    -- the parts of an image of some size that are in a shape
+    """
+    [
+        CoverageSpan(x, y, covered / 255, size)
+        for y, runs in coverage(method, curvesOf(prims), width, height)
+        for x, size, covered in runs
+    ]
+
+
+def coverage(method: FillMethod, curves: Curve$[], width: int, height: int) -> T.List[(int; T.List[Run])]:
+    """The runs of each row that has some."""
+    cells = [
+        cell
+        for run in subpaths(curves)
+        for points in [[point for curve in run for point in flattened(curve)[:-1]] + [run[-1][-1]]]
+        # (a shape that isn't closed is)
+        for before, after in zip(points, [*points[1:], points[0]])
+        if before.imag != after.imag
+        for cell in _cells(before, after, width, height)
+    ]
+    rows = ((y, _runs(_level(method), width, row)) for y, row in groupby(sorted(cells), itemgetter(0)))
+    return [(y, runs) for y, runs in rows if runs]
+
+
+def _cells(before: complex, after: complex, width: int, height: int) -> Cell$[]:
+    """The cells of a line."""
+    is_down = after.imag > before.imag
+    top, bottom = (before, after) if is_down else (after, before)
+    low, high = max(top.imag, 0.0), min(bottom.imag, float(height))
+    if low >= high:
+        return ()
+    slope = (bottom.real - top.real) / (bottom.imag - top.imag)
+    start = top.real - top.imag * slope
+    return (
+        cell
+        for y in range(int(low), ceil(high))
+        for upper, lower in [(max(y, low), min(y + 1, high))]
+        for cell in _row(
+            y, start + upper * slope, start + lower * slope, lower - upper if is_down else upper - lower, width
+        )
+    )
+
+
+def _row(y: int, one: float, other: float, tall: float, width: int) -> Cell[]:
+    """The cells of a line that's in one row, from the x that it's at above to the one below."""
+    left, right = (one, other) if one <= other else (other, one)
+    if right <= 0:
+        return ((y, 0, tall, tall),)
+    elif left >= width:
+        return ()
+    column = int(left)
+    if left >= 0 and right <= column + 1:
+        return ((y, column, tall * (column + 1 - (left + right) / 2), tall),)
+    # (it's in many columns, each of which has as much of its height as of its width)
+    per = tall / (right - left)
+    first, last = max(left, 0.0), min(right, float(width))
+    before = [(y, 0, -left * per, -left * per)] if left < 0 else []
+    return before + [
+        (y, x, (stop - start) * per * (x + 1 - (start + stop) / 2), (stop - start) * per)
+        for x in range(int(first), ceil(last))
+        for start, stop in [(max(x, first), min(x + 1, last))]
+    ]
+
+
+def _runs(level: float -> int, width: int, row: Cell$[]) -> T.List[Run]:
+    """The runs of a row, from its cells, which are in order."""
+    pixels = [
+        (x, sum(cell[2] for cell in same), sum(cell[3] for cell in same))
+        for x, cells in groupby(row, itemgetter(1))
+        for same in [list(cells)]
+    ]
+    befores = scan((+), map(.[2], pixels), 0.0)
+    ends = [*(x for x, _, _ in pixels[1:]), width]
+    return [
+        run
+        for (x, inside, change), before, end in zip(pixels, befores, ends)
+        for run in ((x, 1, level(before + inside)), (x + 1, end - x - 1, level(before + change)))
+        if run[1] and run[2]
+    ]
+
+
+case def _level:
+    """How much of a pixel is covered, from 0 to 255, by how many times it's gone around."""
+    type(method: FillMethod) -> float -> int
+    case(FillWinding()) = times => int(min(1.0, abs(times)) * 255 + 0.5)
+    case(FillEvenOdd()) = times => int((1 - abs(abs(times) % 2 - 1)) * 255 + 0.5)
+
+
+__all__ = ["Cell", "Run", "CoverageSpan", "rasterize", "coverage"]

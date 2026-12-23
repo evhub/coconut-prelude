@@ -1,0 +1,112 @@
+"""
+Graphics.Rendering.Chart.Plot.ErrBars (the Chart package): error bars.
+
+    PlotErrBars("measured", values=[symErrPoint(x, y, 0, 0.5) for x, y in points])
+"""
+
+import typing as T
+
+from prelude.base.foldable import mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, strokePath, withLineStyle
+from prelude.Graphics.Rendering.Chart.Backend.Types import LineStyle
+from prelude.Graphics.Rendering.Chart.Drawing import defaultColorSeq, solidLine
+from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, Path, Point, PointMapFn, Rect
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+
+
+data ErrValue[X](low: X, best: X, high: X):
+    """
+    data ErrValue x = ErrValue {ev_low, ev_best, ev_high :: x}
+    """
+
+
+data ErrPoint[X, Y](x: ErrValue[X], y: ErrValue[Y]):
+    """
+    data ErrPoint x y = ErrPoint {ep_x :: ErrValue x, ep_y :: ErrValue y}
+    """
+
+
+def symErrPoint(x: T.Any, y: T.Any, dx: T.Any, dy: T.Any) -> ErrPoint[T.Any, T.Any] =
+    """
+    symErrPoint :: (Num a, Num b) => a -> b -> a -> b -> ErrPoint a b
+    -- a point, and how much more or less it could be
+    """
+    ErrPoint(ErrValue(x - dx, x, x + dx), ErrValue(y - dy, y, y + dy))
+
+
+data PlotErrBars[X, Y](
+    title: str = "",
+    values: ErrPoint[X, Y][] = (),
+    line_style: LineStyle = solidLine(1, defaultColorSeq$[0]),
+    tick_length: float = 3.0,
+    overhang: float = 0.0,
+):
+    """
+    data PlotErrBars x y = PlotErrBars {_plot_errbars_title, _plot_errbars_line_style, _plot_errbars_tick_length, _plot_errbars_overhang, _plot_errbars_values}
+    """
+
+    def __toPlot__(self) -> Plot[X, Y] =
+        Plot(
+            place => mapM_(_mapped$(place) ..> _draw$(self), self.values),
+            [(self.title, _in_legend$(self))],
+            (
+                [x for p in self.values for x in (p.x.low, p.x.high)],
+                [y for p in self.values for y in (p.y.low, p.y.high)],
+            ),
+        )
+
+
+#: plot_errbars_title :: Lens' (PlotErrBars x y) String
+plot_errbars_title: Lens = field("title")
+#: plot_errbars_line_style :: Lens' (PlotErrBars x y) LineStyle
+plot_errbars_line_style: Lens = field("line_style")
+#: plot_errbars_tick_length :: Lens' (PlotErrBars x y) Double
+plot_errbars_tick_length: Lens = field("tick_length")
+#: plot_errbars_overhang :: Lens' (PlotErrBars x y) Double
+plot_errbars_overhang: Lens = field("overhang")
+#: plot_errbars_values :: Lens' (PlotErrBars x y) [ErrPoint x y]
+plot_errbars_values: Lens = field("values")
+
+
+def _mapped(place: PointMapFn[T.Any, T.Any], p: ErrPoint[T.Any, T.Any]) -> ErrPoint[float, float]:
+    low, best, high = (mapXY(place, *xy) for xy in zip(p.x, p.y))
+    return ErrPoint(ErrValue(low.x, best.x, high.x), ErrValue(low.y, best.y, high.y))
+
+
+def _draw(p: PlotErrBars, at: ErrPoint[float, float]) -> BackendProgram[Unit]:
+    # (y goes down, so the low end is further down)
+    tick, over = p.tick_length, p.overhang
+    (xl, x, xh), (yl, y, yh) = at
+    lines = [
+        ((xl - over, y), (xh + over, y)),
+        ((x, yl + over), (x, yh - over)),
+        *(((end, y - tick), (end, y + tick)) for end in (xl, xh) if xl != xh),
+        *(((x - tick, end), (x + tick, end)) for end in (yl, yh) if yl != yh),
+    ]
+    return withLineStyle(p.line_style, strokePath(Path(tuple(
+        step for start, end in lines for step in (MoveTo(Point(*start)), LineTo(Point(*end)))
+    ))))
+
+
+def _in_legend(p: PlotErrBars, r: Rect) -> BackendProgram[Unit]:
+    size = min((r.end.x - r.start.x) / 6, (r.end.y - r.start.y) / 2)
+    middle = (r.start.y + r.end.y) / 2
+    return mapM_(
+        x => _draw(p, symErrPoint(x, middle, size, size)), [r.start.x, (r.start.x + r.end.x) / 2, r.end.x]
+    )
+
+
+__all__ = [
+    "ErrValue",
+    "ErrPoint",
+    "symErrPoint",
+    "PlotErrBars",
+    "plot_errbars_title",
+    "plot_errbars_line_style",
+    "plot_errbars_tick_length",
+    "plot_errbars_overhang",
+    "plot_errbars_values",
+]

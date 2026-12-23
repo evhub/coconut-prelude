@@ -1,0 +1,61 @@
+"""
+Graphics.Rendering.Chart.Axis.Int (the Chart package): axes for whole numbers.
+"""
+
+import math
+
+from prelude.Graphics.Rendering.Chart.Axis.Floating import LinearAxisParams
+from prelude.Graphics.Rendering.Chart.Axis.Types import AxisData, makeAxis
+from prelude.Graphics.Rendering.Chart.Geometry import Range
+
+
+#: defaultIntAxis :: Show a => LinearAxisParams a
+defaultIntAxis: LinearAxisParams = LinearAxisParams(map$(str) ..> list, 5, 10)
+
+
+def autoScaledIntAxis(params: LinearAxisParams, xs: int[]) -> AxisData[int] =
+    """
+    autoScaledIntAxis :: (Integral i, PlotValue i) => LinearAxisParams i -> AxisFn i
+    """
+    scaledIntAxis(params, (min(xs, default=0), max(xs, default=1)), xs)
+
+
+def scaledIntAxis(params: LinearAxisParams, ends: (int; int), xs: int[]) -> AxisData[int]:
+    """
+    scaledIntAxis :: (Integral i, PlotValue i) => LinearAxisParams i -> (i, i) -> AxisFn i
+    """
+    lo, hi = ends
+    labels = stepsInt(params.nLabels, (0, 1) if not xs else (lo - 1, hi + 1) if lo == hi else (lo, hi))
+    # (there can be some beyond the last label, which Haskell draws too)
+    ticks = [x for x in stepsInt(params.nTicks, (labels[0], labels[-1])) if labels[0] <= x <= labels[-1]]
+    return makeAxis(params.labelf, (labels, ticks, labels))
+
+
+def _sizes(most: int) -> int$[] =
+    """How far apart things can be: 1, 2, 5, 10, 20, 25, 50, 100, …"""
+    (
+        (1, 2, 5) :: (d * 10**p for p in count(1) for d in (1, 2, 2.5, 5))
+        |> map$(int)
+        |> takewhile$((size) => size < most)
+    )
+
+
+def stepsInt(n: int, ends: Range) -> int[]:
+    """
+    stepsInt :: Integral a => a -> Range -> [a]
+    -- about n round whole numbers, from below one number to above another
+    """
+    biggest = max(1, math.ceil(ends[1] - ends[0]))
+    choices = [
+        range(math.floor(ends[0] / size) * size, math.ceil(ends[1] / size) * size + 1, size)
+        for size in _sizes(10 * biggest)
+    ] or [range(math.floor(ends[0]), math.ceil(ends[1]) + 1)]
+    return min(choices, key=xs => abs(len(xs) - n))
+
+
+__all__ = [
+    "defaultIntAxis",
+    "autoScaledIntAxis",
+    "scaledIntAxis",
+    "stepsInt",
+]

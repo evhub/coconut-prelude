@@ -1,0 +1,303 @@
+"""
+Graphics.Rendering.Chart.Renderable (the Chart package): things that can be
+drawn in any rectangle that's big enough.
+
+Drawing one gives a PickFn, which finds what's at a point of the picture, such
+as for what's under the mouse.
+"""
+
+import math
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Lens.Lens import field
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    drawText,
+    fillPath,
+    strokePath,
+    textSize,
+    withFillStyle,
+    withFontStyle,
+    withLineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FillStyle,
+    FontStyle,
+    HTA_Centre,
+    HTA_Left,
+    HTA_Right,
+    HTextAnchor,
+    LineStyle,
+    TextSize,
+    VTA_BaseLine,
+    VTA_Bottom,
+    VTA_Centre,
+    VTA_Top,
+    VTextAnchor,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import alignFillPath, withRotation, withTranslation
+from prelude.Graphics.Rendering.Chart.Geometry import Path, Point, Rect, RectSize, arcNeg, close, polyline, rectPath
+
+
+type PickFn[A] = Point -> Maybe[A]
+
+
+#: nullPickFn :: PickFn a
+nullPickFn: PickFn[T.Any] = const(nothing)
+
+
+data Renderable[A](minsize: BackendProgram[RectSize], render: RectSize -> BackendProgram[PickFn[A]]):
+    """
+    data Renderable a = Renderable {minsize :: BackendProgram RectSize, render :: RectSize -> BackendProgram (PickFn a)}
+    """
+    def __fmap__[B](self, func: A -> B) -> Renderable[B] = mapPickFn(func, self)
+
+    def __toRenderable__(self) -> Renderable[T.Any] = self
+
+
+def toRenderable(x: T.Any) -> Renderable[T.Any]:
+    """
+    toRenderable :: ToRenderable a => a -> Renderable ()
+    -- anything that defines __toRenderable__
+    """
+    if not x `defines` "__toRenderable__":
+        raise TypeError(f"can't be drawn as a chart: {x!r}")
+    return method(x, "__toRenderable__")()
+
+
+def spacer(size: RectSize) -> Renderable[T.Any] =
+    """
+    spacer :: RectSize -> Renderable a
+    -- nothing, that takes up room
+    """
+    Renderable(pure(size), _ => pure(nullPickFn))
+
+
+#: emptyRenderable :: Renderable a
+emptyRenderable: Renderable[T.Any] = spacer((0, 0))
+
+
+def spacer1(r: Renderable) -> Renderable[T.Any] =
+    """
+    spacer1 :: Renderable a -> Renderable b
+    -- nothing, that takes up as much room as something else
+    """
+    Renderable(r.minsize, _ => pure(nullPickFn))
+
+
+def setPickFn[A](pick: PickFn[A], r: Renderable) -> Renderable[A] =
+    """
+    setPickFn :: PickFn b -> Renderable a -> Renderable b
+    """
+    Renderable(r.minsize, size => r.render(size).__fmap__(_ => pick))
+
+
+def mapMaybePickFn[A, B](func: A -> Maybe[B], r: Renderable[A]) -> Renderable[B] =
+    """
+    mapMaybePickFn :: (a -> Maybe b) -> Renderable a -> Renderable b
+    """
+    Renderable(r.minsize, size => r.render(size).__fmap__(pick => p => pick(p).__bind__(func)))
+
+
+def mapPickFn[A, B](func: A -> B, r: Renderable[A]) -> Renderable[B] =
+    """
+    mapPickFn :: (a -> b) -> Renderable a -> Renderable b
+    """
+    mapMaybePickFn(func ..> Just, r)
+
+
+def addMargins[A](margins: (float; float; float; float), r: Renderable[A]) -> Renderable[A]:
+    """
+    addMargins :: (Double, Double, Double, Double) -> Renderable a -> Renderable a
+    -- with space at its top, bottom, left, and right
+    """
+    top, bottom, left, right = margins
+
+    def render(size: RectSize) -> BackendProgram[PickFn[A]]:
+        width, height = size
+        inside = p => left <= p.x <= width - right and top <= p.y <= height - bottom
+        return withTranslation(Point(left, top), r.render((width - left - right, height - top - bottom))).__fmap__(
+            pick => p => pick(Point(p.x - left, p.y - top)) if inside(p) else nothing
+        )
+
+    return Renderable(
+        r.minsize.__fmap__((def ((width, height)) => (width + left + right, height + top + bottom))), render
+    )
+
+
+def fillBackground[A](style: FillStyle, r: Renderable[A]) -> Renderable[A] =
+    """
+    fillBackground :: FillStyle -> Renderable a -> Renderable a
+    """
+    Renderable(r.minsize, size => withFillStyle(
+        style, alignFillPath(rectPath(Rect(Point(0, 0), Point(*size)))).__bind__(fillPath)
+    ).__bind__(_ => r.render(size)))
+
+
+def embedRenderable[A](program: BackendProgram[Renderable[A]]) -> Renderable[A] =
+    """
+    embedRenderable :: BackendProgram (Renderable a) -> Renderable a
+    -- something that depends on the size of text
+    """
+    Renderable(program.__bind__(r => r.minsize), size => program.__bind__(r => r.render(size)))
+
+
+# Text:
+
+
+def label(style: FontStyle, hta: HTextAnchor, vta: VTextAnchor, s: str) -> Renderable[str] =
+    """
+    label :: FontStyle -> HTextAnchor -> VTextAnchor -> String -> Renderable String
+    -- some text, in some part of the room that it gets
+    """
+    rlabel(style, hta, vta, 0, s)
+
+
+def rlabel(style: FontStyle, hta: HTextAnchor, vta: VTextAnchor, angle: float, s: str) -> Renderable[str]:
+    """
+    rlabel :: FontStyle -> HTextAnchor -> VTextAnchor -> Double -> String -> Renderable String
+    -- at an angle in degrees
+    """
+    radians = math.radians(angle)
+    c, s_ = abs(math.cos(radians)), abs(math.sin(radians))
+
+    def room(size: TextSize) -> RectSize =
+        (size.textSizeWidth * c + size.textSizeHeight * s_, size.textSizeWidth * s_ + size.textSizeHeight * c)
+
+    def render(size: RectSize) -> BackendProgram[PickFn[str]]:
+        def drawn(ts: TextSize) -> BackendProgram[Unit]:
+            width, height = room(ts)
+            place = Point(_across(hta, width, size[0]), _down(vta, height, size[1], ts.textSizeDescent * c))
+            # (around the middle of the text's box)
+            start = Point(-ts.textSizeWidth / 2, ts.textSizeHeight / 2 - ts.textSizeDescent)
+            return withTranslation(place, withRotation(radians, drawText(start, s)))
+
+        return withFontStyle(style, textSize(s).__bind__(drawn)).__fmap__(_ => const(Just(s)))
+
+    return Renderable(withFontStyle(style, textSize(s).__fmap__(room)), render)
+
+
+case def _across:
+    """Where the middle of something goes that's some width."""
+    type(hta: HTextAnchor, width: float, full: float) -> float
+    case(HTA_Left(), width, _) = width / 2
+    case(HTA_Centre(), _, full) = full / 2
+    case(HTA_Right(), width, full) = full - width / 2
+
+
+case def _down:
+    type(vta: VTextAnchor, height: float, full: float, descent: float) -> float
+    case(VTA_Top(), height, _, _) = height / 2
+    case(VTA_Centre(), _, full, _) = full / 2
+    case(VTA_Bottom(), height, full, _) = full - height / 2
+    case(VTA_BaseLine(), height, full, descent) = full - height / 2 + descent
+
+
+# Rectangles:
+
+
+union RectCornerStyle:
+    """
+    data RectCornerStyle = RCornerSquare | RCornerBevel Double | RCornerRounded Double
+    """
+    data RCornerSquare()
+    data RCornerBevel(size: float)
+    data RCornerRounded(radius: float)
+
+
+data Rectangle(
+    minsize: RectSize = (0, 0),
+    fill_style: Maybe[FillStyle] = nothing,
+    line_style: Maybe[LineStyle] = nothing,
+    corner_style: RectCornerStyle = RCornerSquare(),
+):
+    """
+    data Rectangle = Rectangle {_rect_minsize, _rect_fillStyle, _rect_lineStyle, _rect_cornerStyle}
+    """
+    def __toRenderable__(self) -> Renderable[T.Any] = rectangleToRenderable(self)
+
+
+#: rect_minsize :: Lens' Rectangle RectSize
+rect_minsize: Lens = field("minsize")
+#: rect_fillStyle :: Lens' Rectangle (Maybe FillStyle)
+rect_fillStyle: Lens = field("fill_style")
+#: rect_lineStyle :: Lens' Rectangle (Maybe LineStyle)
+rect_lineStyle: Lens = field("line_style")
+#: rect_cornerStyle :: Lens' Rectangle RectCornerStyle
+rect_cornerStyle: Lens = field("corner_style")
+
+
+def rectangleToRenderable(r: Rectangle) -> Renderable[T.Any] =
+    """
+    rectangleToRenderable :: Rectangle -> Renderable a
+    """
+    Renderable(pure(r.minsize), size => drawRectangle(Point(0, 0), r._replace(minsize=size)))
+
+
+@do
+async def drawRectangle(p: Point, r: Rectangle) -> BackendProgram[PickFn[T.Any]]:
+    """
+    drawRectangle :: Point -> Rectangle -> BackendProgram (PickFn a)
+    -- with its top left corner at a point
+    """
+    outline = _outline(r.corner_style, p.x, p.y, p.x + r.minsize[0], p.y + r.minsize[1])
+    match r.fill_style:
+        case Just(style):
+            await withFillStyle(style, fillPath(outline))
+        case _:
+            pass
+    match r.line_style:
+        case Just(style_):
+            await withLineStyle(style_, strokePath(outline))
+        case _:
+            pass
+    return pure(nullPickFn)
+
+
+case def _outline:
+    type(corner: RectCornerStyle, x0: float, y0: float, x1: float, y1: float) -> Path
+    case(RCornerSquare(), x0, y0, x1, y1) = rectPath(Rect(Point(x0, y0), Point(x1, y1)))
+    case(RCornerBevel(s), x0, y0, x1, y1) = polyline(starmap(Point, [
+        (x0, y0 + s), (x0, y1 - s), (x0 + s, y1), (x1 - s, y1), (x1, y1 - s), (x1, y0 + s), (x1 - s, y0), (x0 + s, y0),
+    ])).__mappend__(close)
+    case(RCornerRounded(s), x0, y0, x1, y1) = arcNeg(Point(x0 + s, y1 - s), s, math.pi, math.pi / 2).__mconcat__([
+        arcNeg(Point(x1 - s, y1 - s), s, math.pi / 2, 0),
+        arcNeg(Point(x1 - s, y0 + s), s, 0, -math.pi / 2),
+        arcNeg(Point(x0 + s, y0 + s), s, -math.pi / 2, -math.pi),
+        close,
+    ])
+
+
+__all__ = [
+    "PickFn",
+    "nullPickFn",
+    "Renderable",
+    "toRenderable",
+    "spacer",
+    "emptyRenderable",
+    "spacer1",
+    "setPickFn",
+    "mapMaybePickFn",
+    "mapPickFn",
+    "addMargins",
+    "fillBackground",
+    "embedRenderable",
+    "label",
+    "rlabel",
+    "RectCornerStyle",
+    "RCornerSquare",
+    "RCornerBevel",
+    "RCornerRounded",
+    "Rectangle",
+    "rect_minsize",
+    "rect_fillStyle",
+    "rect_lineStyle",
+    "rect_cornerStyle",
+    "rectangleToRenderable",
+    "drawRectangle",
+]

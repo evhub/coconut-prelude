@@ -1,0 +1,142 @@
+"""
+Graphics.Rendering.Chart.State (the Chart package): charts made in a do block.
+
+    @do
+    async def chart():
+        await assign(layout_title, "Waves")
+        await plot(line("one", [one]))
+        return plot(points("two", two))
+
+An EC block changes a Layout (or a LayoutLR, or some other record), and there's
+a state below it that has the colors and shapes for the next plots.
+"""
+
+import typing as T
+
+from prelude.base.classes import \lift, pure
+from prelude.base.instances import defines
+from prelude.base.types import Left, Right, Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Monad.State import State, evalState, runState, state
+from prelude.Control.Monad.Trans.State import StateT, execStateT
+from prelude.Control.Monad.Trans.State import modify
+from prelude.Data.Colour import AnyColour
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    PointShape,
+    PointShapeCircle,
+    PointShapeCross,
+    PointShapePlus,
+    PointShapeStar,
+    defaultColorSeq,
+)
+from prelude.Graphics.Rendering.Chart.Layout import Layout, LayoutLR
+from prelude.Graphics.Rendering.Chart.Plot.Types import toPlot
+
+
+data CState(
+    colors: AnyColour[] = tuple(defaultColorSeq$[:8]),
+    shapes: PointShape[] = (PointShapeCircle(), PointShapePlus(), PointShapeCross(), PointShapeStar()),
+):
+    """
+    data CState = CState {_colors :: [AlphaColour Double], _shapes :: [PointShape]}
+    -- the ones that are used next, which start again after the last (Haskell's
+    --  are infinite lists)
+    """
+
+
+#: colors :: Lens' CState [AlphaColour Double]
+colors: Lens = field("colors")
+#: shapes :: Lens' CState [PointShape]
+shapes: Lens = field("shapes")
+
+
+type EC[L, A] = StateT[L, State[CState, T.Any], A]
+
+
+def execEC(ec: T.Any, start: T.Any = Layout()) -> T.Any =
+    """
+    execEC :: Default l => EC l a -> l
+    -- what a block makes from an empty Layout, or from what it's given
+    """
+    evalState(execStateT(ec, start), CState())
+
+
+def liftEC(ec: T.Any, start: T.Any) -> EC[T.Any, T.Any] =
+    """
+    liftEC :: Default l1 => EC l1 a -> EC l2 l1
+    -- does a block that changes some other record, such as a PlotLines, and
+    --  gives what it makes. The record that it starts with has to be passed too
+    """
+    liftCState(state(cs => runState(execStateT(ec, start), cs)))
+
+
+def liftCState(m: T.Any) -> EC[T.Any, T.Any] =
+    """
+    liftCState :: State CState a -> EC l a
+    """
+    T.cast(T.Any, lift(m))
+
+
+def _next(name: str, cs: CState) -> (T.Any; CState):
+    """The first, and all of them with it at the end."""
+    first, *others = getattr(cs, name)
+    return (first, cs._replace(**{name: (*others, first)}))
+
+
+#: takeColor :: EC l (AlphaColour Double)
+#: -- a color that hasn't been used by another plot
+takeColor: EC[T.Any, AnyColour] = liftCState(state(_next$("colors")))
+
+#: takeShape :: EC l PointShape
+takeShape: EC[T.Any, PointShape] = liftCState(state(_next$("shapes")))
+
+
+def _plotted(p: T.Any) -> T.Any =
+    """An action that gives a plot, or a plot itself."""
+    pure(p) if p `defines` "__toPlot__" else p
+
+
+def _added(p: T.Any, wrap: T.Any -> T.Any) -> StateT[T.Any, T.Any, Unit] =
+    StateT.__pure__(()).__bind__(_ => _plotted(p)).__bind__(
+        x => modify(l => l._replace(plots=[*l.plots, wrap(toPlot(x))]))
+    )
+
+
+def plot(p: T.Any) -> EC[Layout, Unit] =
+    """
+    plot :: ToPlot p => EC (Layout x y) (p x y) -> EC (Layout x y) ()
+    -- adds a plot. It can also be given one that wasn't made in EC
+    """
+    _added(p, ident)
+
+
+def plotLeft(p: T.Any) -> EC[LayoutLR, Unit] =
+    """
+    plotLeft :: ToPlot p => EC (LayoutLR x y1 y2) (p x y1) -> EC (LayoutLR x y1 y2) ()
+    -- adds a plot for the axis on the left
+    """
+    _added(p, Left)
+
+
+def plotRight(p: T.Any) -> EC[LayoutLR, Unit] =
+    """
+    plotRight :: ToPlot p => EC (LayoutLR x y1 y2) (p x y2) -> EC (LayoutLR x y1 y2) ()
+    """
+    _added(p, Right)
+
+
+__all__ = [
+    "CState",
+    "colors",
+    "shapes",
+    "EC",
+    "execEC",
+    "liftEC",
+    "liftCState",
+    "takeColor",
+    "takeShape",
+    "plot",
+    "plotLeft",
+    "plotRight",
+]

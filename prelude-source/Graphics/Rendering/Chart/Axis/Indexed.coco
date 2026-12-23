@@ -1,0 +1,77 @@
+"""
+Graphics.Rendering.Chart.Axis.Indexed (the Chart package): axes for values
+that have a name each, such as the groups of a bar chart.
+
+    names = ["Mon", "Tue", "Wed"]
+    layout_x_axis ..> laxis_generate |> .~(autoIndexAxis$(names))
+    plotBars(PlotBars(values=addIndexes([[3], [4], [2]])))
+"""
+
+import typing as T
+
+from prelude.Graphics.Rendering.Chart.Axis.Types import (
+    AxisData,
+    AxisVisibility,
+    fromValue,
+    invLinMap,
+    linMap,
+    toValue,
+)
+
+
+class PlotIndex(int):
+    """
+    newtype PlotIndex = PlotIndex {plotindex_i :: Int}
+    -- a place on an axis that isn't a number
+    """
+    def __repr__(self) -> str = f"PlotIndex({int(self)})"
+
+    def __toValue__(self) -> float = float(int(self))
+
+    @staticmethod
+    def __fromValue__(d: float) -> PlotIndex = PlotIndex(round(d))
+
+    @staticmethod
+    def __autoAxis__(xs: PlotIndex[]) -> AxisData[PlotIndex] = autoIndexAxis([], xs)
+
+
+def addIndexes[A](xs: A$[]) -> T.List[(PlotIndex; A)] =
+    """
+    addIndexes :: [a] -> [(PlotIndex, a)]
+    """
+    [(PlotIndex(i), x) for i, x in enumerate(xs)]
+
+
+def autoIndexAxis(names: str[], xs: T.Any[]) -> AxisData[T.Any] =
+    """
+    autoIndexAxis :: Integral i => [String] -> AxisFn i
+    -- an axis with a name for each number from zero
+    """
+    autoIndexAxis_(False, names, xs)
+
+
+def autoIndexAxis_(ticks: bool, names: str[], xs: T.Any[]) -> AxisData[T.Any]:
+    """
+    autoIndexAxis' :: Integral i => Bool -> [String] -> AxisFn i
+    -- which can have ticks
+    """
+    lo, hi = min(xs, default=0), max(xs, default=0)
+    like = xs[0] if xs else PlotIndex(0)
+    ends = (toValue(lo) - 0.5, toValue(hi) + 0.5)
+    named = [(fromValue(like, i), name) for i, name in enumerate(names) if lo <= i <= hi]
+    return AxisData(
+        viewport=(range_, x) => linMap(ident, ends, range_, toValue(x)),
+        tropweiv=invLinMap$(fromValue$(like), ident, ends),
+        ticks=[(i, 5.0) for i, _ in named] if ticks else [],
+        labels=[named],
+        grid=[],
+        visibility=AxisVisibility(show_ticks=ticks),
+    )
+
+
+__all__ = [
+    "PlotIndex",
+    "addIndexes",
+    "autoIndexAxis",
+    "autoIndexAxis_",
+]

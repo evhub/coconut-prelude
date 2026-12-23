@@ -1,0 +1,329 @@
+"""
+Network.Run.Core (the network-run package): what Network.Run.TCP and
+Network.Run.UDP share.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.classes import seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Concurrent import ThreadId, forkIOWithUnmask, killThread, myThreadId, threadDelay
+from prelude.Control.Exception import bracketOnError, finally_, mask, throwIO, try_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    check,
+    modifyTVar,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
+from prelude.Network.Socket import (
+    AF_INET6,
+    AddrInfo,
+    AddrInfoFlag,
+    HostName,
+    IPv6Only,
+    ReuseAddr,
+    ServiceName,
+    SockAddr,
+    SockOptValue,
+    Socket,
+    SocketOption,
+    SocketType,
+    acceptWith,
+    bind,
+    close,
+    connect,
+    connectWith,
+    getAddrInfo,
+    isClosedSocketError,
+    isTransientAcceptError,
+    listen,
+    openSocket,
+    setSockOpt,
+    setSocketOption,
+)
+from prelude.System.IO.Error import isFullError
+from prelude.System.Timeout import timeout
+
+
+def resolve(
+    kind: SocketType,
+    host: Maybe[HostName],
+    service: ServiceName,
+    flags: AddrInfoFlag[],
+    select: AddrInfo[] -> AddrInfo = .[0],
+) -> IO[AddrInfo] =
+    """
+    resolve :: SocketType -> Maybe HostName -> ServiceName -> [AddrInfoFlag] -> (NonEmpty AddrInfo -> AddrInfo) -> IO AddrInfo
+    """
+    getAddrInfo(Just(AddrInfo(flags, addrSocketType=kind)), host, Just(service)).__fmap__(select)
+
+
+# Opening sockets:
+
+#: [(SocketOption, SockOptValue)]
+type Options = (SocketOption; SockOptValue)[]
+
+
+def _set_all(s: Socket, options: Options) -> IO[Unit] = mapM_((def ((option, x)) => setSockOpt(s, option, x)), options)
+
+
+def openClientSocket(info: AddrInfo) -> IO[Socket] =
+    """
+    openClientSocket :: AddrInfo -> IO Socket
+    -- one that's connected there
+    """
+    openClientSocketWithOptions([], info)
+
+
+def openClientSocketWithOptions(options: Options, info: AddrInfo) -> IO[Socket] =
+    """
+    openClientSocketWithOptions :: [(SocketOption, Int)] -> AddrInfo -> IO Socket
+    -- (openClientSocketWithOpts is the same, since options can have any type of value here)
+    """
+    bracketOnError(openSocket(info), close, s => (
+        _set_all(s, options) `seqM` connect(s, info.addrAddress) `seqM` IO.__pure__(s)
+    ))
+
+
+#: openClientSocketWithOpts :: [(SocketOption, SockOptValue)] -> AddrInfo -> IO Socket
+openClientSocketWithOpts = openClientSocketWithOptions
+
+
+def openClientSocketWith[G](options: Options, info: AddrInfo, giveUp: STM[G]) -> IO[Either[G, Socket]]:
+    """
+    openClientSocketWith :: [(SocketOption, SockOptValue)] -> AddrInfo -> STM g -> IO (Either g Socket)
+    -- unless giveUp stops retrying before it's connected
+    """
+
+    @do
+    async def opened(s: Socket) -> IO[Either[G, Socket]]:
+        await _set_all(s, options)
+        match await connectWith(s, info.addrAddress, giveUp):
+            case Left(gave):
+                await close(s)
+                return IO.__pure__(Left(gave))
+            case Right(_):
+                return IO.__pure__(Right(s))
+
+    return bracketOnError(openSocket(info), close, opened)
+
+
+def openServerSocket(info: AddrInfo) -> IO[Socket] =
+    """
+    openServerSocket :: AddrInfo -> IO Socket
+    -- one that has that address, which can have been in use until just now
+    """
+    openServerSocketWithOptions([], info)
+
+
+def openServerSocketWithOptions(options: Options, info: AddrInfo) -> IO[Socket]:
+    """
+    openServerSocketWithOptions :: [(SocketOption, Int)] -> AddrInfo -> IO Socket
+    """
+
+    @do
+    async def opened(s: Socket) -> IO[Socket]:
+        await setSocketOption(s, ReuseAddr, 1)
+        if info.addrFamily == AF_INET6:
+            await setSocketOption(s, IPv6Only, 1)
+        await _set_all(s, options)
+        await bind(s, info.addrAddress)
+        return IO.__pure__(s)
+
+    return bracketOnError(openSocket(info), close, opened)
+
+
+#: openServerSocketWithOpts :: [(SocketOption, SockOptValue)] -> AddrInfo -> IO Socket
+openServerSocketWithOpts = openServerSocketWithOptions
+
+
+def openTCPServerSocket(info: AddrInfo) -> IO[Socket] =
+    """
+    openTCPServerSocket :: AddrInfo -> IO Socket
+    -- openServerSocket, for connections
+    """
+    openTCPServerSocketWithOptions([], info)
+
+
+def openTCPServerSocketWithOptions(options: Options, info: AddrInfo) -> IO[Socket] =
+    """
+    openTCPServerSocketWithOptions :: [(SocketOption, Int)] -> AddrInfo -> IO Socket
+    """
+    openServerSocketWithOptions(options, info).__bind__(s => listen(s, 1024) `seqM` IO.__pure__(s))
+
+
+#: openTCPServerSocketWithOpts :: [(SocketOption, SockOptValue)] -> AddrInfo -> IO Socket
+openTCPServerSocketWithOpts = openTCPServerSocketWithOptions
+
+
+# Servers:
+
+
+data ServerSettings(
+    settingsOnException: (Maybe[SockAddr], BaseException) -> IO[T.Any] = (peer, err) => IO.__pure__(()),
+    settingsClose: Socket -> IO[T.Any] = close,
+    settingsAcceptRetryDelay: int = 100_000,
+    settingsInstallShutdownHandler: IO[Unit] -> IO[T.Any] = stop => IO.__pure__(()),
+    settingsGracefulShutdownTimeout: Maybe[int] = nothing,
+):
+    """
+    data ServerSettings = ServerSettings
+        {settingsOnException :: Maybe SockAddr -> SomeException -> IO (), settingsClose :: Socket -> IO (),
+         settingsAcceptRetryDelay :: Int, settingsInstallShutdownHandler :: IO () -> IO (), settingsGracefulShutdownTimeout :: Maybe Int}
+    -- what's done with the exceptions that end connections, how their
+    --  sockets are closed, how many microseconds to wait when there are too
+    --  many open files, what's given an action that stops the server, and how
+    --  many seconds its connections then have to end
+    """
+
+
+#: defaultServerSettings :: ServerSettings
+defaultServerSettings: ServerSettings = ServerSettings()
+
+
+data Connections(threads: TVar[frozenset[ThreadId]]):
+    """
+    -- the threads of a server's connections
+    """
+
+
+newConnections: IO[Connections] = newTVarIO(frozenset()).__fmap__(Connections)
+
+
+def _told(stopping: TVar[bool]) -> STM[Unit] = readTVar(stopping).__bind__(check)
+
+
+def stopper(settings: ServerSettings) -> IO[STM[Unit]]:
+    """What retries until the server's told to stop, by what the settings' handler was given."""
+
+    @do
+    async def made() -> IO[STM[Unit]]:
+        stopping = await newTVarIO(False)
+        await settings.settingsInstallShutdownHandler(atomically(writeTVar(stopping, True)))
+        return IO.__pure__(_told(stopping))
+
+    return made()
+
+
+def stopConnectionsAfter[A](settings: ServerSettings, conns: Connections, action: IO[A]) -> IO[A]:
+    """
+    The action, after which the connections have a while to end, unless it
+    was interrupted, and then are stopped.
+    """
+    ended = atomically(readTVar(conns.threads).__bind__(threads => check(not threads)))
+    waiting: IO[T.Any] = match settings.settingsGracefulShutdownTimeout:
+        case Just(seconds) = timeout(seconds * 1_000_000, ended)
+        case Nothing() = ended
+
+    def restored(restore: IO -> IO) -> IO[A] =
+        try_(restore(action), BaseException).__bind__(result => _after(restore, conns, waiting, result))
+
+    return mask(restored)
+
+
+case def _after[A]:
+    """Wait for connections if nothing interrupted the server, and stop those that are left."""
+    type(restore: IO -> IO, conns: Connections, waiting: IO[T.Any], result: Either[BaseException, A]) -> IO[A]
+    case(_, conns, _, Left(err) if not err `isinstance` Exception) = _stop_all(conns) `seqM` throwIO(err)
+    case(restore, conns, waiting, Left(err)) = finally_(restore(waiting), _stop_all(conns)) `seqM` throwIO(err)
+    case(restore, conns, waiting, Right(x)) = finally_(restore(waiting), _stop_all(conns)) `seqM` IO.__pure__(x)
+
+
+def _stop_all(conns: Connections) -> IO[Unit] = readTVarIO(conns.threads).__bind__(
+    threads => mapM_(killThread, threads)
+)
+
+
+def _report(settings: ServerSettings, peer: Maybe[SockAddr], err: BaseException) -> IO[Unit] =
+    """Tell the settings' handler of an exception, without those of its own."""
+    try_(settings.settingsOnException(peer, err)).__fmap__(_ => ())
+
+
+def forkConnection(
+    settings: ServerSettings,
+    conns: Connections,
+    shut: Socket -> IO[T.Any],
+    s: Socket,
+    peer: SockAddr,
+    body: IO[T.Any],
+) -> IO[Unit]:
+    """
+    Runs the body in a thread of its own, after which the socket's closed.
+    Should be masked, so that the socket is always closed.
+    """
+
+    @do
+    async def ran(unmask: IO -> IO) -> IO[Unit]:
+        me = await myThreadId
+        match await try_(unmask(body), BaseException):
+            case Left(err) if err `isinstance` Exception:
+                await _report(settings, Just(peer), err)
+            case _:
+                pass
+        await try_(finally_(shut(s), close(s)))
+        return atomically(modifyTVar(conns.threads, threads => threads - {me}))
+
+    @do
+    async def forked() -> IO[Unit]:
+        counted = await newTVarIO(False)
+        thread = await forkIOWithUnmask(unmask => atomically(_told(counted)) `seqM` ran(unmask))
+        return atomically(modifyTVar(conns.threads, threads => threads | {thread}) `seqM` writeTVar(counted, True))
+
+    return forked()
+
+
+def nextConnection(settings: ServerSettings, stop: STM[Unit], s: Socket) -> IO[Maybe[(Socket; SockAddr)]]:
+    """The next connection, or nothing if the server's told to stop, or its socket is closed."""
+
+    @do
+    async def tried() -> IO[Maybe[(Socket; SockAddr)]]:
+        match await try_(acceptWith(s, stop), OSError):
+            case Right(Left(_)):
+                return IO.__pure__(nothing)
+            case Right(Right(found)):
+                return IO.__pure__(Just(found))
+            case Left(err) if isFullError(err):
+                # (which can be over soon)
+                await _report(settings, nothing, err)
+                await threadDelay(settings.settingsAcceptRetryDelay)
+                return tried()
+            case Left(err) if isTransientAcceptError(err):
+                return tried()
+            case Left(err) if isClosedSocketError(err):
+                return IO.__pure__(nothing)
+            case Left(err):
+                return throwIO(err)
+
+    return tried()
+
+
+__all__ = [
+    "resolve",
+    "Options",
+    "openClientSocket",
+    "openClientSocketWithOptions",
+    "openClientSocketWithOpts",
+    "openClientSocketWith",
+    "openServerSocket",
+    "openServerSocketWithOptions",
+    "openServerSocketWithOpts",
+    "openTCPServerSocket",
+    "openTCPServerSocketWithOptions",
+    "openTCPServerSocketWithOpts",
+    "ServerSettings",
+    "defaultServerSettings",
+    "Connections",
+    "newConnections",
+    "stopper",
+    "stopConnectionsAfter",
+    "forkConnection",
+    "nextConnection",
+]

@@ -1,0 +1,210 @@
+"""
+Network.Socket.Info (the network package): finding the addresses of names, and
+the names of addresses.
+"""
+
+import socket as _socket
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Network.Socket.Types import (
+    AF_UNSPEC,
+    Family,
+    HostName,
+    NoSocketType,
+    ProtocolNumber,
+    ServiceName,
+    SockAddr,
+    SockAddrInet,
+    SocketType,
+    _from_python,
+    _to_python,
+    defaultProtocol,
+)
+from prelude.util import deriving
+
+
+union AddrInfoFlag:
+    """
+    data AddrInfoFlag
+    -- AI_ADDRCONFIG: only kinds of addresses that this system has
+    -- AI_ALL: with AI_V4MAPPED, IPv4 addresses as well as IPv6 ones
+    -- AI_CANONNAME: find the host's official name
+    -- AI_NUMERICHOST, AI_NUMERICSERV: don't look up the host, or the service
+    -- AI_PASSIVE: without a host, an address for servers (which is any)
+    -- AI_V4MAPPED: IPv4 addresses, written as IPv6 ones, if there are no others
+    """
+    data AI_ADDRCONFIG()
+    data AI_ALL()
+    data AI_CANONNAME()
+    data AI_NUMERICHOST()
+    data AI_NUMERICSERV()
+    data AI_PASSIVE()
+    data AI_V4MAPPED()
+
+
+deriving("Read")(AddrInfoFlag)
+
+
+union NameInfoFlag:
+    """
+    data NameInfoFlag
+    -- NI_DGRAM: the service's name for datagrams
+    -- NI_NAMEREQD: an error if the host has no name
+    -- NI_NOFQDN: only the first part of the name of a local host
+    -- NI_NUMERICHOST, NI_NUMERICSERV: don't look up the host, or the service
+    """
+    data NI_DGRAM()
+    data NI_NAMEREQD()
+    data NI_NOFQDN()
+    data NI_NUMERICHOST()
+    data NI_NUMERICSERV()
+
+
+deriving("Read")(NameInfoFlag)
+
+
+def _bit(flag: T.Any) -> int = getattr(_socket, type(flag).__name__, 0)
+
+
+def _bits(flags: T.Any[]) -> int = reduce((|), map(_bit, flags), 0)
+
+
+def addrInfoFlagImplemented(flag: AddrInfoFlag) -> bool =
+    """
+    addrInfoFlagImplemented :: AddrInfoFlag -> Bool
+    """
+    _bit(flag) != 0
+
+
+data AddrInfo(
+    addrFlags: AddrInfoFlag[] = (),
+    addrFamily: Family = AF_UNSPEC,
+    addrSocketType: SocketType = NoSocketType,
+    addrProtocol: ProtocolNumber = defaultProtocol,
+    addrAddress: SockAddr = SockAddrInet(0, 0),
+    addrCanonName: Maybe[str] = nothing,
+):
+    """
+    data AddrInfo = AddrInfo {addrFlags :: [AddrInfoFlag], addrFamily :: Family, addrSocketType :: SocketType,
+                              addrProtocol :: ProtocolNumber, addrAddress :: SockAddr, addrCanonName :: Maybe String}
+    -- what a socket has to be like to connect to an address, or what's
+    --  wanted: AddrInfo(addrSocketType=Stream) is a hint
+    """
+
+
+#: defaultHints :: AddrInfo
+defaultHints: AddrInfo = AddrInfo()
+
+
+def getAddrInfo(hints: Maybe[AddrInfo], host: Maybe[HostName], service: Maybe[ServiceName]) -> IO[AddrInfo[]] =
+    """
+    getAddrInfo :: Maybe AddrInfo -> Maybe HostName -> Maybe ServiceName -> IO [AddrInfo]
+    -- the addresses of a service ("http" or "80") at a host, the best first.
+    --  There's always one, or an exception. Without a host, it's this one, or
+    --  any address of it with AI_PASSIVE
+    """
+    IO(() => _addresses(hints, _or_none(host), _or_none(service)))
+
+
+case def _or_none[A]:
+    type(x: Maybe[A]) -> A?
+    case(Just(x)) = x
+    case(Nothing()) = None
+
+
+def _addresses(hints: Maybe[AddrInfo], host: str?, service: str?) -> AddrInfo[]:
+    match hints:
+        case Just(h):
+            return _looked_up(h, host, service)
+        case Nothing():
+            return _looked_up(defaultHints, host, service)
+
+
+def _looked_up(hints: AddrInfo, host: str?, service: str?) -> AddrInfo[]:
+    found = _socket.getaddrinfo(
+        host,
+        service,
+        hints.addrFamily.number,
+        hints.addrSocketType.number,
+        hints.addrProtocol,
+        _bits(hints.addrFlags),
+    )
+    return [
+        AddrInfo(
+            hints.addrFlags, Family(int(family)), SocketType(int(kind)), protocol, _from_python(address),
+            Just(name) if name else nothing,
+        )
+        for family, kind, protocol, name, address in found
+    ]
+
+
+def getNameInfo(
+    flags: NameInfoFlag[], want_host: bool, want_service: bool, address: SockAddr,
+) -> IO[(Maybe[HostName]; Maybe[ServiceName])] =
+    """
+    getNameInfo :: [NameInfoFlag] -> Bool -> Bool -> SockAddr -> IO (Maybe HostName, Maybe ServiceName)
+    -- the names of an address's host and service, or their numbers if they
+    --  have none; whether each is wanted is said first
+    """
+    IO(() => _names(_bits(flags), want_host, want_service, address))
+
+
+def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (Maybe[str]; Maybe[str]):
+    # (without looking up what isn't wanted)
+    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (0 if want_service else _socket.NI_NUMERICSERV)
+    host, service = _socket.getnameinfo(_to_python(address), flags | skipped)
+    return (Just(host) if want_host else nothing, Just(service) if want_service else nothing)
+
+
+#: getHostName :: IO HostName
+getHostName: IO[HostName] = IO(_socket.gethostname)
+
+
+def _found[A](look: () -> A) -> Maybe[A]:
+    try:
+        return Just(look())
+    except (OSError, OverflowError):
+        return nothing
+
+
+def ifNameToIndex(name: str) -> IO[Maybe[int]] =
+    """
+    ifNameToIndex :: String -> IO (Maybe Int)
+    -- the number of a network interface, for an address's scope
+    """
+    IO(() => _found(() => _socket.if_nametoindex(name)))
+
+
+def ifIndexToName(index: int) -> IO[Maybe[str]] =
+    """
+    ifIndexToName :: Int -> IO (Maybe String)
+    """
+    IO(() => _found(() => _socket.if_indextoname(index)))
+
+
+__all__ = [
+    "AddrInfoFlag",
+    "AI_ADDRCONFIG",
+    "AI_ALL",
+    "AI_CANONNAME",
+    "AI_NUMERICHOST",
+    "AI_NUMERICSERV",
+    "AI_PASSIVE",
+    "AI_V4MAPPED",
+    "NameInfoFlag",
+    "NI_DGRAM",
+    "NI_NAMEREQD",
+    "NI_NOFQDN",
+    "NI_NUMERICHOST",
+    "NI_NUMERICSERV",
+    "addrInfoFlagImplemented",
+    "AddrInfo",
+    "defaultHints",
+    "getAddrInfo",
+    "getNameInfo",
+    "getHostName",
+    "ifNameToIndex",
+    "ifIndexToName",
+]

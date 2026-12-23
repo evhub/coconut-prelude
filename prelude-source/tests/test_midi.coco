@@ -1,0 +1,220 @@
+"""Tests for Codec.Midi, Codec.Wav, and Data.Audio (the HCodecs package)."""
+
+import struct
+import wave
+
+import pytest
+
+from prelude import Left, Right, read, show
+from prelude.base.io import unIO
+from prelude.Codec.Midi import (
+    ChannelPrefix,
+    ChannelPressure,
+    ControlChange,
+    Copyright,
+    KeyPressure,
+    KeySignature,
+    Message,
+    Midi,
+    MultiPattern,
+    MultiTrack,
+    NoteOff,
+    NoteOn,
+    PitchWheel,
+    ProgramChange,
+    Reserved,
+    SMPTEOffset,
+    SequenceNumber,
+    SingleTrack,
+    Sysex,
+    TempoChange,
+    Text,
+    TicksPerBeat,
+    TicksPerSecond,
+    TimeSignature,
+    TrackEnd,
+    TrackName,
+    buildMessage,
+    buildMidi,
+    exportFile,
+    fromAbsTime,
+    fromRealTime,
+    importFile,
+    isChannelMessage,
+    isMetaMessage,
+    isSysexMessage,
+    merge,
+    parseMidi,
+    toAbsTime,
+    toRealTime,
+    toSingleTrack,
+)
+import prelude.Codec.Wav as Wav
+from prelude.Data.Audio import Audio, convert, fromSample, sampleArray, sampleType, toSample
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.Int import Int16, Int32
+from prelude.Data.Word import Word8
+
+messages: Message[] = [
+    NoteOff(1, 60, 64),
+    NoteOn(15, 127, 1),
+    KeyPressure(0, 1, 2),
+    ControlChange(2, 7, 100),
+    ProgramChange(9, 5),
+    ChannelPressure(3, 77),
+    PitchWheel(4, 8192 + 5),
+    SequenceNumber(258),
+    Text("caf\xe9"),
+    Copyright("c" * 200),
+    TrackName(""),
+    ChannelPrefix(3),
+    TempoChange(500_000),
+    SMPTEOffset(1, 2, 3, 4, 5),
+    TimeSignature(6, 3, 24, 8),
+    KeySignature(-3, 1),
+    Reserved(0x60, b"abc"),
+    Sysex(0xf0, b"\x01\x02\xf7"),
+]
+tune = Midi(MultiTrack(), TicksPerBeat(96), [
+    [*((i * 100, m) for i, m in enumerate(messages)), (0, TrackEnd())],
+    [(20_000, NoteOn(0, 60, 80)), (300_000, NoteOff(0, 60, 0)), (0, TrackEnd())],
+])
+
+
+def test_round_trips() -> None:
+    assert parseMidi(toLazyByteString(buildMidi(tune))) == Right(tune)
+    timed = Midi(SingleTrack(), TicksPerSecond(25, 40), [[(0, TrackEnd())]])
+    assert parseMidi(toLazyByteString(buildMidi(timed))) == Right(timed)
+    assert toLazyByteString(buildMidi(timed))[12:14] == bytes([256 - 25, 40])
+    assert [read(show(m)) for m in messages if not m `isinstance` (Reserved, Sysex)] == [
+        m for m in messages if not m `isinstance` (Reserved, Sysex)
+    ]
+
+
+def test_bytes() -> None:
+    assert toLazyByteString(buildMessage(PitchWheel(1, 0x2005))) == b"\xe1\x05\x40"
+    assert toLazyByteString(buildMessage(TempoChange(500_000))) == b"\xff\x51\x03\x07\xa1\x20"
+    # the example in the specification: with running status, where only the
+    # first of some messages of one kind says so
+    data = (
+        b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60MTrk\x00\x00\x00\x3b" +
+        b"\x00\xff\x58\x04\x04\x02\x18\x08\x00\xff\x51\x03\x07\xa1\x20" +
+        b"\x00\xc0\x05\x00\xc1\x2e\x00\xc2\x46\x00\x92\x30\x60\x00\x3c\x60\x60\x91\x43\x40" +
+        b"\x60\x90\x4c\x20\x81\x40\x82\x30\x40\x00\x3c\x40\x00\x81\x43\x40\x00\x80\x4c\x40\x00\xff\x2f\x00"
+    )
+    match parseMidi(data):
+        case Right(Midi(kind, division, [track])):
+            assert (kind, division) == (SingleTrack(), TicksPerBeat(96))
+            assert track[5:9] == [
+                (0, NoteOn(2, 48, 96)), (0, NoteOn(2, 60, 96)), (96, NoteOn(1, 67, 64)), (96, NoteOn(0, 76, 32))
+            ]
+            assert toAbsTime(track)[-1] == (384, TrackEnd())
+        case other:
+            assert False, other
+
+
+@pytest.mark.parametrize("data, reason", [
+    (b"", "MThd"),
+    (b"MThd\x00\x00\x00\x06\x00\x00", "too early"),
+    (b"MThd\x00\x00\x00\x06\x00\x07\x00\x00\x00\x60", "Invalid"),
+    (b"MThd\x00\x00\x00\x06\x00\x01\x00\x01\x00\x60", "Invalid"),
+    (b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60MTrk\x00\x00\x00\x02\x00\x40", "no kind of message"),
+    (b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60MTrk\x00\x00\x00\x02\x00\xf4", "244"),
+])
+def test_invalid(data, reason) -> None:
+    match parseMidi(data):
+        case Left(err):
+            assert reason in err
+        case Right(midi):
+            assert False, midi
+
+
+def test_kinds() -> None:
+    assert [isChannelMessage(m) for m in messages] == [i < 7 for i in range(len(messages))]
+    assert [isMetaMessage(m) for m in messages] == [7 <= i < 17 for i in range(len(messages))]
+    assert isSysexMessage(messages[-1])
+    assert show(SingleTrack()) == "SingleTrack"
+
+
+def test_tracks() -> None:
+    one = [(0, NoteOn(0, 1, 1)), (10, NoteOff(0, 1, 1)), (0, TrackEnd())]
+    two = [(5, NoteOn(1, 2, 1)), (5, NoteOff(1, 2, 1)), (0, TrackEnd())]
+    both = [(0, NoteOn(0, 1, 1)), (5, NoteOn(1, 2, 1)), (5, NoteOff(0, 1, 1)), (0, NoteOff(1, 2, 1)), (0, TrackEnd())]
+    assert merge(one, two) == both
+    assert fromAbsTime(toAbsTime(both)) == both
+    assert toSingleTrack(Midi(MultiTrack(), TicksPerBeat(1), [one, two])) == Midi(
+        SingleTrack(), TicksPerBeat(1), [both]
+    )
+    assert toSingleTrack(Midi(MultiPattern(), TicksPerBeat(1), [one, two])).tracks == [[*one[:-1], *two]]
+
+
+def test_real_time() -> None:
+    track = [(96, NoteOn(0, 1, 1)), (96, TempoChange(1_000_000)), (96, NoteOff(0, 1, 1))]
+    timed = toRealTime(TicksPerBeat(96), track)
+    # (as in Haskell, the time before a change of tempo is at the new one)
+    assert [when for when, _ in timed] == pytest.approx([0.5, 1.0, 1.0])
+    assert fromRealTime(TicksPerBeat(96), timed) == track
+    assert [when for when, _ in toRealTime(TicksPerSecond(25, 40), track)] == [0.096] * 3
+    assert fromRealTime(TicksPerSecond(25, 40), toRealTime(TicksPerSecond(25, 40), track)) == track
+
+
+def test_files(tmp_path) -> None:
+    path = str(tmp_path / "x.mid")
+    unIO(exportFile(path, tune))
+    assert unIO(importFile(path)) == Right(tune)
+
+
+def test_samples() -> None:
+    assert [fromSample(Int16, x) for x in (-1, 0, 0.5, 1, 7)] == [-32768, 0, 16384, 32767, 32767]
+    assert [fromSample(Word8, x) for x in (-1, 0, 0.5, 1)] == [0, 128, 192, 255]
+    assert toSample(Int16(16384)) == 0.5 and toSample(Word8(0)) == -1 and toSample(0.25) == 0.25
+    assert list(convert(Int32, sampleArray(Int16, [1, -2]))) == [65536, -131072]
+    assert sampleType(sampleArray(Int16, [])) is Int16
+    assert show(Audio(8000, 2, sampleArray(Int16, [1, 2]))) == (
+        "Sample Rate: 8000\nChannel Number: 2\nSample Data Array Bounds: (0,1)"
+    )
+
+
+def test_wav(tmp_path) -> None:
+    path = str(tmp_path / "x.wav")
+    sound = Audio(8000, 2, sampleArray(Int16, [0, 1, -1, 32767, -32768, 5]))
+    unIO(Wav.exportFile(path, sound))
+    # as Python's own module sees it
+    with wave.open(path, "rb") as f:
+        assert (f.getnchannels(), f.getsampwidth(), f.getframerate(), f.getnframes()) == (2, 2, 8000, 3)
+        assert struct.unpack("<6h", f.readframes(3)) == tuple(sound.sampleData)
+    assert unIO(Wav.importFile(Int16, path)) == Right(sound)
+    match unIO(Wav.importFile(Int32, path)):
+        case Right(wider):
+            assert list(wider.sampleData) == [x * 65536 for x in sound.sampleData]
+        case other:
+            assert False, other
+
+
+def test_other_wavs(tmp_path) -> None:
+    path = str(tmp_path / "x.wav")
+    with wave.open(path, "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(3)
+        f.setframerate(44100)
+        f.writeframes(b"\x01\x02\x03\xff\xff\xff\x00\x00\x80")
+    match unIO(Wav.importFile(Int32, path)):
+        case Right(audio):
+            assert list(audio.sampleData) == [0x03020100, -256, -0x80000000]
+        case other:
+            assert False, other
+
+
+def test_wavs_of_floats() -> None:
+    # after a part of an odd size that isn't known
+    floats = struct.pack("<2f", 0.5, -0.25)
+    data = (
+        b"RIFF\x00\x00\x00\x00WAVEodd \x03\x00\x00\x00abc\x00fmt \x10\x00\x00\x00"
+        + struct.pack("<HHIIHH", 3, 1, 8000, 32000, 4, 32) + b"data\x08\x00\x00\x00" + floats
+    )
+    match Wav.parseWav(float, data):
+        case Right(audio):
+            assert list(audio.sampleData) == [0.5, -0.25]
+        case other:
+            assert False, other
+    assert Wav.parseWav(Int16, b"RIFX") == Left("it isn't a WAVE file")

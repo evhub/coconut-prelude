@@ -1,0 +1,125 @@
+"""
+Graphics.Rasterific.Texture: what shapes are filled with.
+
+    linearGradientTexture([(0, PixelRGBA8(255, 200, 0, 255)), (1, PixelRGBA8(200, 0, 0, 255))], V2(0, 0), V2(0, 100))
+"""
+
+import typing as T
+
+from prelude.Codec.Picture.Types import Image
+from prelude.Graphics.Rasterific.Command import (
+    Drawing,
+    Gradient,
+    LinearGradientTexture,
+    ModulateTexture,
+    PatternTexture,
+    RadialGradientTexture,
+    RadialGradientWithFocusTexture,
+    SampledTexture,
+    ShaderFunction,
+    ShaderTexture,
+    SolidTexture,
+    Texture,
+    WithSampler,
+    WithTextureTransform,
+)
+from prelude.Graphics.Rasterific.Immediate import renderDrawingAtDpi
+from prelude.Graphics.Rasterific.Transformations import Transformation
+from prelude.Graphics.Rasterific.Types import Line, Point, Sampler
+from prelude.Graphics.Text.TrueType import Dpi
+
+
+def uniformTexture[P](px: P) -> Texture[P] =
+    """
+    uniformTexture :: px -> Texture px
+    -- all one color
+    """
+    SolidTexture(px)
+
+
+def linearGradientTexture(gradient: Gradient, start: Point, end: Point) -> Texture[T.Any] =
+    """
+    linearGradientTexture :: Gradient px -> Point -> Point -> Texture px
+    -- from one point to another
+    """
+    LinearGradientTexture(gradient, Line(start, end))
+
+
+def radialGradientTexture(gradient: Gradient, center: Point, radius: float) -> Texture[T.Any] =
+    """
+    radialGradientTexture :: Gradient px -> Point -> Float -> Texture px
+    -- from the center of a circle to its edge
+    """
+    RadialGradientTexture(gradient, center, radius)
+
+
+def radialGradientWithFocusTexture(gradient: Gradient, center: Point, radius: float, focus: Point) -> Texture[T.Any] =
+    """
+    radialGradientWithFocusTexture :: Gradient px -> Point -> Float -> Point -> Texture px
+    -- from another point in a circle to its edge
+    """
+    RadialGradientWithFocusTexture(gradient, center, radius, focus)
+
+
+def sampledImageTexture[P](img: Image[P]) -> Texture[P] =
+    """
+    sampledImageTexture :: Image px -> Texture px
+    -- an image, with its corner at the origin
+    """
+    SampledTexture(img)
+
+
+def shaderTexture(shader: ShaderFunction) -> Texture[T.Any] =
+    """
+    -- the color of each point, from a function of it
+    """
+    ShaderTexture(shader)
+
+
+def patternTexture(width: int, height: int, dpi: Dpi, background: T.Any, drawing: Drawing[T.Any]) -> Texture[T.Any] =
+    """
+    patternTexture :: RenderablePixel px => Int -> Int -> Dpi -> px -> Drawing px () -> Texture px
+    -- a drawing of some size, again and again
+    """
+    PatternTexture(width, height, background, drawing, renderDrawingAtDpi(width, height, dpi, background, drawing))
+
+
+def withSampler[P](sampler: Sampler, texture: Texture[P]) -> Texture[P] =
+    """
+    withSampler :: SamplerRepeat -> Texture px -> Texture px
+    -- what's outside of a gradient or an image
+    """
+    WithSampler(sampler, texture)
+
+
+def transformTexture[P](transformation: Transformation, texture: Texture[P]) -> Texture[P] =
+    """
+    transformTexture :: Transformation -> Texture px -> Texture px
+    -- a transformation from a point of the drawing to one of the texture: the
+    --  inverse of what happens to how it looks
+    """
+    WithTextureTransform(transformation, texture)
+
+
+def modulateTexture[P](texture: Texture[P], by: Texture[T.Any]) -> Texture[P] =
+    """
+    modulateTexture :: Texture px -> Texture (PixelBaseComponent px) -> Texture px
+    -- multiplies every component by a greyscale texture, where 255 is 1
+    """
+    ModulateTexture(texture, by)
+
+
+__all__ = [
+    "Texture",
+    "Gradient",
+    "uniformTexture",
+    "linearGradientTexture",
+    "radialGradientTexture",
+    "radialGradientWithFocusTexture",
+    "sampledImageTexture",
+    "shaderTexture",
+    "patternTexture",
+    "withSampler",
+    "transformTexture",
+    "modulateTexture",
+]

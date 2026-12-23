@@ -1,0 +1,89 @@
+"""
+Graphics.Rendering.Chart.Plot.Annotation (the Chart package): text at points of
+a plot.
+
+    PlotAnnotation(values=[(3, 10.5, "highest")], vanchor=VTA_Bottom(), offset=Vector(0, -5))
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, withFontStyle
+from prelude.Graphics.Rendering.Chart.Backend.Types import FontStyle, HTA_Centre, HTextAnchor, VTA_Centre, VTextAnchor
+from prelude.Graphics.Rendering.Chart.Drawing import drawTextsR, textDrawRect
+from prelude.Graphics.Rendering.Chart.Geometry import Point, Vector, pvadd
+from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
+from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Rectangle, drawRectangle
+
+
+data PlotAnnotation[X, Y](
+    values: (X; Y; str)[] = (),
+    hanchor: HTextAnchor = HTA_Centre(),
+    vanchor: VTextAnchor = VTA_Centre(),
+    angle: float = 0.0,
+    style: FontStyle = FontStyle(),
+    background: Rectangle = Rectangle(),
+    offset: Vector = Vector(0, 0),
+):
+    """
+    data PlotAnnotation x y = PlotAnnotation {_plot_annotation_hanchor, _plot_annotation_vanchor, _plot_annotation_angle, _plot_annotation_style, _plot_annotation_background, _plot_annotation_offset, _plot_annotation_values}
+    -- where the background's size is how much larger than the text it is
+    """
+
+    def __toPlot__(self) -> Plot[X, Y] =
+        Plot(
+            place => _render(self, [(pvadd(mapXY(place, x, y), self.offset), s) for x, y, s in self.values]),
+            [],
+            ([x for x, _, _ in self.values], [y for _, y, _ in self.values]),
+        )
+
+
+#: plot_annotation_hanchor :: Lens' (PlotAnnotation x y) HTextAnchor
+plot_annotation_hanchor: Lens = field("hanchor")
+#: plot_annotation_vanchor :: Lens' (PlotAnnotation x y) VTextAnchor
+plot_annotation_vanchor: Lens = field("vanchor")
+#: plot_annotation_angle :: Lens' (PlotAnnotation x y) Double
+plot_annotation_angle: Lens = field("angle")
+#: plot_annotation_style :: Lens' (PlotAnnotation x y) FontStyle
+plot_annotation_style: Lens = field("style")
+#: plot_annotation_background :: Lens' (PlotAnnotation x y) Rectangle
+plot_annotation_background: Lens = field("background")
+#: plot_annotation_offset :: Lens' (PlotAnnotation x y) Vector
+plot_annotation_offset: Lens = field("offset")
+#: plot_annotation_values :: Lens' (PlotAnnotation x y) [(x, y, String)]
+plot_annotation_values: Lens = field("values")
+
+
+def _render(a: PlotAnnotation, texts: (Point; str)[]) -> BackendProgram[Unit] =
+    withFontStyle(a.style, mapM_((def ((p, s)) => _background(a, p, s)), texts) `seqM` mapM_(
+        (def ((p, s)) => drawTextsR(a.hanchor, a.vanchor, a.angle, p, s)), texts
+    ))
+
+
+@do
+async def _background(a: PlotAnnotation, p: Point, s: str) -> BackendProgram[PickFn[T.Any]]:
+    around = await textDrawRect(a.hanchor, a.vanchor, p, s)
+    more_x, more_y = a.background.minsize
+    return drawRectangle(
+        Point(around.start.x - more_x / 2, around.start.y - more_y / 2),
+        a.background._replace(minsize=(
+            around.end.x - around.start.x + more_x, around.end.y - around.start.y + more_y
+        )),
+    )
+
+
+__all__ = [
+    "PlotAnnotation",
+    "plot_annotation_hanchor",
+    "plot_annotation_vanchor",
+    "plot_annotation_angle",
+    "plot_annotation_style",
+    "plot_annotation_background",
+    "plot_annotation_offset",
+    "plot_annotation_values",
+]

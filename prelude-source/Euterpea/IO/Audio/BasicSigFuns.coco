@@ -1,0 +1,699 @@
+"""
+Euterpea.IO.Audio.BasicSigFuns (the Euterpea package): oscillators,
+envelopes, filters, noise, delays, and the tables that they read.
+
+    sine = tableSinesN(4096, [1])
+    envASR(0.01, 1, 0.1) * andThen(constA(440), osc(sine, 0))
+"""
+
+import itertools as _itertools
+import math as _math
+import random as _random
+import typing as T
+from collections import deque as _deque
+from functools import lru_cache as _lru_cache
+
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Euterpea.IO.Audio.Types import SigFun, delayed, samplesUntil, source, stateful
+
+
+def constA[A](x: A) -> SigFun[T.Any, A] = source(_ => _itertools.repeat(x))
+
+
+# Tables:
+
+
+data Table(size: int, samples: float[], normalized: bool = False):
+    """
+    data Table
+    -- samples of a function from 0 to 1, with one more for its end
+    """
+    def __showsPrec__(self, _: int) -> str -> str = (f"Table with {self.size} entries: {list(self.samples)}"+.)
+
+
+def funToTable(func: float -> float, normalize: bool, size: int) -> Table:
+    """
+    funToTable :: (Double -> Double) -> Bool -> Int -> Table
+    """
+    samples = [func(i / size) for i in range(size)]
+    loudest = max(map(abs, samples), default=0)
+    scaled = [y / loudest for y in samples] if normalize and loudest else samples
+    return Table(size, [*scaled, scaled[0]], normalize)
+
+
+def _read(table: Table) -> float -> float:
+    size, samples, _ = table
+    return pos => samples[int(size * pos)]
+
+
+def _read_between(table: Table) -> float -> float:
+    size, samples, _ = table
+
+    def read(pos: float) -> float:
+        at = size * pos
+        i = int(at) % size
+        return samples[i] + (samples[i + 1] - samples[i]) * (at - int(at))
+
+    return read
+
+
+def _with_ends(segments: (float; float)[]) -> (float; float; float)[]:
+    """Segments that are from 0 to 1 together, if they were longer, as where each starts, its length, and its end."""
+    total = max(sum(length for length, _ in segments), 1)
+    lengths = [length / total for length, _ in segments]
+    return list(zip(scan((+), lengths, 0.0), lengths, map(.[1], segments)))
+
+
+def _interpolated(between: (float, float, float) -> float, start: float, segments: (float; float)[]) -> float -> float:
+    """A function that goes from one point to the next (between is given both, and how far it is from the first)."""
+    placed = _with_ends(segments)
+    starts = [start, *map(.[1], segments)]
+
+    def value(x: float) -> float:
+        here = [
+            y2 if length <= 0 else between(y1, y2, (x - at) / length)
+            for (at, length, y2), y1 in zip(placed, starts) if x <= at + length
+        ]
+        return here[0] if here else starts[-1] if segments else 0.0
+
+    return value
+
+
+def _straight(y1: float, y2: float, x: float) -> float = y1 + (y2 - y1) * x
+
+
+def _curved(y1: float, y2: float, x: float) -> float =
+    abs(y2 - y1) * (_math.exp(1 - x if y2 < y1 else x) - 1) / (_math.e - 1) + min(y1, y2)
+
+
+def tableLinear(size: int, start: float, segments: (float; float)[]) -> Table =
+    """
+    tableLinear :: Int -> StartPt -> [(SegLength, EndPt)] -> Table
+    -- straight lines
+    """
+    funToTable(_interpolated(_straight, start, segments), False, size)
+
+
+def tableLinearN(size: int, start: float, segments: (float; float)[]) -> Table =
+    """
+    tableLinearN :: TableSize -> StartPt -> [(SegLength, EndPt)] -> Table
+    -- (the functions whose names end in N make tables whose loudest sample
+    --  is 1 or -1)
+    """
+    funToTable(_interpolated(_straight, start, segments), True, size)
+
+
+def tableExpon(size: int, start: float, segments: (float; float)[]) -> Table =
+    """
+    tableExpon :: Int -> StartPt -> [(SegLength, EndPt)] -> Table
+    """
+    funToTable(_interpolated(_curved, start, segments), False, size)
+
+
+def tableExponN(size: int, start: float, segments: (float; float)[]) -> Table =
+    """
+    tableExponN :: TableSize -> StartPt -> [(SegLength, EndPt)] -> Table
+    """
+    funToTable(_interpolated(_curved, start, segments), True, size)
+
+
+def _sines(partials: (float; float; float)[]) -> float -> float =
+    x => sum(strength * _math.sin(2 * _math.pi * (x * n + degrees / 360)) for n, strength, degrees in partials)
+
+
+def tableSines3(size: int, partials: (float; float; float)[]) -> Table =
+    """
+    tableSines3 :: Int -> [(PartialNum, PartialStrength, PhaseOffset)] -> Table
+    -- sines, whose phases are in degrees
+    """
+    funToTable(_sines(partials), False, size)
+
+
+def tableSines3N(size: int, partials: (float; float; float)[]) -> Table =
+    """
+    tableSines3N :: TableSize -> [(PartialNum, PartialStrength, PhaseOffset)] -> Table
+    """
+    funToTable(_sines(partials), True, size)
+
+
+def _harmonics(strengths: float[]) -> float -> float =
+    _sines([(i + 1, strength, 0) for i, strength in enumerate(strengths)])
+
+
+def tableSines(size: int, strengths: float[]) -> Table =
+    """
+    tableSines :: Int -> [PartialStrength] -> Table
+    -- how loud each partial is, from the first
+    """
+    funToTable(_harmonics(strengths), False, size)
+
+
+def tableSinesN(size: int, strengths: float[]) -> Table =
+    """
+    tableSinesN :: TableSize -> [PartialStrength] -> Table
+    """
+    funToTable(_harmonics(strengths), True, size)
+
+
+def _bessel(end: float) -> float -> float =
+    x => _math.log(1 + sum(
+        c * (x * end / 3.75) ** (2 * (i + 1))
+        for i, c in enumerate([3.5156229, 3.0899424, 1.2067492, 0.2659732, 0.0360768, 0.0045813])
+    ))
+
+
+def tableBessel(size: int, end: float) -> Table =
+    """
+    tableBessel :: Int -> Double -> Table
+    -- the logarithm of a Bessel function, from 0 to some number
+    """
+    funToTable(_bessel(end), False, size)
+
+
+def tableBesselN(size: int, end: float) -> Table =
+    """
+    tableBesselN :: TableSize -> Double -> Table
+    """
+    funToTable(_bessel(end), True, size)
+
+
+# Oscillators:
+
+
+def _phases(start: float) -> SigFun[float, float] = delayed(start, rate => (phase, freq) => (phase + freq / rate) % 1)
+
+
+def osc(table: Table, phase: float) -> SigFun[float, float] =
+    """
+    osc :: Clock p => Table -> Double -> ArrowP a p Double Double
+    -- reads the table over and over, as many times in a second as its input
+    --  is, from a place between 0 and 1
+    """
+    _phases(phase).__fmap__(_read(table))
+
+
+def oscI(table: Table, phase: float) -> SigFun[float, float] =
+    """
+    oscI :: Clock p => Table -> Double -> ArrowP a p Double Double
+    -- osc, but between two of the table's samples it's between them too
+    """
+    _phases(phase).__fmap__(_read_between(table))
+
+
+def oscFixed(freq: float) -> SigFun[T.Any, float] =
+    """
+    oscFixed :: Clock p => Double -> ArrowP a p () Double
+    -- a sine
+    """
+    source(rate => map(i => _math.sin(2 * _math.pi * freq * i / rate), count(2)))
+
+
+def _once(read: float -> float, table: Table, wait: float, d: float) -> SigFun[T.Any, float]:
+    def samples_at(rate: float) -> float$[]:
+        first, size = samplesUntil(wait, rate), d * rate
+        return _itertools.chain(
+            _itertools.repeat(table.samples[0], first),
+            map(i => read((first + i - wait * rate) / size), range(samplesUntil(wait + d, rate) - first)),
+            _itertools.repeat(table.samples[table.size - 1]),
+        )
+
+    return source(samples_at)
+
+
+def oscDur(table: Table, wait: float, d: float) -> SigFun[T.Any, float] =
+    """
+    oscDur :: Clock p => Table -> Double -> Double -> ArrowP a p () Double
+    -- reads the table once, after some seconds, for some seconds
+    """
+    _once(_read(table), table, wait, d)
+
+
+def oscDurI(table: Table, wait: float, d: float) -> SigFun[T.Any, float] =
+    """
+    oscDurI :: Clock p => Table -> Double -> Double -> ArrowP a p () Double
+    """
+    _once(_read_between(table), table, wait, d)
+
+
+def oscPartials(table: Table, phase: float) -> SigFun[(float; int), float]:
+    """
+    oscPartials :: Clock p => Table -> Double -> Signal p (Double, Int) Double
+    -- the average of that many harmonics
+    """
+    read = _read(table)
+    return _phases(phase).__first__().__fmap__(
+        (def ((at, n)) => sum(read(at * i % 1) for i in range(1, n + 1)) / n),
+    )
+
+
+union PluckDecayMethod:
+    """
+    data PluckDecayMethod = SimpleAveraging | StretchedAveraging Double | SimpleDrum Double | ...
+    -- (those that Haskell's pluck doesn't implement aren't here)
+    """
+    data SimpleAveraging()
+    data WeightedAveraging(this: float, before: float)
+
+
+def pluck(table: Table, freq: float, method: PluckDecayMethod) -> SigFun[T.Any, float]:
+    """
+    pluck :: Clock p => Table -> Double -> PluckDecayMethod -> Signal p Double Double
+    -- a string, which starts as the table is, and gets smoother as it sounds
+    """
+    this, before = (0.5, 0.5) if method `isinstance` SimpleAveraging else method  # type: ignore
+    read = _read(table)
+
+    def smoothed(state: (float[]; float)) -> (float[]; float):
+        string, last = state
+        return ([this * z + before * z1 for z, z1 in zip(string, [last, *string])], string[-1])
+
+    def sounds(rate: float) -> float$[]:
+        size = max(64, int(rate / freq))
+        return (
+            iterate(smoothed, ([*(read(i / size) for i in range(size)), 0.0], 0.0))$[1:]
+            |> map$(.[0])
+            |> flatten
+        )
+
+    return source(sounds)
+
+
+# Delays:
+
+
+def _delay_from(contents: float -> float[]) -> SigFun[float, float]:
+    def run(rate: float, xs: T.Iterator[float]) -> T.Iterator[float]:
+        now, before = _itertools.tee(xs)
+        return iter(map((_, y) => y, now, _itertools.chain(contents(rate), before)))
+
+    return SigFun(run)
+
+
+def delayLine(seconds_: float) -> SigFun[float, float] =
+    """
+    delayLine :: Clock p => Double -> Signal p Double Double
+    -- (one sample later than that, as in Haskell)
+    """
+    _delay_from(rate => [0.0] * (int(rate * seconds_) + 1))
+
+
+def delayLineT(size: int, table: Table) -> SigFun[float, float] =
+    """
+    delayLineT :: Clock p => Int -> Table -> Signal p Double Double
+    -- by that many samples, which are the table's at first
+    """
+    _delay_from(_ => [*map(i => _read(table)(i / size), range(size)), 0.0])
+
+
+def delayLine1(longest: float) -> SigFun[(float; float), float]:
+    """
+    delayLine1 :: Clock p => Double -> Signal p (Double, Double) Double
+    -- a signal, and how long to delay it, up to the longest there can be
+    """
+
+    def run(rate: float, xs: T.Iterator[(float; float)]) -> T.Iterator[float]:
+        size = int(rate * longest) + 1
+        past: T.Deque[float] = _deque([0.0] * size, maxlen=size)
+
+        def step(sample: (float; float)) -> float:
+            x, wait = sample
+            y = past[-1 - int(rate * min(longest, wait))]
+            past.append(x)  # NOQA (this run's own)
+            return y
+
+        return iter(map(step, xs))
+
+    return SigFun(run)
+
+
+# Noise:
+
+
+def _randoms(seed: int) -> T.Iterator[float] = iter(_random.Random(seed).random, None)  # type: ignore
+
+
+def noiseWhite(seed: int) -> SigFun[T.Any, float] =
+    """
+    noiseWhite :: Int -> Signal p () Double
+    """
+    source(_ => (x * 2 - 1 for x in _randoms(seed)))
+
+
+def _noise_at(between: (float, float, float) -> float, seed: int) -> SigFun[float, float]:
+    """Noise that has as many random numbers in a second as its input is."""
+
+    def run(rate: float, xs: T.Iterator[float]) -> T.Iterator[float]:
+        numbers = _randoms(seed)
+
+        def step(state: (float; float; float), freq: float) -> (float; float; float):
+            since, x1, x2 = state
+            return (since + 1, x1, x2) if since + 1 < rate / freq else (0, x2, next(numbers))
+
+        now, before = _itertools.tee(xs)
+        states = _itertools.accumulate(before, step, initial=(0, next(numbers), next(numbers)))
+        return iter(map((def (freq, (since, x1, x2)) => between(x1, x2, since * freq / rate) * 2 - 1), now, states))
+
+    return SigFun(run)
+
+
+def noiseBLI(seed: int) -> SigFun[float, float] =
+    """
+    noiseBLI :: Clock p => Int -> Signal p Double Double
+    -- with straight lines between the random numbers
+    """
+    _noise_at(_straight, seed)
+
+
+def noiseBLH(seed: int) -> SigFun[float, float] =
+    """
+    noiseBLH :: Clock p => Int -> Signal p Double Double
+    -- which stays at each one until the next
+    """
+    _noise_at((x1, *_) => x1, seed)
+
+
+# Filters:
+
+
+#: what's filtered, which is first in every filter's input
+_signal: SigFun[T.Any, float] = SigFun.__arr__(x => x[0])
+
+
+@_lru_cache(256)
+def _averaging(freq: float, rate: float) -> (float; float):
+    """How much of its input, and of its state, a low-pass filter has next."""
+    b = 2 - _math.cos(2 * _math.pi * freq / rate)
+    kept = b - _math.sqrt(b * b - 1)
+    return (1 - kept, kept)
+
+
+def balance(freq: int) -> SigFun[(float; float), float]:
+    """
+    balance :: Clock p => Int -> Signal p (Double, Double) Double
+    -- the first signal, as loud as the second
+    """
+
+    def step(rate: float) -> (T.Any, T.Any) -> T.Any:
+        new, old = _averaging(freq, rate)
+        return (def ((sigs, refs), (sig, ref)) => (new * sig * sig + old * sigs, new * ref * ref + old * refs))
+
+    both: SigFun[(float; float), ((float; float); (float; float))] = SigFun.__arr__(x => (x, x))
+    return both.__andThen__(delayed((0.0, 0.0), step).__first__()).__fmap__(
+        (def (((sigs, refs), (sig, _))) => sig * _math.sqrt(refs / sigs if sigs else refs)),
+    )
+
+
+def _averaged(rate: float, y: float, sig: float, freq: float) -> float:
+    new, old = _averaging(freq, rate)
+    return new * sig + old * y
+
+
+#: filterLowPass :: Clock p => Signal p (Double, Double) Double
+#: -- a signal, and the frequency at which it's half as loud
+filterLowPass: SigFun[(float; float), float] = delayed(0.0, rate => (y, sample) => _averaged(rate, y, *sample))
+
+#: filterHighPass :: Clock p => Signal p (Double, Double) Double
+filterHighPass: SigFun[(float; float), float] = _signal - filterLowPass
+
+
+@_lru_cache(256)
+def _resonance(scale: int, center: float, width: float, rate: float) -> (float; float; float):
+    c3 = _math.exp(-width * 2 * _math.pi / rate)
+    c2 = 4 * c3 * _math.cos(center * 2 * _math.pi / rate) / (c3 + 1)
+    c1 = (
+        (1 - c3) * _math.sqrt(1 - c2 * c2 / (4 * c3)) if scale == 1
+        else _math.sqrt(((c3 + 1) ** 2 - c2 * c2) * (1 - c3) / (c3 + 1)) if scale == 2
+        else 1.0
+    )
+    return (c1, c2, c3)
+
+
+def filterBandPass(scale: int) -> SigFun[(float; float; float), float]:
+    """
+    filterBandPass :: Clock p => Int -> Signal p (Double, Double, Double) Double
+    -- a signal, the frequency at the center, and how wide the band is. The
+    --  scale is 1 to leave the center as loud as it was, 2 for noise to stay
+    --  as loud as it was, and 0 to not change how loud it is
+    """
+
+    def step(rate: float, state: (float; float), sample: (float; float; float)) -> (float; float):
+        y1, y2 = state
+        sig, center, width = sample
+        c1, c2, c3 = _resonance(scale, center, width, rate)
+        return (c1 * sig + c2 * y1 - c3 * y2, y1)
+
+    return stateful((0.0, 0.0), rate => step$(rate), state => state[0])
+
+
+def filterBandStop(scale: int) -> SigFun[(float; float; float), float] =
+    """
+    filterBandStop :: Clock p => Int -> Signal p (Double, Double, Double) Double
+    """
+    _signal - filterBandPass(scale)
+
+
+type _Coefficients = (float; float; float; float; float)
+
+
+@_lru_cache(256)
+def _low_pass(freq: float, rate: float) -> _Coefficients:
+    c = 1 / _math.tan(_math.pi / rate * freq)
+    a = 1 / (1 + _math.sqrt(2) * c + c * c)
+    return (a, 2 * a, a, 2 * (1 - c * c) * a, (1 - _math.sqrt(2) * c + c * c) * a)
+
+
+@_lru_cache(256)
+def _high_pass(freq: float, rate: float) -> _Coefficients:
+    c = _math.tan(_math.pi / rate * freq)
+    a = 1 / (1 + _math.sqrt(2) * c + c * c)
+    return (a, -2 * a, a, 2 * (c * c - 1) * a, (1 - _math.sqrt(2) * c + c * c) * a)
+
+
+@_lru_cache(256)
+def _band_pass(center: float, width: float, rate: float) -> _Coefficients:
+    c = 1 / _math.tan(_math.pi / rate * width)
+    a = 1 / (1 + c)
+    return (a, 0, -a, -c * 2 * _math.cos(2 * _math.pi / rate * center) * a, (c - 1) * a)
+
+
+@_lru_cache(256)
+def _band_stop(center: float, width: float, rate: float) -> _Coefficients:
+    c = _math.tan(_math.pi / rate * width)
+    a = 1 / (1 + c)
+    middle = -2 * _math.cos(2 * _math.pi / rate * center) * a
+    return (a, middle, a, middle, (1 - c) * a)
+
+
+def _butterworth(coefficients: (...) -> _Coefficients) -> SigFun[T.Any, float]:
+    """A filter of a signal, by numbers that go by the rest of the input."""
+
+    def step(rate: float) -> (T.Any, T.Any) -> T.Any:
+        def next_(state: (float; float; float), sample: T.Any) -> (float; float; float):
+            _, t1, t2 = state
+            sig, *how = sample
+            a1, a2, a3, a4, a5 = coefficients(*how, rate)
+            t = sig - a4 * t1 - a5 * t2
+            return (t * a1 + a2 * t1 + a3 * t2, t, t1)
+
+        return next_
+
+    return stateful((0.0, 0.0, 0.0), step, state => state[0])
+
+
+#: filterLowPassBW :: Clock p => Signal p (Double, Double) Double
+#: -- a Butterworth filter, as the others whose names end in BW are
+filterLowPassBW: SigFun[(float; float), float] = _butterworth(_low_pass)
+
+#: filterHighPassBW :: Clock p => Signal p (Double, Double) Double
+filterHighPassBW: SigFun[(float; float), float] = _butterworth(_high_pass)
+
+#: filterBandPassBW :: Clock p => Signal p (Double, Double, Double) Double
+filterBandPassBW: SigFun[(float; float; float), float] = _butterworth(_band_pass)
+
+#: filterBandStopBW :: Clock p => Signal p (Double, Double, Double) Double
+filterBandStopBW: SigFun[(float; float; float), float] = _butterworth(_band_stop)
+
+
+def filterComb(loop_time: float) -> SigFun[(float; float), float]:
+    """
+    filterComb :: Clock p => Double -> Signal p (Double, Double) Double
+    -- echoes, that many seconds apart: a signal, and how long it takes until
+    --  they're a thousandth as loud
+    """
+
+    def run(rate: float, xs: T.Iterator[(float; float)]) -> T.Iterator[float]:
+        size = int(rate * loop_time) + 1
+        past: T.Deque[float] = _deque([0.0] * size, maxlen=size)
+
+        def step(sample: (float; float)) -> float:
+            sig, fade = sample
+            y = past[0]
+            past.append(sig + y * _math.exp(-6.9078 * loop_time / fade))  # NOQA (this run's own)
+            return y
+
+        return iter(map(step, xs))
+
+    return SigFun(run)
+
+
+# Envelopes:
+
+
+def envLine(start: float, d: float, end: float) -> SigFun[T.Any, float] =
+    """
+    envLine :: Clock p => Double -> Double -> Double -> Signal p () Double
+    -- from one number to another in some seconds (and on from there)
+    """
+    source(rate => map(i => start + (end - start) * i / (rate * d), count()))
+
+
+def envExpon(start: float, d: float, end: float) -> SigFun[T.Any, float] =
+    """
+    envExpon :: Clock p => Double -> Double -> Double -> Signal p () Double
+    -- (neither can be 0)
+    """
+    source(rate => map(i => start * (end / start) ** (i / (rate * d)), count()))
+
+
+def _segments(between: (float, float, float) -> float, points: float[], durations: float[]) -> SigFun[T.Any, float]:
+    """Through some points, with some seconds between them, and then staying at the last."""
+
+    def samples_at(rate: float) -> float$[]:
+        sizes = [d * rate for d in durations]
+        starts = [*scan((+), sizes, 0.0)]
+        within = flatten(
+            (between(y1, y2, (i - start) / size) for i in range(samplesUntil(start, 1), samplesUntil(start + size, 1)))
+            for y1, y2, start, size in zip(points, points[1:], starts, sizes) if size > 0
+        )
+        return _itertools.chain(within, _itertools.repeat(points[-1]))
+
+    return source(samples_at)
+
+
+def envLineSeg(points: float[], durations: float[]) -> SigFun[T.Any, float] =
+    """
+    envLineSeg :: Clock p => [Double] -> [Double] -> Signal p () Double
+    -- lines through some points, with some seconds between them (it stays at
+    --  the last one, where Haskell's goes on as the last line does)
+    """
+    _segments(_straight, points, durations)
+
+
+def envExponSeg(points: float[], durations: float[]) -> SigFun[T.Any, float] =
+    """
+    envExponSeg :: Clock p => [Double] -> [Double] -> Signal p () Double
+    """
+    _segments((y1, y2, x) => y1 * (y2 / y1) ** x, [max(0.001, points[0]), *points[1:]], durations)
+
+
+def envASR(rise: float, d: float, decay: float) -> SigFun[T.Any, float] =
+    """
+    envASR :: Clock p => Double -> Double -> Double -> Signal p () Double
+    -- up to 1 in some seconds, and down to 0 at the end of all of them
+    """
+    envLineSeg([0, 1, 1, 0], [rise, d - rise - decay, decay])
+
+
+def envCSEnvlpx(rise: float, d: float, decay: float, table: Table, steady: float, end: float) -> SigFun[T.Any, float]:
+    """
+    envCSEnvlpx :: Clock p => Double -> Double -> Double -> Table -> Double -> Double -> Signal p () Double
+    -- goes up as the table does, changes by a factor until it's time to
+    --  end, and then by another one
+    """
+    read = _read(table)
+
+    def samples_at(rate: float) -> float$[]:
+        rising = samplesUntil(rise, rate)
+        staying = max(samplesUntil(d - decay, rate) - rising, 0)
+        top = read(min((rising - 1) / (rise * rate + 0.5), 1)) if rising else table.samples[0]
+        step1 = steady ** (1 / ((d - rise - decay) * rate + 0.5))
+        step2 = end ** (1 / (rate * decay))
+        after = top * step1**staying
+        return _itertools.chain(
+            (read(i / (rise * rate + 0.5)) for i in range(rising)),
+            (top * step1 ** (i + 1) for i in range(staying)),
+            map(i => after * step2 ** (i + 1), count()),
+        )
+
+    return source(samples_at)
+
+
+# Events, which are Maybes:
+
+
+#: samples :: Clock p => Signal p () (SEvent ())
+samples: SigFun[T.Any, Maybe[Unit]] = constA(Just(()))
+
+
+def _every(d: float) -> SigFun[T.Any, Maybe[Unit]] =
+    source(rate => map(i => Just(()) if i % (rate * d) < 1 else nothing, count()))
+
+
+#: milliseconds :: Clock p => Signal p () (SEvent ())
+milliseconds: SigFun[T.Any, Maybe[Unit]] = _every(1 / 1000)
+
+#: seconds :: Clock p => Signal p () (SEvent ())
+seconds: SigFun[T.Any, Maybe[Unit]] = _every(1)
+
+
+def countTime(n: int, ticks: SigFun[T.Any, Maybe[Unit]]) -> SigFun[T.Any, Maybe[Unit]] =
+    """
+    countTime :: Clock p => Int -> Signal p () (SEvent ()) -> Signal p () (SEvent ())
+    -- one event for each n of them (a sample after it)
+    """
+    ticks.__andThen__(
+        delayed(0, _ => (i, event) => i % n + (event `isinstance` Just)).__fmap__(i => Just(()) if i == n else nothing)
+    )
+
+
+__all__ = [
+    "constA",
+    "Table",
+    "funToTable",
+    "tableLinear",
+    "tableLinearN",
+    "tableExpon",
+    "tableExponN",
+    "tableSines3",
+    "tableSines3N",
+    "tableSines",
+    "tableSinesN",
+    "tableBessel",
+    "tableBesselN",
+    "osc",
+    "oscI",
+    "oscFixed",
+    "oscDur",
+    "oscDurI",
+    "oscPartials",
+    "PluckDecayMethod",
+    "SimpleAveraging",
+    "WeightedAveraging",
+    "pluck",
+    "delayLine",
+    "delayLineT",
+    "delayLine1",
+    "noiseWhite",
+    "noiseBLI",
+    "noiseBLH",
+    "balance",
+    "filterLowPass",
+    "filterHighPass",
+    "filterBandPass",
+    "filterBandStop",
+    "filterLowPassBW",
+    "filterHighPassBW",
+    "filterBandPassBW",
+    "filterBandStopBW",
+    "filterComb",
+    "envLine",
+    "envExpon",
+    "envLineSeg",
+    "envExponSeg",
+    "envASR",
+    "envCSEnvlpx",
+    "samples",
+    "milliseconds",
+    "seconds",
+    "countTime",
+]

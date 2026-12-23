@@ -1,0 +1,30 @@
+"""
+Euterpea.IO.MIDI.GeneralMidi (the Euterpea package): the numbers of
+General MIDI's instruments.
+"""
+
+from prelude.Euterpea.Music import InstrumentName, _instruments
+
+
+def fromGM(n: int) -> InstrumentName:
+    """
+    fromGM :: Int -> InstrumentName
+    """
+    if not 0 <= n < len(_instruments):
+        raise ValueError(f"fromGM: {n} is not a valid General Midi Number")
+    return _instruments[n]
+
+
+def toGM(name: InstrumentName) -> int =
+    """
+    toGM :: InstrumentName -> Int
+    -- (0 for percussion, which has a channel instead, and for instruments
+    --  that aren't General MIDI's)
+    """
+    name.number if 0 <= name.number < len(_instruments) else 0
+
+
+__all__ = [
+    "fromGM",
+    "toGM",
+]

@@ -1,0 +1,68 @@
+"""
+Numeric.Histogram (the Chart package): how many numbers are in each of some
+ranges.
+
+    histValues(0, 3, 4, [0, 0, 1, 2, 2, 2, 3])
+        == [((0, 0.75), 2), ((0.75, 1.5), 1), ((1.5, 2.25), 3), ((2.25, 3), 1)]
+"""
+
+import typing as T
+from bisect import bisect_right as _bisect_right
+
+type Range = (float; float)
+
+
+def binBounds(low: float, high: float, bins: int) -> Range[]:
+    """
+    binBounds :: RealFrac a => a -> a -> Int -> [Range a]
+    -- ranges of the same size
+    """
+    bounds = [low + (high - low) * i / bins for i in range(bins + 1)]
+    return list(zip(bounds, bounds[1:]))
+
+
+def histValues(low: float, high: float, bins: int, xs: float$[]) -> (Range; int)[] =
+    """
+    histValues :: RealFrac a => a -> a -> Int -> [a] -> Vector (Range a, Int)
+    """
+    histWithBins(binBounds(low, high, bins), ((1, x) for x in xs))
+
+
+def histWeightedValues(low: float, high: float, bins: int, weighted: (float; float)$[]) -> (Range; float)[] =
+    """
+    histWeightedValues :: RealFrac a => a -> a -> Int -> [(Double, a)] -> Vector (Range a, Double)
+    -- where each number counts for its weight
+    """
+    histWithBins(binBounds(low, high, bins), weighted)
+
+
+def histWithBins(bins: Range[], weighted: (T.Any; float)$[]) -> (Range; T.Any)[]:
+    """
+    histWithBins :: (Num w, RealFrac a) => Vector (Range a) -> [(w, a)] -> Vector (Range a, w)
+    -- with ranges that are in order. A number at the end of a range is in the
+    --  next one, except for the last range's
+    """
+    starts = [low for low, _ in bins]
+
+    def bin_of(x: float) -> int | None:
+        i = _bisect_right(starts, x) - 1
+        return (
+            None if i < 0
+            else i if x < bins[i][1] or (i == len(bins) - 1 and x == bins[i][1])
+            else None
+        )
+
+    totals = (weighted
+        |> map$((def ((w, x)) => (bin_of(x), w)))
+        |> collectby$((def ((i, _)) => i), value_func=(def ((_, w)) => w), reduce_func=(+))
+    )
+    return [(ends, totals.get(i, 0)) for i, ends in enumerate(bins)]
+
+
+__all__ = [
+    "Range",
+    "binBounds",
+    "histValues",
+    "histWeightedValues",
+    "histWithBins",
+]

@@ -1,0 +1,178 @@
+"""
+Diagrams.Backend.Rasterific.Text (the diagrams-rasterific package): text that
+takes up room, since what draws it has the font.
+
+    texterific("Hello") ||| circle(1)
+
+Haskell's package comes with fonts, and this uses the system's: one with the
+name that's given to Diagrams.TwoD.Text's font (which can be several, with
+commas in between, or the path of a file), or else one that most systems have.
+"""
+
+import typing as T
+
+from prelude.base.io import unsafePerformIO
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Colour import black
+from prelude.Data.Monoid import Any
+from prelude.Diagrams.BoundingBox import BoundingBox, contains, fromCorners
+from prelude.Diagrams.Core.Envelope import getEnvelope
+from prelude.Diagrams.Core.Query import Query
+from prelude.Diagrams.Core.Trace import getTrace
+from prelude.Diagrams.Core.Transform import identity
+from prelude.Diagrams.Core.Types import QDiagram, mkQD
+from prelude.Diagrams.TwoD.Attributes import recommendFillColor
+from prelude.Diagrams.TwoD.Text import (
+    BaselineText,
+    FontSlant,
+    FontSlantNormal,
+    FontWeight,
+    FontWeightBold,
+    FontWeightBolder,
+    FontWeightHeavy,
+    FontWeightNormal,
+    FontWeightSemiBold,
+    FontWeightUltraBold,
+    Text,
+    fontSizeL,
+    fontSlant,
+    fontWeight,
+)
+from prelude.Diagrams.TwoD.Types import p2
+from prelude.Graphics.Text.TrueType import (
+    Font,
+    FontError,
+    FontStyle,
+    PointSize,
+    buildCache,
+    loadFontFile,
+    stringBoundingBox,
+)
+
+# What names that CSS has for any font of some kind can stand for
+_generic = {
+    "sans-serif": (
+        "Open Sans",
+        "Helvetica",
+        "Arial",
+        "DejaVu Sans",
+        "Liberation Sans",
+        "Noto Sans",
+        "Segoe UI",
+        "Verdana",
+        "Roboto",
+        "Ubuntu", "FreeSans",
+    ),
+    "serif": ("Times", "Times New Roman", "DejaVu Serif", "Liberation Serif", "Noto Serif", "Georgia", "FreeSerif"),
+    "monospace": (
+        "Menlo", "Consolas", "Courier New", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "FreeMono"
+    ),
+}
+
+# (one inch has 72 points, so with this, a point is a unit)
+_DPI = 72
+
+
+@memoize(None)
+def _system_fonts() -> T.Mapping[(str; FontStyle), str]:
+    """The fonts that there are, by their names in lower case."""
+    fonts = unsafePerformIO(buildCache).fonts
+    return {(kind.descriptorFamilyName.lower(), kind.descriptorStyle): path for kind, path in fonts.items()}
+
+
+@memoize(None)
+def _from_file(path: str) -> Font = _loaded(path, unsafePerformIO(loadFontFile(path)))
+
+
+case def _loaded:
+    type(path: str, font: Either[str, Font]) -> Font
+    case(_, Right(font)) = font
+    case(path, Left(e)):
+        raise FontError(f"{path}: {e}")
+
+
+@memoize(None)
+def _font_of(family: str, style: FontStyle) -> Font:
+    wanted = [name.strip(" '\"") for name in family.split(",")]
+    if wanted[0].lower().endswith((".ttf", ".ttc")):
+        return _from_file(wanted[0])
+    names = [other for name in [*wanted, "sans-serif"] for other in _generic.get(name.lower(), (name,))]
+    fonts = _system_fonts()
+    found = (
+        fonts[key]
+        for its_style in (style, FontStyle())
+        for name in names
+        for key in [(name.lower(), its_style)]
+        if key in fonts
+    )
+    match next(found, None) ?? next(iter(fonts.values()), None):
+        case None:
+            raise FontError("Diagrams.Backend.Rasterific: there are no TrueType fonts on this system")
+        case path:
+            return _from_file(path)
+
+
+def fontNamed(family: str, slant: FontSlant, weight: FontWeight) -> Font =
+    """
+    -- the system's font that's most like what was asked for, which raises an
+    --  error if it doesn't have any
+    """
+    _font_of(family, FontStyle(
+        weight `isinstance` (
+            FontWeightBold, FontWeightBolder, FontWeightSemiBold, FontWeightUltraBold, FontWeightHeavy
+        ),
+        slant != FontSlantNormal(),
+    ))
+
+
+def fromFontStyle(slant: FontSlant, weight: FontWeight) -> Font =
+    """
+    fromFontStyle :: FontSlant -> FontWeight -> Font
+    """
+    fontNamed("sans-serif", slant, weight)
+
+
+def textBoundingBox(font: Font, size: float, s: str) -> BoundingBox:
+    """
+    textBoundingBox :: RealFloat n => Font -> PointSize -> String -> BoundingBox V2 n
+    -- of text whose baseline starts at the origin. The size is a number here,
+    --  in the same units as the box
+    """
+    box = stringBoundingBox(font, _DPI, PointSize(size), s)
+    return fromCorners(p2((box.xMin, box.yMin)), p2((box.xMax, box.yMax)))
+
+
+def textWidth(font: Font, size: float, s: str) -> float =
+    """
+    -- how far from its start more text would go on
+    """
+    stringBoundingBox(font, _DPI, PointSize(size), s).xMax
+
+
+def texterific_(slant: FontSlant, weight: FontWeight, s: str) -> QDiagram:
+    """
+    texterific' :: (TypeableFloat n, Renderable (Text n) b) => FontSlant -> FontWeight -> String -> QDiagram b V2 n Any
+    """
+    box = textBoundingBox(fromFontStyle(slant, weight), 1, s)
+    return (
+        mkQD(
+            Text(identity, BaselineText(), s), getEnvelope(box), getTrace(box), q=Query(p => Any(contains(box, p)))
+        )
+        |> fontSlant$(slant)
+        |> fontWeight$(weight)
+        |> fontSizeL$(1)
+        |> recommendFillColor$(black)
+    )
+
+
+def texterific(s: str) -> QDiagram =
+    """
+    texterific :: (TypeableFloat n, Renderable (Text n) b) => String -> QDiagram b V2 n Any
+    -- text of size 1, with an envelope around it, whose origin is at the start
+    --  of its baseline. This can be scaled, but its style shouldn't be changed
+    --  after, since that's what the envelope is for
+    """
+    texterific_(FontSlantNormal(), FontWeightNormal(), s)
+
+
+__all__ = ["texterific", "texterific_", "fromFontStyle", "fontNamed", "textBoundingBox", "textWidth"]

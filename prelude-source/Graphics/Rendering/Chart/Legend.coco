@@ -1,0 +1,125 @@
+"""
+Graphics.Rendering.Chart.Legend (the Chart package): what each plot's title is,
+beside a small part of the plot.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Just, Unit
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.List import intersperse
+from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
+from prelude.Graphics.Rendering.Chart.Backend.Types import FontStyle, HTA_Left, VTA_Centre
+from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect
+from prelude.Graphics.Rendering.Chart.Grid import Grid, aboveN, besideN, gridToRenderable, tval
+from prelude.Graphics.Rendering.Chart.Renderable import Renderable, label, spacer, spacer1
+
+
+union LegendOrientation:
+    """
+    data LegendOrientation = LORows Int | LOCols Int
+    -- how many titles there are in each row, or in each column
+    """
+    data LORows(amount: int)
+    data LOCols(amount: int)
+
+
+union LegendPosition:
+    """
+    data LegendPosition = LegendAbove | LegendBelow | LegendRight | LegendLeft
+    """
+    data LegendAbove()
+    data LegendBelow()
+    data LegendRight()
+    data LegendLeft()
+
+
+data LegendStyle(
+    label_style: FontStyle = FontStyle(),
+    margin: float = 20.0,
+    plot_size: float = 20.0,
+    orientation: LegendOrientation = LORows(4),
+    position: LegendPosition = LegendBelow(),
+):
+    """
+    data LegendStyle = LegendStyle {_legend_label_style, _legend_margin, _legend_plot_size, _legend_orientation, _legend_position}
+    """
+
+
+#: legend_label_style :: Lens' LegendStyle FontStyle
+legend_label_style: Lens = field("label_style")
+#: legend_margin :: Lens' LegendStyle Double
+legend_margin: Lens = field("margin")
+#: legend_plot_size :: Lens' LegendStyle Double
+legend_plot_size: Lens = field("plot_size")
+#: legend_orientation :: Lens' LegendStyle LegendOrientation
+legend_orientation: Lens = field("orientation")
+#: legend_position :: Lens' LegendStyle LegendPosition
+legend_position: Lens = field("position")
+
+
+type _Draw = Rect -> BackendProgram[Unit]
+
+
+data Legend(style: LegendStyle, items: (str; _Draw)[]):
+    """
+    data Legend x y = Legend LegendStyle [(String, Rect -> BackendProgram ())]
+    """
+    def __toRenderable__(self) -> Renderable[T.Any] = legendToRenderable(self)
+
+
+def legendToRenderable(legend: Legend) -> Renderable[str]:
+    """
+    legendToRenderable :: Legend x y -> Renderable String
+    -- items with the same title are drawn beside each other
+    """
+    style = legend.style
+    text = label$(style.label_style, HTA_Left(), VTA_Centre())
+    apart = tval(spacer((style.margin, style.margin / 2)))
+    near = tval(spacer1(text("X")))
+    titles = legend.items |> collectby$((def ((title, _)) => title), value_func=(def ((_, draw)) => draw))
+
+    def item(title: str, draws: _Draw[]) -> Grid[Renderable[str]] =
+        besideN(
+            [
+                *intersperse(near, [tval(_picture(style.plot_size, title, draw)) for draw in draws]),
+                near,
+                tval(text(title)),
+            ]
+        )
+
+    items = [item(title, draws) for title, draws in titles.items()]
+    n, across, down = match style.orientation:
+        case LORows(amount) = (amount, besideN, aboveN)
+        case LOCols(amount) = (amount, aboveN, besideN)
+    groups = [across(intersperse(apart, items[i : i + n])) for i in range(0, len(items), n)]
+    return gridToRenderable(down(intersperse(apart, groups)))
+
+
+def _picture(width: float, title: str, draw: _Draw) -> Renderable[str] =
+    Renderable(
+        pure((width, 0)),
+        size => draw(Rect(Point(0, 0), Point(*size))).__fmap__(_ => const(Just(title))),
+    )
+
+
+__all__ = [
+    "LegendOrientation",
+    "LORows",
+    "LOCols",
+    "LegendPosition",
+    "LegendAbove",
+    "LegendBelow",
+    "LegendRight",
+    "LegendLeft",
+    "LegendStyle",
+    "legend_label_style",
+    "legend_margin",
+    "legend_plot_size",
+    "legend_orientation",
+    "legend_position",
+    "Legend",
+    "legendToRenderable",
+]

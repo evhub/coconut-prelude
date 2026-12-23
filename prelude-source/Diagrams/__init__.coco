@@ -1,6 +1,6 @@
 """
 Diagrams (the diagrams package): vector graphics, which are put together from
-shapes, and drawn as SVG.
+shapes, and drawn as SVG, or as images (Diagrams.Backend.Rasterific).
 
     from prelude.Diagrams.Prelude import *
     from prelude.Diagrams.Prelude import operator |||, operator ===

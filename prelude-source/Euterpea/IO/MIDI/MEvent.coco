@@ -1,0 +1,265 @@
+"""
+Euterpea.IO.MIDI.MEvent (the Euterpea package): music as it's performed,
+which is a list of when each note is played, and how.
+"""
+
+import heapq as _heapq
+import typing as T
+
+from prelude.base.num import Rational, \round
+from prelude.Euterpea.Music import (
+    MF,
+    MP,
+    NF,
+    P,
+    PP,
+    PPP,
+    SF,
+    AbsPitch,
+    Accelerando,
+    Accent,
+    AcousticGrandPiano,
+    Art,
+    Control,
+    Crescendo,
+    Diminuendo,
+    Dur,
+    Dyn,
+    FF,
+    FFF,
+    Forever,
+    Instrument,
+    InstrumentName,
+    Legato,
+    Loudness,
+    Modify,
+    Music,
+    Music1,
+    Note,
+    Note1,
+    NoteAttribute,
+    OfStdLoudness,
+    OfTempo,
+    OfVolume,
+    Par,
+    Params,
+    Phrase,
+    PhraseAttribute,
+    Prim,
+    Rest,
+    Ritardando,
+    Seq,
+    Slurred,
+    Staccato,
+    StdLoudness,
+    Tmp,
+    Transpose,
+    Volume,
+    _parts_of,
+    _sequence_of,
+    absPitch,
+    qn,
+    toMusic1,
+)
+
+
+#: in seconds
+type PTime = Rational
+type DurT = Rational
+
+
+data MEvent(eTime: PTime, eInst: InstrumentName, ePitch: AbsPitch, eDur: DurT, eVol: Volume, eParams: float[] = ()):
+    """
+    data MEvent = MEvent { eTime :: PTime, eInst :: InstrumentName, ePitch :: AbsPitch, eDur :: DurT, eVol :: Volume, eParams :: [Double] }
+    -- one note
+    """
+
+
+#: type Performance = [MEvent]
+type Performance = MEvent[]
+
+
+data MContext(mcTime: PTime, mcInst: InstrumentName, mcDur: DurT, mcVol: Volume, mcTranspose: AbsPitch = 0):
+    """
+    data MContext = MContext { mcTime :: PTime, mcInst :: InstrumentName, mcDur :: DurT, mcVol :: Volume }
+    -- what holds where some music is: the time, the instrument, how many
+    --  seconds a whole note takes, the volume, and the transposition
+    """
+
+
+def merge(one: Performance, other: Performance) -> Performance =
+    """
+    merge :: Performance -> Performance -> Performance
+    """
+    _merged([one, other])
+
+
+def _merged(performances: Performance[]) -> Performance =
+    """All of them at once (what's at the same time in two of them is first in the later one, as in Haskell)."""
+    list(_heapq.merge(*reversed(performances), key=.eTime))
+
+
+def metro(setting: int, d: Dur) -> DurT =
+    """
+    metro :: Int -> Dur -> DurT
+    -- how many seconds a whole note takes, if there are that many notes of
+    --  some duration in a minute
+    """
+    Rational(60) / (setting * Rational(d))
+
+
+_start = MContext(Rational(0), AcousticGrandPiano, metro(120, qn), 127)
+
+
+def perform(music: Music[T.Any]) -> Performance =
+    """
+    perform :: ToMusic1 a => Music a -> Performance
+    """
+    perform1(toMusic1(music))
+
+
+def perform1(music: Music1) -> Performance =
+    """
+    perform1 :: Music1 -> Performance
+    """
+    perform1Dur(music)[0]
+
+
+def perform1Dur(music: Music1) -> (Performance; DurT) =
+    """
+    perform1Dur :: Music1 -> (Performance, DurT)
+    -- also how many seconds it takes
+    """
+    musicToMEvents(_start, music)
+
+
+case def musicToMEvents:
+    """
+    musicToMEvents :: MContext -> Music1 -> (Performance, DurT)
+    """
+    type(ctx: MContext, music: Music1) -> (Performance; DurT)
+    case(ctx, Prim(Note(d, x))) = ([noteToMEvent(ctx, d, x)], d * ctx.mcDur)
+    case(ctx, Prim(Rest(d))) = ([], d * ctx.mcDur)
+    case(ctx, Seq(_, _) as music):
+        played = [*scan(_and_then$(ctx), _sequence_of(music), ([], ctx.mcTime))]
+        return ([event for events, _ in played for event in events], played[-1][1] - ctx.mcTime)
+    case(ctx, Par(_, _) as music):
+        played = [musicToMEvents(ctx, m) for m in _parts_of(music)]
+        return (_merged([events for events, _ in played]), max(d for _, d in played))
+    case(ctx, Modify(control, m)) = _modified(ctx, control, m)
+    case(_, Forever(_)):
+        raise ValueError("music that never ends can't be performed (cut can make it end)")
+
+
+def _and_then(ctx: MContext, before: (Performance; PTime), music: Music1) -> (Performance; PTime):
+    """What's played after something that ended at some time, and when that ends."""
+    events, d = musicToMEvents(ctx._replace(mcTime=before[1]), music)
+    return (events, before[1] + d)
+
+
+case def _modified:
+    type(ctx: MContext, control: Control, music: Music1) -> (Performance; DurT)
+    case(ctx, OfTempo(ratio), m) = musicToMEvents(ctx._replace(mcDur=ctx.mcDur / Rational(ratio)), m)
+    case(ctx, Transpose(steps), m) = musicToMEvents(ctx._replace(mcTranspose=ctx.mcTranspose + steps), m)
+    case(ctx, Instrument(name), m) = musicToMEvents(ctx._replace(mcInst=name), m)
+    case(ctx, Phrase(attributes), m) = phraseToMEvents(ctx, attributes, m)
+    # (keys and custom controls don't change how it's played)
+    case(ctx, _, m) = musicToMEvents(ctx, m)
+
+
+case def _with_attribute:
+    type(attribute: NoteAttribute, event: MEvent) -> MEvent
+    case(OfVolume(v), event) = event._replace(eVol=v)
+    case(Params(params), event) = event._replace(eParams=params)
+    case(_, event) = event
+
+
+def noteToMEvent(ctx: MContext, d: Dur, x: Note1) -> MEvent:
+    """
+    noteToMEvent :: MContext -> Dur -> (Pitch, [NoteAttribute]) -> MEvent
+    """
+    p, attributes = x
+    event = MEvent(ctx.mcTime, ctx.mcInst, absPitch(p) + ctx.mcTranspose, d * ctx.mcDur, ctx.mcVol)
+    return reduce(flip(_with_attribute), reversed(attributes), event)
+
+
+_loudnesses: T.Dict[StdLoudness, int] = {
+    PPP: 40, PP: 50, P: 60, MP: 70, SF: 80, MF: 90, NF: 100, FF: 110, FFF: 120,
+}
+
+
+def _stretched(played: (Performance; DurT), x: Dur) -> (Performance; DurT):
+    """Slower and slower, so that it takes that much more of its time."""
+    events, d = played
+    if not events or not d:
+        return played
+    start, ratio = events[0].eTime, Rational(x) / d
+
+    def later(event: MEvent) -> MEvent:
+        since = event.eTime - start
+        return event._replace(
+            eTime=(1 + since * ratio) * since + start,
+            eDur=(1 + (2 * since + event.eDur) * ratio) * event.eDur,
+        )
+
+    return ([later(event) for event in events], (1 + x) * d)
+
+
+def _inflated(played: (Performance; DurT), x: Dur) -> (Performance; DurT):
+    """Louder and louder."""
+    events, d = played
+    if not events or not d:
+        return played
+    start, ratio = events[0].eTime, Rational(x) / d
+    return ([e._replace(eVol=round((1 + (e.eTime - start) * ratio) * e.eVol)) for e in events], d)
+
+
+def _held(played: (Performance; DurT), x: Dur, which: MEvent -> bool = _ => True) -> (Performance; DurT) =
+    """With some notes that many times as long, without changing when the others start."""
+    ([e._replace(eDur=x * e.eDur) if which(e) else e for e in played[0]], played[1])
+
+
+case def _with_phrase:
+    """What an attribute does to what's played."""
+    type(attribute: PhraseAttribute, played: (Performance; DurT)) -> (Performance; DurT)
+    case(Dyn(Accent(x)), (events, d)) = ([e._replace(eVol=round(x * e.eVol)) for e in events], d)
+    case(Dyn(Crescendo(x)), played) = _inflated(played, x)
+    case(Dyn(Diminuendo(x)), played) = _inflated(played, -x)
+    case(Tmp(Ritardando(x)), played) = _stretched(played, x)
+    case(Tmp(Accelerando(x)), played) = _stretched(played, -x)
+    case(Art(Staccato(x)), played) = _held(played, x)
+    case(Art(Legato(x)), played) = _held(played, x)
+    case(Art(Slurred(x)), played):
+        last_start = max(map(.eTime, played[0]), default=0)
+        return _held(played, x, .eTime ..> (.<last_start))
+    # (ornaments and the other articulations aren't played)
+    case(_, played) = played
+
+
+case def phraseToMEvents:
+    """
+    phraseToMEvents :: MContext -> [PhraseAttribute] -> Music1 -> (Performance, DurT)
+    """
+    type(ctx: MContext, attributes: PhraseAttribute[], music: Music1) -> (Performance; DurT)
+    case(ctx, [], m) = musicToMEvents(ctx, m)
+    case(ctx, [Dyn(OfStdLoudness(loudness))] + others, m) =
+        phraseToMEvents(ctx._replace(mcVol=_loudnesses[loudness]), others, m)
+    case(ctx, [Dyn(Loudness(x))] + others, m) = phraseToMEvents(ctx._replace(mcVol=round(x)), others, m)
+    case(ctx, [attribute] + others, m) = _with_phrase(attribute, phraseToMEvents(ctx, others, m))
+
+
+__all__ = [
+    "PTime",
+    "DurT",
+    "MEvent",
+    "Performance",
+    "MContext",
+    "merge",
+    "metro",
+    "perform",
+    "perform1",
+    "perform1Dur",
+    "musicToMEvents",
+    "noteToMEvent",
+    "phraseToMEvents",
+]

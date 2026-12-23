@@ -1,0 +1,330 @@
+"""
+Network.Socket.ByteString (the network package): sending and receiving bytes.
+
+    @do
+    async def echo(s: Socket) -> IO[Unit]:
+        message = await recv(s, 1024)
+        return sendAll(s, message) `seqM` echo(s) if message else pure(())
+
+recv gives b"" once the other side has nothing more to send.
+"""
+
+import socket as _socket
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Monad.STM import STM
+from prelude.Network.Socket.Cmsg import Cmsg, CmsgId, Fds, encodeCmsg
+from prelude.Network.Socket.Syscall import _once_ready, _once_ready_with
+from prelude.Network.Socket.Types import SockAddr, Socket, _from_python, _to_python
+
+
+# Flags:
+
+
+data MsgFlag(bits: int):
+    """
+    newtype MsgFlag = MsgFlag CInt
+    -- a monoid: MSG_PEEK <> MSG_WAITALL
+    """
+    def __mappend__(self, other: MsgFlag) -> MsgFlag = MsgFlag(self.bits | other.bits)
+
+    @staticmethod
+    def __mempty__() -> MsgFlag = MsgFlag(0)
+
+
+def _flag(name: str) -> MsgFlag = MsgFlag(int(getattr(_socket, name, 0)))
+
+
+#: MSG_OOB :: MsgFlag
+MSG_OOB: MsgFlag = _flag("MSG_OOB")
+MSG_DONTROUTE: MsgFlag = _flag("MSG_DONTROUTE")
+#: MSG_PEEK :: MsgFlag
+#: -- leaves what's received to be received again
+MSG_PEEK: MsgFlag = _flag("MSG_PEEK")
+MSG_EOR: MsgFlag = _flag("MSG_EOR")
+#: MSG_TRUNC :: MsgFlag
+#: -- given for a datagram that didn't fit
+MSG_TRUNC: MsgFlag = _flag("MSG_TRUNC")
+MSG_CTRUNC: MsgFlag = _flag("MSG_CTRUNC")
+MSG_WAITALL: MsgFlag = _flag("MSG_WAITALL")
+
+_NO_FLAGS = MsgFlag(0)
+
+
+# Sending:
+
+
+def send(s: Socket, data: bytes) -> IO[int] =
+    """
+    send :: Socket -> ByteString -> IO Int
+    -- sends some of the bytes, and gives how many
+    """
+    IO(() => _once_ready(s, True, () => s.sock.send(data)))
+
+
+def sendAll(s: Socket, data: bytes) -> IO[Unit] =
+    """
+    sendAll :: Socket -> ByteString -> IO ()
+    """
+    IO(() => _send_all(s, memoryview(data)))
+
+
+def _send_all(s: Socket, data: memoryview) -> Unit:
+    if not data:
+        return ()
+    return _send_all(s, data[_once_ready(s, True, () => s.sock.send(data)) :])
+
+
+def sendTo(s: Socket, data: bytes, address: SockAddr) -> IO[int] =
+    """
+    sendTo :: Socket -> ByteString -> SockAddr -> IO Int
+    -- sends a datagram
+    """
+    IO(() => _once_ready(s, True, () => s.sock.sendto(data, _to_python(address))))
+
+
+def sendAllTo(s: Socket, data: bytes, address: SockAddr) -> IO[Unit] =
+    """
+    sendAllTo :: Socket -> ByteString -> SockAddr -> IO ()
+    """
+    sendTo(s, data, address).__bind__(
+        sent => sendAllTo(s, data[sent:], address) if sent < len(data) else IO.__pure__(())
+    )
+
+
+def sendMany(s: Socket, pieces: bytes$[]) -> IO[Unit] =
+    """
+    sendMany :: Socket -> [ByteString] -> IO ()
+    """
+    sendAll(s, b"".join(pieces))
+
+
+def sendManyTo(s: Socket, pieces: bytes$[], address: SockAddr) -> IO[Unit] =
+    """
+    sendManyTo :: Socket -> [ByteString] -> SockAddr -> IO ()
+    """
+    sendAllTo(s, b"".join(pieces), address)
+
+
+def sendManyWithFds(s: Socket, pieces: bytes$[], fds: int[]) -> IO[Unit] =
+    """
+    sendManyWithFds :: Socket -> [ByteString] -> [Fd] -> IO ()
+    -- sends file descriptors as well, by a Unix socket
+    """
+    IO(() => _send_with_fds(s, b"".join(pieces), fds))
+
+
+def _send_with_fds(s: Socket, data: bytes, fds: int[]) -> Unit:
+    sent = _once_ready(s, True, () => s.sock.sendmsg([data], [_as_python(encodeCmsg(Fds(fds)))]))
+    return _send_all(s, memoryview(data)[sent:])
+
+
+def sendWith[A](s: Socket, data: bytes, giveUp: STM[A]) -> IO[Either[A, int]] =
+    """
+    sendWith :: Socket -> ByteString -> STM a -> IO (Either a Int)
+    -- send, unless giveUp stops retrying before it can
+    """
+    IO(() => _once_ready_with(s, True, giveUp, () => s.sock.send(data)))
+
+
+def sendAllWith[A](s: Socket, data: bytes, giveUp: STM[A]) -> IO[Either[A, Unit]] =
+    """
+    sendAllWith :: Socket -> ByteString -> STM a -> IO (Either a ())
+    -- (some of it can have been sent when it's given up on)
+    """
+    IO(() => _send_all_with(s, memoryview(data), giveUp))
+
+
+def _send_all_with[A](s: Socket, data: memoryview, giveUp: STM[A]) -> Either[A, Unit]:
+    if not data:
+        return Right(())
+    match _once_ready_with(s, True, giveUp, () => s.sock.send(data)):
+        case Left(x):
+            return Left(x)
+        case Right(sent):
+            return _send_all_with(s, data[sent:], giveUp)
+
+
+def sendManyWith[A](s: Socket, pieces: bytes$[], giveUp: STM[A]) -> IO[Either[A, Unit]] =
+    """
+    sendManyWith :: Socket -> [ByteString] -> STM a -> IO (Either a ())
+    """
+    sendAllWith(s, b"".join(pieces), giveUp)
+
+
+def sendToWith[A](s: Socket, data: bytes, address: SockAddr, giveUp: STM[A]) -> IO[Either[A, int]] =
+    """
+    sendToWith :: Socket -> ByteString -> SockAddr -> STM a -> IO (Either a Int)
+    """
+    IO(() => _once_ready_with(s, True, giveUp, () => s.sock.sendto(data, _to_python(address))))
+
+
+# Receiving:
+
+
+def recv(s: Socket, most: int) -> IO[bytes] =
+    """
+    recv :: Socket -> Int -> IO ByteString
+    -- what there is, up to that many bytes, waiting until there's something
+    """
+    IO(() => _once_ready(s, False, () => s.sock.recv(most)))
+
+
+def recvWith[A](s: Socket, most: int, giveUp: STM[A]) -> IO[Either[A, bytes]] =
+    """
+    recvWith :: Socket -> Int -> STM a -> IO (Either a ByteString)
+    -- recv, unless giveUp stops retrying first
+    """
+    IO(() => _once_ready_with(s, False, giveUp, () => s.sock.recv(most)))
+
+
+def getContents(s: Socket) -> IO[bytes] =
+    """
+    getContents :: Socket -> IO ByteString
+    -- everything until the other side has nothing more to send (lazily, in
+    --  Haskell's Network.Socket.ByteString.Lazy)
+    """
+    IO(() => b"".join(iter(() => _once_ready(s, False, () => s.sock.recv(65536)), b"")))
+
+
+def _received_from(s: Socket, most: int) -> (bytes; SockAddr):
+    data, address = s.sock.recvfrom(most)
+    # (a connection doesn't say, since it's always the same)
+    return (data, _from_python(s.sock.getpeername() if address is None else address))
+
+
+def recvFrom(s: Socket, most: int) -> IO[(bytes; SockAddr)] =
+    """
+    recvFrom :: Socket -> Int -> IO (ByteString, SockAddr)
+    -- a datagram, and who it's from
+    """
+    IO(() => _once_ready(s, False, () => _received_from(s, most)))
+
+
+def recvFromWith[A](s: Socket, most: int, giveUp: STM[A]) -> IO[Either[A, (bytes; SockAddr)]] =
+    """
+    recvFromWith :: Socket -> Int -> STM a -> IO (Either a (ByteString, SockAddr))
+    """
+    IO(() => _once_ready_with(s, False, giveUp, () => _received_from(s, most)))
+
+
+# With control messages:
+
+
+def _as_python(message: Cmsg) -> (int; int; bytes) = (message.cmsgId.level, message.cmsgId.kind, message.cmsgData)
+
+
+def _send_message(s: Socket, address: SockAddr, pieces: bytes[], messages: Cmsg[], flags: MsgFlag) -> int =
+    s.sock.sendmsg(pieces, list(map(_as_python, messages)), flags.bits, _to_python(address))
+
+
+def _receive_message(s: Socket, most: int, most_control: int, flags: MsgFlag) -> (SockAddr; bytes; Cmsg[]; MsgFlag):
+    data, messages, given, address = s.sock.recvmsg(most, most_control, flags.bits)
+    return (
+        _from_python(address or s.sock.getpeername()),
+        data,
+        [Cmsg(CmsgId(level, kind), content) for level, kind, content in messages],
+        MsgFlag(given),
+    )
+
+
+def sendMsg(s: Socket, address: SockAddr, pieces: bytes[], messages: Cmsg[], flags: MsgFlag = _NO_FLAGS) -> IO[int] =
+    """
+    sendMsg :: Socket -> SockAddr -> [ByteString] -> [Cmsg] -> MsgFlag -> IO Int
+    -- sends a datagram with control messages
+    """
+    IO(() => _once_ready(s, True, () => _send_message(s, address, pieces, messages, flags)))
+
+
+def sendMsgWith[A](
+    s: Socket, address: SockAddr, pieces: bytes[], messages: Cmsg[], flags: MsgFlag, giveUp: STM[A],
+) -> IO[Either[A, int]] =
+    """
+    sendMsgWith :: Socket -> SockAddr -> [ByteString] -> [Cmsg] -> MsgFlag -> STM a -> IO (Either a Int)
+    """
+    IO(() => _once_ready_with(s, True, giveUp, () => _send_message(s, address, pieces, messages, flags)))
+
+
+def recvMsg(
+    s: Socket, most: int, most_control: int, flags: MsgFlag = _NO_FLAGS,
+) -> IO[(SockAddr; bytes; Cmsg[]; MsgFlag)] =
+    """
+    recvMsg :: Socket -> Int -> Int -> MsgFlag -> IO (SockAddr, ByteString, [Cmsg], MsgFlag)
+    -- a datagram of up to so many bytes, with control messages of up to so many
+    """
+    IO(() => _once_ready(s, False, () => _receive_message(s, most, most_control, flags)))
+
+
+def recvMsgWith[A](
+    s: Socket, most: int, most_control: int, flags: MsgFlag, giveUp: STM[A],
+) -> IO[Either[A, (SockAddr; bytes; Cmsg[]; MsgFlag)]] =
+    """
+    recvMsgWith :: Socket -> Int -> Int -> MsgFlag -> STM a -> IO (Either a (SockAddr, ByteString, [Cmsg], MsgFlag))
+    """
+    IO(() => _once_ready_with(s, False, giveUp, () => _receive_message(s, most, most_control, flags)))
+
+
+# File descriptors:
+
+
+def sendFd(s: Socket, fd: int) -> IO[Unit] =
+    """
+    sendFd :: Socket -> CInt -> IO ()
+    -- sends an open file to the process on the other side of a Unix socket
+    """
+    sendManyWithFds(s, [b"\0"], [fd])
+
+
+def recvFd(s: Socket) -> IO[int] =
+    """
+    recvFd :: Socket -> IO CInt
+    -- a file that sendFd sent, or -1
+    """
+    IO(() => _receive_fd(s))
+
+
+def _receive_fd(s: Socket) -> int:
+    _, messages, _, _ = _once_ready(s, False, () => s.sock.recvmsg(16, 32))
+    return next(
+        (
+            fd for level, kind, content in messages
+            if (level, kind) == (_socket.SOL_SOCKET, getattr(_socket, "SCM_RIGHTS", -1))
+            for fd in memoryview(content).cast("i")
+        ),
+        -1,
+    )
+
+
+__all__ = [
+    "MsgFlag",
+    "MSG_OOB",
+    "MSG_DONTROUTE",
+    "MSG_PEEK",
+    "MSG_EOR",
+    "MSG_TRUNC",
+    "MSG_CTRUNC",
+    "MSG_WAITALL",
+    "send",
+    "sendAll",
+    "sendTo",
+    "sendAllTo",
+    "sendMany",
+    "sendManyTo",
+    "sendManyWithFds",
+    "sendWith",
+    "sendAllWith",
+    "sendManyWith",
+    "sendToWith",
+    "recv",
+    "recvWith",
+    "getContents",
+    "recvFrom",
+    "recvFromWith",
+    "sendMsg",
+    "sendMsgWith",
+    "recvMsg",
+    "recvMsgWith",
+    "sendFd",
+    "recvFd",
+]

@@ -1,0 +1,181 @@
+"""
+Graphics.Rasterific.Compositor: putting colors on top of others.
+
+Pixels are bytes in here, a run of a row at a time, and each step goes over a
+whole run. The colors of a pixel come first, then its alpha, if its type has
+one.
+"""
+
+import re
+import typing as T
+from functools import lru_cache
+
+from prelude.Codec.Picture.Internal import interleaved
+from prelude.Codec.Picture.Types import Pixel8, PixelRGB8, PixelRGBA8, PixelYA8
+
+
+data Layout(size: int, hasAlpha: bool):
+    """How many bytes a pixel is, and whether the last one is an alpha."""
+
+
+_LAYOUTS: T.Mapping[T.Any, Layout] = frozendict({
+    Pixel8: Layout(1, False),
+    PixelYA8: Layout(2, True),
+    PixelRGB8: Layout(3, False),
+    PixelRGBA8: Layout(4, True),
+})
+
+
+def layoutOf(pixelType: T.Any) -> Layout:
+    """How the pixels that can be drawn on are laid out."""
+    if pixelType not in _LAYOUTS:
+        raise TypeError(
+            f"can't draw with {pixelType.__name__}s, only with Pixel8s, PixelYA8s, PixelRGB8s, and PixelRGBA8s"
+        )
+    return _LAYOUTS[pixelType]
+
+
+case def typeOfPixel:
+    type(px: T.Any) -> T.Any
+    case(px `isinstance` int) = Pixel8
+    case(px) = type(px)
+
+
+case def bytesOf:
+    """A pixel."""
+    type(px: T.Any) -> bytes
+    case(px `isinstance` int) = bytes([px])
+    case(px) = bytes(px)
+
+
+# x / 255, rounded, for every x that two bytes can make
+_DIVIDED = bytes((x + 128 + ((x + 128) >> 8)) >> 8 for x in range(255 * 255 + 1))
+
+
+def modulate(x: int, y: int) -> int =
+    """
+    modulate :: Modulable a => a -> a -> a
+    -- their product, where 255 is 1
+    """
+    _DIVIDED[x * y]
+
+
+def modulated(row: bytes, by: bytes, size: int) -> bytes =
+    """modulate, for each component of pixels that have size of them, and one byte for each pixel."""
+    interleaved(bytes(map(modulate, row[i::size], by)) for i in range(size))
+
+
+def mixed(covered: int, below: bytes, above: bytes) -> bytes:
+    """Somewhere between two runs of components."""
+    left = 255 - covered
+    return bytes(_DIVIDED[covered * x + left * y] for x, y in zip(above, below))
+
+
+@lru_cache(maxsize=1024)
+def _mixer(covered: int, above: int) -> bytes =
+    """What each component turns into under one that's always the same."""
+    mixed(covered, bytes(range(256)), bytes([above]) * 256)
+
+
+# (runs of alphas, or of a mask, that are the same all the way)
+_SAME = re.compile(rb"(?s)\x00+|\xff+|[^\x00\xff]+")
+
+
+def spans(row: bytes) -> (int; int; int?)$[] =
+    """The runs of a row that are all 0, all 255, or (None) something else, and where they start and end."""
+    (
+        (found.start(), found.end(), row[found.start()] if row[found.start()] in (0, 255) else None)
+        for found in _SAME.finditer(row)
+    )
+
+
+def overSolid(below: bytes, layout: Layout, covered: int, color: bytes, opacity: int) -> bytes:
+    """One color, on top of a run of pixels, of which some amount (from 0 to 255) is covered."""
+    cover = _DIVIDED[covered * opacity]
+    amount = len(below) // layout.size
+    if cover == 255:
+        return (color + b"\xff" if layout.hasAlpha else color) * amount
+    elif layout.hasAlpha and not _opaque(below, layout):
+        return _over(below, layout, bytes([cover]) * amount, color * amount)
+    elif amount == 1:
+        return mixed(cover, below, color + b"\xff" if layout.hasAlpha else color)
+    planes = [below[i :: layout.size].translate(_mixer(cover, above)) for i, above in enumerate(color)]
+    return interleaved([*planes, b"\xff" * amount] if layout.hasAlpha else planes)
+
+
+def _opaque(row: bytes, layout: Layout) -> bool:
+    alphas = row[layout.size - 1 :: layout.size]
+    return alphas.count(b"\xff") == len(alphas)
+
+
+def overRow(below: bytes, layout: Layout, covered: int, above: bytes, its_layout: Layout) -> bytes:
+    """Pixels, on top of a run of others, of which some amount is covered."""
+    size = its_layout.size
+    if not its_layout.hasAlpha:
+        amount = len(above) // size
+        return _onto(below, layout, bytes([covered]) * amount, above, covered == 255)
+    alphas = above[size - 1 :: size]
+    colors = interleaved(above[i::size] for i in range(size - 1))
+    return b"".join(
+        under if alpha == 0
+        else _onto(
+            under,
+            layout,
+            bytes([covered]) * (end - start) if alpha == 255 else bytes(
+                _DIVIDED[covered * x] for x in alphas[start:end]
+            ),
+            colors[start * (size - 1) : end * (size - 1)],
+            alpha == 255 and covered == 255,
+        )
+        for start, end, alpha in spans(alphas)
+        for under in [below[start * layout.size : end * layout.size]]
+    )
+
+
+def _onto(below: bytes, layout: Layout, covers: bytes, colors: bytes, is_all: bool) -> bytes:
+    """Colors without alphas, of which some amount of each is covered."""
+    if not is_all:
+        return _over(below, layout, covers, colors)
+    elif not layout.hasAlpha:
+        return colors
+    size = layout.size - 1
+    return interleaved([*(colors[i::size] for i in range(size)), b"\xff" * (len(colors) // size)])
+
+
+def _over(below: bytes, layout: Layout, covers: bytes, colors: bytes) -> bytes:
+    """The same, for amounts that differ, and with alphas below."""
+    size, has_alpha = layout
+    count_ = size - 1 if has_alpha else size
+    if not has_alpha or _opaque(below, layout):
+        planes = [
+            bytes(_DIVIDED[c * x + (255 - c) * y] for c, x, y in zip(covers, colors[i::count_], below[i::size]))
+            for i in range(count_)
+        ]
+        return interleaved([*planes, b"\xff" * len(covers)] if has_alpha else planes)
+    behind = [_DIVIDED[(255 - c) * alpha] for c, alpha in zip(covers, below[size - 1 :: size])]
+    alphas = bytes(map((+), covers, behind) |> map$(min$(255)))
+    # (what's behind is less visible the more of it is covered)
+    return interleaved([
+        *(
+            bytes(
+                min(255, (c * x + b * y + alpha // 2) // alpha) if alpha else 0
+                for c, b, alpha, x, y in zip(covers, behind, alphas, colors[i::count_], below[i::size])
+            )
+            for i in range(count_)
+        ),
+        alphas,
+    ])
+
+
+__all__ = [
+    "Layout",
+    "layoutOf",
+    "typeOfPixel",
+    "bytesOf",
+    "modulate",
+    "modulated",
+    "mixed",
+    "spans",
+    "overSolid",
+    "overRow",
+]
