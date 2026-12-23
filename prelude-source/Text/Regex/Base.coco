@@ -20,6 +20,7 @@ import typing as T
 from prelude.base.classes import fail, pure
 from prelude.base.types import Maybe, Just, error, nothing
 from prelude.Data.Array import Array, elems, listArray
+from prelude.typevars import TypeForm
 
 #: type MatchOffset = Int
 type MatchOffset = int
@@ -181,7 +182,7 @@ class MatchResult:
         f"MR {{mrBefore = {self.mrBefore!r}, mrMatch = {self.mrMatch!r}, mrAfter = {self.mrAfter!r}, mrSubList = {self.mrSubList!r}}}"
 
 
-def \match(regex: RegexLike, source: T.Any, tp: T.Any = MatchResult) -> T.Any =
+def \match[A](regex: RegexLike, source: T.Any, tp: TypeForm[A] = MatchResult) -> A =
     """
     match :: RegexContext regex source target => regex -> source -> target
     -- target is tp: a MatchResult, or bool; int, for the number of matches;

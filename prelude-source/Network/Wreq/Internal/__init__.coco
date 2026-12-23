@@ -1,0 +1,227 @@
+"""
+Network.Wreq.Internal: how Network.Wreq and Network.Wreq.Session prepare and
+run requests.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.do_notation import do
+from prelude.base.io import IO, asIO
+from prelude.base.types import Left, Maybe, Right, Unit, maybe
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Client import (
+    BodyReader,
+    HistoriedResponse,
+    Manager,
+    Request,
+    Response,
+    applyBasicAuth,
+    brConsume,
+    brRead,
+    parseUrlThrow,
+    withManager,
+    withResponse,
+    withResponseHistory,
+    _replace_header,
+)
+from prelude.Network.HTTP.Client.TLS import tlsManagerSettings
+from prelude.Network.HTTP.Types.Header import HeaderName, _to_header, hAuthorization
+from prelude.Network.HTTP.Types.URI import renderSimpleQuery
+import prelude.Network.Wreq.Internal.AWS as _AWS
+from prelude.Network.Wreq.Types import (
+    AWSAuth,
+    AWSFullAuth,
+    Auth,
+    BasicAuth,
+    Mgr,
+    OAuth1,
+    OAuth2Bearer,
+    OAuth2Token,
+    Options,
+    Req,
+    patchPayload,
+    postPayload,
+    putPayload,
+)
+import prelude.Web.Authenticate.OAuth as _OAuth
+
+
+defaultManagerSettings = tlsManagerSettings
+
+#: defaults :: Options
+#: -- follows up to 10 redirects, and throws for a response that isn't a success
+defaults: Options = Options()
+
+
+# Preparing requests:
+
+
+def _add_query(params: (str; str)[], req: Request) -> Request =
+    req._replace(queryString=b"&".join(part for part in (req.queryString, added) if part.strip(b"?"))) if params else req where:
+        added = renderSimpleQuery(False, [(name.encode(), value.encode()) for name, value in params])
+
+
+_hSecurityToken: HeaderName = mk(b"X-Amz-Security-Token")
+
+
+def _add_session(token: Maybe[bytes], req: Request) -> Request =
+    maybe(req, value => _replace_header(_hSecurityToken, value, req), token)
+
+
+case def _authenticate:
+    """The request with a header that says who it's from, which can depend on everything else in it."""
+    type(auth: Auth, req: Request) -> IO[Request]
+    case(BasicAuth(user, password), req) = IO.__pure__(applyBasicAuth(user, password, req))
+    case(OAuth2Bearer(token), req) = IO.__pure__(_replace_header(hAuthorization, b"Bearer " + token, req))
+    case(OAuth2Token(token), req) = IO.__pure__(_replace_header(hAuthorization, b"token " + token, req))
+    case(AWSAuth(version, key, secret, session), req) =
+        _AWS.signRequest(version, key, secret, _add_session(session, req))
+    case(AWSFullAuth(version, key, secret, session, where_), req) =
+        _AWS.signRequestFull(version, key, secret, where_, _add_session(session, req))
+    case(OAuth1(consumer, consumer_secret, token, secret), req) =
+        app = _OAuth.newOAuth._replace(oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret)
+        _OAuth.signOAuth(app, _OAuth.newCredential(token, secret), req)
+
+
+@do
+async def prepare(modify: Request -> IO[Request], opts: Options, url: str) -> IO[Request]:
+    req = await asIO(parseUrlThrow(url))
+    with_options = _add_query(opts.params, req._replace(
+        requestHeaders=[*map(_to_header, opts.headers), *req.requestHeaders],
+        proxy=opts.proxy,
+        checkResponse=maybe(req.checkResponse, ident, opts.checkResponse),
+        redirectCount=opts.redirects,
+        cookieJar=opts.cookies,
+    ))
+    modified = await modify(with_options)
+    return maybe(IO.__pure__(modified), _authenticate$(?, modified), opts.auth)
+
+
+def _prepared(modify: Request -> IO[Request], opts: Options, url: str) -> IO[Req] =
+    prepare(modify, opts, url) |> fmap$(Req$(opts.manager))
+
+
+def prepareMethod(name: bytes, opts: Options, url: str) -> IO[Req] =
+    """
+    prepareMethod :: Method -> Options -> String -> IO Req
+    """
+    _prepared(._replace(method=name) ..> IO.__pure__, opts, url)
+
+
+prepareGet: (Options, str) -> IO[Req] = prepareMethod$(b"GET")
+prepareHead: (Options, str) -> IO[Req] = prepareMethod$(b"HEAD")
+prepareOptions: (Options, str) -> IO[Req] = prepareMethod$(b"OPTIONS")
+prepareDelete: (Options, str) -> IO[Req] = prepareMethod$(b"DELETE")
+
+
+def preparePayloadMethod(name: bytes, opts: Options, url: str, payload: T.Any) -> IO[Req] =
+    """
+    preparePayloadMethod :: Postable a => Method -> Options -> String -> a -> IO Req
+    """
+    _prepared(._replace(method=name) ..> postPayload$(payload), opts, url)
+
+
+preparePost: (Options, str, T.Any) -> IO[Req] = preparePayloadMethod$(b"POST")
+
+
+def preparePut(opts: Options, url: str, payload: T.Any) -> IO[Req] =
+    """
+    preparePut :: Putable a => Options -> String -> a -> IO Req
+    """
+    _prepared(._replace(method=b"PUT") ..> putPayload$(payload), opts, url)
+
+
+def preparePatch(opts: Options, url: str, payload: T.Any) -> IO[Req] =
+    """
+    preparePatch :: Patchable a => Options -> String -> a -> IO Req
+    """
+    _prepared(._replace(method=b"PATCH") ..> patchPayload$(payload), opts, url)
+
+
+# Running them:
+
+
+case def _with_manager[A]:
+    type(mgr: Mgr, use: Manager -> IO[A]) -> IO[A]
+    case(Left(settings), use) = withManager(settings, use)
+    case(Right(manager), use) = use(manager)
+
+
+def readResponse(res: Response[BodyReader]) -> IO[Response[bytes]] =
+    """
+    readResponse :: Response BodyReader -> IO (Response ByteString)
+    """
+    brConsume(res.responseBody) |> fmap$(pieces => \fmap(const(b"".join(pieces)), res))
+
+
+def ignoreResponse(res: Response[BodyReader]) -> IO[Response[Unit]] =
+    """
+    ignoreResponse :: Response BodyReader -> IO (Response ())
+    """
+    readResponse(res) |> fmap$(.__fmap__(const(())))
+
+
+def _run[A](use: Response[BodyReader] -> IO[A], req: Req) -> IO[A] =
+    _with_manager(req.reqManager, manager => withResponse(req.reqRequest, manager, use))
+
+
+def runRead(req: Req) -> IO[Response[bytes]] =
+    """
+    runRead :: Run ByteString
+    """
+    _run(readResponse, req)
+
+
+def runIgnore(req: Req) -> IO[Response[Unit]] =
+    """
+    runIgnore :: Run ()
+    """
+    _run(ignoreResponse, req)
+
+
+def runReadHistory(req: Req) -> IO[HistoriedResponse[bytes]] =
+    """
+    runReadHistory :: RunHistory ByteString
+    """
+    _with_manager(req.reqManager, manager => withResponseHistory(req.reqRequest, manager, _read_final))
+
+
+def _read_final(res: HistoriedResponse[BodyReader]) -> IO[HistoriedResponse[bytes]] = brConsume(
+    res.hrFinalResponse.responseBody
+) |> fmap$(pieces => \fmap(const(b"".join(pieces)), res))
+
+
+def foldResponseBody[A](func: (A, bytes) -> IO[A], acc: A, res: Response[BodyReader]) -> IO[A] =
+    """
+    foldResponseBody :: (a -> ByteString -> IO a) -> a -> Response BodyReader -> IO a
+    """
+    brRead(res.responseBody).__bind__(piece => (
+        func(acc, piece).__bind__(new => foldResponseBody(func, new, res)) if piece else IO.__pure__(acc)
+    ))
+
+
+def foldRequest[A](func: (A, bytes) -> IO[A], init: A, req: Req) -> IO[A] = _run(foldResponseBody$(func, init), req)
+
+
+__all__ = [
+    "defaultManagerSettings",
+    "defaults",
+    "prepare",
+    "prepareMethod",
+    "prepareGet",
+    "prepareHead",
+    "prepareOptions",
+    "prepareDelete",
+    "preparePayloadMethod",
+    "preparePost",
+    "preparePut",
+    "preparePatch",
+    "readResponse",
+    "ignoreResponse",
+    "runRead",
+    "runIgnore",
+    "runReadHistory",
+    "foldResponseBody",
+    "foldRequest",
+]

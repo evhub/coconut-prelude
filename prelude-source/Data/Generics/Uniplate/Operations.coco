@@ -1,0 +1,5 @@
+"""
+Data.Generics.Uniplate.Operations: another name for Data.Generics.Uniplate.
+"""
+
+from prelude.Data.Generics.Uniplate import *  # NOQA (re-exported)

@@ -1,0 +1,496 @@
+"""
+Database.Persist (the persistent package): a database whose tables are data
+types. Database.Persist.Sqlite has this, and how to use it with SQLite.
+
+Haskell has a constructor for each field of an entity, such as PersonAge. Here
+they're attributes of entityFields(Person):
+
+    P = entityFields(Person)
+    selectList(Person, [P.age >=. Just(18), P.name !=. "Ann"], [Desc(P.age), LimitTo(5)])
+    selectList(Person, [P.age ==. nothing] ||. [P.age <. Just(10)], [])
+    updateWhere(Person, [P.name <-. ["Ann", "Bob"]], [P.age =. Just(30)])
+    getBy(unique(Person, name="Ann"))
+
+A filter's value isn't checked against its field's type until it's used, and
+comparing with Nothing asks whether the field is null, as in Haskell. All of
+a list of filters have to be true; ||. is for either of two lists.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.Database.Persist.PersistValue import (
+    toPersistJSON,
+)
+from prelude.Database.Persist.PersistValue import (
+    derivePersistField,
+    PersistValue,
+    toPersistValue,
+    fromPersistValueError,
+    fromPersistValue,
+    SqlType,
+    sqlType,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.Types import (
+    Key,
+    toSqlKey,
+    fromSqlKey,
+    keyToValues,
+    keyFromValues,
+    Entity,
+    EntityField,
+    EntityFields,
+    entityFields,
+    persistIdField,
+    CascadeAction,
+    FieldDef,
+    UniqueDef,
+    EntityDef,
+    entity,
+    toDatabaseName,
+    entityDef,
+    getEntityKeyFields,
+    keyAndEntityFields,
+    persistFieldDef,
+    toPersistFields,
+    fromPersistValues,
+    fromEntityValues,
+    Unique,
+    unique,
+    persistUniqueKeys,
+    persistUniqueToFieldNames,
+    persistUniqueToValues,
+    PersistFilter,
+    Filter,
+    PersistUpdate,
+    Update,
+    SelectOpt,
+    limitOffsetOrder,
+    PersistException,
+    PersistError,
+    PersistMarshalError,
+    PersistInvalidField,
+    PersistForeignConstraintUnmet,
+    OnlyUniqueException,
+    UpdateException,
+    KeyNotFound,
+    UpsertError,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.Class import (
+    get,
+    getEntity,
+    getJust,
+    getJustEntity,
+    getMany,
+    getBy,
+    existsBy,
+    getByValue,
+    selectList,
+    selectFirst,
+    selectSource,
+    selectKeysList,
+    selectKeys,
+    \count,
+    exists,
+    belongsTo,
+    belongsToJust,
+    insert,
+    insert_,
+    insertMany,
+    insertMany_,
+    insertEntityMany,
+    insertKey,
+    insertEntity,
+    insertRecord,
+    insertUnique,
+    insertUniqueEntity,
+    insertBy,
+    replace,
+    update,
+    updateGet,
+    updateWhere,
+    updateWhereCount,
+    delete,
+    deleteBy,
+    deleteWhere,
+    deleteWhereCount,
+    repsert,
+    repsertMany,
+    upsert,
+    upsertBy,
+    putMany,
+    onlyUnique,
+    checkUnique,
+    checkUniqueUpdateable,
+    replaceUnique,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.PersistValue import (
+    PersistText,
+    PersistByteString,
+    PersistInt64,
+    PersistDouble,
+    PersistRational,
+    PersistBool,
+    PersistDay,
+    PersistTimeOfDay,
+    PersistUTCTime,
+    PersistNull,
+    PersistList,
+    PersistMap,
+    SqlString,
+    SqlInt32,
+    SqlInt64,
+    SqlReal,
+    SqlNumeric,
+    SqlBool,
+    SqlDay,
+    SqlTime,
+    SqlDayTime,
+    SqlBlob,
+    SqlOther,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.Types import (
+    Cascade,
+    Restrict,
+    SetNull,
+    SetDefault,
+    Eq,
+    Ne,
+    Gt,
+    Lt,
+    Ge,
+    Le,
+    In,
+    NotIn,
+    BackendSpecificFilter,
+    FieldFilter,
+    FilterAnd,
+    FilterOr,
+    Assign,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Asc,
+    Desc,
+    OffsetBy,
+    LimitTo,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.Class import (
+    fieldLens,
+    insertUnique_,
+)  # NOQA (re-exported)
+
+operator ==.
+operator !=.
+operator <.
+operator <=.
+operator >.
+operator >=.
+operator <-.
+operator /<-.
+operator ||.
+operator =.
+operator +=.
+operator -=.
+operator *=.
+operator /=.
+
+
+case def _compared:
+    """A filter of an entity's field, or whatever something else's __sqlCompare__ makes of it."""
+    type(op: PersistFilter, x: T.Any, y: T.Any) -> T.Any
+    case(op, x `isinstance` EntityField, y) = FieldFilter(x, y, op)
+    case(op, x, y if x `defines` "__sqlCompare__") = method(x, "__sqlCompare__")(op, y)
+    case(_, x, _):
+        raise TypeError(f"not a field to compare: {x!r}")
+
+
+def (field: T.Any) ==. (x: T.Any) -> T.Any =
+    """
+    (==.) :: PersistField typ => EntityField v typ -> typ -> Filter v
+    """
+    _compared(Eq(), field, x)
+
+
+def (field: T.Any) !=. (x: T.Any) -> T.Any =
+    """
+    (!=.) :: PersistField typ => EntityField v typ -> typ -> Filter v
+    -- also of rows where the field is null, unless that's what it's compared with
+    """
+    _compared(Ne(), field, x)
+
+
+def (field: T.Any) <. (x: T.Any) -> T.Any =
+    """
+    (<.) :: PersistField typ => EntityField v typ -> typ -> Filter v
+    """
+    _compared(Lt(), field, x)
+
+
+def (field: T.Any) <=. (x: T.Any) -> T.Any =
+    """
+    (<=.) :: PersistField typ => EntityField v typ -> typ -> Filter v
+    """
+    _compared(Le(), field, x)
+
+
+def (field: T.Any) >. (x: T.Any) -> T.Any =
+    """
+    (>.) :: PersistField typ => EntityField v typ -> typ -> Filter v
+    """
+    _compared(Gt(), field, x)
+
+
+def (field: T.Any) >=. (x: T.Any) -> T.Any =
+    """
+    (>=.) :: PersistField typ => EntityField v typ -> typ -> Filter v
+    """
+    _compared(Ge(), field, x)
+
+
+def (field: T.Any) <-. (xs: T.Any) -> T.Any =
+    """
+    (<-.) :: PersistField typ => EntityField v typ -> [typ] -> Filter v
+    -- is one of
+    """
+    _compared(In(), field, xs)
+
+
+def (field: T.Any) /<-. (xs: T.Any) -> T.Any =
+    """
+    (/<-.) :: PersistField typ => EntityField v typ -> [typ] -> Filter v
+    -- isn't any of
+    """
+    _compared(NotIn(), field, xs)
+
+
+case def _either:
+    type(a: T.Any, b: T.Any) -> T.Any
+    case(a, b if a `defines` "__sqlOr__") = method(a, "__sqlOr__")(b)
+    case(a, b) = [FilterOr([FilterAnd(list(a)), FilterAnd(list(b))])]
+
+
+def (a: T.Any) ||. (b: T.Any) -> T.Any =
+    """
+    (||.) :: [Filter v] -> [Filter v] -> [Filter v]
+    """
+    _either(a, b)
+
+
+def _updated(op: PersistUpdate, field: EntityField[T.Any, T.Any], x: T.Any) -> Update[T.Any] = Update(field, x, op)
+
+
+def (field: EntityField[T.Any, T.Any]) =. (x: T.Any) -> Update[T.Any] =
+    """
+    (=.) :: PersistField typ => EntityField v typ -> typ -> Update v
+    """
+    _updated(Assign(), field, x)
+
+
+def (field: EntityField[T.Any, T.Any]) +=. (x: T.Any) -> Update[T.Any] =
+    """
+    (+=.) :: PersistField typ => EntityField v typ -> typ -> Update v
+    """
+    _updated(Add(), field, x)
+
+
+def (field: EntityField[T.Any, T.Any]) -=. (x: T.Any) -> Update[T.Any] =
+    """
+    (-=.) :: PersistField typ => EntityField v typ -> typ -> Update v
+    """
+    _updated(Subtract(), field, x)
+
+
+def (field: EntityField[T.Any, T.Any]) *=. (x: T.Any) -> Update[T.Any] =
+    """
+    (*=.) :: PersistField typ => EntityField v typ -> typ -> Update v
+    """
+    _updated(Multiply(), field, x)
+
+
+def (field: EntityField[T.Any, T.Any]) /=. (x: T.Any) -> Update[T.Any] =
+    """
+    (/=.) :: PersistField typ => EntityField v typ -> typ -> Update v
+    """
+    _updated(Divide(), field, x)
+
+
+def listToJSON(xs: PersistValue[]) -> str =
+    """
+    listToJSON :: [PersistValue] -> Text
+    """
+    toPersistJSON(toPersistValue(list(xs)))
+
+
+def mapToJSON(items: (str; PersistValue)[]) -> str =
+    """
+    mapToJSON :: [(Text, PersistValue)] -> Text
+    """
+    toPersistJSON(toPersistValue(dict(items)))
+
+
+__all__ = [
+    "listToJSON",
+    "mapToJSON",
+    (==.).__name__,
+    (!=.).__name__,
+    (<.).__name__,
+    (<=.).__name__,
+    (>.).__name__,
+    (>=.).__name__,
+    (<-.).__name__,
+    (/<-.).__name__,
+    (||.).__name__,
+    (=.).__name__,
+    (+=.).__name__,
+    (-=.).__name__,
+    (*=.).__name__,
+    (/=.).__name__,
+    "derivePersistField",
+    "PersistValue",
+    "toPersistValue",
+    "fromPersistValueError",
+    "fromPersistValue",
+    "SqlType",
+    "sqlType",
+    "Key",
+    "toSqlKey",
+    "fromSqlKey",
+    "keyToValues",
+    "keyFromValues",
+    "Entity",
+    "EntityField",
+    "EntityFields",
+    "entityFields",
+    "persistIdField",
+    "CascadeAction",
+    "FieldDef",
+    "UniqueDef",
+    "EntityDef",
+    "entity",
+    "toDatabaseName",
+    "entityDef",
+    "getEntityKeyFields",
+    "keyAndEntityFields",
+    "persistFieldDef",
+    "toPersistFields",
+    "fromPersistValues",
+    "fromEntityValues",
+    "Unique",
+    "unique",
+    "persistUniqueKeys",
+    "persistUniqueToFieldNames",
+    "persistUniqueToValues",
+    "PersistFilter",
+    "Filter",
+    "PersistUpdate",
+    "Update",
+    "SelectOpt",
+    "limitOffsetOrder",
+    "PersistException",
+    "PersistError",
+    "PersistMarshalError",
+    "PersistInvalidField",
+    "PersistForeignConstraintUnmet",
+    "OnlyUniqueException",
+    "UpdateException",
+    "KeyNotFound",
+    "UpsertError",
+    "get",
+    "getEntity",
+    "getJust",
+    "getJustEntity",
+    "getMany",
+    "getBy",
+    "existsBy",
+    "getByValue",
+    "selectList",
+    "selectFirst",
+    "selectSource",
+    "selectKeysList",
+    "selectKeys",
+    "count",
+    "exists",
+    "belongsTo",
+    "belongsToJust",
+    "insert",
+    "insert_",
+    "insertMany",
+    "insertMany_",
+    "insertEntityMany",
+    "insertKey",
+    "insertEntity",
+    "insertRecord",
+    "insertUnique",
+    "insertUniqueEntity",
+    "insertBy",
+    "replace",
+    "update",
+    "updateGet",
+    "updateWhere",
+    "updateWhereCount",
+    "delete",
+    "deleteBy",
+    "deleteWhere",
+    "deleteWhereCount",
+    "repsert",
+    "repsertMany",
+    "upsert",
+    "upsertBy",
+    "putMany",
+    "onlyUnique",
+    "checkUnique",
+    "checkUniqueUpdateable",
+    "replaceUnique",
+    "PersistText",
+    "PersistByteString",
+    "PersistInt64",
+    "PersistDouble",
+    "PersistRational",
+    "PersistBool",
+    "PersistDay",
+    "PersistTimeOfDay",
+    "PersistUTCTime",
+    "PersistNull",
+    "PersistList",
+    "PersistMap",
+    "SqlString",
+    "SqlInt32",
+    "SqlInt64",
+    "SqlReal",
+    "SqlNumeric",
+    "SqlBool",
+    "SqlDay",
+    "SqlTime",
+    "SqlDayTime",
+    "SqlBlob",
+    "SqlOther",
+    "Cascade",
+    "Restrict",
+    "SetNull",
+    "SetDefault",
+    "Eq",
+    "Ne",
+    "Gt",
+    "Lt",
+    "Ge",
+    "Le",
+    "In",
+    "NotIn",
+    "BackendSpecificFilter",
+    "FieldFilter",
+    "FilterAnd",
+    "FilterOr",
+    "Assign",
+    "Add",
+    "Subtract",
+    "Multiply",
+    "Divide",
+    "Asc",
+    "Desc",
+    "OffsetBy",
+    "LimitTo",
+    "fieldLens",
+    "insertUnique_",
+]

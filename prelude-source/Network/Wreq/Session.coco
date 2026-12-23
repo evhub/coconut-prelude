@@ -1,0 +1,280 @@
+"""
+Network.Wreq.Session: Network.Wreq's functions, for several requests that
+share their cookies and connections.
+
+    from prelude.Network.Wreq import defaults, responseBody
+    import prelude.Network.Wreq.Session as S
+
+    @do
+    async def main() -> IO[Unit]:
+        sesh = await S.newSession
+        await S.post(sesh, "https://example.com/login", {"user": "ann", "password": "..."})
+        r = await S.get(sesh, "https://example.com/mail")    # with the cookies from that
+        return print_(r ^. responseBody)
+
+seshRun is a lens onto how a session runs its requests, which can be changed,
+such as to keep responses, with Network.Wreq.Cache.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Right, Unit, maybe, nothing
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Network.HTTP.Client import CookieJar, HistoriedResponse, ManagerSettings, Response, newManager
+from prelude.Network.HTTP.Client.Cookies import createCookieJar
+from prelude.Network.Wreq.Internal import (
+    defaultManagerSettings,
+    defaults,
+    prepareDelete,
+    prepareGet,
+    prepareHead,
+    prepareMethod,
+    prepareOptions,
+    preparePayloadMethod,
+    preparePost,
+    preparePut,
+    runIgnore,
+    runRead,
+    runReadHistory,
+)
+from prelude.Network.Wreq.Types import Options, Req, Session
+
+
+# Making sessions:
+
+
+@do
+async def _run_in[A](jar_of: A -> CookieJar, sesh: Session, run: Req -> IO[A], req: Req) -> IO[A]:
+    """Runs a request with a session's cookies and connections, and keeps the cookies that come back."""
+    match sesh.seshCookies:
+        case Nothing():
+            return run(Req(Right(sesh.seshManager), req.reqRequest._replace(cookieJar=nothing)))
+        case Just(ref):
+            jar = await readIORef(ref)
+            res = await run(Req(Right(sesh.seshManager), req.reqRequest._replace(cookieJar=Just(jar))))
+            return writeIORef(ref, jar_of(res)) |> fmap$(_ => res)
+
+
+@do
+async def newSessionControl(jar: Maybe[CookieJar], settings: ManagerSettings) -> IO[Session]:
+    """
+    newSessionControl :: Maybe CookieJar -> ManagerSettings -> IO Session
+    -- with these cookies to begin with, or Nothing to ignore cookies
+    """
+    ref = await maybe(IO.__pure__(nothing), given => newIORef(given) |> fmap$(Just), jar)
+    manager = await newManager(settings)
+    return IO.__pure__(Session(
+        ref,
+        manager,
+        (sesh, run) => _run_in$(.responseCookieJar, sesh, run),
+        (sesh, run) => _run_in$(.hrFinalResponse.responseCookieJar, sesh, run),
+    ))
+
+
+#: newSession :: IO Session
+newSession: IO[Session] = newSessionControl(Just(createCookieJar([])), defaultManagerSettings)
+
+#: newAPISession :: IO Session
+#: -- one that ignores cookies
+newAPISession: IO[Session] = newSessionControl(nothing, defaultManagerSettings)
+
+
+def withSession[A](use: Session -> IO[A]) -> IO[A] =
+    """
+    withSession :: (Session -> IO a) -> IO a
+    """
+    newSession.__bind__(use)
+
+
+def withAPISession[A](use: Session -> IO[A]) -> IO[A] =
+    """
+    withAPISession :: (Session -> IO a) -> IO a
+    """
+    newAPISession.__bind__(use)
+
+
+def withSessionControl[A](jar: Maybe[CookieJar], settings: ManagerSettings, use: Session -> IO[A]) -> IO[A] =
+    """
+    withSessionControl :: Maybe CookieJar -> ManagerSettings -> (Session -> IO a) -> IO a
+    """
+    newSessionControl(jar, settings).__bind__(use)
+
+
+def withSessionWith[A](settings: ManagerSettings, use: Session -> IO[A]) -> IO[A] =
+    """
+    withSessionWith :: ManagerSettings -> (Session -> IO a) -> IO a
+    """
+    withSessionControl(Just(createCookieJar([])), settings, use)
+
+
+def getSessionCookieJar(sesh: Session) -> IO[Maybe[CookieJar]] =
+    """
+    getSessionCookieJar :: Session -> IO (Maybe CookieJar)
+    """
+    match sesh.seshCookies:
+        case Nothing() = IO.__pure__(nothing)
+        case Just(ref) = readIORef(ref) |> fmap$(Just)
+
+
+#: seshRun :: Lens' Session (Session -> Run Body -> Run Body)
+#: -- how a session runs a request, given how it would be run outside it
+seshRun: Lens = field("seshRun")
+
+
+# Requests:
+
+
+def getWith(opts: Options, sesh: Session, url: str) -> IO[Response[bytes]] =
+    """
+    getWith :: Options -> Session -> String -> IO (Response ByteString)
+    """
+    prepareGet(opts, url) `bind` sesh.seshRun(sesh, runRead)
+
+
+def get(sesh: Session, url: str) -> IO[Response[bytes]] =
+    """
+    get :: Session -> String -> IO (Response ByteString)
+    """
+    getWith(defaults, sesh, url)
+
+
+def headWith(opts: Options, sesh: Session, url: str) -> IO[Response[Unit]] =
+    """
+    headWith :: Options -> Session -> String -> IO (Response ())
+    """
+    prepareHead(opts, url) `bind` sesh.seshRun(sesh, runIgnore)
+
+
+def head_(sesh: Session, url: str) -> IO[Response[Unit]] =
+    """
+    head_ :: Session -> String -> IO (Response ())
+    """
+    headWith(defaults._replace(redirects=0), sesh, url)
+
+
+def optionsWith(opts: Options, sesh: Session, url: str) -> IO[Response[Unit]] =
+    """
+    optionsWith :: Options -> Session -> String -> IO (Response ())
+    """
+    prepareOptions(opts, url) `bind` sesh.seshRun(sesh, runIgnore)
+
+
+def options(sesh: Session, url: str) -> IO[Response[Unit]] =
+    """
+    options :: Session -> String -> IO (Response ())
+    """
+    optionsWith(defaults, sesh, url)
+
+
+def deleteWith(opts: Options, sesh: Session, url: str) -> IO[Response[bytes]] =
+    """
+    deleteWith :: Options -> Session -> String -> IO (Response ByteString)
+    """
+    prepareDelete(opts, url) `bind` sesh.seshRun(sesh, runRead)
+
+
+def delete(sesh: Session, url: str) -> IO[Response[bytes]] =
+    """
+    delete :: Session -> String -> IO (Response ByteString)
+    """
+    deleteWith(defaults, sesh, url)
+
+
+def postWith(opts: Options, sesh: Session, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    postWith :: Postable a => Options -> Session -> String -> a -> IO (Response ByteString)
+    """
+    preparePost(opts, url, payload) `bind` sesh.seshRun(sesh, runRead)
+
+
+def post(sesh: Session, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    post :: Postable a => Session -> String -> a -> IO (Response ByteString)
+    """
+    postWith(defaults, sesh, url, payload)
+
+
+def putWith(opts: Options, sesh: Session, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    putWith :: Putable a => Options -> Session -> String -> a -> IO (Response ByteString)
+    """
+    preparePut(opts, url, payload) `bind` sesh.seshRun(sesh, runRead)
+
+
+def put(sesh: Session, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    put :: Putable a => Session -> String -> a -> IO (Response ByteString)
+    """
+    putWith(defaults, sesh, url, payload)
+
+
+def customMethodWith(name: str, opts: Options, sesh: Session, url: str) -> IO[Response[bytes]] =
+    """
+    customMethodWith :: String -> Options -> Session -> String -> IO (Response ByteString)
+    """
+    prepareMethod(name.encode(), opts, url) `bind` sesh.seshRun(sesh, runRead)
+
+
+def customMethod(name: str, sesh: Session, url: str) -> IO[Response[bytes]] =
+    """
+    customMethod :: String -> Session -> String -> IO (Response ByteString)
+    """
+    customMethodWith(name, defaults, sesh, url)
+
+
+def customPayloadMethodWith(name: str, opts: Options, sesh: Session, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    customPayloadMethodWith :: Postable a => String -> Options -> Session -> String -> a -> IO (Response ByteString)
+    """
+    preparePayloadMethod(name.encode(), opts, url, payload) `bind` sesh.seshRun(sesh, runRead)
+
+
+def customHistoriedMethodWith(name: str, opts: Options, sesh: Session, url: str) -> IO[HistoriedResponse[bytes]] =
+    """
+    customHistoriedMethodWith :: String -> Options -> Session -> String -> IO (HistoriedResponse ByteString)
+    """
+    prepareMethod(name.encode(), opts, url) `bind` sesh.seshRunHistory(sesh, runReadHistory)
+
+
+def customHistoriedPayloadMethodWith(
+    name: str, opts: Options, sesh: Session, url: str, payload: T.Any
+) -> IO[HistoriedResponse[bytes]] =
+    """
+    customHistoriedPayloadMethodWith :: Postable a => String -> Options -> Session -> String -> a -> IO (HistoriedResponse ByteString)
+    """
+    preparePayloadMethod(name.encode(), opts, url, payload) `bind` sesh.seshRunHistory(sesh, runReadHistory)
+
+
+__all__ = [
+    "seshRun",
+    "newSessionControl",
+    "newSession",
+    "newAPISession",
+    "withSession",
+    "withAPISession",
+    "withSessionControl",
+    "withSessionWith",
+    "getSessionCookieJar",
+    "getWith",
+    "get",
+    "headWith",
+    "head_",
+    "optionsWith",
+    "options",
+    "deleteWith",
+    "delete",
+    "postWith",
+    "post",
+    "putWith",
+    "put",
+    "customMethodWith",
+    "customMethod",
+    "customPayloadMethodWith",
+    "customHistoriedMethodWith",
+    "customHistoriedPayloadMethodWith",
+]

@@ -11,6 +11,7 @@ import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, error
 from prelude.Data.Typeable import TypeRep, typeOf, typeRep, funResultTy, _matches, _show_rep
+from prelude.typevars import TypeForm
 
 
 data Dynamic(value: T.Any, rep: TypeRep):
@@ -29,7 +30,7 @@ def toDyn(x: T.Any) -> Dynamic =
     Dynamic(x, typeOf(x))
 
 
-def fromDynamic(tp: T.Any, d: Dynamic) -> Maybe =
+def fromDynamic[A](tp: TypeForm[A], d: Dynamic) -> Maybe[A] =
     """
     fromDynamic :: Typeable a => Dynamic -> Maybe a
     -- Just(the value) if d holds a tp, else Nothing

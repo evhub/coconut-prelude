@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4531c93c
+# __coconut_hash__ = 0xae05d1f4
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Network/Wai/Test.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,9 +27,9 @@ Test.Hspec.Wai for doing this with Hspec.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -147,7 +147,7 @@ from prelude.Web.Cookie import renderCookiesBS  #43 (line in Coconut source)
 
 #: type ClientCookies = Map ByteString SetCookie
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    ClientCookies = _coconut.TypeAliasType("ClientCookies", 'T.Mapping[bytes, SetCookie]')  #47 (line in Coconut source)
+    ClientCookies = _coconut.TypeAliasType("ClientCookies", 'T.Mapping[bytes, SetCookie]')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
     ClientCookies = _coconut_type_alias('ClientCookies', 'T.Mapping[bytes, SetCookie]', _coconut.globals())  #47 (line in Coconut source)
 
@@ -182,7 +182,7 @@ class _Env(_coconut.typing.NamedTuple("_Env", [("app", 'Application'), ("cookies
 #: -- a ReaderT in Python too, but not over a StateT
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #55 (line in Coconut source)
 if TYPE_CHECKING:  #55 (line in Coconut source)
-    Session = _coconut.TypeAliasType("Session", 'ReaderT[_Env, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #55 (line in Coconut source)
+    Session = _coconut.TypeAliasType("Session", 'ReaderT[_Env, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #55 (line in Coconut source)
 else:  #55 (line in Coconut source)
     Session = _coconut_type_alias('Session', 'ReaderT[_Env, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #55 (line in Coconut source)
 

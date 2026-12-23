@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28a46821
+# __coconut_hash__ = 0x7fc3c97c
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Control/Lens/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ say what an optic can be used for.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -94,99 +94,99 @@ else:  #9 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #12 (line in Coconut source)
-    Optic = _coconut.TypeAliasType("Optic", '_coconut.typing.Callable[[T.Any], T.Any]')  #12 (line in Coconut source)
+    Optic = _coconut.TypeAliasType("Optic", '_coconut.typing.Callable[[T.Any], T.Any]')  # type: _coconut.typing.TypeAlias  #12 (line in Coconut source)
 else:  #12 (line in Coconut source)
     Optic = _coconut_type_alias('Optic', '_coconut.typing.Callable[[T.Any], T.Any]', _coconut.globals())  #12 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #14 (line in Coconut source)
-    Equality = _coconut.TypeAliasType("Equality", 'Optic')  #14 (line in Coconut source)
+    Equality = _coconut.TypeAliasType("Equality", 'Optic')  # type: _coconut.typing.TypeAlias  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
     Equality = _coconut_type_alias('Equality', 'Optic', _coconut.globals())  #14 (line in Coconut source)
 
 if TYPE_CHECKING:  #15 (line in Coconut source)
-    Iso = _coconut.TypeAliasType("Iso", 'Optic')  #15 (line in Coconut source)
+    Iso = _coconut.TypeAliasType("Iso", 'Optic')  # type: _coconut.typing.TypeAlias  #15 (line in Coconut source)
 else:  #15 (line in Coconut source)
     Iso = _coconut_type_alias('Iso', 'Optic', _coconut.globals())  #15 (line in Coconut source)
 
 if TYPE_CHECKING:  #16 (line in Coconut source)
-    Lens = _coconut.TypeAliasType("Lens", 'Optic')  #16 (line in Coconut source)
+    Lens = _coconut.TypeAliasType("Lens", 'Optic')  # type: _coconut.typing.TypeAlias  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
     Lens = _coconut_type_alias('Lens', 'Optic', _coconut.globals())  #16 (line in Coconut source)
 
 if TYPE_CHECKING:  #17 (line in Coconut source)
-    Prism = _coconut.TypeAliasType("Prism", 'Optic')  #17 (line in Coconut source)
+    Prism = _coconut.TypeAliasType("Prism", 'Optic')  # type: _coconut.typing.TypeAlias  #17 (line in Coconut source)
 else:  #17 (line in Coconut source)
     Prism = _coconut_type_alias('Prism', 'Optic', _coconut.globals())  #17 (line in Coconut source)
 
 if TYPE_CHECKING:  #18 (line in Coconut source)
-    Traversal = _coconut.TypeAliasType("Traversal", 'Optic')  #18 (line in Coconut source)
+    Traversal = _coconut.TypeAliasType("Traversal", 'Optic')  # type: _coconut.typing.TypeAlias  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     Traversal = _coconut_type_alias('Traversal', 'Optic', _coconut.globals())  #18 (line in Coconut source)
 
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    Traversal1 = _coconut.TypeAliasType("Traversal1", 'Optic')  #19 (line in Coconut source)
+    Traversal1 = _coconut.TypeAliasType("Traversal1", 'Optic')  # type: _coconut.typing.TypeAlias  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     Traversal1 = _coconut_type_alias('Traversal1', 'Optic', _coconut.globals())  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    Setter = _coconut.TypeAliasType("Setter", 'Optic')  #20 (line in Coconut source)
+    Setter = _coconut.TypeAliasType("Setter", 'Optic')  # type: _coconut.typing.TypeAlias  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     Setter = _coconut_type_alias('Setter', 'Optic', _coconut.globals())  #20 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    Getter = _coconut.TypeAliasType("Getter", 'Optic')  #21 (line in Coconut source)
+    Getter = _coconut.TypeAliasType("Getter", 'Optic')  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     Getter = _coconut_type_alias('Getter', 'Optic', _coconut.globals())  #21 (line in Coconut source)
 
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    Fold = _coconut.TypeAliasType("Fold", 'Optic')  #22 (line in Coconut source)
+    Fold = _coconut.TypeAliasType("Fold", 'Optic')  # type: _coconut.typing.TypeAlias  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     Fold = _coconut_type_alias('Fold', 'Optic', _coconut.globals())  #22 (line in Coconut source)
 
 if TYPE_CHECKING:  #23 (line in Coconut source)
-    Fold1 = _coconut.TypeAliasType("Fold1", 'Optic')  #23 (line in Coconut source)
+    Fold1 = _coconut.TypeAliasType("Fold1", 'Optic')  # type: _coconut.typing.TypeAlias  #23 (line in Coconut source)
 else:  #23 (line in Coconut source)
     Fold1 = _coconut_type_alias('Fold1', 'Optic', _coconut.globals())  #23 (line in Coconut source)
 
 if TYPE_CHECKING:  #24 (line in Coconut source)
-    Review = _coconut.TypeAliasType("Review", 'Optic')  #24 (line in Coconut source)
+    Review = _coconut.TypeAliasType("Review", 'Optic')  # type: _coconut.typing.TypeAlias  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
     Review = _coconut_type_alias('Review', 'Optic', _coconut.globals())  #24 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    IndexedLens = _coconut.TypeAliasType("IndexedLens", 'Optic')  #26 (line in Coconut source)
+    IndexedLens = _coconut.TypeAliasType("IndexedLens", 'Optic')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
     IndexedLens = _coconut_type_alias('IndexedLens', 'Optic', _coconut.globals())  #26 (line in Coconut source)
 
 if TYPE_CHECKING:  #27 (line in Coconut source)
-    IndexedTraversal = _coconut.TypeAliasType("IndexedTraversal", 'Optic')  #27 (line in Coconut source)
+    IndexedTraversal = _coconut.TypeAliasType("IndexedTraversal", 'Optic')  # type: _coconut.typing.TypeAlias  #27 (line in Coconut source)
 else:  #27 (line in Coconut source)
     IndexedTraversal = _coconut_type_alias('IndexedTraversal', 'Optic', _coconut.globals())  #27 (line in Coconut source)
 
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    IndexedTraversal1 = _coconut.TypeAliasType("IndexedTraversal1", 'Optic')  #28 (line in Coconut source)
+    IndexedTraversal1 = _coconut.TypeAliasType("IndexedTraversal1", 'Optic')  # type: _coconut.typing.TypeAlias  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     IndexedTraversal1 = _coconut_type_alias('IndexedTraversal1', 'Optic', _coconut.globals())  #28 (line in Coconut source)
 
 if TYPE_CHECKING:  #29 (line in Coconut source)
-    IndexedSetter = _coconut.TypeAliasType("IndexedSetter", 'Optic')  #29 (line in Coconut source)
+    IndexedSetter = _coconut.TypeAliasType("IndexedSetter", 'Optic')  # type: _coconut.typing.TypeAlias  #29 (line in Coconut source)
 else:  #29 (line in Coconut source)
     IndexedSetter = _coconut_type_alias('IndexedSetter', 'Optic', _coconut.globals())  #29 (line in Coconut source)
 
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    IndexedGetter = _coconut.TypeAliasType("IndexedGetter", 'Optic')  #30 (line in Coconut source)
+    IndexedGetter = _coconut.TypeAliasType("IndexedGetter", 'Optic')  # type: _coconut.typing.TypeAlias  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     IndexedGetter = _coconut_type_alias('IndexedGetter', 'Optic', _coconut.globals())  #30 (line in Coconut source)
 
 if TYPE_CHECKING:  #31 (line in Coconut source)
-    IndexedFold = _coconut.TypeAliasType("IndexedFold", 'Optic')  #31 (line in Coconut source)
+    IndexedFold = _coconut.TypeAliasType("IndexedFold", 'Optic')  # type: _coconut.typing.TypeAlias  #31 (line in Coconut source)
 else:  #31 (line in Coconut source)
     IndexedFold = _coconut_type_alias('IndexedFold', 'Optic', _coconut.globals())  #31 (line in Coconut source)
 
 if TYPE_CHECKING:  #32 (line in Coconut source)
-    IndexedFold1 = _coconut.TypeAliasType("IndexedFold1", 'Optic')  #32 (line in Coconut source)
+    IndexedFold1 = _coconut.TypeAliasType("IndexedFold1", 'Optic')  # type: _coconut.typing.TypeAlias  #32 (line in Coconut source)
 else:  #32 (line in Coconut source)
     IndexedFold1 = _coconut_type_alias('IndexedFold1', 'Optic', _coconut.globals())  #32 (line in Coconut source)
 

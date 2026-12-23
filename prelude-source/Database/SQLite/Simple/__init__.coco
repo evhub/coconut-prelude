@@ -10,7 +10,7 @@ queries whose parameters and results are Haskell values.
         await execute(conn, "INSERT INTO users VALUES (?, ?, ?)", User("Ada", 36, nothing))
         adults = await query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))
         n = await query_(int, conn, "SELECT count(*) FROM users")
-        return print_((adults, n))
+        return putStrLn(show((adults, n)))
 
     unIO(withConnection("app.db", example))
 
@@ -57,6 +57,7 @@ from prelude.Database.SQLite.Simple.Types import (
     fromOnly,
     fromSQLData,
 )
+from prelude.typevars import TypeForm
 
 
 type NamedParams = T.Mapping[str, T.Any] | NamedParam$[]
@@ -283,8 +284,7 @@ case def nextRow[A]:
     nextRow :: FromRow r => Statement -> IO (Maybe r)
     -- the next row as a tp, or Nothing if there are no more
     """
-    type(tp: type[A], stmt: Statement) -> IO[Maybe[A]]
-    type(tp: T.Any, stmt: Statement) -> IO[Maybe[T.Any]]
+    type(tp: TypeForm[A], stmt: Statement) -> IO[Maybe[A]]
     case(tp, stmt) = nextRowWith(fromRow(tp), stmt)
 
 
@@ -318,8 +318,7 @@ case def query[A]:
     query :: (ToRow q, FromRow r) => Connection -> Query -> q -> IO [r]
     -- every row, each as a tp
     """
-    type(tp: type[A], conn: Connection, sql: Query, params: T.Any) -> IO[T.List[A]]
-    type(tp: T.Any, conn: Connection, sql: Query, params: T.Any) -> IO[T.List[T.Any]]
+    type(tp: TypeForm[A], conn: Connection, sql: Query, params: T.Any) -> IO[T.List[A]]
     case(tp, conn, sql, params) = queryWith(fromRow(tp), conn, sql, params)
 
 
@@ -328,8 +327,7 @@ case def query_[A]:
     query_ :: FromRow r => Connection -> Query -> IO [r]
     -- of a query without parameters
     """
-    type(tp: type[A], conn: Connection, sql: Query) -> IO[T.List[A]]
-    type(tp: T.Any, conn: Connection, sql: Query) -> IO[T.List[T.Any]]
+    type(tp: TypeForm[A], conn: Connection, sql: Query) -> IO[T.List[A]]
     case(tp, conn, sql) = queryWith(fromRow(tp), conn, sql, ())
 
 
@@ -337,8 +335,7 @@ case def queryNamed[A]:
     """
     queryNamed :: FromRow r => Connection -> Query -> [NamedParam] -> IO [r]
     """
-    type(tp: type[A], conn: Connection, sql: Query, params: NamedParams) -> IO[T.List[A]]
-    type(tp: T.Any, conn: Connection, sql: Query, params: NamedParams) -> IO[T.List[T.Any]]
+    type(tp: TypeForm[A], conn: Connection, sql: Query, params: NamedParams) -> IO[T.List[A]]
     case(tp, conn, sql, params) = _with_params(conn, sql, bindNamed$(?, params), _all_rows$(fromRow(tp)))
 
 
@@ -356,8 +353,8 @@ def queryWith_[A](parser: RowParser[A], conn: Connection, sql: Query) -> IO[T.Li
     queryWith(parser, conn, sql, ())
 
 
-def fold[B](
-    tp: T.Any, conn: Connection, sql: Query, params: T.Any, initial: B, func: (B, T.Any) -> IO[B],
+def fold[A, B](
+    tp: TypeForm[A], conn: Connection, sql: Query, params: T.Any, initial: B, func: (B, A) -> IO[B],
 ) -> IO[B] =
     """
     fold :: (FromRow row, ToRow params) => Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
@@ -366,7 +363,7 @@ def fold[B](
     _with_params(conn, sql, bindParams$(?, params), _folded$(fromRow(tp), func, initial))
 
 
-def fold_[B](tp: T.Any, conn: Connection, sql: Query, initial: B, func: (B, T.Any) -> IO[B]) -> IO[B] =
+def fold_[A, B](tp: TypeForm[A], conn: Connection, sql: Query, initial: B, func: (B, A) -> IO[B]) -> IO[B] =
     """
     fold_ :: FromRow row => Connection -> Query -> a -> (a -> row -> IO a) -> IO a
     """

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e0d342e
+# __coconut_hash__ = 0x7faee3d1
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Yaml/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ what most programs need.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -421,7 +421,7 @@ class DuplicateKey(_coconut.typing.NamedTuple("DuplicateKey", [("path", '_coconu
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #200 (line in Coconut source)
 
 if TYPE_CHECKING:  #207 (line in Coconut source)
-    Warning = _coconut.TypeAliasType("Warning", 'DuplicateKey')  #207 (line in Coconut source)
+    Warning = _coconut.TypeAliasType("Warning", 'DuplicateKey')  # type: _coconut.typing.TypeAlias  #207 (line in Coconut source)
 else:  #207 (line in Coconut source)
     Warning = _coconut_type_alias('Warning', 'DuplicateKey', _coconut.globals())  #207 (line in Coconut source)
 
@@ -433,7 +433,7 @@ else:  #207 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  # a list whose last element is on the outside  #214 (line in Coconut source)
 if TYPE_CHECKING:  # a list whose last element is on the outside  #214 (line in Coconut source)
-    _Reversed = _coconut.TypeAliasType("_Reversed", '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_0])]', type_params=(_coconut_typevar_A_0,))  # a list whose last element is on the outside  #214 (line in Coconut source)
+    _Reversed = _coconut.TypeAliasType("_Reversed", '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_0])]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  # a list whose last element is on the outside  #214 (line in Coconut source)
 else:  # a list whose last element is on the outside  #214 (line in Coconut source)
     _Reversed = _coconut_type_alias('_Reversed', '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_0])]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  # a list whose last element is on the outside  #214 (line in Coconut source)
 
@@ -1645,7 +1645,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one_value)  #390 (line in Coco
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #402 (line in Coconut source)
 if TYPE_CHECKING:  #402 (line in Coconut source)
-    _Result = _coconut.TypeAliasType("_Result", 'Either[ParseException, (_coconut.typing.Tuple[T.List[Warning], _coconut_typevar_A_2])]', type_params=(_coconut_typevar_A_2,))  #402 (line in Coconut source)
+    _Result = _coconut.TypeAliasType("_Result", 'Either[ParseException, (_coconut.typing.Tuple[T.List[Warning], _coconut_typevar_A_2])]', type_params=(_coconut_typevar_A_2,))  # type: _coconut.typing.TypeAlias  #402 (line in Coconut source)
 else:  #402 (line in Coconut source)
     _Result = _coconut_type_alias('_Result', 'Either[ParseException, (_coconut.typing.Tuple[T.List[Warning], _coconut_typevar_A_2])]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #402 (line in Coconut source)
 
@@ -1920,7 +1920,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_caught)  #486 (line in Coconut
 
 
 if TYPE_CHECKING:  #498 (line in Coconut source)
-    StringStyle = _coconut.TypeAliasType("StringStyle", '_coconut.typing.Callable[[str], (_coconut.typing.Tuple[Tag, Style])]')  #498 (line in Coconut source)
+    StringStyle = _coconut.TypeAliasType("StringStyle", '_coconut.typing.Callable[[str], (_coconut.typing.Tuple[Tag, Style])]')  # type: _coconut.typing.TypeAlias  #498 (line in Coconut source)
 else:  #498 (line in Coconut source)
     StringStyle = _coconut_type_alias('StringStyle', '_coconut.typing.Callable[[str], (_coconut.typing.Tuple[Tag, Style])]', _coconut.globals())  #498 (line in Coconut source)
 
@@ -2134,7 +2134,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(objToEvents)  #555 (line in Coc
 
 
 if TYPE_CHECKING:  #564 (line in Coconut source)
-    _Todo = _coconut.TypeAliasType("_Todo", '_coconut.typing.Optional[(_coconut.typing.Tuple[_coconut.typing.Union[Value, Event], T.Any])]')  #564 (line in Coconut source)
+    _Todo = _coconut.TypeAliasType("_Todo", '_coconut.typing.Optional[(_coconut.typing.Tuple[_coconut.typing.Union[Value, Event], T.Any])]')  # type: _coconut.typing.TypeAlias  #564 (line in Coconut source)
 else:  #564 (line in Coconut source)
     _Todo = _coconut_type_alias('_Todo', '_coconut.typing.Optional[(_coconut.typing.Tuple[_coconut.typing.Union[Value, Event], T.Any])]', _coconut.globals())  #564 (line in Coconut source)
 

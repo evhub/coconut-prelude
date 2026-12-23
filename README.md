@@ -142,9 +142,10 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Typeable`, `.Dynamic` | `typeOf`/`typeRep` built from values and annotations (`typeOf(Just([1]))` shows as `Maybe [Integer]`, functions as `Integer -> Integer`), `cast`, `eqT`, `funResultTy`; `toDyn`, `fromDynamic`, `fromDyn`, `dynApply`, `dynApp` |
 | `prelude.Data.Functor.Classes` | `liftEq`, `liftCompare`, `liftShowsPrec`, `eq1`, `compare1`, `showsPrec1`, their `2` versions for Bifunctors, `showsUnaryWith`: work for any Functor, the way derived instances do |
 | `prelude.Data.Data`, `.Generics` | Generic programming (syb): `gmapT`, `gmapQ`, `toConstr`, `dataTypeOf`, and `everywhere`, `everything`, `mkT`, `mkQ`, … over any `data` type |
+| `prelude.Data.Generics.Uniplate` (`.Data`, `.Operations`, `.Zipper`) | Traversals of any type, without writing anything for it (the uniplate package): `universe(e)`, `transform(simplify, e)`, and `rewrite`, or `transformBi(Expr, simplify, program)` for every `Expr` inside of something else |
 | `prelude.Data.Type.Equality`, `.Coercion` | `Refl`, `castWith`, `testEquality`; `Coercion`, `coerceWith` |
 | `prelude.Data.Containers.ListUtils` | `nubOrd`, `nubOrdOn`, `nubInt`, `nubIntOn` |
-| `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`, or with a type alias in Coconut's syntax: `type Sums = Sum[int][]`, then `coerce(Sums, [1, 2])`; every function that takes a type accepts aliases) |
+| `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`, or in Coconut's syntax, `coerce(type Sum[int][], [1, 2])`) |
 | `prelude.Data.Foldable1` | Folds over non-empty structures: `foldMap1`, `fold1`, `foldrMap1`, `foldlMap1`, `intercalate1`, `head`, `last`, `toNonEmpty`, … |
 | `prelude.Data.Time` (`.Calendar` with `.OrdinalDate`, `.WeekDate`, `.Month`, `.Quarter`, `.Julian`, and `.Easter`, `.Clock` with `.POSIX`, `.System`, and `.TAI`, `.LocalTime`, `.Format` with `.ISO8601`) | The time package: `Day` with no year limits (`fromGregorian`, `addGregorianMonthsClip`, `dayOfWeek`, week dates), `UTCTime`, picosecond `DiffTime`/`NominalDiffTime` that act as numbers, `getCurrentTime`, `TimeOfDay`, `LocalTime`, `TimeZone`, `ZonedTime` with the system zone, `formatTime`/`parseTimeM` with strftime specifiers and padding modifiers, calendar differences (`diffGregorianDurationClip`), periods of days, and ISO 8601 `Format`s that both show and parse (`iso8601Show`/`iso8601ParseM`, `intervalFormat`, `durationTimeFormat`, …) |
 | `prelude.Data.These` (`.Combinators`), `prelude.Data.Semialign`, `.Align`, `.Crosswalk` | The these and semialign packages: `This`/`That`/`These` (a Semigroup, Bifunctor, and Monad that collects its "here" values), `these`, `mergeThese`, `partitionThese`, `catHere`, `assocThese`, …; `align`/`alignWith` (`align([1, 2, 3], "ab") == [These(1, "a"), These(2, "b"), This(3)]`) for lists, lazy iterables, Maybe, Maps, NonEmpty, Seq, Tree, and functions, `salign`, `padZip`, `unalign`, `nil`, and `crosswalk`/`sequenceL` |
@@ -274,6 +275,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
 | `prelude.Network.HTTP.Media` | Media types, languages, and encodings, and choosing what an `Accept` header wants the most (the http-media package) |
 | `prelude.Network.HTTP.Client` (`.TLS`, `.MultipartFormData`), `prelude.Network.HTTP.Simple`, `prelude.Network.HTTP.Conduit` | Making requests (the http-client and http-conduit packages): `httpJSON(User, "https://...")`, connections that are used again, redirects, cookies, proxies, timeouts, and bodies that are streamed either way |
+| `prelude.Network.Wreq` (`.Session`, `.Cache`, `.Lens`) | The easiest way to use a web service (the wreq package): `get(url)`, `post(url, [("name", "Ann")])`, `getWith(defaults \|> param("q") .~ ["x"], url)`, `asJSON(User, response)`, and lenses for what's in a response |
+| `prelude.Web.Authenticate.OAuth` | OAuth 1.0a (the authenticate-oauth package), for clients and servers |
 | `prelude.Network.WebSockets` (`.Client`, `.Server`, `.Stream`, …), `prelude.Network.Wai.Handler.WebSockets`, `prelude.Wuss` | WebSockets (the websockets, wai-websockets, and wuss packages): `runServer`, `runClient`, `receiveData(str, connection)`, `sendTextData`, pings, compression, `websocketsOr` for an application that has both kinds of request, and clients of `wss://` addresses |
 | `prelude.Network.HTTP.Types`, `prelude.Web.Cookie`, `prelude.Network.Mime`, `prelude.Data.Vault.Lazy` | What those share (the http-types, cookie, mime-types, and vault packages): statuses, methods, headers, query strings, `Set-Cookie`, files' types, and typed keys |
 | `prelude.Web.HttpApiData`, `prelude.Web.FormUrlEncoded` | Values as pieces of URLs, headers, and forms (the http-api-data package): `parseQueryParam(int, "12")`, and data types as forms, `urlDecodeAsForm(User, b"name=Ann&age=3")` |
@@ -303,6 +306,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Graphics.Vty` (`.Image`, `.Attributes`, `.Input`, `.Inline`, `.CrossPlatform`, …) | What Brick is made from (the vty packages): images made of text, which are drawn by writing only the lines that have changed, and events for keys, the mouse, pasting, and resizing |
 | `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
 | `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
+| `prelude.Database.Persist` (`.Sqlite`, `.Sql`) | A database whose tables are data types (the persistent and persistent-sqlite packages): `insert(Person("Ann", 30))`, `selectList(Person, [P.age >=. 18], [Desc(P.age)])`, `updateWhere`, `getBy`, and migrations that make the tables fit the types |
+| `prelude.Database.Esqueleto` (`.Experimental`, `.SQLite`) | SQL's queries as `do` blocks over those tables (the esqueleto package): joins, subqueries, aggregates, unions, and recursive queries |
 | `prelude.Turtle` (`.Prelude`, `.Shell`, `.Pattern`, `.Format`, `.Options`) | Shell scripts (the turtle package): `stdout(grep(has("err"), input("app.log")))`, `find`, `cp`, `inproc`, `inshell`, `fold`, and `do` blocks that go through a `Shell`'s values, stopping commands whose output isn't needed any more |
 | `prelude.Path` (`.IO`) | File paths whose types say if they're absolute, and if they're of files or directories (the path and path-io packages): `absdir("/home/ann") </> relfile("notes.md")` is a `Path[Abs, File]`; `listDirRecur`, `walkDir`, `withSystemTempDir`, … |
 | `prelude.Control.Monad.Managed` (`.Safe`) | Resources without a level of nesting for each (the managed package): `reader = await managed(withFile("a", ReadMode))` in a `do` block that `runManaged` runs |
@@ -360,6 +365,7 @@ Operators are imported by name in Coconut, e.g. `from prelude import operator <$
 - **Currying:** functions take all their arguments at once (`fmap(f, xs)`), as is idiomatic in Python. Use Coconut's partial application (`fmap$(f)`), `curried(f)`, or `of(f, *args)` for curried use. Applicative style (`pure(f) <*> x <*> y`) needs a curried `f`: `pure(curried((+))) <*> Just(1) <*> Just(2)`, or just use `liftA2((+), x, y)`.
 - **Laziness:** functions that return lists in Haskell return lazy iterators when that matters (`map`, `filter`, `iterate`, `concatMap`, `catMaybes`, …) and concrete lists or strings otherwise. Functions on `str`s return `str`s (e.g. `filter(isUpper, "aBc") == "B"`).
 - **Return-type polymorphism:** `pure(x)`, `fail(msg)`, `mempty`, and `empty` resolve their type from context. To pin one down explicitly, use `asTypeOf`: `pure(1) `asTypeOf` [0] == [1]`.
+- **Type applications:** where Haskell finds what to decode, read, or generate from the type of the result, the type is passed, as with `@Type`: `decode(Person, s)`, or `type` and any type in Coconut's syntax: `decode(type Person[], s)`, `read("[1,2]", type float[])`, `coerce(type int -> Sum[int], f)`. Pyright knows what type the result has.
 - **Strings** are `str`s and `Char`s are one-character `str`s.
 - **Coconut built-ins are Haskell instances too:** Coconut's `Expected` (which `safe_call` returns) is a Monad (`Data.Either.fromExpected`/`toExpected` convert it), Coconut's lazy `map`/`iterate`/`scan`/`unfold` objects are lazy lists, and `frozendict`s are `Data.Map`s. Where Coconut has a built-in for something Haskell does, the prelude uses it; see [docs/haskell-in-coconut.md](docs/haskell-in-coconut.md) for what maps onto what, and for what Coconut makes hard.
 - **`undefined`** raises an `ErrorCall` when it's used, and `error(msg)` raises `ErrorCall(msg)` immediately.
@@ -441,7 +447,22 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.39.0
+
+- New: `Database.Persist` (**persistent**, **persistent-sqlite**): databases whose tables are data types, with typed filters, updates, unique keys, foreign keys, and migrations. `Database.Esqueleto` (**esqueleto**) writes any query over them as a `do` block.
+- New: `Data.Generics.Uniplate` (**uniplate**): `universe`, `transform`, and so on, for any type. `Control.Lens.Plated` works without writing an instance too.
+- New: `Network.Wreq` (**wreq**), and `Web.Authenticate.OAuth` (**authenticate-oauth**).
+- A new example, `examples/library.coco`: a library's books and loans, in a database.
+- The generated package is a quarter smaller: Coconut puts a copy of its header into every package below a folder without an `__init__`, so now each folder has one.
+- A pool (`Data.Pool`) has at most one thread waiting to destroy its unused resources, rather than one more for each time that it was used, and `destroyAllResources` stops it.
+- `from prelude.Network.Wai import Request` is always the type, rather than the module `Network.Wai.Request` once something has imported that. The types are in `Network.Wai.Internal`, as in Haskell.
+- Compiled with coconut-develop 3.4.0.post0.dev32.
+- Functions that take a type take any type, with Coconut's new `type` expressions (`decode(type int[], s)`), and pyright knows the type of their results: `decode(type int[], s)` is a `Maybe[int[]]`. This is so for `read`, `coerce`, `random`, `arbitrary`, `minBound`, and everything that decodes JSON, YAML, CSV, forms, URLs, and rows. (With pyright 1.1.414, tuple types in a `type` expression don't work there yet: name them with a `type` statement first.)
+
 ## Changes in 0.38.0
+
+(0.38.0 isn't on PyPI: pyright reported an error in one of the examples while it was being released, which it doesn't anywhere else. It's all in 0.39.0.)
+
 
 - New: `RIO` (**rio**): a program's configuration, logging, processes, and resources, put together in one way. It has the logger's formats, `RIO.Process`, `RIO.Deque`, and unboxed references. `UnliftIO.IO.File` writes files atomically.
 - New: `System.Cron` (**cron**): schedules like cron's, read, written, described in English, and run.
@@ -452,7 +473,7 @@ make watch    # recompile on changes
 
 ## Changes in 0.37.0
 
-(0.37.0 isn't on PyPI, since that version of Coconut came out while it was being tested: it's all in 0.38.0.)
+(0.37.0 isn't on PyPI, since that version of Coconut came out while it was being tested: it's all in 0.39.0.)
 
 - New: `Turtle` (**turtle**): shell scripts, with commands whose output is read as it's made, and stopped when it's no longer needed. `Control.Monad.Managed` (**managed**) is what it uses for resources.
 - New: `Path` (**path**) and `Path.IO` (**path-io**): paths whose types say if they're absolute, and if they're of files or directories.

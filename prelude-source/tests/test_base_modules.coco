@@ -292,7 +292,7 @@ def test_coerce() -> None:
     def inc(x: int) -> int:
         return x + 1
 
-    assert coerce(T.Callable[[Sum[int]], Sum[int]], inc)(Sum(1)) == Sum(2)
+    assert coerce(type Sum[int] -> Sum[int], inc)(Sum(1)) == Sum(2)
     assert appEndo(coerce(Endo[int], inc))(1) == 2
 
 
@@ -389,8 +389,6 @@ def test_category_and_fail() -> None:
 
 type _Pair[A] = (A; A)
 type _Mixed = (int; Sum[int])
-type _ToSum = int -> Sum[int]
-type _MaybeInt = Maybe[int]
 
 
 def test_type_aliases_as_types() -> None:
@@ -403,13 +401,13 @@ def test_type_aliases_as_types() -> None:
     def inc(x: int) -> int = x + 1
 
     assert unalias(_Pair[int]) == T.Tuple[int, int] and unalias(int) is int
-    assert type_parts(_MaybeInt) == (Maybe, (int,))
+    assert type_parts(Maybe[int]) == (Maybe, (int,))
     assert coerce(_Mixed, (1, 2)) == (1, Sum(2))
     assert coerce(_Pair[Sum[int]], (1, 2)) == (Sum(1), Sum(2))
-    assert coerce(_ToSum, inc)(1) == Sum(2)
+    assert coerce(type int -> Sum[int], inc)(1) == Sum(2)
     assert show(typeRep(_Mixed)) == "(Integer,Sum Integer)"
-    assert show(typeRep(_ToSum)) == "Integer -> Sum Integer"
+    assert show(typeRep(type int -> Sum[int])) == "Integer -> Sum Integer"
     assert cast(_Pair[int], (1, 2)) == Just((1, 2))
     assert random(_Pair[bool], mkStdGen(1))[0] `isinstance` tuple
-    assert decode(_MaybeInt, "3") == Just(Just(3))
+    assert decode(Maybe[int], "3") == Just(Just(3))
     assert decode(_Pair[int], "[1,2]") == Just((1, 2))

@@ -1,0 +1,1472 @@
+"""
+Database.Esqueleto.Internal: queries, as actions of a State whose results are
+expressions, and how they're written in SQL.
+"""
+
+import typing as T
+from functools import partial as _partial
+
+from prelude.base.classes import Pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Monad.State import State, asState, modify, runState, state
+from prelude.Data.Conduit import ConduitT
+from prelude.Database.Persist.Class import delete as _persistent_delete
+from prelude.Database.Persist.PersistValue import PersistValue, persistParser, toPersistValue
+from prelude.Database.Persist.Sql.Filter import decorateSQLWithLimitOffset, showSqlFilter
+from prelude.Database.Persist.Sql.Raw import (
+    RowType,
+    _execute,
+    _tuple_type,
+    conduitQuery,
+    queryRows,
+    rowType,
+    withBackend,
+)
+from prelude.Database.Persist.SqlBackend import SqlBackend, SqlPersistT
+from prelude.Database.Persist.Types import (
+    Add,
+    Assign,
+    Divide,
+    Entity,
+    EntityField,
+    Eq,
+    In,
+    Key,
+    Multiply,
+    Ne,
+    NotIn,
+    PersistFilter,
+    PersistUpdate,
+    Subtract,
+    Update,
+    _checked_field,
+    _not_null,
+    entityDef,
+    getEntityKeyFields,
+    keyAndEntityFields,
+    persistFieldDef,
+)
+
+operator &&.
+operator +.
+operator -.
+operator *.
+operator /.
+operator ++.
+operator ^.
+
+
+# Expressions:
+
+
+type Clause = (str; T.List[PersistValue])
+
+
+data Context(conn: SqlBackend, used: frozenset[str]):
+    """
+    -- what an expression can depend on when it's written: the connection,
+    --  and the names of tables around it, which a subquery can't use again
+    """
+
+
+type Render = Context -> Clause
+
+
+data SqlExpr[A](render: Render, tp: T.Any, simple: bool = True):
+    """
+    data SqlExpr a
+    -- part of a query, and the type of what it gives. If it isn't simple, it
+    --  needs parentheses in another. Comparisons and arithmetic are the
+    --  operators with dots, whose other side can be a plain value:
+    --  (p.age >=. 18) &&. (p.name !=. "Ann")
+    """
+    def __sqlCompare__(self, op: PersistFilter, other: T.Any) -> SqlExpr[bool] = _compared(self, op, other)
+
+    def __sqlOr__(self, other: T.Any) -> SqlExpr[bool] = unsafeSqlBinOp(" OR ", self, other, bool)
+
+    def __bool__(self) -> T.NoReturn:
+        raise TypeError(
+            "an SqlExpr is only known by the database: use &&., ||., and not_ rather than and, or, and not"
+        )
+
+    def __repr__(self) -> str = "<SqlExpr>"
+
+
+class EntityRef[R]:
+    """
+    type SqlEntity ent = SqlExpr (Entity ent)
+    -- a table of a query, whose fields are its attributes (and its key is
+    --  Id): p.name is Haskell's p ^. PersonName. With an outer join it may
+    --  be null, and then so may they, as with Haskell's ?.
+    """
+
+    def __init__(self, entity: type[R], alias: str, prefix: str = "", nullable: bool = False):
+        self._entity = entity  # NOQA (setting a new object's fields)
+        self._alias = alias  # NOQA (setting a new object's fields)
+        self._prefix = prefix  # NOQA (setting a new object's fields)
+        self._nullable = nullable  # NOQA (setting a new object's fields)
+
+    def __getattr__(self, name: str) -> SqlExpr[T.Any]:
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return _field_of(self, _checked_field(self._entity, name))
+
+    def __repr__(self) -> str = f"<EntityRef {self._entity.__name__}>"
+
+
+def _field_of(ref: EntityRef[T.Any], name: str) -> SqlExpr[T.Any]:
+    definition = entityDef(ref._entity)
+    if name == "Id" and len(definition.entityPrimary) > 1:
+        raise TypeError(f"the key of {ref._entity.__name__} is several columns: use its fields")
+    found = definition.entityPrimary[0] if name == "Id" and definition.entityPrimary else (
+        persistFieldDef(EntityField(ref._entity, name))
+    )
+    tp: T.Any = Key[ref._entity] if name == "Id" else found.fieldType
+    return SqlExpr(_column(ref._alias, ref._prefix + found.fieldDB), _maybe_type(tp) if ref._nullable else tp)
+
+
+def (ref: EntityRef[T.Any]) ^. (field: EntityField[T.Any, T.Any]) -> SqlExpr[T.Any] =
+    """
+    (^.) :: SqlExpr (Entity val) -> EntityField val typ -> SqlExpr (Value typ)
+    -- the same as an attribute: p ^. P.name is p.name
+    """
+    getattr(ref, field.name)
+
+
+def _column(alias: str, name: str) -> Render = ctx => (f"{ctx.conn.connEscape(alias)}.{ctx.conn.connEscape(name)}", [])
+
+
+def _maybe_type(tp: T.Any) -> T.Any =
+    """The type of something that can also be NULL."""
+    tp if _not_null(tp) is not tp else Maybe[tp]
+
+
+def _raw(text: str) -> Render = _ => (text, [])
+
+
+case def _expr:
+    """An expression, from one or a plain value."""
+    type(x: T.Any) -> SqlExpr[T.Any]
+    case(x `isinstance` SqlExpr) = x
+    case(x `isinstance` EntityRef):
+        raise TypeError(f"{x!r} is a whole table: use one of its fields")
+    case(x) = val(x)
+
+
+def _in_parens(x: SqlExpr[T.Any]) -> Render =
+    x.render if x.simple else (def (ctx: Context) -> Clause => _around("(", x.render(ctx), ")"))
+
+
+def _around(before: str, clause: Clause, after: str) -> Clause = (before + clause[0] + after, clause[1])
+
+
+def _joined(sep: str, clauses: Clause[]) -> Clause = (
+    sep.join(sql for sql, _ in clauses), [x for _, xs in clauses for x in xs]
+)
+
+
+def _all_of(sep: str, renders: Render[]) -> Render = ctx => _joined(sep, [render(ctx) for render in renders])
+
+
+def val[A](x: A) -> SqlExpr[A] =
+    """
+    val :: PersistField typ => typ -> SqlExpr (Value typ)
+    -- a value of the program's. It isn't often needed, since operators and
+    --  functions take plain values too
+    """
+    SqlExpr(_ => ("?", [toPersistValue(x)]), _type_of(x))
+
+
+case def _type_of:
+    """The type to read a value back as."""
+    type(x: T.Any) -> T.Any
+    case(Just(x)) = _maybe_type(_type_of(x))
+    case(x `isinstance` Nothing) = Maybe[T.Any]
+    case(x `isinstance` Key) = Key[x.entity]
+    case(x `isinstance` (bool, int, float, str, bytes)) = type(x)
+    case(x if x is None or x `isinstance` (list, dict)) = T.Any
+    case(x) = type(x)
+
+
+def valkey[R](entity: type[R], n: int) -> SqlExpr[Key[R]] =
+    """
+    valkey :: (ToBackendKey SqlBackend entity) => Int64 -> SqlExpr (Value (Key entity))
+    """
+    val(Key(entity, n))
+
+
+def unsafeSqlValue(text: str, tp: T.Any = T.Any) -> SqlExpr[T.Any] =
+    """
+    unsafeSqlValue :: Builder -> SqlExpr (Value a)
+    -- SQL of your own, and the type of what it gives
+    """
+    SqlExpr(_raw(text), tp)
+
+
+def unsafeSqlFunction(name: str, *args: T.Any, tp: T.Any = T.Any) -> SqlExpr[T.Any] =
+    """
+    unsafeSqlFunction :: UnsafeSqlFunctionArgument a => Builder -> a -> SqlExpr (Value b)
+    -- a call of one of the database's functions:
+    --  unsafeSqlFunction("hex", p.photo, tp=str)
+    """
+    arguments = _all_of(", ", [_expr(x).render for x in args])
+    SqlExpr(ctx => _around(name + "(", arguments(ctx), ")"), tp)
+
+
+def unsafeSqlBinOp(op: str, a: T.Any, b: T.Any, tp: T.Any) -> SqlExpr[T.Any] =
+    """
+    unsafeSqlBinOp :: Builder -> SqlExpr (Value a) -> SqlExpr (Value b) -> SqlExpr (Value c)
+    -- one of the database's operators, with spaces around it
+    """
+    SqlExpr(_all_of(op, [_in_parens(_expr(a)), _in_parens(_expr(b))]), tp, False)
+
+
+def unsafeSqlCastAs(sql_type: str, x: T.Any, tp: T.Any) -> SqlExpr[T.Any] =
+    """
+    unsafeSqlCastAs :: Text -> SqlExpr (Value a) -> SqlExpr (Value b)
+    """
+    SqlExpr(ctx => _around("CAST(", _expr(x).render(ctx), f" AS {sql_type})"), tp)
+
+
+def _compared(x: SqlExpr[T.Any], op: PersistFilter, y: T.Any) -> SqlExpr[bool] =
+    match op:
+        case In() = in_(x, y)
+        case NotIn() = notIn(x, y)
+        case Eq() if y `isinstance` Nothing = isNothing(x)
+        case Ne() if y `isinstance` Nothing = not_(isNothing(x))
+        case Ne() = unsafeSqlBinOp(" != ", x, y, bool)
+        case _ = unsafeSqlBinOp(f" {showSqlFilter(op)} ", x, y, bool)
+
+
+def (a: T.Any) &&. (b: T.Any) -> SqlExpr[bool] =
+    """
+    (&&.) :: SqlExpr (Value Bool) -> SqlExpr (Value Bool) -> SqlExpr (Value Bool)
+    -- (all of these operators have the same precedence, unlike Haskell's, so
+    --  the comparisons on each side need parentheses)
+    """
+    unsafeSqlBinOp(" AND ", a, b, bool)
+
+
+def _arithmetic(op: str, a: T.Any, b: T.Any) -> SqlExpr[T.Any] = unsafeSqlBinOp(op, a, b, _expr(a).tp)
+
+
+def (a: T.Any) +. (b: T.Any) -> SqlExpr[T.Any] =
+    """
+    (+.) :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value a) -> SqlExpr (Value a)
+    """
+    _arithmetic(" + ", a, b)
+
+
+def (a: T.Any) -. (b: T.Any) -> SqlExpr[T.Any] =
+    """
+    (-.) :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value a) -> SqlExpr (Value a)
+    """
+    _arithmetic(" - ", a, b)
+
+
+def (a: T.Any) *. (b: T.Any) -> SqlExpr[T.Any] =
+    """
+    (*.) :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value a) -> SqlExpr (Value a)
+    """
+    _arithmetic(" * ", a, b)
+
+
+def (a: T.Any) /. (b: T.Any) -> SqlExpr[T.Any] =
+    """
+    (/.) :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value a) -> SqlExpr (Value a)
+    -- of integers, an integer
+    """
+    _arithmetic(" / ", a, b)
+
+
+def (a: T.Any) ++. (b: T.Any) -> SqlExpr[str] =
+    """
+    (++.) :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s) -> SqlExpr (Value s)
+    """
+    unsafeSqlBinOp(" || ", a, b, _expr(a).tp if a `isinstance` SqlExpr else str)
+
+
+def not_(x: T.Any) -> SqlExpr[bool] =
+    """
+    not_ :: SqlExpr (Value Bool) -> SqlExpr (Value Bool)
+    """
+    SqlExpr(ctx => _around("NOT ", _in_parens(_expr(x))(ctx), ""), bool, False)
+
+
+def between(x: T.Any, bounds: (T.Any; T.Any)) -> SqlExpr[bool] =
+    """
+    between :: PersistField a => SqlExpr (Value a) -> (SqlExpr (Value a), SqlExpr (Value a)) -> SqlExpr (Value Bool)
+    """
+    low, high = bounds
+    render = _all_of(
+        " ", [_in_parens(_expr(x)), _raw("BETWEEN"), _in_parens(_expr(low)), _raw("AND"), _in_parens(_expr(high))]
+    )
+    SqlExpr(render, bool, False)
+
+
+# NULL:
+
+
+def isNothing(x: T.Any) -> SqlExpr[bool] =
+    """
+    isNothing :: PersistField typ => SqlExpr (Value (Maybe typ)) -> SqlExpr (Value Bool)
+    -- x ==. nothing is the same
+    """
+    SqlExpr(ctx => _around("", _in_parens(_expr(x))(ctx), " IS NULL"), bool, False)
+
+
+isNothing_ = isNothing
+
+
+def just(x: T.Any) -> SqlExpr[Maybe[T.Any]] =
+    """
+    just :: SqlExpr (Value typ) -> SqlExpr (Value (Maybe typ))
+    -- changes only the type
+    """
+    found = _expr(x)
+    found._replace(tp=_maybe_type(found.tp))
+
+
+def joinV(x: SqlExpr[T.Any]) -> SqlExpr[T.Any] =
+    """
+    joinV :: SqlExpr (Value (Maybe (Maybe typ))) -> SqlExpr (Value (Maybe typ))
+    """
+    x
+
+
+def withNonNull(x: SqlExpr[T.Any], func: SqlExpr[T.Any] -> SqlQuery[T.Any]) -> SqlQuery[T.Any] =
+    """
+    withNonNull :: SqlExpr (Value (Maybe typ)) -> (SqlExpr (Value typ) -> SqlQuery a) -> SqlQuery a
+    -- only the rows where x isn't null, for which it has a type without a Maybe
+    """
+    where_(not_(isNothing(x))) `seqM` func(x._replace(tp=_not_null(x.tp)))
+
+
+def coalesce(xs: T.Any[]) -> SqlExpr[T.Any] =
+    """
+    coalesce :: PersistField a => [SqlExpr (Value (Maybe a))] -> SqlExpr (Value (Maybe a))
+    -- the first that isn't null
+    """
+    unsafeSqlFunction("COALESCE", *xs, tp=_expr(xs[0]).tp)
+
+
+def coalesceDefault(xs: T.Any[], default: T.Any) -> SqlExpr[T.Any] =
+    """
+    coalesceDefault :: PersistField a => [SqlExpr (Value (Maybe a))] -> SqlExpr (Value a) -> SqlExpr (Value a)
+    """
+    unsafeSqlFunction("COALESCE", *xs, default, tp=_not_null(_expr(xs[0]).tp))
+
+
+# Functions:
+
+
+#: countRows :: Num a => SqlExpr (Value a)
+countRows: SqlExpr[int] = SqlExpr(_raw("COUNT(*)"), int)
+
+
+def \count(x: T.Any) -> SqlExpr[int] =
+    """
+    count :: Num a => SqlExpr (Value typ) -> SqlExpr (Value a)
+    -- how many aren't null
+    """
+    unsafeSqlFunction("COUNT", x, tp=int)
+
+
+def countDistinct(x: T.Any) -> SqlExpr[int] =
+    """
+    countDistinct :: Num a => SqlExpr (Value typ) -> SqlExpr (Value a)
+    """
+    SqlExpr(ctx => _around("COUNT(DISTINCT ", _expr(x).render(ctx), ")"), int)
+
+
+def _aggregate(name: str, x: T.Any) -> SqlExpr[T.Any] = unsafeSqlFunction(name, x, tp=_maybe_type(_expr(x).tp))
+
+
+def sum_(x: T.Any) -> SqlExpr[Maybe[T.Any]] =
+    """
+    sum_ :: (PersistField a, PersistField b) => SqlExpr (Value a) -> SqlExpr (Value (Maybe b))
+    -- Nothing if there aren't any rows
+    """
+    _aggregate("SUM", x)
+
+
+def min_(x: T.Any) -> SqlExpr[Maybe[T.Any]] =
+    """
+    min_ :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value (Maybe a))
+    """
+    _aggregate("MIN", x)
+
+
+def max_(x: T.Any) -> SqlExpr[Maybe[T.Any]] =
+    """
+    max_ :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value (Maybe a))
+    """
+    _aggregate("MAX", x)
+
+
+def avg_(x: T.Any) -> SqlExpr[Maybe[float]] =
+    """
+    avg_ :: (PersistField a, PersistField b) => SqlExpr (Value a) -> SqlExpr (Value (Maybe b))
+    """
+    unsafeSqlFunction("AVG", x, tp=Maybe[float])
+
+
+def round_(x: T.Any) -> SqlExpr[float] =
+    """
+    round_ :: (PersistField a, Num a, PersistField b, Num b) => SqlExpr (Value a) -> SqlExpr (Value b)
+    """
+    unsafeSqlFunction("ROUND", x, tp=float)
+
+
+def ceiling_(x: T.Any) -> SqlExpr[float] =
+    """
+    ceiling_ :: (PersistField a, Num a, PersistField b, Num b) => SqlExpr (Value a) -> SqlExpr (Value b)
+    """
+    unsafeSqlFunction("CEILING", x, tp=float)
+
+
+def floor_(x: T.Any) -> SqlExpr[float] =
+    """
+    floor_ :: (PersistField a, Num a, PersistField b, Num b) => SqlExpr (Value a) -> SqlExpr (Value b)
+    """
+    unsafeSqlFunction("FLOOR", x, tp=float)
+
+
+def castNum(x: T.Any, tp: T.Any) -> SqlExpr[T.Any] =
+    """
+    castNum :: (Num a, Num b) => SqlExpr (Value a) -> SqlExpr (Value b)
+    -- changes only the type, to int or float
+    """
+    _expr(x)._replace(tp=tp)
+
+
+def castString(x: T.Any, tp: T.Any = str) -> SqlExpr[T.Any] =
+    """
+    castString :: (SqlString s, SqlString r) => SqlExpr (Value s) -> SqlExpr (Value r)
+    -- changes only the type
+    """
+    _expr(x)._replace(tp=tp)
+
+
+def _of_text(name: str, x: T.Any) -> SqlExpr[str] = unsafeSqlFunction(name, x, tp=_expr(x).tp)
+
+
+def lower_(x: T.Any) -> SqlExpr[str] =
+    """
+    lower_ :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s)
+    """
+    _of_text("LOWER", x)
+
+
+def upper_(x: T.Any) -> SqlExpr[str] =
+    """
+    upper_ :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s)
+    """
+    _of_text("UPPER", x)
+
+
+def trim_(x: T.Any) -> SqlExpr[str] =
+    """
+    trim_ :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s)
+    """
+    _of_text("TRIM", x)
+
+
+def ltrim_(x: T.Any) -> SqlExpr[str] =
+    """
+    ltrim_ :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s)
+    """
+    _of_text("LTRIM", x)
+
+
+def rtrim_(x: T.Any) -> SqlExpr[str] =
+    """
+    rtrim_ :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s)
+    """
+    _of_text("RTRIM", x)
+
+
+def length_(x: T.Any) -> SqlExpr[int] =
+    """
+    length_ :: (SqlString s, Num a) => SqlExpr (Value s) -> SqlExpr (Value a)
+    """
+    unsafeSqlFunction("LENGTH", x, tp=int)
+
+
+def like(x: T.Any, pattern: T.Any) -> SqlExpr[bool] =
+    """
+    like :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s) -> SqlExpr (Value Bool)
+    -- like(p.name, wild ++. "ohn" ++. wild), or like(p.name, "%ohn%")
+    """
+    unsafeSqlBinOp(" LIKE ", x, pattern, bool)
+
+
+def ilike(x: T.Any, pattern: T.Any) -> SqlExpr[bool] =
+    """
+    ilike :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s) -> SqlExpr (Value Bool)
+    -- like, but ignoring case
+    """
+    like(lower_(x), lower_(pattern))
+
+
+#: (%) :: SqlString s => SqlExpr (Value s)
+#: -- anything, in a pattern for like
+wild: SqlExpr[str] = SqlExpr(_raw("'%'"), str)
+
+
+def concat_(xs: T.Any[]) -> SqlExpr[str] =
+    """
+    concat_ :: SqlString s => [SqlExpr (Value s)] -> SqlExpr (Value s)
+    """
+    reduce((++.), xs)
+
+
+# CASE:
+
+
+def when_(cond: T.Any, result: T.Any) -> (SqlExpr[bool]; SqlExpr[T.Any]) =
+    """
+    when_ :: SqlExpr (Value Bool) -> () -> SqlExpr a -> (SqlExpr (Value Bool), SqlExpr a)
+    -- (its then_ isn't needed)
+    """
+    (_expr(cond), _expr(result))
+
+
+def else_(x: T.Any) -> SqlExpr[T.Any] =
+    """
+    else_ :: expr a -> expr a
+    """
+    _expr(x)
+
+
+def case_(cases: (T.Any; T.Any)[], otherwise: T.Any) -> SqlExpr[T.Any] =
+    """
+    case_ :: PersistField a => [(SqlExpr (Value Bool), SqlExpr (Value a))] -> SqlExpr (Value a) -> SqlExpr (Value a)
+    -- case_([(p.age <. 18, "child")], "adult")
+    """
+    parts = [part for cond, result in cases for part in (
+        _raw("WHEN"), _in_parens(_expr(cond)), _raw("THEN"), _in_parens(_expr(result))
+    )]
+    SqlExpr(
+        _all_of(" ", [_raw("CASE"), *parts, _raw("ELSE"), _in_parens(_expr(otherwise)), _raw("END")]),
+        _expr(cases[0][1]).tp if cases else _expr(otherwise).tp,
+    )
+
+
+# Queries:
+
+
+data _Parts(
+    from_: T.Tuple[Render, ...] = (),
+    where_: T.Tuple[SqlExpr[bool], ...] = (),
+    group_by: T.Tuple[Render, ...] = (),
+    having: T.Tuple[SqlExpr[bool], ...] = (),
+    order_by: T.Tuple[Render, ...] = (),
+    limit: int = 0,
+    offset: int = 0,
+    distinct: bool = False,
+    sets: T.Tuple[Update[T.Any], ...] = (),
+    ctes: T.Tuple[Render, ...] = (),
+    recursive: bool = False,
+    used: frozenset[str] = frozenset(),
+):
+    """The clauses of a query so far, and the names that its tables have."""
+
+
+#: newtype SqlQuery a
+#: -- a Monad, whose actions add clauses to a query
+type SqlQuery[A] = State[_Parts, A]
+
+
+# (a query that's only pure(...) isn't a State until it's used)
+_QUERIES = (State, Pure)
+
+
+def _add(**new: T.Tuple[T.Any, ...]) -> SqlQuery[Unit] =
+    """Adds to some of the clauses."""
+    modify((def (parts: _Parts) => parts._replace(**{name: getattr(parts, name) + xs for name, xs in new.items()})))
+
+
+def _condition(x: T.Any) -> SqlExpr[bool]:
+    if not x `isinstance` SqlExpr:
+        raise TypeError(f"a condition of a query should be an SqlExpr, not {x!r} (compare with ==., rather than ==)")
+    return x
+
+
+def where_(*conds: SqlExpr[bool]) -> SqlQuery[Unit] =
+    """
+    where_ :: SqlExpr (Value Bool) -> SqlQuery ()
+    -- only the rows that every condition is true of
+    """
+    _add(where_=tuple(map(_condition, conds)))
+
+
+def groupBy(*exprs: T.Any) -> SqlQuery[Unit] =
+    """
+    groupBy :: ToSomeValues a => a -> SqlQuery ()
+    -- one result for all the rows with the same values (or tables' keys)
+    """
+    _add(group_by=tuple(_group_key(x) for x in exprs))
+
+
+#: groupBy_ :: ToSomeValues a => a -> SqlQuery ()
+groupBy_ = groupBy
+
+
+def _group_key(x: T.Any) -> Render =
+    _all_of(", ", [
+        _column(x._alias, x._prefix + field.fieldDB) for field in getEntityKeyFields(entityDef(x._entity))
+    ]) if x `isinstance` EntityRef else _expr(x).render
+
+
+def having(*conds: SqlExpr[bool]) -> SqlQuery[Unit] =
+    """
+    having :: SqlExpr (Value Bool) -> SqlQuery ()
+    -- where_, but of the groups that groupBy makes
+    """
+    _add(having=tuple(map(_condition, conds)))
+
+
+data OrderBy(render: Render):
+    """
+    type OrderBy
+    """
+
+
+def asc(x: T.Any) -> OrderBy =
+    """
+    asc :: PersistField a => SqlExpr (Value a) -> SqlExpr OrderBy
+    """
+    OrderBy(ctx => _around("", _in_parens(_expr(x))(ctx), " ASC"))
+
+
+def desc(x: T.Any) -> OrderBy =
+    """
+    desc :: PersistField a => SqlExpr (Value a) -> SqlExpr OrderBy
+    """
+    OrderBy(ctx => _around("", _in_parens(_expr(x))(ctx), " DESC"))
+
+
+def orderBy(orders: OrderBy[]) -> SqlQuery[Unit] =
+    """
+    orderBy :: [SqlExpr OrderBy] -> SqlQuery ()
+    """
+    _add(order_by=tuple(map((.render), orders)))
+
+
+def limit(n: int) -> SqlQuery[Unit] =
+    """
+    limit :: Int64 -> SqlQuery ()
+    """
+    modify(._replace(limit=n))
+
+
+def offset(n: int) -> SqlQuery[Unit] =
+    """
+    offset :: Int64 -> SqlQuery ()
+    """
+    modify(._replace(offset=n))
+
+
+def distinct[A](query: SqlQuery[A]) -> SqlQuery[A] =
+    """
+    distinct :: SqlQuery a -> SqlQuery a
+    -- without results that are the same as another
+    """
+    query.__bind__(result => modify(._replace(distinct=True)).__fmap__(const(result)))
+
+
+# Tables, and joining them:
+
+
+data From(run: SqlQuery[(T.Tuple[T.Any, ...]; Render)], is_join: bool = False):
+    """
+    newtype From a
+    -- what a query's rows are from: what each of its tables or subqueries is
+    --  to the rest of the query, and how it's written
+    """
+
+
+data Join(kind: str, left: From, right: From, left_null: bool, right_null: bool):
+    """
+    data InnerJoin a b, data LeftOuterJoin a b, …
+    -- a join, which needs `on` to be a From
+    """
+
+
+class OnClauseWithoutMatchingJoinException(Exception):
+    """
+    data OnClauseWithoutMatchingJoinException = OnClauseWithoutMatchingJoinException String
+    """
+
+
+def _new_name(base: str) -> SqlQuery[str] =
+    """A name that no other table of the query has: person, then person2, person3, ..."""
+
+    def pick(parts: _Parts) -> (str; _Parts) =
+        name = next(name for name in _names_like(base) if name not in parts.used)
+        (name, parts._replace(used=parts.used | {name}))
+
+    state(pick)
+
+
+def _names_like(base: str) -> str$[] = (base,) :: map((n => base + str(n)), iterate((.+1), 2))
+
+
+def table[R](entity: type[R]) -> From =
+    """
+    table :: PersistEntity ent => From (SqlExpr (Entity ent))
+    """
+    name = entityDef(entity).entityDB
+
+    def written(alias: str) -> Render = (
+        ctx => (ctx.conn.connEscape(name) + ("" if alias == name else f" AS {ctx.conn.connEscape(alias)}"), [])
+    )
+
+    From(_new_name(name).__fmap__(alias => ((EntityRef(entity, alias),), written(alias))))
+
+
+case def _as_from:
+    """What from_ and joins take: a From, an entity, or a query."""
+    type(source: T.Any) -> From
+    case(source `isinstance` From) = source
+    case(Join(kind, _, _, _, _)):
+        raise OnClauseWithoutMatchingJoinException(f"a {kind} needs a condition: use `on`")
+    case(source `isinstance` type) = table(source)
+    case(source `isinstance` (*_QUERIES, SetOperation)) = selectQuery(source)
+    case(source):
+        raise TypeError(f"not something to select from: {source!r}")
+
+
+def from_(source: T.Any) -> SqlQuery[T.Any] =
+    """
+    from :: ToFrom a a' => a -> SqlQuery a'
+    -- from_(table(Person)), or from_(Person), is the table; from_ of a join
+    --  is a tuple of the tables; and a query can be from another query. It
+    --  can be used more than once, for every combination of their rows
+    """
+    _as_from(source).run.__bind__(def ((refs, render)) => (
+        _add(from_=(render,)).__fmap__(const(refs[0] if len(refs) == 1 else refs))
+    ))
+
+
+def _joined_with(kind: str, left_null: bool = False, right_null: bool = False) -> (T.Any, T.Any) -> Join =
+    (a, b) => Join(kind, _as_from(a), _as_from(b), left_null, right_null)
+
+
+def innerJoin(a: T.Any, b: T.Any) -> Join =
+    """
+    innerJoin :: (ToFrom a a', ToFrom b b') => a -> (b, (a' :& b') -> SqlExpr (Value Bool)) -> From (a' :& b')
+    -- table(Person) `innerJoin` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.authorId)
+    -- to join more, go on in the same way, and each `on` gets all of the tables so far
+    """
+    _joined_with("INNER JOIN")(a, b)
+
+
+def leftJoin(a: T.Any, b: T.Any) -> Join =
+    """
+    leftJoin :: (ToFrom a a', ToFrom b b') => a -> (b, (a' :& Maybe b') -> SqlExpr (Value Bool)) -> From (a' :& Maybe b')
+    -- also has the rows of a with no match in b, for which b is Nothing
+    """
+    _joined_with("LEFT OUTER JOIN", right_null=True)(a, b)
+
+
+def rightJoin(a: T.Any, b: T.Any) -> Join =
+    """
+    rightJoin :: (ToFrom a a', ToFrom b b') => a -> (b, (Maybe a' :& b') -> SqlExpr (Value Bool)) -> From (Maybe a' :& b')
+    -- (SQLite has this and fullOuterJoin from 3.39 on)
+    """
+    _joined_with("RIGHT OUTER JOIN", left_null=True)(a, b)
+
+
+def fullOuterJoin(a: T.Any, b: T.Any) -> Join =
+    """
+    fullOuterJoin ::
+        (ToFrom a a', ToFrom b b') => a -> (b, (Maybe a' :& Maybe b') -> SqlExpr (Value Bool)) -> From (Maybe a' :& Maybe b')
+    """
+    _joined_with("FULL OUTER JOIN", left_null=True, right_null=True)(a, b)
+
+
+def crossJoin(a: T.Any, b: T.Any) -> From =
+    """
+    crossJoin :: (ToFrom a a', ToFrom b b') => a -> b -> From (a' :& b')
+    -- every combination of their rows, so it doesn't need `on`
+    """
+    _join(_joined_with("CROSS JOIN")(a, b), const(nothing))
+
+
+def on(join: Join, cond: T.Any -> SqlExpr[bool]) -> From =
+    """
+    on :: ToFrom a a' => a -> (b -> SqlExpr (Value Bool)) -> (a, b -> SqlExpr (Value Bool))
+    -- which rows go together: a function of a tuple of the tables
+    """
+    if not join `isinstance` Join:
+        raise OnClauseWithoutMatchingJoinException(f"on needs a join before it, not {join!r}")
+    _join(join, refs => Just(_condition(cond(refs))))
+
+
+def _join(join: Join, cond: T.Any -> Maybe[SqlExpr[bool]]) -> From =
+    def both(
+        left: (T.Tuple[T.Any, ...]; Render), right: (T.Tuple[T.Any, ...]; Render)
+    ) -> (T.Tuple[T.Any, ...]; Render) =
+        refs = tuple(map(_nullable, left[0])) if join.left_null else left[0]
+        other_refs = tuple(map(_nullable, right[0])) if join.right_null else right[0]
+        found = cond(refs + other_refs)
+
+        def render(ctx: Context) -> Clause = _joined("", [
+            left[1](ctx),
+            (f" {join.kind} ", []),
+            _around("(", right[1](ctx), ")") if join.right.is_join else right[1](ctx),
+            *([_around(" ON ", found.x.render(ctx), "")] if found `isinstance` Just else []),
+        ])
+
+        (refs + other_refs, render)
+
+    From(join.left.run.__bind__(left => join.right.run.__fmap__(right => both(left, right))), True)
+
+
+case def _nullable:
+    """What a table, or a subquery's result, is when it may not be there."""
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` EntityRef) = EntityRef(x._entity, x._alias, x._prefix, True)
+    case(x `isinstance` SqlExpr) = just(x)
+    case(x) = tuple(map(_nullable, x))
+
+
+# Results:
+
+
+case def _columns:
+    """The columns of a query's result: for each, a name for it, how it's written, and its type."""
+    type(x: T.Any) -> T.List[(str; Render)]
+    case(x `isinstance` EntityRef) = [
+        (field.fieldDB, _column(x._alias, x._prefix + field.fieldDB))
+        for field in keyAndEntityFields(entityDef(x._entity))
+    ]
+    case(x `isinstance` SqlExpr) = [("", x.render)]
+    case(x if type(x) in (tuple, list)) = [column for y in x for column in _columns(y)]
+    case(x) = _columns(val(x))
+
+
+case def _row_type:
+    """How the columns of a query's result are read back."""
+    type(x: T.Any) -> RowType
+    case(x `isinstance` EntityRef) = rowType(Maybe[Entity[x._entity]] if x._nullable else Entity[x._entity])
+    case(x `isinstance` SqlExpr) =
+        parser = persistParser(x.tp)
+        RowType(1, (), row => parser(row[0]))
+    case(x if type(x) in (tuple, list)) = _tuple_type(list(map(_row_type, x)))
+    case(x) = _row_type(val(x))
+
+
+def _select_sql(parts: _Parts, columns: Render[], ctx: Context) -> Clause =
+    """A whole query, whose results are these columns."""
+    inner = Context(ctx.conn, ctx.used | parts.used)
+
+    def clause(name: str, sep: str, renders: Render[]) -> T.List[Clause] =
+        [_around(name, _all_of(sep, renders)(inner), "")] if renders else []
+
+    sql, values = _joined("", [
+        *clause("WITH RECURSIVE " if parts.recursive else "WITH ", ", ", parts.ctes),
+        *([(" ", [])] if parts.ctes else []),
+        _around(
+            "SELECT DISTINCT " if parts.distinct else "SELECT ", _all_of(", ", columns or [_raw("NULL")])(inner), ""
+        ),
+        *clause(" FROM ", ", ", parts.from_),
+        *clause(" WHERE ", " AND ", _conditions(parts.where_)),
+        *clause(" GROUP BY ", ", ", parts.group_by),
+        *clause(" HAVING ", " AND ", _conditions(parts.having)),
+        *clause(" ORDER BY ", ", ", parts.order_by),
+    ])
+    (decorateSQLWithLimitOffset(ctx.conn.connNoLimit, parts.limit, parts.offset, sql), values)
+
+
+def _conditions(conds: SqlExpr[bool][]) -> T.List[Render] =
+    [conds[0].render] if len(conds) == 1 else list(map(_in_parens, conds))
+
+
+def _run_query[A](query: SqlQuery[A], used: frozenset[str] = frozenset()) -> (A; _Parts) = runState(asState(query), _Parts(used=used))
+
+
+# Queries in queries:
+
+
+def _leaves(x: T.Any) -> T.List[T.Any] = [leaf for y in x for leaf in _leaves(y)] if type(x) in (tuple, list) else [x]
+
+
+def _labels(result: T.Any) -> T.List[(str; Render)] =
+    """The columns of a query that's a table of another, and what they're called there."""
+    [
+        (f"v{i}_{name}" if name else f"v{i}", render)
+        for i, leaf in enumerate(_leaves(result), 1)
+        for name, render in _columns(leaf)
+    ]
+
+
+def _refs_to(table_name: str, x: T.Any, start: int = 1) -> T.Any =
+    """The results of a query that's a table, to the one around it."""
+    match x:
+        case ref `isinstance` EntityRef = EntityRef(ref._entity, table_name, f"v{start}_", ref._nullable)
+        case expr `isinstance` SqlExpr = SqlExpr(_column(table_name, f"v{start}"), expr.tp)
+        case _ if type(x) in (tuple, list) = tuple(
+            _refs_to(table_name, y, n) for n, y in zip(scan((+), [len(_leaves(y)) for y in x], start), x)
+        )
+        case _ = _refs_to(table_name, val(x), start)
+
+
+def _named(columns: T.List[(str; Render)]) -> T.List[Render] =
+    [
+        (def (ctx: Context) -> Clause => _around("", render(ctx), f" AS {ctx.conn.connEscape(label)}"))
+        for label, render in columns
+    ]
+
+
+data SetOperation(op: str, left: T.Any, right: T.Any):
+    """
+    data SqlSetOperation a
+    -- the results of two queries, together
+    """
+
+
+def union_(a: T.Any, b: T.Any) -> SetOperation =
+    """
+    union_ :: Union_ a => a
+    -- from_(union_(query1, query2)): the results of either, each of them once
+    """
+    SetOperation("UNION", a, b)
+
+
+def unionAll_(a: T.Any, b: T.Any) -> SetOperation =
+    """
+    unionAll_ :: UnionAll_ a => a
+    -- the results of both, even those that are the same
+    """
+    SetOperation("UNION ALL", a, b)
+
+
+def except_(a: T.Any, b: T.Any) -> SetOperation =
+    """
+    except_ :: (ToSqlSetOperation a a', ToSqlSetOperation b a') => a -> b -> SqlSetOperation a'
+    -- the results of the first that aren't results of the second
+    """
+    SetOperation("EXCEPT", a, b)
+
+
+def intersect_(a: T.Any, b: T.Any) -> SetOperation =
+    """
+    intersect_ :: (ToSqlSetOperation a a', ToSqlSetOperation b a') => a -> b -> SqlSetOperation a'
+    """
+    SetOperation("INTERSECT", a, b)
+
+
+case def _inner_query:
+    """The results of a query in another, and how it's written, with names for its columns."""
+    type(source: T.Any) -> SqlQuery[(T.Any; Render)]
+    case(source `isinstance` _QUERIES) = state(outer => _inner_select(source, outer))
+    case(SetOperation(op, a, b)) = _operand(a).__bind__(def ((result, left)) => (
+        _operand(b).__fmap__(def ((_, right)) => (result, _all_of(f" {op} ", [left, right])))
+    ))
+    case(source):
+        raise TypeError(f"not a query: {source!r}")
+
+
+def _inner_select(query: SqlQuery[T.Any], outer: _Parts) -> ((T.Any; Render); _Parts) =
+    result, parts = _run_query(query, outer.used)
+    ((result, _partial(_select_sql, parts, _named(_labels(result)))), outer._replace(used=parts.used))
+
+
+def _operand(query: T.Any) -> SqlQuery[(T.Any; Render)] =
+    """Part of a compound query, which in SQLite can't be compound, or have an order or a limit, unless it's in another."""
+    _inner_query(query).__fmap__(def ((result, render)) => (
+        (result, render) if _is_simple(query) else (result, (ctx => _around("SELECT * FROM (", render(ctx), ")")))
+    ))
+
+
+def _is_simple(query: T.Any) -> bool:
+    if query `isinstance` SetOperation:
+        return False
+    parts = _run_query(query)[1]
+    return not (parts.order_by or parts.limit or parts.offset or parts.ctes)
+
+
+def selectQuery(query: T.Any) -> From =
+    """
+    selectQuery :: SqlSelect a r => SqlQuery a -> From a
+    -- a query (or several, with union_) as something to select from, which
+    --  from_ does by itself
+    """
+    From(_new_name("q").__bind__(name => _inner_query(query).__fmap__(def ((result, render)) => (
+        ((_refs_to(name, result),), (def (ctx: Context) => _around("(", render(ctx), f") AS {ctx.conn.connEscape(name)}")))
+    ))))
+
+
+def _cte(name: str, result: T.Any) -> From =
+    """A table that's defined with WITH, each use of which has a name of its own."""
+    From(_new_name(name).__fmap__(alias => (
+        (_refs_to(alias, result),), (ctx => (f"{ctx.conn.connEscape(name)} AS {ctx.conn.connEscape(alias)}", []))
+    )))
+
+
+def _define(name: str, render: Render) -> SqlQuery[Unit] =
+    _add(ctes=((def (ctx: Context) => _around(f"{ctx.conn.connEscape(name)} AS (", render(ctx), ")")),))
+
+
+def with_(query: T.Any) -> SqlQuery[From] =
+    """
+    with :: SqlQuery a -> SqlQuery (From a)
+    -- a query whose results can be used several times:
+    --  adults = await with_(adults_query)
+    --  p, q = await from_(adults `crossJoin` adults)
+    """
+    _new_name("cte").__bind__(name => _inner_query(query).__bind__(def ((result, render)) => (
+        _define(name, render).__fmap__(_ => _cte(name, result))
+    )))
+
+
+def withRecursive(
+    base: SqlQuery[T.Any], combine: (T.Any, T.Any) -> SetOperation, step: From -> SqlQuery[T.Any]
+) -> SqlQuery[From] =
+    """
+    withRecursive :: UnionKind kind => SqlQuery a -> kind -> (From a -> SqlQuery a) -> SqlQuery (From a)
+    -- a query that also uses its own results:
+    --  numbers = await withRecursive(one, unionAll_, numbers => ...)
+    """
+    _new_name("cte").__bind__(name => (
+        _inner_query(combine(base, step(_cte(name, _run_query(base)[0])))).__bind__(_define_recursive$(name))
+    ))
+
+
+def _define_recursive(name: str, query: (T.Any; Render)) -> SqlQuery[From] =
+    result, render = query
+    mark: SqlQuery[Unit] = modify(._replace(recursive=True))
+    (_define(name, render) `seqM` mark).__fmap__(_ => _cte(name, result))
+
+
+def _subquery(query: SqlQuery[T.Any], tp: T.Any, change: _Parts -> _Parts = ident) -> SqlExpr[T.Any] =
+    """A query as a value."""
+
+    def render(ctx: Context) -> Clause =
+        result, parts = _run_query(query, ctx.used)
+        _around("(", _select_sql(change(parts), [column for _, column in _columns(result)], ctx), ")")
+
+    SqlExpr(render, tp)
+
+
+def _result_type(query: SqlQuery[T.Any]) -> T.Any =
+    result = _run_query(query)[0]
+    result.tp if result `isinstance` SqlExpr else T.Any
+
+
+def subSelect(query: SqlQuery[SqlExpr[T.Any]]) -> SqlExpr[Maybe[T.Any]] =
+    """
+    subSelect :: PersistField a => SqlQuery (SqlExpr (Value a)) -> SqlExpr (Value (Maybe a))
+    -- the first result of a query, as a value
+    """
+    _subquery(query, _maybe_type(_result_type(query)), ._replace(limit=1))
+
+
+#: subSelectMaybe :: PersistField a => SqlQuery (SqlExpr (Value (Maybe a))) -> SqlExpr (Value (Maybe a))
+subSelectMaybe = subSelect
+
+
+def subSelectCount(query: SqlQuery[T.Any]) -> SqlExpr[int] =
+    """
+    subSelectCount :: (Num a, PersistField a) => SqlQuery ignored -> SqlExpr (Value a)
+    -- how many results a query has
+    """
+    _subquery(query.__fmap__(const(countRows)), int)
+
+
+def subSelectUnsafe(query: SqlQuery[SqlExpr[T.Any]]) -> SqlExpr[T.Any] =
+    """
+    subSelectUnsafe :: PersistField a => SqlQuery (SqlExpr (Value a)) -> SqlExpr (Value a)
+    -- subSelect of a query that has exactly one result
+    """
+    _subquery(query, _result_type(query))
+
+
+def exists(query: SqlQuery[T.Any]) -> SqlExpr[bool] =
+    """
+    exists :: SqlQuery () -> SqlExpr (Value Bool)
+    -- whether a query has any results
+    """
+    found = _subquery(query.__fmap__(const(unsafeSqlValue("1"))), bool)
+    SqlExpr(ctx => _around("EXISTS ", found.render(ctx), ""), bool)
+
+
+def notExists(query: SqlQuery[T.Any]) -> SqlExpr[bool] =
+    """
+    notExists :: SqlQuery () -> SqlExpr (Value Bool)
+    """
+    not_(exists(query))
+
+
+data ValueList(render: Render, is_empty: bool):
+    """
+    newtype ValueList a
+    -- what can be on the right of in_: a list, or a query
+    """
+
+
+def valList(xs: T.Any[]) -> ValueList =
+    """
+    valList :: PersistField typ => [typ] -> SqlExpr (ValueList typ)
+    -- (in_ also takes a list itself)
+    """
+    values = list(map(toPersistValue, xs))
+    ValueList(_ => (f"({', '.join('?' for _ in values)})", values), not values)
+
+
+def justList(xs: ValueList) -> ValueList =
+    """
+    justList :: SqlExpr (ValueList typ) -> SqlExpr (ValueList (Maybe typ))
+    """
+    xs
+
+
+def subList_select(query: SqlQuery[SqlExpr[T.Any]]) -> ValueList =
+    """
+    subList_select :: PersistField a => SqlQuery (SqlExpr (Value a)) -> SqlExpr (ValueList a)
+    -- the results of a query (in_ also takes a query itself)
+    """
+    ValueList(_subquery(query, T.Any).render, False)
+
+
+case def _value_list:
+    type(xs: T.Any) -> ValueList
+    case(xs `isinstance` ValueList) = xs
+    case(xs `isinstance` _QUERIES) = subList_select(xs)
+    case(xs) = valList(list(xs))
+
+
+def _membership(op: str, x: T.Any, xs: T.Any, if_empty: str) -> SqlExpr[bool] =
+    found = _value_list(xs)
+    unsafeSqlValue(if_empty, bool) if found.is_empty else (
+        SqlExpr(_all_of("", [_in_parens(_expr(x)), _raw(op), found.render]), bool, False)
+    )
+
+
+def in_(x: T.Any, xs: T.Any) -> SqlExpr[bool] =
+    """
+    in_ :: PersistField typ => SqlExpr (Value typ) -> SqlExpr (ValueList typ) -> SqlExpr (Value Bool)
+    -- x <-. xs is the same
+    """
+    _membership(" IN ", x, xs, "(0=1)")
+
+
+def notIn(x: T.Any, xs: T.Any) -> SqlExpr[bool] =
+    """
+    notIn :: PersistField typ => SqlExpr (Value typ) -> SqlExpr (ValueList typ) -> SqlExpr (Value Bool)
+    -- x /<-. xs is the same
+    """
+    _membership(" NOT IN ", x, xs, "(1=1)")
+
+
+# Running queries:
+
+
+def _select(query: SqlQuery[T.Any]) -> (RowType; SqlBackend -> Clause) =
+    """How to read a query's results, and its SQL."""
+    result, parts = _run_query(query)
+    columns = [column for _, column in _columns(result)]
+    # (nothing, a unit, has no columns, but there's still a row for each)
+    rows = _row_type(result) if columns else RowType(1, (), const(Right(())))
+    (rows, conn => _select_sql(parts, columns, Context(conn, frozenset())))
+
+
+def select(query: SqlQuery[T.Any]) -> SqlPersistT[T.List[T.Any]] =
+    """
+    select :: (SqlSelect a r, MonadIO m) => SqlQuery a -> ReaderT SqlBackend m [r]
+    -- the results of a query, where a table is an Entity, and an expression
+    --  is its value (without Haskell's Value around it)
+    """
+    rows, sql = _select(query)
+    queryRows(rows.parser, sql)
+
+
+def selectOne(query: SqlQuery[T.Any]) -> SqlPersistT[Maybe[T.Any]] =
+    """
+    selectOne :: (SqlSelect a r, MonadIO m) => SqlQuery a -> ReaderT SqlBackend m (Maybe r)
+    -- the first result
+    """
+    select(query.__bind__(result => limit(1).__fmap__(const(result)))).__fmap__(
+        rows => Just(rows[0]) if rows else nothing
+    )
+
+
+def selectSource(query: SqlQuery[T.Any]) -> ConduitT[T.Any, T.Any, Unit] =
+    """
+    selectSource :: (SqlSelect a r, MonadResource m) => SqlQuery a -> ConduitT () r (ReaderT SqlBackend m) ()
+    -- each result, as it's needed
+    """
+    rows, sql = _select(query)
+    conduitQuery(rows.parser, sql)
+
+
+def renderQuerySelect(query: SqlQuery[T.Any]) -> SqlPersistT[Clause] =
+    """
+    renderQuerySelect :: (SqlSelect a r, Monad m) => SqlQuery a -> ReaderT SqlBackend m (Text, [PersistValue])
+    -- the SQL of a query, and its parameters
+    """
+    withBackend(conn => IO.__pure__(_select(query)[1](conn)))
+
+
+def _affected(sql: SqlBackend -> Clause) -> SqlPersistT[int] = withBackend(conn => _execute(conn, *sql(conn)))
+
+
+def _changed_table(render: Render, parts: _Parts, conn: SqlBackend) -> Clause =
+    """The table and conditions of a DELETE or UPDATE."""
+    ctx = Context(conn, parts.used)
+    conds = [_around(" WHERE ", _all_of(" AND ", _conditions(parts.where_))(ctx), "")] if parts.where_ else []
+    _joined("", [render(ctx), *conds])
+
+
+def delete(query: SqlQuery[T.Any]) -> SqlPersistT[Unit] =
+    """
+    delete :: MonadIO m => SqlQuery () -> ReaderT SqlBackend m ()
+    -- the rows of the one table that the query is from, which where_ is true of
+    """
+    deleteCount(query).__fmap__(const(()))
+
+
+def deleteCount(query: SqlQuery[T.Any]) -> SqlPersistT[int] =
+    """
+    deleteCount :: MonadIO m => SqlQuery () -> ReaderT SqlBackend m Int64
+    """
+    _affected(_delete_sql$(query))
+
+
+def _delete_sql(query: SqlQuery[T.Any], conn: SqlBackend) -> Clause:
+    parts = _run_query(query)[1]
+    if len(parts.from_) != 1:
+        raise ValueError(f"delete needs a query from one table, not {len(parts.from_)}")
+    return _around("DELETE FROM ", _changed_table(parts.from_[0], parts, conn), "")
+
+
+def renderQueryDelete(query: SqlQuery[T.Any]) -> SqlPersistT[Clause] =
+    """
+    renderQueryDelete :: (SqlSelect a r, Monad m) => SqlQuery a -> ReaderT SqlBackend m (Text, [PersistValue])
+    """
+    withBackend(conn => IO.__pure__(_delete_sql(query, conn)))
+
+
+def set_(ref: EntityRef[T.Any], updates: Update[T.Any][]) -> SqlQuery[Unit] =
+    """
+    set :: PersistEntity val => SqlExpr (Entity val) -> [SqlExpr (Entity val) -> SqlExpr Update] -> SqlQuery ()
+    -- the changes of update: set_(p, [P.name =. "Ann", P.age +=. 1]), whose
+    --  values can be expressions too
+    """
+    _add(sets=tuple(updates))
+
+
+def update[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlPersistT[Unit] =
+    """
+    update :: (MonadIO m, PersistEntity val) => (SqlExpr (Entity val) -> SqlQuery ()) -> ReaderT SqlBackend m ()
+    -- update(Person, p => set_(p, [P.age =. 18]) `seqM` where_(p.age <. 18))
+    """
+    updateCount(entity, changes).__fmap__(const(()))
+
+
+def updateCount[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlPersistT[int] =
+    """
+    updateCount :: (MonadIO m, PersistEntity val) => (SqlExpr (Entity val) -> SqlQuery ()) -> ReaderT SqlBackend m Int64
+    """
+    _affected(_update_sql$(entity, changes))
+
+
+def _update_sql(entity: T.Any, changes: EntityRef[T.Any] -> SqlQuery[T.Any], conn: SqlBackend) -> Clause:
+    name = entityDef(entity).entityDB
+    parts = _run_query(changes(EntityRef(entity, name)), frozenset([name]))[1]
+    if not parts.sets:
+        raise ValueError("update needs a set_, which says what changes")
+    sets = _all_of(", ", [_set_sql(change) for change in parts.sets])
+    table_and_sets = (def (ctx: Context) => _around(f"UPDATE {conn.connEscape(name)} SET ", sets(ctx), ""))
+    return _changed_table(table_and_sets, parts, conn)
+
+
+def _set_sql(change: Update[T.Any]) -> Render =
+    name = persistFieldDef(change.updateField).fieldDB
+
+    def render(ctx: Context) -> Clause =
+        column = ctx.conn.connEscape(name)
+        _around(
+            f"{column} = {_operator_before(change.updateUpdate, column)}",
+            _in_parens(_expr(change.updateValue))(ctx),
+            "",
+        )
+
+    render
+
+
+case def _operator_before:
+    type(op: PersistUpdate, column: str) -> str
+    case(Assign(), _) = ""
+    case(Add(), column) = column + " + "
+    case(Subtract(), column) = column + " - "
+    case(Multiply(), column) = column + " * "
+    case(Divide(), column) = column + " / "
+
+
+def renderQueryUpdate[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlPersistT[Clause] =
+    """
+    renderQueryUpdate :: (SqlSelect a r, Monad m) => SqlQuery a -> ReaderT SqlBackend m (Text, [PersistValue])
+    """
+    withBackend(conn => IO.__pure__(_update_sql(entity, changes, conn)))
+
+
+def insertSelect(entity: T.Any, query: SqlQuery[T.Any]) -> SqlPersistT[Unit] =
+    """
+    insertSelect :: (MonadIO m, PersistEntity a) => SqlQuery (SqlExpr (Insertion a)) -> ReaderT SqlBackend m ()
+    -- a row for each result of a query, which has a value for each field:
+    --  a query with "return pure((p.name, 0))", where Haskell has
+    --  return (Score <# (p ^. PersonName) <&> val 0)
+    """
+    insertSelectCount(entity, query).__fmap__(const(()))
+
+
+def insertSelectCount(entity: T.Any, query: SqlQuery[T.Any]) -> SqlPersistT[int] =
+    """
+    insertSelectCount :: (MonadIO m, PersistEntity a) => SqlQuery (SqlExpr (Insertion a)) -> ReaderT SqlBackend m Int64
+    """
+    _affected(_insert_sql$(entity, query))
+
+
+def _insert_sql(entity: T.Any, query: SqlQuery[T.Any], conn: SqlBackend) -> Clause:
+    definition = entityDef(entity)
+    rows, sql = _select(query)
+    if rows.columns != len(definition.entityFields):
+        raise ValueError(
+            f"{entity.__name__} has {len(definition.entityFields)} fields, but the query has {rows.columns} columns"
+        )
+    names = ", ".join(conn.connEscape(field.fieldDB) for field in definition.entityFields)
+    return _around(f"INSERT INTO {conn.connEscape(definition.entityDB)}({names}) ", sql(conn), "")
+
+
+def renderQueryInsertInto(entity: T.Any, query: SqlQuery[T.Any]) -> SqlPersistT[Clause] =
+    """
+    renderQueryInsertInto :: (SqlSelect a r, Monad m) => SqlQuery a -> ReaderT SqlBackend m (Text, [PersistValue])
+    """
+    withBackend(conn => IO.__pure__(_insert_sql(entity, query, conn)))
+
+
+def deleteKey(key: Key[T.Any]) -> SqlPersistT[Unit] =
+    """
+    deleteKey :: Key record -> ReaderT backend m ()
+    -- persistent's delete
+    """
+    _persistent_delete(key)
+
+
+__all__ = [
+    "Context",
+    "SqlExpr",
+    "EntityRef",
+    "val",
+    "valkey",
+    "unsafeSqlValue",
+    "unsafeSqlFunction",
+    "unsafeSqlBinOp",
+    "unsafeSqlCastAs",
+    "not_",
+    "between",
+    "isNothing",
+    "isNothing_",
+    "just",
+    "joinV",
+    "withNonNull",
+    "coalesce",
+    "coalesceDefault",
+    "countRows",
+    "count",
+    "countDistinct",
+    "sum_",
+    "min_",
+    "max_",
+    "avg_",
+    "round_",
+    "ceiling_",
+    "floor_",
+    "castNum",
+    "castString",
+    "lower_",
+    "upper_",
+    "trim_",
+    "ltrim_",
+    "rtrim_",
+    "length_",
+    "like",
+    "ilike",
+    "wild",
+    "concat_",
+    "when_",
+    "else_",
+    "case_",
+    "where_",
+    "groupBy",
+    "groupBy_",
+    "having",
+    "OrderBy",
+    "asc",
+    "desc",
+    "orderBy",
+    "limit",
+    "offset",
+    "distinct",
+    "From",
+    "Join",
+    "OnClauseWithoutMatchingJoinException",
+    "table",
+    "from_",
+    "innerJoin",
+    "leftJoin",
+    "rightJoin",
+    "fullOuterJoin",
+    "crossJoin",
+    "on",
+    "SetOperation",
+    "union_",
+    "unionAll_",
+    "except_",
+    "intersect_",
+    "selectQuery",
+    "with_",
+    "withRecursive",
+    "subSelect",
+    "subSelectMaybe",
+    "subSelectCount",
+    "subSelectUnsafe",
+    "exists",
+    "notExists",
+    "ValueList",
+    "valList",
+    "justList",
+    "subList_select",
+    "in_",
+    "notIn",
+    "select",
+    "selectOne",
+    "selectSource",
+    "renderQuerySelect",
+    "delete",
+    "deleteCount",
+    "renderQueryDelete",
+    "set_",
+    "update",
+    "updateCount",
+    "renderQueryUpdate",
+    "insertSelect",
+    "insertSelectCount",
+    "renderQueryInsertInto",
+    "deleteKey",
+    (^.).__name__,
+    (&&.).__name__,
+    (+.).__name__,
+    (-.).__name__,
+    (*.).__name__,
+    (/.).__name__,
+    (++.).__name__,
+    "Clause",
+    "Render",
+    "SqlQuery",
+]

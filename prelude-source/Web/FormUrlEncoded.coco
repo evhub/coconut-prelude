@@ -22,6 +22,7 @@ from prelude.base.instances import defines, method
 from prelude.base.show import ShowS, show, showParen, showString, shows
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
 from prelude.Network.HTTP.Types.URI import urlDecode, urlEncode
+from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts
 from prelude.Web.HttpApiData import parseQueryParam, parseQueryParams, toQueryParam
 
@@ -112,7 +113,7 @@ def urlEncodeAsFormStable(x: T.Any) -> bytes =
     urlEncodeFormStable(toForm(x))
 
 
-def urlDecodeAsForm(tp: T.Any, s: bytes) -> Either[str, T.Any] =
+def urlDecodeAsForm[A](tp: TypeForm[A], s: bytes) -> Either[str, A] =
     """
     urlDecodeAsForm :: FromForm a => ByteString -> Either Text a
     """
@@ -146,21 +147,21 @@ def lookupUnique(key: str, form: Form) -> Either[str, str] =
     lookupMaybe(key, form) `bind` maybe$(Left(f"Could not find key {show(key)}"), Right)
 
 
-def parseAll(tp: T.Any, key: str, form: Form) -> Either[str, T.Any[]] =
+def parseAll[A](tp: TypeForm[A], key: str, form: Form) -> Either[str, A[]] =
     """
     parseAll :: FromHttpApiData v => Text -> Form -> Either Text [v]
     """
     parseQueryParams(tp, lookupAll(key, form))
 
 
-def parseMaybe(tp: T.Any, key: str, form: Form) -> Either[str, Maybe[T.Any]] =
+def parseMaybe[A](tp: TypeForm[A], key: str, form: Form) -> Either[str, Maybe[A]] =
     """
     parseMaybe :: FromHttpApiData v => Text -> Form -> Either Text (Maybe v)
     """
     lookupMaybe(key, form) `bind` parseQueryParams$(tp)
 
 
-def parseUnique(tp: T.Any, key: str, form: Form) -> Either[str, T.Any] =
+def parseUnique[A](tp: TypeForm[A], key: str, form: Form) -> Either[str, A] =
     """
     parseUnique :: FromHttpApiData v => Text -> Form -> Either Text v
     """
@@ -220,7 +221,7 @@ case def _values:
     case(x) = [x]
 
 
-def fromForm(tp: T.Any, form: Form) -> Either[str, T.Any] =
+def fromForm[A](tp: TypeForm[A], form: Form) -> Either[str, A] =
     """
     fromForm :: FromForm a => Form -> Either Text a
     -- tp can be a data type, a dict of lists (T.Dict[str, T.List[int]]), or a
@@ -265,7 +266,7 @@ def toEntriesByKeyStable(key_type: T.Any, value_type: T.Any, form: Form) -> Eith
     \fmap(entries => sorted(entries, key=.[0]), toEntriesByKey(key_type, value_type, form))
 
 
-def genericFromForm(opts: FormOptions, tp: T.Any, form: Form) -> Either[str, T.Any] =
+def genericFromForm[A](opts: FormOptions, tp: TypeForm[A], form: Form) -> Either[str, A] =
     """
     genericFromForm :: (Generic a, GFromForm a (Rep a)) => FormOptions -> Form -> Either Text a
     -- a field that has a default needn't be there, unlike in Haskell

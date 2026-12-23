@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfdbc4abf
+# __coconut_hash__ = 0xe4132287
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -162,27 +162,27 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLeapYear)  #37 (line in Cocon
 
 
 if TYPE_CHECKING:  #44 (line in Coconut source)
-    Year = _coconut.TypeAliasType("Year", 'int')  #44 (line in Coconut source)
+    Year = _coconut.TypeAliasType("Year", 'int')  # type: _coconut.typing.TypeAlias  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
     Year = _coconut_type_alias('Year', 'int', _coconut.globals())  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #45 (line in Coconut source)
-    MonthOfYear = _coconut.TypeAliasType("MonthOfYear", 'int')  #45 (line in Coconut source)
+    MonthOfYear = _coconut.TypeAliasType("MonthOfYear", 'int')  # type: _coconut.typing.TypeAlias  #45 (line in Coconut source)
 else:  #45 (line in Coconut source)
     MonthOfYear = _coconut_type_alias('MonthOfYear', 'int', _coconut.globals())  #45 (line in Coconut source)
 
 if TYPE_CHECKING:  #46 (line in Coconut source)
-    DayOfMonth = _coconut.TypeAliasType("DayOfMonth", 'int')  #46 (line in Coconut source)
+    DayOfMonth = _coconut.TypeAliasType("DayOfMonth", 'int')  # type: _coconut.typing.TypeAlias  #46 (line in Coconut source)
 else:  #46 (line in Coconut source)
     DayOfMonth = _coconut_type_alias('DayOfMonth', 'int', _coconut.globals())  #46 (line in Coconut source)
 
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    DayOfYear = _coconut.TypeAliasType("DayOfYear", 'int')  #47 (line in Coconut source)
+    DayOfYear = _coconut.TypeAliasType("DayOfYear", 'int')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
     DayOfYear = _coconut_type_alias('DayOfYear', 'int', _coconut.globals())  #47 (line in Coconut source)
 
 if TYPE_CHECKING:  #48 (line in Coconut source)
-    WeekOfYear = _coconut.TypeAliasType("WeekOfYear", 'int')  #48 (line in Coconut source)
+    WeekOfYear = _coconut.TypeAliasType("WeekOfYear", 'int')  # type: _coconut.typing.TypeAlias  #48 (line in Coconut source)
 else:  #48 (line in Coconut source)
     WeekOfYear = _coconut_type_alias('WeekOfYear', 'int', _coconut.globals())  #48 (line in Coconut source)
 

@@ -10,6 +10,8 @@ Complete programs that use the prelude:
   limits, and a pool of workers (UnliftIO)
 - links: a link shortener, as a web application (Scotty) with a page, a JSON API,
   and a database (SQLite.Simple)
+- library: a library's books and loans, in a database (Persist, Esqueleto,
+  Options.Applicative)
 - todo: a to-do list, whose server and client are made from one API (Servant)
 - checks: a runner of checks (Tasty and others)
 - chat: a chat room (WebSockets, STM)

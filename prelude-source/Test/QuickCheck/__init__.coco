@@ -33,6 +33,7 @@ import builtins as _builtins
 import collections.abc as _abc
 
 from prelude.base.instances import defines, method
+from prelude.typevars import TypeForm
 from prelude.util import type_parts, field_types, _union_variants
 from prelude.base.classes import Monadic, asActionOf, \fmap
 from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, maybe
@@ -250,7 +251,7 @@ def _arbitrary_union(union: T.Any, args: T.Tuple[T.Any, ...]) -> Gen =
         ]
 
 
-def arbitrary(tp: T.Any = int) -> Gen[T.Any] =
+def arbitrary[A](tp: TypeForm[A] = int) -> Gen[A] =
     """
     arbitrary :: Arbitrary a => Gen a
     -- the generator for a type: int, float, bool, str, list[a], tuple[a, b],
@@ -308,7 +309,7 @@ case def _arbitrary_as:
         raise TypeError("no Arbitrary instance for " + repr(tp))
 
 
-def vector(tp: T.Any, k: int) -> Gen[T.List[T.Any]] =
+def vector[A](tp: TypeForm[A], k: int) -> Gen[T.List[A]] =
     """
     vector :: Arbitrary a => Int -> Gen [a]
     """
@@ -366,7 +367,7 @@ def _shrink_tuple(
     (xs[:i] + (y,) + xs[i + 1 :] for i, (x, shr) in enumerate(zip(xs, shrinkers)) for y in shr(x))
 
 
-def shrink(tp: T.Any, x: T.Any) -> T.Any$[] =
+def shrink[A](tp: T.Any, x: A) -> A$[] =
     """
     shrink :: Arbitrary a => a -> [a]
     -- smaller values than x of type tp, simplest first
@@ -431,7 +432,7 @@ data Positive[A](getPositive: A):
         suchThat(arbitrary(tp) |> fmap$(abs), (.>0)) |> fmap$(Positive)
 
     def __shrink__(self, tp: T.Any = int) -> Positive$[] =
-        (Positive(y) for y in shrink(tp, self.getPositive) if y > 0)
+        (Positive(y) for y in shrink(tp, T.cast(T.Any, self.getPositive)) if y > 0)
 
 
 data NonNegative[A](getNonNegative: A):
@@ -444,7 +445,7 @@ data NonNegative[A](getNonNegative: A):
         arbitrary(tp) |> fmap$(abs ..> NonNegative)
 
     def __shrink__(self, tp: T.Any = int) -> NonNegative$[] =
-        (NonNegative(y) for y in shrink(tp, self.getNonNegative) if y >= 0)
+        (NonNegative(y) for y in shrink(tp, T.cast(T.Any, self.getNonNegative)) if y >= 0)
 
 
 data NonZero[A](getNonZero: A):
@@ -1084,7 +1085,7 @@ def chooseEnum(bounds: (T.Any; T.Any)) -> Gen[T.Any] =
     elements(list(enumFromTo(*bounds)))
 
 
-def chooseAny(tp: T.Any) -> Gen[T.Any] =
+def chooseAny[A](tp: TypeForm[A]) -> Gen[A] =
     """
     chooseAny :: Random a => Gen a
     -- from System.Random's random, so (unlike arbitrary) whatever the size
@@ -1151,14 +1152,14 @@ def _infinite_list[A](g: Gen[A], n: int, seed: int) -> A$[] =
         rng = _random.Random(seed)
 
 
-def infiniteList(tp: T.Any = int) -> Gen[T.Any$[]] =
+def infiniteList[A](tp: TypeForm[A] = int) -> Gen[A$[]] =
     """
     infiniteList :: Arbitrary a => Gen [a]
     """
     infiniteListOf(arbitrary(tp))
 
 
-def orderedList(tp: T.Any = int) -> Gen[T.List[T.Any]] =
+def orderedList[A](tp: TypeForm[A] = int) -> Gen[T.List[A]] =
     """
     orderedList :: (Ord a, Arbitrary a) => Gen [a]
     """
@@ -1175,14 +1176,14 @@ arbitrarySizedNatural: Gen[int] = Gen((n, r) => r.randint(0, n))
 arbitrarySizedFractional: Gen[float] = Gen((n, r) => r.uniform(-n, n))
 
 
-def arbitraryBoundedEnum(tp: T.Any) -> Gen[T.Any] =
+def arbitraryBoundedEnum[A](tp: TypeForm[A]) -> Gen[A] =
     """
     arbitraryBoundedEnum :: (Bounded a, Enum a) => Gen a
     """
     chooseEnum((minBound(tp), maxBound(tp)))
 
 
-def arbitraryBoundedIntegral(tp: T.Any) -> Gen[T.Any] =
+def arbitraryBoundedIntegral[A <: int](tp: type[A]) -> Gen[A] =
     """
     arbitraryBoundedIntegral :: (Bounded a, Integral a) => Gen a
     -- e.g. for the types of Data.Int and Data.Word
@@ -1224,7 +1225,7 @@ def shrinkMapBy[A, B](to: A -> B, back: B -> A, shrinker: A -> A$[], x: B) -> B$
     shrinker(back(x)) |> _builtins.map$(to)
 
 
-def shrinkMap(to: T.Any -> T.Any, back: T.Any -> T.Any, tp: T.Any, x: T.Any) -> T.Any$[] =
+def shrinkMap[A, B](to: A -> B, back: B -> A, tp: TypeForm[A], x: B) -> B$[] =
     """
     shrinkMap :: Arbitrary a => (a -> b) -> (b -> a) -> b -> [b]
     -- shrinkMapBy with the shrink of tp
@@ -1353,7 +1354,7 @@ data Negative[A](getNegative: A):
         suchThat(arbitrary(tp) |> fmap$(x => -abs(x)), (.<0)) |> fmap$(Negative)
 
     def __shrink__(self, tp: T.Any = int) -> Negative$[] =
-        (Negative(y) for y in shrink(tp, self.getNegative) if y < 0)
+        (Negative(y) for y in shrink(tp, T.cast(T.Any, self.getNegative)) if y < 0)
 
 
 data NonPositive[A](getNonPositive: A):
@@ -1366,7 +1367,7 @@ data NonPositive[A](getNonPositive: A):
         arbitrary(tp) |> fmap$(x => NonPositive(-abs(x)))
 
     def __shrink__(self, tp: T.Any = int) -> NonPositive$[] =
-        (NonPositive(y) for y in shrink(tp, self.getNonPositive) if y <= 0)
+        (NonPositive(y) for y in shrink(tp, T.cast(T.Any, self.getNonPositive)) if y <= 0)
 
 
 data Blind[A](getBlind: A):

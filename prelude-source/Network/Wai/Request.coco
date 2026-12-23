@@ -10,7 +10,7 @@ from prelude.Data.CaseInsensitive import mk
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
 from prelude.Data.List import lookup
 from prelude.Network.HTTP.Types.Header import hHost
-from prelude.Network.Wai import KnownLength, Request
+from prelude.Network.Wai.Internal import KnownLength, Request
 
 
 def appearsSecure(req: Request) -> bool =

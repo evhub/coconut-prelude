@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfad258dc
+# __coconut_hash__ = 0xdd31c11f
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/Check.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ unpack makes by itself), and for whether every system can read them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -123,7 +123,7 @@ from prelude.Codec.Archive.Tar.Types import mapEntries  #17 (line in Coconut sou
 
 #: an entry whose whole paths are known, as checks get it
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    CheckedEntry = _coconut.TypeAliasType("CheckedEntry", 'GenEntry[bytes, str, str]')  #36 (line in Coconut source)
+    CheckedEntry = _coconut.TypeAliasType("CheckedEntry", 'GenEntry[bytes, str, str]')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     CheckedEntry = _coconut_type_alias('CheckedEntry', 'GenEntry[bytes, str, str]', _coconut.globals())  #36 (line in Coconut source)
 
@@ -131,7 +131,7 @@ else:  #36 (line in Coconut source)
 _coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #38 (line in Coconut source)
 _coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #38 (line in Coconut source)
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    _Checked = _coconut.TypeAliasType("_Checked", 'GenEntries[CheckedEntry, Either[Either[_coconut_typevar_E_0, DecodeLongNamesError], _coconut_typevar_F_0]]', type_params=(_coconut_typevar_E_0, _coconut_typevar_F_0,))  #38 (line in Coconut source)
+    _Checked = _coconut.TypeAliasType("_Checked", 'GenEntries[CheckedEntry, Either[Either[_coconut_typevar_E_0, DecodeLongNamesError], _coconut_typevar_F_0]]', type_params=(_coconut_typevar_E_0, _coconut_typevar_F_0,))  # type: _coconut.typing.TypeAlias  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     _Checked = _coconut_type_alias('_Checked', 'GenEntries[CheckedEntry, Either[Either[_coconut_typevar_E_0, DecodeLongNamesError], _coconut_typevar_F_0]]', _coconut.globals(), None, None, (_coconut_typevar_E_0, _coconut_typevar_F_0,))  #38 (line in Coconut source)
 

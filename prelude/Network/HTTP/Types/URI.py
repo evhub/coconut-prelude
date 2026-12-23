@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9177c271
+# __coconut_hash__ = 0x5fee1dcb
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/URI.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,9 +25,9 @@ what the Maybe is for. In a SimpleQuery, they're the same.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -105,31 +105,31 @@ from prelude.util import deriving  #20 (line in Coconut source)
 
 #: type QueryItem = (ByteString, Maybe ByteString)
 if TYPE_CHECKING:  #24 (line in Coconut source)
-    QueryItem = _coconut.TypeAliasType("QueryItem", '(_coconut.typing.Tuple[bytes, Maybe[bytes]])')  #24 (line in Coconut source)
+    QueryItem = _coconut.TypeAliasType("QueryItem", '(_coconut.typing.Tuple[bytes, Maybe[bytes]])')  # type: _coconut.typing.TypeAlias  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
     QueryItem = _coconut_type_alias('QueryItem', '(_coconut.typing.Tuple[bytes, Maybe[bytes]])', _coconut.globals())  #24 (line in Coconut source)
 
 #: type Query = [QueryItem]
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    Query = _coconut.TypeAliasType("Query", '_coconut.typing.Sequence[QueryItem]')  #26 (line in Coconut source)
+    Query = _coconut.TypeAliasType("Query", '_coconut.typing.Sequence[QueryItem]')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
     Query = _coconut_type_alias('Query', '_coconut.typing.Sequence[QueryItem]', _coconut.globals())  #26 (line in Coconut source)
 
 #: type QueryText = [(Text, Maybe Text)]
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    QueryText = _coconut.TypeAliasType("QueryText", '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, Maybe[str]])]')  #28 (line in Coconut source)
+    QueryText = _coconut.TypeAliasType("QueryText", '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, Maybe[str]])]')  # type: _coconut.typing.TypeAlias  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     QueryText = _coconut_type_alias('QueryText', '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, Maybe[str]])]', _coconut.globals())  #28 (line in Coconut source)
 
 #: type SimpleQueryItem = (ByteString, ByteString)
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    SimpleQueryItem = _coconut.TypeAliasType("SimpleQueryItem", '(_coconut.typing.Tuple[bytes, bytes])')  #30 (line in Coconut source)
+    SimpleQueryItem = _coconut.TypeAliasType("SimpleQueryItem", '(_coconut.typing.Tuple[bytes, bytes])')  # type: _coconut.typing.TypeAlias  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     SimpleQueryItem = _coconut_type_alias('SimpleQueryItem', '(_coconut.typing.Tuple[bytes, bytes])', _coconut.globals())  #30 (line in Coconut source)
 
 #: type SimpleQuery = [SimpleQueryItem]
 if TYPE_CHECKING:  #32 (line in Coconut source)
-    SimpleQuery = _coconut.TypeAliasType("SimpleQuery", '_coconut.typing.Sequence[SimpleQueryItem]')  #32 (line in Coconut source)
+    SimpleQuery = _coconut.TypeAliasType("SimpleQuery", '_coconut.typing.Sequence[SimpleQueryItem]')  # type: _coconut.typing.TypeAlias  #32 (line in Coconut source)
 else:  #32 (line in Coconut source)
     SimpleQuery = _coconut_type_alias('SimpleQuery', '_coconut.typing.Sequence[SimpleQueryItem]', _coconut.globals())  #32 (line in Coconut source)
 
@@ -204,13 +204,13 @@ deriving("Ord")(EscapeItem)  #44 (line in Coconut source)
 
 #: type PartialEscapeQueryItem = (ByteString, [EscapeItem])
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    PartialEscapeQueryItem = _coconut.TypeAliasType("PartialEscapeQueryItem", '(_coconut.typing.Tuple[bytes, _coconut.typing.Sequence[EscapeItem]])')  #47 (line in Coconut source)
+    PartialEscapeQueryItem = _coconut.TypeAliasType("PartialEscapeQueryItem", '(_coconut.typing.Tuple[bytes, _coconut.typing.Sequence[EscapeItem]])')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
     PartialEscapeQueryItem = _coconut_type_alias('PartialEscapeQueryItem', '(_coconut.typing.Tuple[bytes, _coconut.typing.Sequence[EscapeItem]])', _coconut.globals())  #47 (line in Coconut source)
 
 #: type PartialEscapeQuery = [PartialEscapeQueryItem]
 if TYPE_CHECKING:  #49 (line in Coconut source)
-    PartialEscapeQuery = _coconut.TypeAliasType("PartialEscapeQuery", '_coconut.typing.Sequence[PartialEscapeQueryItem]')  #49 (line in Coconut source)
+    PartialEscapeQuery = _coconut.TypeAliasType("PartialEscapeQuery", '_coconut.typing.Sequence[PartialEscapeQueryItem]')  # type: _coconut.typing.TypeAlias  #49 (line in Coconut source)
 else:  #49 (line in Coconut source)
     PartialEscapeQuery = _coconut_type_alias('PartialEscapeQuery', '_coconut.typing.Sequence[PartialEscapeQueryItem]', _coconut.globals())  #49 (line in Coconut source)
 

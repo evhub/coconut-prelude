@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbce8ffe6
+# __coconut_hash__ = 0xce3c3c58
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadPrec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ combinators:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -116,7 +116,7 @@ from prelude.Text.ParserCombinators.ReadP import readS_to_P  #26 (line in Coconu
 
 #: type Prec = Int
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    Prec = _coconut.TypeAliasType("Prec", 'int')  #30 (line in Coconut source)
+    Prec = _coconut.TypeAliasType("Prec", 'int')  # type: _coconut.typing.TypeAlias  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     Prec = _coconut_type_alias('Prec', 'int', _coconut.globals())  #30 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c41a3a3
+# __coconut_hash__ = 0x4ea3c4b2
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/tests/test_smallcheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -268,392 +268,370 @@ class Even(_coconut.typing.NamedTuple("Even", [("n", 'int')])):  #39 (line in Co
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('n',))  #41 (line in Coconut source)
 
 if TYPE_CHECKING:  #44 (line in Coconut source)
-    Bools = _coconut.TypeAliasType("Bools", 'T.List[bool]')  #44 (line in Coconut source)
+    Bools = _coconut.TypeAliasType("Bools", 'T.List[bool]')  # type: _coconut.typing.TypeAlias  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
     Bools = _coconut_type_alias('Bools', 'T.List[bool]', _coconut.globals())  #44 (line in Coconut source)
 
-if TYPE_CHECKING:  #45 (line in Coconut source)
-    Table = _coconut.TypeAliasType("Table", 'T.Mapping[bool, int]')  #45 (line in Coconut source)
-else:  #45 (line in Coconut source)
-    Table = _coconut_type_alias('Table', 'T.Mapping[bool, int]', _coconut.globals())  #45 (line in Coconut source)
-
-if TYPE_CHECKING:  #46 (line in Coconut source)
-    BoolFunction = _coconut.TypeAliasType("BoolFunction", '_coconut.typing.Callable[[bool], bool]')  #46 (line in Coconut source)
-else:  #46 (line in Coconut source)
-    BoolFunction = _coconut_type_alias('BoolFunction', '_coconut.typing.Callable[[bool], bool]', _coconut.globals())  #46 (line in Coconut source)
-
-if TYPE_CHECKING:  #47 (line in Coconut source)
-    BoolOperator = _coconut.TypeAliasType("BoolOperator", '_coconut.typing.Callable[[bool, bool], bool]')  #47 (line in Coconut source)
-else:  #47 (line in Coconut source)
-    BoolOperator = _coconut_type_alias('BoolOperator', '_coconut.typing.Callable[[bool, bool], bool]', _coconut.globals())  #47 (line in Coconut source)
-
-if TYPE_CHECKING:  #48 (line in Coconut source)
-    Curried = _coconut.TypeAliasType("Curried", '_coconut.typing.Callable[[bool, int], int]')  #48 (line in Coconut source)
-else:  #48 (line in Coconut source)
-    Curried = _coconut_type_alias('Curried', '_coconut.typing.Callable[[bool, int], int]', _coconut.globals())  #48 (line in Coconut source)
-
-if TYPE_CHECKING:  #49 (line in Coconut source)
-    Higher = _coconut.TypeAliasType("Higher", '_coconut.typing.Callable[[_coconut.typing.Callable[[bool], bool]], bool]')  #49 (line in Coconut source)
-else:  #49 (line in Coconut source)
-    Higher = _coconut_type_alias('Higher', '_coconut.typing.Callable[[_coconut.typing.Callable[[bool], bool]], bool]', _coconut.globals())  #49 (line in Coconut source)
-
-if TYPE_CHECKING:  #50 (line in Coconut source)
-    Constant = _coconut.TypeAliasType("Constant", '_coconut.typing.Callable[[], bool]')  #50 (line in Coconut source)
-else:  #50 (line in Coconut source)
-    Constant = _coconut_type_alias('Constant', '_coconut.typing.Callable[[], bool]', _coconut.globals())  #50 (line in Coconut source)
 
 
-
-@pytest.mark.parametrize("depth, tp, expected", [  #53 (line in Coconut source)
-    (0, int, [0,]),  #54 (line in Coconut source)
-    (2, int, [0, 1, -1, 2, -2]),  #55 (line in Coconut source)
-    (2, Natural, [0, 1, 2]),  #56 (line in Coconut source)
-    (2, Word8, [0, 1, 2]),  #57 (line in Coconut source)
-    (1, Int8, [0, 1, -1]),  #58 (line in Coconut source)
-    (0, bool, []),  #59 (line in Coconut source)
-    (1, bool, [True, False]),  #60 (line in Coconut source)
-    (5, None, [None,]),  #61 (line in Coconut source)
-    (2, Char, ["a", "b", "c"]),  #62 (line in Coconut source)
-    (2, str, ["", "a", "b"]),  #63 (line in Coconut source)
-    (2, Bools, [[], [True,], [False,]]),  #64 (line in Coconut source)
-    (3, Bools, [[], [True,], [False,], [True, True], [False, True], [True, False], [False, False]]),  #65 (line in Coconut source)
-    (2, T.Tuple[bool, ...], [(), (True,), (False,)]),  #66 (line in Coconut source)
-    (2, T.Tuple[int, bool], [(0, True), (1, True), (0, False), (-1, True), (1, False), (-1, False)]),  #67 (line in Coconut source)
-    (2, Maybe[int], [nothing, Just(0), Just(1), Just(-1)]),  #68 (line in Coconut source)
-    (2, Either[bool, int], [Left(True), Right(0), Left(False), Right(1), Right(-1)]),  #69 (line in Coconut source)
-    (2, T.Optional[bool], [True, None, False]),  #70 (line in Coconut source)
-    (3, T.FrozenSet[bool], [frozenset(), frozenset([True,]), frozenset([False,]), frozenset([True, False])]),  #71 (line in Coconut source)
-    (3, Table, [{}, {True: 0}, {False: 0}, {True: 1}, {False: 1}, {True: -1}, {False: -1}]),  #72 (line in Coconut source)
-    (3, float, [0.0, 1.0, -1.0, 2.0, 0.5, -2.0, 4.0, 0.25, -0.5, -4.0, -0.25]),  #73 (line in Coconut source)
-    (2, Fraction, [0, 1, -1]),  #74 (line in Coconut source)
-    (2, Positive[int], [Positive(1), Positive(2)]),  #75 (line in Coconut source)
-    (1, NonNegative[int], [NonNegative(0), NonNegative(1)]),  #76 (line in Coconut source)
-    (2, NonEmpty[bool], [NonEmpty([True,]), NonEmpty([False,])]),  #77 (line in Coconut source)
-    (2, ListNonEmpty[bool], [ListNonEmpty(True, ()), ListNonEmpty(False, ())]),  #78 (line in Coconut source)
-    (3, Void, []),  #79 (line in Coconut source)
-    (1, Even, [Even(0), Even(2), Even(-2)])])  #80 (line in Coconut source)
-def test_values(depth: int, tp: T.Any, expected: T.List[T.Any]) -> None:  #82 (line in Coconut source)
-    found = listSeries(depth, tp)  #83 (line in Coconut source)
-    assert found == expected, _coconut_assert_msg('found == expected', 'found', found, 'expected', expected)  #84 (line in Coconut source)
-    assert list(map(type, found)) == list(map(type, expected)) or tp in (Natural, Word8, Int8, Fraction, Table)  #85 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #53 (line in Coconut source)
+@pytest.mark.parametrize("depth, tp, expected", [  #47 (line in Coconut source)
+    (0, int, [0,]),  #48 (line in Coconut source)
+    (2, int, [0, 1, -1, 2, -2]),  #49 (line in Coconut source)
+    (2, Natural, [0, 1, 2]),  #50 (line in Coconut source)
+    (2, Word8, [0, 1, 2]),  #51 (line in Coconut source)
+    (1, Int8, [0, 1, -1]),  #52 (line in Coconut source)
+    (0, bool, []),  #53 (line in Coconut source)
+    (1, bool, [True, False]),  #54 (line in Coconut source)
+    (5, None, [None,]),  #55 (line in Coconut source)
+    (2, Char, ["a", "b", "c"]),  #56 (line in Coconut source)
+    (2, str, ["", "a", "b"]),  #57 (line in Coconut source)
+    (2, Bools, [[], [True,], [False,]]),  #58 (line in Coconut source)
+    (3, Bools, [[], [True,], [False,], [True, True], [False, True], [True, False], [False, False]]),  #59 (line in Coconut source)
+    (2, T.Tuple[bool, ...], [(), (True,), (False,)]),  #60 (line in Coconut source)
+    (2, T.Tuple[int, bool], [(0, True), (1, True), (0, False), (-1, True), (1, False), (-1, False)]),  #61 (line in Coconut source)
+    (2, Maybe[int], [nothing, Just(0), Just(1), Just(-1)]),  #62 (line in Coconut source)
+    (2, Either[bool, int], [Left(True), Right(0), Left(False), Right(1), Right(-1)]),  #63 (line in Coconut source)
+    (2, T.Optional[bool], [True, None, False]),  #64 (line in Coconut source)
+    (3, T.FrozenSet[bool], [frozenset(), frozenset([True,]), frozenset([False,]), frozenset([True, False])]),  #65 (line in Coconut source)
+    (3, T.Mapping[bool, int], [{}, {True: 0}, {False: 0}, {True: 1}, {False: 1}, {True: -1}, {False: -1}]),  #66 (line in Coconut source)
+    (3, float, [0.0, 1.0, -1.0, 2.0, 0.5, -2.0, 4.0, 0.25, -0.5, -4.0, -0.25]),  #67 (line in Coconut source)
+    (2, Fraction, [0, 1, -1]),  #68 (line in Coconut source)
+    (2, Positive[int], [Positive(1), Positive(2)]),  #69 (line in Coconut source)
+    (1, NonNegative[int], [NonNegative(0), NonNegative(1)]),  #70 (line in Coconut source)
+    (2, NonEmpty[bool], [NonEmpty([True,]), NonEmpty([False,])]),  #71 (line in Coconut source)
+    (2, ListNonEmpty[bool], [ListNonEmpty(True, ()), ListNonEmpty(False, ())]),  #72 (line in Coconut source)
+    (3, Void, []),  #73 (line in Coconut source)
+    (1, Even, [Even(0), Even(2), Even(-2)])])  #74 (line in Coconut source)
+def test_values(depth: int, tp: T.Any, expected: T.List[T.Any]) -> None:  #76 (line in Coconut source)
+    found = listSeries(depth, tp)  #77 (line in Coconut source)
+    assert found == expected, _coconut_assert_msg('found == expected', 'found', found, 'expected', expected)  #78 (line in Coconut source)
+    assert list(map(type, found)) == list(map(type, expected)) or tp in (  #79 (line in Coconut source)
+        Natural, Word8, Int8, Fraction, T.Mapping[bool, int])  #80 (line in Coconut source)
 
 
-def test_recursive() -> None:  #88 (line in Coconut source)
-    shapes = listSeries(3, Shape)  #89 (line in Coconut source)
-    assert shapes[:3] == [Dot(), Box(0), Pair(Dot(), Dot())]  #90 (line in Coconut source)
-    assert len(shapes) == len(set(shapes))  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #47 (line in Coconut source)
+
+
+def test_recursive() -> None:  #84 (line in Coconut source)
+    shapes = listSeries(3, Shape)  #85 (line in Coconut source)
+    assert shapes[:3] == [Dot(), Box(0), Pair(Dot(), Dot())]  #86 (line in Coconut source)
+    assert len(shapes) == len(set(shapes))  #87 (line in Coconut source)
 # Dot, Box of -2 to 2, and pairs of the shapes up to depth 2
-    smaller = listSeries(2, Shape)  #93 (line in Coconut source)
-    assert set(shapes) == {Dot(), *map(Box, range(-2, 3)), *(Pair(a, b) for a in smaller for b in smaller)}  #94 (line in Coconut source)
+    smaller = listSeries(2, Shape)  #89 (line in Coconut source)
+    assert set(shapes) == {Dot(), *map(Box, range(-2, 3)), *(Pair(a, b) for a in smaller for b in smaller)}  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_recursive)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_recursive)  #84 (line in Coconut source)
 
 
-@pytest.mark.parametrize("depth, tp, size, xs", [  #97 (line in Coconut source)
-    (2, bool, 4, [True, False]),  #98 (line in Coconut source)
-    (3, Maybe[bool], 8, [Just(True), Just(False), nothing]),  #99 (line in Coconut source)
-    (1, Bools, 2**5, listSeries(3, Bools)),  #101 (line in Coconut source)
-    (2, int, 2**7, range(-4, 5)),  #103 (line in Coconut source)
-    (3, T.Tuple[bool, bool], 16, [(a, b) for a in (True, False) for b in (True, False)]),  #104 (line in Coconut source)
-    (1, Shape, None, [Dot(), Box(0), Box(1), Pair(Dot(), Box(1))]),  #105 (line in Coconut source)
-    (2, str, None, ["", "a", "b", "ab"]),  #106 (line in Coconut source)
-    (2, float, None, [0.0, 1.0, 0.5]),  #107 (line in Coconut source)
-    (2, T.Optional[int], None, [None, 0, 1]),  #108 (line in Coconut source)
-    (2, T.FrozenSet[bool], None, [frozenset(), frozenset([True,])])])  #109 (line in Coconut source)
-def test_functions(depth: int, tp: T.Any, size: _coconut.typing.Optional[int], xs: _coconut.typing.Iterable[T.Any]) -> None:  #111 (line in Coconut source)
-    functions = valuesOf(depth, limit(150, series(T.Callable[[tp,], bool])))  #112 (line in Coconut source)
-    tables = {tuple((func(x) for x in xs)) for func in functions}  #113 (line in Coconut source)
+@pytest.mark.parametrize("depth, tp, size, xs", [  #93 (line in Coconut source)
+    (2, bool, 4, [True, False]),  #94 (line in Coconut source)
+    (3, Maybe[bool], 8, [Just(True), Just(False), nothing]),  #95 (line in Coconut source)
+    (1, Bools, 2**5, listSeries(3, Bools)),  #97 (line in Coconut source)
+    (2, int, 2**7, range(-4, 5)),  #99 (line in Coconut source)
+    (3, T.Tuple[bool, bool], 16, [(a, b) for a in (True, False) for b in (True, False)]),  #100 (line in Coconut source)
+    (1, Shape, None, [Dot(), Box(0), Box(1), Pair(Dot(), Box(1))]),  #101 (line in Coconut source)
+    (2, str, None, ["", "a", "b", "ab"]),  #102 (line in Coconut source)
+    (2, float, None, [0.0, 1.0, 0.5]),  #103 (line in Coconut source)
+    (2, T.Optional[int], None, [None, 0, 1]),  #104 (line in Coconut source)
+    (2, T.FrozenSet[bool], None, [frozenset(), frozenset([True,])])])  #105 (line in Coconut source)
+def test_functions(depth: int, tp: T.Any, size: _coconut.typing.Optional[int], xs: _coconut.typing.Iterable[T.Any]) -> None:  #107 (line in Coconut source)
+    functions = valuesOf(depth, limit(150, series(T.cast(T.Any, T.Callable)[[tp,], bool])))  #108 (line in Coconut source)
+    tables = {tuple((func(x) for x in xs)) for func in functions}  #109 (line in Coconut source)
 # (each function is there only once)
-    assert size is None or len(functions) == len(tables) == size  #115 (line in Coconut source)
-    assert len(tables) > 1 and all(((isinstance)(result, bool) for table in tables for result in table))  #116 (line in Coconut source)
+    assert size is None or len(functions) == len(tables) == size  #111 (line in Coconut source)
+    assert len(tables) > 1 and all(((isinstance)(result, bool) for table in tables for result in table))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #93 (line in Coconut source)
 
 
-def test_functions_of_functions() -> None:  #119 (line in Coconut source)
-    assert (  #120 (line in Coconut source)
-        len({(f(True, True), f(True, False), f(False, True), f(False, False)) for f in listSeries(2, BoolOperator)})  #121 (line in Coconut source)
-        == 16)  #122 (line in Coconut source)
-    assert len({tuple((h(f) for f in ((_coconut.operator.not_), ident))) for h in listSeries(2, Higher)}) == 4  #124 (line in Coconut source)
-    assert [f() for f in listSeries(1, Constant)] == [True, False]  #125 (line in Coconut source)
+def test_functions_of_functions() -> None:  #115 (line in Coconut source)
+    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[bool, bool], bool]  #116 (line in Coconut source)
+    assert (  #116 (line in Coconut source)
+        len({  #117 (line in Coconut source)
+                (f(True, True), f(True, False), f(False, True), f(False, False))  #119 (line in Coconut source)
+                for f in listSeries(2, _coconut.Annotated['_coconut.typing.Callable[[bool, bool], bool]', _coconut_type_expr_0])})  #120 (line in Coconut source)
+        == 16)  #123 (line in Coconut source)
+    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[_coconut.typing.Callable[[bool], bool]], bool]  #125 (line in Coconut source)
+    assert len({tuple((h(f) for f in ((_coconut.operator.not_), ident))) for h in listSeries(2, _coconut.Annotated['_coconut.typing.Callable[[_coconut.typing.Callable[[bool], bool]], bool]', _coconut_type_expr_1])}) == 4  #125 (line in Coconut source)
+    _coconut_type_expr_2 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[], bool]  #126 (line in Coconut source)
+    assert [f() for f in listSeries(1, _coconut.Annotated['_coconut.typing.Callable[[], bool]', _coconut_type_expr_2])] == [True, False]  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions_of_functions)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions_of_functions)  #115 (line in Coconut source)
 
 
-def test_show_function() -> None:  #128 (line in Coconut source)
-    assert (list)((map)(show, listSeries(1, BoolFunction))) == [  #129 (line in Coconut source)
-        "{True->True;False->True}",  #130 (line in Coconut source)
-        "{True->False;False->True}",  #131 (line in Coconut source)
-        "{True->True;False->False}",  #132 (line in Coconut source)
-        "{True->False;False->False}"]  #133 (line in Coconut source)
-    assert show(listSeries(1, Curried)[0]) == (  #135 (line in Coconut source)
-        "True->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\nFalse->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\n")  #136 (line in Coconut source)
+def test_show_function() -> None:  #129 (line in Coconut source)
+    _coconut_type_expr_3 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[bool], bool]  #130 (line in Coconut source)
+    assert (list)((map)(show, listSeries(1, _coconut.Annotated['_coconut.typing.Callable[[bool], bool]', _coconut_type_expr_3]))) == [  #130 (line in Coconut source)
+        "{True->True;False->True}",  #131 (line in Coconut source)
+        "{True->False;False->True}",  #132 (line in Coconut source)
+        "{True->True;False->False}",  #133 (line in Coconut source)
+        "{True->False;False->False}"]  #134 (line in Coconut source)
+    _coconut_type_expr_4 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[bool, int], int]  #136 (line in Coconut source)
+    assert show(listSeries(1, _coconut.Annotated['_coconut.typing.Callable[[bool, int], int]', _coconut_type_expr_4])[0]) == (  #136 (line in Coconut source)
+        "True->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\nFalse->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\n")  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_show_function)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_show_function)  #129 (line in Coconut source)
 
 
-def test_series() -> None:  #140 (line in Coconut source)
-    small = generate(lambda d: range(d))  #141 (line in Coconut source)
-    assert valuesOf(3, small) == [0, 1, 2]  #142 (line in Coconut source)
-    assert valuesOf(3, getDepth) == [3,]  #143 (line in Coconut source)
-    assert valuesOf(3, localDepth((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), small)) == [0, 1, 2, 3]  #144 (line in Coconut source)
-    assert valuesOf(3, decDepth(small)) == [0, 1]  #145 (line in Coconut source)
-    assert valuesOf(0, decDepth(small)) == []  #146 (line in Coconut source)
-    assert valuesOf(3, limit(2, small)) == [0, 1]  #147 (line in Coconut source)
-    assert valuesOf(4, suchThat(small, lambda n: n % 2 == 1)) == [1, 3]  #148 (line in Coconut source)
-    assert valuesOf(2, small | generate(lambda _: "ab")) == [0, "a", 1, "b"]  #149 (line in Coconut source)
-    assert valuesOf(2, (_coconut_op_U3e_U3c)(small, small)) == [(0, 0), (1, 0), (0, 1), (1, 1)]  #150 (line in Coconut source)
-    assert valuesOf(2, (_coconut_op_U3c_U7e_U3e)(((fmap)(lambda x: lambda y: (x, y), small)), small)) == [(0, 0), (1, 0), (0, 1), (1, 1)]  #151 (line in Coconut source)
-    assert valuesOf(2, (_coconut_op_U3e_U3e_U2d)(small, (lambda x: generate(lambda _: [x, x + 10])))) == [0, 1, 10, 11]  #152 (line in Coconut source)
-    assert valuesOf(2, cons0("x") | cons(Box, int)) == ["x", Box(0), Box(1), Box(-1)]  #153 (line in Coconut source)
-    assert [f(5) for f in valuesOf(1, constM(small))] == [0,]  #154 (line in Coconut source)
-    assert [f(True) for f in valuesOf(1, alts1(series(bool), bool))] == [True, False, True, False]  #155 (line in Coconut source)
-    assert [f(False) for f in valuesOf(1, coseries(bool, series(bool)))] == [True, True, False, False]  #156 (line in Coconut source)
+def test_series() -> None:  #141 (line in Coconut source)
+    small = generate(lambda d: range(d))  #142 (line in Coconut source)
+    assert valuesOf(3, small) == [0, 1, 2]  #143 (line in Coconut source)
+    assert valuesOf(3, getDepth) == [3,]  #144 (line in Coconut source)
+    assert valuesOf(3, localDepth((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), small)) == [0, 1, 2, 3]  #145 (line in Coconut source)
+    assert valuesOf(3, decDepth(small)) == [0, 1]  #146 (line in Coconut source)
+    assert valuesOf(0, decDepth(small)) == []  #147 (line in Coconut source)
+    assert valuesOf(3, limit(2, small)) == [0, 1]  #148 (line in Coconut source)
+    assert valuesOf(4, suchThat(small, lambda n: n % 2 == 1)) == [1, 3]  #149 (line in Coconut source)
+    assert valuesOf(2, small | generate(lambda _: "ab")) == [0, "a", 1, "b"]  #150 (line in Coconut source)
+    assert valuesOf(2, (_coconut_op_U3e_U3c)(small, small)) == [(0, 0), (1, 0), (0, 1), (1, 1)]  #151 (line in Coconut source)
+    assert valuesOf(2, (_coconut_op_U3c_U7e_U3e)(((fmap)(lambda x: lambda y: (x, y), small)), small)) == [(0, 0), (1, 0), (0, 1), (1, 1)]  #152 (line in Coconut source)
+    assert valuesOf(2, (_coconut_op_U3e_U3e_U2d)(small, (lambda x: generate(lambda _: [x, x + 10])))) == [0, 1, 10, 11]  #153 (line in Coconut source)
+    assert valuesOf(2, cons0("x") | cons(Box, int)) == ["x", Box(0), Box(1), Box(-1)]  #154 (line in Coconut source)
+    assert [f(5) for f in valuesOf(1, constM(small))] == [0,]  #155 (line in Coconut source)
+    assert [f(True) for f in valuesOf(1, alts1(series(bool), bool))] == [True, False, True, False]  #156 (line in Coconut source)
+    assert [f(False) for f in valuesOf(1, coseries(bool, series(bool)))] == [True, True, False, False]  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_series)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_series)  #141 (line in Coconut source)
 
 
-def test_logic() -> None:  #159 (line in Coconut source)
+def test_logic() -> None:  #160 (line in Coconut source)
 # (Logic's functions also work on a Series)
-    small = generate(lambda d: range(d))  #161 (line in Coconut source)
-    assert valuesOf(2, interleave(small, small)) == [0, 0, 1, 1]  #162 (line in Coconut source)
-    assert valuesOf(2, once(small)) == [0,]  #163 (line in Coconut source)
-    assert valuesOf(2, lnot(small)) == []  #164 (line in Coconut source)
-    assert valuesOf(0, lnot(small)) == [(),]  #165 (line in Coconut source)
-    assert [(valuesOf)(d, ifte(small, lambda _: small, series(None))) for d in (0, 2)] == [[None,], [0, 1, 0, 1]]  #166 (line in Coconut source)
-    assert [split.x[0] for split in valuesOf(2, msplit(small))] == [0,]  #167 (line in Coconut source)
+    small = generate(lambda d: range(d))  #162 (line in Coconut source)
+    assert valuesOf(2, interleave(small, small)) == [0, 0, 1, 1]  #163 (line in Coconut source)
+    assert valuesOf(2, once(small)) == [0,]  #164 (line in Coconut source)
+    assert valuesOf(2, lnot(small)) == []  #165 (line in Coconut source)
+    assert valuesOf(0, lnot(small)) == [(),]  #166 (line in Coconut source)
+    assert [(valuesOf)(d, ifte(small, lambda _: small, series(None))) for d in (0, 2)] == [[None,], [0, 1, 0, 1]]  #167 (line in Coconut source)
+    assert [split.x[0] for split in valuesOf(2, msplit(small))] == [0,]  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_logic)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_logic)  #160 (line in Coconut source)
 
 
-def test_actions() -> None:  #170 (line in Coconut source)
-    ran: T.List[int] = []  #171 (line in Coconut source)
-    s = (bind)(series(int), lambda n: Series.__liftIO__(IO(lambda: (n if (__coconut_none_coalesce_0__ := ran.append(n)) is None else __coconut_none_coalesce_0__))))  #172 (line in Coconut source)
-    assert unIO(listM(1, s)) == [0, 1, -1] == ran  #173 (line in Coconut source)
+def test_actions() -> None:  #171 (line in Coconut source)
+    ran: T.List[int] = []  #172 (line in Coconut source)
+    s = (bind)(series(int), lambda n: Series.__liftIO__(IO(lambda: (n if (__coconut_none_coalesce_0__ := ran.append(n)) is None else __coconut_none_coalesce_0__))))  #173 (line in Coconut source)
+    assert unIO(listM(1, s)) == [0, 1, -1] == ran  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_actions)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_actions)  #171 (line in Coconut source)
 
 
-def reversing(xs: T.List[bool]) -> bool:  #176 (line in Coconut source)
-    return xs[::-1][::-1] == xs  #176 (line in Coconut source)
+def reversing(xs: T.List[bool]) -> bool:  #177 (line in Coconut source)
+    return xs[::-1][::-1] == xs  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reversing)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reversing)  #177 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def _successor(n: int) -> Property:  #179 (line in Coconut source)
-    def _coconut_lambda_0(m: int):  #179 (line in Coconut source)
-        return m == n + 1  #179 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #179 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def _successor(n: int) -> Property:  #180 (line in Coconut source)
+    def _coconut_lambda_0(m: int):  #180 (line in Coconut source)
+        return m == n + 1  #180 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #180 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(exists)(_coconut_lambda_0)  #179 (line in Coconut source)
+    return _coconut_tail_call_of(exists)(_coconut_lambda_0)  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_successor)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_successor)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def _division(n: int) -> Property:  #182 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((n != 0), (lambda: 7 // n * n + 7 % n == 7))  #182 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def _division(n: int) -> Property:  #183 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((n != 0), (lambda: 7 // n * n + 7 % n == 7))  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_division)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_division)  #183 (line in Coconut source)
 
 
-def _division_unguarded(n: int) -> bool:  #185 (line in Coconut source)
-    return 7 // n * n + 7 % n == 7  #185 (line in Coconut source)
+def _division_unguarded(n: int) -> bool:  #186 (line in Coconut source)
+    return 7 // n * n + 7 % n == 7  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_division_unguarded)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_division_unguarded)  #186 (line in Coconut source)
 
 
-def _coconut_lambda_1(n: int):  #188 (line in Coconut source)
-    return n < 3  #188 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1)  #188 (line in Coconut source)
+def _coconut_lambda_1(n: int):  #189 (line in Coconut source)
+    return n < 3  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_2(a: int, b: int):  #220 (line in Coconut source)
-    return a + b < 5  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2)  #188 (line in Coconut source)
+def _coconut_lambda_2(a: int, b: int):  #221 (line in Coconut source)
+    return a + b < 5  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_3(n: int):  #220 (line in Coconut source)
-    return n == 3  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3)  #188 (line in Coconut source)
+def _coconut_lambda_3(n: int):  #221 (line in Coconut source)
+    return n == 3  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_4(n: int):  #220 (line in Coconut source)
-    return n == 4  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4)  #188 (line in Coconut source)
+def _coconut_lambda_4(n: int):  #221 (line in Coconut source)
+    return n == 4  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_5(n: int):  #220 (line in Coconut source)
-    return n == 2  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5)  #188 (line in Coconut source)
+def _coconut_lambda_5(n: int):  #221 (line in Coconut source)
+    return n == 2  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_6(n: int):  #220 (line in Coconut source)
-    return n == 9  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6)  #188 (line in Coconut source)
+def _coconut_lambda_6(n: int):  #221 (line in Coconut source)
+    return n == 9  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_7(n: int):  #220 (line in Coconut source)
-    return n * n == 4  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7)  #188 (line in Coconut source)
+def _coconut_lambda_7(n: int):  #221 (line in Coconut source)
+    return n * n == 4  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_8(f: _coconut.typing.Callable[[bool], bool], b: bool):  #220 (line in Coconut source)
-    return f(f(b)) == f(b)  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8)  #188 (line in Coconut source)
+def _coconut_lambda_8(f: _coconut.typing.Callable[[bool], bool], b: bool):  #221 (line in Coconut source)
+    return f(f(b)) == f(b)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_9(f: _coconut.typing.Callable[[bool], bool], b: bool):  #220 (line in Coconut source)
-    return f(f(f(b))) == f(b)  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9)  #188 (line in Coconut source)
+def _coconut_lambda_9(f: _coconut.typing.Callable[[bool], bool], b: bool):  #221 (line in Coconut source)
+    return f(f(f(b))) == f(b)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9)  #189 (line in Coconut source)
 
 
 
-@_coconut_tco  #220 (line in Coconut source)
-def _coconut_lambda_10(n: int):  #220 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: n < 2)  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10)  #188 (line in Coconut source)
+@_coconut_tco  #221 (line in Coconut source)
+def _coconut_lambda_10(n: int):  #221 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: n < 2)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_11(n: int):  #220 (line in Coconut source)
-    return n < 3  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11)  #188 (line in Coconut source)
+def _coconut_lambda_11(n: int):  #221 (line in Coconut source)
+    return n < 3  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11)  #189 (line in Coconut source)
 
 
 
-def _coconut_lambda_12(n: int, b: bool):  #220 (line in Coconut source)
-    return n == 0  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12)  #188 (line in Coconut source)
+def _coconut_lambda_12(n: int, b: bool):  #221 (line in Coconut source)
+    return n == 0  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12)  #189 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #220 (line in Coconut source)
-    _coconut_lambda_13 = (lambda n: (n % 2 == 0))  #220 (line in Coconut source)
-else:  #220 (line in Coconut source)
-    def _coconut_lambda_13(n):  #220 (line in Coconut source)
-        return n % 2 == 0  #220 (line in Coconut source)
+if TYPE_CHECKING:  #221 (line in Coconut source)
+    _coconut_lambda_13 = (lambda n: (n % 2 == 0))  #221 (line in Coconut source)
+else:  #221 (line in Coconut source)
+    def _coconut_lambda_13(n):  #221 (line in Coconut source)
+        return n % 2 == 0  #221 (line in Coconut source)
 
-def _coconut_lambda_14(n: int):  #220 (line in Coconut source)
-    return n < 9  #220 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_14)  #188 (line in Coconut source)
+def _coconut_lambda_14(n: int):  #221 (line in Coconut source)
+    return n < 9  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_14)  #189 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("prop, expected", [  #188 (line in Coconut source)
-    (reversing, "Completed 7 tests without failure.\n"),  #189 (line in Coconut source)
-    ((_coconut_lambda_1), "Failed test no. 6.\nthere exists 3 such that\n  condition is false\n"),  #190 (line in Coconut source)
-    ((_coconut_lambda_2), "Failed test no. 27.\nthere exist 2 3 such that\n  condition is false\n"),  #191 (line in Coconut source)
-    (exists(_coconut_lambda_3), "Completed 6 tests without failure.\n"),  #192 (line in Coconut source)
-    (exists(_coconut_lambda_4), "Failed test no. 7.\nargument does not exist\n"),  #193 (line in Coconut source)
-    (existsUnique(_coconut_lambda_5), "Completed 7 tests without failure.\n"),  #194 (line in Coconut source)
-    (existsUnique(_coconut_lambda_6), "Failed test no. 7.\nargument does not exist\n"),  #195 (line in Coconut source)
-    (existsUnique(_coconut_lambda_7), (  #196 (line in Coconut source)
-        "Failed test no. 5.\nthere are at least two arguments satisfying the property:\n" +  #197 (line in Coconut source)
-        "  for 2\n    condition is true\n  for -2\n    condition is true\n")),  #198 (line in Coconut source)
-    (_successor, "Failed test no. 23.\nthere exists 3 such that\n  argument does not exist\n"),  #200 (line in Coconut source)
-    (_division, "Completed 7 tests without failure.\nBut 1 did not meet ==> condition.\n"),  #201 (line in Coconut source)
-    (_division_unguarded, (  #202 (line in Coconut source)
-        f"Failed test no. 1.\nthere exists 0 such that\n  ZeroDivisionError: {raised(lambda: 7 // 0)}\n")),  #204 (line in Coconut source)
-    ((_coconut_lambda_8), (  #206 (line in Coconut source)
-        "Failed test no. 3.\nthere exist {True->False;False->True} True such that\n  condition is false\n")),  #207 (line in Coconut source)
-    ((_coconut_lambda_9), "Completed 8 tests without failure.\n"),  #209 (line in Coconut source)
-    ((_coconut_lambda_10), "Failed test no. 4.\nthere exists 2 such that\n  condition is false\n"),  #210 (line in Coconut source)
-    (Left("no"), "Failed test no. 1.\nno\n"),  #211 (line in Coconut source)
-    (Right("yes"), "Completed 1 tests without failure.\n"),  #212 (line in Coconut source)
-    ((_coconut_op_U3d_U3d_U3e)(Left("no"), False), "Completed 1 tests without failure.\nBut 1 did not meet ==> condition.\n"),  #213 (line in Coconut source)
-    ((_coconut_op_U3d_U3d_U3e)(Right("yes"), False), "Failed test no. 1.\ncondition is false\n"),  #214 (line in Coconut source)
-    (changeDepth((_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())), _coconut_lambda_11), "Completed 5 tests without failure.\n"),  #215 (line in Coconut source)
-    (changeDepth1((_coconut_complex_partial(_coconut_minus, {1: 3}, 2, ())), _coconut_lambda_12), "Completed 2 tests without failure.\n"),  #216 (line in Coconut source)
-    (over((fmap)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), series(int)), ((lambda n: (n % 2 == 0)) if TYPE_CHECKING else _coconut_lambda_13)), "Completed 7 tests without failure.\n"),  #217 (line in Coconut source)
-    (exists(forAll(_coconut_lambda_14)), "Completed 7 tests without failure.\n")])  #218 (line in Coconut source)
-def test_smallCheck(prop: T.Any, expected: str, capsys: pytest.CaptureFixture[str]) -> None:  #220 (line in Coconut source)
-    unIO(smallCheck(3, prop))  #221 (line in Coconut source)
-    assert capsys.readouterr().out == expected  #222 (line in Coconut source)
+@pytest.mark.parametrize("prop, expected", [  #189 (line in Coconut source)
+    (reversing, "Completed 7 tests without failure.\n"),  #190 (line in Coconut source)
+    ((_coconut_lambda_1), "Failed test no. 6.\nthere exists 3 such that\n  condition is false\n"),  #191 (line in Coconut source)
+    ((_coconut_lambda_2), "Failed test no. 27.\nthere exist 2 3 such that\n  condition is false\n"),  #192 (line in Coconut source)
+    (exists(_coconut_lambda_3), "Completed 6 tests without failure.\n"),  #193 (line in Coconut source)
+    (exists(_coconut_lambda_4), "Failed test no. 7.\nargument does not exist\n"),  #194 (line in Coconut source)
+    (existsUnique(_coconut_lambda_5), "Completed 7 tests without failure.\n"),  #195 (line in Coconut source)
+    (existsUnique(_coconut_lambda_6), "Failed test no. 7.\nargument does not exist\n"),  #196 (line in Coconut source)
+    (existsUnique(_coconut_lambda_7), (  #197 (line in Coconut source)
+        "Failed test no. 5.\nthere are at least two arguments satisfying the property:\n" +  #198 (line in Coconut source)
+        "  for 2\n    condition is true\n  for -2\n    condition is true\n")),  #199 (line in Coconut source)
+    (_successor, "Failed test no. 23.\nthere exists 3 such that\n  argument does not exist\n"),  #201 (line in Coconut source)
+    (_division, "Completed 7 tests without failure.\nBut 1 did not meet ==> condition.\n"),  #202 (line in Coconut source)
+    (_division_unguarded, (  #203 (line in Coconut source)
+        f"Failed test no. 1.\nthere exists 0 such that\n  ZeroDivisionError: {raised(lambda: 7 // 0)}\n")),  #205 (line in Coconut source)
+    ((_coconut_lambda_8), (  #207 (line in Coconut source)
+        "Failed test no. 3.\nthere exist {True->False;False->True} True such that\n  condition is false\n")),  #208 (line in Coconut source)
+    ((_coconut_lambda_9), "Completed 8 tests without failure.\n"),  #210 (line in Coconut source)
+    ((_coconut_lambda_10), "Failed test no. 4.\nthere exists 2 such that\n  condition is false\n"),  #211 (line in Coconut source)
+    (Left("no"), "Failed test no. 1.\nno\n"),  #212 (line in Coconut source)
+    (Right("yes"), "Completed 1 tests without failure.\n"),  #213 (line in Coconut source)
+    ((_coconut_op_U3d_U3d_U3e)(Left("no"), False), "Completed 1 tests without failure.\nBut 1 did not meet ==> condition.\n"),  #214 (line in Coconut source)
+    ((_coconut_op_U3d_U3d_U3e)(Right("yes"), False), "Failed test no. 1.\ncondition is false\n"),  #215 (line in Coconut source)
+    (changeDepth((_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())), _coconut_lambda_11), "Completed 5 tests without failure.\n"),  #216 (line in Coconut source)
+    (changeDepth1((_coconut_complex_partial(_coconut_minus, {1: 3}, 2, ())), _coconut_lambda_12), "Completed 2 tests without failure.\n"),  #217 (line in Coconut source)
+    (over((fmap)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), series(int)), ((lambda n: (n % 2 == 0)) if TYPE_CHECKING else _coconut_lambda_13)), "Completed 7 tests without failure.\n"),  #218 (line in Coconut source)
+    (exists(forAll(_coconut_lambda_14)), "Completed 7 tests without failure.\n")])  #219 (line in Coconut source)
+def test_smallCheck(prop: T.Any, expected: str, capsys: pytest.CaptureFixture[str]) -> None:  #221 (line in Coconut source)
+    unIO(smallCheck(3, prop))  #222 (line in Coconut source)
+    assert capsys.readouterr().out == expected  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_smallCheck)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_smallCheck)  #189 (line in Coconut source)
 
 
-def test_failures() -> None:  #225 (line in Coconut source)
-    def _coconut_lambda_15(n: int):  #226 (line in Coconut source)
-        return n < 3  #226 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_15, None, lambda: {"int": lambda: int})  #226 (line in Coconut source)
+def test_failures() -> None:  #226 (line in Coconut source)
+    def _coconut_lambda_15(n: int):  #227 (line in Coconut source)
+        return n < 3  #227 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_15, None, lambda: {"int": lambda: int})  #227 (line in Coconut source)
 
 
 
-    failure = unIO(smallCheckM(3, _coconut_lambda_15))  #226 (line in Coconut source)
-    assert failure == Just(CounterExample(["3",], PropertyFalse(nothing)))  #227 (line in Coconut source)
-    assert unIO(smallCheckM(3, reversing)) == nothing  #228 (line in Coconut source)
-    assert ppFailure(NotExist()) == "argument does not exist"  #229 (line in Coconut source)
-    assertProperty(3, reversing)  #230 (line in Coconut source)
-    with pytest.raises(AssertionError, match="there exists 3 such that"):  #231 (line in Coconut source)
-        def _coconut_lambda_16(n: int):  #232 (line in Coconut source)
-            return n < 3  #232 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_16, None, lambda: {"int": lambda: int})  #232 (line in Coconut source)
+    failure = unIO(smallCheckM(3, _coconut_lambda_15))  #227 (line in Coconut source)
+    assert failure == Just(CounterExample(["3",], PropertyFalse(nothing)))  #228 (line in Coconut source)
+    assert unIO(smallCheckM(3, reversing)) == nothing  #229 (line in Coconut source)
+    assert ppFailure(NotExist()) == "argument does not exist"  #230 (line in Coconut source)
+    assertProperty(3, reversing)  #231 (line in Coconut source)
+    with pytest.raises(AssertionError, match="there exists 3 such that"):  #232 (line in Coconut source)
+        def _coconut_lambda_16(n: int):  #233 (line in Coconut source)
+            return n < 3  #233 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_16, None, lambda: {"int": lambda: int})  #233 (line in Coconut source)
 
 
 
-        assertProperty(3, _coconut_lambda_16)  #232 (line in Coconut source)
-    with pytest.raises(TypeError, match="not a testable property"):  #233 (line in Coconut source)
-        assertProperty(3, 5)  #234 (line in Coconut source)
-    with pytest.raises(TypeError, match="no Serial instance"):  #235 (line in Coconut source)
-        listSeries(1, bytes)  #236 (line in Coconut source)
+        assertProperty(3, _coconut_lambda_16)  #233 (line in Coconut source)
+    with pytest.raises(TypeError, match="not a testable property"):  #234 (line in Coconut source)
+        assertProperty(3, 5)  #235 (line in Coconut source)
+    with pytest.raises(TypeError, match="no Serial instance"):  #236 (line in Coconut source)
+        listSeries(1, bytes)  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #226 (line in Coconut source)
 
 
-def test_hspec(capsys: pytest.CaptureFixture[str]) -> None:  #239 (line in Coconut source)
-    spec = describe("lists", (seqM)(it("reverse", forAll(reversing)), it("are short", forAll(is_short))))  #240 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(withArgs([], hspec(spec)))), SystemExit)  #241 (line in Coconut source)
-    out = capsys.readouterr().out  #242 (line in Coconut source)
-    assert "2 examples, 1 failure" in out and "there exists [0,0,0] such that" in out  #243 (line in Coconut source)
+def test_hspec(capsys: pytest.CaptureFixture[str]) -> None:  #240 (line in Coconut source)
+    spec = describe("lists", (seqM)(it("reverse", forAll(reversing)), it("are short", forAll(is_short))))  #241 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(withArgs([], hspec(spec)))), SystemExit)  #242 (line in Coconut source)
+    out = capsys.readouterr().out  #243 (line in Coconut source)
+    assert "2 examples, 1 failure" in out and "there exists [0,0,0] such that" in out  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hspec)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hspec)  #240 (line in Coconut source)
 
 
-def is_short(xs: T.List[int]) -> bool:  #246 (line in Coconut source)
-    return len(xs) < 3  #246 (line in Coconut source)
+def is_short(xs: T.List[int]) -> bool:  #247 (line in Coconut source)
+    return len(xs) < 3  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_short)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_short)  #247 (line in Coconut source)
 
 
-def test_tasty(capsys: pytest.CaptureFixture[str]) -> None:  #249 (line in Coconut source)
-    code, out = run_main(capsys, SC.testProperty("reverse", reversing), "--smallcheck-depth", "3")  #250 (line in Coconut source)
-    assert (code, "7 tests completed" in out) == (0, True)  #251 (line in Coconut source)
-    code2, out2 = run_main(capsys, SC.testProperty("short", is_short))  #252 (line in Coconut source)
-    assert (code2, "there exists [0,0,0] such that" in out2) == (1, True)  #253 (line in Coconut source)
-    code3, out3 = run_main(capsys, SC.testProperty("short", is_short), "--smallcheck-max-count", "2")  #254 (line in Coconut source)
-    assert (code3, "2 tests completed" in out3) == (0, True)  #255 (line in Coconut source)
-    code4, out4 = run_main(capsys, SC.testProperty("divides", _division), "--smallcheck-depth", "2")  #256 (line in Coconut source)
-    assert (code4, "5 tests completed (but 1 did not meet the condition)" in out4) == (0, True)  #257 (line in Coconut source)
+def test_tasty(capsys: pytest.CaptureFixture[str]) -> None:  #250 (line in Coconut source)
+    code, out = run_main(capsys, SC.testProperty("reverse", reversing), "--smallcheck-depth", "3")  #251 (line in Coconut source)
+    assert (code, "7 tests completed" in out) == (0, True)  #252 (line in Coconut source)
+    code2, out2 = run_main(capsys, SC.testProperty("short", is_short))  #253 (line in Coconut source)
+    assert (code2, "there exists [0,0,0] such that" in out2) == (1, True)  #254 (line in Coconut source)
+    code3, out3 = run_main(capsys, SC.testProperty("short", is_short), "--smallcheck-max-count", "2")  #255 (line in Coconut source)
+    assert (code3, "2 tests completed" in out3) == (0, True)  #256 (line in Coconut source)
+    code4, out4 = run_main(capsys, SC.testProperty("divides", _division), "--smallcheck-depth", "2")  #257 (line in Coconut source)
+    assert (code4, "5 tests completed (but 1 did not meet the condition)" in out4) == (0, True)  #258 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tasty)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tasty)  #250 (line in Coconut source)

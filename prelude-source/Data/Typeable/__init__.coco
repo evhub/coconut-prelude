@@ -22,6 +22,7 @@ from fractions import Fraction as _Fraction
 
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.classes import _is_plain_tuple
+from prelude.typevars import TypeForm
 from prelude.util import _union_of, unalias
 
 
@@ -188,7 +189,7 @@ case def _matches:
         )
 
 
-def cast(tp: T.Any, x: T.Any) -> Maybe =
+def cast[A](tp: TypeForm[A], x: T.Any) -> Maybe[A] =
     """
     cast :: forall a b. (Typeable a, Typeable b) => a -> Maybe b
     -- Just(x) if x has type tp, else Nothing; e.g. cast(int, 1) == Just(1)

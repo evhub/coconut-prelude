@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x34d88bad
+# __coconut_hash__ = 0x1888200f
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/Brick/Forms.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ field to field. The value is form.formState, which only has what's valid.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -396,7 +396,7 @@ _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_var
 _coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #80 (line in Coconut source)
 _coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #80 (line in Coconut source)
 if TYPE_CHECKING:  #80 (line in Coconut source)
-    _MakeField = _coconut.TypeAliasType("_MakeField", '_coconut.typing.Callable[[_coconut_typevar_S_1], FormFieldState[_coconut_typevar_S_1, _coconut_typevar_E_2, _coconut_typevar_N_2]]', type_params=(_coconut_typevar_S_1, _coconut_typevar_E_2, _coconut_typevar_N_2,))  #80 (line in Coconut source)
+    _MakeField = _coconut.TypeAliasType("_MakeField", '_coconut.typing.Callable[[_coconut_typevar_S_1], FormFieldState[_coconut_typevar_S_1, _coconut_typevar_E_2, _coconut_typevar_N_2]]', type_params=(_coconut_typevar_S_1, _coconut_typevar_E_2, _coconut_typevar_N_2,))  # type: _coconut.typing.TypeAlias  #80 (line in Coconut source)
 else:  #80 (line in Coconut source)
     _MakeField = _coconut_type_alias('_MakeField', '_coconut.typing.Callable[[_coconut_typevar_S_1], FormFieldState[_coconut_typevar_S_1, _coconut_typevar_E_2, _coconut_typevar_N_2]]', _coconut.globals(), None, None, (_coconut_typevar_S_1, _coconut_typevar_E_2, _coconut_typevar_N_2,))  #80 (line in Coconut source)
 

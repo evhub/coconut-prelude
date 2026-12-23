@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe51da8e
+# __coconut_hash__ = 0xc16a7bfd
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Serialize/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ static __getSerialize__(*type_args), returning a Get.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -115,105 +115,110 @@ from prelude.Data.Serialize.IEEE754 import putFloat64be  #26 (line in Coconut so
 from prelude.Data.Serialize.Put import *  # type: ignore  # NOQA (re-exported)  #27 (line in Coconut source)
 from prelude.Data.Serialize.Put import Put  #28 (line in Coconut source)
 from prelude.Data.Serialize.Put import runPut  #28 (line in Coconut source)
+from prelude.typevars import TypeForm  #29 (line in Coconut source)
 
 
-class Serialize(T.Protocol):  #31 (line in Coconut source)
+class Serialize(T.Protocol):  #32 (line in Coconut source)
     """
     class Serialize t where
         put :: Putter t
         get :: Get t
-    """  #36 (line in Coconut source)
-    def __putSerialize__(self) -> Put:  #37 (line in Coconut source)
-        ...  #37 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    def __putSerialize__(self) -> Put:  #38 (line in Coconut source)
+        ...  #38 (line in Coconut source)
 
 
-    @staticmethod  #39 (line in Coconut source)
-    def __getSerialize__(*args: T.Any) -> Get[T.Any]:  #40 (line in Coconut source)
-        ...  #40 (line in Coconut source)
+    @staticmethod  #40 (line in Coconut source)
+    def __getSerialize__(*args: T.Any) -> Get[T.Any]:  #41 (line in Coconut source)
+        ...  #41 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #41 (line in Coconut source)
 
-_cereal = _Format(  #43 (line in Coconut source)
-    put_method="__putSerialize__",  #44 (line in Coconut source)
-    get_method="__getSerialize__",  #45 (line in Coconut source)
-    name="Serialize",  #46 (line in Coconut source)
-    put_float=putFloat64be,  #47 (line in Coconut source)
-    get_float=getFloat64be)  #48 (line in Coconut source)
+_cereal = _Format(  #44 (line in Coconut source)
+    put_method="__putSerialize__",  #45 (line in Coconut source)
+    get_method="__getSerialize__",  #46 (line in Coconut source)
+    name="Serialize",  #47 (line in Coconut source)
+    put_float=putFloat64be,  #48 (line in Coconut source)
+    get_float=getFloat64be)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def put(x: T.Any, tp: T.Any=T.Any) -> Put:  #52 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def put(x: T.Any, tp: T.Any=T.Any) -> Put:  #53 (line in Coconut source)
     """
     put :: Serialize t => Putter t
     -- encodes x as a tp (by default, as whatever type it is)
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(_put)(_cereal, x, tp)  #57 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(_put)(_cereal, x, tp)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def get(tp: T.Any) -> Get[T.Any]:  #60 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #61 (line in Coconut source)
+
+@_coconut_tco  #61 (line in Coconut source)
+def get(tp: TypeForm[_coconut_typevar_A_0]) -> Get[_coconut_typevar_A_0]:  #61 (line in Coconut source)
     """
     get :: Serialize t => Get t
     -- decodes a tp
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(_get)(_cereal, tp)  #65 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(_get)(_cereal, tp)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(get)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(get)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def encode(x: T.Any, tp: T.Any=T.Any) -> bytes:  #68 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def encode(x: T.Any, tp: T.Any=T.Any) -> bytes:  #69 (line in Coconut source)
     """
     encode :: Serialize a => a -> ByteString
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(runPut)(put(x, tp))  #72 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(runPut)(put(x, tp))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def decode(tp: T.Any, bs: bytes) -> Either[str, T.Any]:  #75 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #76 (line in Coconut source)
+
+@_coconut_tco  #76 (line in Coconut source)
+def decode(tp: TypeForm[_coconut_typevar_A_1], bs: bytes) -> Either[str, _coconut_typevar_A_1]:  #76 (line in Coconut source)
     """
     decode :: Serialize a => ByteString -> Either String a
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(runGet)(get(tp), bs)  #79 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(runGet)(get(tp), bs)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #76 (line in Coconut source)
 
 
-encodeLazy = encode  #82 (line in Coconut source)
-decodeLazy = decode  #83 (line in Coconut source)
+encodeLazy = encode  #83 (line in Coconut source)
+decodeLazy = decode  #84 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def expect(x: T.Any, tp: T.Any=None) -> Get[T.Any]:  #86 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def expect(x: T.Any, tp: T.Any=None) -> Get[T.Any]:  #87 (line in Coconut source)
     """
     expect :: (Eq a, Serialize a) => a -> Get a
     -- decodes a tp (by default, x's type), and fails if it isn't x
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(get(type(x) if tp is None else tp).__bind__)(lambda y: Get.__pure__(x) if x == y else Get.__fail__("mzero"))  #91 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(get(type(x) if tp is None else tp).__bind__)(lambda y: Get.__pure__(x) if x == y else Get.__fail__("mzero"))  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expect)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expect)  #87 (line in Coconut source)
 
 
-__all__ = [  #94 (line in Coconut source)
-    "Serialize",  #95 (line in Coconut source)
-    "put",  #96 (line in Coconut source)
-    "get",  #97 (line in Coconut source)
-    "encode",  #98 (line in Coconut source)
-    "encodeLazy",  #99 (line in Coconut source)
-    "decode",  #100 (line in Coconut source)
-    "decodeLazy",  #101 (line in Coconut source)
-    "expect"]  #102 (line in Coconut source)
-__all__.extend(_Get.__all__)  # NOQA (re-exported; pyright reads this form)  #104 (line in Coconut source)
-__all__.extend(_Put.__all__)  # NOQA (re-exported; pyright reads this form)  #105 (line in Coconut source)
-__all__.extend(_IEEE754.__all__)  # NOQA (re-exported; pyright reads this form)  #106 (line in Coconut source)
+__all__ = [  #95 (line in Coconut source)
+    "Serialize",  #96 (line in Coconut source)
+    "put",  #97 (line in Coconut source)
+    "get",  #98 (line in Coconut source)
+    "encode",  #99 (line in Coconut source)
+    "encodeLazy",  #100 (line in Coconut source)
+    "decode",  #101 (line in Coconut source)
+    "decodeLazy",  #102 (line in Coconut source)
+    "expect"]  #103 (line in Coconut source)
+__all__.extend(_Get.__all__)  # NOQA (re-exported; pyright reads this form)  #105 (line in Coconut source)
+__all__.extend(_Put.__all__)  # NOQA (re-exported; pyright reads this form)  #106 (line in Coconut source)
+__all__.extend(_IEEE754.__all__)  # NOQA (re-exported; pyright reads this form)  #107 (line in Coconut source)

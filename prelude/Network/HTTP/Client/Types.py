@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x22d55fd8
+# __coconut_hash__ = 0x3ae378ca
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,9 +16,9 @@ can go wrong. Network.HTTP.Client exports them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -121,26 +121,26 @@ from prelude.Network.HTTP.Types.Version import http11  #18 (line in Coconut sour
 #: type BodyReader = IO ByteString
 #: -- gives the next piece of a body, or b"" once there are no more
 if TYPE_CHECKING:  #25 (line in Coconut source)
-    BodyReader = _coconut.TypeAliasType("BodyReader", 'IO[bytes]')  #25 (line in Coconut source)
+    BodyReader = _coconut.TypeAliasType("BodyReader", 'IO[bytes]')  # type: _coconut.typing.TypeAlias  #25 (line in Coconut source)
 else:  #25 (line in Coconut source)
     BodyReader = _coconut_type_alias('BodyReader', 'IO[bytes]', _coconut.globals())  #25 (line in Coconut source)
 
 #: type Popper = IO ByteString
 if TYPE_CHECKING:  #27 (line in Coconut source)
-    Popper = _coconut.TypeAliasType("Popper", 'IO[bytes]')  #27 (line in Coconut source)
+    Popper = _coconut.TypeAliasType("Popper", 'IO[bytes]')  # type: _coconut.typing.TypeAlias  #27 (line in Coconut source)
 else:  #27 (line in Coconut source)
     Popper = _coconut_type_alias('Popper', 'IO[bytes]', _coconut.globals())  #27 (line in Coconut source)
 
 #: type NeedsPopper a = Popper -> IO a
 if TYPE_CHECKING:  #29 (line in Coconut source)
-    NeedsPopper = _coconut.TypeAliasType("NeedsPopper", '_coconut.typing.Callable[[Popper], IO[T.Any]]')  #29 (line in Coconut source)
+    NeedsPopper = _coconut.TypeAliasType("NeedsPopper", '_coconut.typing.Callable[[Popper], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #29 (line in Coconut source)
 else:  #29 (line in Coconut source)
     NeedsPopper = _coconut_type_alias('NeedsPopper', '_coconut.typing.Callable[[Popper], IO[T.Any]]', _coconut.globals())  #29 (line in Coconut source)
 
 #: type GivesPopper a = NeedsPopper a -> IO a
 #: -- so that it can open something, and close it afterward
 if TYPE_CHECKING:  #32 (line in Coconut source)
-    GivesPopper = _coconut.TypeAliasType("GivesPopper", '_coconut.typing.Callable[[NeedsPopper], IO[T.Any]]')  #32 (line in Coconut source)
+    GivesPopper = _coconut.TypeAliasType("GivesPopper", '_coconut.typing.Callable[[NeedsPopper], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #32 (line in Coconut source)
 else:  #32 (line in Coconut source)
     GivesPopper = _coconut_type_alias('GivesPopper', '_coconut.typing.Callable[[NeedsPopper], IO[T.Any]]', _coconut.globals())  #32 (line in Coconut source)
 
@@ -378,7 +378,7 @@ else:  #35 (line in Coconut source)
     RequestBody = _coconut_union_RequestBody  #35 (line in Coconut source)
 
 if TYPE_CHECKING:  #66 (line in Coconut source)
-    _Stream = _coconut.TypeAliasType("_Stream", '(_coconut.typing.Tuple[Maybe[int], GivesPopper])')  #66 (line in Coconut source)
+    _Stream = _coconut.TypeAliasType("_Stream", '(_coconut.typing.Tuple[Maybe[int], GivesPopper])')  # type: _coconut.typing.TypeAlias  #66 (line in Coconut source)
 else:  #66 (line in Coconut source)
     _Stream = _coconut_type_alias('_Stream', '(_coconut.typing.Tuple[Maybe[int], GivesPopper])', _coconut.globals())  #66 (line in Coconut source)
 

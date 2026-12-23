@@ -19,6 +19,12 @@ def test_no_stale_modules() -> None:
     assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []
 
 
+def test_one_header() -> None:
+    # every folder needs an __init__.coco: Coconut writes another copy of its __coconut__.py in each package below one
+    #  that doesn't have one, which are slow to type-check
+    assert len(list(Path(prelude.__file__).parent.rglob("__coconut__.py"))) == 1
+
+
 def test_all_names_exist() -> None:
     names = [info.name for info in walk_packages(prelude.__path__, "prelude.") if ".tests" not in info.name]
     modules = [import_module(name) for name in names if name != "prelude.__coconut__"]

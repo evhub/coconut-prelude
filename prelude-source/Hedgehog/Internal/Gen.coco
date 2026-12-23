@@ -21,6 +21,7 @@ from prelude.Hedgehog.Internal import Program as _P, Seed as _Seed, Shrink as _S
 from prelude.Hedgehog.Internal.Seed import Seed
 from prelude.Hedgehog.Internal.Tree import Effect, Node
 from prelude.Hedgehog.Range import Range, Size
+from prelude.typevars import TypeForm
 
 
 data GenT[M, A](program: _P.Program) from Monadic[A], Liftable:
@@ -319,7 +320,7 @@ def enum[A](lo: A, hi: A) -> Gen[A] =
     integral(_Range.constant(fromEnum(lo), fromEnum(hi))) |> fmap$(n => toEnum(n, type(lo)))
 
 
-def enumBounded(tp: T.Any) -> Gen[T.Any] =
+def enumBounded[A](tp: TypeForm[A]) -> Gen[A] =
     """
     enumBounded :: (MonadGen m, Enum a, Bounded a) => m a
     -- any value of the type tp

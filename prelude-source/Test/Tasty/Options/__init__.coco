@@ -24,6 +24,7 @@ from prelude.base.classes import mappend
 from prelude.base.types import Maybe, Just, nothing, maybe
 from prelude.Text.Read import readMaybe
 from prelude.Options.Applicative import Mod, Parser, ReadM, flag_, \help, idm, long, option, readerError, short, str_
+from prelude.typevars import TypeForm
 
 
 class IsOption:
@@ -96,14 +97,12 @@ case def lookupOption[A]:
     lookupOption :: forall v . IsOption v => OptionSet -> v
     -- the option's default value if it isn't set
     """
-    type(tp: type[A], options: OptionSet) -> A
-    # (a union isn't a type[A])
-    type(tp: T.Any, options: OptionSet) -> T.Any
+    type(tp: TypeForm[A], options: OptionSet) -> A
     case(tp, OptionSet(options) if tp in options) = options[tp]
     case(tp, _) = tp.__defaultValue__()
 
 
-def changeOption(tp: T.Any, func: T.Any -> T.Any, options: OptionSet) -> OptionSet =
+def changeOption[A](tp: TypeForm[A], func: A -> IsOption, options: OptionSet) -> OptionSet =
     """
     changeOption :: forall v . IsOption v => (v -> v) -> OptionSet -> OptionSet
     """
@@ -164,7 +163,7 @@ def _reader(tp: OptionType) -> ReadM[T.Any] =
     ))
 
 
-def safeRead(tp: T.Any, text: str) -> Maybe[T.Any] =
+def safeRead[A](tp: TypeForm[A], text: str) -> Maybe[A] =
     """
     safeRead :: Read a => String -> Maybe a
     """

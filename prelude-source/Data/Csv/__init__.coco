@@ -48,6 +48,7 @@ from prelude.base.instances import defines, method, instance
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, either, maybe
 from prelude.Data.Scientific import Scientific, _from_text
+from prelude.typevars import TypeForm
 from prelude.util import _union_variants, type_parts, field_types
 
 
@@ -147,7 +148,7 @@ case def toField:
         raise TypeError(f"no ToField instance for {type(x).__name__}")
 
 
-def parseField(tp: T.Any, s: str) -> Either[str, T.Any] =
+def parseField[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseField :: FromField a => Field -> Parser a
     -- s as a tp, or an error message
@@ -236,7 +237,7 @@ case def toRecord:
         raise TypeError(f"no ToRecord instance for {type(x).__name__}")
 
 
-def parseRecord(tp: T.Any, rec: Record) -> Either[str, T.Any] =
+def parseRecord[A](tp: TypeForm[A], rec: Record) -> Either[str, A] =
     """
     parseRecord :: FromRecord a => Record -> Parser a
     """
@@ -284,7 +285,7 @@ case def toNamedRecord:
         raise TypeError(f"no ToNamedRecord instance for {type(x).__name__}")
 
 
-def parseNamedRecord(tp: T.Any, rec: NamedRecord) -> Either[str, T.Any] =
+def parseNamedRecord[A](tp: TypeForm[A], rec: NamedRecord) -> Either[str, A] =
     """
     parseNamedRecord :: FromNamedRecord a => NamedRecord -> Parser a
     """
@@ -328,7 +329,7 @@ def genericToRecord(_: Options, x: T.Any) -> T.List[str] =
     [toField(field) for field in x]
 
 
-def genericParseRecord(_: Options, tp: T.Any, rec: Record) -> Either[str, T.Any] =
+def genericParseRecord[A](_: Options, tp: TypeForm[A], rec: Record) -> Either[str, A] =
     """
     genericParseRecord :: (Generic a, GFromRecord (Rep a)) => Options -> Record -> Parser a
     """
@@ -342,7 +343,7 @@ def genericToNamedRecord(opts: Options, x: T.Any) -> NamedRecord =
     {opts.fieldLabelModifier(name): toField(getattr(x, name)) for name in x._fields}
 
 
-def genericParseNamedRecord(opts: Options, tp: T.Any, rec: NamedRecord) -> Either[str, T.Any] =
+def genericParseNamedRecord[A](opts: Options, tp: TypeForm[A], rec: NamedRecord) -> Either[str, A] =
     """
     genericParseNamedRecord :: (Generic a, GFromNamedRecord (Rep a)) => Options -> NamedRecord -> Parser a
     -- (a field that isn't there gets its default, if it has one)
@@ -479,7 +480,7 @@ def _converted(parser: T.Any -> Either, i: int, rec: T.Any) -> Either = _in(
 )
 
 
-def decode(tp: T.Any, hasHeader: HeaderOption, s: str | bytes) -> Either[str, T.List[T.Any]] =
+def decode[A](tp: TypeForm[A], hasHeader: HeaderOption, s: str | bytes) -> Either[str, T.List[A]] =
     """
     decode :: FromRecord a => HasHeader -> ByteString -> Either String (Vector a)
     -- s as a list of tps, skipping its header if it has one
@@ -487,7 +488,9 @@ def decode(tp: T.Any, hasHeader: HeaderOption, s: str | bytes) -> Either[str, T.
     decodeWith(defaultDecodeOptions, tp, hasHeader, s)
 
 
-def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, s: str | bytes) -> Either[str, T.List[T.Any]] =
+def decodeWith[A](
+    opts: DecodeOptions, tp: TypeForm[A], hasHeader: HeaderOption, s: str | bytes
+) -> Either[str, T.List[A]] =
     """
     decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
     """
@@ -504,7 +507,7 @@ def decodeWithP(
         skipped = 0 if hasHeader `isinstance` NoHeader else 1
 
 
-def decodeByName(tp: T.Any, s: str | bytes) -> Either[str, (T.List[str]; T.List[T.Any])] =
+def decodeByName[A](tp: TypeForm[A], s: str | bytes) -> Either[str, (T.List[str]; T.List[A])] =
     """
     decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Vector a)
     -- s as its header and a list of tps

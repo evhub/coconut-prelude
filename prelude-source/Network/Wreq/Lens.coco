@@ -1,0 +1,281 @@
+"""
+Network.Wreq.Lens: lenses for Network.Wreq's options, and for what's in its
+responses.
+
+    opts = defaults |> header("Accept") .~ ["application/json"] |> param("q") .~ ["haskell"]
+
+    r ^. responseStatus .. statusCode               # 200
+    r ^? responseHeader("Content-Type")             # Just(b"text/html")
+    r ^? responseLink(b"rel", b"next") .. linkURL   # the next page
+    r ^? responseBody .. key("name") .. _String     # with Data.Aeson.Lens
+
+(The operators are Control.Lens's.)
+"""
+
+import typing as T
+
+from prelude.base.types import Right
+from prelude.Control.Lens.Fold import filtered, folding
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Lens import field, lens
+from prelude.Control.Lens.Prism import _Just
+from prelude.Control.Lens.Traversal import traversed
+from prelude.Control.Lens.Tuple import _2
+from prelude.Control.Lens.Type import Fold, Iso, Lens, Traversal
+from prelude.Data.Attoparsec.ByteString import Parser, parseOnly
+from prelude.Data.Attoparsec.Combinator import endOfInput
+from prelude.Data.CaseInsensitive import CI
+from prelude.Network.HTTP.Client import Cookie, Proxy, Response  # NOQA (re-exported)
+from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar
+from prelude.Network.HTTP.Client.MultipartFormData import Part  # NOQA (re-exported)
+from prelude.Network.HTTP.Types.Header import _header_name, _to_bytes
+from prelude.Network.HTTP.Types.Status import Status  # NOQA (re-exported)
+from prelude.Network.Wreq.Internal.Link import links
+from prelude.Network.Wreq.Types import Link, Options, ResponseChecker  # NOQA (re-exported)
+
+
+def assoc(key: T.Any) -> Traversal =
+    """
+    assoc :: Eq k => k -> Traversal' [(k, a)] a
+    -- everything with a key in an association list
+    """
+    traversed .. filtered(pair => pair[0] == key) .. _2
+
+
+def assoc2(key: T.Any) -> Lens =
+    """
+    assoc2 :: Eq k => k -> Lens' [(k, a)] [a]
+    -- all of the values of a key at once, which can also be none
+    """
+    lens(
+        pairs => [x for k, x in pairs if k == key],
+        (pairs, xs) => [*((key, x) for x in xs), *((k, x) for k, x in pairs if k != key)],
+    )
+
+
+# Options:
+
+#: manager :: Lens' Options (Either ManagerSettings Manager)
+#: -- what makes connections; one that's shared keeps them open
+manager: Lens = field("manager")
+#: proxy :: Lens' Options (Maybe Proxy)
+proxy: Lens = field("proxy")
+#: auth :: Lens' Options (Maybe Auth)
+auth: Lens = field("auth")
+#: headers :: Lens' Options [Header]
+headers: Lens = field("headers")
+#: params :: Lens' Options [(Text, Text)]
+params: Lens = field("params")
+#: redirects :: Lens' Options Int
+#: -- how many redirects to follow
+redirects: Lens = field("redirects")
+#: cookies :: Lens' Options (Maybe CookieJar)
+cookies: Lens = field("cookies")
+#: checkResponse :: Lens' Options (Maybe ResponseChecker)
+#: -- instead of throwing for any response that isn't a success
+checkResponse: Lens = field("checkResponse")
+
+
+def header(name: CI[bytes] | bytes | str) -> Lens =
+    """
+    header :: HeaderName -> Lens' Options [ByteString]
+    -- the values of one header, which can be given as strs
+    """
+    headers .. assoc2(_header_name(name)) .. lens(ident, (_, values) => [_to_bytes(value) for value in values])
+
+
+def param(name: str) -> Lens =
+    """
+    param :: Text -> Lens' Options [Text]
+    -- the values of one parameter of the query
+    """
+    params .. assoc2(name)
+
+
+#: _CookieJar :: Iso' CookieJar [Cookie]
+_CookieJar: Iso = iso(destroyCookieJar, createCookieJar)
+
+
+def cookie(name: bytes) -> Traversal =
+    """
+    cookie :: ByteString -> Traversal' Options Cookie
+    """
+    cookies .. _Just .. _CookieJar .. traversed .. filtered(c => c.cookie_name == name)
+
+
+# Cookies:
+
+#: cookieName :: Lens' Cookie ByteString
+cookieName: Lens = field("cookie_name")
+#: cookieValue :: Lens' Cookie ByteString
+cookieValue: Lens = field("cookie_value")
+#: cookieExpiryTime :: Lens' Cookie UTCTime
+cookieExpiryTime: Lens = field("cookie_expiry_time")
+#: cookieDomain :: Lens' Cookie ByteString
+cookieDomain: Lens = field("cookie_domain")
+#: cookiePath :: Lens' Cookie ByteString
+cookiePath: Lens = field("cookie_path")
+#: cookieCreationTime :: Lens' Cookie UTCTime
+cookieCreationTime: Lens = field("cookie_creation_time")
+#: cookieLastAccessTime :: Lens' Cookie UTCTime
+cookieLastAccessTime: Lens = field("cookie_last_access_time")
+#: cookiePersistent :: Lens' Cookie Bool
+cookiePersistent: Lens = field("cookie_persistent")
+#: cookieHostOnly :: Lens' Cookie Bool
+cookieHostOnly: Lens = field("cookie_host_only")
+#: cookieSecureOnly :: Lens' Cookie Bool
+cookieSecureOnly: Lens = field("cookie_secure_only")
+#: cookieHttpOnly :: Lens' Cookie Bool
+cookieHttpOnly: Lens = field("cookie_http_only")
+
+
+# Proxies:
+
+#: proxyHost :: Lens' Proxy ByteString
+proxyHost: Lens = field("proxyHost")
+#: proxyPort :: Lens' Proxy Int
+proxyPort: Lens = field("proxyPort")
+
+
+# Responses:
+
+#: responseStatus :: Lens' (Response body) Status
+responseStatus: Lens = field("responseStatus")
+#: responseVersion :: Lens' (Response body) HttpVersion
+responseVersion: Lens = field("responseVersion")
+#: responseHeaders :: Lens' (Response body) ResponseHeaders
+responseHeaders: Lens = field("responseHeaders")
+#: responseBody :: Lens (Response body0) (Response body1) body0 body1
+responseBody: Lens = field("responseBody")
+#: responseCookieJar :: Lens' (Response body) CookieJar
+responseCookieJar: Lens = field("responseCookieJar")
+
+
+def responseHeader(name: CI[bytes] | bytes | str) -> Traversal =
+    """
+    responseHeader :: HeaderName -> Traversal' (Response body) ByteString
+    """
+    responseHeaders .. assoc(_header_name(name))
+
+
+def responseCookie(name: bytes) -> Fold =
+    """
+    responseCookie :: ByteString -> Fold (Response body) Cookie
+    """
+    responseCookieJar .. folding(destroyCookieJar) .. filtered(c => c.cookie_name == name)
+
+
+def responseLink(name: bytes, value: bytes) -> Fold =
+    """
+    responseLink :: ByteString -> ByteString -> Fold (Response body) Link
+    -- the links with a parameter that has this value, such as rel and next
+    """
+    responseHeader("Link") .. folding(links) .. filtered(link => (name, value) in link.linkParams)
+
+
+#: statusCode :: Lens' Status Int
+statusCode: Lens = field("statusCode")
+#: statusMessage :: Lens' Status ByteString
+statusMessage: Lens = field("statusMessage")
+
+#: hrFinalRequest :: Lens' (HistoriedResponse body) Request
+hrFinalRequest: Lens = field("hrFinalRequest")
+#: hrFinalResponse :: Lens' (HistoriedResponse body) (Response body)
+hrFinalResponse: Lens = field("hrFinalResponse")
+#: hrRedirects :: Lens' (HistoriedResponse body) [(Request, Response ByteString)]
+hrRedirects: Lens = field("hrRedirects")
+
+#: linkURL :: Lens' Link ByteString
+linkURL: Lens = field("linkURL")
+#: linkParams :: Lens' Link [(ByteString, ByteString)]
+linkParams: Lens = field("linkParams")
+
+
+# Parts of a form:
+
+#: partName :: Lens' Part Text
+partName: Lens = field("partName")
+#: partFileName :: Lens' Part (Maybe String)
+partFileName: Lens = field("partFilename")
+#: partContentType :: Lens' Part (Maybe MimeType)
+partContentType: Lens = field("partContentType")
+#: partGetBody :: Lens' Part (IO RequestBody)
+partGetBody: Lens = field("partGetBody")
+
+
+# Parsing:
+
+
+def atto(p: Parser[T.Any]) -> Fold =
+    """
+    atto :: Parser a -> Fold ByteString a
+    -- what one of Attoparsec's parsers gives, if it succeeds
+    """
+    folding(s => [x for x in (parseOnly(p, s),) if x `isinstance` Right] |> map$(.x))
+
+
+def atto_(p: Parser[T.Any]) -> Fold =
+    """
+    atto_ :: Parser a -> Fold ByteString a
+    -- atto, but only if the parser gets to the end
+    """
+    atto(p.__bind__(x => endOfInput.__fmap__(const(x))))
+
+
+__all__ = [
+    "Cookie",
+    "Proxy",
+    "Response",
+    "Part",
+    "Status",
+    "Link",
+    "Options",
+    "ResponseChecker",
+    "assoc",
+    "assoc2",
+    "manager",
+    "proxy",
+    "auth",
+    "headers",
+    "params",
+    "redirects",
+    "cookies",
+    "checkResponse",
+    "header",
+    "param",
+    "cookie",
+    "cookieName",
+    "cookieValue",
+    "cookieExpiryTime",
+    "cookieDomain",
+    "cookiePath",
+    "cookieCreationTime",
+    "cookieLastAccessTime",
+    "cookiePersistent",
+    "cookieHostOnly",
+    "cookieSecureOnly",
+    "cookieHttpOnly",
+    "proxyHost",
+    "proxyPort",
+    "responseStatus",
+    "responseVersion",
+    "responseHeaders",
+    "responseBody",
+    "responseCookieJar",
+    "responseHeader",
+    "responseCookie",
+    "responseLink",
+    "statusCode",
+    "statusMessage",
+    "hrFinalRequest",
+    "hrFinalResponse",
+    "hrRedirects",
+    "linkURL",
+    "linkParams",
+    "partName",
+    "partFileName",
+    "partContentType",
+    "partGetBody",
+    "atto",
+    "atto_",
+]

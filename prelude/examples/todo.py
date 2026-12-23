@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48721fcc
+# __coconut_hash__ = 0x8ef7f1ba
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/examples/todo.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ description of its API (Servant), with a command line for both ends of it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -158,7 +158,7 @@ class Item(_coconut.typing.NamedTuple("Item", [("id", 'int'), ("what", 'str'), (
 
 
 if TYPE_CHECKING:  #44 (line in Coconut source)
-    Items = _coconut.TypeAliasType("Items", '_coconut.typing.Sequence[Item]')  #44 (line in Coconut source)
+    Items = _coconut.TypeAliasType("Items", '_coconut.typing.Sequence[Item]')  # type: _coconut.typing.TypeAlias  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
     Items = _coconut_type_alias('Items', '_coconut.typing.Sequence[Item]', _coconut.globals())  #44 (line in Coconut source)
 
@@ -178,7 +178,7 @@ api = listItems | addItem | getItem | finishItem  #54 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #60 (line in Coconut source)
-    Store = _coconut.TypeAliasType("Store", 'TVar[frozendict[int, Item]]')  #60 (line in Coconut source)
+    Store = _coconut.TypeAliasType("Store", 'TVar[frozendict[int, Item]]')  # type: _coconut.typing.TypeAlias  #60 (line in Coconut source)
 else:  #60 (line in Coconut source)
     Store = _coconut_type_alias('Store', 'TVar[frozendict[int, Item]]', _coconut.globals())  #60 (line in Coconut source)
 

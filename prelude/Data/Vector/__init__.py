@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf943010b
+# __coconut_hash__ = 0x84f7133b
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Vector/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ create here run ST code on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -133,7 +133,7 @@ B = T.TypeVar("B")  #32 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #34 (line in Coconut source)
 if TYPE_CHECKING:  #34 (line in Coconut source)
-    Vector = _coconut.TypeAliasType("Vector", 'T.Tuple[_coconut_typevar_A_0, ...]', type_params=(_coconut_typevar_A_0,))  #34 (line in Coconut source)
+    Vector = _coconut.TypeAliasType("Vector", 'T.Tuple[_coconut_typevar_A_0, ...]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #34 (line in Coconut source)
 else:  #34 (line in Coconut source)
     Vector = _coconut_type_alias('Vector', 'T.Tuple[_coconut_typevar_A_0, ...]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #34 (line in Coconut source)
 
@@ -1305,7 +1305,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateM)  #650 (line in Cocon
 
 
 if TYPE_CHECKING:  #658 (line in Coconut source)
-    _Cells = _coconut.TypeAliasType("_Cells", '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]')  #658 (line in Coconut source)
+    _Cells = _coconut.TypeAliasType("_Cells", '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]')  # type: _coconut.typing.TypeAlias  #658 (line in Coconut source)
 else:  #658 (line in Coconut source)
     _Cells = _coconut_type_alias('_Cells', '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]', _coconut.globals())  #658 (line in Coconut source)
 

@@ -29,6 +29,7 @@ from prelude.Data.Yaml import decodeEither_
 from prelude.Data.Yaml.Include import decodeFileEither
 from prelude.Data.Yaml.Internal import LoadSettingsException
 from prelude.System.Environment import getArgs
+from prelude.typevars import TypeForm
 
 
 union EnvUsage:
@@ -133,7 +134,7 @@ case def _with_env:
 
 
 @do
-async def loadYamlSettings(tp: T.Any, paths: str[], defaults: T.Any[], usage: EnvUsage) -> IO[T.Any]:
+async def loadYamlSettings[A](tp: TypeForm[A], paths: str[], defaults: T.Any[], usage: EnvUsage) -> IO[A]:
     """
     loadYamlSettings :: FromJSON settings => [FilePath] -> [Value] -> EnvUsage -> IO settings
     -- the files' settings, and then these (as values, or anything with a
@@ -164,7 +165,7 @@ case def _converted:
 
 
 @do
-async def loadYamlSettingsArgs(tp: T.Any, defaults: T.Any[], usage: EnvUsage) -> IO[T.Any]:
+async def loadYamlSettingsArgs[A](tp: TypeForm[A], defaults: T.Any[], usage: EnvUsage) -> IO[A]:
     """
     loadYamlSettingsArgs :: FromJSON settings => [Value] -> EnvUsage -> IO settings
     -- loadYamlSettings with the files that the program's arguments name

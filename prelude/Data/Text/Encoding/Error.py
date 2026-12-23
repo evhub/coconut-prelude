@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95782b59
+# __coconut_hash__ = 0x88a251b1
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/Error.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ functions of Data.Text.Encoding whose names end in With.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -105,17 +105,17 @@ EncodeError = UnicodeEncodeError  #13 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #18 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #18 (line in Coconut source)
 if TYPE_CHECKING:  #18 (line in Coconut source)
-    OnError = _coconut.TypeAliasType("OnError", '_coconut.typing.Callable[[str, Maybe[_coconut_typevar_A_0]], Maybe[_coconut_typevar_B_0]]', type_params=(_coconut_typevar_A_0, _coconut_typevar_B_0,))  #18 (line in Coconut source)
+    OnError = _coconut.TypeAliasType("OnError", '_coconut.typing.Callable[[str, Maybe[_coconut_typevar_A_0]], Maybe[_coconut_typevar_B_0]]', type_params=(_coconut_typevar_A_0, _coconut_typevar_B_0,))  # type: _coconut.typing.TypeAlias  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     OnError = _coconut_type_alias('OnError', '_coconut.typing.Callable[[str, Maybe[_coconut_typevar_A_0]], Maybe[_coconut_typevar_B_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0, _coconut_typevar_B_0,))  #18 (line in Coconut source)
 
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    OnDecodeError = _coconut.TypeAliasType("OnDecodeError", 'OnError[int, str]')  #19 (line in Coconut source)
+    OnDecodeError = _coconut.TypeAliasType("OnDecodeError", 'OnError[int, str]')  # type: _coconut.typing.TypeAlias  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     OnDecodeError = _coconut_type_alias('OnDecodeError', 'OnError[int, str]', _coconut.globals())  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    OnEncodeError = _coconut.TypeAliasType("OnEncodeError", 'OnError[str, int]')  #20 (line in Coconut source)
+    OnEncodeError = _coconut.TypeAliasType("OnEncodeError", 'OnError[str, int]')  # type: _coconut.typing.TypeAlias  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     OnEncodeError = _coconut_type_alias('OnEncodeError', 'OnError[str, int]', _coconut.globals())  #20 (line in Coconut source)
 

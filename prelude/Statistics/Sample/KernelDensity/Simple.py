@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfe1e12e1
+# __coconut_hash__ = 0x7db4bc67
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Statistics/Sample/KernelDensity/Simple.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ estimates of a density, which are good if it's nearly normal.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -121,7 +121,7 @@ class Points(_coconut.typing.NamedTuple("Points", [("fromPoints", 'Vector[float]
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fromPoints',))  #15 (line in Coconut source)
 
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    Bandwidth = _coconut.TypeAliasType("Bandwidth", 'float')  #22 (line in Coconut source)
+    Bandwidth = _coconut.TypeAliasType("Bandwidth", 'float')  # type: _coconut.typing.TypeAlias  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     Bandwidth = _coconut_type_alias('Bandwidth', 'float', _coconut.globals())  #22 (line in Coconut source)
 
@@ -129,7 +129,7 @@ else:  #22 (line in Coconut source)
 #: type Kernel = Double -> Double -> Double -> Double -> Double
 #: -- of a scale, a bandwidth, a point to estimate at, and one of the sample
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    Kernel = _coconut.TypeAliasType("Kernel", '_coconut.typing.Callable[[float, float, float, float], float]')  #26 (line in Coconut source)
+    Kernel = _coconut.TypeAliasType("Kernel", '_coconut.typing.Callable[[float, float, float, float], float]')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
     Kernel = _coconut_type_alias('Kernel', '_coconut.typing.Callable[[float, float, float, float], float]', _coconut.globals())  #26 (line in Coconut source)
 

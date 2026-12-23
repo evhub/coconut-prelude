@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca7a3647
+# __coconut_hash__ = 0x72db415
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TQueue.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Concurrent.STM.TQueue: unbounded transactional FIFO queues.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -106,7 +106,7 @@ from prelude.Control.Monad.STM import retry  #10 (line in Coconut source)
 
 #: a cons list: () or (head, tail)
 if TYPE_CHECKING:  #13 (line in Coconut source)
-    _Cons = _coconut.TypeAliasType("_Cons", '_coconut.typing.Union[(_coconut.typing.Tuple[T.Any, _Cons]), Unit]')  #13 (line in Coconut source)
+    _Cons = _coconut.TypeAliasType("_Cons", '_coconut.typing.Union[(_coconut.typing.Tuple[T.Any, _Cons]), Unit]')  # type: _coconut.typing.TypeAlias  #13 (line in Coconut source)
 else:  #13 (line in Coconut source)
     _Cons = _coconut_type_alias('_Cons', '_coconut.typing.Union[(_coconut.typing.Tuple[T.Any, _Cons]), Unit]', _coconut.globals())  #13 (line in Coconut source)
 

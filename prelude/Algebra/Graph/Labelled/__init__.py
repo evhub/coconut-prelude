@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x157be1af
+# __coconut_hash__ = 0x8c35cf12
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Labelled/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,9 +24,9 @@ edge, so connect with it is overlay. See Algebra.Graph.Label for some.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -276,7 +276,7 @@ consume(map(ordered, (Empty, Vertex, Connect)))  #60 (line in Coconut source)
 #: type UnlabelledGraph a = Graph Any a
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
 if TYPE_CHECKING:  #64 (line in Coconut source)
-    UnlabelledGraph = _coconut.TypeAliasType("UnlabelledGraph", 'Graph[Any, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  #64 (line in Coconut source)
+    UnlabelledGraph = _coconut.TypeAliasType("UnlabelledGraph", 'Graph[Any, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #64 (line in Coconut source)
 else:  #64 (line in Coconut source)
     UnlabelledGraph = _coconut_type_alias('UnlabelledGraph', 'Graph[Any, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #64 (line in Coconut source)
 
@@ -285,7 +285,7 @@ else:  #64 (line in Coconut source)
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #67 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #67 (line in Coconut source)
 if TYPE_CHECKING:  #67 (line in Coconut source)
-    Automaton = _coconut.TypeAliasType("Automaton", 'Graph[Label[_coconut_typevar_A_2], _coconut_typevar_S_0]', type_params=(_coconut_typevar_A_2, _coconut_typevar_S_0,))  #67 (line in Coconut source)
+    Automaton = _coconut.TypeAliasType("Automaton", 'Graph[Label[_coconut_typevar_A_2], _coconut_typevar_S_0]', type_params=(_coconut_typevar_A_2, _coconut_typevar_S_0,))  # type: _coconut.typing.TypeAlias  #67 (line in Coconut source)
 else:  #67 (line in Coconut source)
     Automaton = _coconut_type_alias('Automaton', 'Graph[Label[_coconut_typevar_A_2], _coconut_typevar_S_0]', _coconut.globals(), None, None, (_coconut_typevar_A_2, _coconut_typevar_S_0,))  #67 (line in Coconut source)
 
@@ -294,7 +294,7 @@ else:  #67 (line in Coconut source)
 _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #70 (line in Coconut source)
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #70 (line in Coconut source)
 if TYPE_CHECKING:  #70 (line in Coconut source)
-    Network = _coconut.TypeAliasType("Network", 'Graph[Distance[_coconut_typevar_E_1], _coconut_typevar_A_3]', type_params=(_coconut_typevar_E_1, _coconut_typevar_A_3,))  #70 (line in Coconut source)
+    Network = _coconut.TypeAliasType("Network", 'Graph[Distance[_coconut_typevar_E_1], _coconut_typevar_A_3]', type_params=(_coconut_typevar_E_1, _coconut_typevar_A_3,))  # type: _coconut.typing.TypeAlias  #70 (line in Coconut source)
 else:  #70 (line in Coconut source)
     Network = _coconut_type_alias('Network', 'Graph[Distance[_coconut_typevar_E_1], _coconut_typevar_A_3]', _coconut.globals(), None, None, (_coconut_typevar_E_1, _coconut_typevar_A_3,))  #70 (line in Coconut source)
 

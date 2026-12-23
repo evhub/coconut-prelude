@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10a8cd0b
+# __coconut_hash__ = 0x718db201
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Toml/Type/Key.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Toml.Type.Key (the tomland package): the names of values and tables.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -96,7 +96,7 @@ from prelude.util import deriving  #9 (line in Coconut source)
 #: type Piece = Text
 #: -- one of the names in a Key, without any quotes
 if TYPE_CHECKING:  #14 (line in Coconut source)
-    Piece = _coconut.TypeAliasType("Piece", 'str')  #14 (line in Coconut source)
+    Piece = _coconut.TypeAliasType("Piece", 'str')  # type: _coconut.typing.TypeAlias  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
     Piece = _coconut_type_alias('Piece', 'str', _coconut.globals())  #14 (line in Coconut source)
 
@@ -140,7 +140,7 @@ deriving("Ord")(Key)  #25 (line in Coconut source)
 
 #: type Prefix = Key
 if TYPE_CHECKING:  #29 (line in Coconut source)
-    Prefix = _coconut.TypeAliasType("Prefix", 'Key')  #29 (line in Coconut source)
+    Prefix = _coconut.TypeAliasType("Prefix", 'Key')  # type: _coconut.typing.TypeAlias  #29 (line in Coconut source)
 else:  #29 (line in Coconut source)
     Prefix = _coconut_type_alias('Prefix', 'Key', _coconut.globals())  #29 (line in Coconut source)
 

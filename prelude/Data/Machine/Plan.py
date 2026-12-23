@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1ff55a90
+# __coconut_hash__ = 0xb8868260
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Machine/Plan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ repeatedly, and unfoldPlan make machines from plans.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -420,17 +420,17 @@ _coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_var
 _coconut_typevar_O_1 = _coconut.typing.TypeVar("_coconut_typevar_O_1", infer_variance=True)  #66 (line in Coconut source)
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #66 (line in Coconut source)
 if TYPE_CHECKING:  #66 (line in Coconut source)
-    Plan = _coconut.TypeAliasType("Plan", 'PlanT[_coconut_typevar_K_1, _coconut_typevar_O_1, _coconut_typevar_A_1]', type_params=(_coconut_typevar_K_1, _coconut_typevar_O_1, _coconut_typevar_A_1,))  #66 (line in Coconut source)
+    Plan = _coconut.TypeAliasType("Plan", 'PlanT[_coconut_typevar_K_1, _coconut_typevar_O_1, _coconut_typevar_A_1]', type_params=(_coconut_typevar_K_1, _coconut_typevar_O_1, _coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #66 (line in Coconut source)
 else:  #66 (line in Coconut source)
     Plan = _coconut_type_alias('Plan', 'PlanT[_coconut_typevar_K_1, _coconut_typevar_O_1, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_K_1, _coconut_typevar_O_1, _coconut_typevar_A_1,))  #66 (line in Coconut source)
 
 if TYPE_CHECKING:  #67 (line in Coconut source)
-    _P = _coconut.TypeAliasType("_P", 'PlanT[T.Any, T.Any, T.Any]')  #67 (line in Coconut source)
+    _P = _coconut.TypeAliasType("_P", 'PlanT[T.Any, T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #67 (line in Coconut source)
 else:  #67 (line in Coconut source)
     _P = _coconut_type_alias('_P', 'PlanT[T.Any, T.Any, T.Any]', _coconut.globals())  #67 (line in Coconut source)
 
 if TYPE_CHECKING:  #68 (line in Coconut source)
-    _M = _coconut.TypeAliasType("_M", 'MachineT[T.Any, T.Any]')  #68 (line in Coconut source)
+    _M = _coconut.TypeAliasType("_M", 'MachineT[T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #68 (line in Coconut source)
 else:  #68 (line in Coconut source)
     _M = _coconut_type_alias('_M', 'MachineT[T.Any, T.Any]', _coconut.globals())  #68 (line in Coconut source)
 

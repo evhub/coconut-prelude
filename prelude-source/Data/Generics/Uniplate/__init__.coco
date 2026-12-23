@@ -1,0 +1,265 @@
+"""
+Data.Generics.Uniplate: simple generic traversals (Neil Mitchell's uniplate
+package), for any data type or union, without writing anything for it.
+
+    union Expr:
+        data Val(x: int)
+        data Var(name: str)
+        data Neg(expr: Expr)
+        data Add(left: Expr, right: Expr)
+
+    universe(e)                            # every subexpression
+    transform(simplify, e)                 # from the bottom up
+    rewrite(simplify, e)                   # until simplify gives nothing
+
+The functions ending in Bi work on every value of one type in something of
+another. Haskell finds the type from the function's, and here it's given
+first:
+
+    data Stmt(name: str, exprs: Expr[])
+
+    universeBi(Expr, stmts)                # every expression in the statements
+    transformBi(Expr, simplify, stmts)
+    childrenBi(str, e)                     # the names of the variables
+
+The immediate children of a value are found by looking inside it, as with
+Haskell's Data.Generics.Uniplate.Data, whose name for this module also
+works. A type can say what they are instead by defining __plate__(self, k)
+(see Control.Lens.Plated, which these functions are made from, and which has
+versions of them that take any traversal). A list's child is its tail, but a
+str that's found by a function ending in Bi has no children.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Control.Comonad.Store import Store
+from prelude.Control.Lens.Fold import toListOf
+from prelude.Control.Lens.Internal import plain, refill
+from prelude.Control.Lens.Plated import (  # NOQA (re-exported)
+    _inside,
+    _is_a,
+    children,
+    contextsOf,
+    contextsOnOf,
+    para,
+    plate,
+    rewrite,
+    rewriteM,
+    rewriteMOnOf,
+    rewriteOnOf,
+    transform,
+    transformM,
+    transformMOnOf,
+    transformOnOf,
+    universe,
+    universeOnOf,
+)
+from prelude.Control.Lens.Setter import over
+from prelude.Control.Lens.Traversal import holesOf, ignored, traverseOf
+from prelude.Control.Lens.Type import Traversal
+from prelude.typevars import TypeForm
+
+
+# One type:
+
+
+def uniplate[A](x: A) -> (A[]; A[] -> A) =
+    """
+    uniplate :: Uniplate on => on -> (Str on, Str on -> on)
+    -- a value's children, and a function that puts others in their place
+    """
+    (children(x), xs => refill(plate, x, xs))
+
+
+def descend[A](func: A -> A, x: A) -> A =
+    """
+    descend :: Uniplate on => (on -> on) -> on -> on
+    -- func applied to each of a value's children, but not further inside
+    """
+    over(plate, func, x)
+
+
+def descendM[A](func: A -> T.Any, x: A) -> T.Any =
+    """
+    descendM :: (Applicative m, Uniplate on) => (on -> m on) -> on -> m on
+    """
+    traverseOf(plate, func, x)
+
+
+def _pairs(stores: Store[T.Any, T.Any][]) -> T.List[T.Any] = [(s.position, s.accessor) for s in stores]
+
+
+def contexts[A](x: A) -> T.List[(A; A -> A)] =
+    """
+    contexts :: Uniplate on => on -> [(on, on -> on)]
+    -- everything that universe gives, each with a function that rebuilds the
+    --  whole value with something else in its place
+    """
+    contextsOf(plate, x) |> _pairs
+
+
+def holes[A](x: A) -> T.List[(A; A -> A)] =
+    """
+    holes :: Uniplate on => on -> [(on, on -> on)]
+    -- contexts, but only for the children
+    """
+    holesOf(plate, x) |> _pairs
+
+
+# One type inside another:
+
+
+def _outermost(tp: T.Any) -> Traversal =
+    """The outermost values of a type in a value, which might be the value itself."""
+    plain$(_go) where:
+        def _go(k: T.Any -> T.Any, x: T.Any) -> T.Any = k(x) if _is_a(tp, x) else _inside(tp, k, x)
+
+
+case def _plate_in:
+    """The children of values that have been found by their type (see the module's docstring about str)."""
+    type(tp: T.Any) -> Traversal
+    case(tp if tp in (str, bytes)) = ignored
+    case(_) = plate
+
+
+def biplate(tp: T.Any, x: T.Any) -> (T.Any[]; T.Any[] -> T.Any) =
+    """
+    biplate :: Biplate from to => from -> (Str to, Str to -> from)
+    -- the outermost values of a type in x, which might be x itself, and a
+    --  function that puts others in their place
+    """
+    (childrenBi(tp, x), xs => refill(_outermost(tp), x, xs))
+
+
+def descendBi[S](tp: T.Any, func: (...) -> T.Any, x: S) -> S =
+    """
+    descendBi :: Biplate from to => (to -> to) -> from -> from
+    """
+    over(_outermost(tp), func, x)
+
+
+def descendBiM(tp: T.Any, func: (...) -> T.Any, x: T.Any) -> T.Any =
+    """
+    descendBiM :: (Applicative m, Biplate from to) => (to -> m to) -> from -> m from
+    """
+    traverseOf(_outermost(tp), func, x)
+
+
+def childrenBi[A](tp: TypeForm[A], x: T.Any) -> T.List[A] =
+    """
+    childrenBi :: Biplate from to => from -> [to]
+    -- the outermost values of a type in x
+    """
+    toListOf(_outermost(tp), x)
+
+
+def universeBi[A](tp: TypeForm[A], x: T.Any) -> T.List[A] =
+    """
+    universeBi :: Biplate from to => from -> [to]
+    -- every value of a type in x, from the top down
+    """
+    universeOnOf(_outermost(tp), _plate_in(tp), x)
+
+
+def transformBi[S](tp: T.Any, func: (...) -> T.Any, x: S) -> S =
+    """
+    transformBi :: Biplate from to => (to -> to) -> from -> from
+    -- func applied to every value of a type in x, from the bottom up
+    """
+    transformOnOf(_outermost(tp), _plate_in(tp), func, x)
+
+
+def transformBiM(tp: T.Any, func: (...) -> T.Any, x: T.Any) -> T.Any =
+    """
+    transformBiM :: (Monad m, Applicative m, Biplate from to) => (to -> m to) -> from -> m from
+    """
+    transformMOnOf(_outermost(tp), _plate_in(tp), func, x)
+
+
+def rewriteBi[S](tp: T.Any, func: (...) -> Maybe[T.Any], x: S) -> S =
+    """
+    rewriteBi :: Biplate from to => (to -> Maybe to) -> from -> from
+    -- applies func everywhere until it gives Nothing everywhere
+    """
+    rewriteOnOf(_outermost(tp), _plate_in(tp), func, x)
+
+
+def rewriteBiM(tp: T.Any, func: (...) -> T.Any, x: T.Any) -> T.Any =
+    """
+    rewriteBiM :: (Monad m, Applicative m, Biplate from to) => (to -> m (Maybe to)) -> from -> m from
+    """
+    rewriteMOnOf(_outermost(tp), _plate_in(tp), func, x)
+
+
+def contextsBi[S](tp: T.Any, x: S) -> T.List[(T.Any; T.Any -> S)] =
+    """
+    contextsBi :: Biplate from to => from -> [(to, to -> from)]
+    """
+    contextsOnOf(_outermost(tp), _plate_in(tp), x) |> _pairs
+
+
+def holesBi[S](tp: T.Any, x: S) -> T.List[(T.Any; T.Any -> S)] =
+    """
+    holesBi :: Biplate from to => from -> [(to, to -> from)]
+    """
+    holesOf(_outermost(tp), x) |> _pairs
+
+
+# Several types at once:
+
+
+data Transformer(tp: T.Any, func: T.Any -> T.Any):
+    """
+    data Transformer
+    -- a type, and what to do to each value of it
+    """
+
+    def __show__(self) -> str = "Transformer"
+
+
+def transformer(tp: T.Any, func: (...) -> T.Any) -> Transformer =
+    """
+    transformer :: Data a => (a -> a) -> Transformer
+    """
+    Transformer(tp, func)
+
+
+def transformBis[S](groups: Transformer[][], x: S) -> S =
+    """
+    transformBis :: Data a => [[Transformer]] -> a -> a
+    -- transformBi with each of these, the last one first:
+    --  transformBis([[transformer(A, f), transformer(B, g)], [transformer(A, h)]], x)
+    --  is transformBi(A, f, transformBi(B, g, transformBi(A, h, x)))
+    """
+    reduce((y, t) => transformBi(t.tp, t.func, y), (groups |> flatten |> list)[::-1], x)
+
+
+__all__ = [
+    "children",
+    "para",
+    "rewrite",
+    "rewriteM",
+    "transform",
+    "transformM",
+    "universe",
+    "uniplate",
+    "descend",
+    "descendM",
+    "contexts",
+    "holes",
+    "biplate",
+    "descendBi",
+    "descendBiM",
+    "childrenBi",
+    "universeBi",
+    "transformBi",
+    "transformBiM",
+    "rewriteBi",
+    "rewriteBiM",
+    "contextsBi",
+    "holesBi",
+    "Transformer",
+    "transformer",
+    "transformBis",
+]

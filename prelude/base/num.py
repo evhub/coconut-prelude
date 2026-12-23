@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x23bc4ce6
+# __coconut_hash__ = 0xea4dccff
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/base/num.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Floating, RealFrac, and RealFloat.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -195,37 +195,37 @@ class FloatingNumber():  #61 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #81 (line in Coconut source)
 
 if TYPE_CHECKING:  #84 (line in Coconut source)
-    Num = _coconut.TypeAliasType("Num", '_coconut.typing.Union[int, float, complex, _Fraction, ExactNumber, FloatingNumber]')  #84 (line in Coconut source)
+    Num = _coconut.TypeAliasType("Num", '_coconut.typing.Union[int, float, complex, _Fraction, ExactNumber, FloatingNumber]')  # type: _coconut.typing.TypeAlias  #84 (line in Coconut source)
 else:  #84 (line in Coconut source)
     Num = _coconut_type_alias('Num', '_coconut.typing.Union[int, float, complex, _Fraction, ExactNumber, FloatingNumber]', _coconut.globals())  #84 (line in Coconut source)
 
 if TYPE_CHECKING:  #85 (line in Coconut source)
-    Real = _coconut.TypeAliasType("Real", '_coconut.typing.Union[int, float, _Fraction, ExactNumber]')  #85 (line in Coconut source)
+    Real = _coconut.TypeAliasType("Real", '_coconut.typing.Union[int, float, _Fraction, ExactNumber]')  # type: _coconut.typing.TypeAlias  #85 (line in Coconut source)
 else:  #85 (line in Coconut source)
     Real = _coconut_type_alias('Real', '_coconut.typing.Union[int, float, _Fraction, ExactNumber]', _coconut.globals())  #85 (line in Coconut source)
 
 if TYPE_CHECKING:  #86 (line in Coconut source)
-    Integral = _coconut.TypeAliasType("Integral", 'int')  #86 (line in Coconut source)
+    Integral = _coconut.TypeAliasType("Integral", 'int')  # type: _coconut.typing.TypeAlias  #86 (line in Coconut source)
 else:  #86 (line in Coconut source)
     Integral = _coconut_type_alias('Integral', 'int', _coconut.globals())  #86 (line in Coconut source)
 
 if TYPE_CHECKING:  #87 (line in Coconut source)
-    Fractional = _coconut.TypeAliasType("Fractional", '_coconut.typing.Union[float, complex, _Fraction, ExactNumber, FloatingNumber]')  #87 (line in Coconut source)
+    Fractional = _coconut.TypeAliasType("Fractional", '_coconut.typing.Union[float, complex, _Fraction, ExactNumber, FloatingNumber]')  # type: _coconut.typing.TypeAlias  #87 (line in Coconut source)
 else:  #87 (line in Coconut source)
     Fractional = _coconut_type_alias('Fractional', '_coconut.typing.Union[float, complex, _Fraction, ExactNumber, FloatingNumber]', _coconut.globals())  #87 (line in Coconut source)
 
 if TYPE_CHECKING:  #88 (line in Coconut source)
-    Floating = _coconut.TypeAliasType("Floating", '_coconut.typing.Union[float, complex, FloatingNumber]')  #88 (line in Coconut source)
+    Floating = _coconut.TypeAliasType("Floating", '_coconut.typing.Union[float, complex, FloatingNumber]')  # type: _coconut.typing.TypeAlias  #88 (line in Coconut source)
 else:  #88 (line in Coconut source)
     Floating = _coconut_type_alias('Floating', '_coconut.typing.Union[float, complex, FloatingNumber]', _coconut.globals())  #88 (line in Coconut source)
 
 if TYPE_CHECKING:  #89 (line in Coconut source)
-    RealFrac = _coconut.TypeAliasType("RealFrac", '_coconut.typing.Union[float, _Fraction, ExactNumber]')  #89 (line in Coconut source)
+    RealFrac = _coconut.TypeAliasType("RealFrac", '_coconut.typing.Union[float, _Fraction, ExactNumber]')  # type: _coconut.typing.TypeAlias  #89 (line in Coconut source)
 else:  #89 (line in Coconut source)
     RealFrac = _coconut_type_alias('RealFrac', '_coconut.typing.Union[float, _Fraction, ExactNumber]', _coconut.globals())  #89 (line in Coconut source)
 
 if TYPE_CHECKING:  #90 (line in Coconut source)
-    RealFloat = _coconut.TypeAliasType("RealFloat", 'float')  #90 (line in Coconut source)
+    RealFloat = _coconut.TypeAliasType("RealFloat", 'float')  # type: _coconut.typing.TypeAlias  #90 (line in Coconut source)
 else:  #90 (line in Coconut source)
     RealFloat = _coconut_type_alias('RealFloat', 'float', _coconut.globals())  #90 (line in Coconut source)
 

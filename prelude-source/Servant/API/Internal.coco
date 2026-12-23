@@ -14,6 +14,7 @@ from prelude.Network.Wai import Application, SockAddr
 from prelude.Servant.API.ContentTypes import Accept, ContentTypes, NoContent
 from prelude.Servant.API.Modifiers import Lenient, Modifiers, Optional, Required, Strict
 from prelude.Servant.Internal import ClientM, Handler, Response
+from prelude.typevars import TypeForm
 import prelude.Data.Vault.Lazy as _Vault
 
 type _None = (;)
@@ -143,7 +144,7 @@ data CaptureOf[S, C](mods: Modifiers, captureName: str, captureType: T.Any) from
     linkArgs = 1
 
 
-def Capture[A](name: str, tp: T.Type[A]) -> CaptureOf[(A;), (A;)] =
+def Capture[A](name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)] =
     """
     type Capture = Capture' '[] :: Symbol -> Type -> Type
     -- part of the path, by way of Web.HttpApiData: "users" / Capture("id", int)
@@ -151,7 +152,7 @@ def Capture[A](name: str, tp: T.Type[A]) -> CaptureOf[(A;), (A;)] =
     CaptureOf([], name, tp)
 
 
-def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required])[], name: str, tp: T.Type[A]) -> CaptureOf[(Either[str, A];), (A;)] =
+def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required])[], name: str, tp: TypeForm[A]) -> CaptureOf[(Either[str, A];), (A;)] =
     """
     data Capture' (mods :: [Type]) (sym :: Symbol) (a :: Type)
     -- Capture_([Lenient], "id", int) is an Either, for a handler that wants to
@@ -161,7 +162,7 @@ def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required])[], name: str, tp: T.T
 
 
 data CaptureAll[A](
-    captureName: str, captureType: T.Type[A]
+    captureName: str, captureType: TypeForm[A]
 ) from Combinator[T.Tuple[T.Sequence[A]], T.Tuple[T.Sequence[A]]]:
     """
     data CaptureAll (sym :: Symbol) (a :: Type)
@@ -178,7 +179,7 @@ data QueryParamOf[S, C](mods: Modifiers, paramName: str, paramType: T.Any) from 
     linkArgs = 1
 
 
-def QueryParam[A](name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)] =
+def QueryParam[A](name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)] =
     """
     type QueryParam = QueryParam' '[Optional, Strict]
     -- ?name=value, or nothing if it isn't there
@@ -187,13 +188,13 @@ def QueryParam[A](name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[A];), (Maybe[
 
 
 @T.overload
-def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> QueryParamOf[(A;), (A;)]: ...
+def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(A;), (A;)]: ...
 @T.overload
-def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
 @T.overload
-def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> QueryParamOf[(Either[str, A];), (A;)]: ...
+def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Either[str, A];), (A;)]: ...
 
 
 def QueryParam_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
@@ -205,7 +206,7 @@ def QueryParam_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
 
 
 data QueryParams[A](
-    paramName: str, paramType: T.Type[A]
+    paramName: str, paramType: TypeForm[A]
 ) from Combinator[T.Tuple[T.Sequence[A]], T.Tuple[T.Sequence[A]]]:
     """
     data QueryParams (sym :: Symbol) (a :: Type)
@@ -236,7 +237,7 @@ data HeaderOf[S, C](mods: Modifiers, headerName: str, headerType: T.Any) from Co
     """
 
 
-def Header[A](name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] =
+def Header[A](name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] =
     """
     type Header = Header' '[Optional, Strict]
     -- a header of the request, or nothing if it isn't there
@@ -245,13 +246,13 @@ def Header[A](name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] =
 
 
 @T.overload
-def Header_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+def Header_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def Header_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> HeaderOf[(A;), (A;)]: ...
+def Header_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> HeaderOf[(A;), (A;)]: ...
 @T.overload
-def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
 @T.overload
-def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> HeaderOf[(Either[str, A];), (A;)]: ...
+def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> HeaderOf[(Either[str, A];), (A;)]: ...
 
 
 def Header_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
@@ -282,12 +283,11 @@ case def ReqBody[A]:
     type ReqBody = ReqBody' '[Required, Strict]
     -- the body, in one of these content types: ReqBody([JSON], User)
     """
-    type(ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(A;), (A;)]
-    type(ctypes: ContentTypes, tp: T.Any) -> ReqBodyOf[(T.Any;), (T.Any;)]
+    type(ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(A;), (A;)]
     case(ctypes, tp) = ReqBodyOf([Required, Strict], ctypes, tp)
 
 
-def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required])[], ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(Either[str, A];), (A;)] =
+def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required])[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(Either[str, A];), (A;)] =
     """
     data ReqBody' (mods :: [Type]) (contentTypes :: [Type]) (a :: Type)
     -- ReqBody_([Lenient], [JSON], User) is an Either, for a handler that wants
@@ -328,7 +328,7 @@ data Vault() from Combinator[T.Tuple[_Vault.Vault], T.Tuple[()]]:
     clientArgs = 0
 
 
-data WithResource[A](resourceType: T.Type[A]) from Combinator[T.Tuple[A], T.Tuple[()]]:
+data WithResource[A](resourceType: TypeForm[A]) from Combinator[T.Tuple[A], T.Tuple[()]]:
     """
     data WithResource res
     -- gives the handler something from the Acquire in the context (see
@@ -355,7 +355,7 @@ data Description(description: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
     clientArgs = 0
 
 
-data Fragment[A](fragmentType: T.Type[A]) from Combinator[T.Tuple[()], T.Tuple[()]]:
+data Fragment[A](fragmentType: TypeForm[A]) from Combinator[T.Tuple[()], T.Tuple[()]]:
     """
     data Fragment (a :: Type)
     -- what comes after the # in a link. (Browsers don't send it, so it's only
@@ -387,7 +387,7 @@ data BasicAuthData(basicAuthUsername: bytes, basicAuthPassword: bytes):
     def __repr__(self) -> str = f"BasicAuthData({self.basicAuthUsername!r}, <REDACTED>)"
 
 
-data BasicAuth[A](realm: str, userType: T.Type[A]) from Combinator[T.Tuple[A], T.Tuple[BasicAuthData]]:
+data BasicAuth[A](realm: str, userType: TypeForm[A]) from Combinator[T.Tuple[A], T.Tuple[BasicAuthData]]:
     """
     data BasicAuth (realm :: Symbol) (userData :: Type)
     -- a name and password, that a BasicAuthCheck in the context turns into a
@@ -402,7 +402,7 @@ data AuthenticatedRequest[A](authClientData: A, authenticate: (A, T.Any) -> T.An
     """
 
 
-data AuthProtect[A](tag: str, userType: T.Type[A]) from Combinator[T.Tuple[A], T.Tuple[AuthenticatedRequest[T.Any]]]:
+data AuthProtect[A](tag: str, userType: TypeForm[A]) from Combinator[T.Tuple[A], T.Tuple[AuthenticatedRequest[T.Any]]]:
     """
     data AuthProtect (tag :: k)
     -- any other way to turn a request into a user, by an AuthHandler in the
@@ -413,7 +413,7 @@ data AuthProtect[A](tag: str, userType: T.Type[A]) from Combinator[T.Tuple[A], T
 # Endpoints:
 
 
-data Verb[A](method: StdMethod, status: int, contentTypes: ContentTypes, result: T.Type[A]) from Endpoint[A]:
+data Verb[A](method: StdMethod, status: int, contentTypes: ContentTypes, result: TypeForm[A]) from Endpoint[A]:
     """
     data Verb (method :: k1) (statusCode :: Nat) (contentTypes :: [Type]) (a :: Type)
     -- Get([JSON], User) is Verb(GET(), 200, [JSON], User)
@@ -427,7 +427,7 @@ data VerbOf(method: StdMethod, status: int):
     """
 
     case def __call__[A]:
-        type(self, contentTypes: ContentTypes, result: T.Type[A]) -> Verb[A]
+        type(self, contentTypes: ContentTypes, result: TypeForm[A]) -> Verb[A]
         # (a type alias isn't a type[A])
         type(self, contentTypes: ContentTypes, result: T.Any) -> Verb[T.Any]
         case(self, contentTypes, result) = Verb(self.method, self.status, contentTypes, result)
@@ -555,7 +555,7 @@ data NamedRoutes(routes: T.Any) from Api[T.Any, T.Any]:
 
 
 data StreamOf[A](
-    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], result: T.Type[A]
+    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], result: TypeForm[A]
 ) from Endpoint[ConduitT[T.Any, A, T.Any]]:
     """
     data Stream (method :: k1) (status :: Nat) (framing :: Type) (contentType :: Type) (a :: Type)
@@ -563,7 +563,7 @@ data StreamOf[A](
 
 
 def Stream[A](
-    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]
+    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]
 ) -> StreamOf[A] =
     """
     data Stream (method :: k1) (status :: Nat) (framing :: Type) (contentType :: Type) (a :: Type)
@@ -573,7 +573,7 @@ def Stream[A](
     StreamOf(method, status, framing, contentType, tp)
 
 
-def StreamGet[A](framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]) -> StreamOf[A] =
+def StreamGet[A](framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]) -> StreamOf[A] =
     """
     type StreamGet = Stream 'GET 200
     -- StreamGet(NewlineFraming, JSON, User)
@@ -581,7 +581,7 @@ def StreamGet[A](framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]) -> 
     StreamOf(GET(), 200, framing, contentType, tp)
 
 
-def StreamPost[A](framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]) -> StreamOf[A] =
+def StreamPost[A](framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]) -> StreamOf[A] =
     """
     type StreamPost = Stream 'POST 200
     """

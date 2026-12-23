@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5857985
+# __coconut_hash__ = 0x9ea6f717
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/System/FilePath/Glob/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ with compDefault.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -145,7 +145,7 @@ from prelude.util import readable_function  #35 (line in Coconut source)
 
 #: -- what a [] matches: a character, or a range of them (Haskell's Either Char (Char, Char))
 if TYPE_CHECKING:  #42 (line in Coconut source)
-    CharOrRange = _coconut.TypeAliasType("CharOrRange", '_coconut.typing.Union[str, (_coconut.typing.Tuple[str, str])]')  #42 (line in Coconut source)
+    CharOrRange = _coconut.TypeAliasType("CharOrRange", '_coconut.typing.Union[str, (_coconut.typing.Tuple[str, str])]')  # type: _coconut.typing.TypeAlias  #42 (line in Coconut source)
 else:  #42 (line in Coconut source)
     CharOrRange = _coconut_type_alias('CharOrRange', '_coconut.typing.Union[str, (_coconut.typing.Tuple[str, str])]', _coconut.globals())  #42 (line in Coconut source)
 
@@ -1401,7 +1401,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_range)  #231 (line in Coc
 
 
 if TYPE_CHECKING:  #242 (line in Coconut source)
-    _Ranges = _coconut.TypeAliasType("_Ranges", '(_coconut.typing.Tuple[_coconut.typing.Sequence[CharOrRange], str])')  #242 (line in Coconut source)
+    _Ranges = _coconut.TypeAliasType("_Ranges", '(_coconut.typing.Tuple[_coconut.typing.Sequence[CharOrRange], str])')  # type: _coconut.typing.TypeAlias  #242 (line in Coconut source)
 else:  #242 (line in Coconut source)
     _Ranges = _coconut_type_alias('_Ranges', '(_coconut.typing.Tuple[_coconut.typing.Sequence[CharOrRange], str])', _coconut.globals())  #242 (line in Coconut source)
 
@@ -2844,7 +2844,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(globDirWith)  #545 (line in Coc
 
 
 if TYPE_CHECKING:  #555 (line in Coconut source)
-    _Found = _coconut.TypeAliasType("_Found", '(_coconut.typing.Tuple[T.List[str], T.List[str]])')  #555 (line in Coconut source)
+    _Found = _coconut.TypeAliasType("_Found", '(_coconut.typing.Tuple[T.List[str], T.List[str]])')  # type: _coconut.typing.TypeAlias  #555 (line in Coconut source)
 else:  #555 (line in Coconut source)
     _Found = _coconut_type_alias('_Found', '(_coconut.typing.Tuple[T.List[str], T.List[str]])', _coconut.globals())  #555 (line in Coconut source)
 

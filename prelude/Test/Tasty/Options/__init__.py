@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5cd32ca4
+# __coconut_hash__ = 0xb62f7082
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ takes it: lookupOption(Retries, options).getRetries.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -121,9 +121,10 @@ from prelude.Options.Applicative import option  #26 (line in Coconut source)
 from prelude.Options.Applicative import readerError  #26 (line in Coconut source)
 from prelude.Options.Applicative import short  #26 (line in Coconut source)
 from prelude.Options.Applicative import str_  #26 (line in Coconut source)
+from prelude.typevars import TypeForm  #27 (line in Coconut source)
 
 
-class IsOption():  #29 (line in Coconut source)
+class IsOption():  #30 (line in Coconut source)
     """
     class Typeable v => IsOption v where
         defaultValue :: v
@@ -135,355 +136,341 @@ class IsOption():  #29 (line in Coconut source)
     -- a base class for options. The methods are __defaultValue__,
     --  __parseValue__, and so on; __optionName__ and __optionHelp__ are
     --  strings, and the last two methods can be left out
-    """  #41 (line in Coconut source)
-    __optionName__: str  #42 (line in Coconut source)
-    __optionHelp__: str  #43 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    __optionName__: str  #43 (line in Coconut source)
+    __optionHelp__: str  #44 (line in Coconut source)
 
-    @staticmethod  #45 (line in Coconut source)
-    def __defaultValue__() -> T.Any:  #46 (line in Coconut source)
-        raise NotImplementedError("an option needs a __defaultValue__")  #47 (line in Coconut source)
-
-
-    @staticmethod  #49 (line in Coconut source)
-    def __parseValue__(text: str) -> Maybe[T.Any]:  #50 (line in Coconut source)
-        raise NotImplementedError("an option needs a __parseValue__")  #51 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    def __defaultValue__() -> T.Any:  #47 (line in Coconut source)
+        raise NotImplementedError("an option needs a __defaultValue__")  #48 (line in Coconut source)
 
 
-    @staticmethod  #53 (line in Coconut source)
-    def __showDefaultValue__(x: T.Any) -> Maybe[str]:  #54 (line in Coconut source)
-        return nothing  #54 (line in Coconut source)
+    @staticmethod  #50 (line in Coconut source)
+    def __parseValue__(text: str) -> Maybe[T.Any]:  #51 (line in Coconut source)
+        raise NotImplementedError("an option needs a __parseValue__")  #52 (line in Coconut source)
 
 
-    @classmethod  #56 (line in Coconut source)
-    @_coconut_tco  #57 (line in Coconut source)
-    def __optionCLParser__(cls) -> Parser[T.Any]:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(mkOptionCLParser)(cls)  #57 (line in Coconut source)
+    @staticmethod  #54 (line in Coconut source)
+    def __showDefaultValue__(x: T.Any) -> Maybe[str]:  #55 (line in Coconut source)
+        return nothing  #55 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #57 (line in Coconut source)
-
-if TYPE_CHECKING:  #60 (line in Coconut source)
-    OptionType = _coconut.TypeAliasType("OptionType", 'type[IsOption]')  #60 (line in Coconut source)
-else:  #60 (line in Coconut source)
-    OptionType = _coconut_type_alias('OptionType', 'type[IsOption]', _coconut.globals())  #60 (line in Coconut source)
+    @classmethod  #57 (line in Coconut source)
+    @_coconut_tco  #58 (line in Coconut source)
+    def __optionCLParser__(cls) -> Parser[T.Any]:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(mkOptionCLParser)(cls)  #58 (line in Coconut source)
 
 
 
-def _option_type(x: IsOption) -> OptionType:  #63 (line in Coconut source)
-    """The type of an option's value, which is the union if it's in one."""  #64 (line in Coconut source)
-    return next((c for c in type(x).__mro__ if "__union_variants__" in vars(c)), type(x))  #65 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #58 (line in Coconut source)
+
+if TYPE_CHECKING:  #61 (line in Coconut source)
+    OptionType = _coconut.TypeAliasType("OptionType", 'type[IsOption]')  # type: _coconut.typing.TypeAlias  #61 (line in Coconut source)
+else:  #61 (line in Coconut source)
+    OptionType = _coconut_type_alias('OptionType', 'type[IsOption]', _coconut.globals())  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_type)  #63 (line in Coconut source)
+
+def _option_type(x: IsOption) -> OptionType:  #64 (line in Coconut source)
+    """The type of an option's value, which is the union if it's in one."""  #65 (line in Coconut source)
+    return next((c for c in type(x).__mro__ if "__union_variants__" in vars(c)), type(x))  #66 (line in Coconut source)
 
 
-class OptionSet(_coconut.typing.NamedTuple("OptionSet", [("options", 'T.Mapping[OptionType, IsOption]')])):  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_type)  #64 (line in Coconut source)
+
+
+class OptionSet(_coconut.typing.NamedTuple("OptionSet", [("options", 'T.Mapping[OptionType, IsOption]')])):  #69 (line in Coconut source)
     """
     newtype OptionSet
     -- a value for each of some options; a Monoid, in which the second value
     --  of an option wins
-    """  #73 (line in Coconut source)
-    __slots__ = ()  #68 (line in Coconut source)
-    _coconut_is_data = True  #68 (line in Coconut source)
-    __match_args__ = ('options',)  #68 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #68 (line in Coconut source)
-    def __eq__(self, other):  #68 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #68 (line in Coconut source)
-    def __hash__(self):  #68 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #68 (line in Coconut source)
-    if not TYPE_CHECKING:  #68 (line in Coconut source)
-        options: T.Mapping[OptionType, IsOption]  #68 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #68 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #68 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #68 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #68 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #68 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (options,) = _coconut.data_field_getters(1)  #68 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #68 (line in Coconut source)
-    def __new__(cls, options: T.Mapping[OptionType, IsOption]={}):  #68 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (options,))  #68 (line in Coconut source)
-    if not TYPE_CHECKING:  #68 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #68 (line in Coconut source)
-        _field_defaults = {"options": __new__.__defaults__[0]}  #68 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    __slots__ = ()  #69 (line in Coconut source)
+    _coconut_is_data = True  #69 (line in Coconut source)
+    __match_args__ = ('options',)  #69 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #69 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #69 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #69 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #69 (line in Coconut source)
+    def __eq__(self, other):  #69 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #69 (line in Coconut source)
+    def __hash__(self):  #69 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #69 (line in Coconut source)
+    if not TYPE_CHECKING:  #69 (line in Coconut source)
+        options: T.Mapping[OptionType, IsOption]  #69 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #69 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #69 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #69 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #69 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #69 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (options,) = _coconut.data_field_getters(1)  #69 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #69 (line in Coconut source)
+    def __new__(cls, options: T.Mapping[OptionType, IsOption]={}):  #69 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (options,))  #69 (line in Coconut source)
+    if not TYPE_CHECKING:  #69 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #69 (line in Coconut source)
+        _field_defaults = {"options": __new__.__defaults__[0]}  #69 (line in Coconut source)
 
-    def __mappend__(self, other: OptionSet) -> OptionSet:  #74 (line in Coconut source)
-        return OptionSet({**self.options, **other.options})  #74 (line in Coconut source)
-
-
-    @staticmethod  #76 (line in Coconut source)
-    def __mempty__() -> OptionSet:  #77 (line in Coconut source)
-        return OptionSet()  #77 (line in Coconut source)
+    def __mappend__(self, other: OptionSet) -> OptionSet:  #75 (line in Coconut source)
+        return OptionSet({**self.options, **other.options})  #75 (line in Coconut source)
 
 
+    @staticmethod  #77 (line in Coconut source)
+    def __mempty__() -> OptionSet:  #78 (line in Coconut source)
+        return OptionSet()  #78 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('options',))  #77 (line in Coconut source)
 
-@_coconut_tco  #80 (line in Coconut source)
-def setOption(x: IsOption, options: OptionSet) -> OptionSet:  #80 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('options',))  #78 (line in Coconut source)
+
+@_coconut_tco  #81 (line in Coconut source)
+def setOption(x: IsOption, options: OptionSet) -> OptionSet:  #81 (line in Coconut source)
     """
     setOption :: IsOption v => v -> OptionSet -> OptionSet
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of((mappend))(options, singleOption(x))  #84 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of((mappend))(options, singleOption(x))  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOption)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOption)  #81 (line in Coconut source)
 
 
-def singleOption(x: IsOption) -> OptionSet:  #87 (line in Coconut source)
+def singleOption(x: IsOption) -> OptionSet:  #88 (line in Coconut source)
     """
     singleOption :: IsOption v => v -> OptionSet
-    """  #90 (line in Coconut source)
-    return OptionSet({_option_type(x): x})  #91 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return OptionSet({_option_type(x): x})  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleOption)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleOption)  #88 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #94 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #94 (line in Coconut source)
-    @_coconut.typing.overload  #94 (line in Coconut source)
-    @_coconut_tco  #94 (line in Coconut source)
-    def lookupOption(tp: type[_coconut_typevar_A_0], options: OptionSet) -> _coconut_typevar_A_0:  #94 (line in Coconut source)
+if TYPE_CHECKING:  #95 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #95 (line in Coconut source)
+    @_coconut_tco  #95 (line in Coconut source)
+    def lookupOption(tp: TypeForm[_coconut_typevar_A_0], options: OptionSet) -> _coconut_typevar_A_0:  #95 (line in Coconut source)
         """
     lookupOption :: forall v . IsOption v => OptionSet -> v
     -- the option's default value if it isn't set
-    """  #94 (line in Coconut source)
+    """  #95 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #94 (line in Coconut source)
-    @_coconut.typing.overload  #94 (line in Coconut source)
-    @_coconut_tco  #94 (line in Coconut source)
-    def lookupOption(tp: T.Any, options: OptionSet) -> T.Any:  #94 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #95 (line in Coconut source)
+else:  #95 (line in Coconut source)
+    @_coconut_tco  #95 (line in Coconut source)
+    @_coconut_match_params('2 tp, options', {"options": 'OptionSet'})  #99 (line in Coconut source)
+    def lookupOption(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
         """
     lookupOption :: forall v . IsOption v => OptionSet -> v
     -- the option's default value if it isn't set
-    """  #94 (line in Coconut source)
+    """  #95 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #94 (line in Coconut source)
-    @_coconut_tco  #94 (line in Coconut source)
-    def lookupOption(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #94 (line in Coconut source)
-        """
-    lookupOption :: forall v . IsOption v => OptionSet -> v
-    -- the option's default value if it isn't set
-    """  #94 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #95 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #94 (line in Coconut source)
-else:  #94 (line in Coconut source)
-    @_coconut_tco  #94 (line in Coconut source)
-    @_coconut_match_params('2 tp, _coconut_match_arg_1')  #98 (line in Coconut source)
-    def lookupOption(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #94 (line in Coconut source)
-        """
-    lookupOption :: forall v . IsOption v => OptionSet -> v
-    -- the option's default value if it isn't set
-    """  #94 (line in Coconut source)
+        if TYPE_CHECKING:  #95 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #95 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
+        if not _coconut_match_check_0:  #101 (line in Coconut source)
+            if TYPE_CHECKING:  #101 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #101 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_sentinel  #101 (line in Coconut source)
+                tp = _coconut_sentinel  #101 (line in Coconut source)
+                options = _coconut_sentinel  #101 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #101 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[0]  #101 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #101 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, OptionSet):  #101 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is OptionSet and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, OptionSet, 'OptionSet', 1)  #101 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #101 (line in Coconut source)
+                        _coconut_match_set_name_options = _coconut_match_temp_1[0]  #101 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #101 (line in Coconut source)
+                            _coconut_match_check_0 = True  #101 (line in Coconut source)
+            if _coconut_match_check_0:  #101 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #101 (line in Coconut source)
+                options = _coconut_match_set_name_options  #101 (line in Coconut source)
+                if tp in options:  #101 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #94 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #94 (line in Coconut source)
+                    return options[tp]  #101 (line in Coconut source)
+                else:  #101 (line in Coconut source)
+                    _coconut_match_check_0 = False  #101 (line in Coconut source)
 
-        if TYPE_CHECKING:  #94 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #94 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #94 (line in Coconut source)
         if not _coconut_match_check_0:  #102 (line in Coconut source)
             if TYPE_CHECKING:  #102 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #102 (line in Coconut source)
                 _coconut_match_set_name_tp = _coconut_sentinel  #102 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #102 (line in Coconut source)
                 tp = _coconut_sentinel  #102 (line in Coconut source)
-                options = _coconut_sentinel  #102 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #102 (line in Coconut source)
                 _coconut_match_set_name_tp = _coconut_match_args[0]  #102 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #102 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, OptionSet):  #102 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is OptionSet and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, OptionSet, 'OptionSet', 1)  #102 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #102 (line in Coconut source)
-                        _coconut_match_set_name_options = _coconut_match_temp_1[0]  #102 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #102 (line in Coconut source)
-                            _coconut_match_check_0 = True  #102 (line in Coconut source)
+                if not _coconut_match_kwargs:  #102 (line in Coconut source)
+                    _coconut_match_check_0 = True  #102 (line in Coconut source)
             if _coconut_match_check_0:  #102 (line in Coconut source)
                 tp = _coconut_match_set_name_tp  #102 (line in Coconut source)
-                options = _coconut_match_set_name_options  #102 (line in Coconut source)
-                if tp in options:  #102 (line in Coconut source)
 
-                    return options[tp]  #102 (line in Coconut source)
-                else:  #102 (line in Coconut source)
-                    _coconut_match_check_0 = False  #102 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #103 (line in Coconut source)
-            if TYPE_CHECKING:  #103 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #103 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_sentinel  #103 (line in Coconut source)
-                tp = _coconut_sentinel  #103 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #103 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[0]  #103 (line in Coconut source)
-                if not _coconut_match_kwargs:  #103 (line in Coconut source)
-                    _coconut_match_check_0 = True  #103 (line in Coconut source)
-            if _coconut_match_check_0:  #103 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #103 (line in Coconut source)
-
-                return _coconut_tail_call_of(tp.__defaultValue__)()  #103 (line in Coconut source)
+                return _coconut_tail_call_of(tp.__defaultValue__)()  #102 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #94 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def lookupOption[A]:', _coconut_match_args)  #94 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #95 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def lookupOption[A]:', _coconut_match_args)  #95 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def changeOption(tp: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], options: OptionSet) -> OptionSet:  #106 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #105 (line in Coconut source)
+
+@_coconut_tco  #105 (line in Coconut source)
+def changeOption(tp: TypeForm[_coconut_typevar_A_1], func: _coconut.typing.Callable[[_coconut_typevar_A_1], IsOption], options: OptionSet) -> OptionSet:  #105 (line in Coconut source)
     """
     changeOption :: forall v . IsOption v => (v -> v) -> OptionSet -> OptionSet
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(setOption)(func(lookupOption(tp, options)), options)  #110 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(setOption)(func(lookupOption(tp, options)), options)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(changeOption)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(changeOption)  #105 (line in Coconut source)
 
 
-class Option(_coconut.typing.NamedTuple("Option", [("optionType", 'T.Any')])):  #113 (line in Coconut source)
+class Option(_coconut.typing.NamedTuple("Option", [("optionType", 'T.Any')])):  #112 (line in Coconut source)
     """
     data OptionDescription where Option :: IsOption v => Proxy v -> OptionDescription
     -- an option that something has, such as Option(Timeout)
-    """  #117 (line in Coconut source)
+    """  #116 (line in Coconut source)
 
 
-    __slots__ = ()  #113 (line in Coconut source)
-    _coconut_is_data = True  #113 (line in Coconut source)
-    __match_args__ = ('optionType',)  #113 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #113 (line in Coconut source)
-    def __eq__(self, other):  #113 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #113 (line in Coconut source)
-    def __hash__(self):  #113 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #113 (line in Coconut source)
-    if not TYPE_CHECKING:  #113 (line in Coconut source)
-        optionType: T.Any  #113 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #113 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #113 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #113 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #113 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #113 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (optionType,) = _coconut.data_field_getters(1)  #113 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #113 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('optionType',))  #113 (line in Coconut source)
+    __slots__ = ()  #112 (line in Coconut source)
+    _coconut_is_data = True  #112 (line in Coconut source)
+    __match_args__ = ('optionType',)  #112 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #112 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #112 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #112 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #112 (line in Coconut source)
+    def __eq__(self, other):  #112 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #112 (line in Coconut source)
+    def __hash__(self):  #112 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #112 (line in Coconut source)
+    if not TYPE_CHECKING:  #112 (line in Coconut source)
+        optionType: T.Any  #112 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #112 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #112 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #112 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #112 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #112 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (optionType,) = _coconut.data_field_getters(1)  #112 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #112 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('optionType',))  #112 (line in Coconut source)
 
-if TYPE_CHECKING:  #120 (line in Coconut source)
-    OptionDescription = _coconut.TypeAliasType("OptionDescription", 'Option')  #120 (line in Coconut source)
-else:  #120 (line in Coconut source)
-    OptionDescription = _coconut_type_alias('OptionDescription', 'Option', _coconut.globals())  #120 (line in Coconut source)
+if TYPE_CHECKING:  #119 (line in Coconut source)
+    OptionDescription = _coconut.TypeAliasType("OptionDescription", 'Option')  # type: _coconut.typing.TypeAlias  #119 (line in Coconut source)
+else:  #119 (line in Coconut source)
+    OptionDescription = _coconut_type_alias('OptionDescription', 'Option', _coconut.globals())  #119 (line in Coconut source)
 
 
 
-def uniqueOptionDescriptions(descriptions: _coconut.typing.Iterable[Option]) -> T.List[Option]:  #123 (line in Coconut source)
+def uniqueOptionDescriptions(descriptions: _coconut.typing.Iterable[Option]) -> T.List[Option]:  #122 (line in Coconut source)
     """
     uniqueOptionDescriptions :: [OptionDescription] -> [OptionDescription]
-    """  #126 (line in Coconut source)
-    return list(dict.fromkeys(descriptions))  #127 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return list(dict.fromkeys(descriptions))  #126 (line in Coconut source)
 
 
 # Parsers for the command line:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniqueOptionDescriptions)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniqueOptionDescriptions)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def _names(tp: OptionType) -> Mod:  #133 (line in Coconut source)
-    return _coconut_tail_call_of((mappend))(long(tp.__optionName__), help(tp.__optionHelp__))  #133 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def _names(tp: OptionType) -> Mod:  #132 (line in Coconut source)
+    return _coconut_tail_call_of((mappend))(long(tp.__optionName__), help(tp.__optionHelp__))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def flagCLParser(letter: Maybe[str], x: IsOption) -> Parser[T.Any]:  #136 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def flagCLParser(letter: Maybe[str], x: IsOption) -> Parser[T.Any]:  #135 (line in Coconut source)
     """
     flagCLParser :: forall v . IsOption v => Maybe Char -> v -> Parser v
     -- a flag (with a short name, maybe) that sets the option to x
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(mkFlagCLParser)(maybe(idm, short, letter), x)  #141 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(mkFlagCLParser)(maybe(idm, short, letter), x)  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flagCLParser)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flagCLParser)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def mkFlagCLParser(mod: Mod, x: IsOption) -> Parser[T.Any]:  #144 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def mkFlagCLParser(mod: Mod, x: IsOption) -> Parser[T.Any]:  #143 (line in Coconut source)
     """
     mkFlagCLParser :: forall v . IsOption v => Mod FlagFields v -> v -> Parser v
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(flag_)(x, (mappend)(_names(_option_type(x)), mod))  #148 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(flag_)(x, (mappend)(_names(_option_type(x)), mod))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkFlagCLParser)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkFlagCLParser)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def mkOptionCLParser(tp: T.Any, mod: Mod=idm) -> Parser[T.Any]:  #151 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def mkOptionCLParser(tp: T.Any, mod: Mod=idm) -> Parser[T.Any]:  #150 (line in Coconut source)
     """
     mkOptionCLParser :: forall v . IsOption v => Mod OptionFields v -> Parser v
     -- an option whose argument is read with __parseValue__
-    """  #155 (line in Coconut source)
-    return _coconut_tail_call_of(option)(_reader(tp), (mappend)(_names(tp), mod))  #156 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(option)(_reader(tp), (mappend)(_names(tp), mod))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkOptionCLParser)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkOptionCLParser)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #159 (line in Coconut source)
-def _reader(tp: OptionType) -> ReadM[T.Any]:  #159 (line in Coconut source)
-    return _coconut_tail_call_of(str_.__bind__)(lambda text: maybe(  #160 (line in Coconut source)
-        readerError(f"Could not parse: {text} is not a valid {tp.__optionName__}"),  #161 (line in Coconut source)
-        ReadM.__pure__,  #162 (line in Coconut source)
-        tp.__parseValue__(text)))  #163 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def _reader(tp: OptionType) -> ReadM[T.Any]:  #158 (line in Coconut source)
+    return _coconut_tail_call_of(str_.__bind__)(lambda text: maybe(  #159 (line in Coconut source)
+        readerError(f"Could not parse: {text} is not a valid {tp.__optionName__}"),  #160 (line in Coconut source)
+        ReadM.__pure__,  #161 (line in Coconut source)
+        tp.__parseValue__(text)))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reader)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reader)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def safeRead(tp: T.Any, text: str) -> Maybe[T.Any]:  #167 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #166 (line in Coconut source)
+
+@_coconut_tco  #166 (line in Coconut source)
+def safeRead(tp: TypeForm[_coconut_typevar_A_2], text: str) -> Maybe[_coconut_typevar_A_2]:  #166 (line in Coconut source)
     """
     safeRead :: Read a => String -> Maybe a
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(readMaybe)(text, tp)  #171 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(readMaybe)(text, tp)  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeRead)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeRead)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #174 (line in Coconut source)
-def safeReadBool(text: str) -> Maybe[bool]:  #174 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def safeReadBool(text: str) -> Maybe[bool]:  #173 (line in Coconut source)
     """
     safeReadBool :: String -> Maybe Bool
     -- true or false, in any case
-    """  #178 (line in Coconut source)
-    if text.lower() in ("true", "false"):  #179 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(text.lower() == "true")  #179 (line in Coconut source)
-    return nothing  #179 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    if text.lower() in ("true", "false"):  #178 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(text.lower() == "true")  #178 (line in Coconut source)
+    return nothing  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeReadBool)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeReadBool)  #173 (line in Coconut source)
 
 
-__all__ = [  #182 (line in Coconut source)
-    "IsOption",  #183 (line in Coconut source)
-    "OptionType",  #184 (line in Coconut source)
-    "OptionDescription",  #185 (line in Coconut source)
-    "OptionSet",  #186 (line in Coconut source)
-    "setOption",  #187 (line in Coconut source)
-    "singleOption",  #188 (line in Coconut source)
-    "lookupOption",  #189 (line in Coconut source)
-    "changeOption",  #190 (line in Coconut source)
-    "Option",  #191 (line in Coconut source)
-    "uniqueOptionDescriptions",  #192 (line in Coconut source)
-    "flagCLParser",  #193 (line in Coconut source)
-    "mkFlagCLParser",  #194 (line in Coconut source)
-    "mkOptionCLParser",  #195 (line in Coconut source)
-    "safeRead",  #196 (line in Coconut source)
-    "safeReadBool"]  #197 (line in Coconut source)
+__all__ = [  #181 (line in Coconut source)
+    "IsOption",  #182 (line in Coconut source)
+    "OptionType",  #183 (line in Coconut source)
+    "OptionDescription",  #184 (line in Coconut source)
+    "OptionSet",  #185 (line in Coconut source)
+    "setOption",  #186 (line in Coconut source)
+    "singleOption",  #187 (line in Coconut source)
+    "lookupOption",  #188 (line in Coconut source)
+    "changeOption",  #189 (line in Coconut source)
+    "Option",  #190 (line in Coconut source)
+    "uniqueOptionDescriptions",  #191 (line in Coconut source)
+    "flagCLParser",  #192 (line in Coconut source)
+    "mkFlagCLParser",  #193 (line in Coconut source)
+    "mkOptionCLParser",  #194 (line in Coconut source)
+    "safeRead",  #195 (line in Coconut source)
+    "safeReadBool"]  #196 (line in Coconut source)

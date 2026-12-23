@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9fe1e9b7
+# __coconut_hash__ = 0xba3b9281
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/System/FSNotify/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ for them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -347,7 +347,7 @@ else:  #20 (line in Coconut source)
     Event = _coconut_union_Event  #20 (line in Coconut source)
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    EventChannel = _coconut.TypeAliasType("EventChannel", 'Chan[Event]')  #36 (line in Coconut source)
+    EventChannel = _coconut.TypeAliasType("EventChannel", 'Chan[Event]')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     EventChannel = _coconut_type_alias('EventChannel', 'Chan[Event]', _coconut.globals())  #36 (line in Coconut source)
 
@@ -355,14 +355,14 @@ else:  #36 (line in Coconut source)
 #: type ActionPredicate = Event -> Bool
 #: -- which events to pay attention to
 if TYPE_CHECKING:  #40 (line in Coconut source)
-    ActionPredicate = _coconut.TypeAliasType("ActionPredicate", '_coconut.typing.Callable[[Event], bool]')  #40 (line in Coconut source)
+    ActionPredicate = _coconut.TypeAliasType("ActionPredicate", '_coconut.typing.Callable[[Event], bool]')  # type: _coconut.typing.TypeAlias  #40 (line in Coconut source)
 else:  #40 (line in Coconut source)
     ActionPredicate = _coconut_type_alias('ActionPredicate', '_coconut.typing.Callable[[Event], bool]', _coconut.globals())  #40 (line in Coconut source)
 
 
 #: type Action = Event -> IO ()
 if TYPE_CHECKING:  #43 (line in Coconut source)
-    Action = _coconut.TypeAliasType("Action", '_coconut.typing.Callable[[Event], IO[T.Any]]')  #43 (line in Coconut source)
+    Action = _coconut.TypeAliasType("Action", '_coconut.typing.Callable[[Event], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #43 (line in Coconut source)
 else:  #43 (line in Coconut source)
     Action = _coconut_type_alias('Action', '_coconut.typing.Callable[[Event], IO[T.Any]]', _coconut.globals())  #43 (line in Coconut source)
 
@@ -370,7 +370,7 @@ else:  #43 (line in Coconut source)
 #: type StopListening = IO ()
 #: -- what stops one watch
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    StopListening = _coconut.TypeAliasType("StopListening", 'IO[Unit]')  #47 (line in Coconut source)
+    StopListening = _coconut.TypeAliasType("StopListening", 'IO[Unit]')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
     StopListening = _coconut_type_alias('StopListening', 'IO[Unit]', _coconut.globals())  #47 (line in Coconut source)
 
@@ -378,7 +378,7 @@ else:  #47 (line in Coconut source)
 #: how something watches a directory: whether to watch those inside of it too,
 #: which one, and what to do with each event, which should be quick
 if TYPE_CHECKING:  #51 (line in Coconut source)
-    _Listen = _coconut.TypeAliasType("_Listen", '_coconut.typing.Callable[[bool, str, Action], IO[StopListening]]')  #51 (line in Coconut source)
+    _Listen = _coconut.TypeAliasType("_Listen", '_coconut.typing.Callable[[bool, str, Action], IO[StopListening]]')  # type: _coconut.typing.TypeAlias  #51 (line in Coconut source)
 else:  #51 (line in Coconut source)
     _Listen = _coconut_type_alias('_Listen', '_coconut.typing.Callable[[bool, str, Action], IO[StopListening]]', _coconut.globals())  #51 (line in Coconut source)
 

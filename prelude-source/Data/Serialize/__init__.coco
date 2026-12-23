@@ -26,6 +26,7 @@ from prelude.Data.Serialize.IEEE754 import *  # type: ignore  # NOQA (re-exporte
 from prelude.Data.Serialize.IEEE754 import getFloat64be, putFloat64be
 from prelude.Data.Serialize.Put import *  # type: ignore  # NOQA (re-exported)
 from prelude.Data.Serialize.Put import Put, runPut
+from prelude.typevars import TypeForm
 
 
 class Serialize(T.Protocol):
@@ -57,7 +58,7 @@ def put(x: T.Any, tp: T.Any = T.Any) -> Put =
     _put(_cereal, x, tp)
 
 
-def get(tp: T.Any) -> Get[T.Any] =
+def get[A](tp: TypeForm[A]) -> Get[A] =
     """
     get :: Serialize t => Get t
     -- decodes a tp
@@ -72,7 +73,7 @@ def encode(x: T.Any, tp: T.Any = T.Any) -> bytes =
     runPut(put(x, tp))
 
 
-def decode(tp: T.Any, bs: bytes) -> Either[str, T.Any] =
+def decode[A](tp: TypeForm[A], bs: bytes) -> Either[str, A] =
     """
     decode :: Serialize a => ByteString -> Either String a
     """

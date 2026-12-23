@@ -24,6 +24,7 @@ from prelude.Data.List import *  # NOQA (re-exported)
 import prelude.Data.List as _List
 from prelude.Data.List.NonEmpty import NonEmpty, fromList
 from prelude.Data.List.Split import splitOn, chunksOf, splitWhen, wordsBy, linesBy  # NOQA (re-exported)
+from prelude.typevars import TypeForm
 
 
 def _seq(xs: T.Any) -> T.Any = xs if xs `isinstance` _Sequence else list(xs)
@@ -323,7 +324,7 @@ def mconcatMap(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     reduce(mappend, _map(func, xs), mempty)
 
 
-def enumerate_(tp: T.Any) -> T.List[T.Any] =
+def enumerate_[A](tp: TypeForm[A]) -> T.List[A] =
     """
     enumerate :: (Enum a, Bounded a) => [a]
     -- all the values of a type, which Haskell infers

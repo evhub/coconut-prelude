@@ -1,0 +1,19 @@
+"""
+Database.Esqueleto.SQLite: what only SQLite has. For its other functions, use
+Database.Esqueleto's unsafeSqlFunction.
+"""
+
+from prelude.Database.Esqueleto.Internal import SqlExpr, unsafeSqlFunction
+
+
+def random_() -> SqlExpr[int] =
+    """
+    random_ :: (PersistField a, Num a) => SqlExpr (Value a)
+    -- an integer, from -2^63 up to 2^63, that's another for each row
+    """
+    unsafeSqlFunction("RANDOM", tp=int)
+
+
+__all__ = [
+    "random_",
+]

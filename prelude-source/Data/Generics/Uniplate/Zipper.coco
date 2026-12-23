@@ -1,0 +1,152 @@
+"""
+Data.Generics.Uniplate.Zipper: moving around in a value, one part at a time.
+
+    z = zipper(Add(Var("x"), Neg(Var("y"))))
+    (
+        down(z)                                    # at Var("x")
+        |> .__bind__(right)                        # at Neg(Var("y"))
+        |> .__bind__(down)                         # at Var("y")
+        |> fmap$(replaceHole$(Var("z")) ..> fromZipper)
+    ) == Just(Add(Var("x"), Neg(Var("z"))))
+
+(or, in a do block, z1 = await down(z), and so on). The parts are those that
+Data.Generics.Uniplate finds, and a zipper from zipperBi goes between all of
+the outermost values of a type.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Generics.Uniplate import biplate, \uniplate
+
+
+data _Level[S, A](before: A[], focus: A, after: A[], rebuild: A[] -> S):
+    """The values beside each other at one level, and how to rebuild what they're in."""
+
+    def close(self) -> S = self.rebuild([*self.before, self.focus, *self.after])
+
+
+data Zipper[S, A](levels: T.Tuple[_Level[T.Any, A], ...]):
+    """
+    data Zipper from to
+    -- a value, and a place in it. Zippers are equal if their values and
+    --  their places are.
+    """
+
+    def __show__(self) -> str = "Zipper"
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Zipper and _path(self) == _path(other) and fromZipper(self) == fromZipper(other)
+
+    def __hash__(self) -> int = hash(_path(self))
+
+
+def _path(z: Zipper[T.Any, T.Any]) -> T.List[int] = [len(level.before) for level in z.levels]
+
+
+case def _enter[S, A]:
+    """The first of some values."""
+    type(xs: A[], rebuild: A[] -> S) -> Maybe[_Level[S, A]]
+    case([], _) = nothing
+    case([x] + xs, rebuild) = Just(_Level([], x, xs, rebuild))
+
+
+def zipper[A](x: A) -> Zipper[A, A] =
+    """
+    zipper :: Uniplate to => to -> Zipper to to
+    -- at the whole value
+    """
+    Zipper((_Level([], x, [], .[0]),))
+
+
+def zipperBi[S](tp: T.Any, x: S) -> Maybe[Zipper[S, T.Any]] =
+    """
+    zipperBi :: Biplate from to => from -> Maybe (Zipper from to)
+    -- at the first of the outermost values of a type (which is given first),
+    --  if there is one
+    """
+    _enter(*biplate(tp, x)).__fmap__(level => Zipper((level,)))
+
+
+def _on_level[S, A](func: _Level[T.Any, A] -> Maybe[_Level[T.Any, A]], z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
+    """Changes the innermost level."""
+    func(z.levels[-1]).__fmap__(level => Zipper((*z.levels[:-1], level)))
+
+
+def left[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
+    """
+    left :: Zipper from to -> Maybe (Zipper from to)
+    """
+    _on_level(previous, z) where:
+        def previous(level: _Level[T.Any, A]) -> Maybe[_Level[T.Any, A]] =
+            match level.before:
+                case init + [x] = Just(_Level(init, x, [level.focus, *level.after], level.rebuild))
+                case _ = nothing
+
+
+def right[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
+    """
+    right :: Zipper from to -> Maybe (Zipper from to)
+    """
+    _on_level(following, z) where:
+        def following(level: _Level[T.Any, A]) -> Maybe[_Level[T.Any, A]] =
+            match level.after:
+                case [x] + rest = Just(_Level([*level.before, level.focus], x, rest, level.rebuild))
+                case _ = nothing
+
+
+def down[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
+    """
+    down :: Uniplate to => Zipper from to -> Maybe (Zipper from to)
+    -- to the first child
+    """
+    _enter(*uniplate(hole(z))).__fmap__(level => Zipper((*z.levels, level)))
+
+
+def up[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
+    """
+    up :: Zipper from to -> Maybe (Zipper from to)
+    -- to the value that this one is a child of
+    """
+    Just(_up(z)) if len(z.levels) > 1 else nothing
+
+
+def _up[S, A](z: Zipper[S, A]) -> Zipper[S, A] = Zipper((*outer, level._replace(focus=inner.close()))) where:
+    *outer, level, inner = z.levels
+
+
+def hole[S, A](z: Zipper[S, A]) -> A =
+    """
+    hole :: Zipper from to -> to
+    -- the value at this place
+    """
+    z.levels[-1].focus
+
+
+def replaceHole[S, A](x: A, z: Zipper[S, A]) -> Zipper[S, A] =
+    """
+    replaceHole :: to -> Zipper from to -> Zipper from to
+    """
+    Zipper((*z.levels[:-1], z.levels[-1]._replace(focus=x)))
+
+
+def fromZipper[S, A](z: Zipper[S, A]) -> S =
+    """
+    fromZipper :: Zipper from to -> from
+    -- the whole value, with the changes that have been made to it
+    """
+    z.levels[0].close() if len(z.levels) == 1 else fromZipper(_up(z))
+
+
+__all__ = [
+    "Zipper",
+    "zipper",
+    "zipperBi",
+    "left",
+    "right",
+    "down",
+    "up",
+    "hole",
+    "replaceHole",
+    "fromZipper",
+]

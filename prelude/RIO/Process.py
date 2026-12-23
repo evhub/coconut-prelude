@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58001d4d
+# __coconut_hash__ = 0x5f4d4b1d
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/RIO/Process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ with how long it took. The rest is System.Process.Typed.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -167,7 +167,7 @@ from prelude.System.Process.Typed import useHandleOpen  # NOQA (re-exported)  #3
 from prelude.System.Process.Typed import waitExitCodeSTM  # NOQA (re-exported)  #35 (line in Coconut source)
 
 if TYPE_CHECKING:  #66 (line in Coconut source)
-    EnvVars = _coconut.TypeAliasType("EnvVars", 'T.Mapping[str, str]')  #66 (line in Coconut source)
+    EnvVars = _coconut.TypeAliasType("EnvVars", 'T.Mapping[str, str]')  # type: _coconut.typing.TypeAlias  #66 (line in Coconut source)
 else:  #66 (line in Coconut source)
     EnvVars = _coconut_type_alias('EnvVars', 'T.Mapping[str, str]', _coconut.globals())  #66 (line in Coconut source)
 

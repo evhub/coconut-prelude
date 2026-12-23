@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75546fe2
+# __coconut_hash__ = 0xef27cd50
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../../prelude-source/Data/Map/Merge/Set/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ for the keys only in the set, and one for the keys in both.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -113,29 +113,29 @@ from prelude.Data.Map.Merge.Strict import whenMissing  # NOQA (re-exported)  #16
 from prelude.Data.Map.Merge.Strict import dropMatched  # NOQA (re-exported)  #16 (line in Coconut source)
 
 if TYPE_CHECKING:  #31 (line in Coconut source)
-    _Map = _coconut.TypeAliasType("_Map", 'T.Mapping[T.Any, T.Any]')  #31 (line in Coconut source)
+    _Map = _coconut.TypeAliasType("_Map", 'T.Mapping[T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #31 (line in Coconut source)
 else:  #31 (line in Coconut source)
     _Map = _coconut_type_alias('_Map', 'T.Mapping[T.Any, T.Any]', _coconut.globals())  #31 (line in Coconut source)
 
 
 #: a tactic for keys that are only in the set, whose run takes the key and ()
 if TYPE_CHECKING:  #34 (line in Coconut source)
-    WhenMissingSet = _coconut.TypeAliasType("WhenMissingSet", 'WhenMissing')  #34 (line in Coconut source)
+    WhenMissingSet = _coconut.TypeAliasType("WhenMissingSet", 'WhenMissing')  # type: _coconut.typing.TypeAlias  #34 (line in Coconut source)
 else:  #34 (line in Coconut source)
     WhenMissingSet = _coconut_type_alias('WhenMissingSet', 'WhenMissing', _coconut.globals())  #34 (line in Coconut source)
 
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    SimpleWhenMissing = _coconut.TypeAliasType("SimpleWhenMissing", 'WhenMissing')  #35 (line in Coconut source)
+    SimpleWhenMissing = _coconut.TypeAliasType("SimpleWhenMissing", 'WhenMissing')  # type: _coconut.typing.TypeAlias  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     SimpleWhenMissing = _coconut_type_alias('SimpleWhenMissing', 'WhenMissing', _coconut.globals())  #35 (line in Coconut source)
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    SimpleWhenMissingSet = _coconut.TypeAliasType("SimpleWhenMissingSet", 'WhenMissing')  #36 (line in Coconut source)
+    SimpleWhenMissingSet = _coconut.TypeAliasType("SimpleWhenMissingSet", 'WhenMissing')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     SimpleWhenMissingSet = _coconut_type_alias('SimpleWhenMissingSet', 'WhenMissing', _coconut.globals())  #36 (line in Coconut source)
 
 if TYPE_CHECKING:  #37 (line in Coconut source)
-    SimpleWhenMatched = _coconut.TypeAliasType("SimpleWhenMatched", 'WhenMatched')  #37 (line in Coconut source)
+    SimpleWhenMatched = _coconut.TypeAliasType("SimpleWhenMatched", 'WhenMatched')  # type: _coconut.typing.TypeAlias  #37 (line in Coconut source)
 else:  #37 (line in Coconut source)
     SimpleWhenMatched = _coconut_type_alias('SimpleWhenMatched', 'WhenMatched', _coconut.globals())  #37 (line in Coconut source)
 

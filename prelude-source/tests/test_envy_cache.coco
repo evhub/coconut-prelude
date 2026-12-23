@@ -94,13 +94,10 @@ def test_envy_custom(monkeypatch: pytest.MonkeyPatch) -> None:
     assert unIO(setEnvironment(makeEnv([envVar("", 1)]))) `isinstance` Left
 
 
-type MaybeInt = int?
-
-
 def test_vars() -> None:
     cases = [("a b", str), (3, int), (-1.5, float), (True, bool), (Just(3), Maybe[int]), (nothing, Maybe[int]), (Sum(2), Sum[int])]
     assert [fromVar(tp, toVar(x)) for x, tp in cases] == [Just(x) for x, _ in cases]
-    assert fromVar(int, "x") == nothing and fromVar(MaybeInt, "") == Just(None) and fromVar(bytes, "a") == Just(b"a")
+    assert fromVar(int, "x") == nothing and fromVar(type int?, "") == Just(None) and fromVar(bytes, "a") == Just(b"a")
 
 
 # Data.Cache:

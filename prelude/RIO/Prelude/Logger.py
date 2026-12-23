@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1bfdcf65
+# __coconut_hash__ = 0xfd76809d
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ your own type, such as a union of what can happen.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -158,14 +158,14 @@ from prelude.System.IO.Error import ioError  #48 (line in Coconut source)
 from prelude.System.IO.Error import mkIOError  #48 (line in Coconut source)
 
 if TYPE_CHECKING:  #50 (line in Coconut source)
-    _Log = _coconut.TypeAliasType("_Log", '_coconut.typing.Callable[[CallStack, LogSource, LogLevel, Utf8Builder], IO[Unit]]')  #50 (line in Coconut source)
+    _Log = _coconut.TypeAliasType("_Log", '_coconut.typing.Callable[[CallStack, LogSource, LogLevel, Utf8Builder], IO[Unit]]')  # type: _coconut.typing.TypeAlias  #50 (line in Coconut source)
 else:  #50 (line in Coconut source)
     _Log = _coconut_type_alias('_Log', '_coconut.typing.Callable[[CallStack, LogSource, LogLevel, Utf8Builder], IO[Unit]]', _coconut.globals())  #50 (line in Coconut source)
 
 
 #: what's at the bottom of the terminal, and how many characters it takes up there
 if TYPE_CHECKING:  #53 (line in Coconut source)
-    _Sticky = _coconut.TypeAliasType("_Sticky", '(_coconut.typing.Tuple[str, int])')  #53 (line in Coconut source)
+    _Sticky = _coconut.TypeAliasType("_Sticky", '(_coconut.typing.Tuple[str, int])')  # type: _coconut.typing.TypeAlias  #53 (line in Coconut source)
 else:  #53 (line in Coconut source)
     _Sticky = _coconut_type_alias('_Sticky', '(_coconut.typing.Tuple[str, int])', _coconut.globals())  #53 (line in Coconut source)
 

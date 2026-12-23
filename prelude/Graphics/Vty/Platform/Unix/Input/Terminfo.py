@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb8f5d3e
+# __coconut_hash__ = 0x5b3acae8
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../../../prelude-source/Graphics/Vty/Platform/Unix/Input/Terminfo.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,9 +16,9 @@ key: what terminfo says, and what most send in any case.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -125,7 +125,7 @@ from prelude.System.Console.Terminfo.Base import getCapability  #14 (line in Coc
 from prelude.System.Console.Terminfo.Base import tiGetOutput1  #14 (line in Coconut source)
 
 if TYPE_CHECKING:  #16 (line in Coconut source)
-    _Modifiers = _coconut.TypeAliasType("_Modifiers", 'T.Tuple[Modifier, ...]')  #16 (line in Coconut source)
+    _Modifiers = _coconut.TypeAliasType("_Modifiers", 'T.Tuple[Modifier, ...]')  # type: _coconut.typing.TypeAlias  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
     _Modifiers = _coconut_type_alias('_Modifiers', 'T.Tuple[Modifier, ...]', _coconut.globals())  #16 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65cfdc88
+# __coconut_hash__ = 0x653f4af0
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../prelude-source/typevars.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -10,6 +10,12 @@
 Shared type variables. Most of coconut-prelude uses Coconut's type parameter
 syntax (def f[A, B](...)) instead, but these are kept for annotations that
 need a module-level TypeVar.
+
+TypeForm[A] is the type of a value that is a type, whose values have type A
+(which Haskell has a type application, or a Proxy, for): with
+    def decode[A](tp: TypeForm[A], s: str) -> Maybe[A]
+pyright knows that decode(type int[], s) is a Maybe[int[]]. type[A] is only
+for classes, but this is for any type: aliases, unions, functions, ...
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -17,7 +23,7 @@ need a module-level TypeVar.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -82,23 +88,29 @@ else:
 
 
 
-if TYPE_CHECKING:  #7 (line in Coconut source)
-    import typing as T  #7 (line in Coconut source)
-else:  #7 (line in Coconut source)
-    try:  #7 (line in Coconut source)
-        T = _coconut.typing  #7 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+if TYPE_CHECKING:  #13 (line in Coconut source)
+    import typing as T  #13 (line in Coconut source)
+else:  #13 (line in Coconut source)
+    try:  #13 (line in Coconut source)
+        T = _coconut.typing  #13 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
 
 
-Ta = T.TypeVar("Ta")  #10 (line in Coconut source)
-Tb = T.TypeVar("Tb")  #11 (line in Coconut source)
-Tc = T.TypeVar("Tc")  #12 (line in Coconut source)
-Td = T.TypeVar("Td")  #13 (line in Coconut source)
-Tco = T.TypeVar("Tco", covariant=True)  #14 (line in Coconut source)
-Tcontra = T.TypeVar("Tcontra", contravariant=True)  #15 (line in Coconut source)
+Ta = T.TypeVar("Ta")  #16 (line in Coconut source)
+Tb = T.TypeVar("Tb")  #17 (line in Coconut source)
+Tc = T.TypeVar("Tc")  #18 (line in Coconut source)
+Td = T.TypeVar("Td")  #19 (line in Coconut source)
+Tco = T.TypeVar("Tco", covariant=True)  #20 (line in Coconut source)
+Tcontra = T.TypeVar("Tcontra", contravariant=True)  #21 (line in Coconut source)
 
-TType = T.TypeVar("TType", bound=type)  #17 (line in Coconut source)
+TType = T.TypeVar("TType", bound=type)  #23 (line in Coconut source)
+
+if T.TYPE_CHECKING:  #25 (line in Coconut source)
+    from typing_extensions import TypeForm  #26 (line in Coconut source)
+else:  #27 (line in Coconut source)
+# (annotations are never evaluated, but this can still be imported)
+    TypeForm = T.Type  #29 (line in Coconut source)
 
 
-__all__ = ["Ta", "Tb", "Tc", "Td", "Tco", "Tcontra", "TType"]  #20 (line in Coconut source)
+__all__ = ["Ta", "Tb", "Tc", "Td", "Tco", "Tcontra", "TType", "TypeForm"]  #32 (line in Coconut source)

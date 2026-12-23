@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6df95da7
+# __coconut_hash__ = 0x84ff075f
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/Warp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,9 +36,9 @@ caches, and HTTP/2 work.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -191,16 +191,16 @@ from prelude.Network.Wai import ResponseReceived  #81 (line in Coconut source)
 from prelude.Network.Wai import ResponseStream  #81 (line in Coconut source)
 from prelude.Network.Wai import SockAddr  #81 (line in Coconut source)
 from prelude.Network.Wai import StreamingBody  #81 (line in Coconut source)
-from prelude.Network.Wai import _pieces_of  #81 (line in Coconut source)
 from prelude.Network.Wai import responseLBS  #81 (line in Coconut source)
 from prelude.Network.Wai import responseStatus  #81 (line in Coconut source)
+from prelude.Network.Wai.Internal import _pieces_of  #98 (line in Coconut source)
 from prelude.System.IO import hPutStr  #99 (line in Coconut source)
 from prelude.System.IO import stderr  #99 (line in Coconut source)
 
 
 #: type Port = Int
 if TYPE_CHECKING:  #103 (line in Coconut source)
-    Port = _coconut.TypeAliasType("Port", 'int')  #103 (line in Coconut source)
+    Port = _coconut.TypeAliasType("Port", 'int')  # type: _coconut.typing.TypeAlias  #103 (line in Coconut source)
 else:  #103 (line in Coconut source)
     Port = _coconut_type_alias('Port', 'int', _coconut.globals())  #103 (line in Coconut source)
 
@@ -208,7 +208,7 @@ else:  #103 (line in Coconut source)
 #: -- a host or an address, or "*" or "*4" for any IPv4 one, or "*6" for any
 #: --  IPv6 one
 if TYPE_CHECKING:  #107 (line in Coconut source)
-    HostPreference = _coconut.TypeAliasType("HostPreference", 'str')  #107 (line in Coconut source)
+    HostPreference = _coconut.TypeAliasType("HostPreference", 'str')  # type: _coconut.typing.TypeAlias  #107 (line in Coconut source)
 else:  #107 (line in Coconut source)
     HostPreference = _coconut_type_alias('HostPreference', 'str', _coconut.globals())  #107 (line in Coconut source)
 
@@ -926,7 +926,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seconds_in)  #508 (line in Coc
 
 
 if TYPE_CHECKING:  #515 (line in Coconut source)
-    _FileAnswer = _coconut.TypeAliasType("_FileAnswer", '(_coconut.typing.Tuple[Status, _coconut.typing.Optional[FilePart]])')  #515 (line in Coconut source)
+    _FileAnswer = _coconut.TypeAliasType("_FileAnswer", '(_coconut.typing.Tuple[Status, _coconut.typing.Optional[FilePart]])')  # type: _coconut.typing.TypeAlias  #515 (line in Coconut source)
 else:  #515 (line in Coconut source)
     _FileAnswer = _coconut_type_alias('_FileAnswer', '(_coconut.typing.Tuple[Status, _coconut.typing.Optional[FilePart]])', _coconut.globals())  #515 (line in Coconut source)
 
@@ -1356,7 +1356,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #734 (line in Coconut s
 
 
 if TYPE_CHECKING:  #751 (line in Coconut source)
-    _Wrap = _coconut.TypeAliasType("_Wrap", '_coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, bool])]')  #751 (line in Coconut source)
+    _Wrap = _coconut.TypeAliasType("_Wrap", '_coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, bool])]')  # type: _coconut.typing.TypeAlias  #751 (line in Coconut source)
 else:  #751 (line in Coconut source)
     _Wrap = _coconut_type_alias('_Wrap', '_coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, bool])]', _coconut.globals())  #751 (line in Coconut source)
 

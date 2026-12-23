@@ -1,0 +1,221 @@
+"""
+Database.Persist.Sql.Migration: making the tables of a database be those of
+the entities, which adds, changes, and removes columns. What could lose data
+needs runMigrationUnsafe.
+
+    runMigration(migrateModels([Person, BlogPost]))
+"""
+
+import typing as T
+
+from prelude.base.classes import \lift
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStr
+from prelude.base.types import Either, Left, Right, Unit, either
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import mapM_
+from prelude.Control.Monad.Trans.Writer import WriterT, execWriterT, runWriterT, tell
+from prelude.Database.Persist.Sql.Raw import rawExecute, withBackend
+from prelude.Database.Persist.SqlBackend import CautiousMigration, SqlPersistT
+from prelude.Database.Persist.Types import entityDef
+from prelude.System.IO import hPutStrLn, stderr
+
+
+#: type Migration = WriterT [Text] (WriterT CautiousMigration (ReaderT SqlBackend IO)) ()
+#: -- statements to run, or errors that say why there aren't any
+type Migration = WriterT[T.List[str], WriterT, Unit]
+
+
+class PersistUnsafeMigrationException(Exception):
+    """
+    newtype PersistUnsafeMigrationException = PersistUnsafeMigrationException [(Bool, Sql)]
+    -- a migration that runMigration won't run, since some of it could lose data
+    """
+
+    def __init__(self, migration: CautiousMigration):
+        super().__init__(migration)
+        self.migration = migration  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = (
+        "\n\nDatabase migration: manual intervention required.\n"
+        + "The unsafe actions are prefixed by '***' below:\n\n"
+        + "".join(f"{'*** ' if unsafe else '    '}{sql};\n" for unsafe, sql in self.migration)
+    )
+
+
+def migrate(entity: type) -> Migration =
+    """
+    migrate :: [EntityDef] -> EntityDef -> Migration
+    -- what makes an entity's table be as its type is now
+    """
+    _in_database(withBackend(conn => conn.connMigrateSql(entityDef(entity)))).__bind__(addMigrations)
+
+
+def _in_database(action: SqlPersistT[T.Any]) -> WriterT[T.List[str], WriterT, T.Any] = T.cast(T.Any, WriterT).__lift__(
+    \lift(action)
+)
+
+
+def migrateModels(entities: type[]) -> Migration =
+    """
+    migrateModels :: [EntityDef] -> Migration
+    -- of several entities, with those that others refer to first
+    """
+    mapM_(migrate, list(entities))
+
+
+def reportError(err: str) -> Migration =
+    """
+    reportError :: Text -> Migration
+    """
+    reportErrors([err])
+
+
+def reportErrors(errs: T.List[str]) -> Migration =
+    """
+    reportErrors :: [Text] -> Migration
+    """
+    tell(errs)
+
+
+def addMigration(unsafe: bool, sql: str) -> Migration =
+    """
+    addMigration :: Bool -> Sql -> Migration
+    -- a statement of your own, and whether it could lose data
+    """
+    addMigrations([(unsafe, sql)])
+
+
+def addMigrations(statements: CautiousMigration) -> Migration =
+    """
+    addMigrations :: CautiousMigration -> Migration
+    """
+    T.cast(T.Any, WriterT).__lift__(tell(statements))
+
+
+def runSqlCommand(action: SqlPersistT[Unit]) -> Migration =
+    """
+    runSqlCommand :: SqlPersistT IO () -> Migration
+    -- does something to the database while the migration is being worked out
+    """
+    _in_database(action)
+
+
+def parseMigration(migration: Migration) -> SqlPersistT[Either[T.List[str], CautiousMigration]] =
+    """
+    parseMigration :: MonadIO m => Migration -> ReaderT SqlBackend m (Either [Text] CautiousMigration)
+    -- what it would do, or the errors
+    """
+    _in_reader(runWriterT(execWriterT(migration))).__fmap__(def ((errs, statements)) => (
+        Left(errs) if errs else Right(statements)
+    ))
+
+
+def _in_reader(m: T.Any) -> SqlPersistT[T.Any] =
+    from prelude.Control.Monad.Trans.Reader import asReaderT
+    asReaderT(m)
+
+
+def _statements(migration: Migration) -> SqlPersistT[CautiousMigration] =
+    parseMigration(migration).__bind__(result => withBackend(_ => either(
+        errs => throwIO(ValueError("\n".join(errs))), IO.__pure__, result
+    )))
+
+
+def getMigration(migration: Migration) -> SqlPersistT[T.List[str]] =
+    """
+    getMigration :: MonadIO m => Migration -> ReaderT SqlBackend m [Sql]
+    -- the statements that it would run
+    """
+    _statements(migration).__fmap__(statements => [sql for _, sql in statements])
+
+
+def showMigration(migration: Migration) -> SqlPersistT[T.List[str]] =
+    """
+    showMigration :: MonadIO m => Migration -> ReaderT SqlBackend m [Text]
+    """
+    getMigration(migration).__fmap__(statements => [sql + ";" for sql in statements])
+
+
+@do
+async def printMigration(migration: Migration) -> SqlPersistT[Unit]:
+    """
+    printMigration :: MonadIO m => Migration -> ReaderT SqlBackend m ()
+    """
+    statements = await showMigration(migration)
+    return withBackend(_ => putStr("".join(sql + "\n" for sql in statements)))
+
+
+@do
+async def _run(migration: Migration, unsafe: bool, quiet: bool) -> SqlPersistT[T.List[str]]:
+    found = await _statements(migration)
+    if not unsafe and any(is_unsafe for is_unsafe, _ in found):
+        return withBackend(_ => throwIO(PersistUnsafeMigrationException(found)))
+    statements = [sql for _, sql in found]
+    await mapM_((sql => _migrate_one(sql, quiet)), statements)
+    return withBackend(_ => IO.__pure__(statements))
+
+
+@do
+async def _migrate_one(sql: str, quiet: bool) -> SqlPersistT[Unit]:
+    if not quiet:
+        await withBackend(_ => hPutStrLn(stderr, "Migrating: " + sql))
+    return rawExecute(sql, [])
+
+
+def runMigration(migration: Migration) -> SqlPersistT[Unit] =
+    """
+    runMigration :: MonadIO m => Migration -> ReaderT SqlBackend m ()
+    -- says what it does on stderr. If any of it could lose data, it's a
+    --  PersistUnsafeMigrationException instead, and nothing is done
+    """
+    _run(migration, False, False).__fmap__(const(()))
+
+
+def runMigrationQuiet(migration: Migration) -> SqlPersistT[T.List[str]] =
+    """
+    runMigrationQuiet :: MonadIO m => Migration -> ReaderT SqlBackend m [Text]
+    -- gives the statements, rather than writing them
+    """
+    _run(migration, False, True)
+
+
+#: runMigrationSilent :: MonadUnliftIO m => Migration -> ReaderT SqlBackend m [Text]
+runMigrationSilent = runMigrationQuiet
+
+
+def runMigrationUnsafe(migration: Migration) -> SqlPersistT[Unit] =
+    """
+    runMigrationUnsafe :: MonadIO m => Migration -> ReaderT SqlBackend m ()
+    -- even if it loses data
+    """
+    _run(migration, True, False).__fmap__(const(()))
+
+
+def runMigrationUnsafeQuiet(migration: Migration) -> SqlPersistT[T.List[str]] =
+    """
+    runMigrationUnsafeQuiet :: MonadIO m => Migration -> ReaderT SqlBackend m [Text]
+    """
+    _run(migration, True, True)
+
+
+__all__ = [
+    "PersistUnsafeMigrationException",
+    "migrate",
+    "migrateModels",
+    "reportError",
+    "reportErrors",
+    "addMigration",
+    "addMigrations",
+    "runSqlCommand",
+    "parseMigration",
+    "getMigration",
+    "showMigration",
+    "printMigration",
+    "runMigration",
+    "runMigrationQuiet",
+    "runMigrationSilent",
+    "runMigrationUnsafe",
+    "runMigrationUnsafeQuiet",
+    "Migration",
+]

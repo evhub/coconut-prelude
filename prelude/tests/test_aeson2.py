@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b030423
+# __coconut_hash__ = 0xd0c6c98f
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/tests/test_aeson2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -559,173 +559,158 @@ A.deriveJSON(opts._replace(sumEncoding=A.UntaggedValue()))(Untagged)  #70 (line 
 
 
 if TYPE_CHECKING:  #73 (line in Coconut source)
-    IntShapes = _coconut.TypeAliasType("IntShapes", 'list[Shape[int]]')  #73 (line in Coconut source)
+    PairCounts = _coconut.TypeAliasType("PairCounts", 'dict[(_coconut.typing.Tuple[int, str]), int]')  # type: _coconut.typing.TypeAlias  #73 (line in Coconut source)
 else:  #73 (line in Coconut source)
-    IntShapes = _coconut_type_alias('IntShapes', 'list[Shape[int]]', _coconut.globals())  #73 (line in Coconut source)
-
-if TYPE_CHECKING:  #74 (line in Coconut source)
-    IntSingles = _coconut.TypeAliasType("IntSingles", 'list[Single[int]]')  #74 (line in Coconut source)
-else:  #74 (line in Coconut source)
-    IntSingles = _coconut_type_alias('IntSingles', 'list[Single[int]]', _coconut.globals())  #74 (line in Coconut source)
-
-if TYPE_CHECKING:  #75 (line in Coconut source)
-    DayCounts = _coconut.TypeAliasType("DayCounts", 'dict[Time.Day, int]')  #75 (line in Coconut source)
-else:  #75 (line in Coconut source)
-    DayCounts = _coconut_type_alias('DayCounts', 'dict[Time.Day, int]', _coconut.globals())  #75 (line in Coconut source)
-
-if TYPE_CHECKING:  #76 (line in Coconut source)
-    PairCounts = _coconut.TypeAliasType("PairCounts", 'dict[(_coconut.typing.Tuple[int, str]), int]')  #76 (line in Coconut source)
-else:  #76 (line in Coconut source)
-    PairCounts = _coconut_type_alias('PairCounts', 'dict[(_coconut.typing.Tuple[int, str]), int]', _coconut.globals())  #76 (line in Coconut source)
+    PairCounts = _coconut_type_alias('PairCounts', 'dict[(_coconut.typing.Tuple[int, str]), int]', _coconut.globals())  #73 (line in Coconut source)
 
 
 
-def round_trip(tp: T.Any, x: T.Any, json: bytes) -> bool:  #79 (line in Coconut source)
-    return (A.encode(x), A.eitherDecode(tp, json)) == (json, Right(x))  #80 (line in Coconut source)
+def round_trip(tp: T.Any, x: T.Any, json: bytes) -> bool:  #76 (line in Coconut source)
+    return (A.encode(x), A.eitherDecode(tp, json)) == (json, Right(x))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(round_trip)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(round_trip)  #76 (line in Coconut source)
 
 
-def test_options() -> None:  #83 (line in Coconut source)
-    assert round_trip(Person, Person("Ada", nothing), b'{"first_name":"Ada"}')  #84 (line in Coconut source)
-    assert round_trip(Person, Person("Ada", Just("A")), b'{"first_name":"Ada","nick_name":"A"}')  #85 (line in Coconut source)
-    assert A.eitherDecode(Person, b'{"first_name":"Ada","x":1}') == Left(  #86 (line in Coconut source)
-        "Error in $: parsing Person failed, unknown fields: ['x']")  #87 (line in Coconut source)
-    assert A.eitherDecode(Person, b'{}') == Left('Error in $: parsing Person failed, key "first_name" not found')  #89 (line in Coconut source)
-    assert round_trip(Meters, Meters(1.5), b"1.5")  #90 (line in Coconut source)
-    strict = opts._replace(allowOmittedFields=False)  #91 (line in Coconut source)
-    assert A.genericParseJSON(strict, Pair[int, Maybe[int]], A.object(fst=1)) == Left(  #92 (line in Coconut source)
-        'parsing Pair failed, key "snd" not found')  #93 (line in Coconut source)
+def test_options() -> None:  #80 (line in Coconut source)
+    assert round_trip(Person, Person("Ada", nothing), b'{"first_name":"Ada"}')  #81 (line in Coconut source)
+    assert round_trip(Person, Person("Ada", Just("A")), b'{"first_name":"Ada","nick_name":"A"}')  #82 (line in Coconut source)
+    assert A.eitherDecode(Person, b'{"first_name":"Ada","x":1}') == Left(  #83 (line in Coconut source)
+        "Error in $: parsing Person failed, unknown fields: ['x']")  #84 (line in Coconut source)
+    assert A.eitherDecode(Person, b'{}') == Left('Error in $: parsing Person failed, key "first_name" not found')  #86 (line in Coconut source)
+    assert round_trip(Meters, Meters(1.5), b"1.5")  #87 (line in Coconut source)
+    strict = opts._replace(allowOmittedFields=False)  #88 (line in Coconut source)
+    assert A.genericParseJSON(strict, Pair[int, Maybe[int]], A.object(fst=1)) == Left(  #89 (line in Coconut source)
+        'parsing Pair failed, key "snd" not found')  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #80 (line in Coconut source)
 
 
-def test_sum_encodings() -> None:  #97 (line in Coconut source)
-    assert round_trip(IntShapes, [Circle(1), Dot()], b'[{"tag":"Circle","r":1},{"tag":"Dot"}]')  #98 (line in Coconut source)
-    assert round_trip(IntSingles, [One(1), Zero()], b'[{"one":{"one":1}},{"zero":[]}]')  #99 (line in Coconut source)
-    assert round_trip(list[Array2], [Two(1), None2()], b'[["Two",{"two":1}],["None2",[]]]')  #100 (line in Coconut source)
-    assert round_trip(list[Untagged], [Named("x"), Numbered(3)], b'[{"name":"x"},{"number":3}]')  #101 (line in Coconut source)
-    assert A.decode(Untagged, b"[]") == nothing  #102 (line in Coconut source)
-    kind = opts._replace(sumEncoding=A.TaggedObject("kind"))  #103 (line in Coconut source)
-    assert A.genericToJSON(kind, Rect(1, 2)) == A.object(kind="Rect", w=1, h=2)  #104 (line in Coconut source)
-    assert A.genericParseJSON(kind, Shape[int], A.object(kind="Rect", w=1, h=2)) == Right(Rect(1, 2))  #105 (line in Coconut source)
-    assert A.genericToJSON(opts._replace(tagSingleConstructors=True), Pair(1, 2)) == A.object(tag="Pair", fst=1, snd=2)  #106 (line in Coconut source)
+def test_sum_encodings() -> None:  #94 (line in Coconut source)
+    assert round_trip(list[Shape[int]], [Circle(1), Dot()], b'[{"tag":"Circle","r":1},{"tag":"Dot"}]')  #95 (line in Coconut source)
+    assert round_trip(list[Single[int]], [One(1), Zero()], b'[{"one":{"one":1}},{"zero":[]}]')  #96 (line in Coconut source)
+    assert round_trip(list[Array2], [Two(1), None2()], b'[["Two",{"two":1}],["None2",[]]]')  #97 (line in Coconut source)
+    assert round_trip(list[Untagged], [Named("x"), Numbered(3)], b'[{"name":"x"},{"number":3}]')  #98 (line in Coconut source)
+    assert A.decode(Untagged, b"[]") == nothing  #99 (line in Coconut source)
+    kind = opts._replace(sumEncoding=A.TaggedObject("kind"))  #100 (line in Coconut source)
+    assert A.genericToJSON(kind, Rect(1, 2)) == A.object(kind="Rect", w=1, h=2)  #101 (line in Coconut source)
+    assert A.genericParseJSON(kind, Shape[int], A.object(kind="Rect", w=1, h=2)) == Right(Rect(1, 2))  #102 (line in Coconut source)
+    assert A.genericToJSON(opts._replace(tagSingleConstructors=True), Pair(1, 2)) == A.object(tag="Pair", fst=1, snd=2)  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sum_encodings)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sum_encodings)  #94 (line in Coconut source)
 
 
-def test_generic_types_and_defaults() -> None:  #109 (line in Coconut source)
-    assert A.decode(Pair[int, Pair[str, bool]], b'{"fst":1,"snd":{"fst":"a","snd":true}}') == Just(  #110 (line in Coconut source)
-        Pair(1, Pair("a", True)))  #111 (line in Coconut source)
-    assert A.eitherDecode(Pair[int, str], b'{"fst":1,"snd":2}') == Left(  #113 (line in Coconut source)
-        "Error in $.snd: parsing Text failed, expected String, but encountered Number")  #114 (line in Coconut source)
-    assert A.decode(Config, b'{"port":8080}') == Just(Config(8080, "localhost"))  #116 (line in Coconut source)
+def test_generic_types_and_defaults() -> None:  #106 (line in Coconut source)
+    assert A.decode(Pair[int, Pair[str, bool]], b'{"fst":1,"snd":{"fst":"a","snd":true}}') == Just(  #107 (line in Coconut source)
+        Pair(1, Pair("a", True)))  #108 (line in Coconut source)
+    assert A.eitherDecode(Pair[int, str], b'{"fst":1,"snd":2}') == Left(  #110 (line in Coconut source)
+        "Error in $.snd: parsing Text failed, expected String, but encountered Number")  #111 (line in Coconut source)
+    assert A.decode(Config, b'{"port":8080}') == Just(Config(8080, "localhost"))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_generic_types_and_defaults)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_generic_types_and_defaults)  #106 (line in Coconut source)
 
 
-def test_camel_to() -> None:  #119 (line in Coconut source)
-    assert [A.camelTo2("_", s) for s in ["CamelAPICase", "fooBar", "x1Y"]] == ["camel_api_case", "foo_bar", "x1_y"]  #120 (line in Coconut source)
+def test_camel_to() -> None:  #116 (line in Coconut source)
+    assert [A.camelTo2("_", s) for s in ["CamelAPICase", "fooBar", "x1Y"]] == ["camel_api_case", "foo_bar", "x1_y"]  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_camel_to)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_camel_to)  #116 (line in Coconut source)
 
 
-def test_instances() -> None:  #123 (line in Coconut source)
-    assert round_trip(Identity[int], Identity(1), b"1")  #124 (line in Coconut source)
-    assert round_trip(Sum[int], Sum(1), b"1")  #125 (line in Coconut source)
-    assert round_trip(NonEmpty[int], NonEmpty(1, [2,]), b"[1,2]")  #126 (line in Coconut source)
-    assert A.eitherDecode(NonEmpty[int], b"[]") == Left("Error in $: parsing NonEmpty failed, unexpected empty list")  #127 (line in Coconut source)
-    assert round_trip(Seq[int], Seq(1, 2), b"[1,2]")  #128 (line in Coconut source)
-    assert round_trip(Node[int], Node(1, [Node(2, []),]), b"[1,[[2,[]]]]")  #129 (line in Coconut source)
-    assert round_trip(Version, makeVersion([1, 2]), b'"1.2"')  #130 (line in Coconut source)
-    assert round_trip(Fraction, Fraction(1, 3), b'{"numerator":1,"denominator":3}')  #131 (line in Coconut source)
-    assert A.decode(Fraction, b'{"numerator":1,"denominator":0}') == nothing  #132 (line in Coconut source)
-    assert round_trip(Centi, Centi(Fraction(5, 4)), b"1.25")  #133 (line in Coconut source)
-    assert round_trip(  #134 (line in Coconut source)
-        list[These_[int, str]], [This(1), That("a"), These(1, "a")], b'[{"This":1},{"That":"a"},{"This":1,"That":"a"}]')  #135 (line in Coconut source)
-    assert round_trip(Ordering, lt, b'"LT"')  #137 (line in Coconut source)
-    assert round_trip(Int8, Int8(5), b"5")  #138 (line in Coconut source)
-    assert A.eitherDecode(Int8, b"300") == Left("Error in $: parsing Int8 failed, value is out of range: 300")  #139 (line in Coconut source)
-    assert A.decode(Natural, b"-1") == nothing  #140 (line in Coconut source)
+def test_instances() -> None:  #120 (line in Coconut source)
+    assert round_trip(Identity[int], Identity(1), b"1")  #121 (line in Coconut source)
+    assert round_trip(Sum[int], Sum(1), b"1")  #122 (line in Coconut source)
+    assert round_trip(NonEmpty[int], NonEmpty(1, [2,]), b"[1,2]")  #123 (line in Coconut source)
+    assert A.eitherDecode(NonEmpty[int], b"[]") == Left("Error in $: parsing NonEmpty failed, unexpected empty list")  #124 (line in Coconut source)
+    assert round_trip(Seq[int], Seq(1, 2), b"[1,2]")  #125 (line in Coconut source)
+    assert round_trip(Node[int], Node(1, [Node(2, []),]), b"[1,[[2,[]]]]")  #126 (line in Coconut source)
+    assert round_trip(Version, makeVersion([1, 2]), b'"1.2"')  #127 (line in Coconut source)
+    assert round_trip(Fraction, Fraction(1, 3), b'{"numerator":1,"denominator":3}')  #128 (line in Coconut source)
+    assert A.decode(Fraction, b'{"numerator":1,"denominator":0}') == nothing  #129 (line in Coconut source)
+    assert round_trip(Centi, Centi(Fraction(5, 4)), b"1.25")  #130 (line in Coconut source)
+    assert round_trip(  #131 (line in Coconut source)
+        list[These_[int, str]], [This(1), That("a"), These(1, "a")], b'[{"This":1},{"That":"a"},{"This":1,"That":"a"}]')  #132 (line in Coconut source)
+    assert round_trip(Ordering, lt, b'"LT"')  #134 (line in Coconut source)
+    assert round_trip(Int8, Int8(5), b"5")  #135 (line in Coconut source)
+    assert A.eitherDecode(Int8, b"300") == Left("Error in $: parsing Int8 failed, value is out of range: 300")  #136 (line in Coconut source)
+    assert A.decode(Natural, b"-1") == nothing  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances)  #120 (line in Coconut source)
 
 
-def test_time_instances() -> None:  #143 (line in Coconut source)
-    day = Time.fromGregorian(2024, 1, 5)  #144 (line in Coconut source)
-    time = Time.TimeOfDay(12, 30, 0)  #145 (line in Coconut source)
-    assert round_trip(Time.Day, day, b'"2024-01-05"')  #146 (line in Coconut source)
-    assert round_trip(Time.TimeOfDay, time, b'"12:30:00"')  #147 (line in Coconut source)
-    assert round_trip(Time.LocalTime, Time.LocalTime(day, time), b'"2024-01-05T12:30:00"')  #148 (line in Coconut source)
-    utc = Time.UTCTime(day, Time.secondsToDiffTime(45000))  #149 (line in Coconut source)
-    assert round_trip(Time.UTCTime, utc, b'"2024-01-05T12:30:00Z"')  #150 (line in Coconut source)
-    assert A.decode(Time.UTCTime, b'"2024-01-05 13:30:00+01:00"') == Just(utc)  #151 (line in Coconut source)
-    assert A.encode(Time.ZonedTime(Time.LocalTime(day, time), Time.utc)) == b'"2024-01-05T12:30:00Z"'  #152 (line in Coconut source)
-    assert round_trip(Time.NominalDiffTime, Time.secondsToNominalDiffTime(Fraction(3, 2)), b"1.5")  #153 (line in Coconut source)
-    assert round_trip(DayOfWeek, Tuesday(), b'"tuesday"')  #154 (line in Coconut source)
-    assert A.eitherDecode(Time.Day, b'"soon"') == Left("Error in $: could not parse Day: 'soon'")  #155 (line in Coconut source)
+def test_time_instances() -> None:  #140 (line in Coconut source)
+    day = Time.fromGregorian(2024, 1, 5)  #141 (line in Coconut source)
+    time = Time.TimeOfDay(12, 30, 0)  #142 (line in Coconut source)
+    assert round_trip(Time.Day, day, b'"2024-01-05"')  #143 (line in Coconut source)
+    assert round_trip(Time.TimeOfDay, time, b'"12:30:00"')  #144 (line in Coconut source)
+    assert round_trip(Time.LocalTime, Time.LocalTime(day, time), b'"2024-01-05T12:30:00"')  #145 (line in Coconut source)
+    utc = Time.UTCTime(day, Time.secondsToDiffTime(45000))  #146 (line in Coconut source)
+    assert round_trip(Time.UTCTime, utc, b'"2024-01-05T12:30:00Z"')  #147 (line in Coconut source)
+    assert A.decode(Time.UTCTime, b'"2024-01-05 13:30:00+01:00"') == Just(utc)  #148 (line in Coconut source)
+    assert A.encode(Time.ZonedTime(Time.LocalTime(day, time), Time.utc)) == b'"2024-01-05T12:30:00Z"'  #149 (line in Coconut source)
+    assert round_trip(Time.NominalDiffTime, Time.secondsToNominalDiffTime(Fraction(3, 2)), b"1.5")  #150 (line in Coconut source)
+    assert round_trip(DayOfWeek, Tuesday(), b'"tuesday"')  #151 (line in Coconut source)
+    assert A.eitherDecode(Time.Day, b'"soon"') == Left("Error in $: could not parse Day: 'soon'")  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_time_instances)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_time_instances)  #140 (line in Coconut source)
 
 
-def test_keys() -> None:  #158 (line in Coconut source)
-    day = Time.fromGregorian(2024, 1, 5)  #159 (line in Coconut source)
-    assert round_trip(DayCounts, {day: 1}, b'{"2024-01-05":1}')  #160 (line in Coconut source)
-    assert round_trip(PairCounts, {(1, "a"): 2}, b'[[[1,"a"],2]]')  #161 (line in Coconut source)
-    assert round_trip(dict[bool, int], {True: 1}, b'{"true":1}')  #162 (line in Coconut source)
-    assert round_trip(dict[Ordering, int], {lt: 1}, b'{"LT":1}')  #163 (line in Coconut source)
-    assert round_trip(dict[Identity[int], int], {Identity(3): 1}, b'{"3":1}')  #164 (line in Coconut source)
-    assert A.eitherDecode(dict[int, int], b'{"a b":1}') == Left(  #165 (line in Coconut source)
-        "Error in $['a b']: parsing Int failed, could not parse key 'a b'")  #166 (line in Coconut source)
+def test_keys() -> None:  #155 (line in Coconut source)
+    day = Time.fromGregorian(2024, 1, 5)  #156 (line in Coconut source)
+    assert round_trip(dict[Time.Day, int], {day: 1}, b'{"2024-01-05":1}')  #157 (line in Coconut source)
+    assert round_trip(PairCounts, {(1, "a"): 2}, b'[[[1,"a"],2]]')  #158 (line in Coconut source)
+    assert round_trip(dict[bool, int], {True: 1}, b'{"true":1}')  #159 (line in Coconut source)
+    assert round_trip(dict[Ordering, int], {lt: 1}, b'{"LT":1}')  #160 (line in Coconut source)
+    assert round_trip(dict[Identity[int], int], {Identity(3): 1}, b'{"3":1}')  #161 (line in Coconut source)
+    assert A.eitherDecode(dict[int, int], b'{"a b":1}') == Left(  #162 (line in Coconut source)
+        "Error in $['a b']: parsing Int failed, could not parse key 'a b'")  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys)  #155 (line in Coconut source)
 
 
-def test_parsers() -> None:  #170 (line in Coconut source)
-    obj = _coconut_frozendict({"a": A.Null(), "b": A.Number(1)})  #171 (line in Coconut source)
-    assert A.fieldMaybe_(obj, "c", int) == Right(nothing)  #172 (line in Coconut source)
-    assert (isinstance)(A.fieldMaybe_(obj, "a", int), Left)  #173 (line in Coconut source)
-    assert A.fieldOmit(obj, "c", Maybe[int]) == Right(nothing)  #174 (line in Coconut source)
-    assert A.fieldOmit(obj, "b", Maybe[int]) == Right(Just(1))  #175 (line in Coconut source)
-    assert A.explicitParseField(unexpected, obj, "b") == Left(".b: unexpected Number")  #176 (line in Coconut source)
-    assert listParser(_coconut_partial(A.parseJSON, int), A.toJSON([1, "a"])).x.startswith("[1]: parsing Int")  #177 (line in Coconut source)
-    assert A.prependFailure("oh no: ", A.field(obj, "a", int)).x.startswith(".a: oh no: parsing Int failed")  #178 (line in Coconut source)
-    assert A.modifyFailure(str.upper, Right(1)) == Right(1)  #179 (line in Coconut source)
-    assert ((_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U3f_U3e)(Left("bad"), Index(0)), Key("k"))) == Left(".k[0]: bad")  #180 (line in Coconut source)
-    assert formatError([Key("a"), Index(0), Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"  #181 (line in Coconut source)
-    assert A.withEmbeddedJSON("E", _coconut_partial(A.parseJSON, list[int]), A.String("[1]")) == Right([1,])  #182 (line in Coconut source)
-    assert A.object([A.pair("a", 1), *A.pairOmit("b", nothing), *A.pairOmit("c", 2)]) == A.object(a=1, c=2)  #183 (line in Coconut source)
+def test_parsers() -> None:  #167 (line in Coconut source)
+    obj = _coconut_frozendict({"a": A.Null(), "b": A.Number(1)})  #168 (line in Coconut source)
+    assert A.fieldMaybe_(obj, "c", int) == Right(nothing)  #169 (line in Coconut source)
+    assert (isinstance)(A.fieldMaybe_(obj, "a", int), Left)  #170 (line in Coconut source)
+    assert A.fieldOmit(obj, "c", Maybe[int]) == Right(nothing)  #171 (line in Coconut source)
+    assert A.fieldOmit(obj, "b", Maybe[int]) == Right(Just(1))  #172 (line in Coconut source)
+    assert A.explicitParseField(unexpected, obj, "b") == Left(".b: unexpected Number")  #173 (line in Coconut source)
+    assert listParser(_coconut_partial(A.parseJSON, int), A.toJSON([1, "a"])).x.startswith("[1]: parsing Int")  #174 (line in Coconut source)
+    assert A.prependFailure("oh no: ", A.field(obj, "a", int)).x.startswith(".a: oh no: parsing Int failed")  #175 (line in Coconut source)
+    assert A.modifyFailure(str.upper, Right(1)) == Right(1)  #176 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U3f_U3e)(Left("bad"), Index(0)), Key("k"))) == Left(".k[0]: bad")  #177 (line in Coconut source)
+    assert formatError([Key("a"), Index(0), Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"  #178 (line in Coconut source)
+    assert A.withEmbeddedJSON("E", _coconut_partial(A.parseJSON, list[int]), A.String("[1]")) == Right([1,])  #179 (line in Coconut source)
+    assert A.object([A.pair("a", 1), *A.pairOmit("b", nothing), *A.pairOmit("c", 2)]) == A.object(a=1, c=2)  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parsers)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parsers)  #167 (line in Coconut source)
 
 
-def test_files_and_throwing(tmp_path: T.Any) -> None:  #186 (line in Coconut source)
-    path = str(tmp_path / "x.json")  #187 (line in Coconut source)
-    unIO(A.encodeFile(path, [1, 2]))  #188 (line in Coconut source)
-    assert unIO(A.decodeFileStrict(list[int], path)) == Just([1, 2])  #189 (line in Coconut source)
-    assert (isinstance)(unIO(A.eitherDecodeFileStrict(int, path)), Left)  #190 (line in Coconut source)
-    assert unIO((asTypeOf)(A.throwDecode(int, b"1"), IO(lambda: 0))) == 1  #191 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(A.throwDecode(int, b"[]"))), A.AesonException)  #192 (line in Coconut source)
-    assert A.decode(float, b"NaN") == nothing  #193 (line in Coconut source)
+def test_files_and_throwing(tmp_path: T.Any) -> None:  #183 (line in Coconut source)
+    path = str(tmp_path / "x.json")  #184 (line in Coconut source)
+    unIO(A.encodeFile(path, [1, 2]))  #185 (line in Coconut source)
+    assert unIO(A.decodeFileStrict(list[int], path)) == Just([1, 2])  #186 (line in Coconut source)
+    assert (isinstance)(unIO(A.eitherDecodeFileStrict(int, path)), Left)  #187 (line in Coconut source)
+    assert unIO((asTypeOf)(A.throwDecode(int, b"1"), IO(lambda: 0))) == 1  #188 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(A.throwDecode(int, b"[]"))), A.AesonException)  #189 (line in Coconut source)
+    assert A.decode(float, b"NaN") == nothing  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files_and_throwing)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files_and_throwing)  #183 (line in Coconut source)
 
 
-def test_submodules() -> None:  #196 (line in Coconut source)
-    assert encodeToLazyText({"é": 1}) == '{"é":1}'  #197 (line in Coconut source)
-    assert toLazyText(encodeToTextBuilder([1,])) == "[1]"  #198 (line in Coconut source)
-    obj = KM.fromList([("a", 1), ("b", 2)])  #199 (line in Coconut source)
-    assert KM.lookup("a", obj) == Just(1)  #200 (line in Coconut source)
-    assert KM.mapKeyVal(str.upper, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), obj) == {"A": 2, "B": 3}  #201 (line in Coconut source)
+def test_submodules() -> None:  #193 (line in Coconut source)
+    assert encodeToLazyText({"é": 1}) == '{"é":1}'  #194 (line in Coconut source)
+    assert toLazyText(encodeToTextBuilder([1,])) == "[1]"  #195 (line in Coconut source)
+    obj = KM.fromList([("a", 1), ("b", 2)])  #196 (line in Coconut source)
+    assert KM.lookup("a", obj) == Just(1)  #197 (line in Coconut source)
+    assert KM.mapKeyVal(str.upper, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), obj) == {"A": 2, "B": 3}  #198 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_submodules)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_submodules)  #193 (line in Coconut source)

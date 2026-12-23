@@ -70,9 +70,6 @@ A.deriveJSON(opts._replace(sumEncoding=A.TwoElemArray()))(Array2)
 A.deriveJSON(opts._replace(sumEncoding=A.UntaggedValue()))(Untagged)
 
 
-type IntShapes = list[Shape[int]]
-type IntSingles = list[Single[int]]
-type DayCounts = dict[Time.Day, int]
 type PairCounts = dict[(int; str), int]
 
 
@@ -95,8 +92,8 @@ def test_options() -> None:
 
 
 def test_sum_encodings() -> None:
-    assert round_trip(IntShapes, [Circle(1), Dot()], b'[{"tag":"Circle","r":1},{"tag":"Dot"}]')
-    assert round_trip(IntSingles, [One(1), Zero()], b'[{"one":{"one":1}},{"zero":[]}]')
+    assert round_trip(list[Shape[int]], [Circle(1), Dot()], b'[{"tag":"Circle","r":1},{"tag":"Dot"}]')
+    assert round_trip(list[Single[int]], [One(1), Zero()], b'[{"one":{"one":1}},{"zero":[]}]')
     assert round_trip(list[Array2], [Two(1), None2()], b'[["Two",{"two":1}],["None2",[]]]')
     assert round_trip(list[Untagged], [Named("x"), Numbered(3)], b'[{"name":"x"},{"number":3}]')
     assert A.decode(Untagged, b"[]") == nothing
@@ -157,7 +154,7 @@ def test_time_instances() -> None:
 
 def test_keys() -> None:
     day = Time.fromGregorian(2024, 1, 5)
-    assert round_trip(DayCounts, {day: 1}, b'{"2024-01-05":1}')
+    assert round_trip(dict[Time.Day, int], {day: 1}, b'{"2024-01-05":1}')
     assert round_trip(PairCounts, {(1, "a"): 2}, b'[[[1,"a"],2]]')
     assert round_trip(dict[bool, int], {True: 1}, b'{"true":1}')
     assert round_trip(dict[Ordering, int], {lt: 1}, b'{"LT":1}')

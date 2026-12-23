@@ -1,0 +1,743 @@
+"""
+Database.Persist.Types: entities (the data types that are the tables of a
+database), their keys and fields, and what a query's filters and options are.
+
+    @entity(unique=[("email",)])
+    data Person(name: str, email: str, age: Maybe[int])
+
+    @entity(onDelete={"author": Cascade()})
+    data BlogPost(title: str, author: Key[Person])
+
+A data type can be an entity without the decorator, which is only for what
+the types of its fields don't say.
+"""
+
+import typing as T
+
+from prelude.base.show import showsPrec
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
+from prelude.Database.Persist.PersistValue import (
+    PersistList,
+    PersistValue,
+    SqlType,
+    fromPersistValue,
+    persistParser,
+    sqlType,
+    toPersistValue,
+)
+from prelude.util import field_types, type_parts
+
+
+# Keys and entities:
+
+
+data Key[R](entity: type[R], unKey: T.Any):
+    """
+    data Key record -- PersonId, and its constructor PersonKey, are Key[Person] and Key(Person, 1)
+    -- which row of an entity's table something is. Of an entity whose primary
+    --  key is several of its fields, it has a tuple of them
+    """
+    def __showsPrec__(self, d: int) -> str -> str = showsPrec(d, _KeyShown(self))
+
+    def __repr__(self) -> str = f"Key({self.entity.__name__}, {self.unKey!r})"
+
+    def __str__(self) -> str = str(self.unKey)
+
+    def __lt__(self, other: T.Any) -> bool = self.unKey < other.unKey
+
+    def __le__(self, other: T.Any) -> bool = self.unKey <= other.unKey
+
+    def __gt__(self, other: T.Any) -> bool = self.unKey > other.unKey
+
+    def __ge__(self, other: T.Any) -> bool = self.unKey >= other.unKey
+
+    def __toPersistValue__(self) -> PersistValue =
+        (values[0] if len(values) == 1 else PersistList(tuple(values))) where:
+            values = keyToValues(self)
+
+    @staticmethod
+    def __fromPersistValue__(value: PersistValue, entity: T.Any) -> Either[str, Key[T.Any]] =
+        keyFromValues(entity, list(value.values) if value `isinstance` PersistList else [value])
+
+    @staticmethod
+    def __sqlType__(entity: T.Any) -> SqlType =
+        sqlType(key_types[0] if len(key_types) == 1 else list) where:
+            key_types = _key_types(entity)
+
+    def __toJSON__(self) -> T.Any =
+        from prelude.Data.Aeson import toJSON
+        toJSON(self.unKey)
+
+    @staticmethod
+    def __parseJSON__(value: T.Any, entity: T.Any) -> Either[str, Key[T.Any]] =
+        from prelude.Data.Aeson import parseJSON
+        key_types = _key_types(entity)
+        tp: T.Any = key_types[0] if len(key_types) == 1 else T.Tuple[tuple(key_types)]
+        either(Left, key => Right(Key(entity, key)), parseJSON(tp, value))
+
+
+class _KeyShown:
+    """PersonKey 1, for show."""
+
+    def __init__(self, key: Key[T.Any]):
+        self.key = key  # NOQA (setting a new object's fields)
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        text = f"{self.key.entity.__name__}Key {showsPrec(11, self.key.unKey)('')}"
+        rest => (f"({text})" if d > 10 else text) + rest
+
+
+def toSqlKey[R](entity: type[R], n: int) -> Key[R] =
+    """
+    toSqlKey :: ToBackendKey SqlBackend record => Int64 -> Key record
+    """
+    Key(entity, n)
+
+
+def fromSqlKey(key: Key[T.Any]) -> int =
+    """
+    fromSqlKey :: ToBackendKey SqlBackend record => Key record -> Int64
+    """
+    key.unKey
+
+
+def _key_types(entity: T.Any) -> T.List[T.Any] =
+    [field.fieldType for field in getEntityKeyFields(entityDef(entity))]
+
+
+def keyToValues(key: Key[T.Any]) -> T.List[PersistValue] =
+    """
+    keyToValues :: PersistEntity record => Key record -> [PersistValue]
+    """
+    list(map(toPersistValue, key.unKey if len(_key_types(key.entity)) > 1 else (key.unKey,)))
+
+
+def keyFromValues[R](entity: type[R], values: PersistValue[]) -> Either[str, Key[R]] =
+    """
+    keyFromValues :: PersistEntity record => [PersistValue] -> Either Text (Key record)
+    """
+    (
+        Left(f"a key of {entity.__name__} has {len(key_types)} columns, not {len(values)}")
+        if len(key_types) != len(values) else either(Left, key => Right(Key(entity, key)), made)
+    ) where:
+        key_types = _key_types(entity)
+        made = (
+            fromPersistValue(key_types[0], values[0]) if len(key_types) == 1 == len(values)
+            else fromPersistValue(T.cast(T.Any, T.Tuple[tuple(key_types)]), PersistList(tuple(values)))
+        )
+
+
+data Entity[R](entityKey: Key[R], entityVal: R):
+    """
+    data Entity record = Entity { entityKey :: Key record, entityVal :: record }
+    -- a row of a table: which one, and what's in it
+    """
+
+    def __toJSON__(self) -> T.Any =
+        from prelude.Data.Aeson import Object, toJSON
+        Object(frozendict({"id": toJSON(self.entityKey)}) | T.cast(T.Any, toJSON(self.entityVal)).items)
+
+    @staticmethod
+    def __parseJSON__(value: T.Any, record: T.Any) -> Either[str, Entity[T.Any]] =
+        from prelude.Data.Aeson import parseJSON, withObject
+
+        def parse(items: T.Mapping[str, T.Any]) -> Either[str, Entity[T.Any]] = (
+            Left("key \"id\" not found") if "id" not in items
+            else parseJSON(T.cast(T.Any, Key[record]), items["id"]) `_and_then` (
+                key => either(Left, Entity$(key) ..> Right, parseJSON(record, value))
+            )
+        )
+
+        withObject("Entity", parse, value)
+
+
+def _and_then(
+    result: Either[T.Any, T.Any], func: T.Any -> Either[T.Any, T.Any]
+) -> Either[T.Any, T.Any] = either(Left, func, result)
+
+
+# Fields:
+
+
+data EntityField[R, A](entity: type[R], name: str):
+    """
+    data EntityField record typ -- PersonAge is entityFields(Person).age
+    -- a field of an entity, for filters and updates
+    """
+    def __showsPrec__(self, d: int) -> str -> str = (def (rest: str) -> str => repr(self) + rest)
+
+    def __repr__(self) -> str = self.entity.__name__ + self.name[:1].upper() + self.name[1:]
+
+
+class EntityFields[R]:
+    """
+    -- the fields of an entity, as attributes: with P = entityFields(Person),
+    --  P.age is Haskell's PersonAge, and P.Id is PersonId
+    """
+
+    def __init__(self, entity: type[R]):
+        self._entity = entity  # NOQA (setting a new object's fields)
+
+    def __getattr__(self, name: str) -> EntityField[R, T.Any] = EntityField(
+        self._entity, _checked_field(self._entity, name)
+    )
+
+    def __repr__(self) -> str = f"entityFields({self._entity.__name__})"
+
+
+def _checked_field(entity: T.Any, name: str) -> str:
+    """A field's name, or an AttributeError if the entity has none with it."""
+    if name != "Id" and name not in entity._fields:
+        raise AttributeError(f"{entity.__name__} has no field {name!r}")
+    return name
+
+
+def entityFields[R](entity: type[R]) -> EntityFields[R] =
+    """
+    entityFields -- (not in Haskell, where each field has a constructor)
+    -- entityFields(Person).age is Haskell's PersonAge
+    """
+    EntityFields(entity)
+
+
+def persistIdField[R](entity: type[R]) -> EntityField[R, Key[R]] =
+    """
+    persistIdField :: EntityField record (Key record)
+    """
+    EntityField(entity, "Id")
+
+
+# Definitions:
+
+
+union CascadeAction:
+    """
+    data CascadeAction = Cascade | Restrict | SetNull | SetDefault
+    -- what happens to the rows that refer to one that's deleted, or whose key changes
+    """
+    data Cascade()
+    data Restrict()
+    data SetNull()
+    data SetDefault()
+
+
+data FieldDef(
+    fieldHaskell: str,
+    fieldDB: str,
+    fieldType: T.Any,
+    fieldSqlType: SqlType,
+    fieldNullable: bool,
+    fieldDefault: Maybe[str],
+    fieldReference: Maybe[T.Any],
+    fieldOnDelete: Maybe[CascadeAction],
+    fieldOnUpdate: Maybe[CascadeAction],
+):
+    """
+    data FieldDef
+    -- a column: its name here and in the database, its type, its default (as
+    --  SQL), and the entity that it's a key of
+    """
+
+
+data UniqueDef(uniqueHaskell: str, uniqueDBName: str, uniqueFields: T.Tuple[(str; str), ...]):
+    """
+    data UniqueDef = UniqueDef
+      { uniqueHaskell :: ConstraintNameHS, uniqueDBName :: ConstraintNameDB
+      , uniqueFields :: NonEmpty (FieldNameHS, FieldNameDB), .. }
+    """
+
+
+data EntityDef(
+    entityHaskell: T.Any,
+    entityDB: str,
+    entityId: Maybe[FieldDef],
+    entityPrimary: T.Tuple[FieldDef, ...],
+    entityFields: T.Tuple[FieldDef, ...],
+    entityUniques: T.Tuple[UniqueDef, ...],
+    entitySafeToRemove: T.Tuple[str, ...],
+):
+    """
+    data EntityDef
+    -- a table. Its key is either a column of its own, entityId, or the fields
+    --  in entityPrimary
+    """
+
+
+_NONE: T.Mapping[str, T.Any] = frozendict()
+
+
+data _Settings(
+    table: str?,
+    columns: T.Mapping[str, str],
+    unique: T.Any,
+    primary: str[],
+    idType: T.Any,
+    idColumn: str,
+    defaults: T.Mapping[str, str],
+    sqlTypes: T.Mapping[str, SqlType],
+    onDelete: T.Mapping[str, CascadeAction],
+    onUpdate: T.Mapping[str, CascadeAction],
+    noReference: str[],
+    safeToRemove: str[],
+)
+
+
+def entity[A](
+    *,
+    table: str? = None,
+    columns: T.Mapping[str, str] = _NONE,
+    unique: T.Any = (),
+    primary: str[] = (),
+    idType: T.Any = int,
+    idColumn: str = "id",
+    defaults: T.Mapping[str, str] = _NONE,
+    sqlTypes: T.Mapping[str, SqlType] = _NONE,
+    onDelete: T.Mapping[str, CascadeAction] = _NONE,
+    onUpdate: T.Mapping[str, CascadeAction] = _NONE,
+    noReference: str[] = (),
+    safeToRemove: str[] = (),
+) -> (A -> A) =
+    """
+    entity -- (what Haskell has a quasi-quoter for)
+    -- a decorator that says how a data type is a table:
+    --  table, columns     their names, if they aren't the usual ones: BlogPost
+    --                     is blog_post, and its field authorId is author_id
+    --  unique             fields whose values are different in every row, as
+    --                     tuples of names: [("name",), ("street", "city")],
+    --                     or {"UniqueName": ("name",)} to name them too
+    --  primary            the fields that are its key, rather than an id
+    --  idType, idColumn   an id that isn't an int, and another name for it
+    --  defaults           what a column of the table has by default, in SQL
+    --  sqlTypes           the types of columns, such as SqlOther("CITEXT")
+    --  onDelete, onUpdate what happens to it, if the row that a Key refers to
+    --                     is deleted, or changes its key
+    --  noReference        fields that are Keys, but not foreign keys
+    --  safeToRemove       columns that the type no longer has, and which
+    --                     migrations can delete
+    """
+    given = _Settings(
+        table,
+        columns,
+        unique,
+        primary,
+        idType,
+        idColumn,
+        defaults,
+        sqlTypes,
+        onDelete,
+        onUpdate,
+        noReference,
+        safeToRemove
+    )
+
+    def set_on(tp: A) -> A:
+        cls: T.Any = tp
+        used = [*columns, *primary, *defaults, *sqlTypes, *onDelete, *onUpdate, *noReference] + (
+            _unique_fields(unique)
+            |> map$(.[1])
+            |> flatten
+            |> list
+        )
+        unknown = sorted({name for name in used if name not in cls._fields and name != "Id"})
+        if unknown:
+            raise TypeError(f"{cls.__name__} has no field {unknown[0]!r}")
+        cls.__persistSettings__ = given  # NOQA (setting the class's attribute)
+        return tp
+
+    set_on
+
+
+def _unique_fields(unique: T.Any) -> T.List[(str; T.Tuple[str, ...])] =
+    [(name, tuple(names)) for name, names in unique.items()] if unique `isinstance` T.Mapping else (
+        [("Unique" + "".join(name[:1].upper() + name[1:] for name in names), tuple(names)) for names in unique]
+    )
+
+
+_DEFAULT_SETTINGS = _Settings(None, {}, (), (), int, "id", {}, {}, {}, {}, (), ())
+
+
+def toDatabaseName(name: str) -> str =
+    """
+    psToDBName lowerCaseSettings :: Text -> Text
+    -- toDatabaseName("BlogPost") == "blog_post"
+    """
+    "".join("_" + c.lower() if c.isupper() else c for c in name).lstrip("_")
+
+
+@memoize(None)
+def entityDef(entity: T.Any) -> EntityDef =
+    """
+    entityDef :: PersistEntity record => proxy record -> EntityDef
+    """
+    EntityDef(
+        entity,
+        given.table ?? toDatabaseName(entity.__name__),
+        nothing if given.primary else Just(
+            _field_def(given, "Id", given.idType)._replace(fieldDB=given.idColumn)
+        ),
+        tuple(field for name in given.primary for field in fields if field.fieldHaskell == name),
+        fields,
+        tuple(
+            UniqueDef(name, toDatabaseName(name), tuple((field, column(field)) for field in names))
+            for name, names in _unique_fields(given.unique)
+        ),
+        tuple(given.safeToRemove),
+    ) where:
+        given = getattr(entity, "__persistSettings__", _DEFAULT_SETTINGS)
+        fields = tuple(_field_def(given, name, tp) for name, tp in field_types(entity).items())
+        column = (def (name: str) => given.columns.get(name) ?? toDatabaseName(name))
+
+
+def _field_def(given: _Settings, name: str, tp: T.Any) -> FieldDef =
+    FieldDef(
+        name,
+        given.columns.get(name) ?? toDatabaseName(name),
+        tp,
+        given.sqlTypes.get(name) ?? sqlType(tp),
+        inner is not tp,
+        _maybe(given.defaults.get(name)),
+        Just(args[0]) if origin is Key and name not in given.noReference and not _is_composite(args[0]) else nothing,
+        _maybe(given.onDelete.get(name)),
+        _maybe(given.onUpdate.get(name)),
+    ) where:
+        inner = _not_null(tp)
+        origin, args = type_parts(inner)
+
+
+def _maybe(x: T.Any?) -> Maybe[T.Any] = nothing if x is None else Just(x)
+
+
+def _is_composite(entity: T.Any) -> bool = len(getattr(entity, "__persistSettings__", _DEFAULT_SETTINGS).primary) > 1
+
+
+def _not_null(tp: T.Any) -> T.Any =
+    """What a type that can be null is otherwise, or the type itself."""
+    (
+        args[0] if (origin is Maybe or origin is Just) and args
+        else T.Union[tuple(arg for arg in args if arg is not type(None))] if origin is T.Union and type(None) in args
+        else tp
+    ) where:
+        origin, args = type_parts(tp)
+
+
+def getEntityKeyFields(definition: EntityDef) -> T.Tuple[FieldDef, ...] =
+    """
+    getEntityKeyFields :: EntityDef -> NonEmpty FieldDef
+    -- the columns that are its key
+    """
+    match definition.entityId:
+        case Just(field) = (field,)
+        case Nothing() = definition.entityPrimary
+
+
+def keyAndEntityFields(definition: EntityDef) -> T.Tuple[FieldDef, ...] =
+    """
+    keyAndEntityFields :: EntityDef -> NonEmpty FieldDef
+    -- all of the columns of a table, without those of a key that's some of its fields twice
+    """
+    match definition.entityId:
+        case Just(field) = (field, *definition.entityFields)
+        case Nothing() = definition.entityFields
+
+
+def persistFieldDef(field: EntityField[T.Any, T.Any]) -> FieldDef =
+    """
+    persistFieldDef :: PersistEntity record => EntityField record typ -> FieldDef
+    """
+    next(found for found in columns if found.fieldHaskell == field.name) where:
+        columns = keyAndEntityFields(entityDef(field.entity))
+
+
+def toPersistFields(record: T.Any) -> T.List[PersistValue] =
+    """
+    toPersistFields :: PersistEntity record => record -> [PersistValue]
+    """
+    [toPersistValue(getattr(record, name)) for name in type(record)._fields]
+
+
+@memoize(None)
+def _record_parsers(entity: T.Any) -> T.List[T.Any] = [
+    persistParser(field.fieldType) for field in entityDef(entity).entityFields
+]
+
+
+def fromPersistValues[R](entity: type[R], values: PersistValue[]) -> Either[str, R]:
+    """
+    fromPersistValues :: PersistEntity record => [PersistValue] -> Either Text record
+    """
+    tp: T.Any = entity
+    parsers = _record_parsers(entity)
+    if len(parsers) != len(values):
+        return Left(f"{tp.__name__}: expected {len(parsers)} columns, not {len(values)}")
+    parsed = [parser(value) for parser, value in zip(parsers, values)]
+    match [(name, x.x) for name, x in zip(tp._fields, parsed) if x `isinstance` Left]:
+        case [(name, err)] + _:
+            return Left(f"field {toDatabaseName(name)}: {err}")
+        case _:
+            return Right(tp(*[x.x for x in parsed]))
+
+
+def fromEntityValues[R](entity: type[R], values: PersistValue[]) -> Either[str, Entity[R]] =
+    """
+    parseEntityValues :: PersistEntity record => EntityDef -> [PersistValue] -> Either Text (Entity record)
+    -- from the columns of keyAndEntityFields
+    """
+    either(Left, key => either(Left, x => Right(Entity(key, x)), record), parsed_key) where:
+        definition = entityDef(entity)
+        in_record = list(values) if definition.entityPrimary else list(values[1:])
+        record = fromPersistValues(entity, in_record)
+        names = [field.fieldHaskell for field in definition.entityFields]
+        key_values = (
+            [in_record[names.index(field.fieldHaskell)] for field in definition.entityPrimary] or list(values[:1])
+        )
+        parsed_key = keyFromValues(entity, key_values)
+
+
+# Unique keys:
+
+
+data Unique[R](entity: type[R], constraint: str, values: T.Tuple[T.Any, ...]):
+    """
+    data Unique record -- UniqueName "ann" is unique(Person, name="ann")
+    -- the values of fields that only one row of a table can have
+    """
+
+    def __repr__(self) -> str = f"unique({self.entity.__name__}, {fields})" where:
+        fields = ", ".join(f"{name}={x!r}" for (name, _), x in zip(_unique_def(self).uniqueFields, self.values))
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        text = " ".join([self.constraint, *(showsPrec(11, x)("") for x in self.values)])
+        rest => (f"({text})" if d > 10 else text) + rest
+
+
+def unique[R](entity: type[R], **values: T.Any) -> Unique[R]:
+    """
+    unique -- (not in Haskell, where each unique key has a constructor)
+    -- the unique key with these fields: unique(Person, name="ann")
+    """
+    match [found for found in entityDef(entity).entityUniques if {name for name, _ in found.uniqueFields} == set(values)]:
+        case [found] + _:
+            return Unique(entity, found.uniqueHaskell, tuple(values[name] for name, _ in found.uniqueFields))
+        case _:
+            raise TypeError(f"{entity.__name__} has no unique key of {', '.join(values) or 'nothing'}")
+
+
+def _unique_def(key: Unique[T.Any]) -> UniqueDef =
+    next(found for found in entityDef(key.entity).entityUniques if found.uniqueHaskell == key.constraint)
+
+
+def persistUniqueKeys[R](record: R) -> T.List[Unique[R]] =
+    """
+    persistUniqueKeys :: PersistEntity record => record -> [Unique record]
+    """
+    [
+        Unique(type(record), found.uniqueHaskell, tuple(getattr(record, name) for name, _ in found.uniqueFields))
+        for found in entityDef(type(record)).entityUniques
+    ]
+
+
+def persistUniqueToFieldNames(key: Unique[T.Any]) -> T.List[(str; str)] =
+    """
+    persistUniqueToFieldNames :: Unique record -> NonEmpty (FieldNameHS, FieldNameDB)
+    """
+    list(_unique_def(key).uniqueFields)
+
+
+def persistUniqueToValues(key: Unique[T.Any]) -> T.List[PersistValue] =
+    """
+    persistUniqueToValues :: Unique record -> [PersistValue]
+    """
+    list(map(toPersistValue, key.values))
+
+
+# Queries:
+
+
+union PersistFilter:
+    """
+    data PersistFilter = Eq | Ne | Gt | Lt | Ge | Le | In | NotIn | BackendSpecificFilter Text
+    """
+    data Eq()
+    data Ne()
+    data Gt()
+    data Lt()
+    data Ge()
+    data Le()
+    data In()
+    data NotIn()
+    data BackendSpecificFilter(operator_: str)
+
+
+union Filter[R]:
+    """
+    data Filter record
+      = Filter { filterField :: EntityField record typ, filterValue :: FilterValue typ, filterFilter :: PersistFilter }
+      | FilterAnd [Filter record]
+      | FilterOr [Filter record]
+    -- which rows a query is about. In and NotIn have a list of values
+    """
+    data FieldFilter(filterField: EntityField[R, T.Any], filterValue: T.Any, filterFilter: PersistFilter)
+    data FilterAnd(filters: T.Any)
+    data FilterOr(filters: T.Any)
+
+
+union PersistUpdate:
+    """
+    data PersistUpdate = Assign | Add | Subtract | Multiply | Divide | BackendSpecificUpdate Text
+    """
+    data Assign()
+    data Add()
+    data Subtract()
+    data Multiply()
+    data Divide()
+
+
+data Update[R](updateField: EntityField[R, T.Any], updateValue: T.Any, updateUpdate: PersistUpdate):
+    """
+    data Update record = Update
+      { updateField :: EntityField record typ, updateValue :: typ, updateUpdate :: PersistUpdate }
+    -- a change to a field of some rows
+    """
+
+
+union SelectOpt[R]:
+    """
+    data SelectOpt record
+      = Asc (EntityField record typ) | Desc (EntityField record typ) | OffsetBy Int | LimitTo Int
+    -- the order of a query's results, and which of them there are
+    """
+    data Asc(field: EntityField[R, T.Any])
+    data Desc(field: EntityField[R, T.Any])
+    data OffsetBy(n: int)
+    data LimitTo(n: int)
+
+
+def limitOffsetOrder(opts: SelectOpt[T.Any][]) -> (int; int; T.List[SelectOpt[T.Any]]) =
+    """
+    limitOffsetOrder :: PersistEntity val => [SelectOpt val] -> (Int, Int, [SelectOpt val])
+    -- the first of each (0 if there's none), and the rest
+    """
+    (
+        next((opt.n for opt in opts if opt `isinstance` LimitTo), 0),
+        next((opt.n for opt in opts if opt `isinstance` OffsetBy), 0),
+        [opt for opt in opts if not opt `isinstance` (LimitTo, OffsetBy)],
+    )
+
+
+# Exceptions:
+
+
+class PersistException(Exception):
+    """
+    data PersistException
+    -- something that shouldn't be in the database, or should be, but isn't
+    """
+
+
+class PersistError(PersistException):
+    """PersistError Text -- a general error"""
+
+
+class PersistMarshalError(PersistException):
+    """PersistMarshalError Text -- a value that isn't of the type of its field"""
+
+
+class PersistInvalidField(PersistException):
+    """PersistInvalidField Text"""
+
+
+class PersistForeignConstraintUnmet(PersistException):
+    """PersistForeignConstraintUnmet Text -- a key with no row, given to getJust or belongsToJust"""
+
+
+class OnlyUniqueException(PersistException):
+    """
+    data OnlyUniqueException = OnlyUniqueException String
+    -- the type should have exactly one unique key
+    """
+
+
+class UpdateException(PersistException):
+    """
+    data UpdateException = KeyNotFound String | UpsertError String
+    """
+
+
+class KeyNotFound(UpdateException):
+    """KeyNotFound String -- updateGet's row isn't there"""
+
+
+class UpsertError(UpdateException):
+    """UpsertError String"""
+
+
+__all__ = [
+    "Key",
+    "toSqlKey",
+    "fromSqlKey",
+    "keyToValues",
+    "keyFromValues",
+    "Entity",
+    "EntityField",
+    "EntityFields",
+    "entityFields",
+    "persistIdField",
+    "CascadeAction",
+    "FieldDef",
+    "UniqueDef",
+    "EntityDef",
+    "entity",
+    "toDatabaseName",
+    "entityDef",
+    "getEntityKeyFields",
+    "keyAndEntityFields",
+    "persistFieldDef",
+    "toPersistFields",
+    "fromPersistValues",
+    "fromEntityValues",
+    "Unique",
+    "unique",
+    "persistUniqueKeys",
+    "persistUniqueToFieldNames",
+    "persistUniqueToValues",
+    "PersistFilter",
+    "Filter",
+    "PersistUpdate",
+    "Update",
+    "SelectOpt",
+    "limitOffsetOrder",
+    "PersistException",
+    "PersistError",
+    "PersistMarshalError",
+    "PersistInvalidField",
+    "PersistForeignConstraintUnmet",
+    "OnlyUniqueException",
+    "UpdateException",
+    "KeyNotFound",
+    "UpsertError",
+    "Cascade",
+    "Restrict",
+    "SetNull",
+    "SetDefault",
+    "Eq",
+    "Ne",
+    "Gt",
+    "Lt",
+    "Ge",
+    "Le",
+    "In",
+    "NotIn",
+    "BackendSpecificFilter",
+    "FieldFilter",
+    "FilterAnd",
+    "FilterOr",
+    "Assign",
+    "Add",
+    "Subtract",
+    "Multiply",
+    "Divide",
+    "Asc",
+    "Desc",
+    "OffsetBy",
+    "LimitTo",
+]

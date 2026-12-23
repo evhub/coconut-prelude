@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe9fa3fa2
+# __coconut_hash__ = 0xb177d494
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/Hedgehog/Range.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ This module is the Range that Hedgehog exports, so the type is Range.Range.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -104,7 +104,7 @@ from prelude.base.num import quot  #18 (line in Coconut source)
 from prelude.base.num import signum  #18 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    Size = _coconut.TypeAliasType("Size", 'int')  #20 (line in Coconut source)
+    Size = _coconut.TypeAliasType("Size", 'int')  # type: _coconut.typing.TypeAlias  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     Size = _coconut_type_alias('Size', 'int', _coconut.globals())  #20 (line in Coconut source)
 
@@ -255,8 +255,10 @@ def constantFrom(z: _coconut_typevar_A_7, x: _coconut_typevar_A_7, y: _coconut_t
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(constantFrom)  #80 (line in Coconut source)
 
 
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", bound='int', infer_variance=True)  #88 (line in Coconut source)
+
 @_coconut_tco  #88 (line in Coconut source)
-def constantBounded(tp: T.Any) -> Range[T.Any]:  #88 (line in Coconut source)
+def constantBounded(tp: type[_coconut_typevar_A_8]) -> Range[_coconut_typevar_A_8]:  #88 (line in Coconut source)
     """
     constantBounded :: (Bounded a, Num a) => Range a
     -- all of the type tp, e.g. constantBounded(Int8)
@@ -324,13 +326,15 @@ def linearFracFrom(z: float, x: float, y: float) -> Range[float]:  #127 (line in
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFracFrom)  #127 (line in Coconut source)
 
 
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", bound='int', infer_variance=True)  #134 (line in Coconut source)
+
 @_coconut_tco  #134 (line in Coconut source)
-def linearBounded(tp: T.Any) -> Range[T.Any]:  #134 (line in Coconut source)
+def linearBounded(tp: type[_coconut_typevar_A_9]) -> Range[_coconut_typevar_A_9]:  #134 (line in Coconut source)
     """
     linearBounded :: (Bounded a, Integral a) => Range a
     -- e.g. linearBounded(Word8)
     """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(linearFrom)(tp(0), minBound(tp), maxBound(tp))  #139 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, linearFrom(tp(0), minBound(tp), maxBound(tp)))  #139 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearBounded)  #134 (line in Coconut source)
@@ -359,12 +363,14 @@ def exponentialFrom(z: int, x: int, y: int) -> Range[int]:  #150 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFrom)  #150 (line in Coconut source)
 
 
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", bound='int', infer_variance=True)  #157 (line in Coconut source)
+
 @_coconut_tco  #157 (line in Coconut source)
-def exponentialBounded(tp: T.Any) -> Range[T.Any]:  #157 (line in Coconut source)
+def exponentialBounded(tp: type[_coconut_typevar_A_10]) -> Range[_coconut_typevar_A_10]:  #157 (line in Coconut source)
     """
     exponentialBounded :: (Bounded a, Integral a) => Range a
     """  #160 (line in Coconut source)
-    return _coconut_tail_call_of(exponentialFrom)(tp(0), minBound(tp), maxBound(tp))  #161 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, exponentialFrom(tp(0), minBound(tp), maxBound(tp)))  #161 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialBounded)  #157 (line in Coconut source)

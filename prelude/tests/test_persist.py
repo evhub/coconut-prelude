@@ -1,0 +1,1191 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x2b4fc918
+
+# Compiled with Coconut version 3.4.0-post_dev32
+# This file was compiled from ../../prelude-source/tests/test_persist.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for Database.Persist and Database.Persist.Sqlite."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import sqlite3  #3 (line in Coconut source)
+if TYPE_CHECKING:  #4 (line in Coconut source)
+    import typing as T  #4 (line in Coconut source)
+else:  #4 (line in Coconut source)
+    try:  #4 (line in Coconut source)
+        T = _coconut.typing  #4 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #4 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #4 (line in Coconut source)
+from fractions import Fraction  #5 (line in Coconut source)
+
+import pytest  #7 (line in Coconut source)
+
+from prelude import IO  #9 (line in Coconut source)
+from prelude import pure  #9 (line in Coconut source)
+from prelude import seqM  #9 (line in Coconut source)
+from prelude import sequence  #9 (line in Coconut source)
+from prelude import unIO  #9 (line in Coconut source)
+from prelude.base.classes import liftIO  #10 (line in Coconut source)
+from prelude.base.do_notation import do  #11 (line in Coconut source)
+from prelude.base.types import Just  #12 (line in Coconut source)
+from prelude.base.types import Left  #12 (line in Coconut source)
+from prelude.base.types import Maybe  #12 (line in Coconut source)
+from prelude.base.types import Right  #12 (line in Coconut source)
+from prelude.base.types import Unit  #12 (line in Coconut source)
+from prelude.base.types import nothing  #12 (line in Coconut source)
+from prelude.Conduit import runConduit  #13 (line in Coconut source)
+from prelude.Conduit import sinkList  #13 (line in Coconut source)
+from prelude.Control.Exception import throwIO  #14 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U5e_U2e  #15 (line in Coconut source)
+from prelude.Control.Lens import set_  #16 (line in Coconut source)
+from prelude.Data.Conduit import _coconut_op_U2e_U7c  #17 (line in Coconut source)
+from prelude.Data.Aeson import eitherDecode  #18 (line in Coconut source)
+from prelude.Data.Aeson import encode  #18 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #19 (line in Coconut source)
+from prelude.Data.Time import Day  #20 (line in Coconut source)
+from prelude.Data.Time import TimeOfDay  #20 (line in Coconut source)
+from prelude.Data.Time import UTCTime  #20 (line in Coconut source)
+from prelude.Data.Time import fromGregorian  #20 (line in Coconut source)
+from prelude.Data.Time import secondsToDiffTime  #20 (line in Coconut source)
+from prelude.Database.Persist.PersistValue import PersistDouble  #21 (line in Coconut source)
+from prelude.Database.Persist.PersistValue import PersistInt64  #21 (line in Coconut source)
+from prelude.Database.Persist.PersistValue import PersistNull  #21 (line in Coconut source)
+from prelude.Database.Persist.PersistValue import PersistText  #21 (line in Coconut source)
+from prelude.Database.Persist.PersistValue import persistParser  #21 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3d_U3d_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U21_U3d_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3c_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3c_U3d_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3e_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3e_U3d_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3c_U2d_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U2f_U3c_U2d_U2e  #22 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U7c_U7c_U2e  #32 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U3d_U2e  #32 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U2b_U3d_U2e  #32 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U2d_U3d_U2e  #32 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U2a_U3d_U2e  #32 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import _coconut_op_U2f_U3d_U2e  #32 (line in Coconut source)
+from prelude.Database.Persist.Types import Asc  #40 (line in Coconut source)
+from prelude.Database.Persist.Types import Cascade  #40 (line in Coconut source)
+from prelude.Database.Persist.Types import Desc  #40 (line in Coconut source)
+from prelude.Database.Persist.Types import LimitTo  #40 (line in Coconut source)
+from prelude.Database.Persist.Types import OffsetBy  #40 (line in Coconut source)
+from prelude.Database.Persist.Types import SetNull  #40 (line in Coconut source)
+from prelude.Text.Show import show  #41 (line in Coconut source)
+from prelude.tests.helpers import raised  #42 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import count  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import belongsTo  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import belongsToJust  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import checkForeignKeys  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import checkUnique  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import checkUniqueUpdateable  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import ConnectionPool  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import delete  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import deleteBy  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import deleteWhereCount  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import derivePersistField  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import Entity  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import entity  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import entityDef  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import entityFields  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import exists  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import existsBy  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import fieldLens  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import ForeignKeyViolation  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import fromPersistValue  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import get  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import getBy  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import getJust  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import getMany  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insert  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insert_  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertBy  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertEntity  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertEntityMany  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertKey  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertMany  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertMany_  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertRecord  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import insertUnique  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import Key  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import migrate  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import migrateModels  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import mkSqliteConnectionInfo  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import onlyUnique  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import OnlyUniqueException  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import PersistForeignConstraintUnmet  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import PersistUnsafeMigrationException  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import putMany  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import rawExecute  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import rawExecuteCount  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import rawQuery  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import rawSql  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import replace  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import replaceUnique  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import repsert  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import repsertMany  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import retryOnBusy  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runMigrationSilent  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runMigrationUnsafeQuiet  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runSqlConn  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runSqlite  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runSqliteInfo  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runSqlPool  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import runSqlPoolWithIsolation  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import selectFirst  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import selectKeysList  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import selectList  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import selectSource  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import Serializable  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import setConnLogFunc  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import Single  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import SqlPersistT  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import sqlType  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import toDatabaseName  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import toPersistValue  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import transactionSave  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import transactionUndo  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import unique  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import updateGet  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import updateWhereCount  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import upsert  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import waitForDatabase  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import withSqliteConnInfo  #43 (line in Coconut source)
+from prelude.Database.Persist.Sqlite import withSqlitePool  #43 (line in Coconut source)
+
+
+class _coconut_union_Color(_coconut.union_base):  #126 (line in Coconut source)
+    __slots__ = ()  #126 (line in Coconut source)
+    if TYPE_CHECKING:  #126 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Red], _coconut.typing.Type[Green]], ...]]'  #126 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Color]]'  #126 (line in Coconut source)
+    else:  #126 (line in Coconut source)
+        _coconut_union_variants = ('Red', 'Green')  #126 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Color'))(_coconut_union_Color)  #126 (line in Coconut source)
+class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coconut.union_variant):  #127 (line in Coconut source)
+    __slots__ = ()  #127 (line in Coconut source)
+    _coconut_is_data = True  #127 (line in Coconut source)
+    __match_args__ = ()  #127 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #127 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #127 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #127 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #127 (line in Coconut source)
+    def __eq__(self, other):  #127 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #127 (line in Coconut source)
+    def __hash__(self):  #127 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #127 (line in Coconut source)
+    if not TYPE_CHECKING:  #127 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #127 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #127 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #127 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #127 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #127 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #127 (line in Coconut source)
+
+class Green(_coconut_union_Color, _coconut.collections.namedtuple("Green", ()), _coconut.union_variant):  #128 (line in Coconut source)
+    __slots__ = ()  #128 (line in Coconut source)
+    _coconut_is_data = True  #128 (line in Coconut source)
+    __match_args__ = ()  #128 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #128 (line in Coconut source)
+    def __eq__(self, other):  #128 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #128 (line in Coconut source)
+    def __hash__(self):  #128 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #128 (line in Coconut source)
+    if not TYPE_CHECKING:  #128 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #128 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #128 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #128 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #128 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #126 (line in Coconut source)
+    Color = Red | Green  #126 (line in Coconut source)
+else:  #126 (line in Coconut source)
+    _coconut_union_Color.__union_variants__ = (Red, Green)  #126 (line in Coconut source)
+    _coconut_union_Color.__union__ = _coconut_union_Color  #126 (line in Coconut source)
+    Color = _coconut_union_Color  #126 (line in Coconut source)
+
+class Address(_coconut.typing.NamedTuple("Address", [("street", 'str'), ("number", 'int')])):  #131 (line in Coconut source)
+    __slots__ = ()  #131 (line in Coconut source)
+    _coconut_is_data = True  #131 (line in Coconut source)
+    __match_args__ = ('street', 'number')  #131 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #131 (line in Coconut source)
+    def __eq__(self, other):  #131 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #131 (line in Coconut source)
+    def __hash__(self):  #131 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #131 (line in Coconut source)
+    if not TYPE_CHECKING:  #131 (line in Coconut source)
+        street: str  #131 (line in Coconut source)
+        number: int  #131 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #131 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #131 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #131 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #131 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #131 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (street, number,) = _coconut.data_field_getters(2)  #131 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #131 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('street', 'number'))  #131 (line in Coconut source)
+
+
+@entity(unique=[("name",),])  #134 (line in Coconut source)
+class Person(_coconut.typing.NamedTuple("Person", [("name", 'str'), ("age", 'Maybe[int]'), ("score", 'float')])):  #135 (line in Coconut source)
+    __slots__ = ()  #135 (line in Coconut source)
+    _coconut_is_data = True  #135 (line in Coconut source)
+    __match_args__ = ('name', 'age', 'score')  #135 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #135 (line in Coconut source)
+    def __eq__(self, other):  #135 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #135 (line in Coconut source)
+    def __hash__(self):  #135 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #135 (line in Coconut source)
+    if not TYPE_CHECKING:  #135 (line in Coconut source)
+        name: str  #135 (line in Coconut source)
+        age: Maybe[int]  #135 (line in Coconut source)
+        score: float  #135 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #135 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #135 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #135 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #135 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #135 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, age, score,) = _coconut.data_field_getters(3)  #135 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #135 (line in Coconut source)
+    def __new__(cls, name: str, age: Maybe[int], score: float=0.0):  #135 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (name, age, score))  #135 (line in Coconut source)
+    if not TYPE_CHECKING:  #135 (line in Coconut source)
+        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #135 (line in Coconut source)
+        _field_defaults = {"score": __new__.__defaults__[0]}  #135 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age', 'score'))  #135 (line in Coconut source)
+
+
+@entity(onDelete={"author": Cascade(), "editor": SetNull()})  #138 (line in Coconut source)
+class BlogPost(_coconut.typing.NamedTuple("BlogPost", [("title", 'str'), ("author", 'Key[Person]'), ("editor", 'Maybe[Key[Person]]')])):  #139 (line in Coconut source)
+    __slots__ = ()  #139 (line in Coconut source)
+    _coconut_is_data = True  #139 (line in Coconut source)
+    __match_args__ = ('title', 'author', 'editor')  #139 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #139 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #139 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #139 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #139 (line in Coconut source)
+    def __eq__(self, other):  #139 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #139 (line in Coconut source)
+    def __hash__(self):  #139 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #139 (line in Coconut source)
+    if not TYPE_CHECKING:  #139 (line in Coconut source)
+        title: str  #139 (line in Coconut source)
+        author: Key[Person]  #139 (line in Coconut source)
+        editor: Maybe[Key[Person]]  #139 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #139 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #139 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #139 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #139 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #139 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (title, author, editor,) = _coconut.data_field_getters(3)  #139 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #139 (line in Coconut source)
+    def __new__(cls, title: str, author: Key[Person], editor: Maybe[Key[Person]]=nothing):  #139 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (title, author, editor))  #139 (line in Coconut source)
+    if not TYPE_CHECKING:  #139 (line in Coconut source)
+        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #139 (line in Coconut source)
+        _field_defaults = {"editor": __new__.__defaults__[0]}  #139 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('title', 'author', 'editor'))  #139 (line in Coconut source)
+
+
+@entity(primary=["course", "student"])  #142 (line in Coconut source)
+class Grade(_coconut.typing.NamedTuple("Grade", [("course", 'str'), ("student", 'int'), ("mark", 'float')])):  #143 (line in Coconut source)
+    __slots__ = ()  #143 (line in Coconut source)
+    _coconut_is_data = True  #143 (line in Coconut source)
+    __match_args__ = ('course', 'student', 'mark')  #143 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #143 (line in Coconut source)
+    def __eq__(self, other):  #143 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #143 (line in Coconut source)
+    def __hash__(self):  #143 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #143 (line in Coconut source)
+    if not TYPE_CHECKING:  #143 (line in Coconut source)
+        course: str  #143 (line in Coconut source)
+        student: int  #143 (line in Coconut source)
+        mark: float  #143 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #143 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #143 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #143 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #143 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #143 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (course, student, mark,) = _coconut.data_field_getters(3)  #143 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #143 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('course', 'student', 'mark'))  #143 (line in Coconut source)
+
+
+@entity(primary=["code",], table="countries", columns={"code": "iso"})  #146 (line in Coconut source)
+class Country(_coconut.typing.NamedTuple("Country", [("code", 'str'), ("title", 'str')])):  #147 (line in Coconut source)
+    __slots__ = ()  #147 (line in Coconut source)
+    _coconut_is_data = True  #147 (line in Coconut source)
+    __match_args__ = ('code', 'title')  #147 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #147 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #147 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #147 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #147 (line in Coconut source)
+    def __eq__(self, other):  #147 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #147 (line in Coconut source)
+    def __hash__(self):  #147 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #147 (line in Coconut source)
+    if not TYPE_CHECKING:  #147 (line in Coconut source)
+        code: str  #147 (line in Coconut source)
+        title: str  #147 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #147 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #147 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #147 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #147 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #147 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (code, title,) = _coconut.data_field_getters(2)  #147 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #147 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('code', 'title'))  #147 (line in Coconut source)
+
+
+class Everything(_coconut.typing.NamedTuple("Everything", [("flag", 'bool'), ("day", 'Day'), ("color", 'Color'), ("home", 'Address'), ("tags", 'T.List[str]'), ("counts", 'T.Dict[str, int]'), ("total", 'Sum[int]'), ("raw", 'bytes'), ("text", '_coconut.typing.Optional[str]')])):  #150 (line in Coconut source)
+    __slots__ = ()  #150 (line in Coconut source)
+    _coconut_is_data = True  #150 (line in Coconut source)
+    __match_args__ = ('flag', 'day', 'color', 'home', 'tags', 'counts', 'total', 'raw', 'text')  #150 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #150 (line in Coconut source)
+    def __eq__(self, other):  #150 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #150 (line in Coconut source)
+    def __hash__(self):  #150 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #150 (line in Coconut source)
+    if not TYPE_CHECKING:  #150 (line in Coconut source)
+        flag: bool  #150 (line in Coconut source)
+        day: Day  #150 (line in Coconut source)
+        color: Color  #150 (line in Coconut source)
+        home: Address  #150 (line in Coconut source)
+        tags: T.List[str]  #150 (line in Coconut source)
+        counts: T.Dict[str, int]  #150 (line in Coconut source)
+        total: Sum[int]  #150 (line in Coconut source)
+        raw: bytes  #150 (line in Coconut source)
+        text: _coconut.typing.Optional[str]  #150 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #150 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #150 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #150 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #150 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #150 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (flag, day, color, home, tags, counts, total, raw, text,) = _coconut.data_field_getters(9)  #150 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('flag', 'day', 'color', 'home', 'tags', 'counts', 'total', 'raw', 'text'))  #150 (line in Coconut source)
+
+
+P = entityFields(Person)  #163 (line in Coconut source)
+B = entityFields(BlogPost)  #164 (line in Coconut source)
+G = entityFields(Grade)  #165 (line in Coconut source)
+MODELS = [Person, BlogPost, Grade, Country, Everything]  #166 (line in Coconut source)
+ann, bob, cy = Person("Ann", Just(30), 1.5), Person("Bob", nothing, 2.5), Person("Cy", Just(10), 3.5)  #167 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #170 (line in Coconut source)
+
+@_coconut_tco  #170 (line in Coconut source)
+def run(action: SqlPersistT[_coconut_typevar_A_0], *setup: SqlPersistT[T.Any]) -> _coconut_typevar_A_0:  #170 (line in Coconut source)
+    """Runs an action on a new database in memory, that has all of the tables."""  #171 (line in Coconut source)
+    migration: SqlPersistT[T.Any] = runMigrationSilent(migrateModels(MODELS))  #172 (line in Coconut source)
+    before: SqlPersistT[T.Any] = reduce(lambda m, step: m.__bind__(lambda _: step), setup, migration)  #173 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(runSqlite(":memory:", before.__bind__(lambda _: action)))  #174 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #170 (line in Coconut source)
+
+
+people: SqlPersistT[Unit] = insertMany_([ann, bob, cy])  #177 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #177 (line in Coconut source)
+
+
+# Values:
+
+
+if TYPE_CHECKING:  #183 (line in Coconut source)
+    MaybeInt = _coconut.TypeAliasType("MaybeInt", 'Maybe[int]')  # type: _coconut.typing.TypeAlias  #183 (line in Coconut source)
+else:  #183 (line in Coconut source)
+    MaybeInt = _coconut_type_alias('MaybeInt', 'Maybe[int]', _coconut.globals())  #183 (line in Coconut source)
+
+if TYPE_CHECKING:  #184 (line in Coconut source)
+    Pair = _coconut.TypeAliasType("Pair", '(_coconut.typing.Tuple[int, str])')  # type: _coconut.typing.TypeAlias  #184 (line in Coconut source)
+else:  #184 (line in Coconut source)
+    Pair = _coconut_type_alias('Pair', '(_coconut.typing.Tuple[int, str])', _coconut.globals())  #184 (line in Coconut source)
+
+if TYPE_CHECKING:  #185 (line in Coconut source)
+    Ints = _coconut.TypeAliasType("Ints", 'T.List[int]')  # type: _coconut.typing.TypeAlias  #185 (line in Coconut source)
+else:  #185 (line in Coconut source)
+    Ints = _coconut_type_alias('Ints', 'T.List[int]', _coconut.globals())  #185 (line in Coconut source)
+
+
+
+_coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #188 (line in Coconut source)
+_coconut_type_expr_1 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #188 (line in Coconut source)
+_coconut_type_expr_2 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, str]  #188 (line in Coconut source)
+_coconut_type_expr_3 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, str]  #188 (line in Coconut source)
+@pytest.mark.parametrize("tp, x", [  #188 (line in Coconut source)
+    (int, 3), (float, 2.5), (str, "é"), (bytes, b"\x00\xff"), (bool, True), (Fraction, Fraction(2, 3)),  #189 (line in Coconut source)
+    (Color, Green()), (Address, Address("Main St", 3)), (Sum[int], Sum(4)),  #190 (line in Coconut source)
+    (MaybeInt, Just(3)), (MaybeInt, nothing), (_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_0], None), (_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_1], 3), (Pair, (1, "a")),  #191 (line in Coconut source)
+    (_coconut.Annotated['_coconut.typing.Union[int, str]', _coconut_type_expr_2], 3), (_coconut.Annotated['_coconut.typing.Union[int, str]', _coconut_type_expr_3], "b"), (Ints, [1, 2]), (T.Dict[str, int], {"a": 1}),  #192 (line in Coconut source)
+    (TimeOfDay, TimeOfDay(12, 30, 15)), (UTCTime, UTCTime(fromGregorian(2024, 2, 29), secondsToDiffTime(3600))),  #193 (line in Coconut source)
+    (Key[Person], Key(Person, 3)), (Key[Grade], Key(Grade, ("math", 2)))])  #194 (line in Coconut source)
+def test_values(tp: T.Any, x: T.Any) -> None:  #196 (line in Coconut source)
+    assert fromPersistValue(tp, toPersistValue(x)) == Right(x)  #197 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #188 (line in Coconut source)
+
+
+def test_wrong_values() -> None:  #200 (line in Coconut source)
+    assert [(isinstance)(fromPersistValue(tp, x), Left) for tp, x in [  #201 (line in Coconut source)
+        (int, PersistText("a")), (int, PersistNull()), (int, PersistDouble(1.5)), (str, PersistNull()),  #202 (line in Coconut source)
+        (Color, PersistText("Blue")), (Ints, PersistText("[")), (Key[Grade], PersistInt64(1))]] == [True,  #203 (line in Coconut source)
+        ] * 7  #204 (line in Coconut source)
+    assert "expected integer from database" in T.cast(T.Any, fromPersistValue(int, PersistText("a"))).x  #205 (line in Coconut source)
+# what SQLite gives for a bool or a float
+    assert [fromPersistValue(bool, PersistInt64(1)), fromPersistValue(float, PersistInt64(1))] == [  #207 (line in Coconut source)
+        Right(True), Right(1.0)]  #208 (line in Coconut source)
+    parse = persistParser(MaybeInt)  #210 (line in Coconut source)
+    assert [parse(PersistNull()), parse(PersistInt64(1))] == [Right(nothing), Right(Just(1))]  #211 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wrong_values)  #200 (line in Coconut source)
+
+
+def test_sql_types() -> None:  #214 (line in Coconut source)
+    assert [str(show(sqlType(tp))) for tp in (int, str, bool, float, bytes, MaybeInt, Key[Person], Ints)] == [  #215 (line in Coconut source)
+        "SqlInt64", "SqlString", "SqlBool", "SqlReal", "SqlBlob", "SqlInt64", "SqlInt64", "SqlString"]  #216 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sql_types)  #214 (line in Coconut source)
+
+
+@derivePersistField  #220 (line in Coconut source)
+class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])):  #221 (line in Coconut source)
+    __slots__ = ()  #221 (line in Coconut source)
+    _coconut_is_data = True  #221 (line in Coconut source)
+    __match_args__ = ('x', 'y')  #221 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #221 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #221 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #221 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #221 (line in Coconut source)
+    def __eq__(self, other):  #221 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #221 (line in Coconut source)
+    def __hash__(self):  #221 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #221 (line in Coconut source)
+    if not TYPE_CHECKING:  #221 (line in Coconut source)
+        x: int  #221 (line in Coconut source)
+        y: int  #221 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #221 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #221 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #221 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #221 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #221 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #221 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #221 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x', 'y'))  #221 (line in Coconut source)
+
+
+def test_derived() -> None:  #224 (line in Coconut source)
+    assert toPersistValue(Point(1, 2)) == PersistText("Point 1 2")  #225 (line in Coconut source)
+    assert fromPersistValue(Point, PersistText("Point 1 2")) == Right(Point(1, 2))  #226 (line in Coconut source)
+    assert (isinstance)(fromPersistValue(Point, PersistText("Point 1")), Left)  #227 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_derived)  #224 (line in Coconut source)
+
+
+def test_every_kind_of_column() -> None:  #230 (line in Coconut source)
+    row = Everything(  #231 (line in Coconut source)
+        True, fromGregorian(2024, 2, 29), Red(), Address("A", 1), ["x", "y"], {"a": 1}, Sum(3), b"\x01", None)  #232 (line in Coconut source)
+    assert run(insert(row).__bind__(get)) == Just(row)  #234 (line in Coconut source)
+
+
+# Entities:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_every_kind_of_column)  #230 (line in Coconut source)
+
+
+def test_definitions() -> None:  #240 (line in Coconut source)
+    definition = entityDef(BlogPost)  #241 (line in Coconut source)
+    assert (definition.entityDB, [field.fieldDB for field in definition.entityFields]) == (  #242 (line in Coconut source)
+        "blog_post", ["title", "author", "editor"])  #243 (line in Coconut source)
+    assert [field.fieldReference for field in definition.entityFields] == [nothing, Just(Person), Just(Person)]  #245 (line in Coconut source)
+    assert [show(P.age), show(P.Id), show(Key(Person, 1)), show(Just(Key(Grade, ("a", 1))))] == [  #246 (line in Coconut source)
+        "PersonAge", "PersonId", "PersonKey 1", 'Just (GradeKey ("a",1))']  #247 (line in Coconut source)
+    assert (isinstance)(raised(lambda: P.height), AttributeError)  #249 (line in Coconut source)
+    assert (isinstance)(raised(lambda: entity(unique=[("nme",),])(Person)), TypeError)  #250 (line in Coconut source)
+    assert toDatabaseName("BlogPostID") == "blog_post_i_d"  #251 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_definitions)  #240 (line in Coconut source)
+
+
+def test_entity_json() -> None:  #254 (line in Coconut source)
+    row = Entity(Key(Person, 1), ann)  #255 (line in Coconut source)
+    assert encode(row) == b'{"id":1,"name":"Ann","age":30,"score":1.5}'  #256 (line in Coconut source)
+    assert eitherDecode(Entity[Person], encode(row)) == Right(row)  #257 (line in Coconut source)
+    assert (isinstance)(eitherDecode(Entity[Person], b'{"name":"Ann"}'), Left)  #258 (line in Coconut source)
+
+
+# Queries:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_entity_json)  #254 (line in Coconut source)
+
+
+@pytest.mark.parametrize("filters, names", [  #264 (line in Coconut source)
+    ([], ["Ann", "Bob", "Cy"]),  #265 (line in Coconut source)
+    ([(_coconut_op_U3d_U3d_U2e)(P.age, Just(30)),], ["Ann",]), ([(_coconut_op_U3d_U3d_U2e)(  #266 (line in Coconut source)
+    P.age, nothing),], ["Bob",]), ([(_coconut_op_U21_U3d_U2e)(  #267 (line in Coconut source)
+    P.age, nothing),], ["Ann", "Cy"]),  #268 (line in Coconut source)
+    ([(_coconut_op_U21_U3d_U2e)(P.age, Just(30)),], ["Bob", "Cy"]),  #269 (line in Coconut source)
+    ([(_coconut_op_U3e_U2e)(P.age, Just(10)),], ["Ann",]), ([(_coconut_op_U3e_U3d_U2e)(  #270 (line in Coconut source)
+    P.age, Just(10)), (_coconut_op_U3c_U2e)(P.age, Just(30))], ["Cy",]), ([(_coconut_op_U3c_U3d_U2e)(  #271 (line in Coconut source)
+    P.age, Just(30)),], ["Ann", "Cy"]),  #272 (line in Coconut source)
+    ([(_coconut_op_U3c_U2d_U2e)(P.name, ["Ann", "Cy", "Di"]),], ["Ann", "Cy"]),  #273 (line in Coconut source)
+    ([(_coconut_op_U2f_U3c_U2d_U2e)(P.name, ["Ann", "Cy"]),], ["Bob",]), ([(_coconut_op_U3c_U2d_U2e)(  #274 (line in Coconut source)
+    P.name, []),], []), ([(_coconut_op_U2f_U3c_U2d_U2e)(  #275 (line in Coconut source)
+    P.name, []),], ["Ann", "Bob", "Cy"]),  #276 (line in Coconut source)
+    ([(_coconut_op_U3c_U2d_U2e)(P.age, [Just(30), nothing]),], ["Ann", "Bob"]),  #277 (line in Coconut source)
+    ([(_coconut_op_U2f_U3c_U2d_U2e)(P.age, [Just(30), nothing]),], ["Cy",]), ([(_coconut_op_U2f_U3c_U2d_U2e)(  #278 (line in Coconut source)
+    P.age, [Just(30),]),], ["Bob", "Cy"]),  #279 (line in Coconut source)
+    ([(_coconut_op_U3c_U2d_U2e)(P.age, [nothing,]),], ["Bob",]), ([(_coconut_op_U2f_U3c_U2d_U2e)(  #280 (line in Coconut source)
+    P.age, [nothing,]),], ["Ann", "Cy"]),  #281 (line in Coconut source)
+    ((_coconut_op_U7c_U7c_U2e)([(_coconut_op_U3d_U3d_U2e)(P.name, "Ann"),], [(_coconut_op_U3d_U3d_U2e)(P.name, "Bob"),]), ["Ann", "Bob"]),  #282 (line in Coconut source)
+    ((_coconut_op_U7c_U7c_U2e)([(_coconut_op_U3d_U3d_U2e)(P.name, "Ann"),], [(_coconut_op_U3d_U3d_U2e)(P.age, nothing), (_coconut_op_U3e_U2e)(P.score, 5.0)]), ["Ann",]), ([(_coconut_op_U3e_U2e)(  #283 (line in Coconut source)
+    P.Id, Key(Person, 1)),], ["Bob", "Cy"])])  #284 (line in Coconut source)
+def test_filters(filters: T.Any, names: T.List[str]) -> None:  #286 (line in Coconut source)
+    rows, n, there = run(_query(filters), people)  #287 (line in Coconut source)
+    assert ([row.entityVal.name for row in rows], n, there) == (names, len(names), bool(names))  #288 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_filters)  #264 (line in Coconut source)
+
+
+@do  #291 (line in Coconut source)
+async def _query(filters: T.Any) -> SqlPersistT[(_coconut.typing.Tuple[T.List[Entity[Person]], int, bool])]:  #292 (line in Coconut source)
+    rows = await selectList(Person, filters, [Asc(P.name),])  #293 (line in Coconut source)
+    n = await count(Person, filters)  #294 (line in Coconut source)
+    there = await exists(Person, filters)  #295 (line in Coconut source)
+    return pure((rows, n, there))  #296 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_query)  #291 (line in Coconut source)
+
+
+@pytest.mark.parametrize("opts, names", [  #299 (line in Coconut source)
+    ([Desc(P.name),], ["Cy", "Bob", "Ann"]),  #300 (line in Coconut source)
+    ([Asc(P.age),], ["Bob", "Cy", "Ann"]),  #301 (line in Coconut source)
+    ([Desc(P.name), LimitTo(2)], ["Cy", "Bob"]),  #302 (line in Coconut source)
+    ([Asc(P.name), OffsetBy(1)], ["Bob", "Cy"]),  #303 (line in Coconut source)
+    ([Asc(P.name), LimitTo(1), OffsetBy(1)], ["Bob",])])  #304 (line in Coconut source)
+def test_options(opts: T.Any, names: T.List[str]) -> None:  #306 (line in Coconut source)
+    assert [row.entityVal.name for row in run(selectList(Person, [], opts), people)] == names  #307 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #299 (line in Coconut source)
+
+
+def test_other_selects() -> None:  #310 (line in Coconut source)
+    assert run(selectFirst(Person, [(_coconut_op_U3d_U3d_U2e)(P.name, "Bob"),], []), people) == Just(Entity(Key(Person, 2), bob))  #311 (line in Coconut source)
+    assert run(selectFirst(Person, [(_coconut_op_U3d_U3d_U2e)(P.name, "Di"),], []), people) == nothing  #312 (line in Coconut source)
+    assert run(selectKeysList(Person, [], [Desc(P.Id),]), people) == [Key(Person, 3), Key(Person, 2), Key(Person, 1)]  #313 (line in Coconut source)
+    streamed = runConduit((_coconut_op_U2e_U7c)(selectSource(Person, [], [Asc(P.name),]), sinkList))  #314 (line in Coconut source)
+    assert [row.entityVal for row in run(streamed, people)] == [ann, bob, cy]  #315 (line in Coconut source)
+    assert run(getBy(unique(Person, name="Cy")), people) == Just(Entity(Key(Person, 3), cy))  #316 (line in Coconut source)
+    assert run(existsBy(unique(Person, name="Di")), people) is False  #317 (line in Coconut source)
+    assert run(getMany([Key(Person, 1), Key(Person, 9)]), people) == {Key(Person, 1): ann}  #318 (line in Coconut source)
+    assert run(getMany([]), people) == {}  #319 (line in Coconut source)
+    assert run(get(Key(Person, 9))) == nothing  #320 (line in Coconut source)
+    assert (isinstance)(raised(lambda: run(getJust(Key(Person, 9)))), PersistForeignConstraintUnmet)  #321 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_other_selects)  #310 (line in Coconut source)
+
+
+def test_updates() -> None:  #324 (line in Coconut source)
+    first = Key(Person, 1)  #325 (line in Coconut source)
+    changed = [  #326 (line in Coconut source)
+        updateGet(first, [(_coconut_op_U3d_U2e)(P.age, Just(5)), (_coconut_op_U2b_U3d_U2e)(P.score, 1.0)]), updateGet(first, [(_coconut_op_U2d_U3d_U2e)(P.score, 0.5),]),  #327 (line in Coconut source)
+        updateGet(first, [(_coconut_op_U2a_U3d_U2e)(P.score, 3.0),]), updateGet(first, [(_coconut_op_U2f_U3d_U2e)(P.score, 2.0),]), updateGet(first, [])]  #328 (line in Coconut source)
+    assert [(x.age, x.score) for x in run(sequence(changed), people)] == [  #330 (line in Coconut source)
+        (Just(5), 2.5), (Just(5), 2.0), (Just(5), 6.0), (Just(5), 3.0), (Just(5), 3.0)]  #331 (line in Coconut source)
+    assert run(updateWhereCount(Person, [(_coconut_op_U21_U3d_U2e)(P.age, nothing),], [(_coconut_op_U2b_U3d_U2e)(P.age, Just(1)),]), people) == 2  #333 (line in Coconut source)
+    assert run(deleteWhereCount(Person, [(_coconut_op_U21_U3d_U2e)(P.age, nothing),]), people) == 2  #334 (line in Coconut source)
+    assert run(selectKeysList(Person, [], []), people, delete(first)) == [Key(Person, 2), Key(Person, 3)]  #335 (line in Coconut source)
+    assert run(get(first), people, replace(first, Person("Al", nothing))) == Just(Person("Al", nothing))  #336 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_updates)  #324 (line in Coconut source)
+
+
+def test_insertions() -> None:  #339 (line in Coconut source)
+    di = Person("Di", Just(1))  #340 (line in Coconut source)
+    assert run(insertUnique(ann), people) == nothing  #341 (line in Coconut source)
+    assert run(insertUnique(di), people) == Just(Key(Person, 4))  #342 (line in Coconut source)
+    assert run(insertBy(ann), people) == Left(Entity(Key(Person, 1), ann))  #343 (line in Coconut source)
+    assert run(insertBy(di), people) == Right(Key(Person, 4))  #344 (line in Coconut source)
+    assert run(insertMany([ann, bob])) == [Key(Person, 1), Key(Person, 2)]  #345 (line in Coconut source)
+    assert run(insertEntity(ann)) == Entity(Key(Person, 1), ann)  #346 (line in Coconut source)
+    assert run(insertRecord(ann)) == ann  #347 (line in Coconut source)
+    assert run(get(Key(Person, 7)), insertKey(Key(Person, 7), ann)) == Just(ann)  #348 (line in Coconut source)
+    assert (  #349 (line in Coconut source)
+        run(  #350 (line in Coconut source)
+            count(Person, []), insertEntityMany([Entity(Key(Person, n), Person(str(n), nothing)) for n in range(1, 4)]))  #351 (line in Coconut source)
+        == 3)  #353 (line in Coconut source)
+    assert (isinstance)(raised(lambda: run(insert(ann), people)), Exception)  #355 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_insertions)  #339 (line in Coconut source)
+
+
+def test_many_rows() -> None:  #358 (line in Coconut source)
+    """More than fit in one statement's parameters."""  #359 (line in Coconut source)
+    rows = [Person(str(n), Just(n)) for n in range(2000)]  #360 (line in Coconut source)
+    assert run(count(Person, []), insertMany_(rows)) == 2000  #361 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_many_rows)  #358 (line in Coconut source)
+
+
+def test_unique_keys() -> None:  #364 (line in Coconut source)
+    older = Person("Ann", Just(31))  #365 (line in Coconut source)
+    assert run(upsert(older, [(_coconut_op_U2b_U3d_U2e)(P.age, Just(5)),]), people).entityVal.age == Just(35)  #366 (line in Coconut source)
+    assert run(upsert(older, []), people).entityVal == older  #367 (line in Coconut source)
+    assert run(upsert(Person("Di", nothing), [(_coconut_op_U3d_U2e)(P.age, Just(5)),]), people) == Entity(  #368 (line in Coconut source)
+        Key(Person, 4), Person("Di", nothing))  #369 (line in Coconut source)
+    assert run(getBy(unique(Person, name="Ann")), people, putMany([older, Person("Di", nothing)])) == Just(  #371 (line in Coconut source)
+        Entity(Key(Person, 1), older))  #372 (line in Coconut source)
+    assert run(count(Person, []), people, putMany([older, Person("Di", nothing)])) == 4  #374 (line in Coconut source)
+    assert run(checkUnique(ann), people) == Just(unique(Person, name="Ann"))  #375 (line in Coconut source)
+    assert run(checkUniqueUpdateable(Entity(Key(Person, 1), ann)), people) == nothing  #376 (line in Coconut source)
+    assert run(replaceUnique(Key(Person, 1), bob), people) == Just(unique(Person, name="Bob"))  #377 (line in Coconut source)
+    assert run(replaceUnique(Key(Person, 1), older), people) == nothing  #378 (line in Coconut source)
+    assert run(onlyUnique(ann)) == unique(Person, name="Ann")  #379 (line in Coconut source)
+    assert (isinstance)(raised(lambda: run(onlyUnique(BlogPost("a", Key(Person, 1))))), OnlyUniqueException)  #380 (line in Coconut source)
+    assert run(count(Person, []), people, deleteBy(unique(Person, name="Ann"))) == 2  #381 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unique(Person, nme="a")), Exception)  #382 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unique_keys)  #364 (line in Coconut source)
+
+
+def test_repsert() -> None:  #385 (line in Coconut source)
+    key = Key(Person, 5)  #386 (line in Coconut source)
+    assert run(get(key), repsert(key, ann)) == Just(ann)  #387 (line in Coconut source)
+    assert run(get(key), repsert(key, ann), repsert(key, bob)) == Just(bob)  #388 (line in Coconut source)
+    assert (  #389 (line in Coconut source)
+        run(  #390 (line in Coconut source)
+            count(Person, []),  #391 (line in Coconut source)
+            people,  #392 (line in Coconut source)
+            repsertMany([(Key(Person, 1), Person("A", nothing)), (key, Person("E", nothing))]))  #393 (line in Coconut source)
+        == 4)  #395 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_repsert)  #385 (line in Coconut source)
+
+
+def test_primary_keys() -> None:  #399 (line in Coconut source)
+    grade = Grade("math", 1, 5.0)  #400 (line in Coconut source)
+    key = Key(Grade, ("math", 1))  #401 (line in Coconut source)
+    assert run(insert(grade)) == key  #402 (line in Coconut source)
+    assert run(get(key), insert(grade)) == Just(grade)  #403 (line in Coconut source)
+    assert run(updateGet(key, [(_coconut_op_U2d_U3d_U2e)(G.mark, 1.0),]), insert(grade)) == Grade("math", 1, 4.0)  #404 (line in Coconut source)
+    assert run(selectList(Grade, [(_coconut_op_U3d_U3d_U2e)(G.student, 1),], []), insert(grade)) == [Entity(key, grade),]  #405 (line in Coconut source)
+    assert run(getMany([key, Key(Grade, ("math", 2))]), insert(grade)) == {key: grade}  #406 (line in Coconut source)
+    assert run(count(Grade, []), insert(grade), delete(key)) == 0  #407 (line in Coconut source)
+    france = Country("FR", "France")  #408 (line in Coconut source)
+    assert run(insert(france)) == Key(Country, "FR")  #409 (line in Coconut source)
+    assert run(rawSql(Entity[Country], "SELECT ?? FROM countries WHERE iso = ?", [PersistText("FR"),]), insert(france)) == [  #410 (line in Coconut source)
+        Entity(Key(Country, "FR"), france),]  #411 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_primary_keys)  #399 (line in Coconut source)
+
+
+def test_references() -> None:  #415 (line in Coconut source)
+    post = BlogPost("Hi", Key(Person, 1), Just(Key(Person, 2)))  #416 (line in Coconut source)
+    assert run(belongsTo(((lambda _coconut_obj: _coconut_obj.editor) if TYPE_CHECKING else _coconut.operator.attrgetter("editor")), post), people) == Just(bob)  #417 (line in Coconut source)
+    assert run(belongsToJust(((lambda _coconut_obj: _coconut_obj.author) if TYPE_CHECKING else _coconut.operator.attrgetter("author")), post), people) == ann  #418 (line in Coconut source)
+    assert run(count(BlogPost, []), people, insert(post), delete(Key(Person, 1))) == 0  #419 (line in Coconut source)
+    assert run(selectFirst(BlogPost, [], []), people, insert(post), delete(Key(Person, 2))) == (  #420 (line in Coconut source)
+        Just(Entity(Key(BlogPost, 1), post._replace(editor=nothing))))  #421 (line in Coconut source)
+    assert "FOREIGN KEY" in str(raised(lambda: run(insert(BlogPost("Hi", Key(Person, 9))), people)))  #423 (line in Coconut source)
+
+
+# SQL:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_references)  #415 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #429 (line in Coconut source)
+    Joined = _coconut.TypeAliasType("Joined", '(_coconut.typing.Tuple[Entity[Person], Single[str]])')  # type: _coconut.typing.TypeAlias  #429 (line in Coconut source)
+else:  #429 (line in Coconut source)
+    Joined = _coconut_type_alias('Joined', '(_coconut.typing.Tuple[Entity[Person], Single[str]])', _coconut.globals())  #429 (line in Coconut source)
+
+
+
+def test_raw_sql() -> None:  #432 (line in Coconut source)
+    post = insert(BlogPost("Hi", Key(Person, 1)))  #433 (line in Coconut source)
+    assert run(rawSql(Single[int], "SELECT count(*) FROM person", []), people) == [Single(3),]  #434 (line in Coconut source)
+    joined = "SELECT ??, blog_post.title FROM person, blog_post WHERE person.id = blog_post.author"  #435 (line in Coconut source)
+    assert run(rawSql(Joined, joined, []), people, post) == [(Entity(Key(Person, 1), ann), Single("Hi")),]  #436 (line in Coconut source)
+    outer = "SELECT ?? FROM person LEFT JOIN blog_post ON person.id = blog_post.author ORDER BY person.id"  #437 (line in Coconut source)
+    assert run(rawSql(Maybe[Entity[BlogPost]], outer, []), people, post) == [  #438 (line in Coconut source)
+        Just(Entity(Key(BlogPost, 1), BlogPost("Hi", Key(Person, 1)))), nothing, nothing]  #439 (line in Coconut source)
+    assert run(rawExecuteCount("UPDATE person SET score = ?", [PersistInt64(1),]), people) == 3  #441 (line in Coconut source)
+    rows = runConduit((_coconut_op_U2e_U7c)(rawQuery("SELECT id FROM person ORDER BY id", []), sinkList))  #442 (line in Coconut source)
+    assert run(rows, people) == [[PersistInt64(1),], [PersistInt64(2),], [PersistInt64(3),]]  #443 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_raw_sql)  #432 (line in Coconut source)
+
+
+def test_logging() -> None:  #446 (line in Coconut source)
+    logged: T.List[str] = []  #447 (line in Coconut source)
+    info = mkSqliteConnectionInfo(":memory:")  #448 (line in Coconut source)
+    log: T.Any = lambda loc, src, level, msg: IO(lambda: logged.append(str(msg)))  #449 (line in Coconut source)
+    unIO(withSqliteConnInfo(info, lambda conn: (  #450 (line in Coconut source)
+        runSqlConn(rawExecute("CREATE TABLE a(x)", []), setConnLogFunc(log, conn)))))  #451 (line in Coconut source)
+    assert any(("CREATE TABLE a(x)" in msg for msg in logged))  #453 (line in Coconut source)
+
+
+# Migrations:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_logging)  #446 (line in Coconut source)
+
+
+@_coconut_tco  #459 (line in Coconut source)
+def versions(*models: _coconut.typing.Sequence[type]) -> T.List[T.Any]:  #459 (line in Coconut source)
+    """Migrates one database to each version of its models, and gives the statements for each."""  #460 (line in Coconut source)
+    steps = [runMigrationUnsafeQuiet(migrateModels(version)) for version in models]  #461 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(runSqlite(":memory:", sequence(steps)))  #462 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(versions)  #459 (line in Coconut source)
+
+
+def test_migrations() -> None:  #465 (line in Coconut source)
+    @entity(table="thing")  #466 (line in Coconut source)
+    class V1(_coconut.typing.NamedTuple("V1", [("name", 'str')])):  #467 (line in Coconut source)
+        __slots__ = ()  #467 (line in Coconut source)
+        _coconut_is_data = True  #467 (line in Coconut source)
+        __match_args__ = ('name',)  #467 (line in Coconut source)
+        def __add__(self, other): return _coconut.NotImplemented  #467 (line in Coconut source)
+        def __mul__(self, other): return _coconut.NotImplemented  #467 (line in Coconut source)
+        def __rmul__(self, other): return _coconut.NotImplemented  #467 (line in Coconut source)
+        __ne__ = _coconut.object.__ne__  #467 (line in Coconut source)
+        def __eq__(self, other):  #467 (line in Coconut source)
+            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #467 (line in Coconut source)
+        def __hash__(self):  #467 (line in Coconut source)
+            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #467 (line in Coconut source)
+        if not TYPE_CHECKING:  #467 (line in Coconut source)
+            name: str  #467 (line in Coconut source)
+            _make = _coconut.classmethod(_coconut.data_fields_make)  #467 (line in Coconut source)
+            _replace = _coconut.data_fields_replace  #467 (line in Coconut source)
+            _asdict = _coconut.data_fields_asdict  #467 (line in Coconut source)
+            __repr__ = _coconut.data_fields_repr  #467 (line in Coconut source)
+            __replace__ = _coconut.data_copy_replace  #467 (line in Coconut source)
+            if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #467 (line in Coconut source)
+            __reduce__ = _coconut_data_reduce  #467 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"str": lambda: str}, data_fields=('name',))  #467 (line in Coconut source)
+
+    @entity(table="thing", defaults={"size": "3"}, unique={"UniqueName": ("name",)})  #469 (line in Coconut source)
+    class V2(_coconut.typing.NamedTuple("V2", [("name", 'str'), ("size", 'int')])):  #470 (line in Coconut source)
+        __slots__ = ()  #470 (line in Coconut source)
+        _coconut_is_data = True  #470 (line in Coconut source)
+        __match_args__ = ('name', 'size')  #470 (line in Coconut source)
+        def __add__(self, other): return _coconut.NotImplemented  #470 (line in Coconut source)
+        def __mul__(self, other): return _coconut.NotImplemented  #470 (line in Coconut source)
+        def __rmul__(self, other): return _coconut.NotImplemented  #470 (line in Coconut source)
+        __ne__ = _coconut.object.__ne__  #470 (line in Coconut source)
+        def __eq__(self, other):  #470 (line in Coconut source)
+            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #470 (line in Coconut source)
+        def __hash__(self):  #470 (line in Coconut source)
+            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #470 (line in Coconut source)
+        if not TYPE_CHECKING:  #470 (line in Coconut source)
+            name: str  #470 (line in Coconut source)
+            size: int  #470 (line in Coconut source)
+            _make = _coconut.classmethod(_coconut.data_fields_make)  #470 (line in Coconut source)
+            _replace = _coconut.data_fields_replace  #470 (line in Coconut source)
+            _asdict = _coconut.data_fields_asdict  #470 (line in Coconut source)
+            __repr__ = _coconut.data_fields_repr  #470 (line in Coconut source)
+            __replace__ = _coconut.data_copy_replace  #470 (line in Coconut source)
+            if _coconut.namedtuple_fields_use_overrides: (name, size,) = _coconut.data_field_getters(2)  #470 (line in Coconut source)
+            __reduce__ = _coconut_data_reduce  #470 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"str": lambda: str, "int": lambda: int}, data_fields=('name', 'size'))  #470 (line in Coconut source)
+
+    first, again, changed, after = versions([V1,], [V1,], [V2,], [V2,])  #472 (line in Coconut source)
+    assert first == ['CREATE TABLE "thing"("id" INTEGER PRIMARY KEY,"name" VARCHAR NOT NULL)',]  #473 (line in Coconut source)
+    assert (again, after) == ([], [])  #474 (line in Coconut source)
+    assert len(changed) == 7 and "CREATE TEMP TABLE" in changed[1]  #475 (line in Coconut source)
+
+    @do  #477 (line in Coconut source)
+    async def keeps_rows() -> SqlPersistT[T.Any]:  #478 (line in Coconut source)
+        await runMigrationSilent(migrate(V1))  #479 (line in Coconut source)
+        await insert_(V1("a"))  #480 (line in Coconut source)
+        await runMigrationSilent(migrate(V2))  #481 (line in Coconut source)
+        return selectList(V2, [], [])  #482 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(keeps_rows, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #477 (line in Coconut source)
+
+
+    assert unIO(runSqlite(":memory:", keeps_rows())) == [Entity(Key(V2, 1), V2("a", 3)),]  #484 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_migrations)  #465 (line in Coconut source)
+
+
+def test_unsafe_migrations() -> None:  #487 (line in Coconut source)
+    @entity(table="thing")  #488 (line in Coconut source)
+    class V1(_coconut.typing.NamedTuple("V1", [("name", 'str'), ("size", 'int')])):  #489 (line in Coconut source)
+        __slots__ = ()  #489 (line in Coconut source)
+        _coconut_is_data = True  #489 (line in Coconut source)
+        __match_args__ = ('name', 'size')  #489 (line in Coconut source)
+        def __add__(self, other): return _coconut.NotImplemented  #489 (line in Coconut source)
+        def __mul__(self, other): return _coconut.NotImplemented  #489 (line in Coconut source)
+        def __rmul__(self, other): return _coconut.NotImplemented  #489 (line in Coconut source)
+        __ne__ = _coconut.object.__ne__  #489 (line in Coconut source)
+        def __eq__(self, other):  #489 (line in Coconut source)
+            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #489 (line in Coconut source)
+        def __hash__(self):  #489 (line in Coconut source)
+            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #489 (line in Coconut source)
+        if not TYPE_CHECKING:  #489 (line in Coconut source)
+            name: str  #489 (line in Coconut source)
+            size: int  #489 (line in Coconut source)
+            _make = _coconut.classmethod(_coconut.data_fields_make)  #489 (line in Coconut source)
+            _replace = _coconut.data_fields_replace  #489 (line in Coconut source)
+            _asdict = _coconut.data_fields_asdict  #489 (line in Coconut source)
+            __repr__ = _coconut.data_fields_repr  #489 (line in Coconut source)
+            __replace__ = _coconut.data_copy_replace  #489 (line in Coconut source)
+            if _coconut.namedtuple_fields_use_overrides: (name, size,) = _coconut.data_field_getters(2)  #489 (line in Coconut source)
+            __reduce__ = _coconut_data_reduce  #489 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"str": lambda: str, "int": lambda: int}, data_fields=('name', 'size'))  #489 (line in Coconut source)
+
+    @entity(table="thing")  #491 (line in Coconut source)
+    class V2(_coconut.typing.NamedTuple("V2", [("name", 'str')])):  #492 (line in Coconut source)
+        __slots__ = ()  #492 (line in Coconut source)
+        _coconut_is_data = True  #492 (line in Coconut source)
+        __match_args__ = ('name',)  #492 (line in Coconut source)
+        def __add__(self, other): return _coconut.NotImplemented  #492 (line in Coconut source)
+        def __mul__(self, other): return _coconut.NotImplemented  #492 (line in Coconut source)
+        def __rmul__(self, other): return _coconut.NotImplemented  #492 (line in Coconut source)
+        __ne__ = _coconut.object.__ne__  #492 (line in Coconut source)
+        def __eq__(self, other):  #492 (line in Coconut source)
+            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #492 (line in Coconut source)
+        def __hash__(self):  #492 (line in Coconut source)
+            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #492 (line in Coconut source)
+        if not TYPE_CHECKING:  #492 (line in Coconut source)
+            name: str  #492 (line in Coconut source)
+            _make = _coconut.classmethod(_coconut.data_fields_make)  #492 (line in Coconut source)
+            _replace = _coconut.data_fields_replace  #492 (line in Coconut source)
+            _asdict = _coconut.data_fields_asdict  #492 (line in Coconut source)
+            __repr__ = _coconut.data_fields_repr  #492 (line in Coconut source)
+            __replace__ = _coconut.data_copy_replace  #492 (line in Coconut source)
+            if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #492 (line in Coconut source)
+            __reduce__ = _coconut_data_reduce  #492 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"str": lambda: str}, data_fields=('name',))  #492 (line in Coconut source)
+
+    @entity(table="thing", safeToRemove=["size",])  #494 (line in Coconut source)
+    class V3(_coconut.typing.NamedTuple("V3", [("name", 'str')])):  #495 (line in Coconut source)
+        __slots__ = ()  #495 (line in Coconut source)
+        _coconut_is_data = True  #495 (line in Coconut source)
+        __match_args__ = ('name',)  #495 (line in Coconut source)
+        def __add__(self, other): return _coconut.NotImplemented  #495 (line in Coconut source)
+        def __mul__(self, other): return _coconut.NotImplemented  #495 (line in Coconut source)
+        def __rmul__(self, other): return _coconut.NotImplemented  #495 (line in Coconut source)
+        __ne__ = _coconut.object.__ne__  #495 (line in Coconut source)
+        def __eq__(self, other):  #495 (line in Coconut source)
+            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #495 (line in Coconut source)
+        def __hash__(self):  #495 (line in Coconut source)
+            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #495 (line in Coconut source)
+        if not TYPE_CHECKING:  #495 (line in Coconut source)
+            name: str  #495 (line in Coconut source)
+            _make = _coconut.classmethod(_coconut.data_fields_make)  #495 (line in Coconut source)
+            _replace = _coconut.data_fields_replace  #495 (line in Coconut source)
+            _asdict = _coconut.data_fields_asdict  #495 (line in Coconut source)
+            __repr__ = _coconut.data_fields_repr  #495 (line in Coconut source)
+            __replace__ = _coconut.data_copy_replace  #495 (line in Coconut source)
+            if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #495 (line in Coconut source)
+            __reduce__ = _coconut_data_reduce  #495 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"str": lambda: str}, data_fields=('name',))  #495 (line in Coconut source)
+
+    @_coconut_tco  #497 (line in Coconut source)
+    def migrating(model: type) -> SqlPersistT[T.Any]:  #497 (line in Coconut source)
+        return _coconut_tail_call_of(runMigrationSilent(migrate(V1)).__bind__(lambda _: insert_(V1("a", 1))).__bind__)(lambda _: (  #498 (line in Coconut source)
+            runMigrationSilent(migrate(model)).__bind__(lambda _: selectList(model, [], []))))  #499 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(migrating, None, lambda: {"type": lambda: type, "SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #497 (line in Coconut source)
+
+
+    assert (isinstance)(raised(lambda: unIO(runSqlite(":memory:", migrating(V2)))), PersistUnsafeMigrationException)  #502 (line in Coconut source)
+    assert [row.entityVal for row in unIO(runSqlite(":memory:", migrating(V3)))] == [V3("a"),]  #503 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unsafe_migrations)  #487 (line in Coconut source)
+
+
+@entity(table="owner")  #506 (line in Coconut source)
+class Owner1(_coconut.typing.NamedTuple("Owner1", [("name", 'str')])):  #507 (line in Coconut source)
+    __slots__ = ()  #507 (line in Coconut source)
+    _coconut_is_data = True  #507 (line in Coconut source)
+    __match_args__ = ('name',)  #507 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #507 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #507 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #507 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #507 (line in Coconut source)
+    def __eq__(self, other):  #507 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #507 (line in Coconut source)
+    def __hash__(self):  #507 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #507 (line in Coconut source)
+    if not TYPE_CHECKING:  #507 (line in Coconut source)
+        name: str  #507 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #507 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #507 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #507 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #507 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #507 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #507 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #507 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #507 (line in Coconut source)
+
+
+@entity(table="owner")  #510 (line in Coconut source)
+class Owner2(_coconut.typing.NamedTuple("Owner2", [("name", 'str'), ("age", 'Maybe[int]')])):  #511 (line in Coconut source)
+    __slots__ = ()  #511 (line in Coconut source)
+    _coconut_is_data = True  #511 (line in Coconut source)
+    __match_args__ = ('name', 'age')  #511 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #511 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #511 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #511 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #511 (line in Coconut source)
+    def __eq__(self, other):  #511 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #511 (line in Coconut source)
+    def __hash__(self):  #511 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #511 (line in Coconut source)
+    if not TYPE_CHECKING:  #511 (line in Coconut source)
+        name: str  #511 (line in Coconut source)
+        age: Maybe[int]  #511 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #511 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #511 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #511 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #511 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #511 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, age,) = _coconut.data_field_getters(2)  #511 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #511 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #511 (line in Coconut source)
+
+
+@entity(table="pet")  #514 (line in Coconut source)
+class Pet(_coconut.typing.NamedTuple("Pet", [("name", 'str'), ("owner", 'Key[Owner1]')])):  #515 (line in Coconut source)
+    __slots__ = ()  #515 (line in Coconut source)
+    _coconut_is_data = True  #515 (line in Coconut source)
+    __match_args__ = ('name', 'owner')  #515 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #515 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #515 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #515 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #515 (line in Coconut source)
+    def __eq__(self, other):  #515 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #515 (line in Coconut source)
+    def __hash__(self):  #515 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #515 (line in Coconut source)
+    if not TYPE_CHECKING:  #515 (line in Coconut source)
+        name: str  #515 (line in Coconut source)
+        owner: Key[Owner1]  #515 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #515 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #515 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #515 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #515 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #515 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, owner,) = _coconut.data_field_getters(2)  #515 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #515 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'owner'))  #515 (line in Coconut source)
+
+
+def test_migration_keeps_references() -> None:  #518 (line in Coconut source)
+    @do  #519 (line in Coconut source)
+    async def both() -> SqlPersistT[T.Any]:  #520 (line in Coconut source)
+        await runMigrationSilent(migrateModels([Owner1, Pet]))  #521 (line in Coconut source)
+        key = await insert(Owner1("a"))  #522 (line in Coconut source)
+        await insert_(Pet("b", key))  #523 (line in Coconut source)
+        await runMigrationSilent(migrate(Owner2))  #524 (line in Coconut source)
+        pets = await selectList(Pet, [], [])  #525 (line in Coconut source)
+        owners = await selectList(Owner2, [], [])  #526 (line in Coconut source)
+        return pure((len(pets), owners))  #527 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #519 (line in Coconut source)
+
+
+    assert unIO(runSqlite(":memory:", both())) == (1, [Entity(Key(Owner2, 1), Owner2("a", nothing)),])  #529 (line in Coconut source)
+
+
+# Transactions:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_migration_keeps_references)  #518 (line in Coconut source)
+
+
+def test_transactions(tmp_path: T.Any) -> None:  #535 (line in Coconut source)
+    path = str(tmp_path / "test.db")  #536 (line in Coconut source)
+    fail: SqlPersistT[T.Any] = liftIO(throwIO(ValueError("no")))  #537 (line in Coconut source)
+    unIO(runSqlite(path, runMigrationSilent(migrateModels(MODELS))))  #538 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(runSqlite(path, (seqM)(insert(ann), fail)))), ValueError)  #539 (line in Coconut source)
+    total = lambda: unIO(runSqlite(path, count(Person, [])))  #540 (line in Coconut source)
+    assert total() == 0  #541 (line in Coconut source)
+    assert raised(lambda: unIO(runSqlite(path, (seqM)((seqM)((seqM)(insert(ann), transactionSave()), insert(bob)), fail))))  #542 (line in Coconut source)
+    assert total() == 1  #543 (line in Coconut source)
+    unIO(runSqlite(path, (seqM)((seqM)(insert(bob), transactionUndo()), insert(cy))))  #544 (line in Coconut source)
+    assert total() == 2  #545 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transactions)  #535 (line in Coconut source)
+
+
+def test_pools(tmp_path: T.Any) -> None:  #548 (line in Coconut source)
+    path = str(tmp_path / "test.db")  #549 (line in Coconut source)
+
+    @_coconut_tco  #551 (line in Coconut source)
+    def using(pool: ConnectionPool) -> IO[T.List[int]]:  #551 (line in Coconut source)
+        setup = runSqlPool((seqM)(runMigrationSilent(migrateModels(MODELS)), people), pool)  #552 (line in Coconut source)
+        return _coconut_tail_call_of(setup.__bind__)(lambda _: sequence([runSqlPool(count(Person, []), pool) for _ in range(5)]))  #553 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(using, None, lambda: {"ConnectionPool": lambda: ConnectionPool, "IO": lambda: IO, "T": lambda: T, "int": lambda: int})  #551 (line in Coconut source)
+
+
+    assert unIO(withSqlitePool(path, 2, using)) == [3,] * 5  #555 (line in Coconut source)
+    serializable = withSqlitePool(path, 1, lambda pool: runSqlPoolWithIsolation(count(Person, []), pool, Serializable()))  #556 (line in Coconut source)
+    assert unIO(serializable) == 3  #557 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pools)  #548 (line in Coconut source)
+
+
+def test_lenses() -> None:  #560 (line in Coconut source)
+    row = Entity(Key(Person, 1), ann)  #561 (line in Coconut source)
+    assert ((_coconut_op_U5e_U2e)(row, fieldLens(P.age)), (_coconut_op_U5e_U2e)(row, fieldLens(P.Id))) == (Just(30), Key(Person, 1))  #562 (line in Coconut source)
+    assert set_(fieldLens(P.name), "Al", row) == Entity(Key(Person, 1), ann._replace(name="Al"))  #563 (line in Coconut source)
+    assert set_(fieldLens(P.Id), Key(Person, 2), row) == Entity(Key(Person, 2), ann)  #564 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lenses)  #560 (line in Coconut source)
+
+
+def test_checking_foreign_keys() -> None:  #567 (line in Coconut source)
+    unchecked = mkSqliteConnectionInfo(":memory:")._replace(fkEnabled=False)  #568 (line in Coconut source)
+    lost = (seqM)(runMigrationSilent(migrateModels(MODELS)), insert_(BlogPost("a", Key(Person, 9))))  #569 (line in Coconut source)
+    violations = runConduit((_coconut_op_U2e_U7c)(checkForeignKeys, sinkList))  #570 (line in Coconut source)
+    assert unIO(runSqliteInfo(unchecked, (seqM)(lost, violations))) == [ForeignKeyViolation("blog_post", "author", 1),]  #571 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checking_foreign_keys)  #567 (line in Coconut source)
+
+
+def test_retrying() -> None:  #574 (line in Coconut source)
+    tries: T.List[int] = []  #575 (line in Coconut source)
+
+    def attempt() -> int:  #577 (line in Coconut source)
+        tries.append(1)  #578 (line in Coconut source)
+        if len(tries) < 4:  #579 (line in Coconut source)
+            raise sqlite3.OperationalError("database is locked")  #580 (line in Coconut source)
+        return len(tries)  #581 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt, None, lambda: {"int": lambda: int})  #577 (line in Coconut source)
+
+
+    assert unIO(retryOnBusy(IO(attempt))) == 4  #583 (line in Coconut source)
+    assert (  #584 (line in Coconut source)
+        (isinstance)(  #586 (line in Coconut source)
+        raised(lambda: unIO(retryOnBusy(throwIO(sqlite3.OperationalError("no such table"))))),  #585 (line in Coconut source)
+        sqlite3.OperationalError))  #586 (line in Coconut source)
+    assert run(waitForDatabase) == ()  #588 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_retrying)  #574 (line in Coconut source)

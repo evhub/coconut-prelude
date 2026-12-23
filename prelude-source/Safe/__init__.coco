@@ -16,7 +16,7 @@ from collections.abc import Sequence as _Sequence
 
 from prelude.base.enum import minBound, maxBound, pred, succ, toEnum
 from prelude.base.indexing import atMaybe
-from prelude.base.types import Either, Maybe, Just, nothing, error
+from prelude.base.types import Maybe, Just, nothing, error
 import prelude.Data.Ix as _Ix
 import prelude.Data.List as _List
 from prelude.Data.Maybe import fromJust, fromMaybe, listToMaybe
@@ -24,6 +24,7 @@ from prelude.Safe.Foldable import *  # NOQA (re-exported)
 from prelude.Safe.Foldable import _def, _note
 import prelude.Safe.Foldable as _Foldable
 from prelude.Text.Read import readEither, readMaybe
+from prelude.typevars import TypeForm
 
 
 def _seq(xs: T.Any) -> T.Any = xs if xs `isinstance` _Sequence else list(xs)
@@ -216,12 +217,8 @@ fromJustDef = fromMaybe
 fromJustNote = _note("Safe.fromJustNote", def (m: T.Any) => m)
 
 
-def readMay(s: str, tp: T.Any = None) -> Maybe[T.Any] =
-    """
-    readMay :: Read a => String -> Maybe a
-    """
-    readMaybe(s, tp)
-
+#: readMay :: Read a => String -> Maybe a
+readMay = readMaybe
 
 #: readDef :: Read a => a -> String -> a
 readDef = _def(readMay)
@@ -230,11 +227,8 @@ readDef = _def(readMay)
 readNote = _note("Safe.readNote", readMay)
 
 
-def readEitherSafe(s: str, tp: T.Any = None) -> Either[str, T.Any] =
-    """
-    readEitherSafe :: Read a => String -> Either String a
-    """
-    readEither(s, tp)
+#: readEitherSafe :: Read a => String -> Either String a
+readEitherSafe = readEither
 
 
 def lookupJust(key: T.Any, assocs: (T.Any; T.Any)$[]) -> T.Any =
@@ -282,7 +276,7 @@ findIndexJustDef = _def(_List.findIndex)
 findIndexJustNote = _note("Safe.findIndexJustNote", _List.findIndex)
 
 
-def toEnumMay(n: int, tp: T.Any) -> Maybe[T.Any] =
+def toEnumMay[A](n: int, tp: TypeForm[A]) -> Maybe[A] =
     """
     toEnumMay :: (Enum a, Bounded a) => Int -> Maybe a
     """
@@ -296,7 +290,7 @@ toEnumDef = _def(toEnumMay)
 toEnumNote = _note("Safe.toEnumNote", toEnumMay)
 
 
-def toEnumSafe(n: int, tp: T.Any) -> T.Any =
+def toEnumSafe[A](n: int, tp: TypeForm[A]) -> A =
     """
     toEnumSafe :: (Enum a, Bounded a) => Int -> a
     -- the closest value to the one that n stands for

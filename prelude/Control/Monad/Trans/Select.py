@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9dd065f
+# __coconut_hash__ = 0x9aef67c4
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ the block for every option that it scores, so this explores the whole tree.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -214,7 +214,7 @@ class SelectT(_coconut_data_fields_SelectT[_coconut_typevar_R_0, _coconut_typeva
 _coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #65 (line in Coconut source)
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #65 (line in Coconut source)
 if TYPE_CHECKING:  #65 (line in Coconut source)
-    Select = _coconut.TypeAliasType("Select", 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', type_params=(_coconut_typevar_R_1, _coconut_typevar_A_1,))  #65 (line in Coconut source)
+    Select = _coconut.TypeAliasType("Select", 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', type_params=(_coconut_typevar_R_1, _coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #65 (line in Coconut source)
 else:  #65 (line in Coconut source)
     Select = _coconut_type_alias('Select', 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_R_1, _coconut_typevar_A_1,))  #65 (line in Coconut source)
 

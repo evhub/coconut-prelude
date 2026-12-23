@@ -1,0 +1,363 @@
+"""
+Network.Wai.Internal: what Network.Wai has, for the modules that it imports.
+Request and Middleware are both types and modules of Network.Wai, and it has
+to import the modules before the types for its names to be the types.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.List import lookup
+from prelude.Data.Vault.Lazy import Vault, empty as _no_vault
+from prelude.Network.HTTP.Types.Header import (
+    RequestHeaders,
+    ResponseHeaders,
+    _to_header,
+    hHost,
+    hRange,
+    hReferer,
+    hUserAgent,
+)
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.HTTP.Types.URI import Query
+from prelude.Network.HTTP.Types.Version import HttpVersion, http10
+
+
+# Requests:
+
+
+union RequestBodyLength:
+    """
+    data RequestBodyLength = ChunkedBody | KnownLength Word64
+    """
+    data ChunkedBody()
+    data KnownLength(size: int)
+
+
+data SockAddr(host: str, port: int):
+    """
+    data SockAddr
+    -- the address of whoever is on the other end of a connection
+    """
+
+    def __show__(self) -> str = f"[{self.host}]:{self.port}" if ":" in self.host else f"{self.host}:{self.port}"
+
+    def __str__(self) -> str = self.__show__()
+
+
+data Request(
+    requestMethod: bytes = b"GET",
+    httpVersion: HttpVersion = http10,
+    rawPathInfo: bytes = b"",
+    rawQueryString: bytes = b"",
+    requestHeaders: RequestHeaders = [],
+    isSecure: bool = False,
+    remoteHost: SockAddr = SockAddr("0.0.0.0", 0),
+    pathInfo: str[] = [],
+    queryString: Query = [],
+    requestBody: IO[bytes] = IO.__pure__(b""),
+    vault: Vault = _no_vault,
+    requestBodyLength: RequestBodyLength = KnownLength(0),
+):
+    """
+    data Request = Request {requestMethod :: Method, rawPathInfo :: ByteString, pathInfo :: [Text], queryString :: Query, ...}
+    -- pathInfo is the path's segments, decoded. requestBody gives the next
+    --  piece of the body, or b"" at the end. The vault is for middleware to
+    --  put things in for the application.
+    """
+
+    def _header(self, name: T.Any) -> Maybe[bytes] = lookup(name, self.requestHeaders)
+
+    @property
+    def requestHeaderHost(self) -> Maybe[bytes] = self._header(hHost)
+
+    @property
+    def requestHeaderRange(self) -> Maybe[bytes] = self._header(hRange)
+
+    @property
+    def requestHeaderReferer(self) -> Maybe[bytes] = self._header(hReferer)
+
+    @property
+    def requestHeaderUserAgent(self) -> Maybe[bytes] = self._header(hUserAgent)
+
+    def __show__(self) -> str =
+        "Request {" + ", ".join(f"{name} = {text}" for name, text in shown) + "}" where:
+            hidden = {"requestBody": "<IO ByteString>", "vault": "<Vault>"}
+            shown = [(name, hidden[name] if name in hidden else show(x)) for name, x in zip(self._fields, self)]
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: defaultRequest :: Request
+#: -- for tests
+defaultRequest: Request = Request()
+
+
+def getRequestBodyChunk(req: Request) -> IO[bytes] =
+    """
+    getRequestBodyChunk :: Request -> IO ByteString
+    -- the next piece of the body, or b"" at the end
+    """
+    req.requestBody
+
+
+def setRequestBodyChunks(chunks: IO[bytes], req: Request) -> Request =
+    """
+    setRequestBodyChunks :: IO ByteString -> Request -> Request
+    """
+    req._replace(requestBody=chunks)
+
+
+def consumeRequestBodyStrict(req: Request) -> IO[bytes] =
+    """
+    consumeRequestBodyStrict :: Request -> IO ByteString
+    -- all of the body. Nothing can read it again afterward (unless
+    --  setRequestBodyChunks puts it back), and it might be too big for
+    --  memory: see Network.Wai.Middleware.RequestSizeLimit.
+    """
+    IO(() => iter(() => unIO(req.requestBody), b"") |> b"".join)
+
+
+strictRequestBody = consumeRequestBodyStrict
+consumeRequestBodyLazy = consumeRequestBodyStrict
+lazyRequestBody = consumeRequestBodyStrict
+
+
+def mapRequestHeaders(func: RequestHeaders -> RequestHeaders, req: Request) -> Request =
+    """
+    mapRequestHeaders :: (RequestHeaders -> RequestHeaders) -> Request -> Request
+    """
+    req._replace(requestHeaders=func(req.requestHeaders))
+
+
+# Responses:
+
+
+data FilePart(filePartOffset: int, filePartByteCount: int, filePartFileSize: int):
+    """
+    data FilePart = FilePart {filePartOffset :: Integer, filePartByteCount :: Integer, filePartFileSize :: Integer}
+    """
+    __record_syntax__ = True
+
+
+#: type StreamingBody = (Builder -> IO ()) -> IO () -> IO ()
+#: -- given a way to send something (a Builder, or here bytes), and one to
+#: --  flush what's been sent
+type StreamingBody = ((Builder | bytes) -> IO[Unit], IO[Unit]) -> IO[T.Any]
+
+
+union Response:
+    """
+    data Response
+        = ResponseFile Status ResponseHeaders FilePath (Maybe FilePart)
+        | ResponseBuilder Status ResponseHeaders Builder
+        | ResponseStream Status ResponseHeaders StreamingBody
+        | ResponseRaw (IO ByteString -> (ByteString -> IO ()) -> IO ()) Response
+    -- see responseFile, responseBuilder, responseLBS, responseStream, and
+    --  responseRaw
+    """
+    data ResponseFile(status: Status, headers: ResponseHeaders, path: str, part: Maybe[FilePart])
+    data ResponseBuilder(status: Status, headers: ResponseHeaders, builder: Builder)
+    data ResponseStream(status: Status, headers: ResponseHeaders, body: StreamingBody)
+    data ResponseRaw(raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any], fallback: Response)
+
+
+data ResponseReceived():
+    """
+    data ResponseReceived
+    -- what respond gives, so that an application has to call it
+    """
+
+
+#: type Application = Request -> (Response -> IO ResponseReceived) -> IO ResponseReceived
+type Application = (Request, Response -> IO[ResponseReceived]) -> IO[ResponseReceived]
+#: type Middleware = Application -> Application
+type Middleware = Application -> Application
+
+
+def _headers(headers: T.Any$[]) -> ResponseHeaders = (
+    headers
+    |> map$(_to_header)
+    |> list
+)
+
+
+def responseFile(status: Status, headers: T.Any$[], path: str, part: Maybe[FilePart] = nothing) -> Response =
+    """
+    responseFile :: Status -> ResponseHeaders -> FilePath -> Maybe FilePart -> Response
+    -- a file, or part of one. If it's all of it, Warp also deals with
+    --  requests for a range, or for the file if it's changed since some time.
+    """
+    ResponseFile(status, _headers(headers), path, part)
+
+
+def responseBuilder(status: Status, headers: T.Any$[], builder: Builder) -> Response =
+    """
+    responseBuilder :: Status -> ResponseHeaders -> Builder -> Response
+    """
+    ResponseBuilder(status, _headers(headers), builder)
+
+
+def responseLBS(status: Status, headers: T.Any$[], body: bytes) -> Response =
+    """
+    responseLBS :: Status -> ResponseHeaders -> ByteString -> Response
+    -- the names of the headers can be strs, as with OverloadedStrings
+    """
+    ResponseBuilder(status, _headers(headers), byteString(body))
+
+
+def responseStream(status: Status, headers: T.Any$[], body: StreamingBody) -> Response =
+    """
+    responseStream :: Status -> ResponseHeaders -> StreamingBody -> Response
+    -- sent as it's made, such as
+    --  responseStream(status200, [], (write, flush) => mapM_(n => write(b"%d\\n" % n), range(10**6)))
+    """
+    ResponseStream(status, _headers(headers), body)
+
+
+def responseRaw(raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any], fallback: Response) -> Response =
+    """
+    responseRaw :: (IO ByteString -> (ByteString -> IO ()) -> IO ()) -> Response -> Response
+    -- takes over the connection, given ways to receive and send bytes. A
+    --  server that can't do that uses the other response.
+    """
+    ResponseRaw(raw, fallback)
+
+
+case def responseStatus:
+    """
+    responseStatus :: Response -> Status
+    """
+    type(res: Response) -> Status
+    case(ResponseRaw(_, fallback)) = responseStatus(fallback)
+    case(res) = T.cast(T.Any, res).status
+
+
+case def responseHeaders:
+    """
+    responseHeaders :: Response -> ResponseHeaders
+    """
+    type(res: Response) -> ResponseHeaders
+    case(ResponseRaw(_, fallback)) = responseHeaders(fallback)
+    case(res) = T.cast(T.Any, res).headers
+
+
+case def mapResponseHeaders:
+    """
+    mapResponseHeaders :: (ResponseHeaders -> ResponseHeaders) -> Response -> Response
+    """
+    type(func: ResponseHeaders -> ResponseHeaders, res: Response) -> Response
+    case(func, ResponseRaw(raw, fallback)) = ResponseRaw(raw, mapResponseHeaders(func, fallback))
+    case(func, res) = T.cast(T.Any, res)._replace(headers=_headers(func(responseHeaders(res))))
+
+
+case def mapResponseStatus:
+    """
+    mapResponseStatus :: (Status -> Status) -> Response -> Response
+    """
+    type(func: Status -> Status, res: Response) -> Response
+    case(func, ResponseRaw(raw, fallback)) = ResponseRaw(raw, mapResponseStatus(func, fallback))
+    case(func, res) = T.cast(T.Any, res)._replace(status=func(responseStatus(res)))
+
+
+def _pieces_of(path: str, part: Maybe[FilePart]) -> bytes$[]:
+    """A file, or part of one, in pieces."""
+    with open(path, "rb") as f:
+        match part:
+            case Nothing():
+                yield from iter(() => f.read(65536), b"")
+            case Just(FilePart(offset, size, _)):
+                f.seek(offset)
+                yield from unfold(
+                    left => (piece, left - len(piece)) if left and (piece := f.read(min(left, 65536))) else None, size
+                )
+
+
+def _stream_file(path: str, part: Maybe[FilePart]) -> StreamingBody =
+    (write, _flush) => IO(
+        () => ident((), side_effect=(_) => _pieces_of(path, part) |> map$(write ..> unIO) |> consume)
+    )
+
+
+#: type _WithBody = (StreamingBody -> IO a) -> IO a
+type _WithBody = (StreamingBody -> IO[T.Any]) -> IO[T.Any]
+
+
+case def responseToStream:
+    """
+    responseToStream :: Response -> (Status, ResponseHeaders, (StreamingBody -> IO a) -> IO a)
+    -- any response as a stream, for middleware that changes bodies
+    """
+    type(res: Response) -> (Status; ResponseHeaders; _WithBody)
+    case(ResponseStream(status, headers, body)) = (status, headers, use => use(body))
+    case(ResponseFile(status, headers, path, part)) = (status, headers, use => use(_stream_file(path, part)))
+    case(ResponseBuilder(status, headers, builder)) = (status, headers, use => use((write, _flush) => write(builder)))
+    case(ResponseRaw(_, fallback)) = responseToStream(fallback)
+
+
+# Middleware:
+
+
+def ifRequest(pred: Request -> bool, middleware: Middleware) -> Middleware =
+    """
+    ifRequest :: (Request -> Bool) -> Middleware -> Middleware
+    -- only for some requests
+    """
+    app => (req, respond) => (middleware(app) if pred(req) else app)(req, respond)
+
+
+def modifyRequest(func: Request -> Request) -> Middleware =
+    """
+    modifyRequest :: (Request -> Request) -> Middleware
+    """
+    app => (req, respond) => app(func(req), respond)
+
+
+def modifyResponse(func: Response -> Response) -> Middleware =
+    """
+    modifyResponse :: (Response -> Response) -> Middleware
+    """
+    app => (req, respond) => app(req, func ..> respond)
+
+
+__all__ = [
+    "StreamingBody",
+    "Application",
+    "Middleware",
+    "ChunkedBody",
+    "KnownLength",
+    "ResponseFile",
+    "ResponseBuilder",
+    "ResponseStream",
+    "ResponseRaw",
+    "Request",
+    "RequestBodyLength",
+    "SockAddr",
+    "defaultRequest",
+    "getRequestBodyChunk",
+    "setRequestBodyChunks",
+    "consumeRequestBodyStrict",
+    "strictRequestBody",
+    "consumeRequestBodyLazy",
+    "lazyRequestBody",
+    "mapRequestHeaders",
+    "FilePart",
+    "Response",
+    "ResponseReceived",
+    "responseFile",
+    "responseBuilder",
+    "responseLBS",
+    "responseStream",
+    "responseRaw",
+    "responseStatus",
+    "responseHeaders",
+    "mapResponseHeaders",
+    "mapResponseStatus",
+    "responseToStream",
+    "ifRequest",
+    "modifyRequest",
+    "modifyResponse",
+]

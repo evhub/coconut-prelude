@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd21ba766
+# __coconut_hash__ = 0x2c26ca8e
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Development/Shake/Rule.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ apply1 needs one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -132,7 +132,7 @@ from prelude.Development.Shake.Internal.History import historySave  # NOQA (re-e
 #: type BuiltinLint key value = key -> value -> IO (Maybe String)
 #: -- whether a value is still right: if not, what it is now
 if TYPE_CHECKING:  #49 (line in Coconut source)
-    BuiltinLint = _coconut.TypeAliasType("BuiltinLint", '_coconut.typing.Callable[[T.Any, T.Any], IO[Maybe[str]]]')  #49 (line in Coconut source)
+    BuiltinLint = _coconut.TypeAliasType("BuiltinLint", '_coconut.typing.Callable[[T.Any, T.Any], IO[Maybe[str]]]')  # type: _coconut.typing.TypeAlias  #49 (line in Coconut source)
 else:  #49 (line in Coconut source)
     BuiltinLint = _coconut_type_alias('BuiltinLint', '_coconut.typing.Callable[[T.Any, T.Any], IO[Maybe[str]]]', _coconut.globals())  #49 (line in Coconut source)
 
@@ -140,7 +140,7 @@ else:  #49 (line in Coconut source)
 #: type BuiltinIdentity key value = key -> value -> Maybe ByteString
 #: -- something that's different for different values, if they can be shared
 if TYPE_CHECKING:  #53 (line in Coconut source)
-    BuiltinIdentity = _coconut.TypeAliasType("BuiltinIdentity", '_coconut.typing.Callable[[T.Any, T.Any], Maybe[bytes]]')  #53 (line in Coconut source)
+    BuiltinIdentity = _coconut.TypeAliasType("BuiltinIdentity", '_coconut.typing.Callable[[T.Any, T.Any], Maybe[bytes]]')  # type: _coconut.typing.TypeAlias  #53 (line in Coconut source)
 else:  #53 (line in Coconut source)
     BuiltinIdentity = _coconut_type_alias('BuiltinIdentity', '_coconut.typing.Callable[[T.Any, T.Any], Maybe[bytes]]', _coconut.globals())  #53 (line in Coconut source)
 
@@ -149,7 +149,7 @@ else:  #53 (line in Coconut source)
 #: -- what to do, given what the last RunResult's runStore was, and whether what
 #: --  the rule depended on has changed
 if TYPE_CHECKING:  #58 (line in Coconut source)
-    BuiltinRun = _coconut.TypeAliasType("BuiltinRun", '_coconut.typing.Callable[[T.Any, Maybe[bytes], RunMode], Action[RunResult[T.Any]]]')  #58 (line in Coconut source)
+    BuiltinRun = _coconut.TypeAliasType("BuiltinRun", '_coconut.typing.Callable[[T.Any, Maybe[bytes], RunMode], Action[RunResult[T.Any]]]')  # type: _coconut.typing.TypeAlias  #58 (line in Coconut source)
 else:  #58 (line in Coconut source)
     BuiltinRun = _coconut_type_alias('BuiltinRun', '_coconut.typing.Callable[[T.Any, Maybe[bytes], RunMode], Action[RunResult[T.Any]]]', _coconut.globals())  #58 (line in Coconut source)
 

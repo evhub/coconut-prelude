@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd22bcedb
+# __coconut_hash__ = 0x12fd34f9
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,9 +23,9 @@ each request, and what the answer was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -367,7 +367,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #132 (
 #: type OutputFormatter = ZonedDate -> Request -> Status -> Maybe Integer -> LogStr
 #: -- given the time, the request, the response's status, and its length
 if TYPE_CHECKING:  #136 (line in Coconut source)
-    OutputFormatter = _coconut.TypeAliasType("OutputFormatter", '_coconut.typing.Callable[[str, Request, Status, Maybe[int]], str]')  #136 (line in Coconut source)
+    OutputFormatter = _coconut.TypeAliasType("OutputFormatter", '_coconut.typing.Callable[[str, Request, Status, Maybe[int]], str]')  # type: _coconut.typing.TypeAlias  #136 (line in Coconut source)
 else:  #136 (line in Coconut source)
     OutputFormatter = _coconut_type_alias('OutputFormatter', '_coconut.typing.Callable[[str, Request, Status, Maybe[int]], str]', _coconut.globals())  #136 (line in Coconut source)
 
@@ -376,7 +376,7 @@ else:  #136 (line in Coconut source)
 #: -- given how long it took, the request's body, and the response's (unless it's
 #: --  from a file) too
 if TYPE_CHECKING:  #141 (line in Coconut source)
-    OutputFormatterWithDetails = _coconut.TypeAliasType("OutputFormatterWithDetails", '_coconut.typing.Callable[[str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes], str]')  #141 (line in Coconut source)
+    OutputFormatterWithDetails = _coconut.TypeAliasType("OutputFormatterWithDetails", '_coconut.typing.Callable[[str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes], str]')  # type: _coconut.typing.TypeAlias  #141 (line in Coconut source)
 else:  #141 (line in Coconut source)
     OutputFormatterWithDetails = _coconut_type_alias('OutputFormatterWithDetails', '_coconut.typing.Callable[[str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes], str]', _coconut.globals())  #141 (line in Coconut source)
 
@@ -384,7 +384,7 @@ else:  #141 (line in Coconut source)
 #: --  ZonedDate -> Request -> Status -> Maybe Integer -> NominalDiffTime -> [ByteString] -> Builder -> [Header] -> LogStr
 #: -- given the response's headers too
 if TYPE_CHECKING:  #145 (line in Coconut source)
-    OutputFormatterWithDetailsAndHeaders = _coconut.TypeAliasType("OutputFormatterWithDetailsAndHeaders", '(_coconut.typing.Callable[[str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes, _coconut.typing.Sequence[Header]], str])')  #145 (line in Coconut source)
+    OutputFormatterWithDetailsAndHeaders = _coconut.TypeAliasType("OutputFormatterWithDetailsAndHeaders", '(_coconut.typing.Callable[[str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes, _coconut.typing.Sequence[Header]], str])')  # type: _coconut.typing.TypeAlias  #145 (line in Coconut source)
 else:  #145 (line in Coconut source)
     OutputFormatterWithDetailsAndHeaders = _coconut_type_alias('OutputFormatterWithDetailsAndHeaders', '(_coconut.typing.Callable[[str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes, _coconut.typing.Sequence[Header]], str])', _coconut.globals())  #145 (line in Coconut source)
 
@@ -570,7 +570,7 @@ else:  #150 (line in Coconut source)
     OutputFormat = _coconut_union_OutputFormat  #150 (line in Coconut source)
 
 if TYPE_CHECKING:  #168 (line in Coconut source)
-    Callback = _coconut.TypeAliasType("Callback", '_coconut.typing.Callable[[str], IO[T.Any]]')  #168 (line in Coconut source)
+    Callback = _coconut.TypeAliasType("Callback", '_coconut.typing.Callable[[str], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #168 (line in Coconut source)
 else:  #168 (line in Coconut source)
     Callback = _coconut_type_alias('Callback', '_coconut.typing.Callable[[str], IO[T.Any]]', _coconut.globals())  #168 (line in Coconut source)
 
@@ -776,7 +776,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkRequestLogger)  #208 (line in
 
 
 if TYPE_CHECKING:  #215 (line in Coconut source)
-    _Write = _coconut.TypeAliasType("_Write", '_coconut.typing.Callable[[str], IO[T.Any]]')  #215 (line in Coconut source)
+    _Write = _coconut.TypeAliasType("_Write", '_coconut.typing.Callable[[str], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #215 (line in Coconut source)
 else:  #215 (line in Coconut source)
     _Write = _coconut_type_alias('_Write', '_coconut.typing.Callable[[str], IO[T.Any]]', _coconut.globals())  #215 (line in Coconut source)
 
@@ -1134,7 +1134,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_body_again)  #278 (line in Coc
 
 
 if TYPE_CHECKING:  #284 (line in Coconut source)
-    _Respond = _coconut.TypeAliasType("_Respond", '_coconut.typing.Callable[[Response], IO[ResponseReceived]]')  #284 (line in Coconut source)
+    _Respond = _coconut.TypeAliasType("_Respond", '_coconut.typing.Callable[[Response], IO[ResponseReceived]]')  # type: _coconut.typing.TypeAlias  #284 (line in Coconut source)
 else:  #284 (line in Coconut source)
     _Respond = _coconut_type_alias('_Respond', '_coconut.typing.Callable[[Response], IO[ResponseReceived]]', _coconut.globals())  #284 (line in Coconut source)
 

@@ -1,0 +1,198 @@
+"""
+A library's catalog and loans, in an SQLite database: tables from data types
+(Database.Persist), queries whose joins and aggregates are checked before
+they're run (Database.Esqueleto), and commands (Options.Applicative).
+
+    python -m prelude.examples.library library.db add "Emma" "Jane Austen"
+    python -m prelude.examples.library library.db lend "Emma" Ann
+    python -m prelude.examples.library library.db books
+    python -m prelude.examples.library library.db late
+    python -m prelude.examples.library library.db return "Emma"
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <$>, operator <*>, operator <**>, operator >>>, operator >>>=
+from prelude.base.io import unsafePerformIO
+import prelude.Database.Esqueleto as E
+from prelude.Database.Esqueleto import (
+    Key,
+    SqlPersistT,
+    SqlQuery,
+    asc,
+    entity,
+    entityFields,
+    from_,
+    getBy,
+    groupBy,
+    insert_,
+    insertUnique_,
+    leftJoin,
+    max_,
+    migrateModels,
+    on,
+    orderBy,
+    runMigrationSilent,
+    select,
+    set_,
+    table,
+    unique,
+    upsert,
+    where_,
+)
+from prelude.Database.Esqueleto import operator ==., operator <., operator &&., operator =.
+from prelude.Database.Persist.Sqlite import runSqlite
+from prelude.Data.Time import Day, addDays, getCurrentTime
+from prelude.Options.Applicative import (
+    Parser,
+    command,
+    execParser,
+    helper,
+    hsubparser,
+    info,
+    metavar,
+    progDesc,
+    strArgument,
+)
+from prelude.System.Exit import die
+
+
+# Tables:
+
+
+@entity(unique=[("title",)])
+data Book(title: str, author: str)
+
+
+@entity(unique=[("name",)])
+data Member(name: str)
+
+
+data Loan(book: Key[Book], member: Key[Member], due: Day, returned: bool = False)
+
+
+L = entityFields(Loan)
+
+
+# What can be done:
+
+
+@do
+async def lend(title: str, name: str, due: Day) -> SqlPersistT[Either[str, Unit]]:
+    book = await getBy(unique(Book, title=title))
+    out = await select(loans_of(title))
+    match book:
+        case Nothing():
+            return pure(Left(f"there's no book called {title}"))
+        case Just(_) if out:
+            return pure(Left(f"{title} is already lent to {out[0]}"))
+        case Just(found):
+            member = await upsert(Member(name), [])
+            return insert_(Loan(found.entityKey, member.entityKey, due)) >>> pure(Right(()))
+
+
+@do
+async def loans_of(title: str) -> SqlQuery[T.Any]:
+    """The names of who has a book."""
+    loan, book, member = await from_(
+        table(Loan)
+        `E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)
+        `E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)
+    )
+    await where_(book.title ==. title, loan.returned ==. False)
+    return pure(member.name)
+
+
+def give_back(title: str) -> SqlPersistT[int] =
+    """How many loans of a book ended: 1, unless it wasn't lent."""
+    E.updateCount(Loan, loan => set_(loan, [L.returned =. True]) >>> where_(
+        loan.returned ==. False, loan.book `E.in_` from_(Book).__bind__(b => where_(b.title ==. title) >>> pure(b.Id))
+    ))
+
+
+@do
+async def books() -> SqlQuery[T.Any]:
+    """Every book, how many times it was lent, and when it's due if it's out."""
+    book, loan = await from_(table(Book) `leftJoin` table(Loan) `on` (def ((book, loan)) => book.Id ==. loan.book))
+    await groupBy(book.Id)
+    await orderBy([asc(book.title)])
+    return pure(
+        (book.title, book.author, E.count(loan.Id), max_(E.case_([(loan.returned ==. False, loan.due)], None)))
+    )
+
+
+@do
+async def late(today: Day) -> SqlQuery[T.Any]:
+    """Who has books that were due before today, and which."""
+    loan, book, member = await from_(
+        table(Loan)
+        `E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)
+        `E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)
+    )
+    await where_((loan.returned ==. False) &&. (loan.due <. today))
+    await orderBy([asc(loan.due), asc(member.name)])
+    return pure((member.name, book.title, loan.due))
+
+
+# Commands:
+
+
+#: What a command does on some day: the lines to write, or what's wrong.
+type Command = Day -> SqlPersistT[Either[str, T.List[str]]]
+
+
+def add(title: str, author: str) -> Command =
+    today => insertUnique_(Book(title, author)).__fmap__(
+        maybe$(Left(f"there's already a book called {title}"), const(Right([])))
+    )
+
+
+def lend_for_weeks(title: str, name: str) -> Command =
+    today => lend(title, name, addDays(21, today)).__fmap__(
+        either$(Left, const(Right([f"due {show(addDays(21, today))}"])))
+    )
+
+
+def return_book(title: str) -> Command =
+    today => give_back(title).__fmap__(n => Right([]) if n else Left(f"{title} isn't lent to anyone"))
+
+
+def list_books(today: Day) -> SqlPersistT[Either[str, T.List[str]]] =
+    select(books()).__fmap__(rows => Right([
+        f"{title} ({author}), lent {n} times{maybe('', due => f', due {show(due)}', due)}"
+        for title, author, n, due in rows
+    ]))
+
+
+def list_late(today: Day) -> SqlPersistT[Either[str, T.List[str]]] =
+    select(late(today)).__fmap__(rows => Right([f"{name}: {title}, due {show(due)}" for name, title, due in rows]))
+
+
+title_arg, author_arg, name_arg = (
+    strArgument(metavar("TITLE")), strArgument(metavar("AUTHOR")), strArgument(metavar("NAME"))
+)
+
+commands: Parser = hsubparser(mconcat([command(name, info(parser, progDesc(what))) for name, parser, what in [
+    ("add", curried(add) <$> title_arg <*> author_arg, "Add a book"),
+    ("lend", curried(lend_for_weeks) <$> title_arg <*> name_arg, "Lend a book to someone for three weeks"),
+    ("return", return_book <$> title_arg, "Take back a book"),
+    ("books", pure(list_books), "List every book"),
+    ("late", pure(list_late), "List who has books that they should have returned"),
+]]))
+
+
+@do
+async def run(path: str, what: Command) -> IO[Unit]:
+    now = await getCurrentTime
+    result = await runSqlite(path, runMigrationSilent(migrateModels([Book, Member, Loan])) >>> what(now.utctDay))
+    return either(die, mapM_$(putStrLn), result)
+
+
+arguments: Parser = curried(run) <$> strArgument(metavar("DATABASE")) <*> commands
+
+main: IO[Unit] = execParser(info(arguments <**> helper, progDesc("Keep a library's catalog and loans"))) >>>= ident
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main)

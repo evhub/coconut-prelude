@@ -6,14 +6,16 @@ import typing as T
 
 import pytest
 
-from prelude import IO, Just, bind, either, error, mapM, nothing, pure, seqM
+from prelude import IO, Just, Right, bind, either, error, mapM, nothing, pure, seqM
 from prelude.Graphics.Vty import KDown, KEnter, KEsc
 from prelude.base.do_notation import do
 from prelude.base.io import unIO
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.examples import bank, board, chat, checks, jobs, language, links, site, todo
+from prelude.examples import bank, board, chat, checks, jobs, language, library, links, site, todo
 from prelude.examples.report import main as report_main
+from prelude.Data.Time import fromGregorian
+from prelude.Database.Persist.Sqlite import runSqlite
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.System.Environment import withArgs
 from prelude.Network.Wai.Handler.Warp import openFreePort, testWithApplication as withApplication
@@ -229,3 +231,27 @@ def test_board_keys(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None
     main = withArgs([str(tmp_path / "tasks.json"), str(tmp_path / "keys.ini")], board.main())
     assert raised(() => unIO(main)) `isinstance` SystemExit
     assert "These keys do several things: a" in capsys.readouterr().err
+
+
+def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    database = str(tmp_path / "library.db")
+
+    def said(*args: str) -> T.List[str]:
+        """What a command writes, or its error."""
+        raised(() => unIO(withArgs([database, *args], library.main)))
+        out, err = capsys.readouterr()
+        return (out + err).splitlines()
+
+    assert [said("add", "Emma", "Jane Austen"), said("add", "Dracula", "Bram Stoker")] == [[], []]
+    assert said("add", "Emma", "Someone") == ["there's already a book called Emma"]
+    assert [line[:4] for line in said("lend", "Emma", "Ann")] == ["due "]
+    assert said("lend", "Emma", "Bob") == ["Emma is already lent to Ann"]
+    assert said("lend", "Ulysses", "Bob") == ["there's no book called Ulysses"]
+    listed = said("books")
+    assert listed[0] == "Dracula (Bram Stoker), lent 0 times"
+    assert listed[1].startswith("Emma (Jane Austen), lent 1 times, due ")
+    assert said("late") == []
+    assert [said("return", "Emma"), said("return", "Emma")] == [[], ["Emma isn't lent to anyone"]]
+    assert said("books")[1] == "Emma (Jane Austen), lent 1 times"
+    long_ago = unIO(runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31))))
+    assert (long_ago, said("late")) == (Right(()), ["Bob: Emma, due 2020-01-31"])

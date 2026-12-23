@@ -10,14 +10,7 @@ from prelude.Text.Read import readEither, readMaybe
 from prelude.util import deriving, type_parts
 
 type Pair[A] = (A; A)
-type Table = T.Dict[str, float[]]
 type Edges = T.FrozenSet[(int; int)]
-type Results = Maybe[Either[int, str][]]
-type Fractions = Fraction[]
-type Mixed = (int | str)[]
-type FloatFirst = float | int
-type IntOrStr = int | str
-type FloatOrStr = float | str
 
 
 union Shape[A]:
@@ -33,7 +26,7 @@ def test_containers() -> None:
     assert show(read("[1,2]", T.List[float])) == "[1.0,2.0]"
     assert read("[1,2]", T.Tuple[int, ...]) == (1, 2)
     assert show(read("fromList [1,2]", T.Set[float])) == show({1.0, 2.0})
-    assert show(read('fromList [("a",[1])]', Table)) == 'fromList [("a",[1.0])]'
+    assert show(read('fromList [("a",[1])]', type T.Dict[str, float[]])) == 'fromList [("a",[1.0])]'
     assert read("fromList [(1,2)]", Edges) == frozenset({(1, 2)})
     assert read("fromList []", frozenset) == frozenset()
 
@@ -46,8 +39,8 @@ def test_tuples_and_aliases() -> None:
 
 def test_data_types() -> None:
     assert show(read("Just 3", Maybe[float])) == "Just 3.0"
-    assert read("Just [Left 1]", Results) == Just([Left(1)])
-    assert readMaybe("Just [Right 1]", Results) == nothing
+    assert read("Just [Left 1]", type Maybe[Either[int, str][]]) == Just([Left(1)])
+    assert readMaybe("Just [Right 1]", type Maybe[Either[int, str][]]) == nothing
     assert read("Nothing", Maybe[int]) == nothing
     assert show(read("Circle 1", Shape)) == "Circle 1.0"
     assert show(read("Polygon [(0,1)] 2", Shape[float])) == "Polygon [(0.0,1.0)] 2.0"
@@ -55,17 +48,17 @@ def test_data_types() -> None:
 
 
 def test_numbers() -> None:
-    assert read("[1,2]", Fractions) == [Fraction(1), Fraction(2)]
+    assert read("[1,2]", type Fraction[]) == [Fraction(1), Fraction(2)]
     assert readMaybe("True", int) == nothing
     assert readMaybe("1.5", int) == nothing
 
 
 def test_unions() -> None:
-    assert type_parts(IntOrStr) == (T.Union, (int, str))
-    assert read('[1,"a"]', Mixed) == [1, "a"]
-    assert show(read("1", FloatFirst)) == "1"
-    assert show(read("1", FloatOrStr)) == "1.0"
-    assert readMaybe("[]", IntOrStr) == nothing
+    assert type_parts(type int | str) == (T.Union, (int, str))
+    assert read('[1,"a"]', :type (int | str)[]) == [1, "a"]
+    assert show(read("1", type float | int)) == "1"
+    assert show(read("1", type float | str)) == "1.0"
+    assert readMaybe("[]", type int | str) == nothing
 
 
 def test_errors() -> None:

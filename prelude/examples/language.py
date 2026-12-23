@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8de111c
+# __coconut_hash__ = 0x2392150d
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/examples/language.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ double = \\x -> x * 2.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -444,18 +444,18 @@ class Function(_coconut.typing.NamedTuple("Function", [("call", '_coconut.typing
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('call',))  #115 (line in Coconut source)
 
 if TYPE_CHECKING:  #117 (line in Coconut source)
-    Value = _coconut.TypeAliasType("Value", '_coconut.typing.Union[int, Function]')  #117 (line in Coconut source)
+    Value = _coconut.TypeAliasType("Value", '_coconut.typing.Union[int, Function]')  # type: _coconut.typing.TypeAlias  #117 (line in Coconut source)
 else:  #117 (line in Coconut source)
     Value = _coconut_type_alias('Value', '_coconut.typing.Union[int, Function]', _coconut.globals())  #117 (line in Coconut source)
 
 if TYPE_CHECKING:  #118 (line in Coconut source)
-    Env = _coconut.TypeAliasType("Env", 'T.Mapping[str, Value]')  #118 (line in Coconut source)
+    Env = _coconut.TypeAliasType("Env", 'T.Mapping[str, Value]')  # type: _coconut.typing.TypeAlias  #118 (line in Coconut source)
 else:  #118 (line in Coconut source)
     Env = _coconut_type_alias('Env', 'T.Mapping[str, Value]', _coconut.globals())  #118 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #119 (line in Coconut source)
 if TYPE_CHECKING:  #119 (line in Coconut source)
-    Eval = _coconut.TypeAliasType("Eval", 'RWST[Env, T.Any, int, Either[str, T.Any], _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #119 (line in Coconut source)
+    Eval = _coconut.TypeAliasType("Eval", 'RWST[Env, T.Any, int, Either[str, T.Any], _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #119 (line in Coconut source)
 else:  #119 (line in Coconut source)
     Eval = _coconut_type_alias('Eval', 'RWST[Env, T.Any, int, Either[str, T.Any], _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #119 (line in Coconut source)
 
@@ -751,7 +751,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #163 (line in Coconut 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #170 (line in Coconut source)
 if TYPE_CHECKING:  #170 (line in Coconut source)
-    Repl = _coconut.TypeAliasType("Repl", 'InputT[StateT[Env, IO, T.Any], _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  #170 (line in Coconut source)
+    Repl = _coconut.TypeAliasType("Repl", 'InputT[StateT[Env, IO, T.Any], _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #170 (line in Coconut source)
 else:  #170 (line in Coconut source)
     Repl = _coconut_type_alias('Repl', 'InputT[StateT[Env, IO, T.Any], _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #170 (line in Coconut source)
 

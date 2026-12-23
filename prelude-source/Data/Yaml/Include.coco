@@ -29,6 +29,7 @@ from prelude.Text.Libyaml.Types import (
     UriTag,
 )
 from prelude.base.do_notation import do
+from prelude.typevars import TypeForm
 
 
 def _events_from(seen: str[], path: str) -> ConduitT[T.Any, Event, T.Any] =
@@ -53,14 +54,14 @@ case def _include:
 _around: T.Tuple[Event, ...] = (EventStreamStart(), EventDocumentStart(), EventDocumentEnd(), EventStreamEnd())
 
 
-def decodeFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
+def decodeFileWithWarnings[A](tp: TypeForm[A], path: str) -> IO[_Result[A]] =
     """
     decodeFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], a))
     """
     decodeHelper_(tp, _events_from([], path))
 
 
-def decodeFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.Any]] =
+def decodeFileEither[A](tp: TypeForm[A], path: str) -> IO[Either[ParseException, A]] =
     """
     decodeFileEither :: FromJSON a => FilePath -> IO (Either ParseException a)
     -- fails with CyclicIncludes for files that include themselves
@@ -68,7 +69,7 @@ def decodeFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.Any]] 
     decodeFileWithWarnings(tp, path) |> fmap$(_without_warnings)
 
 
-def decodeFile(tp: T.Any, path: str) -> IO[Maybe[T.Any]] =
+def decodeFile[A](tp: TypeForm[A], path: str) -> IO[Maybe[A]] =
     """
     decodeFile :: FromJSON a => FilePath -> IO (Maybe a)
     """

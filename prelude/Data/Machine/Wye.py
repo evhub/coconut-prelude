@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc7bd0b37
+# __coconut_hash__ = 0x5d2a7dc4
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Machine/Wye.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Machine.Wye: machines with two inputs, which can wait for either.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -206,7 +206,7 @@ _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #35 (line in Coconut source)
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #35 (line in Coconut source)
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    Wye = _coconut.TypeAliasType("Wye", 'MachineT[Y_[_coconut_typevar_A_1, _coconut_typevar_B_1], _coconut_typevar_C_0]', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_0,))  #35 (line in Coconut source)
+    Wye = _coconut.TypeAliasType("Wye", 'MachineT[Y_[_coconut_typevar_A_1, _coconut_typevar_B_1], _coconut_typevar_C_0]', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_0,))  # type: _coconut.typing.TypeAlias  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     Wye = _coconut_type_alias('Wye', 'MachineT[Y_[_coconut_typevar_A_1, _coconut_typevar_B_1], _coconut_typevar_C_0]', _coconut.globals(), None, None, (_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_0,))  #35 (line in Coconut source)
 
@@ -215,12 +215,12 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #37 (line in Coconut source)
 _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #37 (line in Coconut source)
 if TYPE_CHECKING:  #37 (line in Coconut source)
-    WyeT = _coconut.TypeAliasType("WyeT", 'MachineT[Y_[_coconut_typevar_A_2, _coconut_typevar_B_2], _coconut_typevar_C_1]', type_params=(_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_1,))  #37 (line in Coconut source)
+    WyeT = _coconut.TypeAliasType("WyeT", 'MachineT[Y_[_coconut_typevar_A_2, _coconut_typevar_B_2], _coconut_typevar_C_1]', type_params=(_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_1,))  # type: _coconut.typing.TypeAlias  #37 (line in Coconut source)
 else:  #37 (line in Coconut source)
     WyeT = _coconut_type_alias('WyeT', 'MachineT[Y_[_coconut_typevar_A_2, _coconut_typevar_B_2], _coconut_typevar_C_1]', _coconut.globals(), None, None, (_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_1,))  #37 (line in Coconut source)
 
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    _M = _coconut.TypeAliasType("_M", 'MachineT[T.Any, T.Any]')  #38 (line in Coconut source)
+    _M = _coconut.TypeAliasType("_M", 'MachineT[T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     _M = _coconut_type_alias('_M', 'MachineT[T.Any, T.Any]', _coconut.globals())  #38 (line in Coconut source)
 

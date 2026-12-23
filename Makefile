@@ -2,7 +2,7 @@
 COCONUT = coconut "prelude-source" prelude --jobs sys
 
 # Pyright needs more memory for all of the modules than Node's default limit
-export NODE_OPTIONS := --max-old-space-size=8192 $(NODE_OPTIONS)
+export NODE_OPTIONS := --max-old-space-size=12288 $(NODE_OPTIONS)
 
 .PHONY: all
 all: test docs
@@ -10,7 +10,7 @@ all: test docs
 .PHONY: setup
 setup:
 	python -m pip install -U setuptools wheel pip
-	python -m pip install -U "coconut-develop[watch,pyright]>=3.4.0.post0.dev31" pytest
+	python -m pip install -U "coconut-develop[watch,pyright]>=3.4.0.post0.dev32" pytest
 
 # compile and type check with Pyright
 .PHONY: build

@@ -1,0 +1,78 @@
+"""Network.Wreq.Internal.Link: parses Link headers."""
+
+from prelude.base.classes import \fmap
+from prelude.base.do_notation import do
+from prelude.base.types import either
+from prelude.Data.Attoparsec.ByteString.Char8 import (
+    Parser,
+    anyChar,
+    char,
+    endOfInput,
+    inClass,
+    many_,
+    parseOnly,
+    peekChar_,
+    sepBy1,
+    skipSpace,
+    takeTill,
+    takeWhile1,
+    \takeWhile,
+)
+from prelude.Network.Wreq.Types import Link
+
+
+_is_token = inClass("!#$%&'()*+./0-9:<=>?@a-zA-Z[]^_`{|}~-")
+_is_name = inClass("a-zA-Z0-9!#$&+.^_`|~*-")
+
+
+#: a backslash is only special before itself or a quote
+_escaped: Parser[bytes] = char("\\").__bind__(_ => anyChar) |> fmap$(
+    c => c.encode("latin-1") if c in '\\"' else b"\\" + c.encode("latin-1")
+)
+
+_quoted_string: Parser[bytes] = (
+    char('"').__bind__(_ => many_(takeWhile1(c => c not in '"\\').__alt__(_escaped))).__bind__(
+        parts => char('"') |> fmap$(_ => b"".join(parts))
+    )
+)
+
+
+@do
+async def _param() -> Parser[(bytes; bytes)]:
+    await char(";")
+    await skipSpace
+    name = await takeWhile1(_is_name)
+    await skipSpace
+    await char("=")
+    await skipSpace
+    c = await peekChar_
+    value = await (_quoted_string if c == '"' else takeWhile(_is_token))
+    return skipSpace |> fmap$(_ => (name, value))
+
+
+@do
+async def _link() -> Parser[Link]:
+    await char("<")
+    url = await takeTill(.==">")
+    await char(">")
+    await skipSpace
+    return many_(_param()) |> fmap$(Link$(url))
+
+
+_links: Parser[Link[]] = sepBy1(
+    _link().__bind__(link => skipSpace |> fmap$(_ => link)),
+    char(",").__bind__(_ => skipSpace),
+).__bind__(found => endOfInput |> fmap$(_ => found))
+
+
+def links(header: bytes) -> Link[] =
+    """
+    links :: ByteString -> [Link]
+    -- none if it isn't a Link header
+    """
+    either(_ => [], ident, parseOnly(_links, header))
+
+
+__all__ = [
+    "links",
+]

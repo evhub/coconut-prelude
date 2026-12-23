@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6b2eaa2
+# __coconut_hash__ = 0x89cd2c3d
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ right.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -487,7 +487,7 @@ class Result(_coconut.typing.NamedTuple("Result", [("value", 'T.Any'), ("store",
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'store', 'built', 'changed', 'depends', 'execution', 'traces'))  #104 (line in Coconut source)
 
 if TYPE_CHECKING:  #119 (line in Coconut source)
-    Waiting = _coconut.TypeAliasType("Waiting", 'T.Tuple[_coconut.typing.Callable[[Either[BaseException, Result]], IO[Unit]], ...]')  #119 (line in Coconut source)
+    Waiting = _coconut.TypeAliasType("Waiting", 'T.Tuple[_coconut.typing.Callable[[Either[BaseException, Result]], IO[Unit]], ...]')  # type: _coconut.typing.TypeAlias  #119 (line in Coconut source)
 else:  #119 (line in Coconut source)
     Waiting = _coconut_type_alias('Waiting', 'T.Tuple[_coconut.typing.Callable[[Either[BaseException, Result]], IO[Unit]], ...]', _coconut.globals())  #119 (line in Coconut source)
 
@@ -921,7 +921,7 @@ class RulesEnv(_coconut.typing.NamedTuple("RulesEnv", [("opts", 'ShakeOptions'),
 #: -- defines rules
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #186 (line in Coconut source)
 if TYPE_CHECKING:  #186 (line in Coconut source)
-    Rules = _coconut.TypeAliasType("Rules", 'ReaderT[RulesEnv, IO, _coconut_typevar_A_2]', type_params=(_coconut_typevar_A_2,))  #186 (line in Coconut source)
+    Rules = _coconut.TypeAliasType("Rules", 'ReaderT[RulesEnv, IO, _coconut_typevar_A_2]', type_params=(_coconut_typevar_A_2,))  # type: _coconut.typing.TypeAlias  #186 (line in Coconut source)
 else:  #186 (line in Coconut source)
     Rules = _coconut_type_alias('Rules', 'ReaderT[RulesEnv, IO, _coconut_typevar_A_2]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #186 (line in Coconut source)
 

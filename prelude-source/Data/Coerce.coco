@@ -10,6 +10,7 @@ coerce(T.List[Sum[int]], [1, 2]) == [Sum(1), Sum(2)].
 import typing as T
 import collections.abc as _abc
 
+from prelude.typevars import TypeForm
 from prelude.util import unalias
 from prelude.base.classes import \fmap
 from prelude.base.newtype import Wrapper
@@ -79,10 +80,13 @@ def _coerced_function(tp: T.Any, func: (...) -> T.Any) -> (...) -> T.Any =
         |> map$(hints.get$(?, T.Any))
         |> tuple
     )
-    (*args) => coerce(result, func(*(coerce(t, a) for t, a in zip(arg_types, args)), *args[len(arg_types) :]))
+    (*args) => coerce(
+        T.cast(T.Any, result),
+        func(*(coerce(T.cast(T.Any, t), a) for t, a in zip(arg_types, args)), *args[len(arg_types) :]),
+    )
 
 
-case def coerce:
+case def coerce[A]:
     """
     coerce :: Coercible a b => a -> b
     -- coerce(tp, x) converts x to the type tp by wrapping and unwrapping
@@ -92,7 +96,7 @@ case def coerce:
     --  coerce(Sum[int], 3) == Sum(3), coerce(int, Sum(3)) == 3, and
     --  coerce(T.Tuple[int, Sum[int]], (1, 2)) == (1, Sum(2))
     """
-    type(tp: T.Any, x: T.Any) -> T.Any
+    type(tp: TypeForm[A], x: T.Any) -> A
     case(tp, x if unalias(tp) is not tp) = coerce(unalias(tp), x)
     case(tp `_unknown`, x) = x
     case(tp `_newtype`, x if not _is(x, tp)) = _origin(tp)(coerce(_field_type(tp), x))

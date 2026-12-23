@@ -1,0 +1,538 @@
+"""Tests for wreq and authenticate-oauth, with Warp as the server."""
+
+import datetime
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Nothing, Right, bind, maybe, nothing, show, unIO
+from prelude.Control.Lens import over, view
+from prelude.Control.Lens import operator .~, operator ^., operator ^?
+from prelude.Control.Monad.Except import runExceptT
+from prelude.Data.Aeson import toJSON
+from prelude.Data.Aeson.Lens import _String, key
+from prelude.Data.Attoparsec.ByteString.Char8 import decimal
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Data.Time.Clock import UTCTime, addUTCTime, secondsToDiffTime
+from prelude.Network.HTTP.Client import (
+    HttpExceptionRequest,
+    Request,
+    RequestBodyBS,
+    defaultManagerSettings,
+    httpLbs,
+    newManager,
+    parseRequest_,
+)
+from prelude.Network.HTTP.Client.Cookies import destroyCookieJar
+from prelude.Network.HTTP.Types import status200, status302, status404
+from prelude.Network.HTTP.Types.URI import parseSimpleQuery
+from prelude.Network.Wai import consumeRequestBodyStrict, responseLBS
+from prelude.Network.Wai.Handler.Warp import withApplication
+from prelude.Network.Wreq import (
+    AWSv4,
+    FormParam,
+    JSONError,
+    Link,
+    Raw,
+    asJSON,
+    asValue,
+    atto,
+    atto_,
+    auth,
+    awsAuth,
+    basicAuth,
+    checkResponse,
+    cookieValue,
+    customHistoriedMethod,
+    defaults,
+    customMethod,
+    customPayloadMethod,
+    delete,
+    foldGet,
+    get,
+    getWith,
+    head_,
+    header,
+    hrFinalRequest,
+    hrFinalResponse,
+    hrRedirects,
+    linkParams,
+    linkURL,
+    oauth1Auth,
+    oauth2Bearer,
+    oauth2Token,
+    options,
+    param,
+    params,
+    partFileName,
+    partName,
+    partString,
+    partText,
+    patch,
+    post,
+    postWith,
+    put,
+    responseBody,
+    responseCookie,
+    responseHeader,
+    responseLink,
+    responseStatus,
+    statusCode,
+    statusMessage,
+    withManager,
+)
+from prelude.Network.Wreq.Cache import (
+    Extension,
+    MaxAge,
+    NoCache,
+    NoStore,
+    Private,
+    Public,
+    cacheStore,
+    parseDate,
+    shouldCache,
+    validateEntry,
+    _cache_control,
+)
+import prelude.Network.Wreq.Internal.AWS as AWS
+from prelude.Network.Wreq.Internal.Link import links
+from prelude.Network.Wreq.Types import Req, renderFormValue
+import prelude.Network.Wreq.Session as S
+import prelude.Web.Authenticate.OAuth as OAuth
+from prelude.tests.helpers import raised
+
+
+# A server that says what it was sent:
+
+
+def _echo(req: T.Any, respond: T.Any) -> T.Any = consumeRequestBodyStrict(req) `bind` (body => (
+    respond(responseLBS(status200, [("Content-Type", "application/json; charset=utf-8")], show_json({
+        "method": req.requestMethod.decode(),
+        "query": req.rawQueryString.decode(),
+        "headers": {name.original.decode(): value.decode("latin-1") for name, value in req.requestHeaders},
+        "body": body.decode("latin-1"),
+    })))
+))
+
+
+def show_json(x: T.Any) -> bytes =
+    from prelude.Data.Aeson import encode
+    encode(x)
+
+
+def _app(counter: T.Any) -> T.Any = (req, respond) => modifyIORef(counter, (.+1)) `bind` (
+    _ => _answer(counter, req, respond)
+)
+
+
+def _answer(counter: T.Any, req: T.Any, respond: T.Any) -> T.Any =
+    match req.pathInfo:
+        case ["echo"] = _echo(req, respond)
+        case ["count"] = readIORef(counter) `bind` (n => respond(responseLBS(
+            status200, [("Cache-Control", "private, max-age=60")], show(n).encode()
+        )))
+        case ["fresh"] = readIORef(counter) `bind` (n => respond(responseLBS(status200, [], show(n).encode())))
+        case ["login"] = respond(responseLBS(status200, [("Set-Cookie", "user=ann; Path=/")], b"hello"))
+        case ["redirect"] = respond(responseLBS(status302, [("Location", "/echo")], b""))
+        case ["pages"] = respond(responseLBS(status200, [("Link", (
+            '</pages?page=2>; rel="next"; title="a \\"b\\"", </pages?page=9>; rel=last'
+        ))], b"12 pages"))
+        case ["request_token"] = _signed(req, OAuth.emptyCredential, respond, b"oauth_token=temp&oauth_token_secret=ts")
+        case ["access_token"] = _signed(
+            req, OAuth.newCredential(b"temp", b"ts"), respond, b"oauth_token=tok&oauth_token_secret=sec&user=ann"
+        )
+        case ["me"] = _signed(req, OAuth.newCredential(b"tok", b"sec"), respond, b"ann")
+        case _ = respond(responseLBS(status404, [], b"missing"))
+
+
+_oauth_app = OAuth.newOAuth._replace(oauthConsumerKey=b"key", oauthConsumerSecret=b"secret&")
+
+
+def _signed(req: T.Any, cred: OAuth.Credential, respond: T.Any, answer: bytes) -> T.Any =
+    """The answer, if the request has the right signature."""
+    consumeRequestBodyStrict(req) `bind` (body => (
+        runExceptT(OAuth.checkOAuth(_oauth_app, cred, as_sent(body))) `bind` (result => (
+            respond(responseLBS(status200, [], answer) if result `isinstance` Right else (
+                responseLBS(status404, [], str(result).encode())
+            ))
+        ))
+    )) where:
+        host, _colon, port = dict(req.requestHeaders)[mk(b"Host")].partition(b":")
+
+        def as_sent(body: bytes) -> Request = parseRequest_("http://localhost")._replace(
+            method=req.requestMethod,
+            host=host,
+            port=int(port),
+            path=req.rawPathInfo,
+            queryString=req.rawQueryString,
+            requestHeaders=req.requestHeaders,
+            requestBody=RequestBodyBS(body),
+        )
+
+
+def _serving[A](func: str -> A) -> A = unIO(
+    withApplication(IO.__pure__(_app(unIO(newIORef(0)))), port => IO(() => func(f"http://localhost:{port}")))
+)
+
+
+def _sent(action: IO[T.Any]) -> T.Any =
+    """What the server says it got."""
+    unIO(asValue(unIO(action)) `bind` IO.__pure__) ^. responseBody
+
+
+# Requests:
+
+
+def test_methods() -> None:
+    def check(url: str) -> None:
+        methods = [get, options, delete, head_]
+        assert [unIO(m(url + "/echo")) ^. responseStatus .. statusCode for m in methods] == [200] * 4
+        assert _sent(get(url + "/echo")) ^? key("method") .. _String == Just("GET")
+        assert _sent(delete(url + "/echo")) ^? key("method") .. _String == Just("DELETE")
+        assert unIO(options(url + "/echo")) ^. responseBody == ()
+        sent = [_sent(m(url + "/echo", b"abc")) for m in (post, put, patch)]
+        assert [x ^? key("method") .. _String for x in sent] == [Just("POST"), Just("PUT"), Just("PATCH")]
+        assert {x ^. key("body") .. _String for x in sent} == {"abc"}
+        assert _sent(customMethod("LIST", url + "/echo")) ^. key("method") .. _String == "LIST"
+        assert _sent(customPayloadMethod("LIST", url + "/echo", b"x")) ^. key("body") .. _String == "x"
+
+    _serving(check)
+
+
+@pytest.mark.parametrize("payload, content_type, body", [
+    (b"bytes", "application/octet-stream", "bytes"),
+    (("a", 1), "application/x-www-form-urlencoded", "a=1"),
+    ([("a", 1), (b"b", "x y"), ("c", 1.5)], "application/x-www-form-urlencoded", "a=1&b=x%20y&c=1.5"),
+    ({"a": Just("1"), "b": nothing}, "application/x-www-form-urlencoded", "a=1&b="),
+    ([FormParam("a", 1), ("b", ())], "application/x-www-form-urlencoded", "a=1&b="),
+    ([], "application/x-www-form-urlencoded", ""),
+    (toJSON({"a": [1, 2]}), "application/json", '{"a":[1,2]}'),
+    (Raw(b"text/plain", RequestBodyBS(b"hi")), "text/plain", "hi"),
+])
+def test_payloads(payload: T.Any, content_type: str, body: str) -> None:
+    def check(url: str) -> None:
+        sent = [_sent(m(url + "/echo", payload)) for m in (post, put, patch)]
+        assert [x ^. key("headers") .. key("Content-Type") .. _String for x in sent] == [content_type] * 3
+        assert [x ^. key("body") .. _String for x in sent] == [body] * 3
+        assert [x ^. key("method") .. _String for x in sent] == ["POST", "PUT", "PATCH"]
+
+    _serving(check)
+
+
+def test_parts() -> None:
+    def check(url: str) -> None:
+        sent = _sent(
+            post(url + "/echo", [partText("title", "héllo"), partText("x", "y") |> partFileName .~ Just("f.txt")])
+        )
+        body = sent ^. key("body") .. _String
+        assert sent ^. key("headers") .. key("Content-Type") .. _String |> .startswith(
+            "multipart/form-data; boundary="
+        )
+        assert 'name="title"' in body and 'filename="f.txt"' in body
+        assert (
+            "multipart"
+            in _sent(put(url + "/echo", partString("a", "b"))) ^. key("headers") .. key("Content-Type") .. _String
+        )
+
+    _serving(check)
+    assert view(partName, partText("a", "b")) == "a"
+
+
+def test_unsendable() -> None:
+    assert raised(() => unIO(post("http://localhost:1", "text"))) `isinstance` TypeError
+    assert raised(() => renderFormValue([1])) `isinstance` TypeError
+    assert [renderFormValue(x) for x in ("é", b"b", 1, None, Just(Just(2)))] == ["é".encode(), b"b", b"1", b"", b"2"]
+    assert show(FormParam("a", 1)) == '"a" := "1"'
+
+
+def test_options() -> None:
+    opts = (
+        defaults
+        |> param("q") .~ ["a b", "c"]
+        |> param("page") .~ ["2"]
+        |> header("Accept") .~ ["text/plain"]
+        |> header("X-Many") .~ [b"1"]
+    )
+    assert opts ^. param("q") == ["a b", "c"] and opts ^. param("none") == []
+    assert opts ^. header(b"accept") == [b"text/plain"]
+    assert opts |> param("q") .~ [] |> view$(params) == [("page", "2")]
+
+    def check(url: str) -> None:
+        sent = _sent(getWith(opts, url + "/echo?z=1"))
+        assert sent ^. key("query") .. _String == "?z=1&page=2&q=a%20b&q=c"
+        assert _sent(getWith(opts, url + "/echo")) ^. key("query") .. _String == "?page=2&q=a%20b&q=c"
+        assert _sent(get(url + "/echo?z=1")) ^. key("query") .. _String == "?z=1"
+        assert sent ^. key("headers") .. key("Accept") .. _String == "text/plain"
+        assert sent ^? key("headers") .. key("User-Agent") .. _String == Just("haskell wreq")
+
+        def authorization(how: T.Any) -> str = (
+            _sent(getWith(defaults |> auth .~ Just(how), url + "/echo"))
+            ^. key("headers") .. key("Authorization") .. _String
+        )
+
+        assert authorization(basicAuth(b"user", b"pass")) == "Basic dXNlcjpwYXNz"
+        assert authorization(oauth2Bearer(b"abc")) == "Bearer abc"
+        assert authorization(oauth2Token(b"abc")) == "token abc"
+        assert authorization(awsAuth(AWSv4(), b"id", b"secret")).startswith("AWS4-HMAC-SHA256 Credential=id/")
+        assert unIO(withManager(shared => getWith(shared, url + "/echo"))) ^. responseStatus .. statusCode == 200
+
+    _serving(check)
+    assert "headers = " in show(defaults)
+
+
+def test_status() -> None:
+    def check(url: str) -> None:
+        failure: T.Any = raised(() => unIO(get(url + "/none")))
+        assert failure `isinstance` HttpExceptionRequest
+        assert T.cast(T.Any, failure).content.response ^. responseStatus .. statusCode == 404
+        lenient = defaults |> checkResponse .~ Just((_req, _res) => IO.__pure__(()))
+        assert unIO(getWith(lenient, url + "/none")) ^. responseBody == b"missing"
+        assert unIO(get(url + "/redirect")) ^. responseStatus .. statusMessage == b"OK"
+        assert raised(() => unIO(head_(url + "/redirect"))) `isinstance` HttpExceptionRequest
+        history = unIO(customHistoriedMethod("GET", url + "/redirect"))
+        assert len(history ^. hrRedirects) == 1 and history ^. hrFinalResponse .. responseStatus .. statusCode == 200
+        assert (history ^. hrFinalRequest).path == b"/echo"
+
+    _serving(check)
+
+
+def test_foldGet() -> None:
+    def check(url: str) -> None:
+        assert unIO(foldGet((n, piece) => IO.__pure__(n + len(piece)), 0, url + "/pages")) == len(b"12 pages")
+
+    _serving(check)
+
+
+# Responses:
+
+
+def test_json() -> None:
+    data Echo(method: str, body: str)
+
+    def check(url: str) -> None:
+        res = unIO(post(url + "/echo", b"hi"))
+        assert unIO(asJSON(Echo, res) `bind` IO.__pure__) ^. responseBody == Echo("POST", "hi")
+        assert asJSON(Echo, res) `bind` (x => Just(x.responseBody.body)) == Just("hi")
+        assert raised(() => unIO(asJSON(int, res) `bind` IO.__pure__)) `isinstance` JSONError
+        assert raised(() => unIO(asValue(unIO(get(url + "/pages"))) `bind` IO.__pure__)) `isinstance` JSONError
+        assert res ^? responseHeader("content-type") == Just(b"application/json; charset=utf-8")
+        assert res ^? responseBody .. key("body") .. _String == Just("hi")
+
+    _serving(check)
+
+
+def test_links() -> None:
+    def check(url: str) -> None:
+        res = unIO(get(url + "/pages"))
+        assert res ^? responseLink(b"rel", b"next") .. linkURL == Just(b"/pages?page=2")
+        assert res ^? responseLink(b"rel", b"last") .. linkURL == Just(b"/pages?page=9")
+        assert res ^? responseLink(b"rel", b"prev") == nothing
+        assert res ^. responseLink(b"rel", b"next") .. linkParams == [(b"rel", b"next"), (b"title", b'a "b"')]
+        assert res ^? responseBody .. atto(decimal) == Just(12)
+        assert res ^? responseBody .. atto_(decimal) == nothing
+
+    _serving(check)
+    assert links(b"nonsense") == [] and links(b"<a>") == [Link(b"a", [])]
+    assert links(rb'<a>; t="x\y"') == [Link(b"a", [(b"t", rb"x\y")])]
+
+
+# Sessions:
+
+
+def test_sessions() -> None:
+    def check(url: str) -> None:
+        sesh = unIO(S.newSession)
+        assert unIO(S.get(sesh, url + "/login")) ^? responseCookie(b"user") .. cookieValue == Just(b"ann")
+        with_cookie = _sent(S.get(sesh, url + "/echo"))
+        assert with_cookie ^? key("headers") .. key("Cookie") .. _String == Just("user=ann")
+        assert _sent(S.post(sesh, url + "/echo", b"x")) ^. key("body") .. _String == "x"
+        jar = unIO(S.getSessionCookieJar(sesh))
+        assert maybe([], destroyCookieJar, jar) |> map$(.cookie_name) |> list == [b"user"]
+        api = unIO(S.newAPISession)
+        assert unIO(S.get(api, url + "/login")) ^. responseBody == b"hello"
+        assert _sent(S.get(api, url + "/echo")) ^? key("headers") .. key("Cookie") == nothing
+        assert unIO(S.withSession(s => S.head_(s, url + "/echo"))) ^. responseBody == ()
+        history = unIO(S.customHistoriedMethodWith("GET", defaults, sesh, url + "/redirect"))
+        assert len(history ^. hrRedirects) == 1
+
+    _serving(check)
+
+
+def test_cache() -> None:
+    def check(url: str) -> None:
+        cache = unIO(cacheStore(2))
+        sesh = unIO(S.newSession) |> over$(S.seshRun, run => (s, act) => run(s, cache(act)))
+        assert len({unIO(S.get(sesh, url + "/count")) ^. responseBody for _ in range(3)}) == 1
+        assert len({unIO(S.get(sesh, url + "/fresh")) ^. responseBody for _ in range(3)}) == 3
+        # (a HEAD's response isn't the answer to a GET)
+        assert unIO(S.head_(sesh, url + "/count?x")) ^. responseBody == ()
+        assert unIO(S.get(sesh, url + "/count?x")) ^. responseBody != ()
+
+    _serving(check)
+
+
+_now = UTCTime(fromGregorian(2024, 1, 2), secondsToDiffTime(0))
+
+
+@pytest.mark.parametrize("given, expires", [
+    ([], nothing),
+    ([("Cache-Control", b"max-age=10")], Just(10)),
+    ([("Cache-Control", b"public, MAX-AGE = 10 , max-age=5")], Just(5)),
+    ([("Cache-Control", b"max-age=0")], nothing),
+    ([("Cache-Control", b"no-store, max-age=10")], nothing),
+    ([("Cache-Control", b"no-cache, max-age=10")], nothing),
+    ([("Expires", b"Tue, 02 Jan 2024 00:01:00 GMT")], Just(60)),
+    ([("Expires", b"Mon, 01 Jan 2024 00:01:00 GMT")], nothing),
+    ([("Expires", b"0")], nothing),
+    ([("Expires", b"Tue, 02 Jan 2024 00:01:00 GMT"), ("Cache-Control", b"max-age=10")], Just(10)),
+    ([("Cache-Control", b"max-age=10"), ("Vary", b"Accept")], nothing),
+    ([("Cache-Control", b"max-age=10"), ("Vary", b"Accept-Encoding")], Just(10)),
+])
+def test_shouldCache(given: T.Any, expires: T.Any) -> None:
+    req = Req(Left(defaultManagerSettings), parseRequest_("http://a"))
+    res = _response()._replace(responseHeaders=[(mk(name.encode()), value) for name, value in given])
+    entry = shouldCache(_now, req, res)
+    assert entry |> fmap$(e => e.entryExpires) == (expires |> fmap$(n => Just(addUTCTime(n, _now))))
+    assert shouldCache(_now, req._replace(reqRequest=parseRequest_("POST http://a")), res) == nothing
+    match entry:
+        case Just(kept):
+            assert validateEntry(_now, kept) == Just(res)
+            assert validateEntry(addUTCTime(3600, _now), kept) == nothing
+        case Nothing():
+            pass
+
+
+def _response() -> T.Any = _serving(url => unIO(get(url + "/fresh")))
+
+
+def test_cache_control() -> None:
+    assert _cache_control(b'public, private="Set-Cookie, X-A",no-cache, no-store, max-age=5, future=x, s-maxage=q') == [
+        Public(), Private([mk(b"set-cookie"), mk(b"x-a")]), NoCache([]), NoStore(), MaxAge(5), Extension(), Extension()
+    ]
+    assert _cache_control(b"") == [] and _cache_control(b"a b") == []
+    assert parseDate(b"Tuesday, 02-Jan-24 00:00:00 GMT") == parseDate(b"Tue Jan  2 00:00:00 2024") == Just(_now)
+
+
+# Signatures:
+
+
+def test_aws() -> None:
+    # (from AWS's documentation of Signature Version 4)
+    now = datetime.datetime(2015, 8, 30, 12, 36, 0, tzinfo=datetime.timezone.utc)
+    req = parseRequest_("https://iam.amazonaws.com/?Action=ListUsers&Version=2010-05-08")._replace(
+        requestHeaders=[(mk(b"Content-Type"), b"application/x-www-form-urlencoded; charset=utf-8")]
+    )
+    signed = AWS._sign(now, b"AKIDEXAMPLE", b"wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY", nothing, req)
+    assert dict(signed.requestHeaders)[mk(b"Authorization")] == (
+        b"AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/iam/aws4_request, "
+        + b"SignedHeaders=content-type;host;x-amz-date, "
+        + b"Signature=5d672d79c15b13162d9279b0855cfba6789a8edb4c82c400e06b5924a6f2b5d7"
+    )
+
+
+@pytest.mark.parametrize("host, expected", [
+    (b"dynamodb.us-west-2.amazonaws.com", (b"dynamodb", b"us-west-2")),
+    (b"iam.amazonaws.com", (b"iam", b"us-east-1")),
+    (b"sts.amazonaws.com", (b"sts", b"us-east-1")),
+    (b"s3.amazonaws.com", (b"s3", b"us-east-1")),
+    (b"s3-eu-west-1.amazonaws.com", (b"s3", b"eu-west-1")),
+    (b"bucket.s3.amazonaws.com", (b"s3", b"us-east-1")),
+    (b"bucket.eu.s3-eu-west-1.amazonaws.com", (b"s3", b"eu-west-1")),
+    (b"bucket.s3.eu-west-1.amazonaws.com", (b"s3", b"eu-west-1")),
+    (b"abc.execute-api.us-west-2.amazonaws.com", (b"execute-api", b"us-west-2")),
+    (b"search.us-west-2.es.amazonaws.com", (b"es", b"us-west-2")),
+])
+def test_aws_regions(host: bytes, expected: T.Any) -> None:
+    assert AWS._service_and_region(host) == expected
+
+
+def test_oauth_signature() -> None:
+    # (from Twitter's documentation, "Creating a signature")
+    app = OAuth.newOAuth._replace(
+        oauthConsumerKey=b"xvz1evFS4wEEPTGEFPHBog",
+        oauthConsumerSecret=b"kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw",
+    )
+    cred = OAuth.newCredential(
+        b"370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb", b"LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE"
+    )
+    token = OAuth.inserts([
+        (b"oauth_nonce", b"kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg"),
+        (b"oauth_timestamp", b"1318622958"),
+    ], OAuth._with_app(app, cred))
+    req = parseRequest_("POST https://api.twitter.com/1.1/statuses/update.json?include_entities=true")._replace(
+        requestHeaders=[(mk(b"Content-Type"), b"application/x-www-form-urlencoded")],
+        requestBody=RequestBodyBS(b"status=Hello%20Ladies%20%2b%20Gentlemen%2c%20a%20signed%20OAuth%20request%21"),
+    )
+    assert unIO(OAuth.genSign(app, token, req)) == b"hCtSmYh+iHYCEqBWrE7C7hYmtUk="
+
+
+@pytest.mark.parametrize("how", [OAuth.HMACSHA1(), OAuth.HMACSHA256(), OAuth.HMACSHA512(), OAuth.PLAINTEXT()])
+@pytest.mark.parametrize("change", [
+    ident,
+    (def (req: T.Any) => urlEncodedForm(req)),
+    ._replace(method=b"POST", requestBody=RequestBodyBS(b"some, body")),
+])
+def test_checkOAuth(how: T.Any, change: T.Any) -> None:
+    app = _oauth_app._replace(oauthSignatureMethod=how)
+    cred = OAuth.newCredential(b"tok&", b"sec+")
+    req = change(parseRequest_("http://example.com:81/a%20b?x=1+2&y=%26"))
+    signed = unIO(OAuth.signOAuth(app, cred, req))
+
+    def check(app_: T.Any, cred_: T.Any, req_: T.Any) -> T.Any = unIO(runExceptT(OAuth.checkOAuth(app_, cred_, req_)))
+
+    bad_signature = Left(OAuth.OAuthException("Failed test of oauth_signature"))
+    assert check(app, cred, signed) == Right(signed)
+    assert check(app, cred, req) == Left(OAuth.OAuthException("oauth_signature parameter not found"))
+    assert check(app._replace(oauthConsumerSecret=b"other"), cred, signed) == bad_signature
+    assert check(app, OAuth.newCredential(b"tok&", b"other"), signed) == bad_signature
+    if how != OAuth.PLAINTEXT():
+        assert check(app, cred, signed._replace(queryString=b"?x=2")) == bad_signature
+
+
+def urlEncodedForm(req: T.Any) -> T.Any =
+    from prelude.Network.HTTP.Client import urlEncodedBody
+    urlEncodedBody([(b"a", b"b c"), (b"d", b"+")], req)
+
+
+def test_oauth_body_hash() -> None:
+    req = parseRequest_("POST http://example.com")._replace(requestBody=RequestBodyBS(b"one"))
+    cred = OAuth.newCredential(b"tok", b"sec")
+    signed = unIO(OAuth.signOAuth(_oauth_app, cred, req))
+    changed = signed._replace(requestBody=RequestBodyBS(b"two"))
+    assert unIO(runExceptT(OAuth.checkOAuth(_oauth_app, cred, changed))) == (
+        Left(OAuth.OAuthException("Failed test of oauth_body_hash"))
+    )
+
+
+def test_oauth_dance() -> None:
+    def check(url: str) -> None:
+        shared = unIO(newManager(defaultManagerSettings))
+        app = _oauth_app._replace(
+            oauthRequestUri=url + "/request_token",
+            oauthAccessTokenUri=url + "/access_token",
+            oauthAuthorizeUri=url + "/authorize",
+            oauthCallback=Just(b"http://me/done"),
+            oauthRealm=Just(b"here"),
+        )
+        temporary = unIO(OAuth.getTemporaryCredential(app, shared))
+        assert temporary == OAuth.newCredential(b"temp", b"ts")
+        assert parseSimpleQuery(OAuth.authorizeUrl(app, temporary).partition("?")[2].encode()) == [
+            (b"oauth_callback", b"http://me/done"), (b"oauth_token", b"temp"), (b"oauth_consumer_key", b"key")
+        ]
+        verified = OAuth.injectVerifier(b"1234", temporary)
+        cred = unIO(OAuth.getAccessToken(app, verified, shared))
+        assert dict(cred.unCredential) == {b"oauth_token": b"tok", b"oauth_token_secret": b"sec", b"user": b"ann"}
+        request = OAuth.defaultAccessTokenRequest(app, verified, shared)
+        in_form = request._replace(accessTokenAddAuth=OAuth.addAuthBody)
+        assert unIO(OAuth.getAccessTokenWith(in_form)) == Right(cred)
+        wrong = app._replace(oauthConsumerSecret=b"wrong")
+        assert raised(() => unIO(OAuth.getAccessToken(wrong, verified, shared))) `isinstance` OAuth.OAuthException
+        req = unIO(OAuth.signOAuth(app, cred, parseRequest_(url + "/me?a=1")))
+        assert unIO(httpLbs(req, shared)).responseBody == b"ann"
+        # (and wreq's own)
+        known = defaults |> auth .~ Just(oauth1Auth(b"key", b"secret&", b"tok", b"sec"))
+        assert unIO(postWith(known, url + "/me", {"a": "b"})) ^. responseBody == b"ann"
+
+    _serving(check)

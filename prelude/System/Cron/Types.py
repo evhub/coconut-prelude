@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x286fa26d
+# __coconut_hash__ = 0x22c4055
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/System/Cron/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ text, for System.Cron.Parser's parseCronSchedule.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -587,27 +587,27 @@ class DaysOfWeek(_coconut.typing.NamedTuple("DaysOfWeek", [("dayOfWeekSpec", 'Cr
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('dayOfWeekSpec',))  #120 (line in Coconut source)
 
 if TYPE_CHECKING:  #123 (line in Coconut source)
-    MinuteSpec = _coconut.TypeAliasType("MinuteSpec", 'Minutes')  #123 (line in Coconut source)
+    MinuteSpec = _coconut.TypeAliasType("MinuteSpec", 'Minutes')  # type: _coconut.typing.TypeAlias  #123 (line in Coconut source)
 else:  #123 (line in Coconut source)
     MinuteSpec = _coconut_type_alias('MinuteSpec', 'Minutes', _coconut.globals())  #123 (line in Coconut source)
 
 if TYPE_CHECKING:  #124 (line in Coconut source)
-    HourSpec = _coconut.TypeAliasType("HourSpec", 'Hours')  #124 (line in Coconut source)
+    HourSpec = _coconut.TypeAliasType("HourSpec", 'Hours')  # type: _coconut.typing.TypeAlias  #124 (line in Coconut source)
 else:  #124 (line in Coconut source)
     HourSpec = _coconut_type_alias('HourSpec', 'Hours', _coconut.globals())  #124 (line in Coconut source)
 
 if TYPE_CHECKING:  #125 (line in Coconut source)
-    DayOfMonthSpec = _coconut.TypeAliasType("DayOfMonthSpec", 'DaysOfMonth')  #125 (line in Coconut source)
+    DayOfMonthSpec = _coconut.TypeAliasType("DayOfMonthSpec", 'DaysOfMonth')  # type: _coconut.typing.TypeAlias  #125 (line in Coconut source)
 else:  #125 (line in Coconut source)
     DayOfMonthSpec = _coconut_type_alias('DayOfMonthSpec', 'DaysOfMonth', _coconut.globals())  #125 (line in Coconut source)
 
 if TYPE_CHECKING:  #126 (line in Coconut source)
-    MonthSpec = _coconut.TypeAliasType("MonthSpec", 'Months')  #126 (line in Coconut source)
+    MonthSpec = _coconut.TypeAliasType("MonthSpec", 'Months')  # type: _coconut.typing.TypeAlias  #126 (line in Coconut source)
 else:  #126 (line in Coconut source)
     MonthSpec = _coconut_type_alias('MonthSpec', 'Months', _coconut.globals())  #126 (line in Coconut source)
 
 if TYPE_CHECKING:  #127 (line in Coconut source)
-    DayOfWeekSpec = _coconut.TypeAliasType("DayOfWeekSpec", 'DaysOfWeek')  #127 (line in Coconut source)
+    DayOfWeekSpec = _coconut.TypeAliasType("DayOfWeekSpec", 'DaysOfWeek')  # type: _coconut.typing.TypeAlias  #127 (line in Coconut source)
 else:  #127 (line in Coconut source)
     DayOfWeekSpec = _coconut_type_alias('DayOfWeekSpec', 'DaysOfWeek', _coconut.globals())  #127 (line in Coconut source)
 

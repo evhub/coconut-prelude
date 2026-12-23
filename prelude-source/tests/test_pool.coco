@@ -1,5 +1,6 @@
 """Tests for Data.Pool, from the resource-pool package's own."""
 
+import threading
 import typing as T
 
 import pytest
@@ -142,6 +143,20 @@ def test_collecting() -> None:
     wait_until(() => freed() == 2)
     wait_until(() => freed() == 3)
     assert stripes(tp.pool) == [Stripe(5, (), ())]
+
+
+def test_one_collector() -> None:
+    label = "one collector"
+    pool: Pool[int] = unIO(newPool(setPoolLabel(label, defaultPoolConfig(pure(0), pure, 60, 3))))
+    collectors = () => [thread for thread in threading.enumerate() if label in thread.name]
+    unIO(replicateM_(10, withResource(pool, pure)))
+    assert len(collectors()) == 1
+    unIO(destroyAllResources(pool))
+    wait_until(() => not collectors())
+    # it starts again with the next one
+    unIO(withResource(pool, pure))
+    assert len(collectors()) == 1
+    unIO(destroyAllResources(pool))
 
 
 def test_most() -> None:

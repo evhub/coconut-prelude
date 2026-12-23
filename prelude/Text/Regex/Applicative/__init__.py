@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x426f0258
+# __coconut_hash__ = 0x856d4842
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Text/Regex/Applicative/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ that it takes only grows with the length of the input.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -885,7 +885,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_symbols)  #173 (line in C
 
 
 if TYPE_CHECKING:  # an object, or, in a finished program, an index  #183 (line in Coconut source)
-    _Address = _coconut.TypeAliasType("_Address", 'T.Any')  # an object, or, in a finished program, an index  #183 (line in Coconut source)
+    _Address = _coconut.TypeAliasType("_Address", 'T.Any')  # type: _coconut.typing.TypeAlias  # an object, or, in a finished program, an index  #183 (line in Coconut source)
 else:  # an object, or, in a finished program, an index  #183 (line in Coconut source)
     _Address = _coconut_type_alias('_Address', 'T.Any', _coconut.globals())  # an object, or, in a finished program, an index  #183 (line in Coconut source)
 
@@ -1732,7 +1732,7 @@ class _Thread(_coconut.typing.NamedTuple("_Thread", [("at", 'int'), ("ops", 'T.A
 
 
 if TYPE_CHECKING:  #268 (line in Coconut source)
-    _Between = _coconut.TypeAliasType("_Between", '_coconut.typing.Callable[[int, int], T.Any]')  #268 (line in Coconut source)
+    _Between = _coconut.TypeAliasType("_Between", '_coconut.typing.Callable[[int, int], T.Any]')  # type: _coconut.typing.TypeAlias  #268 (line in Coconut source)
 else:  #268 (line in Coconut source)
     _Between = _coconut_type_alias('_Between', '_coconut.typing.Callable[[int, int], T.Any]', _coconut.globals())  #268 (line in Coconut source)
 
@@ -2314,7 +2314,7 @@ class _Found(_coconut.typing.NamedTuple("_Found", [("thread", '_Thread'), ("end"
 #  of the threads there, and what was found before, that gives the threads to go
 #  on with and what's found now)
 if TYPE_CHECKING:  #387 (line in Coconut source)
-    _Choice = _coconut.TypeAliasType("_Choice", '_coconut.typing.Callable[[T.List[_Found], T.List[_Thread], _coconut.typing.Optional[_Found]], (_coconut.typing.Tuple[T.List[_Thread], _coconut.typing.Optional[_Found]])]')  #387 (line in Coconut source)
+    _Choice = _coconut.TypeAliasType("_Choice", '_coconut.typing.Callable[[T.List[_Found], T.List[_Thread], _coconut.typing.Optional[_Found]], (_coconut.typing.Tuple[T.List[_Thread], _coconut.typing.Optional[_Found]])]')  # type: _coconut.typing.TypeAlias  #387 (line in Coconut source)
 else:  #387 (line in Coconut source)
     _Choice = _coconut_type_alias('_Choice', '_coconut.typing.Callable[[T.List[_Found], T.List[_Thread], _coconut.typing.Optional[_Found]], (_coconut.typing.Tuple[T.List[_Thread], _coconut.typing.Optional[_Found]])]', _coconut.globals())  #387 (line in Coconut source)
 

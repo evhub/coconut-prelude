@@ -222,7 +222,7 @@ def maybeEntropy(d: T.Any) -> Maybe[float] =
     method(d, "__maybeEntropy__")()
 
 
-def fromSample(tp: T.Any, xs: float[]) -> Maybe[T.Any] =
+def fromSample[A](tp: A | type[A], xs: float[]) -> Maybe[A] =
     """
     fromSample :: (FromSample d a, Vector v a) => v a -> Maybe d
     -- the distribution of type tp that fits a sample, if there is one, from

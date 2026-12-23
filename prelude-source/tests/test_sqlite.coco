@@ -37,8 +37,6 @@ data Address(street: str, city: str)
 data Home(user: User, address: Maybe[Address])
 
 type Pair = (int; str)
-type Mixed = int | str
-type Binary = int | bytes
 
 
 data Color(red: int, green: int, blue: int):
@@ -91,7 +89,7 @@ def test_fields() -> None:
     values: T.List[(T.Any; T.Any)] = [
         (int, 5), (float, 2.5), (str, "it's"), (bytes, b"\0x"), (bool, True), (Maybe[int], nothing), (Maybe[int], Just(3)),
         (Day, fromGregorian(1999, 12, 31)), (UTCTime, noon), (Sum[int], Sum(3)), (Role, Admin()), (Color, Color(1, 2, 255)),
-        (Only[str], Only("x")), (SQLData, SQLFloat(1.5)), (SQLData, SQLNull()), (T.Optional[str], None), (Mixed, "x"),
+        (Only[str], Only("x")), (SQLData, SQLFloat(1.5)), (SQLData, SQLNull()), (T.Optional[str], None), (type int | str, "x"),
     ]
     assert [one(tp, "SELECT ?", x) for tp, x in values] == [x for _, x in values]
     assert one(T.Any, "SELECT 1, 'a', NULL, x'00', 1.5") == (1, "a", None, b"\0", 1.5)
@@ -143,7 +141,7 @@ def test_conversion_errors() -> None:
     assert "2 values" in str(error(int, "SELECT 1, 2")) and "at least 3 slots" in str(error(User, "SELECT 'a', 1"))
     assert "bool must be 0 or 1" in str(error(bool, "SELECT 2")) and "not a color" in str(error(Color, "SELECT 'x'"))
     assert error(int, "SELECT NULL") `isinstance` ConversionFailed
-    assert error(Binary, "SELECT 'x'") `isinstance` ManyErrors
+    assert error(type int | bytes, "SELECT 'x'") `isinstance` ManyErrors
     assert "not a Role: Guest" in str(error(Role, "SELECT 'Guest'"))
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa73b69b9
+# __coconut_hash__ = 0xb22c0abc
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Web/Scotty/Session.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,9 +29,9 @@ server, by a cookie that has only an id in it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -137,7 +137,7 @@ from prelude.base.do_notation import do  #32 (line in Coconut source)
 
 #: type SessionId = Text
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    SessionId = _coconut.TypeAliasType("SessionId", 'str')  #36 (line in Coconut source)
+    SessionId = _coconut.TypeAliasType("SessionId", 'str')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     SessionId = _coconut_type_alias('SessionId', 'str', _coconut.globals())  #36 (line in Coconut source)
 
@@ -254,7 +254,7 @@ class Session(_coconut_data_fields_Session[_coconut_typevar_A_0], _coconut.typin
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #54 (line in Coconut source)
 if TYPE_CHECKING:  #54 (line in Coconut source)
-    SessionJar = _coconut.TypeAliasType("SessionJar", 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', type_params=(_coconut_typevar_A_1,))  #54 (line in Coconut source)
+    SessionJar = _coconut.TypeAliasType("SessionJar", 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #54 (line in Coconut source)
 else:  #54 (line in Coconut source)
     SessionJar = _coconut_type_alias('SessionJar', 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #54 (line in Coconut source)
 

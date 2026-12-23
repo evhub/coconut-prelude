@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbebc60a5
+# __coconut_hash__ = 0x68285714
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Test/Tasty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ that's stuck fail.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -145,95 +145,100 @@ from prelude.Test.Tasty.Options.Core import NoTimeout  # NOQA (re-exported)  #44
 from prelude.Test.Tasty.Options.Core import Timeout  # NOQA (re-exported)  #44 (line in Coconut source)
 from prelude.Test.Tasty.Options.Core import TimeoutAfter  # NOQA (re-exported)  #44 (line in Coconut source)
 from prelude.Test.Tasty.Options.Core import mkTimeout  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.typevars import TypeForm  #45 (line in Coconut source)
 
 
 #: defaultIngredients :: [Ingredient]
-defaultIngredients = [listingTests, consoleTestReporter]  #48 (line in Coconut source)
+defaultIngredients = [listingTests, consoleTestReporter]  #49 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def defaultMain(tree: TestTree) -> IO[Unit]:  #51 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def defaultMain(tree: TestTree) -> IO[Unit]:  #52 (line in Coconut source)
     """
     defaultMain :: TestTree -> IO ()
     -- runs the tests, with the options on the command line, and exits
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(defaultMainWithIngredients)(defaultIngredients, tree)  #56 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(defaultMainWithIngredients)(defaultIngredients, tree)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMain)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMain)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def adjustOption(tp: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], tree: TestTree) -> TestTree:  #59 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #60 (line in Coconut source)
+
+@_coconut_tco  #60 (line in Coconut source)
+def adjustOption(tp: TypeForm[_coconut_typevar_A_0], func: _coconut.typing.Callable[[_coconut_typevar_A_0], IsOption], tree: TestTree) -> TestTree:  #60 (line in Coconut source)
     """
     adjustOption :: forall v. IsOption v => (v -> v) -> TestTree -> TestTree
     -- changes the value of an option in a tree
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(PlusTestOptions)(_coconut_partial(changeOption, tp, func), tree)  #64 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(PlusTestOptions)(_coconut_partial(changeOption, tp, func), tree)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjustOption)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjustOption)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def localOption(x: IsOption, tree: TestTree) -> TestTree:  #67 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def localOption(x: IsOption, tree: TestTree) -> TestTree:  #68 (line in Coconut source)
     """
     localOption :: IsOption v => v -> TestTree -> TestTree
     -- sets an option in a tree
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(PlusTestOptions)(_coconut_partial(setOption, x), tree)  #72 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(PlusTestOptions)(_coconut_partial(setOption, x), tree)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localOption)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localOption)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def askOption(tp: T.Any, func: _coconut.typing.Callable[[T.Any], TestTree]) -> TestTree:  #75 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #76 (line in Coconut source)
+
+@_coconut_tco  #76 (line in Coconut source)
+def askOption(tp: TypeForm[_coconut_typevar_A_1], func: _coconut.typing.Callable[[_coconut_typevar_A_1], TestTree]) -> TestTree:  #76 (line in Coconut source)
     """
     askOption :: IsOption v => (v -> TestTree) -> TestTree
     -- a tree that depends on the value of an option
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(AskOptions)(lambda options: func(lookupOption(tp, options)))  #80 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(AskOptions)(lambda options: func(lookupOption(tp, options)))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(askOption)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(askOption)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def withResource(acquire: IO[T.Any], release: _coconut.typing.Callable[[T.Any], IO[T.Any]], tree: _coconut.typing.Callable[[IO[T.Any]], TestTree]) -> TestTree:  #83 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def withResource(acquire: IO[T.Any], release: _coconut.typing.Callable[[T.Any], IO[T.Any]], tree: _coconut.typing.Callable[[IO[T.Any]], TestTree]) -> TestTree:  #84 (line in Coconut source)
     """
     withResource :: IO a -> (a -> IO ()) -> (IO a -> TestTree) -> TestTree
     -- a resource that the tests in a tree share, which is acquired before the
     --  first of them that runs, and released after the last. The tree is
     --  given an action to get it, which only works inside the tests
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(WithResource)(ResourceSpec(acquire, release), tree)  #90 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(WithResource)(ResourceSpec(acquire, release), tree)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withResource)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withResource)  #84 (line in Coconut source)
 
 
-__all__ = [  #93 (line in Coconut source)
-    "TestName",  #94 (line in Coconut source)
-    "TestTree",  #95 (line in Coconut source)
-    "testGroup",  #96 (line in Coconut source)
-    "dependentTestGroup",  #97 (line in Coconut source)
-    "sequentialTestGroup",  #98 (line in Coconut source)
-    "inOrderTestGroup",  #99 (line in Coconut source)
-    "defaultMain",  #100 (line in Coconut source)
-    "defaultMainWithIngredients",  #101 (line in Coconut source)
-    "defaultIngredients",  #102 (line in Coconut source)
-    "includingOptions",  #103 (line in Coconut source)
-    "adjustOption",  #104 (line in Coconut source)
-    "localOption",  #105 (line in Coconut source)
-    "askOption",  #106 (line in Coconut source)
-    "Timeout",  #107 (line in Coconut source)
-    "TimeoutAfter",  #108 (line in Coconut source)
-    "NoTimeout",  #109 (line in Coconut source)
-    "mkTimeout",  #110 (line in Coconut source)
-    "withResource",  #111 (line in Coconut source)
-    "DependencyType",  #112 (line in Coconut source)
-    "AllSucceed",  #113 (line in Coconut source)
-    "AllFinish",  #114 (line in Coconut source)
-    "after",  #115 (line in Coconut source)
-    "after_"]  #116 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "TestName",  #95 (line in Coconut source)
+    "TestTree",  #96 (line in Coconut source)
+    "testGroup",  #97 (line in Coconut source)
+    "dependentTestGroup",  #98 (line in Coconut source)
+    "sequentialTestGroup",  #99 (line in Coconut source)
+    "inOrderTestGroup",  #100 (line in Coconut source)
+    "defaultMain",  #101 (line in Coconut source)
+    "defaultMainWithIngredients",  #102 (line in Coconut source)
+    "defaultIngredients",  #103 (line in Coconut source)
+    "includingOptions",  #104 (line in Coconut source)
+    "adjustOption",  #105 (line in Coconut source)
+    "localOption",  #106 (line in Coconut source)
+    "askOption",  #107 (line in Coconut source)
+    "Timeout",  #108 (line in Coconut source)
+    "TimeoutAfter",  #109 (line in Coconut source)
+    "NoTimeout",  #110 (line in Coconut source)
+    "mkTimeout",  #111 (line in Coconut source)
+    "withResource",  #112 (line in Coconut source)
+    "DependencyType",  #113 (line in Coconut source)
+    "AllSucceed",  #114 (line in Coconut source)
+    "AllFinish",  #115 (line in Coconut source)
+    "after",  #116 (line in Coconut source)
+    "after_"]  #117 (line in Coconut source)

@@ -21,6 +21,7 @@ import typing as T
 from prelude.base.classes import bind
 from prelude.base.io import IO
 from prelude.base.types import error
+from prelude.typevars import TypeForm
 from prelude.util import type_parts, unalias
 from prelude.Data.Int import FixedInt
 from prelude.Data.Vector import Vector
@@ -197,7 +198,7 @@ withSystemRandom = withSystemRandomST
 # Uniformly distributed values:
 
 
-def uniform(tp: T.Any, gen: Gen) -> IO[T.Any] =
+def uniform[A](tp: TypeForm[A], gen: Gen) -> IO[A] =
     """
     uniform :: (Variate a, PrimMonad m) => Gen (PrimState m) -> m a
     -- a value of type tp: any Int, a float that's more than 0 and at most 1, a

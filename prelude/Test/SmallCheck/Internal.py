@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb025ee5a
+# __coconut_hash__ = 0x1b6a8230
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Test/SmallCheck/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ run them. Test.SmallCheck, and its Drivers, export the parts to use.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -127,13 +127,13 @@ from prelude.Text.PrettyPrint import empty as _blank  #16 (line in Coconut sourc
 
 #: type Argument = String
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    Argument = _coconut.TypeAliasType("Argument", 'str')  #20 (line in Coconut source)
+    Argument = _coconut.TypeAliasType("Argument", 'str')  # type: _coconut.typing.TypeAlias  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     Argument = _coconut_type_alias('Argument', 'str', _coconut.globals())  #20 (line in Coconut source)
 
 #: type Reason = String
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    Reason = _coconut.TypeAliasType("Reason", 'str')  #22 (line in Coconut source)
+    Reason = _coconut.TypeAliasType("Reason", 'str')  # type: _coconut.typing.TypeAlias  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     Reason = _coconut_type_alias('Reason', 'str', _coconut.globals())  #22 (line in Coconut source)
 
@@ -1234,7 +1234,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(over)  #220 (line in Coconut so
 
 
 if TYPE_CHECKING:  #229 (line in Coconut source)
-    _Tested = _coconut.TypeAliasType("_Tested", '_coconut.typing.Callable[[T.Any], _PropertySeries]')  #229 (line in Coconut source)
+    _Tested = _coconut.TypeAliasType("_Tested", '_coconut.typing.Callable[[T.Any], _PropertySeries]')  # type: _coconut.typing.TypeAlias  #229 (line in Coconut source)
 else:  #229 (line in Coconut source)
     _Tested = _coconut_type_alias('_Tested', '_coconut.typing.Callable[[T.Any], _PropertySeries]', _coconut.globals())  #229 (line in Coconut source)
 
@@ -1566,7 +1566,7 @@ else:  #261 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #267 (line in Coconut source)
-    _Example = _coconut.TypeAliasType("_Example", '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])')  #267 (line in Coconut source)
+    _Example = _coconut.TypeAliasType("_Example", '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])')  # type: _coconut.typing.TypeAlias  #267 (line in Coconut source)
 else:  #267 (line in Coconut source)
     _Example = _coconut_type_alias('_Example', '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])', _coconut.globals())  #267 (line in Coconut source)
 

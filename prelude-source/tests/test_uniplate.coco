@@ -1,0 +1,213 @@
+"""Tests for Data.Generics.Uniplate and its zippers."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Maybe, Nothing, bind, nothing, unIO
+from prelude.base.do_notation import do
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Generics.Uniplate.Data import (
+    biplate,
+    children,
+    childrenBi,
+    contexts,
+    contextsBi,
+    descend,
+    descendBi,
+    descendBiM,
+    descendM,
+    holes,
+    holesBi,
+    para,
+    rewrite,
+    rewriteBi,
+    rewriteBiM,
+    rewriteM,
+    transform,
+    transformBi,
+    transformBiM,
+    transformBis,
+    transformM,
+    transformer,
+    uniplate,
+    universe,
+    universeBi,
+)
+from prelude.Data.Generics.Uniplate.Zipper import (
+    Zipper,
+    down,
+    fromZipper,
+    hole,
+    left,
+    replaceHole,
+    right,
+    up,
+    zipper,
+    zipperBi,
+)
+
+
+union Expr:
+    data Val(x: int)
+    data Var(name: str)
+    data Neg(expr: Expr)
+    data Add(left: Expr, right: Expr)
+
+
+union Stmt:
+    data Assign(name: str, value: Expr)
+    data Block(stmts: Stmt[])
+    data While(cond: Expr, body: Stmt)
+
+
+_expr: Expr = Add(Neg(Val(1)), Add(Var("x"), Val(2)))
+_stmt: Stmt = Block([Assign("a", _expr), While(Neg(Var("y")), Block([Assign("b", Val(3))]))])
+
+
+def _simplify(e: Expr) -> Maybe[Expr] =
+    match e:
+        case Neg(Val(n)) = Just(Val(-n))
+        case Neg(Neg(inner)) = Just(inner)
+        case Add(Val(a), Val(b)) = Just(Val(a + b))
+        case Add(Val(0), other) = Just(other)
+        case _ = nothing
+
+
+def _increment(e: Expr) -> Expr =
+    match e:
+        case Val(n) = Val(n + 1)
+        case _ = e
+
+
+def test_one_type() -> None:
+    assert children(_expr) == [Neg(Val(1)), Add(Var("x"), Val(2))]
+    assert universe(_expr) == [
+        _expr, Neg(Val(1)), Val(1), Add(Var("x"), Val(2)), Var("x"), Val(2)
+    ]
+    parts, rebuild = uniplate(_expr)
+    assert rebuild(parts) == _expr
+    assert rebuild([Val(0), Val(9)]) == Add(Val(0), Val(9))
+    assert uniplate(Val(1))[0] == [] and uniplate(Val(1))[1]([]) == Val(1)
+    assert descend((def (_: Expr) -> Expr => Val(0)), _expr) == Add(Val(0), Val(0))
+    assert transform(_increment, _expr) == Add(Neg(Val(2)), Add(Var("x"), Val(3)))
+    assert rewrite(_simplify, Add(Neg(Val(1)), Add(Val(1), Var("x")))) == (
+        Add(Val(-1), Add(Val(1), Var("x")))
+    )
+    assert rewrite(_simplify, Neg(Neg(Add(Val(1), Neg(Val(1)))))) == Val(0)
+    assert para((_, depths) => 1 + max(depths, default=0), _expr) == 3
+
+
+def test_contexts_and_holes() -> None:
+    assert [e for e, _ in contexts(_expr)] == universe(_expr)
+    assert [e for e, _ in holes(_expr)] == children(_expr)
+    assert all(rebuild(e) == _expr for e, rebuild in contexts(_expr))
+    assert [rebuild(Val(0)) for _, rebuild in contexts(_expr)] == [
+        Val(0),
+        Add(Val(0), Add(Var("x"), Val(2))),
+        Add(Neg(Val(0)), Add(Var("x"), Val(2))),
+        Add(Neg(Val(1)), Val(0)),
+        Add(Neg(Val(1)), Add(Val(0), Val(2))),
+        Add(Neg(Val(1)), Add(Var("x"), Val(0))),
+    ]
+    assert [rebuild(Val(0)) for _, rebuild in holes(_expr)] == [
+        Add(Val(0), Add(Var("x"), Val(2))), Add(Neg(Val(1)), Val(0))
+    ]
+
+
+def test_one_type_in_another() -> None:
+    assert childrenBi(Expr, _stmt) == [_expr, Neg(Var("y")), Val(3)]
+    assert universeBi(Expr, _stmt) == [*universe(_expr), Neg(Var("y")), Var("y"), Val(3)]
+    assert childrenBi(Expr, _expr) == [_expr]  # the value itself, if it has the type
+    assert universeBi(int, _stmt) == [1, 2, 3]
+    assert universeBi(int, (True, 1, [False, 2])) == [1, 2]  # a bool isn't an int
+    assert universeBi(bool, (True, 1, [False, 2])) == [True, False]
+    assert universeBi(str, _stmt) == ["a", "x", "y", "b"]
+    assert universeBi(Assign, _stmt) == [Assign("a", _expr), Assign("b", Val(3))]
+    assert transformBi(str, .upper(), Assign("ab", Var("cd"))) == Assign("AB", Var("CD"))
+    assert descendBi(Expr, _ => Val(0), _stmt) == Block(
+        [Assign("a", Val(0)), While(Val(0), Block([Assign("b", Val(0))]))]
+    )
+    assert transformBi(Expr, _increment, _stmt) == transformBi(int, (.+1), _stmt)
+    assert rewriteBi(Expr, _simplify, While(Neg(Val(3)), Assign("a", Neg(Neg(Val(1)))))) == (
+        While(Val(-3), Assign("a", Val(1)))
+    )
+    found, rebuild = biplate(int, _stmt)
+    assert found == [1, 2, 3] and rebuild([4, 5, 6]) == transformBi(int, (.+3), _stmt)
+    assert [n for n, _ in contextsBi(int, _stmt)] == [n for n, _ in holesBi(int, _stmt)] == [1, 2, 3]
+    assert [put("c") for _, put in holesBi(str, Assign("a", Var("b")))] == [
+        Assign("c", Var("b")), Assign("a", Var("c"))
+    ]
+
+
+type Named = (str; int)
+
+
+def test_type_aliases() -> None:
+    assert childrenBi(Named, [("a", 1), (2, "b"), ("c", 3)]) == [("a", 1), ("c", 3)]
+    assert childrenBi(Maybe[int], (Just(1), Just("a"), nothing)) == [Just(1), nothing]
+
+
+def test_effects() -> None:
+    ref = unIO(newIORef(()))
+
+    def visit(x: T.Any) -> IO[T.Any] = modifyIORef(ref, (. + (x,))) |> fmap$(_ => x)
+
+    def seen(action: IO[T.Any]) -> T.Any = unIO(action `bind` (_ => readIORef(ref)) `bind` (xs => (
+        modifyIORef(ref, const(())) |> fmap$(_ => list(xs))
+    )))
+
+    assert seen(transformBiM(int, visit, _stmt)) == [1, 2, 3]
+    assert seen(transformM(visit, Neg(Val(1)))) == [Val(1), Neg(Val(1))]
+    assert seen(descendM(visit, _expr)) == children(_expr)
+    assert seen(descendBiM(Expr, visit, _stmt)) == childrenBi(Expr, _stmt)
+    simplest = Neg(Neg(Add(Val(1), Neg(Val(1)))))
+    assert unIO(rewriteM(_simplify ..> IO.__pure__, simplest)) == Val(0)
+    assert unIO(rewriteBiM(Expr, _simplify ..> IO.__pure__, Assign("a", simplest))) == Assign("a", Val(0))
+
+
+def test_transformBis() -> None:
+    groups = [[transformer(int, (.+1)), transformer(str, .upper())], [transformer(int, (.*10))]]
+    assert transformBis(groups, Assign("a", Add(Val(1), Var("b")))) == Assign("A", Add(Val(11), Var("B")))
+    assert transformBis([], _stmt) == _stmt
+
+
+def test_deep() -> None:
+    deep: Expr = reduce((e, _) => Neg(e), range(5000), Val(1))
+    assert transform(_increment, deep) |> universe |> .[-1] == Val(2)
+
+
+def test_zipper() -> None:
+    @do
+    async def moved() -> Maybe[Zipper[Expr, Expr]]:
+        neg = await down(zipper(_expr))
+        add = await right(neg)
+        x = await down(add)
+        two = await right(x)
+        assert [hole(z) for z in (neg, add, x, two)] == [Neg(Val(1)), Add(Var("x"), Val(2)), Var("x"), Val(2)]
+        assert left(two) == Just(x) and up(x) == Just(add) and left(neg) == right(two) == down(two) == nothing
+        back = await up(replaceHole(Val(9), two))
+        assert hole(back) == Add(Var("x"), Val(9))
+        return Just(back)
+
+    match moved():
+        case Just(z):
+            assert fromZipper(z) == Add(Neg(Val(1)), Add(Var("x"), Val(9)))
+        case Nothing():
+            pytest.fail("couldn't move")
+    assert up(zipper(_expr)) == nothing and fromZipper(zipper(_expr)) == _expr
+
+
+def test_zipperBi() -> None:
+    assert zipperBi(Expr, [1, 2]) == nothing
+
+    @do
+    async def moved() -> Maybe[T.Any]:
+        first = await zipperBi(Expr, _stmt)
+        second = await right(first)
+        third = await right(replaceHole(Val(0), second))
+        assert (hole(first), hole(second), hole(third)) == (_expr, Neg(Var("y")), Val(3))
+        assert right(third) == up(third) == nothing and first != second
+        return Just(fromZipper(third))
+
+    assert moved() == Just(Block([Assign("a", _expr), While(Val(0), Block([Assign("b", Val(3))]))]))

@@ -2,6 +2,12 @@
 Shared type variables. Most of coconut-prelude uses Coconut's type parameter
 syntax (def f[A, B](...)) instead, but these are kept for annotations that
 need a module-level TypeVar.
+
+TypeForm[A] is the type of a value that is a type, whose values have type A
+(which Haskell has a type application, or a Proxy, for): with
+    def decode[A](tp: TypeForm[A], s: str) -> Maybe[A]
+pyright knows that decode(type int[], s) is a Maybe[int[]]. type[A] is only
+for classes, but this is for any type: aliases, unions, functions, ...
 """
 
 import typing as T
@@ -16,5 +22,11 @@ Tcontra = T.TypeVar("Tcontra", contravariant=True)
 
 TType = T.TypeVar("TType", bound=type)
 
+if T.TYPE_CHECKING:
+    from typing_extensions import TypeForm
+else:
+    # (annotations are never evaluated, but this can still be imported)
+    \TypeForm = T.Type
 
-__all__ = ["Ta", "Tb", "Tc", "Td", "Tco", "Tcontra", "TType"]
+
+__all__ = ["Ta", "Tb", "Tc", "Td", "Tco", "Tcontra", "TType", "TypeForm"]

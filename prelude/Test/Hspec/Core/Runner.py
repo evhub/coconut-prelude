@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x21061e80
+# __coconut_hash__ = 0x3c8d4e2f
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ runSpec runs a spec with a Config and nothing else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1020,7 +1020,7 @@ else:  #414 (line in Coconut source)
     _Step = _coconut_union__Step  #414 (line in Coconut source)
 
 if TYPE_CHECKING:  #425 (line in Coconut source)
-    _Cleanups = _coconut.TypeAliasType("_Cleanups", 'T.Tuple[(_coconut.typing.Tuple[IO[T.Any], bool]), ...]')  #425 (line in Coconut source)
+    _Cleanups = _coconut.TypeAliasType("_Cleanups", 'T.Tuple[(_coconut.typing.Tuple[IO[T.Any], bool]), ...]')  # type: _coconut.typing.TypeAlias  #425 (line in Coconut source)
 else:  #425 (line in Coconut source)
     _Cleanups = _coconut_type_alias('_Cleanups', 'T.Tuple[(_coconut.typing.Tuple[IO[T.Any], bool]), ...]', _coconut.globals())  #425 (line in Coconut source)
 
@@ -1383,7 +1383,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed)  #509 (line in Coconut 
 
 
 if TYPE_CHECKING:  #517 (line in Coconut source)
-    _Timed = _coconut.TypeAliasType("_Timed", '(_coconut.typing.Tuple[float, Result])')  #517 (line in Coconut source)
+    _Timed = _coconut.TypeAliasType("_Timed", '(_coconut.typing.Tuple[float, Result])')  # type: _coconut.typing.TypeAlias  #517 (line in Coconut source)
 else:  #517 (line in Coconut source)
     _Timed = _coconut_type_alias('_Timed', '(_coconut.typing.Tuple[float, Result])', _coconut.globals())  #517 (line in Coconut source)
 

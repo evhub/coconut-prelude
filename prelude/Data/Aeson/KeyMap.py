@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdec8de1a
+# __coconut_hash__ = 0x4ca6613c
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Aeson/KeyMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ frozendict from strs, with the functions of Data.Map.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -131,7 +131,7 @@ from prelude.Data.Semialign import alignWith  # NOQA (re-exported)  #47 (line in
 
 _coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #50 (line in Coconut source)
 if TYPE_CHECKING:  #50 (line in Coconut source)
-    KeyMap = _coconut.TypeAliasType("KeyMap", 'T.Mapping[str, _coconut_typevar_V_0]', type_params=(_coconut_typevar_V_0,))  #50 (line in Coconut source)
+    KeyMap = _coconut.TypeAliasType("KeyMap", 'T.Mapping[str, _coconut_typevar_V_0]', type_params=(_coconut_typevar_V_0,))  # type: _coconut.typing.TypeAlias  #50 (line in Coconut source)
 else:  #50 (line in Coconut source)
     KeyMap = _coconut_type_alias('KeyMap', 'T.Mapping[str, _coconut_typevar_V_0]', _coconut.globals(), None, None, (_coconut_typevar_V_0,))  #50 (line in Coconut source)
 

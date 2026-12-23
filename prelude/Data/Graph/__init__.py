@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba61b7c8
+# __coconut_hash__ = 0x773e10b9
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ A Graph is an Array from vertices (ints) to lists of their successors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -118,12 +118,12 @@ from prelude.Data.Tree import postorder  # NOQA (re-exported)  #15 (line in Coco
 
 Vertex = int  #18 (line in Coconut source)
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    Edge = _coconut.TypeAliasType("Edge", '(_coconut.typing.Tuple[int, int])')  #19 (line in Coconut source)
+    Edge = _coconut.TypeAliasType("Edge", '(_coconut.typing.Tuple[int, int])')  # type: _coconut.typing.TypeAlias  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     Edge = _coconut_type_alias('Edge', '(_coconut.typing.Tuple[int, int])', _coconut.globals())  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    Bounds = _coconut.TypeAliasType("Bounds", '(_coconut.typing.Tuple[int, int])')  #20 (line in Coconut source)
+    Bounds = _coconut.TypeAliasType("Bounds", '(_coconut.typing.Tuple[int, int])')  # type: _coconut.typing.TypeAlias  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     Bounds = _coconut_type_alias('Bounds', '(_coconut.typing.Tuple[int, int])', _coconut.globals())  #20 (line in Coconut source)
 
@@ -653,12 +653,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges_)  #148 (line in
 
 
 if TYPE_CHECKING:  #169 (line in Coconut source)
-    _Trees = _coconut.TypeAliasType("_Trees", '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]')  #169 (line in Coconut source)
+    _Trees = _coconut.TypeAliasType("_Trees", '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]')  # type: _coconut.typing.TypeAlias  #169 (line in Coconut source)
 else:  #169 (line in Coconut source)
     _Trees = _coconut_type_alias('_Trees', '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]', _coconut.globals())  #169 (line in Coconut source)
 
 if TYPE_CHECKING:  #170 (line in Coconut source)
-    _Path = _coconut.TypeAliasType("_Path", '_coconut.typing.Union[(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, T.Iterator[int], _Trees]), _Path]), Unit]')  #170 (line in Coconut source)
+    _Path = _coconut.TypeAliasType("_Path", '_coconut.typing.Union[(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, T.Iterator[int], _Trees]), _Path]), Unit]')  # type: _coconut.typing.TypeAlias  #170 (line in Coconut source)
 else:  #170 (line in Coconut source)
     _Path = _coconut_type_alias('_Path', '_coconut.typing.Union[(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, T.Iterator[int], _Trees]), _Path]), Unit]', _coconut.globals())  #170 (line in Coconut source)
 
@@ -1059,7 +1059,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bcc)  #264 (line in Coconut sou
 
 
 if TYPE_CHECKING:  #282 (line in Coconut source)
-    _Bicomp = _coconut.TypeAliasType("_Bicomp", '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])')  #282 (line in Coconut source)
+    _Bicomp = _coconut.TypeAliasType("_Bicomp", '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])')  # type: _coconut.typing.TypeAlias  #282 (line in Coconut source)
 else:  #282 (line in Coconut source)
     _Bicomp = _coconut_type_alias('_Bicomp', '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])', _coconut.globals())  #282 (line in Coconut source)
 

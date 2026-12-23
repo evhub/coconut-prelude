@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x79d9cb33
+# __coconut_hash__ = 0xa3ceed24
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Brick/Widgets/MenuBar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,9 +20,9 @@ and right arrow keys go from menu to menu.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -177,12 +177,12 @@ class MenuBar(_coconut_data_fields_MenuBar[_coconut_typevar_S_0, _coconut_typeva
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('menuBarOrientation', 'menuBarMenus'))  #30 (line in Coconut source)
 
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    SimpleMenuBar = _coconut.TypeAliasType("SimpleMenuBar", 'MenuBar[T.Any, T.Any, T.Any]')  #35 (line in Coconut source)
+    SimpleMenuBar = _coconut.TypeAliasType("SimpleMenuBar", 'MenuBar[T.Any, T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     SimpleMenuBar = _coconut_type_alias('SimpleMenuBar', 'MenuBar[T.Any, T.Any, T.Any]', _coconut.globals())  #35 (line in Coconut source)
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    DispatchingMenuBar = _coconut.TypeAliasType("DispatchingMenuBar", 'MenuBar[T.Any, T.Any, T.Any]')  #36 (line in Coconut source)
+    DispatchingMenuBar = _coconut.TypeAliasType("DispatchingMenuBar", 'MenuBar[T.Any, T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     DispatchingMenuBar = _coconut_type_alias('DispatchingMenuBar', 'MenuBar[T.Any, T.Any, T.Any]', _coconut.globals())  #36 (line in Coconut source)
 

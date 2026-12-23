@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe1711c29
+# __coconut_hash__ = 0xf7b99326
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Text/Regex/Posix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ regular expressions, and says more about them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -106,12 +106,12 @@ from prelude.Text.Regex.TDFA import _coconut_op_U3d_U7e_U7e  # NOQA (re-exported
 
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    CompOption = _coconut.TypeAliasType("CompOption", 'int')  #21 (line in Coconut source)
+    CompOption = _coconut.TypeAliasType("CompOption", 'int')  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     CompOption = _coconut_type_alias('CompOption', 'int', _coconut.globals())  #21 (line in Coconut source)
 
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    ExecOption = _coconut.TypeAliasType("ExecOption", 'int')  #22 (line in Coconut source)
+    ExecOption = _coconut.TypeAliasType("ExecOption", 'int')  # type: _coconut.typing.TypeAlias  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     ExecOption = _coconut_type_alias('ExecOption', 'int', _coconut.globals())  #22 (line in Coconut source)
 

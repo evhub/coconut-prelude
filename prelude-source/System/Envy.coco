@@ -36,6 +36,7 @@ from prelude.Control.Exception import throwIO, try_
 from prelude.Control.Monad.Except import ExceptT, runExceptT
 from prelude.System.Environment import getEnvironment, lookupEnv, setEnv, unsetEnv
 from prelude.Text.Read import readMaybe
+from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts
 
 
@@ -89,7 +90,7 @@ case def toVar:
     case(x) = show(x)
 
 
-def fromVar(tp: T.Any, s: str) -> Maybe[T.Any] =
+def fromVar[A](tp: TypeForm[A], s: str) -> Maybe[A] =
     """
     fromVar :: Var a => String -> Maybe a
     -- given the type. A str is the whole variable, and anything else is as
@@ -124,8 +125,7 @@ case def env[A]:
     -- the variable with this name, as a str unless a type is given
     """
     type(name: str) -> ExceptT[str, IO, str]
-    type(name: str, tp: T.Type[A]) -> ExceptT[str, IO, A]
-    type(name: str, tp: T.Any) -> ExceptT[str, IO, T.Any]
+    type(name: str, tp: TypeForm[A]) -> ExceptT[str, IO, A]
     case(name, tp=str) =
         ExceptT(lookupEnv(name) |> fmap$(maybe$(Left(f"Variable not found for: {name}"), _parsed$(name, tp))))
 
@@ -145,8 +145,7 @@ case def envMaybe[A]:
     -- Nothing if it isn't there, or isn't one of its type
     """
     type(name: str) -> ExceptT[str, IO, Maybe[str]]
-    type(name: str, tp: T.Type[A]) -> ExceptT[str, IO, Maybe[A]]
-    type(name: str, tp: T.Any) -> ExceptT[str, IO, Maybe[T.Any]]
+    type(name: str, tp: TypeForm[A]) -> ExceptT[str, IO, Maybe[A]]
     case(name, tp=str) = ExceptT(lookupEnv(name) |> fmap$(found => Right(found `bind` fromVar$(tp))))
 
 

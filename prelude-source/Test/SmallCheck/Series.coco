@@ -40,6 +40,7 @@ from prelude.Numeric.Natural import Natural
 from prelude.Test.QuickCheck import (
     NonEmptyList, NonNegative, NonZero, Positive, _matches,
 )
+from prelude.typevars import TypeForm
 from prelude.util import _union_variants, field_types, type_parts
 
 
@@ -136,7 +137,7 @@ def listM(depth: Depth, s: Series[T.Any]) -> T.Any =
     observeAllT(runSeries(depth, s))
 
 
-def listSeries(depth: Depth, tp: T.Any) -> T.List[T.Any] =
+def listSeries[A](depth: Depth, tp: TypeForm[A]) -> T.List[A] =
     """
     listSeries :: Serial Identity a => Depth -> [a]
     -- the values of a type, up to a depth
@@ -369,7 +370,7 @@ def _shown_ascending(xs: T.Any$[]) -> bool =
         shown = _builtins.list(_builtins.map(show, xs))
 
 
-def series(tp: T.Any = int) -> Series[T.Any] =
+def series[A](tp: TypeForm[A] = int) -> Series[A] =
     """
     series :: Serial m a => Series m a
     -- the values of a type: int, float, bool, str, Char, None, list[a],

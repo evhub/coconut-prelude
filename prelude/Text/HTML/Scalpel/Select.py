@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f678581
+# __coconut_hash__ = 0x295c5cb3
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ either write `@` again or give it a list, on a selector that isn't just a str.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -168,7 +168,7 @@ class AnyAttribute(_coconut.collections.namedtuple("AnyAttribute", ())):  #31 (l
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    AttributeName = _coconut.TypeAliasType("AttributeName", '_coconut.typing.Union[str, AnyAttribute]')  #38 (line in Coconut source)
+    AttributeName = _coconut.TypeAliasType("AttributeName", '_coconut.typing.Union[str, AnyAttribute]')  # type: _coconut.typing.TypeAlias  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     AttributeName = _coconut_type_alias('AttributeName', '_coconut.typing.Union[str, AnyAttribute]', _coconut.globals())  #38 (line in Coconut source)
 
@@ -554,7 +554,7 @@ else:  #94 (line in Coconut source)
     SelectNode = _coconut_union_SelectNode  #94 (line in Coconut source)
 
 if TYPE_CHECKING:  #121 (line in Coconut source)
-    Step = _coconut.TypeAliasType("Step", '(_coconut.typing.Tuple[SelectNode, _coconut.typing.Optional[int]])')  #121 (line in Coconut source)
+    Step = _coconut.TypeAliasType("Step", '(_coconut.typing.Tuple[SelectNode, _coconut.typing.Optional[int]])')  # type: _coconut.typing.TypeAlias  #121 (line in Coconut source)
 else:  #121 (line in Coconut source)
     Step = _coconut_type_alias('Step', '(_coconut.typing.Tuple[SelectNode, _coconut.typing.Optional[int]])', _coconut.globals())  #121 (line in Coconut source)
 

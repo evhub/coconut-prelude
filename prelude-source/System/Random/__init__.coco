@@ -27,6 +27,7 @@ import os as _os
 import typing as T
 
 from prelude.base.instances import defines, method
+from prelude.typevars import TypeForm
 from prelude.util import unalias, type_parts
 from prelude.base.enum import minBound, maxBound, fromEnum, toEnum, _is_enum, _is_bounded_enum
 from prelude.base.classes import pure, \fail, bind, asTypeOf
@@ -193,13 +194,13 @@ def _random_each(step: (T.Any, T.Any) -> (T.Any; T.Any), args: T.Any$[], g: T.An
 def _origin(tp: T.Any) -> T.Any = type_parts(tp)[0]
 
 
-case def random:
+case def random[A]:
     """
     random :: (Random a, RandomGen g) => g -> (a, g)
     -- random(T, g): a value of type T (ints span Haskell's Int, floats are
     --  in [0, 1], and Bounded Enum types span their bounds)
     """
-    type(tp: T.Any, g: T.Any) -> (T.Any; T.Any)
+    type(tp: TypeForm[A], g: T.Any) -> (A; T.Any)
     case(tp, g if unalias(tp) is not tp) = random(unalias(tp), g)
     case(tp, g if _origin(tp) `defines` "__random__") = method(_origin(tp), "__random__")(g)
     case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)
@@ -221,7 +222,7 @@ def randomRs(bounds: (T.Any; T.Any), g: T.Any) -> T.Any$[] =
     unfold(randomR$(bounds), g)
 
 
-def randoms(tp: T.Any, g: T.Any) -> T.Any$[] =
+def randoms[A](tp: TypeForm[A], g: T.Any) -> A$[] =
     """
     randoms :: (Random a, RandomGen g) => g -> [a]
     -- an infinite iterator
@@ -272,7 +273,7 @@ def getStdRandom[A](func: StdGen -> (A; StdGen)) -> IO[A] =
     atomicModifyIORef(_theStdGen, func ..> swap)
 
 
-def randomIO(tp: T.Any) -> IO[T.Any] =
+def randomIO[A](tp: TypeForm[A]) -> IO[A] =
     """
     randomIO :: Random a => IO a
     """
@@ -336,7 +337,7 @@ def _repeat(n: int, step: T.Any -> (T.Any; T.Any), g: T.Any) -> (T.List[T.Any]; 
         steps = list(scan((acc, _) => step(acc[1]), range(n), (None, g)))[1:]
 
 
-def uniformList(n: int, tp: T.Any, g: T.Any) -> (T.List[T.Any]; T.Any) =
+def uniformList[A](n: int, tp: TypeForm[A], g: T.Any) -> (T.List[A]; T.Any) =
     """
     uniformList :: (Uniform a, RandomGen g) => Int -> g -> ([a], g)
     -- n values of type tp

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfcfaef24
+# __coconut_hash__ = 0x5582cfb2
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ all of fgl's own are the same as Gr, which is the only one here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -138,58 +138,58 @@ from prelude.Data.Graph.Inductive.PatriciaTree import mkGraph  #32 (line in Coco
 
 
 if TYPE_CHECKING:  #37 (line in Coconut source)
-    UNode = _coconut.TypeAliasType("UNode", 'LNode[Unit]')  #37 (line in Coconut source)
+    UNode = _coconut.TypeAliasType("UNode", 'LNode[Unit]')  # type: _coconut.typing.TypeAlias  #37 (line in Coconut source)
 else:  #37 (line in Coconut source)
     UNode = _coconut_type_alias('UNode', 'LNode[Unit]', _coconut.globals())  #37 (line in Coconut source)
 
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    Edge = _coconut.TypeAliasType("Edge", '(_coconut.typing.Tuple[int, int])')  #38 (line in Coconut source)
+    Edge = _coconut.TypeAliasType("Edge", '(_coconut.typing.Tuple[int, int])')  # type: _coconut.typing.TypeAlias  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     Edge = _coconut_type_alias('Edge', '(_coconut.typing.Tuple[int, int])', _coconut.globals())  #38 (line in Coconut source)
 
 if TYPE_CHECKING:  #39 (line in Coconut source)
-    UEdge = _coconut.TypeAliasType("UEdge", 'LEdge[Unit]')  #39 (line in Coconut source)
+    UEdge = _coconut.TypeAliasType("UEdge", 'LEdge[Unit]')  # type: _coconut.typing.TypeAlias  #39 (line in Coconut source)
 else:  #39 (line in Coconut source)
     UEdge = _coconut_type_alias('UEdge', 'LEdge[Unit]', _coconut.globals())  #39 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #40 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #40 (line in Coconut source)
 if TYPE_CHECKING:  #40 (line in Coconut source)
-    MContext = _coconut.TypeAliasType("MContext", 'Maybe[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]]', type_params=(_coconut_typevar_A_0, _coconut_typevar_B_0,))  #40 (line in Coconut source)
+    MContext = _coconut.TypeAliasType("MContext", 'Maybe[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]]', type_params=(_coconut_typevar_A_0, _coconut_typevar_B_0,))  # type: _coconut.typing.TypeAlias  #40 (line in Coconut source)
 else:  #40 (line in Coconut source)
     MContext = _coconut_type_alias('MContext', 'Maybe[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0, _coconut_typevar_B_0,))  #40 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #41 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #41 (line in Coconut source)
 if TYPE_CHECKING:  #41 (line in Coconut source)
-    Decomp = _coconut.TypeAliasType("Decomp", '(_coconut.typing.Tuple[MContext[_coconut_typevar_A_1, _coconut_typevar_B_1], Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]])', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_1,))  #41 (line in Coconut source)
+    Decomp = _coconut.TypeAliasType("Decomp", '(_coconut.typing.Tuple[MContext[_coconut_typevar_A_1, _coconut_typevar_B_1], Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]])', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_1,))  # type: _coconut.typing.TypeAlias  #41 (line in Coconut source)
 else:  #41 (line in Coconut source)
     Decomp = _coconut_type_alias('Decomp', '(_coconut.typing.Tuple[MContext[_coconut_typevar_A_1, _coconut_typevar_B_1], Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]])', _coconut.globals(), None, None, (_coconut_typevar_A_1, _coconut_typevar_B_1,))  #41 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #42 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #42 (line in Coconut source)
 if TYPE_CHECKING:  #42 (line in Coconut source)
-    GDecomp = _coconut.TypeAliasType("GDecomp", '(_coconut.typing.Tuple[Context[_coconut_typevar_A_2, _coconut_typevar_B_2], Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]])', type_params=(_coconut_typevar_A_2, _coconut_typevar_B_2,))  #42 (line in Coconut source)
+    GDecomp = _coconut.TypeAliasType("GDecomp", '(_coconut.typing.Tuple[Context[_coconut_typevar_A_2, _coconut_typevar_B_2], Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]])', type_params=(_coconut_typevar_A_2, _coconut_typevar_B_2,))  # type: _coconut.typing.TypeAlias  #42 (line in Coconut source)
 else:  #42 (line in Coconut source)
     GDecomp = _coconut_type_alias('GDecomp', '(_coconut.typing.Tuple[Context[_coconut_typevar_A_2, _coconut_typevar_B_2], Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]])', _coconut.globals(), None, None, (_coconut_typevar_A_2, _coconut_typevar_B_2,))  #42 (line in Coconut source)
 
 if TYPE_CHECKING:  #43 (line in Coconut source)
-    UContext = _coconut.TypeAliasType("UContext", '(_coconut.typing.Tuple[T.List[int], int, T.List[int]])')  #43 (line in Coconut source)
+    UContext = _coconut.TypeAliasType("UContext", '(_coconut.typing.Tuple[T.List[int], int, T.List[int]])')  # type: _coconut.typing.TypeAlias  #43 (line in Coconut source)
 else:  #43 (line in Coconut source)
     UContext = _coconut_type_alias('UContext', '(_coconut.typing.Tuple[T.List[int], int, T.List[int]])', _coconut.globals())  #43 (line in Coconut source)
 
 if TYPE_CHECKING:  #44 (line in Coconut source)
-    UDecomp = _coconut.TypeAliasType("UDecomp", '(_coconut.typing.Tuple[Maybe[UContext], Gr])')  #44 (line in Coconut source)
+    UDecomp = _coconut.TypeAliasType("UDecomp", '(_coconut.typing.Tuple[Maybe[UContext], Gr])')  # type: _coconut.typing.TypeAlias  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
     UDecomp = _coconut_type_alias('UDecomp', '(_coconut.typing.Tuple[Maybe[UContext], Gr])', _coconut.globals())  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #45 (line in Coconut source)
-    Path = _coconut.TypeAliasType("Path", 'T.List[int]')  #45 (line in Coconut source)
+    Path = _coconut.TypeAliasType("Path", 'T.List[int]')  # type: _coconut.typing.TypeAlias  #45 (line in Coconut source)
 else:  #45 (line in Coconut source)
     Path = _coconut_type_alias('Path', 'T.List[int]', _coconut.globals())  #45 (line in Coconut source)
 
 if TYPE_CHECKING:  #46 (line in Coconut source)
-    UPath = _coconut.TypeAliasType("UPath", 'T.List[UNode]')  #46 (line in Coconut source)
+    UPath = _coconut.TypeAliasType("UPath", 'T.List[UNode]')  # type: _coconut.typing.TypeAlias  #46 (line in Coconut source)
 else:  #46 (line in Coconut source)
     UPath = _coconut_type_alias('UPath', 'T.List[UNode]', _coconut.globals())  #46 (line in Coconut source)
 

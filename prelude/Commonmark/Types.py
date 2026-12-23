@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4852c29e
+# __coconut_hash__ = 0x24eab4c2
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/Commonmark/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ a value of the type of blocks, which can be another type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -133,12 +133,12 @@ from prelude.util import deriving  #48 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #51 (line in Coconut source)
-    Attribute = _coconut.TypeAliasType("Attribute", '(_coconut.typing.Tuple[str, str])')  #51 (line in Coconut source)
+    Attribute = _coconut.TypeAliasType("Attribute", '(_coconut.typing.Tuple[str, str])')  # type: _coconut.typing.TypeAlias  #51 (line in Coconut source)
 else:  #51 (line in Coconut source)
     Attribute = _coconut_type_alias('Attribute', '(_coconut.typing.Tuple[str, str])', _coconut.globals())  #51 (line in Coconut source)
 
 if TYPE_CHECKING:  #52 (line in Coconut source)
-    Attributes = _coconut.TypeAliasType("Attributes", 'T.Tuple[Attribute, ...]')  #52 (line in Coconut source)
+    Attributes = _coconut.TypeAliasType("Attributes", 'T.Tuple[Attribute, ...]')  # type: _coconut.typing.TypeAlias  #52 (line in Coconut source)
 else:  #52 (line in Coconut source)
     Attributes = _coconut_type_alias('Attributes', 'T.Tuple[Attribute, ...]', _coconut.globals())  #52 (line in Coconut source)
 

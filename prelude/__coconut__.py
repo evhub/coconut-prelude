@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -393,6 +393,8 @@ class _coconut:
         """Delete the temporary variables that the pattern matching in the body of a class set from the given namespace of the class, and have the rest be deleted from the class once it's made if they would otherwise become members of it (see class_temp_vars_proc in Coconut's compiler)."""
         for name in [name for name in namespace if name.startswith(("__coconut_match_", "__coconut_case_match_", "__coconut_case_fact_", "__coconut_m_"))]:
             del namespace[name]
+        if "__classdict__" in namespace:
+            del namespace["__classdict__"]
         if _coconut_sys.version_info >= (3, 6):
             namespace["__coconut_temp_vars_hook__"] = _coconut.temp_vars_hook(namespace)
     class temp_vars_hook:
@@ -3861,6 +3863,8 @@ def _coconut_lazy_annotate_namespace(namespace, globals, closure=None, string_an
     string_annotations is whether the class has variable annotations that Coconut wrapped in strings,
     and data_fields, if it's a data type, are the names of its fields."""
     classdict = None if namespace is globals else namespace
+    if classdict is not None and "__classdict__" in classdict:
+        del classdict["__classdict__"]
     annotations = namespace.get("__annotations__")
     if _coconut.isinstance(annotations, _coconut_lazy_annotations):
         if closure:

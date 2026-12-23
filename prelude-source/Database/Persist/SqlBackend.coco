@@ -1,0 +1,82 @@
+"""
+Database.Persist.SqlBackend: a connection to an SQL database, as what
+Persistent needs to be able to do with it. Database.Persist.Sqlite makes ones
+for SQLite; another database only needs a function that makes a SqlBackend.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Monad.Logger import LogFunc
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.Control.Monad.Trans.Resource import ResourceT
+from prelude.Data.Acquire import Acquire
+from prelude.Database.Persist.PersistValue import PersistValue
+from prelude.Database.Persist.Types import EntityDef
+
+
+type Row = T.List[PersistValue]
+
+#: type CautiousMigration = [(Bool, Sql)] -- statements, and whether each could lose data
+type CautiousMigration = T.List[(bool; str)]
+
+
+union IsolationLevel:
+    """
+    data IsolationLevel = ReadUncommitted | ReadCommitted | RepeatableRead | Serializable
+    """
+    data ReadUncommitted()
+    data ReadCommitted()
+    data RepeatableRead()
+    data Serializable()
+
+
+data SqlBackend(
+    connExecute: (str, PersistValue[]) -> IO[int],
+    connQuery: (str, PersistValue[]) -> Acquire[T.Iterator[Row]],
+    connMigrateSql: (EntityDef) -> IO[CautiousMigration],
+    connBegin: Maybe[IsolationLevel] -> IO[Unit],
+    connCommit: IO[Unit],
+    connRollback: IO[Unit],
+    connClose: IO[Unit],
+    connEscape: str -> str,
+    connInsertedId: (EntityDef) -> str,
+    connNoLimit: str,
+    connRDBMS: str,
+    connMaxParams: int,
+    connLogFunc: Maybe[LogFunc],
+):
+    """
+    data SqlBackend
+    -- connExecute runs a statement, and says how many rows it changed;
+    --  connQuery gives the rows of a query, one at a time; connInsertedId is
+    --  a query for the key of the last row to be inserted; and
+    --  connMaxParams is how many ? a statement can have
+    """
+    def __repr__(self) -> str = f"<SqlBackend {self.connRDBMS}>"
+
+
+#: type SqlPersistT = ReaderT SqlBackend -- actions on a database, which run in a ResourceT
+type SqlPersistT[A] = ReaderT[SqlBackend, ResourceT, A]
+
+
+def setConnLogFunc(logFunc: LogFunc, backend: SqlBackend) -> SqlBackend =
+    """
+    -- logs each statement with logFunc, as debugging messages from "SQL"
+    """
+    backend._replace(connLogFunc=Just(logFunc))
+
+
+__all__ = [
+    "IsolationLevel",
+    "SqlBackend",
+    "setConnLogFunc",
+    "Row",
+    "CautiousMigration",
+    "SqlPersistT",
+    "ReadUncommitted",
+    "ReadCommitted",
+    "RepeatableRead",
+    "Serializable",
+]

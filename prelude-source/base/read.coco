@@ -7,6 +7,7 @@ from collections.abc import Mapping as _Mapping, Set as _Set
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
+from prelude.typevars import TypeForm
 from prelude.util import _constructors_named, field_types, readable_infix_constructors, type_parts, unalias
 
 
@@ -408,7 +409,7 @@ case def _reads_as:
     case(_, s) = reads(s)
 
 
-def read(s: str, typ: T.Any = None) -> T.Any:
+case def read[A]:
     """
     read :: Read a => String -> a
     -- read(s) parses s as Haskell syntax (see Read); read(s, T) also
@@ -417,13 +418,16 @@ def read(s: str, typ: T.Any = None) -> T.Any:
     --  Maybe[T.List[float]]) == Just([1.0])). A type can read itself, with a static
     --  method __readsPrec__(d, s) that's a ReadS.
     """
-    match [x for x, t in _reads_as(typ, s) if lex(t) == [("", "")]]:
-        case [x]:
-            return _convert(x, typ)
-        case []:
-            raise ValueError("Prelude.read: no parse")
-        case several:
-            return _only([r.result for r in (safe_call(_convert, x, typ) for x in several) if r])
+    type(s: str) -> T.Any
+    type(s: str, typ: TypeForm[A]) -> A
+    case(s, typ=None):
+        match [x for x, t in _reads_as(typ, s) if lex(t) == [("", "")]]:
+            case [x]:
+                return _convert(x, typ)
+            case []:
+                raise ValueError("Prelude.read: no parse")
+            case several:
+                return _only([r.result for r in (safe_call(_convert, x, typ) for x in several) if r])
 
 
 def _only(xs: T.List[T.Any]) -> T.Any:

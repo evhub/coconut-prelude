@@ -1,0 +1,460 @@
+"""Tests for Database.Esqueleto."""
+
+import typing as T
+
+import pytest
+
+from prelude import pure, seqM, unIO
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Conduit import runConduit, sinkList
+from prelude.Data.Conduit import operator .|
+import prelude.Database.Esqueleto.Experimental as Experimental
+from prelude.Database.Esqueleto import (
+    Entity,
+    Key,
+    OnClauseWithoutMatchingJoinException,
+    SqlExpr,
+    SqlPersistT,
+    SqlQuery,
+    asc,
+    avg_,
+    between,
+    case_,
+    coalesce,
+    coalesceDefault,
+    concat_,
+    \count,
+    countDistinct,
+    countRows,
+    crossJoin,
+    delete,
+    deleteCount,
+    desc,
+    distinct,
+    else_,
+    entity,
+    entityFields,
+    except_,
+    exists,
+    from_,
+    fullOuterJoin,
+    groupBy,
+    having,
+    ilike,
+    in_,
+    innerJoin,
+    insertMany_,
+    insertSelect,
+    insertSelectCount,
+    intersect_,
+    isNothing,
+    just,
+    leftJoin,
+    length_,
+    like,
+    limit,
+    lower_,
+    max_,
+    migrateModels,
+    min_,
+    notExists,
+    notIn,
+    not_,
+    offset,
+    on,
+    orderBy,
+    renderQueryDelete,
+    renderQueryInsertInto,
+    renderQuerySelect,
+    renderQueryUpdate,
+    rightJoin,
+    runMigrationSilent,
+    select,
+    selectOne,
+    selectSource,
+    set_,
+    subList_select,
+    subSelect,
+    subSelectCount,
+    subSelectUnsafe,
+    sum_,
+    table,
+    unionAll_,
+    union_,
+    unsafeSqlCastAs,
+    unsafeSqlFunction,
+    update,
+    updateCount,
+    upper_,
+    val,
+    valList,
+    valkey,
+    when_,
+    where_,
+    wild,
+    withRecursive,
+    with_,
+)
+from prelude.Database.Esqueleto import (
+    operator ==.,
+    operator !=.,
+    operator <.,
+    operator >.,
+    operator >=.,
+    operator <-.,
+    operator /<-.,
+)
+from prelude.Database.Esqueleto import operator ||., operator =., operator +=., operator -=.
+from prelude.Database.Esqueleto import (
+    operator &&.,
+    operator +.,
+    operator -.,
+    operator *.,
+    operator /.,
+    operator ++.,
+    operator ^.,
+)
+from prelude.Database.Persist.PersistValue import PersistInt64, PersistText
+from prelude.Database.Persist.Sqlite import runSqlite
+from prelude.tests.helpers import raised
+
+
+data Person(name: str, age: Maybe[int])
+
+
+data BlogPost(title: str, authorId: Key[Person], score: int)
+
+
+@entity(primary=["follower", "followed"])
+data Follow(follower: Key[Person], followed: Key[Person])
+
+
+P, B = entityFields(Person), entityFields(BlogPost)
+ann, bob, cy = Key(Person, 1), Key(Person, 2), Key(Person, 3)
+people = [Person("Ann", Just(30)), Person("Bob", nothing), Person("Cy", Just(10))]
+posts = [BlogPost("One", ann, 1), BlogPost("Two", ann, 5), BlogPost("Three", cy, 3)]
+
+
+def run[A](action: SqlPersistT[A]) -> A =
+    """Runs an action on a new database in memory, with some people and posts."""
+    ready = (
+        runMigrationSilent(migrateModels([Person, BlogPost, Follow]))
+        `seqM` insertMany_(people)
+        `seqM` insertMany_(posts)
+        `seqM` insertMany_([Follow(ann, bob), Follow(cy, bob)])
+    )
+    unIO(runSqlite(":memory:", ready `seqM` action))
+
+
+def sql_of(query: SqlQuery[T.Any]) -> str = run(renderQuerySelect(query))[0].replace('"', "")
+
+
+def of_people(func: T.Any -> T.Any) -> T.List[T.Any] =
+    """What a function of a person's row gives, for each of them in order."""
+
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        p = await from_(table(Person))
+        await orderBy([asc(p.Id)])
+        return pure(func(p))
+
+    run(select(query()))
+
+
+def where_names(cond: T.Any -> SqlExpr[bool]) -> T.List[str] =
+    """The names of the people that something is true of."""
+
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        p = await from_(table(Person))
+        await where_(cond(p))
+        await orderBy([asc(p.name)])
+        return pure(p.name)
+
+    run(select(query()))
+
+
+# Expressions:
+
+
+@pytest.mark.parametrize("cond, names", [
+    (p => p.name ==. "Ann", ["Ann"]),
+    (p => p.name !=. "Ann", ["Bob", "Cy"]),
+    (p => p.age ==. nothing, ["Bob"]),
+    (p => p.age !=. nothing, ["Ann", "Cy"]),
+    (p => isNothing(p.age), ["Bob"]),
+    (p => not_(isNothing(p.age)), ["Ann", "Cy"]),
+    (p => p.age >. 10, ["Ann"]),
+    (p => (p.age >=. 10) &&. (p.name <. "B"), ["Ann"]),
+    (p => (p.name ==. "Ann") ||. (p.name ==. "Bob"), ["Ann", "Bob"]),
+    (p => p.age `between` (5, 20), ["Cy"]),
+    (p => p.name <-. ["Ann", "Cy"], ["Ann", "Cy"]),
+    (p => p.name /<-. ["Ann", "Cy"], ["Bob"]),
+    (p => p.name <-. [], []),
+    (p => p.name `notIn` valList([]), ["Ann", "Bob", "Cy"]),
+    (p => p.Id <-. from_(BlogPost).__fmap__(.authorId), ["Ann", "Cy"]),
+    (p => p.Id `in_` subList_select(from_(BlogPost).__fmap__(.authorId)), ["Ann", "Cy"]),
+    (p => p.name `like` "%n%", ["Ann"]),
+    (p => p.name `like` (wild ++. "b"), ["Bob"]),
+    (p => p.name `ilike` "a%", ["Ann"]),
+    (p => p.Id ==. bob, ["Bob"]),
+    (p => p.Id ==. valkey(Person, 3), ["Cy"]),
+    (p => (p ^. P.name) ==. "Cy", ["Cy"]),
+])
+def test_conditions(cond: T.Any, names: T.List[str]) -> None:
+    assert where_names(cond) == names
+
+
+@pytest.mark.parametrize("func, results", [
+    (.age, [Just(30), nothing, Just(10)]),
+    (.Id, [ann, bob, cy]),
+    (p => p.age +. 1, [Just(31), nothing, Just(11)]),
+    (p => ((p.age -. 1) *. 2, p.age /. 4), [(Just(58), Just(7)), (nothing, nothing), (Just(18), Just(2))]),
+    (p => p.name ++. "!", ["Ann!", "Bob!", "Cy!"]),
+    (p => concat_([p.name, "-", p.name]), ["Ann-Ann", "Bob-Bob", "Cy-Cy"]),
+    (p => (upper_(p.name), lower_(p.name), length_(p.name)), [("ANN", "ann", 3), ("BOB", "bob", 3), ("CY", "cy", 2)]),
+    (p => coalesceDefault([p.age], 0), [30, 0, 10]),
+    (p => coalesce([p.age, p.age]), [Just(30), nothing, Just(10)]),
+    (p => case_([(p.age >=. 18, "adult"), (p.age <. 18, "child")], "?"), ["adult", "?", "child"]),
+    (p => case_([when_(isNothing(p.age), 0)], else_(1)), [1, 0, 1]),
+    (p => just(p.name), [Just("Ann"), Just("Bob"), Just("Cy")]),
+    (p => val(Just(3)), [Just(3)] * 3),
+    (p => unsafeSqlFunction("substr", p.name, 1, 1, tp=str), ["A", "B", "C"]),
+    (p => unsafeSqlCastAs("TEXT", p.Id, str), ["1", "2", "3"]),
+    (_ => (1, "a"), [(1, "a")] * 3),
+    (_ => (), [()] * 3),
+    (p => ((p.name, 1), p), [((x.name, 1), Entity(k, x)) for k, x in zip([ann, bob, cy], people)]),
+])
+def test_results(func: T.Any, results: T.List[T.Any]) -> None:
+    assert of_people(func) == results
+
+
+def test_expressions_are_not_bools() -> None:
+    p_age: T.Any = val(3)
+    assert raised(() => bool(p_age >. 2)) `isinstance` TypeError
+    assert raised(() => run(select(from_(Person).__bind__(p => where_(p.name == "Ann"))))) `isinstance` TypeError
+    assert raised(() => of_people(.height)) `isinstance` AttributeError
+    assert raised(() => of_people(p => p ==. 1)) `isinstance` Exception
+
+
+# Tables:
+
+
+@do
+async def with_posts(join: T.Any) -> SqlQuery[T.Any]:
+    p, b = await from_(table(Person) `join` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.authorId))
+    await orderBy([asc(p.name), asc(b.title)])
+    return pure((p.name, b.title))
+
+
+def test_joins() -> None:
+    assert run(select(with_posts(innerJoin))) == [("Ann", "One"), ("Ann", "Two"), ("Cy", "Three")]
+    assert run(select(with_posts(leftJoin))) == [
+        ("Ann", Just("One")), ("Ann", Just("Two")), ("Bob", nothing), ("Cy", Just("Three")),
+    ]
+    assert " RIGHT OUTER JOIN " in sql_of(with_posts(rightJoin)) and " FULL OUTER JOIN " in sql_of(
+        with_posts(fullOuterJoin)
+    )
+    crossed = from_(table(Person) `crossJoin` table(BlogPost)).__fmap__(def ((p, b)) => (p.name, b.title))
+    assert len(run(select(crossed))) == 9
+    assert raised(() => run(select(from_(table(Person) `innerJoin` table(BlogPost))))) `isinstance` (
+        OnClauseWithoutMatchingJoinException
+    )
+
+
+@do
+async def followers() -> SqlQuery[T.Any]:
+    p, f, q = await from_(
+        table(Person)
+        `innerJoin` table(Follow) `on` (def ((p, f)) => p.Id ==. f.follower)
+        `leftJoin` table(Person) `on` (def ((_, f, q)) => q.Id ==. f.followed)
+    )
+    await orderBy([asc(p.name)])
+    return pure((p.name, q))
+
+
+def test_three_tables() -> None:
+    followed = Just(Entity(bob, people[1]))
+    assert run(select(followers())) == [("Ann", followed), ("Cy", followed)]
+    assert "JOIN person AS person2 ON person2.id = follow.followed" in sql_of(followers())
+
+
+def test_several_froms() -> None:
+    @do
+    async def pairs() -> SqlQuery[T.Any]:
+        p, q = await from_(Person), await from_(Person)
+        await where_(p.Id <. q.Id)
+        return pure((p.name, q.name))
+
+    assert sorted(run(select(pairs()))) == [("Ann", "Bob"), ("Ann", "Cy"), ("Bob", "Cy")]
+    assert sql_of(pairs()) == (
+        "SELECT person.name, person2.name FROM person, person AS person2 WHERE person.id < person2.id"
+    )
+
+
+# Aggregates:
+
+
+@do
+async def scores(at_least: int) -> SqlQuery[T.Any]:
+    b = await from_(BlogPost)
+    await groupBy(b.authorId)
+    await having(countRows >=. at_least)
+    await orderBy([desc(b.authorId)])
+    return pure((b.authorId, countRows, sum_(b.score), min_(b.score), max_(b.score), avg_(b.score)))
+
+
+def test_aggregates() -> None:
+    assert run(select(scores(1))) == [
+        (cy, 1, Just(3), Just(3), Just(3), Just(3.0)), (ann, 2, Just(6), Just(1), Just(5), Just(3.0)),
+    ]
+    assert [row[0] for row in run(select(scores(2)))] == [ann]
+    totals = from_(BlogPost).__fmap__(b => (count(b.Id), countDistinct(b.authorId)))
+    assert run(select(totals)) == [(3, 2)]
+    none = from_(BlogPost).__bind__(b => where_(b.score >. 100).__fmap__(const(sum_(b.score))))
+    assert run(selectOne(none)) == Just(nothing)
+    by_row = from_(Person).__bind__(p => groupBy(p).__fmap__(const(p.name)))
+    assert "GROUP BY person.id" in sql_of(by_row)
+
+
+def test_limits() -> None:
+    ordered = from_(Person).__bind__(p => orderBy([desc(p.name)]).__fmap__(const(p.name)))
+    page = ordered.__bind__(name => (limit(1) `seqM` offset(1)).__fmap__(const(name)))
+    assert (run(select(page)), run(selectOne(ordered))) == (["Bob"], Just("Cy"))
+    authors = distinct(from_(BlogPost).__fmap__(.authorId))
+    assert sorted(run(select(authors))) == [ann, cy]
+
+
+# Subqueries:
+
+
+def posts_of(p: T.Any) -> SqlQuery[T.Any] = from_(BlogPost).__bind__(
+    b => where_(b.authorId ==. p.Id).__fmap__(const(b))
+)
+
+
+def test_subqueries() -> None:
+    assert of_people(p => subSelectCount(posts_of(p))) == [2, 0, 1]
+    best = p => posts_of(p).__bind__(b => orderBy([desc(b.score)]).__fmap__(const(b.title)))
+    assert of_people(p => subSelect(best(p))) == [Just("Two"), nothing, Just("Three")]
+    assert of_people(p => subSelectUnsafe(posts_of(p).__fmap__(const(countRows)))) == [2, 0, 1]
+    assert where_names(p => exists(posts_of(p))) == ["Ann", "Cy"]
+    assert where_names(p => notExists(posts_of(p))) == ["Bob"]
+    # a subquery of the same table has another name for it
+    same_age = p => exists(from_(Person).__bind__(q => where_(q.Id >. p.Id, isNothing(q.age))))
+    assert where_names(same_age) == ["Ann"]
+
+
+def test_queries_as_tables() -> None:
+    @do
+    async def busy() -> SqlQuery[T.Any]:
+        author, n, *_ = await from_(scores(1))
+        p = await from_(Person)
+        await where_(p.Id ==. author, n >. 1)
+        return pure((p, n *. 10))
+
+    assert run(select(busy())) == [(Entity(ann, people[0]), 20)]
+
+    @do
+    async def whole_rows() -> SqlQuery[T.Any]:
+        p, (b, one) = await from_(with_rows())
+        await where_(b.score >. 1)
+        return pure((p.name, b, one))
+
+    assert run(select(whole_rows())) == [("Cy", Just(Entity(Key(BlogPost, 3), posts[2])), 1)]
+
+
+@do
+async def with_rows() -> SqlQuery[T.Any]:
+    p, b = await from_(table(Person) `leftJoin` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.authorId))
+    await where_(p.name !=. "Ann")
+    return pure((p, (b, val(1))))
+
+
+def test_set_operations() -> None:
+    names, titles = from_(Person).__fmap__(.name), from_(BlogPost).__fmap__(.title)
+    first = names.__bind__(name => orderBy([asc(name)]).__bind__(_ => limit(1)).__fmap__(const(name)))
+    rows = q => sorted(run(select(from_(q))))
+    assert rows(names `union_` titles) == ["Ann", "Bob", "Cy", "One", "Three", "Two"]
+    assert rows(names `unionAll_` first) == ["Ann", "Ann", "Bob", "Cy"]
+    assert rows(names `except_` first) == ["Bob", "Cy"]
+    assert rows(names `intersect_` first) == ["Ann"]
+    assert rows((names `unionAll_` names) `except_` first) == ["Bob", "Cy"]
+
+
+def test_with() -> None:
+    @do
+    async def twice() -> SqlQuery[T.Any]:
+        writers = await with_(distinct(from_(BlogPost).__fmap__(.authorId)))
+        a, b = await from_(writers `crossJoin` writers)
+        await where_(a <. b)
+        return pure((a, b))
+
+    assert run(select(twice())) == [(ann, cy)]
+
+    @do
+    async def countdown() -> SqlQuery[T.Any]:
+        numbers = await withRecursive(
+            pure(val(3)), unionAll_, xs => from_(xs).__bind__(x => where_(x >. 0).__fmap__(const(x -. 1)))
+        )
+        return from_(numbers)
+
+    assert run(select(countdown())) == [3, 2, 1, 0]
+
+
+# Changes:
+
+
+def all_of(model: type) -> SqlPersistT[T.Any] = select(from_(model)).__fmap__(rows => [row.entityVal for row in rows])
+
+
+def test_update() -> None:
+    changes = p => set_(p, [P.name =. (p.name ++. "a"), P.age +=. 1]) `seqM` where_(p.age >. 10)
+    assert run(update(Person, changes) `seqM` all_of(Person)) == [Person("Anna", Just(31)), *people[1:]]
+    assert run(updateCount(Person, p => set_(p, [P.age -=. 1]))) == 3
+    from_posts = b => set_(b, [B.score =. subSelectUnsafe(from_(Person).__fmap__(const(countRows)))])
+    assert {post.score for post in run(update(BlogPost, from_posts) `seqM` all_of(BlogPost))} == {3}
+    assert raised(() => run(update(Person, p => where_(p.age >. 1)))) `isinstance` ValueError
+
+
+def test_delete() -> None:
+    low = from_(BlogPost).__bind__(b => where_(b.score <. 4))
+    assert run(delete(low) `seqM` all_of(BlogPost)) == [posts[1]]
+    assert run(deleteCount(low)) == 2
+    assert run(deleteCount(from_(BlogPost))) == 3
+    unread = from_(BlogPost).__bind__(
+        b => where_(notExists(from_(Follow).__bind__(f => where_(f.follower ==. b.authorId))))
+    )
+    assert run(deleteCount(unread)) == 0
+
+
+def test_insert_select() -> None:
+    new = from_(Person).__bind__(p => where_(p.name !=. "Bob").__fmap__(const((p.name, p.Id, 0))))
+    assert run(insertSelect(BlogPost, new) `seqM` all_of(BlogPost))[3:] == [
+        BlogPost("Ann", ann, 0), BlogPost("Cy", cy, 0)
+    ]
+    assert run(insertSelectCount(BlogPost, new)) == 2
+    assert raised(() => run(insertSelect(BlogPost, from_(Follow)))) `isinstance` ValueError
+
+
+def test_rendering() -> None:
+    query = from_(Person).__bind__(p => where_(p.name ==. "Ann", (p.age >. 1) ||. isNothing(p.age)))
+    assert run(renderQuerySelect(query)) == (
+        'SELECT NULL FROM "person" WHERE ("person"."name" = ?) AND (("person"."age" > ?) OR ("person"."age" IS NULL))',
+        [PersistText("Ann"), PersistInt64(1)],
+    )
+    assert run(renderQueryDelete(query))[0].startswith('DELETE FROM "person" WHERE ("person"."name" = ?) AND ')
+    assert run(renderQueryUpdate(Person, p => set_(p, [P.age +=. 1]))) == (
+        'UPDATE "person" SET "age" = "age" + ?', [PersistInt64(1)]
+    )
+    inserted = run(renderQueryInsertInto(BlogPost, from_(Person).__fmap__(p => (p.name, p.Id, 0))))[0]
+    assert inserted.startswith('INSERT INTO "blog_post"("title", "author_id", "score") SELECT "person"."name"')
+
+
+def test_source() -> None:
+    assert run(runConduit(selectSource(from_(Person).__fmap__(.name)) .| sinkList)) == ["Ann", "Bob", "Cy"]
+
+
+def test_experimental() -> None:
+    assert Experimental.select is select

@@ -22,6 +22,7 @@ from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Left, Right, either, maybe
 from prelude.Control.Monad.Extra import loopM
+from prelude.typevars import TypeForm
 
 
 # Instances:
@@ -193,7 +194,7 @@ def untilRight(m: T.Any) -> T.Any =
 # Choosing by value:
 
 
-def casesEnum(tp: T.Any) -> T.List[T.Any] =
+def casesEnum[A](tp: TypeForm[A]) -> T.List[A] =
     """
     casesEnum :: (Bounded a, Enum a) => Cases a
     -- all the values of a type, which Haskell infers

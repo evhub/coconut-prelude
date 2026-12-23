@@ -20,7 +20,7 @@ from prelude.base.read import (
     readList,
     read,
 )  # NOQA (re-exported)
-from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, either
 from prelude.base.operators import operator *>, operator <*
 from prelude.Text.ParserCombinators.ReadPrec import (
     ReadPrec,
@@ -41,28 +41,32 @@ from prelude.Text.ParserCombinators.ReadPrec import (
 )  # NOQA (re-exported)
 from prelude.Text.ParserCombinators.ReadPrec import operator +++, operator <++  # NOQA (re-exported)
 from prelude.Text.Read.Lex import Lexeme, Char, String, Punc, Ident, Symbol, Number, EOF  # NOQA (re-exported)
+from prelude.typevars import TypeForm
 import prelude.Text.Read.Lex as _L
 
 
-def readEither(s: str, typ: T.Any = None) -> Either[str, T.Any]:
+case def readEither[A]:
     """
     readEither :: Read a => String -> Either String a
     -- Left contains "Prelude.read: no parse" or
     --  "Prelude.read: ambiguous parse"
     """
-    try:
-        return Right(read(s, typ))
-    except ValueError as err:
-        return Left(str(err))
+    type(s: str) -> Either[str, T.Any]
+    type(s: str, typ: TypeForm[A]) -> Either[str, A]
+    case(s, typ=None):
+        try:
+            return Right(read(s, typ))
+        except ValueError as err:
+            return Left(str(err))
 
 
-def readMaybe(s: str, typ: T.Any = None) -> Maybe[T.Any]:
+case def readMaybe[A]:
     """
     readMaybe :: Read a => String -> Maybe a
     """
-    match Right(x) in readEither(s, typ):
-        return Just(x)
-    return nothing
+    type(s: str) -> Maybe[T.Any]
+    type(s: str, typ: TypeForm[A]) -> Maybe[A]
+    case(s, typ=None) = either(const(nothing), Just, readEither(s, typ))
 
 
 #: readPrec :: Read a => ReadPrec a

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcb2e815b
+# __coconut_hash__ = 0xf75ba152
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Control/Monad/Signatures.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ general type, with the monad as Any.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -94,28 +94,28 @@ else:  #9 (line in Coconut source)
 
 #: type CallCC m a b = ((a -> m b) -> m a) -> m a
 if TYPE_CHECKING:  #12 (line in Coconut source)
-    CallCC = _coconut.TypeAliasType("CallCC", '_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]], T.Any]')  #12 (line in Coconut source)
+    CallCC = _coconut.TypeAliasType("CallCC", '_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]], T.Any]')  # type: _coconut.typing.TypeAlias  #12 (line in Coconut source)
 else:  #12 (line in Coconut source)
     CallCC = _coconut_type_alias('CallCC', '_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]], T.Any]', _coconut.globals())  #12 (line in Coconut source)
 
 
 #: type Catch e m a = m a -> (e -> m a) -> m a
 if TYPE_CHECKING:  #15 (line in Coconut source)
-    Catch = _coconut.TypeAliasType("Catch", '_coconut.typing.Callable[[T.Any, _coconut.typing.Callable[[T.Any], T.Any]], T.Any]')  #15 (line in Coconut source)
+    Catch = _coconut.TypeAliasType("Catch", '_coconut.typing.Callable[[T.Any, _coconut.typing.Callable[[T.Any], T.Any]], T.Any]')  # type: _coconut.typing.TypeAlias  #15 (line in Coconut source)
 else:  #15 (line in Coconut source)
     Catch = _coconut_type_alias('Catch', '_coconut.typing.Callable[[T.Any, _coconut.typing.Callable[[T.Any], T.Any]], T.Any]', _coconut.globals())  #15 (line in Coconut source)
 
 
 #: type Listen w m a = m a -> m (a, w)
 if TYPE_CHECKING:  #18 (line in Coconut source)
-    Listen = _coconut.TypeAliasType("Listen", '_coconut.typing.Callable[[T.Any], T.Any]')  #18 (line in Coconut source)
+    Listen = _coconut.TypeAliasType("Listen", '_coconut.typing.Callable[[T.Any], T.Any]')  # type: _coconut.typing.TypeAlias  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     Listen = _coconut_type_alias('Listen', '_coconut.typing.Callable[[T.Any], T.Any]', _coconut.globals())  #18 (line in Coconut source)
 
 
 #: type Pass w m a = m (a, w -> w) -> m a
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    Pass = _coconut.TypeAliasType("Pass", '_coconut.typing.Callable[[T.Any], T.Any]')  #21 (line in Coconut source)
+    Pass = _coconut.TypeAliasType("Pass", '_coconut.typing.Callable[[T.Any], T.Any]')  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     Pass = _coconut_type_alias('Pass', '_coconut.typing.Callable[[T.Any], T.Any]', _coconut.globals())  #21 (line in Coconut source)
 

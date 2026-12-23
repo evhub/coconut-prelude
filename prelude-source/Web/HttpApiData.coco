@@ -39,6 +39,7 @@ from prelude.Network.HTTP.Types.URI import urlEncodeBuilder
 from prelude.Numeric.Natural import Natural
 from prelude.Text.Read import readMaybe
 from prelude.Text.ParserCombinators.ReadP import readP_to_S
+from prelude.typevars import TypeForm
 from prelude.util import _union_variants, field_types, type_parts
 from prelude.Web.Cookie import SetCookie, renderSetCookieBS
 
@@ -129,7 +130,7 @@ def toQueryParams(xs: T.Any) -> T.Any =
 # class FromHttpApiData:
 
 
-def parseUrlPiece(tp: T.Any, s: str) -> Either[str, T.Any] =
+def parseUrlPiece[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseUrlPiece :: FromHttpApiData a => Text -> Either Text a
     """
@@ -223,7 +224,7 @@ def _parse_quarter(s: str) -> Either[str, Quarter] =
         m = _re.fullmatch("(-?[0-9]{4,})-[qQ]([1-4])", s, _re.ASCII)
 
 
-def parseQueryParam(tp: T.Any, s: str) -> Either[str, T.Any] =
+def parseQueryParam[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseQueryParam :: FromHttpApiData a => Text -> Either Text a
     """
@@ -231,12 +232,12 @@ def parseQueryParam(tp: T.Any, s: str) -> Either[str, T.Any] =
         origin, args = type_parts(tp)
 
 
-def parseHeader(tp: T.Any, s: bytes) -> Either[str, T.Any] =
+def parseHeader[A](tp: TypeForm[A], s: bytes) -> Either[str, A] =
     """
     parseHeader :: FromHttpApiData a => ByteString -> Either Text a
     """
     method(origin, "__parseHeader__")(s, *args) if origin `defines` "__parseHeader__" else (
-        Right(s) if origin is bytes else _decoded(s) `bind` (text => _parse(origin, args, text))
+        Right(T.cast(T.Any, s)) if origin is bytes else _decoded(s) `bind` (text => _parse(origin, args, text))
     ) where:
         origin, args = type_parts(tp)
 
@@ -247,14 +248,14 @@ def _decoded(s: bytes) -> Either[str, str]:
     return Left(f"could not decode {show(s)}") if decoded.result is None else Right(decoded.result)
 
 
-def parseUrlPieces(tp: T.Any, xs: T.Any) -> Either[str, T.Any] =
+def parseUrlPieces[A](tp: TypeForm[A], xs: T.Any) -> Either[str, T.Any] =
     """
     parseUrlPieces :: (Traversable t, FromHttpApiData a) => t Text -> Either Text (t a)
     """
     asTypeOf(traverse(parseUrlPiece$(tp), xs), Right(()))
 
 
-def parseQueryParams(tp: T.Any, xs: T.Any) -> Either[str, T.Any] =
+def parseQueryParams[A](tp: TypeForm[A], xs: T.Any) -> Either[str, T.Any] =
     """
     parseQueryParams :: (Traversable t, FromHttpApiData a) => t Text -> Either Text (t a)
     """
@@ -264,21 +265,21 @@ def parseQueryParams(tp: T.Any, xs: T.Any) -> Either[str, T.Any] =
 # Maybe parsers:
 
 
-def parseUrlPieceMaybe(tp: T.Any, s: str) -> Maybe[T.Any] =
+def parseUrlPieceMaybe[A](tp: TypeForm[A], s: str) -> Maybe[A] =
     """
     parseUrlPieceMaybe :: FromHttpApiData a => Text -> Maybe a
     """
     either(const(nothing), Just, parseUrlPiece(tp, s))
 
 
-def parseHeaderMaybe(tp: T.Any, s: bytes) -> Maybe[T.Any] =
+def parseHeaderMaybe[A](tp: TypeForm[A], s: bytes) -> Maybe[A] =
     """
     parseHeaderMaybe :: FromHttpApiData a => ByteString -> Maybe a
     """
     either(const(nothing), Just, parseHeader(tp, s))
 
 
-def parseQueryParamMaybe(tp: T.Any, s: str) -> Maybe[T.Any] =
+def parseQueryParamMaybe[A](tp: TypeForm[A], s: str) -> Maybe[A] =
     """
     parseQueryParamMaybe :: FromHttpApiData a => Text -> Maybe a
     """
@@ -288,7 +289,7 @@ def parseQueryParamMaybe(tp: T.Any, s: str) -> Maybe[T.Any] =
 # Prefix parsers:
 
 
-def parseUrlPieceWithPrefix(tp: T.Any, prefix: str, s: str) -> Either[str, T.Any] =
+def parseUrlPieceWithPrefix[A](tp: TypeForm[A], prefix: str, s: str) -> Either[str, A] =
     """
     parseUrlPieceWithPrefix :: FromHttpApiData a => Text -> Text -> Either Text a
     -- whatever case the prefix is in
@@ -296,14 +297,14 @@ def parseUrlPieceWithPrefix(tp: T.Any, prefix: str, s: str) -> Either[str, T.Any
     parseUrlPiece(tp, s[len(prefix) :]) if s.lower().startswith(prefix.lower()) else defaultParseError(s)
 
 
-def parseHeaderWithPrefix(tp: T.Any, prefix: bytes, s: bytes) -> Either[str, T.Any] =
+def parseHeaderWithPrefix[A](tp: TypeForm[A], prefix: bytes, s: bytes) -> Either[str, A] =
     """
     parseHeaderWithPrefix :: FromHttpApiData a => ByteString -> ByteString -> Either Text a
     """
     parseHeader(tp, s[len(prefix) :]) if s.startswith(prefix) else defaultParseError(show(s))
 
 
-def parseQueryParamWithPrefix(tp: T.Any, prefix: str, s: str) -> Either[str, T.Any] =
+def parseQueryParamWithPrefix[A](tp: TypeForm[A], prefix: str, s: str) -> Either[str, A] =
     """
     parseQueryParamWithPrefix :: FromHttpApiData a => Text -> Text -> Either Text a
     """
@@ -313,7 +314,7 @@ def parseQueryParamWithPrefix(tp: T.Any, prefix: str, s: str) -> Either[str, T.A
 # Bounded enumerations:
 
 
-def parseBoundedEnumOf(tp: T.Any, shown: T.Any -> str, s: str) -> Either[str, T.Any] =
+def parseBoundedEnumOf[A](tp: TypeForm[A], shown: T.Any -> str, s: str) -> Either[str, A] =
     """
     parseBoundedEnumOf :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
     -- whichever of tp's values is shown as s
@@ -321,7 +322,7 @@ def parseBoundedEnumOf(tp: T.Any, shown: T.Any -> str, s: str) -> Either[str, T.
     next((Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if shown(x) == s), defaultParseError(s))
 
 
-def parseBoundedEnumOfI(tp: T.Any, shown: T.Any -> str, s: str) -> Either[str, T.Any] =
+def parseBoundedEnumOfI[A](tp: TypeForm[A], shown: T.Any -> str, s: str) -> Either[str, A] =
     """
     parseBoundedEnumOfI :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
     -- in any case
@@ -329,28 +330,28 @@ def parseBoundedEnumOfI(tp: T.Any, shown: T.Any -> str, s: str) -> Either[str, T
     either(const(defaultParseError(s)), Right, parseBoundedEnumOf(tp, shown ..> .lower(), s.lower()))
 
 
-def parseBoundedTextData(tp: T.Any, s: str) -> Either[str, T.Any] =
+def parseBoundedTextData[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseBoundedTextData :: (Show a, Bounded a, Enum a) => Text -> Either Text a
     """
     parseBoundedEnumOfI(tp, showTextData, s)
 
 
-def parseBoundedUrlPiece(tp: T.Any, s: str) -> Either[str, T.Any] =
+def parseBoundedUrlPiece[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseBoundedUrlPiece :: (ToHttpApiData a, Bounded a, Enum a) => Text -> Either Text a
     """
     parseBoundedEnumOfI(tp, toUrlPiece, s)
 
 
-def parseBoundedQueryParam(tp: T.Any, s: str) -> Either[str, T.Any] =
+def parseBoundedQueryParam[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseBoundedQueryParam :: (ToHttpApiData a, Bounded a, Enum a) => Text -> Either Text a
     """
     parseBoundedEnumOfI(tp, toQueryParam, s)
 
 
-def parseBoundedHeader(tp: T.Any, s: bytes) -> Either[str, T.Any] =
+def parseBoundedHeader[A](tp: TypeForm[A], s: bytes) -> Either[str, A] =
     """
     parseBoundedHeader :: (ToHttpApiData a, Bounded a, Enum a) => ByteString -> Either Text a
     """
@@ -382,7 +383,7 @@ def showTextData(x: T.Any) -> str =
     show(x).lower()
 
 
-def readTextData(tp: T.Any, s: str) -> Either[str, T.Any] =
+def readTextData[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     readTextData :: Read a => Text -> Either Text a
     """
@@ -410,7 +411,6 @@ data LenientData[A](getLenientData: Either[str, A]):
 
 
 __all__ = [
-    "Color",
     "toUrlPiece",
     "toQueryParam",
     "toHeader",

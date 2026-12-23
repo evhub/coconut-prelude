@@ -101,6 +101,7 @@ from prelude.Text.Libyaml import (
 )  # NOQA (re-exported)
 from prelude.Text.Libyaml import decodeFile as _file_events
 from prelude.Text.Libyaml.Emitter import emit
+from prelude.typevars import TypeForm
 
 
 def array(values: Value[]) -> Value =
@@ -175,7 +176,7 @@ def encodeFile(path: str, x: T.Any) -> IO[Unit] =
 def _without_warnings(result: _Result[T.Any]) -> Either[ParseException, T.Any] = result |> fmap$(.[1])
 
 
-def decodeEither_(tp: T.Any, document: bytes | str) -> Either[ParseException, T.Any] =
+def decodeEither_[A](tp: TypeForm[A], document: bytes | str) -> Either[ParseException, A] =
     """
     decodeEither' :: FromJSON a => ByteString -> Either ParseException a
     """
@@ -186,7 +187,7 @@ def decodeEither_(tp: T.Any, document: bytes | str) -> Either[ParseException, T.
     )
 
 
-def decodeAllEither_(tp: T.Any, document: bytes | str) -> Either[ParseException, T.List[T.Any]] =
+def decodeAllEither_[A](tp: TypeForm[A], document: bytes | str) -> Either[ParseException, T.List[A]] =
     """
     decodeAllEither' :: FromJSON a => ByteString -> Either ParseException [a]
     -- every document in a stream of them, with --- between them
@@ -222,7 +223,7 @@ def decodeAllThrow(tp: T.Any, document: bytes | str) -> T.Any =
     _throwing(decodeAllEither_(tp, document))
 
 
-def decodeFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
+def decodeFileWithWarnings[A](tp: TypeForm[A], path: str) -> IO[_Result[A]] =
     """
     decodeFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], a))
     -- the warnings are the keys that a mapping has more than once
@@ -230,35 +231,35 @@ def decodeFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
     decodeHelper_(tp, _file_events(path))
 
 
-def decodeAllFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
+def decodeAllFileWithWarnings[A](tp: TypeForm[A], path: str) -> IO[_Result[A]] =
     """
     decodeAllFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], [a]))
     """
     decodeAllHelper_(tp, _file_events(path))
 
 
-def decodeFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.Any]] =
+def decodeFileEither[A](tp: TypeForm[A], path: str) -> IO[Either[ParseException, A]] =
     """
     decodeFileEither :: FromJSON a => FilePath -> IO (Either ParseException a)
     """
     decodeFileWithWarnings(tp, path) |> fmap$(_without_warnings)
 
 
-def decodeAllFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.List[T.Any]]] =
+def decodeAllFileEither[A](tp: TypeForm[A], path: str) -> IO[Either[ParseException, T.List[A]]] =
     """
     decodeAllFileEither :: FromJSON a => FilePath -> IO (Either ParseException [a])
     """
     decodeAllFileWithWarnings(tp, path) |> fmap$(_without_warnings)
 
 
-def decodeFileThrow(tp: T.Any, path: str) -> IO[T.Any] =
+def decodeFileThrow[A](tp: TypeForm[A], path: str) -> IO[A] =
     """
     decodeFileThrow :: (MonadIO m, FromJSON a) => FilePath -> m a
     """
     decodeFileEither(tp, path).__bind__(_thrown)
 
 
-def decodeAllFileThrow(tp: T.Any, path: str) -> IO[T.List[T.Any]] =
+def decodeAllFileThrow[A](tp: TypeForm[A], path: str) -> IO[T.List[A]] =
     """
     decodeAllFileThrow :: (MonadIO m, FromJSON a) => FilePath -> m [a]
     """
@@ -272,7 +273,7 @@ def _thrown(result: Either[ParseException, T.Any]) -> IO[T.Any] =
 # Deprecated in Haskell:
 
 
-def decode(tp: T.Any, document: bytes | str) -> Maybe[T.Any] =
+def decode[A](tp: TypeForm[A], document: bytes | str) -> Maybe[A] =
     """
     decode :: FromJSON a => ByteString -> Maybe a
     -- decodeEither_ also says what's wrong
@@ -285,7 +286,7 @@ def _found(result: Either[ParseException, T.Any]) -> Maybe[T.Any] = (
 )
 
 
-def decodeEither(tp: T.Any, document: bytes | str) -> Either[str, T.Any] =
+def decodeEither[A](tp: TypeForm[A], document: bytes | str) -> Either[str, A] =
     """
     decodeEither :: FromJSON a => ByteString -> Either String a
     -- decodeEither_ with the exception as a string
@@ -297,7 +298,7 @@ def _described(result: Either[ParseException, T.Any]) -> Either[str, T.Any] =
     Left(str(result.x)) if result `isinstance` Left else Right(result.x)
 
 
-def decodeFile(tp: T.Any, path: str) -> IO[Maybe[T.Any]] =
+def decodeFile[A](tp: TypeForm[A], path: str) -> IO[Maybe[A]] =
     """
     decodeFile :: FromJSON a => FilePath -> IO (Maybe a)
     -- Nothing for YAML of the wrong type, and an exception for something that isn't YAML

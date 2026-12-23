@@ -42,6 +42,7 @@ from prelude.Test.Tasty.Core import (
 from prelude.Test.Tasty.Ingredients.Basic import consoleTestReporter, includingOptions, listingTests
 from prelude.Test.Tasty.Options import changeOption, lookupOption, setOption, IsOption
 from prelude.Test.Tasty.Options.Core import NoTimeout, Timeout, TimeoutAfter, mkTimeout  # NOQA (re-exported)
+from prelude.typevars import TypeForm
 
 
 #: defaultIngredients :: [Ingredient]
@@ -56,7 +57,7 @@ def defaultMain(tree: TestTree) -> IO[Unit] =
     defaultMainWithIngredients(defaultIngredients, tree)
 
 
-def adjustOption(tp: T.Any, func: T.Any -> T.Any, tree: TestTree) -> TestTree =
+def adjustOption[A](tp: TypeForm[A], func: A -> IsOption, tree: TestTree) -> TestTree =
     """
     adjustOption :: forall v. IsOption v => (v -> v) -> TestTree -> TestTree
     -- changes the value of an option in a tree
@@ -72,7 +73,7 @@ def localOption(x: IsOption, tree: TestTree) -> TestTree =
     PlusTestOptions(setOption$(x), tree)
 
 
-def askOption(tp: T.Any, func: T.Any -> TestTree) -> TestTree =
+def askOption[A](tp: TypeForm[A], func: A -> TestTree) -> TestTree =
     """
     askOption :: IsOption v => (v -> TestTree) -> TestTree
     -- a tree that depends on the value of an option

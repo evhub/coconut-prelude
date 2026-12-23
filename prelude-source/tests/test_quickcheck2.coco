@@ -12,7 +12,6 @@ from prelude.Data.Int import Int8
 from prelude.Data.IORef import newIORef, readIORef, modifyIORef
 from prelude.Test.QuickCheck import operator =/=, operator .&., operator .&&., operator .||.
 
-type IntToStr = int -> str
 
 quiet: Q.Args = Q.stdArgs._replace(chatty=False, seed=0)
 
@@ -45,7 +44,7 @@ def test_random_functions_shrink() -> None:
 
 
 def test_function_values() -> None:
-    f = run_gen(Q.arbitrary(IntToStr))
+    f = run_gen(Q.arbitrary(type int -> str))
     assert f(1) == f(1)
     assert show(f) == "{1->" + show(f(1)) + ', _->""}'
     assert Q.applyFun2(run_gen(Q.arbitrary(Q.Fun[int, int])), 1, 2) `isinstance` int

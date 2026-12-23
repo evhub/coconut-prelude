@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa0106c11
+# __coconut_hash__ = 0x814633a6
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/Conduit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ with a C after the names that Coconut or the Prelude also has: mapC, sumC.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -796,14 +796,14 @@ _coconut_typevar_I_2 = _coconut.typing.TypeVar("_coconut_typevar_I_2", infer_var
 _coconut_typevar_O_2 = _coconut.typing.TypeVar("_coconut_typevar_O_2", infer_variance=True)  #140 (line in Coconut source)
 _coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #140 (line in Coconut source)
 if TYPE_CHECKING:  #140 (line in Coconut source)
-    ConduitM = _coconut.TypeAliasType("ConduitM", 'ConduitT[_coconut_typevar_I_2, _coconut_typevar_O_2, _coconut_typevar_R_2]', type_params=(_coconut_typevar_I_2, _coconut_typevar_O_2, _coconut_typevar_R_2,))  #140 (line in Coconut source)
+    ConduitM = _coconut.TypeAliasType("ConduitM", 'ConduitT[_coconut_typevar_I_2, _coconut_typevar_O_2, _coconut_typevar_R_2]', type_params=(_coconut_typevar_I_2, _coconut_typevar_O_2, _coconut_typevar_R_2,))  # type: _coconut.typing.TypeAlias  #140 (line in Coconut source)
 else:  #140 (line in Coconut source)
     ConduitM = _coconut_type_alias('ConduitM', 'ConduitT[_coconut_typevar_I_2, _coconut_typevar_O_2, _coconut_typevar_R_2]', _coconut.globals(), None, None, (_coconut_typevar_I_2, _coconut_typevar_O_2, _coconut_typevar_R_2,))  #140 (line in Coconut source)
 
 #: type Source m o = ConduitT () o m (): yields Os
 _coconut_typevar_O_3 = _coconut.typing.TypeVar("_coconut_typevar_O_3", infer_variance=True)  #142 (line in Coconut source)
 if TYPE_CHECKING:  #142 (line in Coconut source)
-    Source = _coconut.TypeAliasType("Source", 'ConduitT[T.Any, _coconut_typevar_O_3, Unit]', type_params=(_coconut_typevar_O_3,))  #142 (line in Coconut source)
+    Source = _coconut.TypeAliasType("Source", 'ConduitT[T.Any, _coconut_typevar_O_3, Unit]', type_params=(_coconut_typevar_O_3,))  # type: _coconut.typing.TypeAlias  #142 (line in Coconut source)
 else:  #142 (line in Coconut source)
     Source = _coconut_type_alias('Source', 'ConduitT[T.Any, _coconut_typevar_O_3, Unit]', _coconut.globals(), None, None, (_coconut_typevar_O_3,))  #142 (line in Coconut source)
 
@@ -811,7 +811,7 @@ else:  #142 (line in Coconut source)
 _coconut_typevar_I_3 = _coconut.typing.TypeVar("_coconut_typevar_I_3", infer_variance=True)  #144 (line in Coconut source)
 _coconut_typevar_O_4 = _coconut.typing.TypeVar("_coconut_typevar_O_4", infer_variance=True)  #144 (line in Coconut source)
 if TYPE_CHECKING:  #144 (line in Coconut source)
-    Conduit = _coconut.TypeAliasType("Conduit", 'ConduitT[_coconut_typevar_I_3, _coconut_typevar_O_4, Unit]', type_params=(_coconut_typevar_I_3, _coconut_typevar_O_4,))  #144 (line in Coconut source)
+    Conduit = _coconut.TypeAliasType("Conduit", 'ConduitT[_coconut_typevar_I_3, _coconut_typevar_O_4, Unit]', type_params=(_coconut_typevar_I_3, _coconut_typevar_O_4,))  # type: _coconut.typing.TypeAlias  #144 (line in Coconut source)
 else:  #144 (line in Coconut source)
     Conduit = _coconut_type_alias('Conduit', 'ConduitT[_coconut_typevar_I_3, _coconut_typevar_O_4, Unit]', _coconut.globals(), None, None, (_coconut_typevar_I_3, _coconut_typevar_O_4,))  #144 (line in Coconut source)
 
@@ -819,14 +819,14 @@ else:  #144 (line in Coconut source)
 _coconut_typevar_I_4 = _coconut.typing.TypeVar("_coconut_typevar_I_4", infer_variance=True)  #146 (line in Coconut source)
 _coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #146 (line in Coconut source)
 if TYPE_CHECKING:  #146 (line in Coconut source)
-    Sink = _coconut.TypeAliasType("Sink", 'ConduitT[_coconut_typevar_I_4, T.Any, _coconut_typevar_R_3]', type_params=(_coconut_typevar_I_4, _coconut_typevar_R_3,))  #146 (line in Coconut source)
+    Sink = _coconut.TypeAliasType("Sink", 'ConduitT[_coconut_typevar_I_4, T.Any, _coconut_typevar_R_3]', type_params=(_coconut_typevar_I_4, _coconut_typevar_R_3,))  # type: _coconut.typing.TypeAlias  #146 (line in Coconut source)
 else:  #146 (line in Coconut source)
     Sink = _coconut_type_alias('Sink', 'ConduitT[_coconut_typevar_I_4, T.Any, _coconut_typevar_R_3]', _coconut.globals(), None, None, (_coconut_typevar_I_4, _coconut_typevar_R_3,))  #146 (line in Coconut source)
 
 #: type Producer m o = forall i. ConduitT i o m ()
 _coconut_typevar_O_5 = _coconut.typing.TypeVar("_coconut_typevar_O_5", infer_variance=True)  #148 (line in Coconut source)
 if TYPE_CHECKING:  #148 (line in Coconut source)
-    Producer = _coconut.TypeAliasType("Producer", 'ConduitT[T.Any, _coconut_typevar_O_5, Unit]', type_params=(_coconut_typevar_O_5,))  #148 (line in Coconut source)
+    Producer = _coconut.TypeAliasType("Producer", 'ConduitT[T.Any, _coconut_typevar_O_5, Unit]', type_params=(_coconut_typevar_O_5,))  # type: _coconut.typing.TypeAlias  #148 (line in Coconut source)
 else:  #148 (line in Coconut source)
     Producer = _coconut_type_alias('Producer', 'ConduitT[T.Any, _coconut_typevar_O_5, Unit]', _coconut.globals(), None, None, (_coconut_typevar_O_5,))  #148 (line in Coconut source)
 
@@ -834,13 +834,13 @@ else:  #148 (line in Coconut source)
 _coconut_typevar_I_5 = _coconut.typing.TypeVar("_coconut_typevar_I_5", infer_variance=True)  #150 (line in Coconut source)
 _coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #150 (line in Coconut source)
 if TYPE_CHECKING:  #150 (line in Coconut source)
-    Consumer = _coconut.TypeAliasType("Consumer", 'ConduitT[_coconut_typevar_I_5, T.Any, _coconut_typevar_R_4]', type_params=(_coconut_typevar_I_5, _coconut_typevar_R_4,))  #150 (line in Coconut source)
+    Consumer = _coconut.TypeAliasType("Consumer", 'ConduitT[_coconut_typevar_I_5, T.Any, _coconut_typevar_R_4]', type_params=(_coconut_typevar_I_5, _coconut_typevar_R_4,))  # type: _coconut.typing.TypeAlias  #150 (line in Coconut source)
 else:  #150 (line in Coconut source)
     Consumer = _coconut_type_alias('Consumer', 'ConduitT[_coconut_typevar_I_5, T.Any, _coconut_typevar_R_4]', _coconut.globals(), None, None, (_coconut_typevar_I_5, _coconut_typevar_R_4,))  #150 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #152 (line in Coconut source)
-    _C = _coconut.TypeAliasType("_C", 'ConduitT[T.Any, T.Any, T.Any]')  #152 (line in Coconut source)
+    _C = _coconut.TypeAliasType("_C", 'ConduitT[T.Any, T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #152 (line in Coconut source)
 else:  #152 (line in Coconut source)
     _C = _coconut_type_alias('_C', 'ConduitT[T.Any, T.Any, T.Any]', _coconut.globals())  #152 (line in Coconut source)
 

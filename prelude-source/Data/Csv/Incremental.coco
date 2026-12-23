@@ -42,6 +42,7 @@ from prelude.Data.Csv import (
     _records,
     _text,
 )
+from prelude.typevars import TypeForm
 import prelude.Data.Csv as _Csv
 
 
@@ -137,14 +138,14 @@ def _feed_header(opts: DecodeOptions, size: bytes -> int, before: bytes, piece: 
             return FailH(bs, "parse error: there is no header")
 
 
-def decode(tp: T.Any, hasHeader: HeaderOption) -> Parser[T.Any] =
+def decode[A](tp: TypeForm[A], hasHeader: HeaderOption) -> Parser[A] =
     """
     decode :: FromRecord a => HasHeader -> Parser a
     """
     decodeWith(defaultDecodeOptions, tp, hasHeader)
 
 
-def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption) -> Parser[T.Any] =
+def decodeWith[A](opts: DecodeOptions, tp: TypeForm[A], hasHeader: HeaderOption) -> Parser[A] =
     """
     decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> Parser a
     """
@@ -185,14 +186,14 @@ def _feed(
     return Many(good, _feed$(convert, opts, size, bs[end:])) if piece else Done(good)
 
 
-def decodeByName(tp: T.Any) -> HeaderParser[Parser[T.Any]] =
+def decodeByName[A](tp: TypeForm[A]) -> HeaderParser[Parser[A]] =
     """
     decodeByName :: FromNamedRecord a => HeaderParser (Parser a)
     """
     decodeByNameWith(defaultDecodeOptions, tp)
 
 
-def decodeByNameWith(opts: DecodeOptions, tp: T.Any) -> HeaderParser[Parser[T.Any]] =
+def decodeByNameWith[A](opts: DecodeOptions, tp: TypeForm[A]) -> HeaderParser[Parser[A]] =
     """
     decodeByNameWith :: FromNamedRecord a => DecodeOptions -> HeaderParser (Parser a)
     """

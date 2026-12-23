@@ -1,0 +1,518 @@
+"""
+Network.Wreq (the wreq package): the easiest way to use a web service, with
+lenses for the options of a request, and for what's in its response.
+
+    from prelude.Network.Wreq import *
+    from prelude.Control.Lens import operator ^., operator ^?, operator .~
+
+    r = unIO(get("https://httpbin.org/get"))
+    r ^. responseStatus .. statusCode              # 200
+    r ^? responseHeader("Content-Type")            # Just(b"application/json")
+    r ^? responseBody .. key("url") .. _String     # with Data.Aeson.Lens
+
+    opts = defaults |> param("q") .~ ["haskell"] |> header("Accept") .~ ["application/json"]
+    getWith(opts, "https://httpbin.org/get")
+
+    post(url, [("name", "Ann"), ("age", 3)])       # a form
+    post(url, [partText("title", "Me"), partFile("photo", "me.jpg")])  # with files
+    post(url, toJSON({"name": "Ann"}))             # JSON
+    asJSON(User, r)                                # a Response[User]
+
+    getWith(defaults |> auth .~ Just(basicAuth(b"user", b"pass")), url)
+
+A response that isn't a success throws an HttpException, unless checkResponse
+says otherwise. To send several requests that share cookies and connections,
+use Network.Wreq.Session, which has the same functions.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Aeson import Value, eitherDecode
+from prelude.Network.HTTP.Client import HistoriedResponse, Proxy, Response, withManager as _withManager
+from prelude.Network.HTTP.Client.MultipartFormData import Part, partBS, partFile, partFileSource, partLBS  # NOQA (re-exported)
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.Wreq.Internal import (
+    defaultManagerSettings,
+    defaults,
+    foldRequest,
+    prepareDelete,
+    prepareGet,
+    prepareHead,
+    prepareMethod,
+    prepareOptions,
+    preparePatch,
+    preparePayloadMethod,
+    preparePost,
+    preparePut,
+    runIgnore,
+    runRead,
+    runReadHistory,
+)
+from prelude.Network.Wreq.Lens import (  # NOQA (re-exported)
+    Cookie,
+    Link,
+    Status,
+    atto,
+    atto_,
+    auth,
+    checkResponse,
+    cookie,
+    cookieDomain,
+    cookieExpiryTime,
+    cookieName,
+    cookiePath,
+    cookieValue,
+    cookies,
+    header,
+    headers,
+    hrFinalRequest,
+    hrFinalResponse,
+    hrRedirects,
+    linkParams,
+    linkURL,
+    manager,
+    param,
+    params,
+    partContentType,
+    partFileName,
+    partGetBody,
+    partName,
+    proxy,
+    redirects,
+    responseBody,
+    responseCookie,
+    responseCookieJar,
+    responseHeader,
+    responseHeaders,
+    responseLink,
+    responseStatus,
+    statusCode,
+    statusMessage,
+)
+from prelude.Network.Wreq.Types import (  # NOQA (re-exported)
+    AWSAuth,
+    AWSAuthVersion,
+    AWSFullAuth,
+    AWSv4,
+    Auth,
+    BasicAuth,
+    FormParam,
+    JSONError,
+    OAuth1,
+    OAuth2Bearer,
+    OAuth2Token,
+    Options,
+    Payload,
+    Raw,
+)
+
+
+def getWith(opts: Options, url: str) -> IO[Response[bytes]] =
+    """
+    getWith :: Options -> String -> IO (Response ByteString)
+    """
+    prepareGet(opts, url) `bind` runRead
+
+
+def get(url: str) -> IO[Response[bytes]] =
+    """
+    get :: String -> IO (Response ByteString)
+    """
+    getWith(defaults, url)
+
+
+def postWith(opts: Options, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    postWith :: Postable a => Options -> String -> a -> IO (Response ByteString)
+    """
+    preparePost(opts, url, payload) `bind` runRead
+
+
+def post(url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    post :: Postable a => String -> a -> IO (Response ByteString)
+    -- the payload is a form, Parts, bytes, or JSON (see putPayload)
+    """
+    postWith(defaults, url, payload)
+
+
+def putWith(opts: Options, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    putWith :: Putable a => Options -> String -> a -> IO (Response ByteString)
+    """
+    preparePut(opts, url, payload) `bind` runRead
+
+
+def put(url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    put :: Putable a => String -> a -> IO (Response ByteString)
+    """
+    putWith(defaults, url, payload)
+
+
+def patchWith(opts: Options, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    patchWith :: Patchable a => Options -> String -> a -> IO (Response ByteString)
+    """
+    preparePatch(opts, url, payload) `bind` runRead
+
+
+def patch(url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    patch :: Patchable a => String -> a -> IO (Response ByteString)
+    """
+    patchWith(defaults, url, payload)
+
+
+def headWith(opts: Options, url: str) -> IO[Response[Unit]] =
+    """
+    headWith :: Options -> String -> IO (Response ())
+    """
+    prepareHead(opts, url) `bind` runIgnore
+
+
+def head_(url: str) -> IO[Response[Unit]] =
+    """
+    head_ :: String -> IO (Response ())
+    -- without following redirects
+    """
+    headWith(defaults._replace(redirects=0), url)
+
+
+def optionsWith(opts: Options, url: str) -> IO[Response[Unit]] =
+    """
+    optionsWith :: Options -> String -> IO (Response ())
+    """
+    prepareOptions(opts, url) `bind` runIgnore
+
+
+def options(url: str) -> IO[Response[Unit]] =
+    """
+    options :: String -> IO (Response ())
+    """
+    optionsWith(defaults, url)
+
+
+def deleteWith(opts: Options, url: str) -> IO[Response[bytes]] =
+    """
+    deleteWith :: Options -> String -> IO (Response ByteString)
+    """
+    prepareDelete(opts, url) `bind` runRead
+
+
+def delete(url: str) -> IO[Response[bytes]] =
+    """
+    delete :: String -> IO (Response ByteString)
+    """
+    deleteWith(defaults, url)
+
+
+# Other methods:
+
+
+def customMethodWith(name: str, opts: Options, url: str) -> IO[Response[bytes]] =
+    """
+    customMethodWith :: String -> Options -> String -> IO (Response ByteString)
+    """
+    prepareMethod(name.encode(), opts, url) `bind` runRead
+
+
+def customMethod(name: str, url: str) -> IO[Response[bytes]] =
+    """
+    customMethod :: String -> String -> IO (Response ByteString)
+    -- such as customMethod("TRACE", url)
+    """
+    customMethodWith(name, defaults, url)
+
+
+def customPayloadMethodWith(name: str, opts: Options, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    customPayloadMethodWith :: Postable a => String -> Options -> String -> a -> IO (Response ByteString)
+    """
+    preparePayloadMethod(name.encode(), opts, url, payload) `bind` runRead
+
+
+def customPayloadMethod(name: str, url: str, payload: T.Any) -> IO[Response[bytes]] =
+    """
+    customPayloadMethod :: Postable a => String -> String -> a -> IO (Response ByteString)
+    """
+    customPayloadMethodWith(name, defaults, url, payload)
+
+
+def customHistoriedMethodWith(name: str, opts: Options, url: str) -> IO[HistoriedResponse[bytes]] =
+    """
+    customHistoriedMethodWith :: String -> Options -> String -> IO (HistoriedResponse ByteString)
+    """
+    prepareMethod(name.encode(), opts, url) `bind` runReadHistory
+
+
+def customHistoriedMethod(name: str, url: str) -> IO[HistoriedResponse[bytes]] =
+    """
+    customHistoriedMethod :: String -> String -> IO (HistoriedResponse ByteString)
+    -- with the redirects that led to the response
+    """
+    customHistoriedMethodWith(name, defaults, url)
+
+
+def customHistoriedPayloadMethodWith(
+    name: str, opts: Options, url: str, payload: T.Any
+) -> IO[HistoriedResponse[bytes]] =
+    """
+    customHistoriedPayloadMethodWith :: Postable a => String -> Options -> String -> a -> IO (HistoriedResponse ByteString)
+    """
+    preparePayloadMethod(name.encode(), opts, url, payload) `bind` runReadHistory
+
+
+def customHistoriedPayloadMethod(name: str, url: str, payload: T.Any) -> IO[HistoriedResponse[bytes]] =
+    """
+    customHistoriedPayloadMethod :: Postable a => String -> String -> a -> IO (HistoriedResponse ByteString)
+    """
+    customHistoriedPayloadMethodWith(name, defaults, url, payload)
+
+
+# Piece by piece:
+
+
+def foldGetWith[A](opts: Options, func: (A, bytes) -> IO[A], init: A, url: str) -> IO[A] =
+    """
+    foldGetWith :: Options -> (a -> ByteString -> IO a) -> a -> String -> IO a
+    """
+    prepareGet(opts, url) `bind` foldRequest$(func, init)
+
+
+def foldGet[A](func: (A, bytes) -> IO[A], init: A, url: str) -> IO[A] =
+    """
+    foldGet :: (a -> ByteString -> IO a) -> a -> String -> IO a
+    -- a fold over a response's body as it arrives, so that all of it is never
+    --  in memory
+    """
+    foldGetWith(defaults, func, init, url)
+
+
+def withManager[A](use: Options -> IO[A]) -> IO[A] =
+    """
+    withManager :: (Options -> IO a) -> IO a
+    -- options that share connections
+    """
+    _withManager(defaultManagerSettings, shared => use(defaults._replace(manager=Right(shared))))
+
+
+# JSON:
+
+
+def _is_json(content_type: bytes) -> bool =
+    kind == b"application/json" or kind.startswith(b"application/") and kind.endswith(b"+json") where:
+        kind = content_type.split(b";")[0].strip().lower()
+
+
+def asJSON(tp: T.Any, res: Response[bytes]) -> T.Any =
+    """
+    asJSON :: (MonadThrow m, FromJSON a) => Response ByteString -> m (Response a)
+    -- the response with its body decoded as a type (which is given first), or
+    --  a JSONError if it isn't one, or if the response isn't JSON at all
+    """
+    match _is_json(content_type), eitherDecode(tp, res.responseBody):
+        case (False, _) = throwM(JSONError(f"content type of response is {show(content_type)}"))
+        case (_, Left(err)) = throwM(JSONError(err))
+        case (_, Right(value)) = pure(\fmap(const(value), res))
+    where:
+        content_type = dict(res.responseHeaders[::-1]).get(hContentType, b"unknown")
+
+
+def asValue(res: Response[bytes]) -> T.Any =
+    """
+    asValue :: MonadThrow m => Response ByteString -> m (Response Value)
+    """
+    asJSON(Value, res)
+
+
+# Authentication (for the auth lens):
+
+
+def basicAuth(user: bytes, password: bytes) -> Auth =
+    """
+    basicAuth :: ByteString -> ByteString -> Auth
+    """
+    BasicAuth(user, password)
+
+
+def oauth1Auth(consumer_token: bytes, consumer_secret: bytes, token: bytes, secret: bytes) -> Auth =
+    """
+    oauth1Auth :: ByteString -> ByteString -> ByteString -> ByteString -> Auth
+    -- the application's token and secret, and then the user's (see
+    --  Web.Authenticate.OAuth for how to get those)
+    """
+    OAuth1(consumer_token, consumer_secret, token, secret)
+
+
+def oauth2Bearer(token: bytes) -> Auth =
+    """
+    oauth2Bearer :: ByteString -> Auth
+    """
+    OAuth2Bearer(token)
+
+
+def oauth2Token(token: bytes) -> Auth =
+    """
+    oauth2Token :: ByteString -> Auth
+    -- the kind that GitHub uses
+    """
+    OAuth2Token(token)
+
+
+def awsAuth(version: AWSAuthVersion, key: bytes, secret: bytes) -> Auth =
+    """
+    awsAuth :: AWSAuthVersion -> ByteString -> ByteString -> Auth
+    -- signs requests to Amazon's services, with an access key and its secret;
+    --  the version is AWSv4()
+    """
+    AWSAuth(version, key, secret, nothing)
+
+
+def awsSessionTokenAuth(version: AWSAuthVersion, key: bytes, secret: bytes, session_token: bytes) -> Auth =
+    """
+    awsSessionTokenAuth :: AWSAuthVersion -> ByteString -> ByteString -> ByteString -> Auth
+    """
+    AWSAuth(version, key, secret, Just(session_token))
+
+
+def awsFullAuth(
+    version: AWSAuthVersion,
+    key: bytes,
+    secret: bytes,
+    session_token: Maybe[bytes],
+    service_and_region: Maybe[(bytes; bytes)],
+) -> Auth =
+    """
+    awsFullAuth :: AWSAuthVersion -> ByteString -> ByteString -> Maybe ByteString -> Maybe (ByteString, ByteString) -> Auth
+    -- for hosts whose names don't say which service and region they're for
+    """
+    AWSFullAuth(version, key, secret, session_token, service_and_region)
+
+
+def httpProxy(host: bytes, port: int) -> Proxy =
+    """
+    httpProxy :: ByteString -> Int -> Proxy
+    """
+    Proxy(host, port)
+
+
+# Parts of a form:
+
+
+def partText(name: str, value: str) -> Part =
+    """
+    partText :: Text -> Text -> Part
+    """
+    partBS(name, value.encode())
+
+
+partString = partText
+
+
+__all__ = [
+    "defaults",
+    "Proxy",
+    "Response",
+    "HistoriedResponse",
+    "Cookie",
+    "Link",
+    "Status",
+    "atto",
+    "atto_",
+    "auth",
+    "checkResponse",
+    "cookie",
+    "cookieDomain",
+    "cookieExpiryTime",
+    "cookieName",
+    "cookiePath",
+    "cookieValue",
+    "cookies",
+    "header",
+    "headers",
+    "hrFinalRequest",
+    "hrFinalResponse",
+    "hrRedirects",
+    "linkParams",
+    "linkURL",
+    "manager",
+    "param",
+    "params",
+    "partContentType",
+    "partFileName",
+    "partGetBody",
+    "partName",
+    "proxy",
+    "redirects",
+    "responseBody",
+    "responseCookie",
+    "responseCookieJar",
+    "responseHeader",
+    "responseHeaders",
+    "responseLink",
+    "responseStatus",
+    "statusCode",
+    "statusMessage",
+    "AWSAuth",
+    "AWSAuthVersion",
+    "AWSFullAuth",
+    "AWSv4",
+    "Auth",
+    "BasicAuth",
+    "FormParam",
+    "JSONError",
+    "OAuth1",
+    "OAuth2Bearer",
+    "OAuth2Token",
+    "Options",
+    "Payload",
+    "Raw",
+    "Part",
+    "partBS",
+    "partFile",
+    "partFileSource",
+    "partLBS",
+    "getWith",
+    "get",
+    "postWith",
+    "post",
+    "putWith",
+    "put",
+    "patchWith",
+    "patch",
+    "headWith",
+    "head_",
+    "optionsWith",
+    "options",
+    "deleteWith",
+    "delete",
+    "customMethodWith",
+    "customMethod",
+    "customPayloadMethodWith",
+    "customPayloadMethod",
+    "customHistoriedMethodWith",
+    "customHistoriedMethod",
+    "customHistoriedPayloadMethodWith",
+    "customHistoriedPayloadMethod",
+    "foldGetWith",
+    "foldGet",
+    "withManager",
+    "asJSON",
+    "asValue",
+    "basicAuth",
+    "oauth1Auth",
+    "oauth2Bearer",
+    "oauth2Token",
+    "awsAuth",
+    "awsSessionTokenAuth",
+    "awsFullAuth",
+    "httpProxy",
+    "partText",
+    "partString",
+]

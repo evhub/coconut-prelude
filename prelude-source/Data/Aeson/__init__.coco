@@ -57,6 +57,7 @@ from prelude.base.instances import defines, method, instance
 from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, Unit, maybe
+from prelude.typevars import TypeForm
 from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts, field_types
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.Aeson.Path import JSONPathElement, _element_path, _key_path
@@ -475,12 +476,12 @@ def encodePretty(x: T.Any, indent: int = 4) -> bytes =
 # Decoding:
 
 
-union Result:
+union Result[A]:
     """
     data Result a = Error String | Success a
     """
     data Error(msg: str)
-    data Success(x: T.Any)
+    data Success(x: A)
 
 
 def _type_name(tp: T.Any) -> str =
@@ -699,7 +700,7 @@ def _both(a: Either, b: Either) -> Either =
     a if a `isinstance` Left else b if b `isinstance` Left else Right((a.x, b.x))
 
 
-def genericParseJSON(opts: Options, tp: T.Any, v: Value) -> Either =
+def genericParseJSON[A](opts: Options, tp: TypeForm[A], v: Value) -> Either[str, A] =
     """
     genericParseJSON :: (Generic a, GFromJSON (Rep a)) => Options -> Value -> Parser a
     -- parses a data type, or a union, as opts say
@@ -737,16 +738,16 @@ def _parse_field(opts: Options, cls: T.Any, tp: T.Any, items: T.Mapping[str, Val
     if name in cls._field_defaults:
         return Right(cls._field_defaults[name])
     if opts.allowOmittedFields and _is_optional(tp):
-        return Right(T.cast(Just[T.Any], omittedField(tp)).x)
+        return Right(T.cast(T.Any, omittedField(tp)).x)
     return Left(f'parsing {cls.__name__} failed, key "{label}" not found')
 
 
-def omittedField(tp: T.Any) -> Maybe =
+def omittedField[A](tp: TypeForm[A]) -> Maybe[A] =
     """
     omittedField :: FromJSON a => Maybe a
     -- what a missing field of type tp is, if it can be missing
     """
-    nothing if not _is_optional(tp) else Just(nothing if type_parts(tp)[0] in (Maybe, Just) else None)
+    nothing if not _is_optional(tp) else Just(T.cast(T.Any, nothing if type_parts(tp)[0] in (Maybe, Just) else None))
 
 
 def _parse_variant(
@@ -819,14 +820,14 @@ def _derive_json[A](opts: Options, tp: A) -> A:
     return tp
 
 
-def fromJSON(tp: T.Any, v: Value) -> Result =
+def fromJSON[A](tp: TypeForm[A], v: Value) -> Result[A] =
     """
     fromJSON :: FromJSON a => Value -> Result a
     """
     _parse(tp, v) |> (r => Success(r.x) if r `isinstance` Right else Error(r.x))
 
 
-def parseJSON(tp: T.Any, v: Value) -> Either =
+def parseJSON[A](tp: TypeForm[A], v: Value) -> Either[str, A] =
     """
     parseJSON :: FromJSON a => Value -> Parser a
     -- here, Right(the result) or Left(an error message)
@@ -857,7 +858,7 @@ def _no_constant(name: str) -> T.NoReturn:
     raise ValueError(f"{name} isn't JSON")
 
 
-def eitherDecode(tp: T.Any, s: bytes | str) -> Either =
+def eitherDecode[A](tp: TypeForm[A], s: bytes | str) -> Either[str, A] =
     """
     eitherDecode :: FromJSON a => ByteString -> Either String a
     """
@@ -869,7 +870,7 @@ def _with_path_prefix(result: Either) -> Either =
     Left("Error in $" + _path_sep(result.x)) if result `isinstance` Left else result
 
 
-def decode(tp: T.Any, s: bytes | str) -> Maybe =
+def decode[A](tp: TypeForm[A], s: bytes | str) -> Maybe[A] =
     """
     decode :: FromJSON a => ByteString -> Maybe a
     """
@@ -923,14 +924,14 @@ def _read_file(path: str) -> bytes:
         return handle.read()
 
 
-def decodeFileStrict(tp: T.Any, path: str) -> IO[Maybe] =
+def decodeFileStrict[A](tp: TypeForm[A], path: str) -> IO[Maybe[A]] =
     """
     decodeFileStrict :: FromJSON a => FilePath -> IO (Maybe a)
     """
     IO(() => decode(tp, _read_file(path)))
 
 
-def eitherDecodeFileStrict(tp: T.Any, path: str) -> IO[Either] =
+def eitherDecodeFileStrict[A](tp: TypeForm[A], path: str) -> IO[Either[str, A]] =
     """
     eitherDecodeFileStrict :: FromJSON a => FilePath -> IO (Either String a)
     """
@@ -1087,7 +1088,7 @@ def explicitParseFieldMaybe_(parser: Value -> Either, obj: T.Mapping[str, Value]
     explicitParseField(parser, obj, key) |> fmap$(Just) if key in obj else Right(nothing)
 
 
-def field(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+def field[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> Either[str, A] =
     """
     (.:) :: FromJSON a => Object -> Key -> Parser a
     -- the key's value, parsed at tp (plain Python by default)
@@ -1095,7 +1096,7 @@ def field(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
     explicitParseField(_parse$(tp), obj, key)
 
 
-def fieldMaybe(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+def fieldMaybe[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> Either[str, Maybe[A]] =
     """
     (.:?) :: FromJSON a => Object -> Key -> Parser (Maybe a)
     -- Nothing if the key is missing or null
@@ -1103,7 +1104,7 @@ def fieldMaybe(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Eithe
     explicitParseFieldMaybe(_parse$(tp), obj, key)
 
 
-def fieldMaybe_(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+def fieldMaybe_[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> Either[str, Maybe[A]] =
     """
     (.:!) :: FromJSON a => Object -> Key -> Parser (Maybe a)
     -- Nothing if the key is missing (a null has to parse as a tp)
@@ -1111,7 +1112,7 @@ def fieldMaybe_(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Eith
     explicitParseFieldMaybe_(_parse$(tp), obj, key)
 
 
-def fieldOmit(obj: T.Mapping[str, Value], key: str, tp: T.Any) -> Either =
+def fieldOmit[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A]) -> Either[str, A] =
     """
     (.:?=) :: FromJSON a => Object -> Key -> Parser a
     -- the omittedField of tp if the key is missing or null

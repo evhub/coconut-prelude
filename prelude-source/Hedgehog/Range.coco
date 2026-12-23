@@ -85,7 +85,7 @@ def constantFrom[A](z: A, x: A, y: A) -> Range[A] =
     Range(z, const((x, y)))
 
 
-def constantBounded(tp: T.Any) -> Range[T.Any] =
+def constantBounded[A <: int](tp: type[A]) -> Range[A] =
     """
     constantBounded :: (Bounded a, Num a) => Range a
     -- all of the type tp, e.g. constantBounded(Int8)
@@ -131,12 +131,12 @@ def linearFracFrom(z: float, x: float, y: float) -> Range[float] =
     _scaled(scaleLinearFrac, z, x, y)
 
 
-def linearBounded(tp: T.Any) -> Range[T.Any] =
+def linearBounded[A <: int](tp: type[A]) -> Range[A] =
     """
     linearBounded :: (Bounded a, Integral a) => Range a
     -- e.g. linearBounded(Word8)
     """
-    linearFrom(tp(0), minBound(tp), maxBound(tp))
+    T.cast(T.Any, linearFrom(tp(0), minBound(tp), maxBound(tp)))
 
 
 def exponential(x: int, y: int) -> Range[int] =
@@ -154,11 +154,11 @@ def exponentialFrom(z: int, x: int, y: int) -> Range[int] =
     _scaled(scaleExponential, z, x, y)
 
 
-def exponentialBounded(tp: T.Any) -> Range[T.Any] =
+def exponentialBounded[A <: int](tp: type[A]) -> Range[A] =
     """
     exponentialBounded :: (Bounded a, Integral a) => Range a
     """
-    exponentialFrom(tp(0), minBound(tp), maxBound(tp))
+    T.cast(T.Any, exponentialFrom(tp(0), minBound(tp), maxBound(tp)))
 
 
 def exponentialFloat(x: float, y: float) -> Range[float] =

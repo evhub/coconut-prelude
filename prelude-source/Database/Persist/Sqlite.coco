@@ -1,0 +1,805 @@
+"""
+Database.Persist.Sqlite (the persistent-sqlite package): Persistent, on
+SQLite. This has everything that Database.Persist and Database.Persist.Sql do.
+
+    @entity(unique=[("name",)])
+    data Person(name: str, age: Maybe[int])
+
+    @entity()
+    data BlogPost(title: str, authorId: Key[Person])
+
+    P = entityFields(Person)
+
+    @do
+    async def example() -> SqlPersistT[Unit]:
+        await runMigration(migrateModels([Person, BlogPost]))
+        john = await insert(Person("John Doe", Just(35)))
+        await insert_(Person("Jane Doe", nothing))
+        await insert_(BlogPost("My fr1st p0st", john))
+        await update(john, [P.age =. Just(36)])
+        adults = await selectList(Person, [P.age >=. Just(18)], [Asc(P.name), LimitTo(10)])
+        return liftIO(putStrLn(show(adults)))
+
+    unIO(runSqlite(":memory:", example()))
+
+What a table has in it is up to its type: a Key is a foreign key, and a Maybe
+can be NULL. The keys of rows are integers, unless entity says otherwise.
+"""
+
+import sqlite3 as _sqlite3
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Exception import catchJust
+from prelude.Control.Monad import mapM_
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Data.Acquire import Acquire, mkAcquire
+from prelude.Data.Conduit import ConduitT
+from prelude.Data.Time import showGregorian
+import prelude.Database.SQLite.Simple as _simple
+from prelude.Database.Persist.Sql.Raw import conduitQuery
+from prelude.Database.Persist.PersistValue import _iso, toPersistJSON
+from prelude.Database.Persist import (
+    listToJSON,
+    mapToJSON,
+    derivePersistField,
+    PersistValue,
+    toPersistValue,
+    fromPersistValueError,
+    fromPersistValue,
+    SqlType,
+    sqlType,
+    Key,
+    toSqlKey,
+    fromSqlKey,
+    keyToValues,
+    keyFromValues,
+    Entity,
+    EntityField,
+    EntityFields,
+    entityFields,
+    persistIdField,
+    CascadeAction,
+    FieldDef,
+    UniqueDef,
+    EntityDef,
+    entity,
+    toDatabaseName,
+    entityDef,
+    getEntityKeyFields,
+    keyAndEntityFields,
+    persistFieldDef,
+    toPersistFields,
+    fromPersistValues,
+    fromEntityValues,
+    Unique,
+    unique,
+    persistUniqueKeys,
+    persistUniqueToFieldNames,
+    persistUniqueToValues,
+    PersistFilter,
+    Filter,
+    PersistUpdate,
+    Update,
+    SelectOpt,
+    limitOffsetOrder,
+    PersistException,
+    PersistError,
+    PersistMarshalError,
+    PersistInvalidField,
+    PersistForeignConstraintUnmet,
+    OnlyUniqueException,
+    UpdateException,
+    KeyNotFound,
+    UpsertError,
+    get,
+    getEntity,
+    getJust,
+    getJustEntity,
+    getMany,
+    getBy,
+    existsBy,
+    getByValue,
+    selectList,
+    selectFirst,
+    selectSource,
+    selectKeysList,
+    selectKeys,
+    \count,
+    exists,
+    belongsTo,
+    belongsToJust,
+    insert,
+    insert_,
+    insertMany,
+    insertMany_,
+    insertEntityMany,
+    insertKey,
+    insertEntity,
+    insertRecord,
+    insertUnique,
+    insertUniqueEntity,
+    insertBy,
+    replace,
+    update,
+    updateGet,
+    updateWhere,
+    updateWhereCount,
+    delete,
+    deleteBy,
+    deleteWhere,
+    deleteWhereCount,
+    repsert,
+    repsertMany,
+    upsert,
+    upsertBy,
+    putMany,
+    onlyUnique,
+    checkUnique,
+    checkUniqueUpdateable,
+    replaceUnique,
+)  # NOQA (re-exported)
+from prelude.Database.Persist import operator ==., operator !=., operator <., operator <=., operator >., operator >=., operator <-., operator /<-., operator ||., operator =., operator +=., operator -=., operator *=., operator /=.  # NOQA (re-exported)
+from prelude.Database.Persist.Sql import (
+    IsolationLevel,
+    SqlBackend,
+    setConnLogFunc,
+    withBackend,
+    rawExecute,
+    rawExecuteCount,
+    rawQueryRes,
+    rawQuery,
+    Single,
+    rawSql,
+    FilterTablePrefix,
+    filterClause,
+    filterClauseWithVals,
+    showSqlFilter,
+    orderClause,
+    decorateSQLWithLimitOffset,
+    PersistUnsafeMigrationException,
+    migrate,
+    migrateModels,
+    reportError,
+    reportErrors,
+    addMigration,
+    addMigrations,
+    runSqlCommand,
+    parseMigration,
+    getMigration,
+    showMigration,
+    printMigration,
+    runMigration,
+    runMigrationQuiet,
+    runMigrationSilent,
+    runMigrationUnsafe,
+    runMigrationUnsafeQuiet,
+    runSqlConn,
+    runSqlConnWithIsolation,
+    runSqlPool,
+    runSqlPoolWithIsolation,
+    runSqlPoolNoTransaction,
+    runSqlPersistMPool,
+    runSqlPersistM,
+    withSqlConn,
+    createSqlPool,
+    withSqlPool,
+    transactionSave,
+    transactionUndo,
+)  # NOQA (re-exported)
+from prelude.Database.Persist import (
+    PersistText,
+    PersistByteString,
+    PersistInt64,
+    PersistDouble,
+    PersistRational,
+    PersistBool,
+    PersistDay,
+    PersistTimeOfDay,
+    PersistUTCTime,
+    PersistNull,
+    PersistList,
+    PersistMap,
+    SqlString,
+    SqlInt32,
+    SqlInt64,
+    SqlReal,
+    SqlNumeric,
+    SqlBool,
+    SqlDay,
+    SqlTime,
+    SqlDayTime,
+    SqlBlob,
+    SqlOther,
+    Cascade,
+    Restrict,
+    SetNull,
+    SetDefault,
+    Eq,
+    Ne,
+    Gt,
+    Lt,
+    Ge,
+    Le,
+    In,
+    NotIn,
+    BackendSpecificFilter,
+    FieldFilter,
+    FilterAnd,
+    FilterOr,
+    Assign,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Asc,
+    Desc,
+    OffsetBy,
+    LimitTo,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.Sql import (
+    Row,
+    CautiousMigration,
+    SqlPersistT,
+    ReadUncommitted,
+    ReadCommitted,
+    RepeatableRead,
+    Serializable,
+    PrefixTableName,
+    PrefixExcluded,
+    Migration,
+    ConnectionPool,
+)  # NOQA (re-exported)
+from prelude.Database.Persist import (
+    fieldLens,
+    insertUnique_,
+)  # NOQA (re-exported)
+
+
+# Values:
+
+
+case def _to_sqlite:
+    """A value as sqlite3 takes them."""
+    type(x: PersistValue) -> T.Any
+    case(PersistBool(x)) = int(x)
+    case(PersistDay(day)) = showGregorian(day)
+    case(PersistTimeOfDay(time)) = show(time)
+    case(PersistUTCTime(time)) = _iso(time)
+    case(PersistRational(r)) = show(r)
+    case(PersistNull()) = None
+    case(x `isinstance` (PersistList, PersistMap)) = toPersistJSON(x)
+    case(x) = x[0]
+
+
+_from_sqlite = {
+    int: PersistInt64, float: PersistDouble, str: PersistText, bytes: PersistByteString, type(None): _ => PersistNull()
+}
+
+
+def _row(row: T.Tuple[T.Any, ...]) -> Row = [_from_sqlite[type(x)](x) for x in row]
+
+
+# Tables:
+
+
+def _escape(name: str) -> str = '"' + name.replace('"', '""') + '"'
+
+
+case def showSqlType:
+    """
+    showSqlType :: SqlType -> Text
+    """
+    type(tp: SqlType) -> str
+    case(SqlString()) = "VARCHAR"
+    case(tp `isinstance` (SqlInt32, SqlInt64)) = "INTEGER"
+    case(SqlReal()) = "REAL"
+    case(SqlNumeric(precision, scale)) = f"NUMERIC({precision},{scale})"
+    case(SqlDay()) = "DATE"
+    case(SqlTime()) = "TIME"
+    case(SqlDayTime()) = "TIMESTAMP"
+    case(SqlBlob()) = "BLOB"
+    case(SqlBool()) = "BOOLEAN"
+    case(SqlOther(name)) = name
+    case(tp) = str(tp)
+
+
+case def _cascade_sql:
+    type(event: str, action: Maybe[CascadeAction]) -> str
+    case(_, Nothing()) = ""
+    case(event, Just(Cascade())) = f" ON {event} CASCADE"
+    case(event, Just(Restrict())) = f" ON {event} RESTRICT"
+    case(event, Just(SetNull())) = f" ON {event} SET NULL"
+    case(event, Just(SetDefault())) = f" ON {event} SET DEFAULT"
+
+
+def _default_sql(field: FieldDef) -> str = (
+    f" DEFAULT {field.fieldDefault.x}" if field.fieldDefault `isinstance` Just else ""
+)
+
+
+def _column_sql(field: FieldDef, temporary: bool) -> str =
+    reference = (
+        f" REFERENCES {_escape(entityDef(field.fieldReference.x).entityDB)}"
+        + _cascade_sql("DELETE", field.fieldOnDelete)
+        + _cascade_sql("UPDATE", field.fieldOnUpdate)
+    ) if field.fieldReference `isinstance` Just and not temporary else ""
+    null = " NULL" if field.fieldNullable else " NOT NULL"
+    f"{_escape(field.fieldDB)} {showSqlType(field.fieldSqlType)}{null}{_default_sql(field)}{reference}"
+
+
+def _unique_sql(found: UniqueDef) -> str =
+    columns = ",".join(_escape(name) for _, name in found.uniqueFields)
+    f"CONSTRAINT {_escape(found.uniqueDBName)} UNIQUE ({columns})"
+
+
+def _create_table(definition: EntityDef, name: str, temporary: bool = False) -> str =
+    match definition.entityId:
+        case Just(field) = _table_sql([f"{_escape(field.fieldDB)} {showSqlType(field.fieldSqlType)} PRIMARY KEY{_default_sql(field)}", *columns])
+        case Nothing() = _table_sql([*columns, f"PRIMARY KEY ({keys})"])
+    where:
+        columns = [_column_sql(field, temporary) for field in definition.entityFields]
+        keys = ",".join(_escape(field.fieldDB) for field in definition.entityPrimary)
+
+        def _table_sql(parts: T.List[str]) -> str =
+            f"CREATE{' TEMP' if temporary else ''} TABLE {_escape(name)}({rows})" where:
+                rows = ",".join(parts + list(map(_unique_sql, definition.entityUniques)))
+
+
+def _migration(conn: _sqlite3.Connection, definition: EntityDef) -> CautiousMigration =
+    """What makes a table be as its definition says, by comparing it with how it was made."""
+    table = definition.entityDB
+    new_sql = _create_table(definition, table)
+    match conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+        case None = [(False, new_sql)]
+        case (==new_sql,) = []
+        case _ = _copy_table(conn, definition, new_sql)
+
+
+def _copy_table(conn: _sqlite3.Connection, definition: EntityDef, new_sql: str) -> CautiousMigration =
+    """SQLite can't change most of a table, so this copies it, makes it again, and copies it back."""
+    table, backup = _escape(definition.entityDB), _escape(definition.entityDB + "_backup")
+    old = [row[1] for row in conn.execute(f"PRAGMA table_info({table})")]
+    new = [field.fieldDB for field in keyAndEntityFields(definition)]
+    names = ",".join(_escape(name) for name in new if name in old)
+    all_names = ",".join(map(_escape, new))
+    lost = [name for name in old if name not in new and name not in definition.entitySafeToRemove]
+    [
+        (False, "PRAGMA defer_foreign_keys = ON"),
+        (False, _create_table(definition._replace(entityUniques=()), definition.entityDB + "_backup", True)),
+        (False, f"INSERT INTO {backup}({names}) SELECT {names} FROM {table}"),
+        (bool(lost) or _would_cascade(conn, definition.entityDB), f"DROP TABLE {table}"),
+        (False, new_sql),
+        (False, f"INSERT INTO {table}({all_names}) SELECT {all_names} FROM {backup}"),
+        (False, f"DROP TABLE {backup}"),
+    ]
+
+
+def _would_cascade(conn: _sqlite3.Connection, table: str) -> bool =
+    """Whether dropping a table would change the rows of others that refer to it."""
+    conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1 and any(
+        reference[2] == table and reference[6] not in ("NO ACTION", "RESTRICT")
+        for (other,) in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        for reference in conn.execute(f"PRAGMA foreign_key_list({_escape(other)})")
+    )
+
+
+def _inserted_id(definition: EntityDef) -> str =
+    names = ",".join(_escape(field.fieldDB) for field in getEntityKeyFields(definition))
+    f"SELECT {names} FROM {_escape(definition.entityDB)} WHERE _ROWID_=last_insert_rowid()"
+
+
+# Connections:
+
+
+data SqliteConnectionInfo(
+    sqlConnectionStr: str, walEnabled: bool = True, fkEnabled: bool = True, extraPragmas: T.Tuple[str, ...] = ()
+):
+    """
+    data SqliteConnectionInfo
+      = SqliteConnectionInfo { _sqlConnectionStr :: Text, _walEnabled, _fkEnabled :: Bool, _extraPragmas :: [Text] }
+    -- how to open a database: whether to use write-ahead logging, and to
+    --  check foreign keys. A migration of a table that others refer to with
+    --  onDelete is safe only if they're not checked
+    """
+
+
+def mkSqliteConnectionInfo(path: str) -> SqliteConnectionInfo =
+    """
+    mkSqliteConnectionInfo :: Text -> SqliteConnectionInfo
+    """
+    SqliteConnectionInfo(path)
+
+
+def wrapConnection(conn: _simple.Connection) -> SqlBackend =
+    """
+    wrapConnection :: Connection -> LogFunc -> IO SqlBackend
+    -- a connection of Database.SQLite.Simple's, which can also go on being used itself
+    """
+    SqlBackend(
+        connExecute=(sql, values) => _run(conn, sql, values).__fmap__(cursor => max(cursor.rowcount, 0)),
+        connQuery=(sql, values) => _query(conn, sql, values),
+        connMigrateSql=definition => IO(() => _migration(conn.connectionHandle, definition)),
+        connBegin=level => _begin(conn, level),
+        connCommit=_simple.execute_(conn, "COMMIT"),
+        connRollback=IO(() => conn.connectionHandle.rollback()).__fmap__(const(())),
+        connClose=_simple.close(conn),
+        connEscape=_escape,
+        connInsertedId=_inserted_id,
+        connNoLimit="LIMIT -1",
+        connRDBMS="sqlite",
+        connMaxParams=999,
+        connLogFunc=nothing,
+    )
+
+
+def _run(conn: _simple.Connection, sql: str, values: PersistValue[]) -> IO[_sqlite3.Cursor] =
+    IO(() => conn.connectionHandle.execute(sql, list(map(_to_sqlite, values))))
+
+
+def _query(conn: _simple.Connection, sql: str, values: PersistValue[]) -> Acquire[T.Iterator[Row]] =
+    mkAcquire(_run(conn, sql, values), cursor => IO(() => cursor.close()).__fmap__(const(()))).__fmap__(map$(_row))
+
+
+def _begin(conn: _simple.Connection, level: Maybe[IsolationLevel]) -> IO[Unit] =
+    dirty = level == Just(ReadUncommitted())
+    _simple.execute_(conn, f"PRAGMA read_uncommitted = {int(dirty)}") `seqM` _simple.execute_(conn, "BEGIN")
+
+
+@do
+async def _open(info: SqliteConnectionInfo) -> IO[SqlBackend]:
+    conn = await _simple.open(info.sqlConnectionStr)
+    await mapM_(_simple.execute_$(conn), [
+        f"PRAGMA foreign_keys = {'ON' if info.fkEnabled else 'OFF'}",
+        *(["PRAGMA journal_mode = WAL"] if info.walEnabled else []),
+        *info.extraPragmas,
+    ])
+    return IO.__pure__(wrapConnection(conn))
+
+
+def retryOnBusy(action: T.Any) -> T.Any =
+    """
+    retryOnBusy :: (MonadUnliftIO m, MonadLoggerIO m) => m a -> m a
+    -- does something again while another connection is using the database,
+    --  waiting for longer each time, up to a second, and 20 times at most
+    """
+    withRunInIO(run => _retrying(run(action), 20, 1000))
+
+
+def _retrying(io: IO[T.Any], left: int, delay: int) -> IO[T.Any] =
+    catchJust(
+        (exc => Just(()) if left > 0 and _is_busy(exc) else nothing),
+        io,
+        _ => threadDelay(delay) `seqM` _retrying(io, left - 1, min(2 * delay, 10**6)),
+    )
+
+
+def _is_busy(exc: BaseException) -> bool = exc `isinstance` _sqlite3.OperationalError and "is locked" in str(exc)
+
+
+#: waitForDatabase :: (MonadUnliftIO m, MonadLoggerIO m) => ReaderT backend m ()
+#: -- waits until the database can be used
+waitForDatabase: SqlPersistT[Unit] = retryOnBusy(rawExecute("SELECT 42", []))
+
+
+data ForeignKeyViolation(foreignKeyTable: str, foreignKeyColumn: str, foreignKeyRowId: int):
+    """
+    data ForeignKeyViolation = ForeignKeyViolation { foreignKeyTable, foreignKeyColumn :: Text, foreignKeyRowId :: Int64 }
+    -- a row that refers to one that isn't there
+    """
+
+
+#: checkForeignKeys :: MonadResource m => ConduitM () ForeignKeyViolation m ()
+#: -- the rows that refer to ones that aren't there, which there can be if fkEnabled was False
+checkForeignKeys: ConduitT[T.Any, ForeignKeyViolation, Unit] = conduitQuery(
+    (def (row: T.Any) => Right(ForeignKeyViolation(row[1][0], row[2][0], row[0][0]))),
+    _ => (
+        'SELECT origin.rowid, origin."table", group_concat(foreignkeys."from") FROM pragma_foreign_key_check() AS origin '
+        + 'INNER JOIN pragma_foreign_key_list(origin."table") AS foreignkeys '
+        + 'ON origin.fkid = foreignkeys.id AND origin.parent = foreignkeys."table" GROUP BY origin."table", origin.rowid',
+        [],
+    ),
+)
+
+
+def withSqliteConn[A](path: str, use: SqlBackend -> IO[A]) -> IO[A] =
+    """
+    withSqliteConn :: (MonadUnliftIO m, MonadLoggerIO m) => Text -> (SqlBackend -> m a) -> m a
+    -- ":memory:" is a new database that's only in memory
+    """
+    withSqliteConnInfo(mkSqliteConnectionInfo(path), use)
+
+
+def withSqliteConnInfo[A](info: SqliteConnectionInfo, use: SqlBackend -> IO[A]) -> IO[A] =
+    """
+    withSqliteConnInfo :: SqliteConnectionInfo -> (SqlBackend -> m a) -> m a
+    """
+    withSqlConn(_open(info), use)
+
+
+def createSqlitePool(path: str, size: int) -> IO[ConnectionPool] =
+    """
+    createSqlitePool :: (MonadLoggerIO m, MonadUnliftIO m) => Text -> Int -> m (Pool SqlBackend)
+    -- each connection to ":memory:" would have a database of its own, so use
+    --  at most one for that
+    """
+    createSqlitePoolFromInfo(mkSqliteConnectionInfo(path), size)
+
+
+def createSqlitePoolFromInfo(info: SqliteConnectionInfo, size: int) -> IO[ConnectionPool] =
+    """
+    createSqlitePoolFromInfo :: SqliteConnectionInfo -> Int -> m (Pool SqlBackend)
+    """
+    createSqlPool(_open(info), size)
+
+
+def withSqlitePool[A](path: str, size: int, use: ConnectionPool -> IO[A]) -> IO[A] =
+    """
+    withSqlitePool :: (MonadUnliftIO m, MonadLoggerIO m) => Text -> Int -> (Pool SqlBackend -> m a) -> m a
+    """
+    withSqlitePoolInfo(mkSqliteConnectionInfo(path), size, use)
+
+
+def withSqlitePoolInfo[A](info: SqliteConnectionInfo, size: int, use: ConnectionPool -> IO[A]) -> IO[A] =
+    """
+    withSqlitePoolInfo :: SqliteConnectionInfo -> Int -> (Pool SqlBackend -> m a) -> m a
+    """
+    withSqlPool(_open(info), size, use)
+
+
+def runSqlite[A](path: str, action: SqlPersistT[A]) -> IO[A] =
+    """
+    runSqlite :: MonadUnliftIO m => Text -> ReaderT SqlBackend (NoLoggingT (ResourceT m)) a -> m a
+    -- opens a database, and runs an action in a transaction
+    """
+    withSqliteConn(path, runSqlConn$(action))
+
+
+def runSqliteInfo[A](info: SqliteConnectionInfo, action: SqlPersistT[A]) -> IO[A] =
+    """
+    runSqliteInfo :: SqliteConnectionInfo -> ReaderT SqlBackend (NoLoggingT (ResourceT m)) a -> m a
+    """
+    withSqliteConnInfo(info, runSqlConn$(action))
+
+
+__all__ = [
+    "retryOnBusy",
+    "waitForDatabase",
+    "ForeignKeyViolation",
+    "checkForeignKeys",
+    "showSqlType",
+    "SqliteConnectionInfo",
+    "mkSqliteConnectionInfo",
+    "wrapConnection",
+    "withSqliteConn",
+    "withSqliteConnInfo",
+    "createSqlitePool",
+    "createSqlitePoolFromInfo",
+    "withSqlitePool",
+    "withSqlitePoolInfo",
+    "runSqlite",
+    "runSqliteInfo",
+    "listToJSON",
+    "mapToJSON",
+    "derivePersistField",
+    "PersistValue",
+    "toPersistValue",
+    "fromPersistValueError",
+    "fromPersistValue",
+    "SqlType",
+    "sqlType",
+    "Key",
+    "toSqlKey",
+    "fromSqlKey",
+    "keyToValues",
+    "keyFromValues",
+    "Entity",
+    "EntityField",
+    "EntityFields",
+    "entityFields",
+    "persistIdField",
+    "CascadeAction",
+    "FieldDef",
+    "UniqueDef",
+    "EntityDef",
+    "entity",
+    "toDatabaseName",
+    "entityDef",
+    "getEntityKeyFields",
+    "keyAndEntityFields",
+    "persistFieldDef",
+    "toPersistFields",
+    "fromPersistValues",
+    "fromEntityValues",
+    "Unique",
+    "unique",
+    "persistUniqueKeys",
+    "persistUniqueToFieldNames",
+    "persistUniqueToValues",
+    "PersistFilter",
+    "Filter",
+    "PersistUpdate",
+    "Update",
+    "SelectOpt",
+    "limitOffsetOrder",
+    "PersistException",
+    "PersistError",
+    "PersistMarshalError",
+    "PersistInvalidField",
+    "PersistForeignConstraintUnmet",
+    "OnlyUniqueException",
+    "UpdateException",
+    "KeyNotFound",
+    "UpsertError",
+    "get",
+    "getEntity",
+    "getJust",
+    "getJustEntity",
+    "getMany",
+    "getBy",
+    "existsBy",
+    "getByValue",
+    "selectList",
+    "selectFirst",
+    "selectSource",
+    "selectKeysList",
+    "selectKeys",
+    "count",
+    "exists",
+    "belongsTo",
+    "belongsToJust",
+    "insert",
+    "insert_",
+    "insertMany",
+    "insertMany_",
+    "insertEntityMany",
+    "insertKey",
+    "insertEntity",
+    "insertRecord",
+    "insertUnique",
+    "insertUniqueEntity",
+    "insertBy",
+    "replace",
+    "update",
+    "updateGet",
+    "updateWhere",
+    "updateWhereCount",
+    "delete",
+    "deleteBy",
+    "deleteWhere",
+    "deleteWhereCount",
+    "repsert",
+    "repsertMany",
+    "upsert",
+    "upsertBy",
+    "putMany",
+    "onlyUnique",
+    "checkUnique",
+    "checkUniqueUpdateable",
+    "replaceUnique",
+    "IsolationLevel",
+    "SqlBackend",
+    "setConnLogFunc",
+    "withBackend",
+    "rawExecute",
+    "rawExecuteCount",
+    "rawQueryRes",
+    "rawQuery",
+    "Single",
+    "rawSql",
+    "FilterTablePrefix",
+    "filterClause",
+    "filterClauseWithVals",
+    "showSqlFilter",
+    "orderClause",
+    "decorateSQLWithLimitOffset",
+    "PersistUnsafeMigrationException",
+    "migrate",
+    "migrateModels",
+    "reportError",
+    "reportErrors",
+    "addMigration",
+    "addMigrations",
+    "runSqlCommand",
+    "parseMigration",
+    "getMigration",
+    "showMigration",
+    "printMigration",
+    "runMigration",
+    "runMigrationQuiet",
+    "runMigrationSilent",
+    "runMigrationUnsafe",
+    "runMigrationUnsafeQuiet",
+    "runSqlConn",
+    "runSqlConnWithIsolation",
+    "runSqlPool",
+    "runSqlPoolWithIsolation",
+    "runSqlPoolNoTransaction",
+    "runSqlPersistMPool",
+    "runSqlPersistM",
+    "withSqlConn",
+    "createSqlPool",
+    "withSqlPool",
+    "transactionSave",
+    "transactionUndo",
+    (==.).__name__,
+    (!=.).__name__,
+    (<.).__name__,
+    (<=.).__name__,
+    (>.).__name__,
+    (>=.).__name__,
+    (<-.).__name__,
+    (/<-.).__name__,
+    (||.).__name__,
+    (=.).__name__,
+    (+=.).__name__,
+    (-=.).__name__,
+    (*=.).__name__,
+    (/=.).__name__,
+    "PersistText",
+    "PersistByteString",
+    "PersistInt64",
+    "PersistDouble",
+    "PersistRational",
+    "PersistBool",
+    "PersistDay",
+    "PersistTimeOfDay",
+    "PersistUTCTime",
+    "PersistNull",
+    "PersistList",
+    "PersistMap",
+    "SqlString",
+    "SqlInt32",
+    "SqlInt64",
+    "SqlReal",
+    "SqlNumeric",
+    "SqlBool",
+    "SqlDay",
+    "SqlTime",
+    "SqlDayTime",
+    "SqlBlob",
+    "SqlOther",
+    "Cascade",
+    "Restrict",
+    "SetNull",
+    "SetDefault",
+    "Eq",
+    "Ne",
+    "Gt",
+    "Lt",
+    "Ge",
+    "Le",
+    "In",
+    "NotIn",
+    "BackendSpecificFilter",
+    "FieldFilter",
+    "FilterAnd",
+    "FilterOr",
+    "Assign",
+    "Add",
+    "Subtract",
+    "Multiply",
+    "Divide",
+    "Asc",
+    "Desc",
+    "OffsetBy",
+    "LimitTo",
+    "Row",
+    "CautiousMigration",
+    "SqlPersistT",
+    "ReadUncommitted",
+    "ReadCommitted",
+    "RepeatableRead",
+    "Serializable",
+    "PrefixTableName",
+    "PrefixExcluded",
+    "Migration",
+    "ConnectionPool",
+    "fieldLens",
+    "insertUnique_",
+]

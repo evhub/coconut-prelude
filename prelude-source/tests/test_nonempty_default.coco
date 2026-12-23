@@ -132,16 +132,14 @@ class _DefaultCelsius:
 
 
 type Pair = (int; str[])
-type Function = int -> Maybe[int]
-type Optional = int?
-type IntMap = T.Mapping[str, int]
 
 
 def test_default() -> None:
-    assert [def_(tp) for tp in (int, float, str, bool, bytes, Ordering, Maybe[int], T.List[int], Centi, Product[int])] == [
-        0, 0.0, "", False, b"", EQ(), nothing, [], Centi(0), Product(1)
-    ]
-    assert (def_(Pair), def_(Function)(3), def_(Optional), def_(IntMap)) == ((0, []), nothing, None, {})
+    types: T.List[T.Any] = [int, float, str, bool, bytes, Ordering, Maybe[int], T.List[int], Centi, Product[int]]
+    assert [def_(tp) for tp in types] == [0, 0.0, "", False, b"", EQ(), nothing, [], Centi(0), Product(1)]
+    assert (def_(Pair), def_(type int -> Maybe[int])(3), def_(type int?), def_(T.Mapping[str, int])) == (
+        (0, []), nothing, None, {}
+    )
     assert def_(Options) == Options(0, nothing, [], True)
     assert def_(Options)._replace(width=80).width == 80
     assert (def_(Box[str]), def_(Port), def_(Celsius).degrees) == (Box("", []), Port(80), 20)

@@ -1,0 +1,486 @@
+"""
+Database.Persist.PersistValue: what's in the columns of a database, and how
+Haskell's values are converted to it and back (Database.Persist.Class's
+PersistField, and Database.Persist.Sql's PersistFieldSql).
+
+Text, bytes, numbers, bools, times, a Key, and a Maybe (or T | None) of one
+have columns of their own kinds. A newtype is what's in it, and a union whose
+constructors have no fields is the name of one. Lists, tuples, sets, and maps
+with text keys are JSON, as is a data type with one constructor, which is a
+map of its fields. For anything else, define __toPersistValue__(self), and the
+static __fromPersistValue__(value, *args) and __sqlType__(*args), or use
+derivePersistField to store what show gives.
+"""
+
+import base64 as _base64
+import binascii as _binascii
+import typing as T
+from collections import abc as _abc
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import asTypeOf, noInstance, _is_plain_tuple
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.Text.Read import readEither
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
+from prelude.Control.Monad import mapM
+from prelude.Data.Aeson import Array, Object, Value, eitherDecode, encode, toJSON
+from prelude.Data.Time import Day, TimeOfDay, UTCTime, defaultTimeLocale, formatTime, parseTimeM
+from prelude.Database.SQLite.Simple.Time import parseDay, parseUTCTime
+from prelude.Numeric.Natural import Natural
+from prelude.typevars import TypeForm
+from prelude.util import deriving, _union_variants, field_types, type_parts
+
+
+union PersistValue:
+    """
+    data PersistValue
+      = PersistText Text | PersistByteString ByteString | PersistInt64 Int64
+      | PersistDouble Double | PersistRational Rational | PersistBool Bool
+      | PersistDay Day | PersistTimeOfDay TimeOfDay | PersistUTCTime UTCTime
+      | PersistNull | PersistList [PersistValue] | PersistMap [(Text, PersistValue)]
+    -- a value in a database
+    """
+    data PersistText(text: str)
+    data PersistByteString(byteString: bytes)
+    data PersistInt64(int64: int)
+    data PersistDouble(double: float)
+    data PersistRational(rational: _Fraction)
+    data PersistBool(boolean: bool)
+    data PersistDay(day: Day)
+    data PersistTimeOfDay(timeOfDay: TimeOfDay)
+    data PersistUTCTime(utcTime: UTCTime)
+    data PersistNull()
+    data PersistList(values: T.Tuple[T.Any, ...])
+    data PersistMap(items: T.Tuple[T.Any, ...])
+    with:
+        def __toJSON__(self) -> Value = _to_json(self)
+
+
+# (JSON has fewer types, so the first letter of a text says which one it was)
+case def _to_json:
+    type(x: PersistValue) -> Value
+    case(PersistText(text)) = toJSON("s" + text)
+    case(PersistByteString(bs)) = toJSON("b" + _base64.b64encode(bs).decode())
+    case(PersistRational(r)) = toJSON("r" + show(r))
+    case(PersistDay(day)) = toJSON("d" + show(day))
+    case(PersistTimeOfDay(time)) = toJSON("t" + show(time))
+    case(PersistUTCTime(time)) = toJSON("u" + _iso(time))
+    case(PersistNull()) = toJSON(None)
+    case(PersistList(xs)) = Array(tuple(map(_to_json, xs)))
+    case(PersistMap(items)) = Object(frozendict((k, _to_json(x)) for k, x in items))
+    case(x) = toJSON(T.cast(T.Any, x)[0])
+
+
+def _iso(time: UTCTime) -> str = formatTime(defaultTimeLocale, "%Y-%m-%dT%H:%M:%S%Q", time)
+
+
+case def _from_json:
+    """The opposite of _to_json, from what's in the JSON."""
+    type(x: T.Any) -> Either[str, PersistValue]
+    case(None) = Right(PersistNull())
+    case(x `isinstance` bool) = Right(PersistBool(x))
+    case(x `isinstance` int) = Right(PersistInt64(x))
+    case(x `isinstance` str) = _from_tagged(x[:1], x[1:])
+    case(x `isinstance` _abc.Mapping) =
+        values = mapM(_from_json, list(x.values()))
+        either(Left, ys => Right(PersistMap(tuple(zip(x, ys)))), values)
+    case(x `isinstance` _abc.Sequence) = either(Left, ys => Right(PersistList(tuple(ys))), mapM(_from_json, list(x)))
+    case(x) = Right(PersistDouble(float(x)))
+
+
+case def _from_tagged:
+    type(tag: str, text: str) -> Either[str, PersistValue]
+    case("s", text) = Right(PersistText(text))
+    case("b", text) = _base64_decoded(text)
+    case("r", text) = either(Left, PersistRational ..> Right, _rational(text))
+    case("d", text) = either(Left, PersistDay ..> Right, parseDay(text))
+    case("t", text) = either(Left, PersistTimeOfDay ..> Right, _time_of_day(text))
+    case("u", text) = either(Left, PersistUTCTime ..> Right, parseUTCTime(text))
+    case(_, _) = Left("Not a value of Persistent's: it doesn't start with the letter of a type")
+
+
+def _base64_decoded(text: str) -> Either[str, PersistValue]:
+    try:
+        return Right(PersistByteString(_base64.b64decode(text, validate=True)))
+    except _binascii.Error as err:
+        return Left(str(err))
+
+
+def _rational(text: str) -> Either[str, _Fraction]:
+    try:
+        return Right(_Fraction(text.replace(" ", "").replace("%", "/")))
+    except (ValueError, ZeroDivisionError):
+        return Left(f"not a rational number: {text!r}")
+
+
+def _time_of_day(text: str) -> Either[str, TimeOfDay] =
+    (Right(found.x) if found `isinstance` Just else Left(f"not a time of day: {text!r}")) where:
+        found = parseTimeM(TimeOfDay, False, defaultTimeLocale, "%H:%M:%S%Q", text) `asTypeOf` nothing
+
+
+def toPersistJSON(x: PersistValue) -> str =
+    """
+    toJsonText :: PersistValue -> Text
+    -- how lists and maps are stored
+    """
+    encode(_to_json(x)).decode()
+
+
+def fromPersistJSON(text: str) -> Either[str, PersistValue] =
+    """
+    fromJsonText :: Text -> Either Text PersistValue
+    """
+    either(Left, _from_json, eitherDecode(T.Any, text))
+
+
+# Fields, to and from:
+
+
+def _data_type(tp: T.Any) -> bool = tp `isinstance` type and tp `hasattr` "_fields" and not tp `issubclass` Wrapper
+
+
+case def toPersistValue:
+    """
+    toPersistValue :: PersistField a => a -> PersistValue
+    -- overridden by the __toPersistValue__ method
+    """
+    type(x: T.Any) -> PersistValue
+    case(x if x `defines` "__toPersistValue__") = method(x, "__toPersistValue__")()
+    case(x `isinstance` PersistValue) = x
+    case(x if x is None or x `isinstance` Nothing) = PersistNull()
+    case(Just(x)) = toPersistValue(x)
+    case(x `isinstance` bool) = PersistBool(x)
+    case(x `isinstance` int) = PersistInt64(int(x))
+    case(x `isinstance` float) = PersistDouble(float(x))
+    case(x `isinstance` str) = PersistText(str(x))
+    case(x `isinstance` (bytes, bytearray, memoryview)) = PersistByteString(bytes(x))
+    case(x `isinstance` _Fraction) = PersistRational(x)
+    case(x `isinstance` Day) = PersistDay(x)
+    case(x `isinstance` TimeOfDay) = PersistTimeOfDay(x)
+    case(x `isinstance` UTCTime) = PersistUTCTime(x)
+    case(x `isinstance` Wrapper) = toPersistValue(x.unwrap())
+    case(x `isinstance` _abc.Mapping) = PersistMap(tuple((str(k), toPersistValue(v)) for k, v in x.items()))
+    case(x if x `isinstance` (list, _abc.Set) or _is_plain_tuple(x)) = PersistList(tuple(map(toPersistValue, x)))
+    case(x if _data_type(type(x)) and not x._fields) = PersistText(type(x).__name__)
+    case(x if _data_type(type(x))) = PersistMap(
+        tuple((name, toPersistValue(getattr(x, name))) for name in type(x)._fields)
+    )
+    case(x) = noInstance("PersistField", x)
+
+
+def _type_name(tp: T.Any) -> str = getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")
+
+
+def fromPersistValueError(tp: str, expected: str, received: PersistValue) -> str =
+    """
+    fromPersistValueError :: Text -> Text -> PersistValue -> Text
+    -- the name of a type, what it should come from, and what it was given
+    """
+    (
+        f"Failed to parse Haskell type `{tp}`; expected {expected} from database, but received: {show(received)}. "
+        + "Potential solution: Check that your database schema matches your Persistent model definitions."
+    )
+
+
+type _Parser = PersistValue -> Either[str, T.Any]
+
+
+def fromPersistValue[A](tp: TypeForm[A], value: PersistValue) -> Either[str, A] =
+    """
+    fromPersistValue :: PersistField a => PersistValue -> Either Text a
+    -- overridden by a static __fromPersistValue__(value, *args) method, where
+    --  args are the type's arguments. T.Any is Python's own value
+    """
+    persistParser(tp)(value)
+
+
+def persistParser(tp: T.Any) -> _Parser =
+    """
+    fromPersistValue, once the type is known: what to do for a type is only
+    worked out once, for many values
+    """
+    _parser(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+def _is_subclass(origin: T.Any, cls: T.Any) -> bool = origin `isinstance` type and origin `issubclass` cls
+
+
+def _expecting(tp: T.Any, expected: str, parsers: (T.Any; T.Any -> Either[str, T.Any])[]) -> _Parser =
+    """A parser of the kinds of values that are given, each with what to do with it."""
+    value => next(
+        (parse(T.cast(T.Any, value)[0]) for kind, parse in parsers if value `isinstance` kind),
+        Left(fromPersistValueError(_type_name(tp), expected, value)),
+    )
+
+
+def _made(tp: T.Any) -> T.Any -> Either[str, T.Any] =
+    """Makes one of a subclass of a type of Python's, which may refuse."""
+    x => (
+        either(err => Left(f"{_type_name(tp)}: {err}"), Right, safe_call(tp, x) |> _as_either)
+    )
+
+
+def _as_either(result: Expected[T.Any]) -> Either[T.Any, T.Any] =
+    Left(result.error) if result.error is not None else Right(result.result)
+
+
+def _decoded(bs: bytes) -> Either[str, str]:
+    try:
+        return Right(bs.decode())
+    except UnicodeDecodeError as err:
+        return Left(str(err))
+
+
+case def _parser:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> _Parser
+    case(origin, args, _ if origin `defines` "__fromPersistValue__") = (
+        value => method(origin, "__fromPersistValue__")(value, *args)
+    )
+    case(origin, _, _ if origin in (T.Any, object)) = value => Right(_plain(value))
+    case(==PersistValue, _, _) = Right
+    case(origin, _, _ if origin is None or origin is type(None)) = _expecting(origin, "null", [(PersistNull, Right)])
+    case(origin, _, _ if origin `_is_subclass` bool) = (
+        _expecting(bool, "boolean or integer", [(PersistBool, Right), (PersistInt64, n => Right(n != 0))])
+    )
+    case(origin, _, _ if origin `_is_subclass` int) = _expecting(origin, "integer", [
+        (PersistInt64, _made(origin)),
+        (PersistDouble, (def (x: float) => _made(origin)(int(x)) if x.is_integer() else Left(f"not an integer: {x}"))),
+        (PersistBool, int ..> _made(origin)),
+    ])
+    case(origin, _, _ if origin `_is_subclass` float) = _expecting(
+        origin,
+        "double, rational, or integer",
+        [((PersistDouble, PersistRational, PersistInt64), float ..> _made(origin))]
+    )
+    case(origin, _, _ if origin `_is_subclass` str) = _expecting(origin, "text", [
+        (PersistText, _made(origin)),
+        (PersistByteString, bs => either(Left, _made(origin), _decoded(bs))),
+        ((PersistInt64, PersistDouble), show ..> _made(origin)),
+    ])
+    case(origin, _, _ if origin `_is_subclass` bytes) = _expecting(
+        origin, "bytes", [(PersistByteString, _made(origin)), (PersistText, .encode() ..> _made(origin))]
+    )
+    case(==_Fraction, _, _) = _expecting(_Fraction, "rational, double, integer, or text", [
+        ((PersistRational, PersistInt64, PersistDouble), _made(_Fraction)), (PersistText, _rational)
+    ])
+    case(==Day, _, _) = _expecting(Day, "day or text", [(PersistDay, Right), (PersistText, parseDay)])
+    case(==TimeOfDay, _, _) = (
+        _expecting(TimeOfDay, "time of day or text", [(PersistTimeOfDay, Right), (PersistText, _time_of_day)])
+    )
+    case(==UTCTime, _, _) = (
+        _expecting(UTCTime, "UTC time or text", [(PersistUTCTime, Right), (PersistText, parseUTCTime)])
+    )
+    case(origin, args, _ if origin is Maybe or origin is Just) = _nullable(
+        persistParser(args[0] if args else T.Any), nothing, Just
+    )
+    case(==T.Union, args, _ if type(None) in args) =
+        rest = [arg for arg in args if arg is not type(None)]
+        _nullable(_first_that_fits(rest), None, ident)
+    case(==T.Union, args, _) = _first_that_fits(list(args))
+    case(origin, args, _ if origin `_is_subclass` Wrapper) =
+        inner = persistParser(*field_types(origin, args).values())
+        value => either(Left, origin ..> Right, inner(value))
+    case(origin, args, tp if origin `_is_subclass` tuple and not origin `hasattr` "_fields" and Ellipsis not in args) =
+        parsers = tuple(map(persistParser, args))
+        _of_json(tp, value => _each_of(parsers, value))
+    case(origin, args, tp if origin `_is_subclass` (_abc.Mapping)) =
+        parser = persistParser(args[1] if args else T.Any)
+        make = origin if origin in (dict, frozendict) else frozendict
+        _of_json(tp, value => _map_of(parser, make, value))
+    case(origin, args, tp if origin `_is_subclass` (_abc.Collection) and not origin `hasattr` "_fields") =
+        parser = persistParser(args[0] if args else T.Any)
+        make = _collection_type(origin)
+        _of_json(tp, value => _list_of(parser, make, value))
+    case(origin, _, _ if _is_enumeration(origin)) =
+        names = {tp.__name__: tp for tp in _variants(origin)}
+        _expecting(origin, "text", [
+            (PersistText, name => Right(names[name]()) if name in names else Left(f"not a {origin.__name__}: {name}"))
+        ])
+    case(origin, args, tp if _data_type(origin)) =
+        parsers = {name: persistParser(field_type) for name, field_type in field_types(origin, args).items()}
+        _of_json(tp, value => _record_of(origin, parsers, value))
+    case(origin, _, _):
+        raise TypeError(f"no PersistField instance for {_type_name(origin)}")
+
+
+def _variants(origin: T.Any) -> T.List[T.Any] =
+    list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
+
+
+def _is_enumeration(origin: T.Any) -> bool =
+    origin `isinstance` type and bool(_variants(origin)) and all(tp._fields == () for tp in _variants(origin))
+
+
+case def _collection_type:
+    type(origin: T.Any) -> T.Any
+    case(origin if origin `_is_subclass` tuple) = tuple
+    case(origin if origin `_is_subclass` set) = set
+    case(origin if origin `_is_subclass` _abc.Set) = frozenset
+    case(_) = list
+
+
+case def _plain:
+    """A value as Python's own."""
+    type(value: PersistValue) -> T.Any
+    case(PersistNull()) = None
+    case(PersistList(xs)) = list(map(_plain, xs))
+    case(PersistMap(items)) = {k: _plain(x) for k, x in items}
+    case(value) = T.cast(T.Any, value)[0]
+
+
+def _nullable(parser: _Parser, null: T.Any, just: T.Any -> T.Any) -> _Parser =
+    value => Right(null) if value `isinstance` PersistNull else either(Left, just ..> Right, parser(value))
+
+
+def _first_that_fits(tps: T.List[T.Any]) -> _Parser =
+    value => next((x for x in results(value) if x `isinstance` Right), results(value)[-1]) where:
+        parsers = list(map(persistParser, tps))
+
+        def results(value: PersistValue) -> T.List[Either[str, T.Any]] = [parser(value) for parser in parsers]
+
+
+# (a parser of a list or a map, which a database has as JSON)
+def _of_json(tp: T.Any, parser: PersistValue -> Either[str, T.Any]?) -> _Parser =
+    def parse(value: PersistValue) -> Either[str, T.Any] =
+        parser(value) ?? Left(fromPersistValueError(_type_name(tp), "a list or a map", value))
+
+    value => either(Left, parse, fromPersistJSON(value.text)) if value `isinstance` PersistText else parse(value)
+
+
+def _each_of(parsers: T.Tuple[_Parser, ...], value: PersistValue) -> Either[str, T.Any]? =
+    match value:
+        case PersistList(xs) if len(xs) == len(parsers) = (
+            either(Left, tuple ..> Right, mapM((def ((parser, x)) => parser(x)), list(zip(parsers, xs))))
+        )
+        case _ = None
+
+
+def _list_of(parser: _Parser, make: T.Any, value: PersistValue) -> Either[str, T.Any]? =
+    match value:
+        case PersistNull() = Right(make())
+        case PersistList(xs) = either(Left, make ..> Right, mapM(parser, list(xs)))
+        case _ = None
+
+
+def _map_of(parser: _Parser, make: T.Any, value: PersistValue) -> Either[str, T.Any]? =
+    match value:
+        case PersistNull() = Right(make())
+        case PersistMap(items) = (
+            either(Left, xs => Right(make(zip((k for k, _ in items), xs))), mapM(parser, [x for _, x in items]))
+        )
+        case _ = None
+
+
+def _record_of(origin: T.Any, parsers: T.Mapping[str, _Parser], value: PersistValue) -> Either[str, T.Any]? =
+    match PersistMap(items) in value:
+        known = dict(items)
+        fields = mapM((def ((name, parser)) => parser(known.get(name, PersistNull()))), list(parsers.items()))
+        return either(Left, xs => Right(origin(*xs)), fields)
+    None
+
+
+def derivePersistField[A](tp: A) -> A:
+    """
+    derivePersistField :: String -> Q [Dec]
+    -- a decorator for a type that's stored as the text that show gives, and
+    --  that read reads (it derives Read too, which Haskell has to be told to):
+    --  @derivePersistField
+    --  data Point(x: int, y: int)
+    """
+    deriving("Read")(tp)
+    cls: T.Any = tp
+    cls.__toPersistValue__ = (self => PersistText(show(self)))  # NOQA (defining a class's methods)
+    cls.__fromPersistValue__ = staticmethod((value, *_) => (  # NOQA (defining a class's methods)
+        _expecting(cls, "text", [(PersistText, text => readEither(text, cls))])(value)
+    ))
+    cls.__sqlType__ = staticmethod((*_) => SqlString())  # NOQA (defining a class's methods)
+    return tp
+
+
+# The types of columns:
+
+
+union SqlType:
+    """
+    data SqlType
+      = SqlString | SqlInt32 | SqlInt64 | SqlReal | SqlNumeric Word32 Word32
+      | SqlBool | SqlDay | SqlTime | SqlDayTime | SqlBlob | SqlOther Text
+    """
+    data SqlString()
+    data SqlInt32()
+    data SqlInt64()
+    data SqlReal()
+    data SqlNumeric(precision: int, scale: int)
+    data SqlBool()
+    data SqlDay()
+    data SqlTime()
+    data SqlDayTime()
+    data SqlBlob()
+    data SqlOther(name: str)
+
+
+def sqlType(tp: T.Any) -> SqlType =
+    """
+    sqlType :: PersistFieldSql a => Proxy a -> SqlType
+    -- the type of a column, overridden by a static __sqlType__(*args) method
+    """
+    _sql_type(origin, args) where:
+        origin, args = type_parts(tp)
+
+
+case def _sql_type:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> SqlType
+    case(origin, args if origin `defines` "__sqlType__") = method(origin, "__sqlType__")(*args)
+    case(origin, args if origin is Maybe or origin is Just) = sqlType(args[0] if args else T.Any)
+    case(==T.Union, args) = sqlType(next(arg for arg in args if arg is not type(None)))
+    case(==PersistValue, _) = SqlInt64()
+    case(origin, _ if origin `_is_subclass` bool) = SqlBool()
+    case(origin, _ if origin `_is_subclass` int or origin is Natural) = SqlInt64()
+    case(origin, _ if origin `_is_subclass` float) = SqlReal()
+    case(origin, _ if origin `_is_subclass` bytes) = SqlBlob()
+    case(==_Fraction, _) = SqlNumeric(32, 20)
+    case(==Day, _) = SqlDay()
+    case(==TimeOfDay, _) = SqlTime()
+    case(==UTCTime, _) = SqlDayTime()
+    case(origin, args if origin `_is_subclass` Wrapper) = sqlType(*field_types(origin, args).values())
+    case(_, _) = SqlString()
+
+
+__all__ = [
+    "derivePersistField",
+    "PersistValue",
+    "toPersistJSON",
+    "fromPersistJSON",
+    "toPersistValue",
+    "fromPersistValueError",
+    "fromPersistValue",
+    "persistParser",
+    "SqlType",
+    "sqlType",
+    "PersistText",
+    "PersistByteString",
+    "PersistInt64",
+    "PersistDouble",
+    "PersistRational",
+    "PersistBool",
+    "PersistDay",
+    "PersistTimeOfDay",
+    "PersistUTCTime",
+    "PersistNull",
+    "PersistList",
+    "PersistMap",
+    "SqlString",
+    "SqlInt32",
+    "SqlInt64",
+    "SqlReal",
+    "SqlNumeric",
+    "SqlBool",
+    "SqlDay",
+    "SqlTime",
+    "SqlDayTime",
+    "SqlBlob",
+    "SqlOther",
+]

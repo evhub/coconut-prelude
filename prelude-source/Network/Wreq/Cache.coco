@@ -1,0 +1,229 @@
+"""
+Network.Wreq.Cache: keeps the responses that servers say can be kept.
+
+    @do
+    async def main() -> IO[Unit]:
+        cache = await cacheStore(10)           # for up to 10 responses
+        sesh = await newSession
+        cached = sesh |> seshRun %~ (run => (s, act) => run(s, cache(act)))
+        await S.get(cached, url)
+        return S.get(cached, url)              # doesn't ask the server again
+
+Only a response that says how long it's good for (with Expires, or max-age in
+Cache-Control) is kept, unlike in Haskell, where one that says nothing, or that
+says no-store, is kept forever.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, asTypeOf
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Data.Maybe import fromMaybe, isJust
+from prelude.base.types import Just, Maybe, Nothing, either, maybe, nothing
+from prelude.Data.Attoparsec.ByteString.Char8 import (
+    Parser,
+    char,
+    endOfInput,
+    inClass,
+    option,
+    parseOnly,
+    sepBy1,
+    skipSpace,
+    takeWhile1,
+    \takeWhile,
+)
+from prelude.Data.Cache.LRU import LRU, delete, insert, lookup, newLRU
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import atomicModifyIORef_, newIORef
+from prelude.Data.Time.Clock import UTCTime, addUTCTime, getCurrentTime
+from prelude.Data.Time.Format import defaultTimeLocale, parseTimeM
+from prelude.Network.HTTP.Client import Response
+from prelude.Network.HTTP.Types.Header import HeaderName, hCacheControl, hDate, hExpires, hVary
+from prelude.Network.Wreq.Types import CacheEntry, Req, Run, reqURL
+
+
+# Cache-Control headers:
+
+
+#: type Seconds = Int
+type Seconds = int
+
+
+union CacheResponse:
+    """
+    data CacheResponse age
+        = Public | Private [HeaderName] | NoCache [HeaderName] | NoStore | NoTransform | MustRevalidate
+        | ProxyRevalidate | MaxAge age | SMaxAge age | Extension
+    -- something that a Cache-Control header says
+    """
+    data Public()
+    data Private(headers: HeaderName[])
+    data NoCache(headers: HeaderName[])
+    data NoStore()
+    data NoTransform()
+    data MustRevalidate()
+    data ProxyRevalidate()
+    data MaxAge(age: Seconds)
+    data SMaxAge(age: Seconds)
+    data Extension()
+
+
+case def _directive:
+    type(name: bytes, value: bytes) -> CacheResponse
+    case(b"public", _) = Public()
+    case(b"private", value) = Private(_header_names(value))
+    case(b"no-cache", value) = NoCache(_header_names(value))
+    case(b"no-store", _) = NoStore()
+    case(b"no-transform", _) = NoTransform()
+    case(b"must-revalidate", _) = MustRevalidate()
+    case(b"proxy-revalidate", _) = ProxyRevalidate()
+    case(b"max-age", value if value.isdigit()) = MaxAge(int(value))
+    case(b"s-maxage", value if value.isdigit()) = SMaxAge(int(value))
+    case(_, _) = Extension()
+
+
+def _header_names(value: bytes) -> HeaderName[] = [mk(name.strip()) for name in value.split(b",") if name.strip()]
+
+
+_token: Parser[bytes] = takeWhile1(inClass("!#$%&'*+.^_`|~0-9a-zA-Z-"))
+
+_quoted: Parser[bytes] = char('"').__bind__(_ => takeWhile(.!='"')).__bind__(s => char('"') |> fmap$(_ => s))
+
+_value: Parser[bytes] = (
+    skipSpace
+    .__bind__(_ => char("="))
+    .__bind__(_ => skipSpace)
+    .__bind__(_ => _quoted.__alt__(_token))
+)
+
+
+@do
+async def _one() -> Parser[CacheResponse]:
+    name = await _token
+    value = await option(b"", _value)
+    return skipSpace |> fmap$(_ => _directive(name.lower(), value))
+
+
+#: parseCacheResponse :: Parser [CacheResponse Seconds]
+parseCacheResponse: Parser[CacheResponse[]] = sepBy1(_one(), char(",").__bind__(_ => skipSpace))
+
+
+def _cache_control(header: bytes) -> CacheResponse[] = either(_ => [], ident, parseOnly(whole, header)) where:
+    whole = parseCacheResponse.__bind__(found => endOfInput |> fmap$(_ => found))
+
+
+# What can be kept:
+
+_FORMATS = ("%a, %d %b %Y %H:%M:%S %Z", "%A, %d-%b-%y %H:%M:%S %Z", "%a %b %e %H:%M:%S %Y")
+
+
+def parseDate(s: bytes) -> Maybe[UTCTime] =
+    """
+    parseDate :: ByteString -> Maybe UTCTime
+    -- in any of the ways that HTTP allows
+    """
+    next(filter(isJust, map(parsed, _FORMATS)), nothing) where:
+        def parsed(fmt: str) -> Maybe[UTCTime] =
+            parseTimeM(UTCTime, True, defaultTimeLocale, fmt, s.decode("latin-1")) |> asTypeOf$(?, nothing)
+
+
+_CACHEABLE_STATUSES = frozenset({200, 203, 300, 301, 410})
+_CACHEABLE_METHODS = frozenset({b"GET", b"HEAD", b"OPTIONS"})
+
+
+def _values(name: HeaderName, res: Response[T.Any]) -> T.List[bytes] =
+    [value for key, value in res.responseHeaders if key == name]
+
+
+def _expiration(now: UTCTime, res: Response[T.Any]) -> Maybe[UTCTime] =
+    """When a response stops being good, if it says."""
+    match ages:
+        case _ if any(said `isinstance` (NoStore, NoCache) for said in control) = nothing
+        case [] = next((parseDate(value) for value in _values(hExpires, res)), nothing)
+        case _ = Just(addUTCTime(min(ages), now))
+    where:
+        control = [said for header in _values(hCacheControl, res) for said in _cache_control(header)]
+        ages = [said.age for said in control if said `isinstance` MaxAge]
+
+
+def shouldCache[B](now: UTCTime, req: Req, res: Response[B]) -> Maybe[CacheEntry[B]] =
+    """
+    shouldCache :: UTCTime -> Req -> Response body -> Maybe (CacheEntry body)
+    -- what to keep, if anything, of a response that came at a time
+    """
+    match _expiration(now, res):
+        case Just(expires) if possible and expires > created = Just(CacheEntry(created, Just(expires), res))
+        case _ = nothing
+    where:
+        # (a response with a Vary header might not be the answer to a request with other headers)
+        varies = any(value.strip().lower() != b"accept-encoding" for value in _values(hVary, res))
+        possible = (
+            req.reqRequest.method in _CACHEABLE_METHODS
+            and res.responseStatus.statusCode in _CACHEABLE_STATUSES
+            and not varies
+        )
+        created = fromMaybe(now, next((parseDate(value) for value in _values(hDate, res)), nothing))
+
+
+def validateEntry[B](now: UTCTime, entry: CacheEntry[B]) -> Maybe[Response[B]] =
+    """
+    validateEntry :: UTCTime -> CacheEntry body -> Maybe (Response body)
+    -- the response, unless it's too old
+    """
+    match entry.entryExpires:
+        case Just(expires) if expires <= now = nothing
+        case _ = Just(entry.entryResponse)
+
+
+# Keeping them:
+
+
+type _Key = (bytes; bytes)
+type _Store = LRU[_Key, CacheEntry[T.Any]]
+
+
+def _find(now: UTCTime, key: _Key, store: _Store) -> (_Store; Maybe[Response[T.Any]]) =
+    """The response to a request, if there's one that's still good, dropping it if it isn't."""
+    match maybe(nothing, validateEntry$(now), entry):
+        case Nothing() = (delete(key, store)[0], nothing)
+        case found = (used, found)
+    where:
+        used, entry = lookup(key, store)
+
+
+def cacheStore(capacity: int) -> IO[Run[T.Any] -> Run[T.Any]] =
+    """
+    cacheStore :: Int -> IO (Run body -> Run body)
+    -- changes how requests are run, to keep up to this many of the responses
+    --  that have been used the most recently
+    """
+    newIORef(newLRU(capacity)) |> fmap$(ref => (run => _cached$(ref, run)))
+
+
+@do
+async def _cached(ref: T.Any, run: Run[T.Any], req: Req) -> IO[Response[T.Any]]:
+    key = (req.reqRequest.method, reqURL(req))
+    before = await getCurrentTime
+    found = await atomicModifyIORef_(ref, _find$(before, key))
+    match found:
+        case Just(kept):
+            return IO.__pure__(kept)
+        case Nothing():
+            res = await run(req)
+            after = await getCurrentTime
+            match shouldCache(after, req, res):
+                case Nothing():
+                    return IO.__pure__(res)
+                case Just(entry):
+                    return atomicModifyIORef_(ref, store => (insert(key, entry, store), res))
+
+
+__all__ = [
+    "CacheResponse",
+    "parseCacheResponse",
+    "parseDate",
+    "shouldCache",
+    "validateEntry",
+    "cacheStore",
+]

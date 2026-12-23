@@ -36,6 +36,7 @@ from prelude.Toml.Codec.Di import dimap, dioptional
 from prelude.Toml.Codec.Types import Codec, TomlState, _read, _written
 from prelude.Toml.Type.Key import Key
 from prelude.Validation import Success
+from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts
 
 
@@ -170,7 +171,7 @@ def _is_enumeration(origin: T.Any) -> bool =
         variants = getattr(origin, "__union_variants__", ())
 
 
-def hasCodec(tp: T.Any, name: str | Key) -> Codec[T.Any, T.Any] =
+def hasCodec[A](tp: TypeForm[A], name: str | Key) -> Codec[T.Any, A] =
     """
     hasCodec :: HasCodec a => Key -> TomlCodec a
     """

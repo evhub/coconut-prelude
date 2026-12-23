@@ -42,12 +42,6 @@ data Even(n: int):
 
 
 type Bools = T.List[bool]
-type Table = T.Mapping[bool, int]
-type BoolFunction = bool -> bool
-type BoolOperator = (bool, bool) -> bool
-type Curried = (bool, int) -> int
-type Higher = (bool -> bool) -> bool
-type Constant = () -> bool
 
 
 @pytest.mark.parametrize("depth, tp, expected", [
@@ -69,7 +63,7 @@ type Constant = () -> bool
     (2, Either[bool, int], [Left(True), Right(0), Left(False), Right(1), Right(-1)]),
     (2, T.Optional[bool], [True, None, False]),
     (3, T.FrozenSet[bool], [frozenset(), frozenset([True]), frozenset([False]), frozenset([True, False])]),
-    (3, Table, [{}, {True: 0}, {False: 0}, {True: 1}, {False: 1}, {True: -1}, {False: -1}]),
+    (3, T.Mapping[bool, int], [{}, {True: 0}, {False: 0}, {True: 1}, {False: 1}, {True: -1}, {False: -1}]),
     (3, float, [0.0, 1.0, -1.0, 2.0, 0.5, -2.0, 4.0, 0.25, -0.5, -4.0, -0.25]),
     (2, Fraction, [0, 1, -1]),
     (2, Positive[int], [Positive(1), Positive(2)]),
@@ -82,7 +76,9 @@ type Constant = () -> bool
 def test_values(depth: int, tp: T.Any, expected: T.List[T.Any]) -> None:
     found = listSeries(depth, tp)
     assert found == expected
-    assert list(map(type, found)) == list(map(type, expected)) or tp in (Natural, Word8, Int8, Fraction, Table)
+    assert list(map(type, found)) == list(map(type, expected)) or tp in (
+        Natural, Word8, Int8, Fraction, T.Mapping[bool, int]
+    )
 
 
 def test_recursive() -> None:
@@ -109,7 +105,7 @@ def test_recursive() -> None:
     (2, T.FrozenSet[bool], None, [frozenset(), frozenset([True])]),
 ])
 def test_functions(depth: int, tp: T.Any, size: int?, xs: T.Any$[]) -> None:
-    functions = valuesOf(depth, limit(150, series(T.Callable[[tp], bool])))
+    functions = valuesOf(depth, limit(150, series(T.cast(T.Any, T.Callable)[[tp], bool])))
     tables = {tuple(func(x) for x in xs) for func in functions}
     # (each function is there only once)
     assert size is None or len(functions) == len(tables) == size
@@ -118,21 +114,26 @@ def test_functions(depth: int, tp: T.Any, size: int?, xs: T.Any$[]) -> None:
 
 def test_functions_of_functions() -> None:
     assert (
-        len({(f(True, True), f(True, False), f(False, True), f(False, False)) for f in listSeries(2, BoolOperator)})
+        len(
+            {
+                (f(True, True), f(True, False), f(False, True), f(False, False))
+                for f in listSeries(2, :type (bool, bool) -> bool)
+            }
+        )
         == 16
     )
-    assert len({tuple(h(f) for f in ((not), ident)) for h in listSeries(2, Higher)}) == 4
-    assert [f() for f in listSeries(1, Constant)] == [True, False]
+    assert len({tuple(h(f) for f in ((not), ident)) for h in listSeries(2, :type (bool -> bool) -> bool)}) == 4
+    assert [f() for f in listSeries(1, :type () -> bool)] == [True, False]
 
 
 def test_show_function() -> None:
-    assert listSeries(1, BoolFunction) |> map$(show) |> list == [
+    assert listSeries(1, type bool -> bool) |> map$(show) |> list == [
         "{True->True;False->True}",
         "{True->False;False->True}",
         "{True->True;False->False}",
         "{True->False;False->False}",
     ]
-    assert show(listSeries(1, Curried)[0]) == (
+    assert show(listSeries(1, :type (bool, int) -> int)[0]) == (
         "True->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\nFalse->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\n"
     )
 

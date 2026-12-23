@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bd750a6
+# __coconut_hash__ = 0x5f5ab11a
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Action.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ checks.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1312,7 +1312,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rulesIO)  #399 (line in Coconut
 
 
 if TYPE_CHECKING:  #403 (line in Coconut source)
-    _Todo = _coconut.TypeAliasType("_Todo", 'IORef[T.Tuple[_Batched, ...]]')  #403 (line in Coconut source)
+    _Todo = _coconut.TypeAliasType("_Todo", 'IORef[T.Tuple[_Batched, ...]]')  # type: _coconut.typing.TypeAlias  #403 (line in Coconut source)
 else:  #403 (line in Coconut source)
     _Todo = _coconut_type_alias('_Todo', 'IORef[T.Tuple[_Batched, ...]]', _coconut.globals())  #403 (line in Coconut source)
 

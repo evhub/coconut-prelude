@@ -248,7 +248,7 @@ def isSigned(x: int) -> bool =
     getattr(type(x), "_signed", True)
 
 
-def toIntegralSized(tp: type, x: int) -> Maybe[int] =
+def toIntegralSized[N <: int](tp: type[N], x: int) -> Maybe[N] =
     """
     toIntegralSized :: (Integral a, Integral b, Bits a, Bits b) => a -> Maybe b
     -- toIntegralSized(T, x) is Just(T(x)) if x fits in T (by its minBound

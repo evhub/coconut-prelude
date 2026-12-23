@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe13c6567
+# __coconut_hash__ = 0x3b3417c8
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/tests/test_envy_cache.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -295,113 +295,107 @@ def test_envy_custom(monkeypatch: pytest.MonkeyPatch) -> None:  #82 (line in Coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_envy_custom)  #82 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #97 (line in Coconut source)
-    MaybeInt = _coconut.TypeAliasType("MaybeInt", '_coconut.typing.Optional[int]')  #97 (line in Coconut source)
-else:  #97 (line in Coconut source)
-    MaybeInt = _coconut_type_alias('MaybeInt', '_coconut.typing.Optional[int]', _coconut.globals())  #97 (line in Coconut source)
-
-
-
-def test_vars() -> None:  #100 (line in Coconut source)
-    cases = [("a b", str), (3, int), (-1.5, float), (True, bool), (Just(3), Maybe[int]), (nothing, Maybe[int]), (Sum(2), Sum[int])]  #101 (line in Coconut source)
-    assert [fromVar(tp, toVar(x)) for x, tp in cases] == [Just(x) for x, _ in cases]  #102 (line in Coconut source)
-    assert fromVar(int, "x") == nothing and fromVar(MaybeInt, "") == Just(None) and fromVar(bytes, "a") == Just(b"a")  #103 (line in Coconut source)
+def test_vars() -> None:  #97 (line in Coconut source)
+    cases = [("a b", str), (3, int), (-1.5, float), (True, bool), (Just(3), Maybe[int]), (nothing, Maybe[int]), (Sum(2), Sum[int])]  #98 (line in Coconut source)
+    assert [fromVar(tp, toVar(x)) for x, tp in cases] == [Just(x) for x, _ in cases]  #99 (line in Coconut source)
+    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #100 (line in Coconut source)
+    assert fromVar(int, "x") == nothing and fromVar(_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_0], "") == Just(None) and fromVar(bytes, "a") == Just(b"a")  #100 (line in Coconut source)
 
 
 # Data.Cache:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vars)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vars)  #97 (line in Coconut source)
 
 
-def test_cache() -> None:  #109 (line in Coconut source)
-    cache = unIO(Cache.newCache(nothing))  #110 (line in Coconut source)
-    unIO(Cache.insert(cache, "a", 1))  #111 (line in Coconut source)
-    unIO(Cache.insert_(cache, Just(TimeSpec(100, 0)), "b", 2))  #112 (line in Coconut source)
-    unIO(Cache.insert_(cache, Just(TimeSpec(-1, 0)), "c", 3))  #113 (line in Coconut source)
-    assert unIO(Cache.size(cache)) == 3 and sorted(unIO(Cache.keys(cache))) == ["a", "b", "c"]  #114 (line in Coconut source)
-    assert [unIO(Cache.lookup_(cache, k)) for k in "abcd"] == [Just(1), Just(2), nothing, nothing]  #115 (line in Coconut source)
-    assert unIO(Cache.size(cache)) == 3  #116 (line in Coconut source)
-    assert unIO(Cache.lookup(cache, "c")) == nothing and unIO(Cache.size(cache)) == 2  #117 (line in Coconut source)
-    copied = unIO(Cache.copyCache(cache))  #118 (line in Coconut source)
-    unIO(Cache.delete(cache, "a"))  #119 (line in Coconut source)
-    assert unIO(Cache.lookup(cache, "a")) == nothing and unIO(Cache.lookup(copied, "a")) == Just(1)  #120 (line in Coconut source)
-    unIO(Cache.filterWithKey(lambda k, x: x == 1, copied))  #121 (line in Coconut source)
-    assert unIO(Cache.toList(copied)) == [("a", 1, nothing),]  #122 (line in Coconut source)
-    unIO(Cache.purge(copied))  #123 (line in Coconut source)
-    assert unIO(Cache.size(copied)) == 0  #124 (line in Coconut source)
+def test_cache() -> None:  #106 (line in Coconut source)
+    cache = unIO(Cache.newCache(nothing))  #107 (line in Coconut source)
+    unIO(Cache.insert(cache, "a", 1))  #108 (line in Coconut source)
+    unIO(Cache.insert_(cache, Just(TimeSpec(100, 0)), "b", 2))  #109 (line in Coconut source)
+    unIO(Cache.insert_(cache, Just(TimeSpec(-1, 0)), "c", 3))  #110 (line in Coconut source)
+    assert unIO(Cache.size(cache)) == 3 and sorted(unIO(Cache.keys(cache))) == ["a", "b", "c"]  #111 (line in Coconut source)
+    assert [unIO(Cache.lookup_(cache, k)) for k in "abcd"] == [Just(1), Just(2), nothing, nothing]  #112 (line in Coconut source)
+    assert unIO(Cache.size(cache)) == 3  #113 (line in Coconut source)
+    assert unIO(Cache.lookup(cache, "c")) == nothing and unIO(Cache.size(cache)) == 2  #114 (line in Coconut source)
+    copied = unIO(Cache.copyCache(cache))  #115 (line in Coconut source)
+    unIO(Cache.delete(cache, "a"))  #116 (line in Coconut source)
+    assert unIO(Cache.lookup(cache, "a")) == nothing and unIO(Cache.lookup(copied, "a")) == Just(1)  #117 (line in Coconut source)
+    unIO(Cache.filterWithKey(lambda k, x: x == 1, copied))  #118 (line in Coconut source)
+    assert unIO(Cache.toList(copied)) == [("a", 1, nothing),]  #119 (line in Coconut source)
+    unIO(Cache.purge(copied))  #120 (line in Coconut source)
+    assert unIO(Cache.size(copied)) == 0  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache)  #106 (line in Coconut source)
 
 
-def test_cache_expiration() -> None:  #127 (line in Coconut source)
-    cache = unIO(Cache.newCache(Just(TimeSpec(-1, 0))))  #128 (line in Coconut source)
-    unIO(Cache.insert(cache, "old", 1))  #129 (line in Coconut source)
-    lasting = Cache.setDefaultExpiration(cache, Just(TimeSpec(100, 0)))  #130 (line in Coconut source)
-    before = unIO(getTime(Monotonic()))  #131 (line in Coconut source)
-    unIO(Cache.insert(lasting, "new", 2))  #132 (line in Coconut source)
-    assert Cache.defaultExpiration(cache) == Just(TimeSpec(-1, 0)) and unIO(Cache.size(cache)) == 2  #133 (line in Coconut source)
-    unIO(Cache.purgeExpired(cache))  #134 (line in Coconut source)
-    [(k, x, expiration)] = unIO(Cache.toList(cache))  #135 (line in Coconut source)
-    assert (k, x) == ("new", 2) and (isinstance)(expiration, Just) and expiration.x >= before + TimeSpec(100, 0)  #136 (line in Coconut source)
+def test_cache_expiration() -> None:  #124 (line in Coconut source)
+    cache = unIO(Cache.newCache(Just(TimeSpec(-1, 0))))  #125 (line in Coconut source)
+    unIO(Cache.insert(cache, "old", 1))  #126 (line in Coconut source)
+    lasting = Cache.setDefaultExpiration(cache, Just(TimeSpec(100, 0)))  #127 (line in Coconut source)
+    before = unIO(getTime(Monotonic()))  #128 (line in Coconut source)
+    unIO(Cache.insert(lasting, "new", 2))  #129 (line in Coconut source)
+    assert Cache.defaultExpiration(cache) == Just(TimeSpec(-1, 0)) and unIO(Cache.size(cache)) == 2  #130 (line in Coconut source)
+    unIO(Cache.purgeExpired(cache))  #131 (line in Coconut source)
+    [(k, x, expiration)] = unIO(Cache.toList(cache))  #132 (line in Coconut source)
+    assert (k, x) == ("new", 2) and (isinstance)(expiration, Just) and expiration.x >= before + TimeSpec(100, 0)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache_expiration)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache_expiration)  #124 (line in Coconut source)
 
 
-def test_fetch_with_cache() -> None:  #139 (line in Coconut source)
-    cache = unIO(Cache.newCache(nothing))  #140 (line in Coconut source)
-    fetched: T.List[int] = []  #141 (line in Coconut source)
-    @_coconut_tco  # type: ignore  #142 (line in Coconut source)
-    def _coconut_lambda_0(n: int):  # type: ignore  #142 (line in Coconut source)
-        return _coconut_tail_call_of(IO)(lambda: fetched.append(n) or n * n)  # type: ignore  #142 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  # type: ignore  #142 (line in Coconut source)
+def test_fetch_with_cache() -> None:  #136 (line in Coconut source)
+    cache = unIO(Cache.newCache(nothing))  #137 (line in Coconut source)
+    fetched: T.List[int] = []  #138 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #139 (line in Coconut source)
+    def _coconut_lambda_0(n: int):  # type: ignore  #139 (line in Coconut source)
+        return _coconut_tail_call_of(IO)(lambda: fetched.append(n) or n * n)  # type: ignore  #139 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  # type: ignore  #139 (line in Coconut source)
 
 
 
-    square = _coconut_lambda_0  # type: ignore  #142 (line in Coconut source)
-    assert [unIO(Cache.fetchWithCache(cache, n, square)) for n in (2, 3, 2, 3)] == [4, 9, 4, 9]  #143 (line in Coconut source)
-    assert fetched == [2, 3]  #144 (line in Coconut source)
+    square = _coconut_lambda_0  # type: ignore  #139 (line in Coconut source)
+    assert [unIO(Cache.fetchWithCache(cache, n, square)) for n in (2, 3, 2, 3)] == [4, 9, 4, 9]  #140 (line in Coconut source)
+    assert fetched == [2, 3]  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fetch_with_cache)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fetch_with_cache)  #136 (line in Coconut source)
 
 
-def test_lru() -> None:  #147 (line in Coconut source)
-    items: T.List[(_coconut.typing.Tuple[str, int])] = [("a", 1), ("b", 2), ("c", 3)]  #148 (line in Coconut source)
-    lru = LRU.fromList(3, items)  #149 (line in Coconut source)
-    assert LRU.toList(lru) == [("a", 1), ("b", 2), ("c", 3)] and LRU.maxSize(lru) == 3  #150 (line in Coconut source)
-    used, found = LRU.lookup("c", lru)  #151 (line in Coconut source)
-    assert found == Just(3) and [k for k, _ in LRU.toList(used)] == ["c", "a", "b"]  #152 (line in Coconut source)
-    assert LRU.lookup("z", lru) == (lru, nothing)  #153 (line in Coconut source)
-    full, dropped = LRU.insertInforming("d", 4, used)  #154 (line in Coconut source)
-    assert dropped == Just(("b", 2)) and LRU.toList(full) == [("d", 4), ("c", 3), ("a", 1)]  #155 (line in Coconut source)
-    assert LRU.toList(LRU.insert("a", 0, full)) == [("a", 0), ("d", 4), ("c", 3)]  #156 (line in Coconut source)
-    deleted, gone = LRU.delete("c", full)  #157 (line in Coconut source)
-    assert gone == Just(3) and LRU.size(deleted) == 2 and LRU.delete("c", deleted)[1] == nothing  #158 (line in Coconut source)
-    rest, popped = LRU.pop(deleted)  #159 (line in Coconut source)
-    assert popped == Just(("a", 1)) and LRU.toList(rest) == [("d", 4),]  #160 (line in Coconut source)
-    assert LRU.pop(LRU.newLRU(1))[1] == nothing  #161 (line in Coconut source)
-    assert LRU.size(reduce(lambda m, n: LRU.insert(n, n, m), range(50), LRU.newLRU())) == 50  #162 (line in Coconut source)
-    assert (isinstance)(raised(lambda: LRU.newLRU(0)), ValueError)  #163 (line in Coconut source)
+def test_lru() -> None:  #144 (line in Coconut source)
+    items: T.List[(_coconut.typing.Tuple[str, int])] = [("a", 1), ("b", 2), ("c", 3)]  #145 (line in Coconut source)
+    lru = LRU.fromList(3, items)  #146 (line in Coconut source)
+    assert LRU.toList(lru) == [("a", 1), ("b", 2), ("c", 3)] and LRU.maxSize(lru) == 3  #147 (line in Coconut source)
+    used, found = LRU.lookup("c", lru)  #148 (line in Coconut source)
+    assert found == Just(3) and [k for k, _ in LRU.toList(used)] == ["c", "a", "b"]  #149 (line in Coconut source)
+    assert LRU.lookup("z", lru) == (lru, nothing)  #150 (line in Coconut source)
+    full, dropped = LRU.insertInforming("d", 4, used)  #151 (line in Coconut source)
+    assert dropped == Just(("b", 2)) and LRU.toList(full) == [("d", 4), ("c", 3), ("a", 1)]  #152 (line in Coconut source)
+    assert LRU.toList(LRU.insert("a", 0, full)) == [("a", 0), ("d", 4), ("c", 3)]  #153 (line in Coconut source)
+    deleted, gone = LRU.delete("c", full)  #154 (line in Coconut source)
+    assert gone == Just(3) and LRU.size(deleted) == 2 and LRU.delete("c", deleted)[1] == nothing  #155 (line in Coconut source)
+    rest, popped = LRU.pop(deleted)  #156 (line in Coconut source)
+    assert popped == Just(("a", 1)) and LRU.toList(rest) == [("d", 4),]  #157 (line in Coconut source)
+    assert LRU.pop(LRU.newLRU(1))[1] == nothing  #158 (line in Coconut source)
+    assert LRU.size(reduce(lambda m, n: LRU.insert(n, n, m), range(50), LRU.newLRU())) == 50  #159 (line in Coconut source)
+    assert (isinstance)(raised(lambda: LRU.newLRU(0)), ValueError)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru)  #144 (line in Coconut source)
 
 
-def test_lru_io() -> None:  #166 (line in Coconut source)
-    cache = unIO(LRUIO.newAtomicLRU(2))  #167 (line in Coconut source)
-    unIO(LRUIO.insert("a", 1, cache))  #168 (line in Coconut source)
-    unIO(LRUIO.insert("b", 2, cache))  #169 (line in Coconut source)
-    assert unIO(LRUIO.lookup("a", cache)) == Just(1)  #170 (line in Coconut source)
-    unIO(LRUIO.insert("c", 3, cache))  #171 (line in Coconut source)
-    assert unIO(LRUIO.toList(cache)) == [("c", 3), ("a", 1)] and unIO(LRUIO.lookup("b", cache)) == nothing  #172 (line in Coconut source)
-    assert unIO(LRUIO.maxSize(cache)) == 2 and unIO(LRUIO.size(cache)) == 2  #173 (line in Coconut source)
-    unIO(LRUIO.modifyAtomicLRU(_coconut_partial(LRU.insert, "d", 4), cache))  #174 (line in Coconut source)
-    unIO(LRUIO.modifyAtomicLRU_(_coconut_base_compose(_coconut_partial(LRU.insert, "e", 5), (pure, 0, False)), cache))  #175 (line in Coconut source)
-    assert unIO(LRUIO.delete("e", cache)) == Just(5) and unIO(LRUIO.pop(cache)) == Just(("d", 4))  #176 (line in Coconut source)
-    assert unIO(LRUIO.pop(cache)) == nothing  #177 (line in Coconut source)
-    assert unIO(LRUIO.toList(unIO(LRUIO.fromList(None, [(1, 2), (3, 4)])))) == [(1, 2), (3, 4)]  #178 (line in Coconut source)
+def test_lru_io() -> None:  #163 (line in Coconut source)
+    cache = unIO(LRUIO.newAtomicLRU(2))  #164 (line in Coconut source)
+    unIO(LRUIO.insert("a", 1, cache))  #165 (line in Coconut source)
+    unIO(LRUIO.insert("b", 2, cache))  #166 (line in Coconut source)
+    assert unIO(LRUIO.lookup("a", cache)) == Just(1)  #167 (line in Coconut source)
+    unIO(LRUIO.insert("c", 3, cache))  #168 (line in Coconut source)
+    assert unIO(LRUIO.toList(cache)) == [("c", 3), ("a", 1)] and unIO(LRUIO.lookup("b", cache)) == nothing  #169 (line in Coconut source)
+    assert unIO(LRUIO.maxSize(cache)) == 2 and unIO(LRUIO.size(cache)) == 2  #170 (line in Coconut source)
+    unIO(LRUIO.modifyAtomicLRU(_coconut_partial(LRU.insert, "d", 4), cache))  #171 (line in Coconut source)
+    unIO(LRUIO.modifyAtomicLRU_(_coconut_base_compose(_coconut_partial(LRU.insert, "e", 5), (pure, 0, False)), cache))  #172 (line in Coconut source)
+    assert unIO(LRUIO.delete("e", cache)) == Just(5) and unIO(LRUIO.pop(cache)) == Just(("d", 4))  #173 (line in Coconut source)
+    assert unIO(LRUIO.pop(cache)) == nothing  #174 (line in Coconut source)
+    assert unIO(LRUIO.toList(unIO(LRUIO.fromList(None, [(1, 2), (3, 4)])))) == [(1, 2), (3, 4)]  #175 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru_io)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru_io)  #163 (line in Coconut source)

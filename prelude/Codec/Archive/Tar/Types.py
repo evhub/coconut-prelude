@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70115f78
+# __coconut_hash__ = 0x3b7fed1e
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ prelude.Codec.Archive.Tar and its Entry module re-export.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1100,14 +1100,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromLinkTargetToWindowsPath)  #
 
 
 if TYPE_CHECKING:  #262 (line in Coconut source)
-    EntryContent = _coconut.TypeAliasType("EntryContent", 'GenEntryContent[bytes, LinkTarget]')  #262 (line in Coconut source)
+    EntryContent = _coconut.TypeAliasType("EntryContent", 'GenEntryContent[bytes, LinkTarget]')  # type: _coconut.typing.TypeAlias  #262 (line in Coconut source)
 else:  #262 (line in Coconut source)
     EntryContent = _coconut_type_alias('EntryContent', 'GenEntryContent[bytes, LinkTarget]', _coconut.globals())  #262 (line in Coconut source)
 
 
 #: type Entry = GenEntry ByteString TarPath LinkTarget
 if TYPE_CHECKING:  #265 (line in Coconut source)
-    Entry = _coconut.TypeAliasType("Entry", 'GenEntry[bytes, TarPath, LinkTarget]')  #265 (line in Coconut source)
+    Entry = _coconut.TypeAliasType("Entry", 'GenEntry[bytes, TarPath, LinkTarget]')  # type: _coconut.typing.TypeAlias  #265 (line in Coconut source)
 else:  #265 (line in Coconut source)
     Entry = _coconut_type_alias('Entry', 'GenEntry[bytes, TarPath, LinkTarget]', _coconut.globals())  #265 (line in Coconut source)
 
@@ -1385,7 +1385,7 @@ class Fail(_Entries[_coconut_typevar_X_3, _coconut_typevar_E_3], _coconut.typing
 _coconut_typevar_X_4 = _coconut.typing.TypeVar("_coconut_typevar_X_4", infer_variance=True)  #409 (line in Coconut source)
 _coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #409 (line in Coconut source)
 if TYPE_CHECKING:  #409 (line in Coconut source)
-    GenEntries = _coconut.TypeAliasType("GenEntries", '_coconut.typing.Union[Next[_coconut_typevar_X_4, _coconut_typevar_E_4], Done[_coconut_typevar_X_4, _coconut_typevar_E_4], Fail[_coconut_typevar_X_4, _coconut_typevar_E_4]]', type_params=(_coconut_typevar_X_4, _coconut_typevar_E_4,))  #409 (line in Coconut source)
+    GenEntries = _coconut.TypeAliasType("GenEntries", '_coconut.typing.Union[Next[_coconut_typevar_X_4, _coconut_typevar_E_4], Done[_coconut_typevar_X_4, _coconut_typevar_E_4], Fail[_coconut_typevar_X_4, _coconut_typevar_E_4]]', type_params=(_coconut_typevar_X_4, _coconut_typevar_E_4,))  # type: _coconut.typing.TypeAlias  #409 (line in Coconut source)
 else:  #409 (line in Coconut source)
     GenEntries = _coconut_type_alias('GenEntries', '_coconut.typing.Union[Next[_coconut_typevar_X_4, _coconut_typevar_E_4], Done[_coconut_typevar_X_4, _coconut_typevar_E_4], Fail[_coconut_typevar_X_4, _coconut_typevar_E_4]]', _coconut.globals(), None, None, (_coconut_typevar_X_4, _coconut_typevar_E_4,))  #409 (line in Coconut source)
 
@@ -1654,7 +1654,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_end)  #453 (line in Cocon
 
 _coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #462 (line in Coconut source)
 if TYPE_CHECKING:  #462 (line in Coconut source)
-    Entries = _coconut.TypeAliasType("Entries", 'GenEntries[Entry, _coconut_typevar_E_5]', type_params=(_coconut_typevar_E_5,))  #462 (line in Coconut source)
+    Entries = _coconut.TypeAliasType("Entries", 'GenEntries[Entry, _coconut_typevar_E_5]', type_params=(_coconut_typevar_E_5,))  # type: _coconut.typing.TypeAlias  #462 (line in Coconut source)
 else:  #462 (line in Coconut source)
     Entries = _coconut_type_alias('Entries', 'GenEntries[Entry, _coconut_typevar_E_5]', _coconut.globals(), None, None, (_coconut_typevar_E_5,))  #462 (line in Coconut source)
 

@@ -35,6 +35,7 @@ from prelude.base.classes import mconcat
 from prelude.base.io import IO
 from prelude.base.num import decodeFloat, encodeFloat
 from prelude.base.types import Unit, Maybe, Just, Nothing, nothing, Either, Left, Right
+from prelude.typevars import TypeForm
 from prelude.util import type_parts, field_types, _union_of, _union_variants
 from prelude.Data.Binary.Get import (
     Get,
@@ -189,7 +190,7 @@ def _put_data(fmt: _Format, owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -
 # Decoding:
 
 
-def get(tp: T.Any) -> Get[T.Any] =
+def get[A](tp: TypeForm[A]) -> Get[A] =
     """
     get :: Binary t => Get t
     -- decodes a tp
@@ -317,7 +318,7 @@ def encode(x: T.Any, tp: T.Any = T.Any) -> bytes =
     runPut(put(x, tp))
 
 
-def decode(tp: T.Any, bs: bytes) -> T.Any =
+def decode[A](tp: TypeForm[A], bs: bytes) -> A =
     """
     decode :: Binary a => ByteString -> a
     -- raises an ErrorCall if bs isn't a tp (see decodeOrFail)
@@ -325,7 +326,7 @@ def decode(tp: T.Any, bs: bytes) -> T.Any =
     runGet(get(tp), bs)
 
 
-def decodeOrFail(tp: T.Any, bs: bytes) -> Either[(bytes; int; str), (bytes; int; T.Any)] =
+def decodeOrFail[A](tp: TypeForm[A], bs: bytes) -> Either[(bytes; int; str), (bytes; int; A)] =
     """
     decodeOrFail :: Binary a => ByteString -> Either (ByteString, ByteOffset, String) (ByteString, ByteOffset, a)
     -- the unused input, how much was used, and the error or the result
@@ -340,14 +341,14 @@ def encodeFile(path: str, x: T.Any, tp: T.Any = T.Any) -> IO[Unit] =
     _B.writeFile(path, encode(x, tp))
 
 
-def decodeFile(tp: T.Any, path: str) -> IO[T.Any] =
+def decodeFile[A](tp: TypeForm[A], path: str) -> IO[A] =
     """
     decodeFile :: Binary a => FilePath -> IO a
     """
     _B.readFile(path).__fmap__(decode$(tp))
 
 
-def decodeFileOrFail(tp: T.Any, path: str) -> IO[Either[(int; str), T.Any]] =
+def decodeFileOrFail[A](tp: TypeForm[A], path: str) -> IO[Either[(int; str), A]] =
     """
     decodeFileOrFail :: Binary a => FilePath -> IO (Either (ByteOffset, String) a)
     """

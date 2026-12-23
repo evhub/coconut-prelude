@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef920b16
+# __coconut_hash__ = 0xdb224ab6
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../../prelude-source/Algebra/Graph/Bipartite/AdjacencyMap/Algorithm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,9 +23,9 @@ is, with the smallest set of vertices that all of its edges are at.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -117,7 +117,7 @@ import prelude.Algebra.Graph.AdjacencyMap as _AM  #22 (line in Coconut source)
 #: type OddCycle a = [a]
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    OddCycle = _coconut.TypeAliasType("OddCycle", 'T.List[_coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #26 (line in Coconut source)
+    OddCycle = _coconut.TypeAliasType("OddCycle", 'T.List[_coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
     OddCycle = _coconut_type_alias('OddCycle', 'T.List[_coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #26 (line in Coconut source)
 
@@ -330,7 +330,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_improved)  #99 (line in Coconu
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #132 (line in Coconut source)
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #132 (line in Coconut source)
 if TYPE_CHECKING:  #132 (line in Coconut source)
-    VertexCover = _coconut.TypeAliasType("VertexCover", '(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_8], T.FrozenSet[_coconut_typevar_B_6]])', type_params=(_coconut_typevar_A_8, _coconut_typevar_B_6,))  #132 (line in Coconut source)
+    VertexCover = _coconut.TypeAliasType("VertexCover", '(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_8], T.FrozenSet[_coconut_typevar_B_6]])', type_params=(_coconut_typevar_A_8, _coconut_typevar_B_6,))  # type: _coconut.typing.TypeAlias  #132 (line in Coconut source)
 else:  #132 (line in Coconut source)
     VertexCover = _coconut_type_alias('VertexCover', '(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_8], T.FrozenSet[_coconut_typevar_B_6]])', _coconut.globals(), None, None, (_coconut_typevar_A_8, _coconut_typevar_B_6,))  #132 (line in Coconut source)
 
@@ -339,7 +339,7 @@ else:  #132 (line in Coconut source)
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #135 (line in Coconut source)
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #135 (line in Coconut source)
 if TYPE_CHECKING:  #135 (line in Coconut source)
-    IndependentSet = _coconut.TypeAliasType("IndependentSet", '(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_9], T.FrozenSet[_coconut_typevar_B_7]])', type_params=(_coconut_typevar_A_9, _coconut_typevar_B_7,))  #135 (line in Coconut source)
+    IndependentSet = _coconut.TypeAliasType("IndependentSet", '(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_9], T.FrozenSet[_coconut_typevar_B_7]])', type_params=(_coconut_typevar_A_9, _coconut_typevar_B_7,))  # type: _coconut.typing.TypeAlias  #135 (line in Coconut source)
 else:  #135 (line in Coconut source)
     IndependentSet = _coconut_type_alias('IndependentSet', '(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_9], T.FrozenSet[_coconut_typevar_B_7]])', _coconut.globals(), None, None, (_coconut_typevar_A_9, _coconut_typevar_B_7,))  #135 (line in Coconut source)
 

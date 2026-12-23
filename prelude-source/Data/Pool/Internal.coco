@@ -76,10 +76,13 @@ data Stripe[A](available: int, cache: T.Tuple[Entry[A], ...], queue: T.Tuple[TMV
     """
 
 
-data LocalPool[A](stripeId: int, stripeVar: TVar[Stripe[A]], localConfig: PoolConfig[A]):
+data LocalPool[A](
+    stripeId: int, stripeVar: TVar[Stripe[A]], localConfig: PoolConfig[A], collector: TVar[_threading.Timer?],
+):
     """
     data LocalPool a
-    -- which part of a pool a resource came from
+    -- which part of a pool a resource came from, and the thread that will
+    --  destroy what's in it, if there has been anything
     """
 
     def __repr__(self) -> str = f"<LocalPool {self.stripeId}>"
@@ -108,7 +111,8 @@ async def newPool[A](config: PoolConfig[A]) -> IO[Pool[A]]:
         return throwIO(ValueError(problem))
     base, extra = divmod(config.poolMaxResources, stripes)
     pools = await IO(() => [
-        LocalPool(n + 1, unIO(newTVarIO(Stripe(base + int(n < extra), (), ()))), config) for n in range(stripes)
+        LocalPool(n + 1, unIO(newTVarIO(Stripe(base + int(n < extra), (), ()))), config, unIO(newTVarIO(None)))
+        for n in range(stripes)
     ])
     return pure(Pool(config, pools))
 
@@ -251,23 +255,21 @@ case def _signal:
 
 
 @do
-async def _release(local: LocalPool[T.Any], returned: Maybe[T.Any]) -> IO[Unit]:
+async def _release(local: LocalPool[T.Any], returned: Maybe[T.Any]) -> IO[T.Any]:
     now = await _now
-    return mask_(atomically(_give_back(local, returned, now)) `bind` (
-        collect => IO(() => _collect_later(local, local.localConfig.poolCacheTTL)) if collect else pure(())
-    ))
+    return mask_(atomically(_give_back(local, returned, now)) `bind` _started)
 
 
 @do
-async def _give_back(local: LocalPool[T.Any], returned: Maybe[T.Any], now: float) -> STM[bool]:
-    """Whether what's returned is the only thing there, so that nothing is waiting to collect it yet."""
-    before = await readTVar(local.stripeVar)
-    after = await _signal(before, returned, now)
+async def _give_back(local: LocalPool[T.Any], returned: Maybe[T.Any], now: float) -> STM[_threading.Timer?]:
+    """Give back a resource, and maybe a thread to start, that will collect it."""
+    after = await _signal(await readTVar(local.stripeVar), returned, now)
     await writeTVar(local.stripeVar, after)
-    return pure(not before.cache and len(after.cache) > 0)
+    collector = await readTVar(local.collector)
+    return pure(None) if collector is not None else _next_collector(local, after.cache, now)
 
 
-def putResource[A](local: LocalPool[A], x: A) -> IO[Unit] =
+def putResource[A](local: LocalPool[A], x: A) -> IO[T.Any] =
     """
     putResource :: LocalPool a -> a -> IO ()
     -- returns a resource to where it was taken from
@@ -286,17 +288,30 @@ def destroyResource[A](pool: Pool[A], local: LocalPool[A], x: A) -> IO[Unit] =
 # Destroying the ones that aren't used:
 
 
-def _collect_later(local: LocalPool[T.Any], seconds: float) -> Unit:
-    """
-    Destroy a stripe's old resources after a while. (Haskell has a thread for
-    each stripe, but one that's always waiting would keep deadlocks from being
-    noticed, so here there's only one while there's something to destroy.)
-    """
+# Haskell has a thread for each stripe, but one that's always waiting would
+# keep deadlocks from being noticed, so here there's only one while there may
+# be something to destroy
+
+
+@do
+async def _next_collector(
+    local: LocalPool[T.Any], cache: T.Tuple[Entry[T.Any], ...], now: float
+) -> STM[_threading.Timer?]:
+    """A thread that will destroy the oldest of a stripe's resources once it's too old, if it has any."""
+    seconds = cache[-1].lastUsed + local.localConfig.poolCacheTTL - now if cache else 0
+    timer = _collector(local, seconds) if cache else None
+    await writeTVar(local.collector, timer)
+    return pure(timer)
+
+
+def _collector(local: LocalPool[T.Any], seconds: float) -> _threading.Timer:
     timer = _threading.Timer(max(seconds, 0), _collect$(local))
     timer.name = f"resource-pool: collector #{local.stripeId} ({local.localConfig.pcLabel})"  # NOQA (configuring the timer thread)
     timer.daemon = True  # NOQA (configuring the timer thread)
-    timer.start()
-    return ()
+    return timer
+
+
+def _started(timer: _threading.Timer?) -> IO[None] = IO(() => timer.start() if timer is not None else None)
 
 
 def _collect(local: LocalPool[T.Any]) -> None:
@@ -304,10 +319,24 @@ def _collect(local: LocalPool[T.Any]) -> None:
     try:
         unIO(cleanStripe(old => _time.monotonic() - old.lastUsed >= ttl, local))
     finally:
-        # (the last is the oldest)
-        left = unIO(atomically(readTVar(local.stripeVar))).cache
-        if left:
-            _collect_later(local, left[-1].lastUsed + ttl - _time.monotonic())
+        unIO(atomically(_collect_again(local, _threading.current_thread(), _time.monotonic())) `bind` _started)
+
+
+@do
+async def _collect_again(local: LocalPool[T.Any], me: _threading.Thread, now: float) -> STM[_threading.Timer?]:
+    # (after destroyAllResources, there may be another by now)
+    if await readTVar(local.collector) is not me:
+        return pure(None)
+    stripe = await readTVar(local.stripeVar)
+    return _next_collector(local, stripe.cache, now)
+
+
+@do
+async def _dismissed(local: LocalPool[T.Any]) -> STM[_threading.Timer?]:
+    """The thread that would have collected a stripe's resources, which it won't have again."""
+    collector = await readTVar(local.collector)
+    await writeTVar(local.collector, None)
+    return pure(collector)
 
 
 @do
@@ -338,7 +367,15 @@ def destroyAllResources(pool: Pool[T.Any]) -> IO[Unit] =
     -- destroys the resources that aren't being used, such as when you're done
     --  with the pool, or they're all broken
     """
-    mapM_(cleanStripe$(const(True)), pool.localPools)
+    mapM_(_destroy_all, pool.localPools)
+
+
+@do
+async def _destroy_all(local: LocalPool[T.Any]) -> IO[Unit]:
+    collector = await atomically(_dismissed(local))
+    if collector is not None:
+        await IO(collector.cancel)
+    return cleanStripe(const(True), local)
 
 
 __all__ = [

@@ -161,17 +161,12 @@ def test_invalid_extensions(extension):
     assert addExtension(extension, relfile("name")) `asTypeOf` Right(1) == Left(InvalidExtension(extension))
 
 
-type _Dirs = T.List[Path[Abs, Dir]]
-type _RelDirs = T.List[Path[Rel, Dir]]
-type _Table = T.Dict[Path[Rel, File], int]
-
-
 def test_aeson():
-    assert eitherDecode(_Dirs, b'["/foo/bar"]') == Right([Path("/foo/bar/")])
-    assert "InvalidRelDir" in eitherDecode(_RelDirs, b'["/foo/bar"]').x
+    assert eitherDecode(T.List[Path[Abs, Dir]], b'["/foo/bar"]') == Right([Path("/foo/bar/")])
+    assert "InvalidRelDir" in eitherDecode(T.List[Path[Rel, Dir]], b'["/foo/bar"]').x
     assert encode([absfile("/foo/bar/mu.txt")]) == b'["/foo/bar/mu.txt"]'
     assert encode({relfile("a.txt"): 1}) == b'{"a.txt":1}'
-    assert eitherDecode(_Table, b'{"a.txt": 1}') == Right({relfile("a.txt"): 1})
+    assert eitherDecode(T.Dict[Path[Rel, File], int], b'{"a.txt": 1}') == Right({relfile("a.txt"): 1})
 
 
 def test_literals():

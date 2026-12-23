@@ -78,6 +78,7 @@ from prelude.Network.HTTP.Types.Header import (  # NOQA (re-exported)
 )
 from prelude.Network.HTTP.Types.Status import Status
 from prelude.Network.HTTP.Types.URI import Query, QueryItem, parseQuery, renderSimpleQuery  # NOQA (re-exported)
+from prelude.typevars import TypeForm
 import prelude.Data.Aeson as _Aeson
 
 
@@ -145,7 +146,7 @@ def _converted(
         case Success(x) = Right(x)
 
 
-def httpJSONEither(tp: T.Any, req: Request) -> IO[Response[Either[JSONException, T.Any]]] =
+def httpJSONEither[A](tp: TypeForm[A], req: Request) -> IO[Response[Either[JSONException, A]]] =
     """
     httpJSONEither :: (MonadIO m, FromJSON a) => Request -> m (Response (Either JSONException a))
     -- takes the type to read, as decode does
@@ -154,7 +155,7 @@ def httpJSONEither(tp: T.Any, req: Request) -> IO[Response[Either[JSONException,
         accepting = addRequestHeader(hAccept, b"application/json", req)
 
 
-def httpJSON(tp: T.Any, req: Request) -> IO[Response[T.Any]] =
+def httpJSON[A](tp: TypeForm[A], req: Request) -> IO[Response[A]] =
     """
     httpJSON :: (MonadIO m, FromJSON a) => Request -> m (Response a)
     -- takes the type to read, and throws a JSONException if it isn't one

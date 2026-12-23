@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd39b83d0
+# __coconut_hash__ = 0x93c2b60c
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Hooks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ aroundAll once for all of them. The specs come last, as many as there are.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -134,7 +134,7 @@ from prelude.Test.Hspec.Core.Spec import runIO  #27 (line in Coconut source)
 
 #: type ActionWith a = a -> IO ()
 if TYPE_CHECKING:  #33 (line in Coconut source)
-    ActionWith = _coconut.TypeAliasType("ActionWith", '_coconut.typing.Callable[[T.Any], IO[T.Any]]')  #33 (line in Coconut source)
+    ActionWith = _coconut.TypeAliasType("ActionWith", '_coconut.typing.Callable[[T.Any], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #33 (line in Coconut source)
 else:  #33 (line in Coconut source)
     ActionWith = _coconut_type_alias('ActionWith', '_coconut.typing.Callable[[T.Any], IO[T.Any]]', _coconut.globals())  #33 (line in Coconut source)
 
@@ -236,7 +236,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(after_)  #89 (line in Coconut s
 
 
 if TYPE_CHECKING:  #99 (line in Coconut source)
-    _Memo = _coconut.TypeAliasType("_Memo", 'Maybe[Either[BaseException, T.Any]]')  #99 (line in Coconut source)
+    _Memo = _coconut.TypeAliasType("_Memo", 'Maybe[Either[BaseException, T.Any]]')  # type: _coconut.typing.TypeAlias  #99 (line in Coconut source)
 else:  #99 (line in Coconut source)
     _Memo = _coconut_type_alias('_Memo', 'Maybe[Either[BaseException, T.Any]]', _coconut.globals())  #99 (line in Coconut source)
 

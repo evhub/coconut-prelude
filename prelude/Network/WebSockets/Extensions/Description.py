@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x13151e34
+# __coconut_hash__ = 0xb4bbf1c2
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Extensions/Description.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,9 +15,9 @@ Network.WebSockets.Extensions.Description: the header that extensions are asked 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -93,7 +93,7 @@ from prelude.base.types import nothing  #7 (line in Coconut source)
 
 #: type ExtensionParam = (ByteString, Maybe ByteString)
 if TYPE_CHECKING:  #11 (line in Coconut source)
-    ExtensionParam = _coconut.TypeAliasType("ExtensionParam", '(_coconut.typing.Tuple[bytes, Maybe[bytes]])')  #11 (line in Coconut source)
+    ExtensionParam = _coconut.TypeAliasType("ExtensionParam", '(_coconut.typing.Tuple[bytes, Maybe[bytes]])')  # type: _coconut.typing.TypeAlias  #11 (line in Coconut source)
 else:  #11 (line in Coconut source)
     ExtensionParam = _coconut_type_alias('ExtensionParam', '(_coconut.typing.Tuple[bytes, Maybe[bytes]])', _coconut.globals())  #11 (line in Coconut source)
 
@@ -130,7 +130,7 @@ class ExtensionDescription(_coconut.typing.NamedTuple("ExtensionDescription", [(
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('extName', 'extParams'))  #14 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    ExtensionDescriptions = _coconut.TypeAliasType("ExtensionDescriptions", '_coconut.typing.Sequence[ExtensionDescription]')  #21 (line in Coconut source)
+    ExtensionDescriptions = _coconut.TypeAliasType("ExtensionDescriptions", '_coconut.typing.Sequence[ExtensionDescription]')  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     ExtensionDescriptions = _coconut_type_alias('ExtensionDescriptions', '_coconut.typing.Sequence[ExtensionDescription]', _coconut.globals())  #21 (line in Coconut source)
 

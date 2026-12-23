@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48a0f2b9
+# __coconut_hash__ = 0x791605f5
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Test/Tasty/Bench.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ any are slower by more than --fail-if-slower percent.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -215,7 +215,7 @@ from prelude.util import deriving  #66 (line in Coconut source)
 
 #: a TestTree, with a Benchmarkable at each of its leaves
 if TYPE_CHECKING:  #70 (line in Coconut source)
-    Benchmark = _coconut.TypeAliasType("Benchmark", 'TestTree')  #70 (line in Coconut source)
+    Benchmark = _coconut.TypeAliasType("Benchmark", 'TestTree')  # type: _coconut.typing.TypeAlias  #70 (line in Coconut source)
 else:  #70 (line in Coconut source)
     Benchmark = _coconut_type_alias('Benchmark', 'TestTree', _coconut.globals())  #70 (line in Coconut source)
 
@@ -1784,12 +1784,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_slowdown)  #573 (line in 
 
 
 if TYPE_CHECKING:  #582 (line in Coconut source)
-    _Baseline = _coconut.TypeAliasType("_Baseline", 'T.Mapping[str, (_coconut.typing.Tuple[int, int])]')  #582 (line in Coconut source)
+    _Baseline = _coconut.TypeAliasType("_Baseline", 'T.Mapping[str, (_coconut.typing.Tuple[int, int])]')  # type: _coconut.typing.TypeAlias  #582 (line in Coconut source)
 else:  #582 (line in Coconut source)
     _Baseline = _coconut_type_alias('_Baseline', 'T.Mapping[str, (_coconut.typing.Tuple[int, int])]', _coconut.globals())  #582 (line in Coconut source)
 
 if TYPE_CHECKING:  #583 (line in Coconut source)
-    _Row = _coconut.TypeAliasType("_Row", '(_coconut.typing.Tuple[str, int, int])')  #583 (line in Coconut source)
+    _Row = _coconut.TypeAliasType("_Row", '(_coconut.typing.Tuple[str, int, int])')  # type: _coconut.typing.TypeAlias  #583 (line in Coconut source)
 else:  #583 (line in Coconut source)
     _Row = _coconut_type_alias('_Row', '(_coconut.typing.Tuple[str, int, int])', _coconut.globals())  #583 (line in Coconut source)
 
@@ -1975,7 +1975,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report_benchmarks)  #678 (line
 
 
 if TYPE_CHECKING:  #694 (line in Coconut source)
-    _Compared = _coconut.TypeAliasType("_Compared", 'Maybe[(_coconut.typing.Tuple[float, float, TVar[T.Any]])]')  #694 (line in Coconut source)
+    _Compared = _coconut.TypeAliasType("_Compared", 'Maybe[(_coconut.typing.Tuple[float, float, TVar[T.Any]])]')  # type: _coconut.typing.TypeAlias  #694 (line in Coconut source)
 else:  #694 (line in Coconut source)
     _Compared = _coconut_type_alias('_Compared', 'Maybe[(_coconut.typing.Tuple[float, float, TVar[T.Any]])]', _coconut.globals())  #694 (line in Coconut source)
 

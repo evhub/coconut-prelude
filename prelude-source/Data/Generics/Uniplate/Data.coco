@@ -1,0 +1,6 @@
+"""
+Data.Generics.Uniplate.Data: another name for Data.Generics.Uniplate, whose
+functions already work for every type.
+"""
+
+from prelude.Data.Generics.Uniplate import *  # NOQA (re-exported)

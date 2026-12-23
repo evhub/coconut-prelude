@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b4183b6
+# __coconut_hash__ = 0x113be243
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../prelude-source/Safe/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ folds of any Foldable.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -104,7 +104,6 @@ from prelude.base.enum import pred  #17 (line in Coconut source)
 from prelude.base.enum import succ  #17 (line in Coconut source)
 from prelude.base.enum import toEnum  #17 (line in Coconut source)
 from prelude.base.indexing import atMaybe  #18 (line in Coconut source)
-from prelude.base.types import Either  #19 (line in Coconut source)
 from prelude.base.types import Maybe  #19 (line in Coconut source)
 from prelude.base.types import Just  #19 (line in Coconut source)
 from prelude.base.types import nothing  #19 (line in Coconut source)
@@ -120,539 +119,529 @@ from prelude.Safe.Foldable import _note  #24 (line in Coconut source)
 import prelude.Safe.Foldable as _Foldable  #25 (line in Coconut source)
 from prelude.Text.Read import readEither  #26 (line in Coconut source)
 from prelude.Text.Read import readMaybe  #26 (line in Coconut source)
+from prelude.typevars import TypeForm  #27 (line in Coconut source)
 
 
-@_coconut_tco  #29 (line in Coconut source)
-def _seq(xs: T.Any) -> T.Any:  #29 (line in Coconut source)
-    if (isinstance)(xs, _Sequence):  #29 (line in Coconut source)
-        return xs  #29 (line in Coconut source)
-    return _coconut_tail_call_of(list)(xs)  #29 (line in Coconut source)
+@_coconut_tco  #30 (line in Coconut source)
+def _seq(xs: T.Any) -> T.Any:  #30 (line in Coconut source)
+    if (isinstance)(xs, _Sequence):  #30 (line in Coconut source)
+        return xs  #30 (line in Coconut source)
+    return _coconut_tail_call_of(list)(xs)  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seq)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seq)  #30 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def _nonempty(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #32 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def _nonempty(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #33 (line in Coconut source)
 # func on the list, if it isn't empty
-    _coconut_where_items_0 = _seq(xs)  #35 (line in Coconut source)
+    _coconut_where_items_0 = _seq(xs)  #36 (line in Coconut source)
 
 
-    if _coconut_where_items_0:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(func(_coconut_where_items_0))  #34 (line in Coconut source)
-    return nothing  #34 (line in Coconut source)
+    if _coconut_where_items_0:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(func(_coconut_where_items_0))  #35 (line in Coconut source)
+    return nothing  #35 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #33 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def _total(func: _coconut.typing.Callable[..., T.Any], *args: T.Any) -> Maybe[T.Any]:  #38 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def _total(func: _coconut.typing.Callable[..., T.Any], *args: T.Any) -> Maybe[T.Any]:  #39 (line in Coconut source)
 # the result of a function that raises when it has none
-    _coconut_where_result_0 = safe_call(func, *args)  #41 (line in Coconut source)
+    _coconut_where_result_0 = safe_call(func, *args)  #42 (line in Coconut source)
 
 
-    if not _coconut_where_result_0.error:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_coconut_where_result_0.result)  #40 (line in Coconut source)
-    return nothing  #40 (line in Coconut source)
+    if not _coconut_where_result_0.error:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_result_0.result)  #41 (line in Coconut source)
+    return nothing  #41 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_total)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_total)  #39 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def abort(msg: str) -> T.Any:  #44 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def abort(msg: str) -> T.Any:  #45 (line in Coconut source)
     """
     abort :: String -> a
     -- a synonym for error
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(error)(msg)  #49 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(error)(msg)  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abort)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abort)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def assertNote(note: str, cond: bool, x: T.Any) -> T.Any:  #52 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def assertNote(note: str, cond: bool, x: T.Any) -> T.Any:  #53 (line in Coconut source)
     """
     assertNote :: String -> Bool -> a -> a
     -- x, or an error if cond is false
-    """  #56 (line in Coconut source)
-    if cond:  #57 (line in Coconut source)
-        return x  #57 (line in Coconut source)
-    return _coconut_tail_call_of(error)(f"Safe.assertNote, {note}")  #57 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    if cond:  #58 (line in Coconut source)
+        return x  #58 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"Safe.assertNote, {note}")  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNote)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNote)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def headMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #60 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def headMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #61 (line in Coconut source)
     """
     headMay :: [a] -> Maybe a
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(listToMaybe)(xs)  #64 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(listToMaybe)(xs)  #65 (line in Coconut source)
 
 
 #: headDef :: a -> [a] -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(headMay)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(headMay)  #61 (line in Coconut source)
 
 
-headDef = _def(headMay)  #68 (line in Coconut source)
+headDef = _def(headMay)  #69 (line in Coconut source)
 
 #: headNote :: String -> [a] -> a
-headNote = _note("Safe.headNote", headMay)  #71 (line in Coconut source)
+headNote = _note("Safe.headNote", headMay)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def lastMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #74 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def lastMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #75 (line in Coconut source)
     """
     lastMay :: [a] -> Maybe a
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)((_coconut.operator.itemgetter((-1))), xs)  #78 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)((_coconut.operator.itemgetter((-1))), xs)  #79 (line in Coconut source)
 
 
 #: lastDef :: a -> [a] -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lastMay)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lastMay)  #75 (line in Coconut source)
 
 
-lastDef = _def(lastMay)  #82 (line in Coconut source)
+lastDef = _def(lastMay)  #83 (line in Coconut source)
 
 #: lastNote :: String -> [a] -> a
-lastNote = _note("Safe.lastNote", lastMay)  #85 (line in Coconut source)
+lastNote = _note("Safe.lastNote", lastMay)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def tailMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #88 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def tailMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #89 (line in Coconut source)
     """
     tailMay :: [a] -> Maybe [a]
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)((_coconut.operator.itemgetter((_coconut.slice(1, None)))), xs)  #92 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)((_coconut.operator.itemgetter((_coconut.slice(1, None)))), xs)  #93 (line in Coconut source)
 
 
 #: tailDef :: [a] -> [a] -> [a]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailMay)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailMay)  #89 (line in Coconut source)
 
 
-tailDef = _def(tailMay)  #96 (line in Coconut source)
+tailDef = _def(tailMay)  #97 (line in Coconut source)
 
 #: tailNote :: String -> [a] -> [a]
-tailNote = _note("Safe.tailNote", tailMay)  #99 (line in Coconut source)
+tailNote = _note("Safe.tailNote", tailMay)  #100 (line in Coconut source)
 
 
-def tailSafe(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #102 (line in Coconut source)
+def tailSafe(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #103 (line in Coconut source)
     """
     tailSafe :: [a] -> [a]
     -- all but the first element, or [] if there aren't any
-    """  #106 (line in Coconut source)
-    return _seq(xs)[1:]  #107 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _seq(xs)[1:]  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailSafe)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailSafe)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def initMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #110 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def initMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #111 (line in Coconut source)
     """
     initMay :: [a] -> Maybe [a]
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)((_coconut.operator.itemgetter((_coconut.slice(None, -1)))), xs)  #114 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)((_coconut.operator.itemgetter((_coconut.slice(None, -1)))), xs)  #115 (line in Coconut source)
 
 
 #: initDef :: [a] -> [a] -> [a]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initMay)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initMay)  #111 (line in Coconut source)
 
 
-initDef = _def(initMay)  #118 (line in Coconut source)
+initDef = _def(initMay)  #119 (line in Coconut source)
 
 #: initNote :: String -> [a] -> [a]
-initNote = _note("Safe.initNote", initMay)  #121 (line in Coconut source)
+initNote = _note("Safe.initNote", initMay)  #122 (line in Coconut source)
 
 
-def initSafe(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #124 (line in Coconut source)
+def initSafe(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #125 (line in Coconut source)
     """
     initSafe :: [a] -> [a]
     -- all but the last element, or [] if there aren't any
-    """  #128 (line in Coconut source)
-    return _seq(xs)[:-1]  #129 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _seq(xs)[:-1]  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initSafe)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initSafe)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def headErr(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #132 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def headErr(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #133 (line in Coconut source)
     """
     headErr :: [a] -> a
     -- the same as head
-    """  #136 (line in Coconut source)
-    return _coconut_tail_call_of(_List.head)(xs)  #137 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(_List.head)(xs)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(headErr)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(headErr)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def tailErr(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #140 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def tailErr(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #141 (line in Coconut source)
     """
     tailErr :: [a] -> [a]
     -- the same as tail
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(_List.tail)(xs)  #145 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return _coconut_tail_call_of(_List.tail)(xs)  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailErr)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailErr)  #141 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def scanl1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #148 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def scanl1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #149 (line in Coconut source)
     """
     scanl1May :: (a -> a -> a) -> [a] -> Maybe [a]
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_coconut_partial(_List.scanl1, func), xs)  #152 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_coconut_partial(_List.scanl1, func), xs)  #153 (line in Coconut source)
 
 
 #: scanl1Def :: [a] -> (a -> a -> a) -> [a] -> [a]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1May)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1May)  #149 (line in Coconut source)
 
 
-scanl1Def = _def(scanl1May)  #156 (line in Coconut source)
+scanl1Def = _def(scanl1May)  #157 (line in Coconut source)
 
 #: scanl1Note :: String -> (a -> a -> a) -> [a] -> [a]
-scanl1Note = _note("Safe.scanl1Note", scanl1May)  #159 (line in Coconut source)
+scanl1Note = _note("Safe.scanl1Note", scanl1May)  #160 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def scanr1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #162 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def scanr1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #163 (line in Coconut source)
     """
     scanr1May :: (a -> a -> a) -> [a] -> Maybe [a]
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_coconut_partial(_List.scanr1, func), xs)  #166 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_coconut_partial(_List.scanr1, func), xs)  #167 (line in Coconut source)
 
 
 #: scanr1Def :: [a] -> (a -> a -> a) -> [a] -> [a]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1May)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1May)  #163 (line in Coconut source)
 
 
-scanr1Def = _def(scanr1May)  #170 (line in Coconut source)
+scanr1Def = _def(scanr1May)  #171 (line in Coconut source)
 
 #: scanr1Note :: String -> (a -> a -> a) -> [a] -> [a]
-scanr1Note = _note("Safe.scanr1Note", scanr1May)  #173 (line in Coconut source)
+scanr1Note = _note("Safe.scanr1Note", scanr1May)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def cycleMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #176 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def cycleMay(xs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #177 (line in Coconut source)
     """
     cycleMay :: [a] -> Maybe [a]
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_List.cycle, xs)  #180 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_List.cycle, xs)  #181 (line in Coconut source)
 
 
 #: cycleDef :: [a] -> [a] -> [a]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cycleMay)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cycleMay)  #177 (line in Coconut source)
 
 
-cycleDef = _def(cycleMay)  #184 (line in Coconut source)
+cycleDef = _def(cycleMay)  #185 (line in Coconut source)
 
 #: cycleNote :: String -> [a] -> [a]
-cycleNote = _note("Safe.cycleNote", cycleMay)  #187 (line in Coconut source)
+cycleNote = _note("Safe.cycleNote", cycleMay)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def atMay(xs: T.Any, i: int) -> Maybe[T.Any]:  #190 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def atMay(xs: T.Any, i: int) -> Maybe[T.Any]:  #191 (line in Coconut source)
     """
     atMay :: [a] -> Int -> Maybe a
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(atMaybe)(xs, i)  #194 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(atMaybe)(xs, i)  #195 (line in Coconut source)
 
 
 #: atDef :: a -> [a] -> Int -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atMay)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atMay)  #191 (line in Coconut source)
 
 
-atDef = _def(atMay)  #198 (line in Coconut source)
+atDef = _def(atMay)  #199 (line in Coconut source)
 
 #: atNote :: String -> [a] -> Int -> a
-atNote = _note("Safe.atNote", atMay)  #201 (line in Coconut source)
+atNote = _note("Safe.atNote", atMay)  #202 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def at(xs: T.Any, i: int) -> T.Any:  #204 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def at(xs: T.Any, i: int) -> T.Any:  #205 (line in Coconut source)
     """
     at :: [a] -> Int -> a
     -- the same as (!!), but with a better error message
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(atNote)(f"index {i} is out of range", xs, i)  #209 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of(atNote)(f"index {i} is out of range", xs, i)  #210 (line in Coconut source)
 
 
 #: fromJustDef :: a -> Maybe a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(at)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(at)  #205 (line in Coconut source)
 
 
-fromJustDef = fromMaybe  #213 (line in Coconut source)
+fromJustDef = fromMaybe  #214 (line in Coconut source)
 
 #: fromJustNote :: String -> Maybe a -> a
-def _coconut_lambda_0(m: T.Any):  #216 (line in Coconut source)
-    return m  #216 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #216 (line in Coconut source)
+def _coconut_lambda_0(m: T.Any):  #217 (line in Coconut source)
+    return m  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #217 (line in Coconut source)
 
 
 
-fromJustNote = _note("Safe.fromJustNote", _coconut_lambda_0)  #216 (line in Coconut source)
+fromJustNote = _note("Safe.fromJustNote", _coconut_lambda_0)  #217 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def readMay(s: str, tp: T.Any=None) -> Maybe[T.Any]:  #219 (line in Coconut source)
-    """
-    readMay :: Read a => String -> Maybe a
-    """  #222 (line in Coconut source)
-    return _coconut_tail_call_of(readMaybe)(s, tp)  #223 (line in Coconut source)
-
+#: readMay :: Read a => String -> Maybe a
+readMay = readMaybe  #221 (line in Coconut source)
 
 #: readDef :: Read a => a -> String -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMay)  #219 (line in Coconut source)
-
-
-readDef = _def(readMay)  #227 (line in Coconut source)
+readDef = _def(readMay)  #224 (line in Coconut source)
 
 #: readNote :: Read a => String -> String -> a
-readNote = _note("Safe.readNote", readMay)  #230 (line in Coconut source)
+readNote = _note("Safe.readNote", readMay)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #233 (line in Coconut source)
-def readEitherSafe(s: str, tp: T.Any=None) -> Either[str, T.Any]:  #233 (line in Coconut source)
-    """
-    readEitherSafe :: Read a => String -> Either String a
-    """  #236 (line in Coconut source)
-    return _coconut_tail_call_of(readEither)(s, tp)  #237 (line in Coconut source)
+#: readEitherSafe :: Read a => String -> Either String a
+readEitherSafe = readEither  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readEitherSafe)  #233 (line in Coconut source)
-
-
-@_coconut_tco  #240 (line in Coconut source)
-def lookupJust(key: T.Any, assocs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #240 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def lookupJust(key: T.Any, assocs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #234 (line in Coconut source)
     """
     lookupJust :: Eq a => a -> [(a, b)] -> b
     -- the value for key, or an error if there isn't one
-    """  #244 (line in Coconut source)
-    return _coconut_tail_call_of(fromJust)(_List.lookup(key, assocs))  #245 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    return _coconut_tail_call_of(fromJust)(_List.lookup(key, assocs))  #239 (line in Coconut source)
 
 
 #: lookupJustDef :: Eq a => b -> a -> [(a, b)] -> b
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupJust)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupJust)  #234 (line in Coconut source)
 
 
-lookupJustDef = _def(_List.lookup)  #249 (line in Coconut source)
+lookupJustDef = _def(_List.lookup)  #243 (line in Coconut source)
 
 #: lookupJustNote :: Eq a => String -> a -> [(a, b)] -> b
-lookupJustNote = _note("Safe.lookupJustNote", _List.lookup)  #252 (line in Coconut source)
+lookupJustNote = _note("Safe.lookupJustNote", _List.lookup)  #246 (line in Coconut source)
 
 
-@_coconut_tco  #255 (line in Coconut source)
-def elemIndexJust(x: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #255 (line in Coconut source)
+@_coconut_tco  #249 (line in Coconut source)
+def elemIndexJust(x: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #249 (line in Coconut source)
     """
     elemIndexJust :: Eq a => a -> [a] -> Int
     -- where x is, or an error if there isn't one
-    """  #259 (line in Coconut source)
-    return _coconut_tail_call_of(fromJust)(_List.elemIndex(x, xs))  #260 (line in Coconut source)
+    """  #253 (line in Coconut source)
+    return _coconut_tail_call_of(fromJust)(_List.elemIndex(x, xs))  #254 (line in Coconut source)
 
 
 #: elemIndexJustDef :: Eq a => Int -> a -> [a] -> Int
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndexJust)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndexJust)  #249 (line in Coconut source)
 
 
-elemIndexJustDef = _def(_List.elemIndex)  #264 (line in Coconut source)
+elemIndexJustDef = _def(_List.elemIndex)  #258 (line in Coconut source)
 
 #: elemIndexJustNote :: Eq a => String -> a -> [a] -> Int
-elemIndexJustNote = _note("Safe.elemIndexJustNote", _List.elemIndex)  #267 (line in Coconut source)
+elemIndexJustNote = _note("Safe.elemIndexJustNote", _List.elemIndex)  #261 (line in Coconut source)
 
 
-@_coconut_tco  #270 (line in Coconut source)
-def findIndexJust(test: _coconut.typing.Callable[[T.Any], bool], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #270 (line in Coconut source)
+@_coconut_tco  #264 (line in Coconut source)
+def findIndexJust(test: _coconut.typing.Callable[[T.Any], bool], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #264 (line in Coconut source)
     """
     findIndexJust :: (a -> Bool) -> [a] -> Int
     -- where the first element that satisfies test is, or an error if there isn't one
-    """  #274 (line in Coconut source)
-    return _coconut_tail_call_of(fromJust)(_List.findIndex(test, xs))  #275 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(fromJust)(_List.findIndex(test, xs))  #269 (line in Coconut source)
 
 
 #: findIndexJustDef :: Int -> (a -> Bool) -> [a] -> Int
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndexJust)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndexJust)  #264 (line in Coconut source)
 
 
-findIndexJustDef = _def(_List.findIndex)  #279 (line in Coconut source)
+findIndexJustDef = _def(_List.findIndex)  #273 (line in Coconut source)
 
 #: findIndexJustNote :: String -> (a -> Bool) -> [a] -> Int
-findIndexJustNote = _note("Safe.findIndexJustNote", _List.findIndex)  #282 (line in Coconut source)
+findIndexJustNote = _note("Safe.findIndexJustNote", _List.findIndex)  #276 (line in Coconut source)
 
 
-@_coconut_tco  #285 (line in Coconut source)
-def toEnumMay(n: int, tp: T.Any) -> Maybe[T.Any]:  #285 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #279 (line in Coconut source)
+
+@_coconut_tco  #279 (line in Coconut source)
+def toEnumMay(n: int, tp: TypeForm[_coconut_typevar_A_0]) -> Maybe[_coconut_typevar_A_0]:  #279 (line in Coconut source)
     """
     toEnumMay :: (Enum a, Bounded a) => Int -> Maybe a
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(_total)(toEnum, n, tp)  #289 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(_total)(toEnum, n, tp)  #283 (line in Coconut source)
 
 
 #: toEnumDef :: (Enum a, Bounded a) => a -> Int -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEnumMay)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEnumMay)  #279 (line in Coconut source)
 
 
-toEnumDef = _def(toEnumMay)  #293 (line in Coconut source)
+toEnumDef = _def(toEnumMay)  #287 (line in Coconut source)
 
 #: toEnumNote :: (Enum a, Bounded a) => String -> Int -> a
-toEnumNote = _note("Safe.toEnumNote", toEnumMay)  #296 (line in Coconut source)
+toEnumNote = _note("Safe.toEnumNote", toEnumMay)  #290 (line in Coconut source)
 
 
-@_coconut_tco  #299 (line in Coconut source)
-def toEnumSafe(n: int, tp: T.Any) -> T.Any:  #299 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #293 (line in Coconut source)
+
+@_coconut_tco  #293 (line in Coconut source)
+def toEnumSafe(n: int, tp: TypeForm[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #293 (line in Coconut source)
     """
     toEnumSafe :: (Enum a, Bounded a) => Int -> a
     -- the closest value to the one that n stands for
-    """  #303 (line in Coconut source)
-    return _coconut_tail_call_of(toEnumDef)(minBound(tp) if n < 0 else maxBound(tp), n, tp)  #304 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    return _coconut_tail_call_of(toEnumDef)(minBound(tp) if n < 0 else maxBound(tp), n, tp)  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEnumSafe)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEnumSafe)  #293 (line in Coconut source)
 
 
-@_coconut_tco  #307 (line in Coconut source)
-def succMay(x: T.Any) -> Maybe[T.Any]:  #307 (line in Coconut source)
+@_coconut_tco  #301 (line in Coconut source)
+def succMay(x: T.Any) -> Maybe[T.Any]:  #301 (line in Coconut source)
     """
     succMay :: (Enum a, Eq a, Bounded a) => a -> Maybe a
-    """  #310 (line in Coconut source)
-    return _coconut_tail_call_of(_total)(succ, x)  #311 (line in Coconut source)
+    """  #304 (line in Coconut source)
+    return _coconut_tail_call_of(_total)(succ, x)  #305 (line in Coconut source)
 
 
 #: succDef :: (Enum a, Eq a, Bounded a) => a -> a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(succMay)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(succMay)  #301 (line in Coconut source)
 
 
-succDef = _def(succMay)  #315 (line in Coconut source)
+succDef = _def(succMay)  #309 (line in Coconut source)
 
 #: succNote :: (Enum a, Eq a, Bounded a) => String -> a -> a
-succNote = _note("Safe.succNote", succMay)  #318 (line in Coconut source)
+succNote = _note("Safe.succNote", succMay)  #312 (line in Coconut source)
 
 
-@_coconut_tco  #321 (line in Coconut source)
-def succSafe(x: T.Any) -> T.Any:  #321 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def succSafe(x: T.Any) -> T.Any:  #315 (line in Coconut source)
     """
     succSafe :: (Enum a, Eq a, Bounded a) => a -> a
     -- the value after x, or x if there isn't one
-    """  #325 (line in Coconut source)
-    return _coconut_tail_call_of(succDef)(x, x)  #326 (line in Coconut source)
+    """  #319 (line in Coconut source)
+    return _coconut_tail_call_of(succDef)(x, x)  #320 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(succSafe)  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(succSafe)  #315 (line in Coconut source)
 
 
-@_coconut_tco  #329 (line in Coconut source)
-def predMay(x: T.Any) -> Maybe[T.Any]:  #329 (line in Coconut source)
+@_coconut_tco  #323 (line in Coconut source)
+def predMay(x: T.Any) -> Maybe[T.Any]:  #323 (line in Coconut source)
     """
     predMay :: (Enum a, Eq a, Bounded a) => a -> Maybe a
-    """  #332 (line in Coconut source)
-    return _coconut_tail_call_of(_total)(pred, x)  #333 (line in Coconut source)
+    """  #326 (line in Coconut source)
+    return _coconut_tail_call_of(_total)(pred, x)  #327 (line in Coconut source)
 
 
 #: predDef :: (Enum a, Eq a, Bounded a) => a -> a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(predMay)  #329 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(predMay)  #323 (line in Coconut source)
 
 
-predDef = _def(predMay)  #337 (line in Coconut source)
+predDef = _def(predMay)  #331 (line in Coconut source)
 
 #: predNote :: (Enum a, Eq a, Bounded a) => String -> a -> a
-predNote = _note("Safe.predNote", predMay)  #340 (line in Coconut source)
+predNote = _note("Safe.predNote", predMay)  #334 (line in Coconut source)
 
 
-@_coconut_tco  #343 (line in Coconut source)
-def predSafe(x: T.Any) -> T.Any:  #343 (line in Coconut source)
+@_coconut_tco  #337 (line in Coconut source)
+def predSafe(x: T.Any) -> T.Any:  #337 (line in Coconut source)
     """
     predSafe :: (Enum a, Eq a, Bounded a) => a -> a
     -- the value before x, or x if there isn't one
-    """  #347 (line in Coconut source)
-    return _coconut_tail_call_of(predDef)(x, x)  #348 (line in Coconut source)
+    """  #341 (line in Coconut source)
+    return _coconut_tail_call_of(predDef)(x, x)  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(predSafe)  #343 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(predSafe)  #337 (line in Coconut source)
 
 
-@_coconut_tco  #351 (line in Coconut source)
-def indexMay(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> Maybe[T.Any]:  #351 (line in Coconut source)
+@_coconut_tco  #345 (line in Coconut source)
+def indexMay(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> Maybe[T.Any]:  #345 (line in Coconut source)
     """
     indexMay :: Ix a => (a, a) -> a -> Maybe Int
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(_total)(_Ix.index, bounds, ix)  #355 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return _coconut_tail_call_of(_total)(_Ix.index, bounds, ix)  #349 (line in Coconut source)
 
 
 #: indexDef :: Ix a => Int -> (a, a) -> a -> Int
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexMay)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexMay)  #345 (line in Coconut source)
 
 
-indexDef = _def(indexMay)  #359 (line in Coconut source)
+indexDef = _def(indexMay)  #353 (line in Coconut source)
 
 #: indexNote :: Ix a => String -> (a, a) -> a -> Int
-indexNote = _note("Safe.indexNote", indexMay)  #362 (line in Coconut source)
+indexNote = _note("Safe.indexNote", indexMay)  #356 (line in Coconut source)
 
 
-__all__ = [  #365 (line in Coconut source)
-    "at",  #366 (line in Coconut source)
-    "abort",  #367 (line in Coconut source)
-    "assertNote",  #368 (line in Coconut source)
-    "headMay",  #369 (line in Coconut source)
-    "headDef",  #370 (line in Coconut source)
-    "headNote",  #371 (line in Coconut source)
-    "lastMay",  #372 (line in Coconut source)
-    "lastDef",  #373 (line in Coconut source)
-    "lastNote",  #374 (line in Coconut source)
-    "tailMay",  #375 (line in Coconut source)
-    "tailDef",  #376 (line in Coconut source)
-    "tailNote",  #377 (line in Coconut source)
-    "tailSafe",  #378 (line in Coconut source)
-    "initMay",  #379 (line in Coconut source)
-    "initDef",  #380 (line in Coconut source)
-    "initNote",  #381 (line in Coconut source)
-    "initSafe",  #382 (line in Coconut source)
-    "headErr",  #383 (line in Coconut source)
-    "tailErr",  #384 (line in Coconut source)
-    "scanl1May",  #385 (line in Coconut source)
-    "scanl1Def",  #386 (line in Coconut source)
-    "scanl1Note",  #387 (line in Coconut source)
-    "scanr1May",  #388 (line in Coconut source)
-    "scanr1Def",  #389 (line in Coconut source)
-    "scanr1Note",  #390 (line in Coconut source)
-    "cycleMay",  #391 (line in Coconut source)
-    "cycleDef",  #392 (line in Coconut source)
-    "cycleNote",  #393 (line in Coconut source)
-    "atMay",  #394 (line in Coconut source)
-    "atDef",  #395 (line in Coconut source)
-    "atNote",  #396 (line in Coconut source)
-    "fromJustDef",  #397 (line in Coconut source)
-    "fromJustNote",  #398 (line in Coconut source)
-    "readMay",  #399 (line in Coconut source)
-    "readDef",  #400 (line in Coconut source)
-    "readNote",  #401 (line in Coconut source)
-    "readEitherSafe",  #402 (line in Coconut source)
-    "lookupJust",  #403 (line in Coconut source)
-    "lookupJustDef",  #404 (line in Coconut source)
-    "lookupJustNote",  #405 (line in Coconut source)
-    "elemIndexJust",  #406 (line in Coconut source)
-    "elemIndexJustDef",  #407 (line in Coconut source)
-    "elemIndexJustNote",  #408 (line in Coconut source)
-    "findIndexJust",  #409 (line in Coconut source)
-    "findIndexJustDef",  #410 (line in Coconut source)
-    "findIndexJustNote",  #411 (line in Coconut source)
-    "toEnumMay",  #412 (line in Coconut source)
-    "toEnumDef",  #413 (line in Coconut source)
-    "toEnumNote",  #414 (line in Coconut source)
-    "toEnumSafe",  #415 (line in Coconut source)
-    "succMay",  #416 (line in Coconut source)
-    "succDef",  #417 (line in Coconut source)
-    "succNote",  #418 (line in Coconut source)
-    "succSafe",  #419 (line in Coconut source)
-    "predMay",  #420 (line in Coconut source)
-    "predDef",  #421 (line in Coconut source)
-    "predNote",  #422 (line in Coconut source)
-    "predSafe",  #423 (line in Coconut source)
-    "indexMay",  #424 (line in Coconut source)
-    "indexDef",  #425 (line in Coconut source)
-    "indexNote"]  #426 (line in Coconut source)
-__all__.extend(_Foldable.__all__)  # NOQA (re-exported; pyright reads this form)  #428 (line in Coconut source)
+__all__ = [  #359 (line in Coconut source)
+    "at",  #360 (line in Coconut source)
+    "abort",  #361 (line in Coconut source)
+    "assertNote",  #362 (line in Coconut source)
+    "headMay",  #363 (line in Coconut source)
+    "headDef",  #364 (line in Coconut source)
+    "headNote",  #365 (line in Coconut source)
+    "lastMay",  #366 (line in Coconut source)
+    "lastDef",  #367 (line in Coconut source)
+    "lastNote",  #368 (line in Coconut source)
+    "tailMay",  #369 (line in Coconut source)
+    "tailDef",  #370 (line in Coconut source)
+    "tailNote",  #371 (line in Coconut source)
+    "tailSafe",  #372 (line in Coconut source)
+    "initMay",  #373 (line in Coconut source)
+    "initDef",  #374 (line in Coconut source)
+    "initNote",  #375 (line in Coconut source)
+    "initSafe",  #376 (line in Coconut source)
+    "headErr",  #377 (line in Coconut source)
+    "tailErr",  #378 (line in Coconut source)
+    "scanl1May",  #379 (line in Coconut source)
+    "scanl1Def",  #380 (line in Coconut source)
+    "scanl1Note",  #381 (line in Coconut source)
+    "scanr1May",  #382 (line in Coconut source)
+    "scanr1Def",  #383 (line in Coconut source)
+    "scanr1Note",  #384 (line in Coconut source)
+    "cycleMay",  #385 (line in Coconut source)
+    "cycleDef",  #386 (line in Coconut source)
+    "cycleNote",  #387 (line in Coconut source)
+    "atMay",  #388 (line in Coconut source)
+    "atDef",  #389 (line in Coconut source)
+    "atNote",  #390 (line in Coconut source)
+    "fromJustDef",  #391 (line in Coconut source)
+    "fromJustNote",  #392 (line in Coconut source)
+    "readMay",  #393 (line in Coconut source)
+    "readDef",  #394 (line in Coconut source)
+    "readNote",  #395 (line in Coconut source)
+    "readEitherSafe",  #396 (line in Coconut source)
+    "lookupJust",  #397 (line in Coconut source)
+    "lookupJustDef",  #398 (line in Coconut source)
+    "lookupJustNote",  #399 (line in Coconut source)
+    "elemIndexJust",  #400 (line in Coconut source)
+    "elemIndexJustDef",  #401 (line in Coconut source)
+    "elemIndexJustNote",  #402 (line in Coconut source)
+    "findIndexJust",  #403 (line in Coconut source)
+    "findIndexJustDef",  #404 (line in Coconut source)
+    "findIndexJustNote",  #405 (line in Coconut source)
+    "toEnumMay",  #406 (line in Coconut source)
+    "toEnumDef",  #407 (line in Coconut source)
+    "toEnumNote",  #408 (line in Coconut source)
+    "toEnumSafe",  #409 (line in Coconut source)
+    "succMay",  #410 (line in Coconut source)
+    "succDef",  #411 (line in Coconut source)
+    "succNote",  #412 (line in Coconut source)
+    "succSafe",  #413 (line in Coconut source)
+    "predMay",  #414 (line in Coconut source)
+    "predDef",  #415 (line in Coconut source)
+    "predNote",  #416 (line in Coconut source)
+    "predSafe",  #417 (line in Coconut source)
+    "indexMay",  #418 (line in Coconut source)
+    "indexDef",  #419 (line in Coconut source)
+    "indexNote"]  #420 (line in Coconut source)
+__all__.extend(_Foldable.__all__)  # NOQA (re-exported; pyright reads this form)  #422 (line in Coconut source)

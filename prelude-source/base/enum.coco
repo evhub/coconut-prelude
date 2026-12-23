@@ -6,6 +6,7 @@ import typing as T
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
+from prelude.typevars import TypeForm
 
 
 class Enum(T.Protocol):
@@ -63,12 +64,13 @@ def _tuple_value(x: T.Any) -> bool =
     type(x) is tuple
 
 
-case def minBound:
+case def minBound[A]:
     """
     minBound :: Bounded a => a
     -- minBound(T) or minBound(x) gives the minimum value of the type T or of
     --  the type of x; overridden by the __minBound__ static method
     """
+    type(x: TypeForm[A]) -> A
     type(x: T.Any) -> T.Any
     case(x if x `defines` "__minBound__") = method(x, "__minBound__")()
     case(x if _is_subtype(x, bool)) = False
@@ -80,12 +82,13 @@ case def minBound:
         raise TypeError("no Bounded instance for " + repr(_type_of(x)))
 
 
-case def maxBound:
+case def maxBound[A]:
     """
     maxBound :: Bounded a => a
     -- maxBound(T) or maxBound(x) gives the maximum value of the type T or of
     --  the type of x; overridden by the __maxBound__ static method
     """
+    type(x: TypeForm[A]) -> A
     type(x: T.Any) -> T.Any
     case(x if x `defines` "__maxBound__") = method(x, "__maxBound__")()
     case(x if _is_subtype(x, bool)) = True

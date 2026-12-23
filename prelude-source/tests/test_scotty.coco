@@ -27,9 +27,6 @@ from prelude.base.do_notation import do
 from prelude.tests.helpers import raised
 
 
-type Ints = int[]
-
-
 data Point(x: int, y: int):
     @staticmethod
     def __parseParam__(s: str) -> T.Any:
@@ -92,7 +89,7 @@ async def _routes() -> ScottyM[Unit]:
     await S.get("/add/:x/:y", S.text("not numbers"))
     await S.get("/visits", _visits())
     await S.get("/forget", C.deleteCookie("visits"))
-    await S.get("/ints", S.queryParam("n", Ints) `bind` S.json)
+    await S.get("/ints", S.queryParam("n", type int[]) `bind` S.json)
     await S.get("/maybe", S.queryParamMaybe("n", int) `bind` (n => S.text(show(n))))
     await S.get("/point/:p", S.pathParam("p", Point) `bind` (p => S.text(show(p.x + p.y))))
     await S.post("/users", _create())
@@ -289,7 +286,7 @@ def test_parse_param() -> None:
         (int, " 1"),
         (float, "1.5"),
         (float, "nan"),
-        (Ints, "1,2")
+        (type int[], "1,2")
     ]] == ["a", "é".encode(), True, None, None, None, 1.5, None, [1, 2]]
 
 

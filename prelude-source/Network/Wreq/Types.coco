@@ -1,0 +1,309 @@
+"""
+Network.Wreq.Types: the types that Network.Wreq's functions take and give, and
+what can be sent.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Unit, nothing
+from prelude.base.classes import _is_plain_tuple
+from prelude.Data.Aeson import Value, encode
+from prelude.Data.IORef import IORef
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Network.HTTP.Client import (
+    BodyReader,
+    CookieJar,
+    HistoriedResponse,
+    Manager,
+    ManagerSettings,
+    Proxy,
+    Request,
+    RequestBody,
+    RequestBodyBS,
+    Response,
+    getUri,
+    urlEncodedBody,
+)
+from prelude.Network.HTTP.Client.Cookies import createCookieJar
+from prelude.Network.HTTP.Client.MultipartFormData import Part, formDataBody
+from prelude.Network.HTTP.Client.TLS import tlsManagerSettings
+from prelude.Network.HTTP.Types.Header import Header, _to_bytes, hContentType, hUserAgent
+
+
+#: type ContentType = ByteString
+type ContentType = bytes
+#: type Mgr = Either ManagerSettings Manager
+#: -- a manager, or what to make one from for each request
+type Mgr = Either[ManagerSettings, Manager]
+#: type ResponseChecker = Request -> Response BodyReader -> IO ()
+type ResponseChecker = (Request, Response[BodyReader]) -> IO[Unit]
+
+
+# Authentication:
+
+
+union AWSAuthVersion:
+    """
+    data AWSAuthVersion = AWSv4
+    """
+    data AWSv4()
+
+
+union Auth:
+    """
+    data Auth
+        = BasicAuth ByteString ByteString
+        | OAuth2Bearer ByteString
+        | OAuth2Token ByteString
+        | AWSAuth AWSAuthVersion ByteString ByteString (Maybe ByteString)
+        | AWSFullAuth AWSAuthVersion ByteString ByteString (Maybe ByteString) (Maybe (ByteString, ByteString))
+        | OAuth1 ByteString ByteString ByteString ByteString
+    -- Network.Wreq has functions that make these
+    """
+    data BasicAuth(user: bytes, password: bytes)
+    data OAuth2Bearer(token: bytes)
+    data OAuth2Token(token: bytes)
+    data AWSAuth(version: AWSAuthVersion, key: bytes, secret: bytes, sessionToken: Maybe[bytes])
+    data AWSFullAuth(
+        version: AWSAuthVersion,
+        key: bytes,
+        secret: bytes,
+        sessionToken: Maybe[bytes],
+        serviceAndRegion: Maybe[(bytes; bytes)],
+    )
+    data OAuth1(consumerToken: bytes, consumerSecret: bytes, token: bytes, secret: bytes)
+
+
+# Options:
+
+
+data Options(
+    manager: Mgr = Left(tlsManagerSettings),
+    proxy: Maybe[Proxy] = nothing,
+    auth: Maybe[Auth] = nothing,
+    headers: Header[] = [(hUserAgent, b"haskell wreq")],
+    params: (str; str)[] = [],
+    redirects: int = 10,
+    cookies: Maybe[CookieJar] = Just(createCookieJar([])),
+    checkResponse: Maybe[ResponseChecker] = nothing,
+):
+    """
+    data Options = Options {
+        manager :: Mgr, proxy :: Maybe Proxy, auth :: Maybe Auth, headers :: [Header], params :: [(Text, Text)],
+        redirects :: Int, cookies :: Maybe CookieJar, checkResponse :: Maybe ResponseChecker
+    }
+    -- change defaults with the lenses of the same names, or with _replace
+    """
+
+    def __show__(self) -> str = "Options { " + ", ".join(f"{name} = {show(value)}" for name, value in shown) + " }" where:
+        shown = (
+            ("proxy", self.proxy),
+            ("auth", self.auth),
+            ("headers", self.headers),
+            ("params", self.params),
+            ("redirects", self.redirects),
+            ("cookies", self.cookies),
+        )
+
+    @staticmethod
+    def __def__() -> Options = Options()
+
+
+# What can be sent:
+
+
+data Raw(contentType: ContentType, body: RequestBody):
+    """
+    data Payload where Raw :: ContentType -> RequestBody -> Payload
+    -- anything else
+    """
+
+
+Payload = Raw
+
+
+case def renderFormValue:
+    """
+    class FormValue a where renderFormValue :: a -> ByteString
+    -- the value of a form's field: text, bytes, a number, or a Maybe of one,
+    --  or () or None for an empty one. Another type can define __renderFormValue__.
+    """
+    type(x: T.Any) -> bytes
+    case(x if x `defines` "__renderFormValue__") = method(x, "__renderFormValue__")()
+    case(x `isinstance` (str, bytes)) = _to_bytes(x)
+    case(Just(x)) = renderFormValue(x)
+    case(Nothing()) = b""
+    case(() | None) = b""
+    case(x `isinstance` (int, float)) = show(x).encode()
+    case(x) = _raise_no_value(x)
+
+
+def _raise_no_value(x: T.Any) -> T.NoReturn:
+    raise TypeError(f"no instance of FormValue for {type(x).__name__}: {x!r}")
+
+
+data FormParam(name: bytes | str, value: T.Any):
+    """
+    data FormParam where (:=) :: FormValue v => ByteString -> v -> FormParam
+    -- a field of a form. (A pair will do, and so will a mapping for a whole form.)
+    """
+
+    def __show__(self) -> str = f"{show(_to_bytes(self.name))} := {show(renderFormValue(self.value))}"
+
+
+def _sent_as(content_type: ContentType, contents: bytes, req: Request) -> IO[Request] =
+    _with_payload(content_type, RequestBodyBS(contents), req)
+
+
+def _with_payload(content_type: ContentType, body: RequestBody, req: Request) -> IO[Request] =
+    """The body, with its type unless another was asked for."""
+    IO.__pure__(req._replace(requestBody=body, requestHeaders=headers)) where:
+        has_type = any(name == hContentType for name, _value in req.requestHeaders)
+        headers = req.requestHeaders if has_type else [(hContentType, content_type), *req.requestHeaders]
+
+
+def _form(fields: (T.Any; T.Any)$[], req: Request) -> IO[Request] =
+    IO.__pure__(urlEncodedBody(rendered, req)._replace(method=req.method)) where:
+        rendered = [(_to_bytes(name), renderFormValue(value)) for name, value in fields]
+
+
+#: what makes one form together with others
+_FORM_PARTS = (tuple, FormParam)
+
+
+case def putPayload:
+    """
+    class Putable a where putPayload :: a -> Request -> IO Request
+    -- puts something in a request: a pair, a FormParam, a mapping, or a list
+    --  of the first two for a form; a Part or a list of them for one with
+    --  files; bytes; one of Aeson's Values (such as toJSON gives); or a Raw.
+    --  Another type can define __putPayload__(self, req).
+    """
+    type(x: T.Any, req: Request) -> IO[Request]
+    case(x, req if x `defines` "__putPayload__") = method(x, "__putPayload__")(req)
+    case(Raw(content_type, body), req) = _with_payload(content_type, body, req)
+    case(x `isinstance` bytes, req) = _sent_as(b"application/octet-stream", x, req)
+    case(x `isinstance` Value, req) = _sent_as(b"application/json", encode(x), req)
+    case(x `isinstance` Part, req) = putPayload([x], req)
+    case(x `isinstance` T.Mapping, req) = _form(x.items(), req)
+    case(x `isinstance` FormParam, req) = _form([x], req)
+    case(x, req if _is_plain_tuple(x) and len(x) == 2 and x[0] `isinstance` (str, bytes)) = _form([x], req)
+    case(x `isinstance` (list, tuple), req if x and all(part `isinstance` Part for part in x)) =
+        formDataBody(x, req) |> fmap$(._replace(method=req.method))
+    case(x `isinstance` (list, tuple), req if all(field `isinstance` _FORM_PARTS for field in x)) = _form(x, req)
+    case(x, _) = _raise_no_payload(x)
+
+
+def _raise_no_payload(x: T.Any) -> T.NoReturn:
+    raise TypeError(
+        f"can't send a value of type {type(x).__name__}: use bytes, a form, Parts, or JSON, such as from toJSON"
+    )
+
+
+def postPayload(x: T.Any, req: Request) -> IO[Request] =
+    """
+    class Postable a where postPayload :: a -> Request -> IO Request
+    -- putPayload, unless the type defines __postPayload__
+    """
+    method(x, "__postPayload__")(req) if x `defines` "__postPayload__" else putPayload(x, req)
+
+
+def patchPayload(x: T.Any, req: Request) -> IO[Request] =
+    """
+    class Patchable a where patchPayload :: a -> Request -> IO Request
+    -- putPayload, unless the type defines __patchPayload__
+    """
+    method(x, "__patchPayload__")(req) if x `defines` "__patchPayload__" else putPayload(x, req)
+
+
+# Responses:
+
+
+class JSONError(Exception):
+    """
+    newtype JSONError = JSONError String
+    -- a response that isn't the JSON that was wanted
+    """
+
+
+data Link(linkURL: bytes, linkParams: (bytes; bytes)[]):
+    """
+    data Link = Link {linkURL :: ByteString, linkParams :: [(ByteString, ByteString)]}
+    -- from a response's Link header, such as to the next page
+    """
+    __record_syntax__ = True
+
+
+data CacheEntry[B](entryCreated: UTCTime, entryExpires: Maybe[UTCTime], entryResponse: Response[B]):
+    """
+    data CacheEntry body = CacheEntry {
+        entryCreated :: UTCTime, entryExpires :: Maybe UTCTime, entryResponse :: Response body
+    }
+    """
+
+    def __show__(self) -> str = "CacheEntry"
+
+    def __fmap__[C](self, func: B -> C) -> CacheEntry[C] = CacheEntry(
+        self.entryCreated, self.entryExpires, self.entryResponse.__fmap__(func)
+    )
+
+
+# Running requests:
+
+
+data Req(reqManager: Mgr, reqRequest: Request):
+    """
+    data Req = Req Mgr Request
+    -- a request that's ready to be sent
+    """
+
+
+def reqURL(req: Req) -> bytes =
+    """
+    reqURL :: Req -> ByteString
+    """
+    show(getUri(req.reqRequest)).encode()
+
+
+#: type Run body = Req -> IO (Response body)
+type Run[B] = Req -> IO[Response[B]]
+#: type RunHistory body = Req -> IO (HistoriedResponse body)
+type RunHistory[B] = Req -> IO[HistoriedResponse[B]]
+
+
+data Session(
+    seshCookies: Maybe[IORef[CookieJar]],
+    seshManager: Manager,
+    seshRun: (T.Any, Run[T.Any]) -> Run[T.Any],
+    seshRunHistory: (T.Any, RunHistory[T.Any]) -> RunHistory[T.Any],
+):
+    """
+    data Session = Session {seshCookies :: Maybe (IORef CookieJar), seshManager :: Manager, ...}
+    -- what's shared between several requests: see Network.Wreq.Session
+    """
+
+    def __show__(self) -> str = "Session"
+
+
+__all__ = [
+    "AWSAuthVersion",
+    "Auth",
+    "Options",
+    "Raw",
+    "Payload",
+    "renderFormValue",
+    "FormParam",
+    "putPayload",
+    "postPayload",
+    "patchPayload",
+    "JSONError",
+    "Link",
+    "CacheEntry",
+    "Req",
+    "reqURL",
+    "Session",
+]

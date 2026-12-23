@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd20feb4
+# __coconut_hash__ = 0x54ea4e59
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Criterion/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Criterion.IO: files of results, which `--json` and `--raw` write.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -111,211 +111,214 @@ from prelude.Data.ByteString import readFile as _readFile  #18 (line in Coconut 
 from prelude.Data.ByteString import writeFile as _writeFile  #18 (line in Coconut source)
 from prelude.System.IO import hPutStrLn  #19 (line in Coconut source)
 from prelude.System.IO import stderr  #19 (line in Coconut source)
+from prelude.typevars import TypeForm  #20 (line in Coconut source)
 
 
 #: headerRoot :: String
-headerRoot = "criterion"  #23 (line in Coconut source)
+headerRoot = "criterion"  #24 (line in Coconut source)
 
-_version = (1, 6, 5, 0)  #25 (line in Coconut source)
+_version = (1, 6, 5, 0)  #26 (line in Coconut source)
 
 #: critVersion :: String
 #: -- of the Haskell package that the files are like
-critVersion = ".".join(map(str, _version))  #29 (line in Coconut source)
+critVersion = ".".join(map(str, _version))  #30 (line in Coconut source)
 
 #: header :: ByteString
 #: -- what a file of records starts with
-header = headerRoot.encode() + _struct.pack(">4H", *_version)  #33 (line in Coconut source)
+header = headerRoot.encode() + _struct.pack(">4H", *_version)  #34 (line in Coconut source)
 
-if TYPE_CHECKING:  #35 (line in Coconut source)
-    ReportFileContents = _coconut.TypeAliasType("ReportFileContents", '(_coconut.typing.Tuple[str, str, T.List[Report]])')  #35 (line in Coconut source)
-else:  #35 (line in Coconut source)
-    ReportFileContents = _coconut_type_alias('ReportFileContents', '(_coconut.typing.Tuple[str, str, T.List[Report]])', _coconut.globals())  #35 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    ReportFileContents = _coconut.TypeAliasType("ReportFileContents", '(_coconut.typing.Tuple[str, str, T.List[Report]])')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
+else:  #36 (line in Coconut source)
+    ReportFileContents = _coconut_type_alias('ReportFileContents', '(_coconut.typing.Tuple[str, str, T.List[Report]])', _coconut.globals())  #36 (line in Coconut source)
 
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def writeRecords(path: str, records: _coconut.typing.Iterable[T.Any]) -> IO[Unit]:  #38 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def writeRecords(path: str, records: _coconut.typing.Iterable[T.Any]) -> IO[Unit]:  #39 (line in Coconut source)
     """
     writeRecords :: Binary a => FilePath -> [a] -> IO ()
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(_writeFile)(path, header + b"".join(map(_encode, records)))  #42 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return _coconut_tail_call_of(_writeFile)(path, header + b"".join(map(_encode, records)))  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeRecords)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeRecords)  #39 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def readRecords(tp: T.Any, path: str) -> IO[Either[str, T.List[T.Any]]]:  #45 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #46 (line in Coconut source)
+
+@_coconut_tco  #46 (line in Coconut source)
+def readRecords(tp: TypeForm[_coconut_typevar_A_0], path: str) -> IO[Either[str, T.List[_coconut_typevar_A_0]]]:  #46 (line in Coconut source)
     """
     readRecords :: Binary a => FilePath -> IO (Either String [a])
     -- given their type, such as Report
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_partial(_records, tp), _readFile(path))  #50 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_partial(_records, tp), _readFile(path))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readRecords)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readRecords)  #46 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #53 (line in Coconut source)
-    @_coconut_tco  #53 (line in Coconut source)
-    def _records(tp: T.Any, contents: bytes) -> Either[str, T.List[T.Any]]:  #53 (line in Coconut source)
+if TYPE_CHECKING:  #54 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def _records(tp: T.Any, contents: bytes) -> Either[str, T.List[T.Any]]:  #54 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #53 (line in Coconut source)
-else:  #53 (line in Coconut source)
-    @_coconut_tco  #53 (line in Coconut source)
-    @_coconut_match_params('0 tp, contents', {"tp": 'T.Any', "contents": 'bytes', "return": 'Either[str, T.List[T.Any]]'})  #54 (line in Coconut source)
-    def _records(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #54 (line in Coconut source)
+else:  #54 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    @_coconut_match_params('0 tp, contents', {"tp": 'T.Any', "contents": 'bytes', "return": 'Either[str, T.List[T.Any]]'})  #55 (line in Coconut source)
+    def _records(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #54 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #53 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #53 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #54 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #54 (line in Coconut source)
 
-        if TYPE_CHECKING:  #53 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #53 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #53 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #53 (line in Coconut source)
-        if not _coconut_match_check_0:  #55 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #55 (line in Coconut source)
-            if TYPE_CHECKING:  #55 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_sentinel  #55 (line in Coconut source)
-                _coconut_match_set_name_contents = _coconut_sentinel  #55 (line in Coconut source)
-                tp = _coconut_sentinel  #55 (line in Coconut source)
-                contents = _coconut_sentinel  #55 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("contents" in _coconut_match_kwargs)):  #55 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #55 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("contents")  #55 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_0  #55 (line in Coconut source)
-                _coconut_match_set_name_contents = _coconut_match_temp_1  #55 (line in Coconut source)
-                if not _coconut_match_kwargs:  #55 (line in Coconut source)
-                    _coconut_match_check_0 = True  #55 (line in Coconut source)
-            if _coconut_match_check_0:  #55 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #55 (line in Coconut source)
-                contents = _coconut_match_set_name_contents  #55 (line in Coconut source)
-                if contents.startswith(header):  #55 (line in Coconut source)
+        if TYPE_CHECKING:  #54 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #54 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #54 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #54 (line in Coconut source)
+        if not _coconut_match_check_0:  #56 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #56 (line in Coconut source)
+            if TYPE_CHECKING:  #56 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #56 (line in Coconut source)
+                _coconut_match_set_name_contents = _coconut_sentinel  #56 (line in Coconut source)
+                tp = _coconut_sentinel  #56 (line in Coconut source)
+                contents = _coconut_sentinel  #56 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("contents" in _coconut_match_kwargs)):  #56 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #56 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("contents")  #56 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_0  #56 (line in Coconut source)
+                _coconut_match_set_name_contents = _coconut_match_temp_1  #56 (line in Coconut source)
+                if not _coconut_match_kwargs:  #56 (line in Coconut source)
+                    _coconut_match_check_0 = True  #56 (line in Coconut source)
+            if _coconut_match_check_0:  #56 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #56 (line in Coconut source)
+                contents = _coconut_match_set_name_contents  #56 (line in Coconut source)
+                if contents.startswith(header):  #56 (line in Coconut source)
 
-                    if TYPE_CHECKING:  #56 (line in Coconut source)
-                        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(Left(err)) for [_coconut_wildcard, _coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #56 (line in Coconut source)
-                    else:  #56 (line in Coconut source)
-                        @_coconut_tco  #56 (line in Coconut source)
-                        @_coconut_match_params('1 _coconut_match_arg_0')  #56 (line in Coconut source)
-                        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #56 (line in Coconut source)
-                            _coconut_match_check_1 = False  #56 (line in Coconut source)
-                            if TYPE_CHECKING:  #56 (line in Coconut source)
-                                _coconut_match_set_name_err = _coconut_sentinel  #56 (line in Coconut source)
-                                err = _coconut_sentinel  #56 (line in Coconut source)
-                            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #56 (line in Coconut source)
+                    if TYPE_CHECKING:  #57 (line in Coconut source)
+                        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(Left(err)) for [_coconut_wildcard, _coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #57 (line in Coconut source)
+                    else:  #57 (line in Coconut source)
+                        @_coconut_tco  #57 (line in Coconut source)
+                        @_coconut_match_params('1 _coconut_match_arg_0')  #57 (line in Coconut source)
+                        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #57 (line in Coconut source)
+                            _coconut_match_check_1 = False  #57 (line in Coconut source)
+                            if TYPE_CHECKING:  #57 (line in Coconut source)
+                                _coconut_match_set_name_err = _coconut_sentinel  #57 (line in Coconut source)
+                                err = _coconut_sentinel  #57 (line in Coconut source)
+                            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #57 (line in Coconut source)
 
-                            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #56 (line in Coconut source)
-                            if _coconut_match_args_len == 1:  #56 (line in Coconut source)
-                                _coconut_match_temp_2 = _coconut_match_args[0]  #56 (line in Coconut source)
-                                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 3):  #56 (line in Coconut source)
-                                    _coconut_match_set_name_err = _coconut_match_temp_2[2]  #56 (line in Coconut source)
-                                    if not _coconut_match_kwargs:  #56 (line in Coconut source)
-                                        _coconut_match_check_1 = True  #56 (line in Coconut source)
-                            if _coconut_match_check_1:  #56 (line in Coconut source)
-                                err = _coconut_match_set_name_err  #56 (line in Coconut source)
-                            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #56 (line in Coconut source)
-                                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #56 (line in Coconut source)
-                            if _coconut_match_check_1 is False:  #56 (line in Coconut source)
-                                raise _coconut_FunctionMatchError('either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))', _coconut_match_args)  #56 (line in Coconut source)
-                            return _coconut_tail_call_of(Left)(err)  #56 (line in Coconut source)
+                            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #57 (line in Coconut source)
+                            if _coconut_match_args_len == 1:  #57 (line in Coconut source)
+                                _coconut_match_temp_2 = _coconut_match_args[0]  #57 (line in Coconut source)
+                                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 3):  #57 (line in Coconut source)
+                                    _coconut_match_set_name_err = _coconut_match_temp_2[2]  #57 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #57 (line in Coconut source)
+                                        _coconut_match_check_1 = True  #57 (line in Coconut source)
+                            if _coconut_match_check_1:  #57 (line in Coconut source)
+                                err = _coconut_match_set_name_err  #57 (line in Coconut source)
+                            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #57 (line in Coconut source)
+                                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #57 (line in Coconut source)
+                            if _coconut_match_check_1 is False:  #57 (line in Coconut source)
+                                raise _coconut_FunctionMatchError('either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))', _coconut_match_args)  #57 (line in Coconut source)
+                            return _coconut_tail_call_of(Left)(err)  #57 (line in Coconut source)
 
-                    if TYPE_CHECKING:  #56 (line in Coconut source)
-                        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(Right(xs)) for [_coconut_wildcard, _coconut_wildcard, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #56 (line in Coconut source)
-                    else:  #56 (line in Coconut source)
-                        @_coconut_tco  #56 (line in Coconut source)
-                        @_coconut_match_params('1 _coconut_match_arg_0')  #56 (line in Coconut source)
-                        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #56 (line in Coconut source)
-                            _coconut_match_check_2 = False  #56 (line in Coconut source)
-                            if TYPE_CHECKING:  #56 (line in Coconut source)
-                                _coconut_match_set_name_xs = _coconut_sentinel  #56 (line in Coconut source)
-                                xs = _coconut_sentinel  #56 (line in Coconut source)
-                            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #56 (line in Coconut source)
+                    if TYPE_CHECKING:  #57 (line in Coconut source)
+                        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(Right(xs)) for [_coconut_wildcard, _coconut_wildcard, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #57 (line in Coconut source)
+                    else:  #57 (line in Coconut source)
+                        @_coconut_tco  #57 (line in Coconut source)
+                        @_coconut_match_params('1 _coconut_match_arg_0')  #57 (line in Coconut source)
+                        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #57 (line in Coconut source)
+                            _coconut_match_check_2 = False  #57 (line in Coconut source)
+                            if TYPE_CHECKING:  #57 (line in Coconut source)
+                                _coconut_match_set_name_xs = _coconut_sentinel  #57 (line in Coconut source)
+                                xs = _coconut_sentinel  #57 (line in Coconut source)
+                            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #57 (line in Coconut source)
 
-                            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #56 (line in Coconut source)
-                            if _coconut_match_args_len == 1:  #56 (line in Coconut source)
-                                _coconut_match_temp_3 = _coconut_match_args[0]  #56 (line in Coconut source)
-                                if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 3):  #56 (line in Coconut source)
-                                    _coconut_match_set_name_xs = _coconut_match_temp_3[2]  #56 (line in Coconut source)
-                                    if not _coconut_match_kwargs:  #56 (line in Coconut source)
-                                        _coconut_match_check_2 = True  #56 (line in Coconut source)
-                            if _coconut_match_check_2:  #56 (line in Coconut source)
-                                xs = _coconut_match_set_name_xs  #56 (line in Coconut source)
-                            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #56 (line in Coconut source)
-                                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #56 (line in Coconut source)
-                            if _coconut_match_check_2 is False:  #56 (line in Coconut source)
-                                raise _coconut_FunctionMatchError('either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))', _coconut_match_args)  #56 (line in Coconut source)
-                            return _coconut_tail_call_of(Right)(xs)  #56 (line in Coconut source)
+                            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #57 (line in Coconut source)
+                            if _coconut_match_args_len == 1:  #57 (line in Coconut source)
+                                _coconut_match_temp_3 = _coconut_match_args[0]  #57 (line in Coconut source)
+                                if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 3):  #57 (line in Coconut source)
+                                    _coconut_match_set_name_xs = _coconut_match_temp_3[2]  #57 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #57 (line in Coconut source)
+                                        _coconut_match_check_2 = True  #57 (line in Coconut source)
+                            if _coconut_match_check_2:  #57 (line in Coconut source)
+                                xs = _coconut_match_set_name_xs  #57 (line in Coconut source)
+                            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #57 (line in Coconut source)
+                                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #57 (line in Coconut source)
+                            if _coconut_match_check_2 is False:  #57 (line in Coconut source)
+                                raise _coconut_FunctionMatchError('either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))', _coconut_match_args)  #57 (line in Coconut source)
+                            return _coconut_tail_call_of(Right)(xs)  #57 (line in Coconut source)
 
-                    return _coconut_tail_call_of(either)((((lambda _coconut_lambda_arg_0: ([(Left(err)) for [_coconut_wildcard, _coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), (((lambda _coconut_lambda_arg_0: ([(Right(xs)) for [_coconut_wildcard, _coconut_wildcard, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), runGetOrFail(_all_of(tp), contents[len(header):]))  #56 (line in Coconut source)
-                else:  #55 (line in Coconut source)
-                    _coconut_match_check_0 = False  #55 (line in Coconut source)
+                    return _coconut_tail_call_of(either)((((lambda _coconut_lambda_arg_0: ([(Left(err)) for [_coconut_wildcard, _coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), (((lambda _coconut_lambda_arg_0: ([(Right(xs)) for [_coconut_wildcard, _coconut_wildcard, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), runGetOrFail(_all_of(tp), contents[len(header):]))  #57 (line in Coconut source)
+                else:  #56 (line in Coconut source)
+                    _coconut_match_check_0 = False  #56 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #57 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #57 (line in Coconut source)
-            if TYPE_CHECKING:  #57 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #57 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #57 (line in Coconut source)
-                if not _coconut_match_kwargs:  #57 (line in Coconut source)
-                    _coconut_match_check_0 = True  #57 (line in Coconut source)
-            if _coconut_match_check_0:  #57 (line in Coconut source)
+        if not _coconut_match_check_0:  #58 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #58 (line in Coconut source)
+            if TYPE_CHECKING:  #58 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #58 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #58 (line in Coconut source)
+                if not _coconut_match_kwargs:  #58 (line in Coconut source)
+                    _coconut_match_check_0 = True  #58 (line in Coconut source)
+            if _coconut_match_check_0:  #58 (line in Coconut source)
 
-                return _coconut_tail_call_of(Left)(f"unexpected header, expected criterion version: {critVersion}")  #57 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #53 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _records:', _coconut_match_args)  #53 (line in Coconut source)
+                return _coconut_tail_call_of(Left)(f"unexpected header, expected criterion version: {critVersion}")  #58 (line in Coconut source)
 
 
 
-
-@do  #60 (line in Coconut source)
-async def _all_of(tp: T.Any, so_far: T.Tuple[T.Any, ...]=()) -> Get[T.List[T.Any]]:  #61 (line in Coconut source)
-    done = await isEmpty  #62 (line in Coconut source)
-    if done:  #63 (line in Coconut source)
-        return pure(list(so_far))  #64 (line in Coconut source)
-    x = await _get(tp)  #65 (line in Coconut source)
-    return _all_of(tp, (*so_far, x))  #66 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #54 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _records:', _coconut_match_args)  #54 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #60 (line in Coconut source)
+
+@do  #61 (line in Coconut source)
+async def _all_of(tp: T.Any, so_far: T.Tuple[T.Any, ...]=()) -> Get[T.List[T.Any]]:  #62 (line in Coconut source)
+    done = await isEmpty  #63 (line in Coconut source)
+    if done:  #64 (line in Coconut source)
+        return pure(list(so_far))  #65 (line in Coconut source)
+    x = await _get(tp)  #66 (line in Coconut source)
+    return _all_of(tp, (*so_far, x))  #67 (line in Coconut source)
 
 
-@_coconut_tco  #69 (line in Coconut source)
-def writeJSONReports(path: str, reports: _coconut.typing.Sequence[Report]) -> IO[Unit]:  #69 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #61 (line in Coconut source)
+
+
+@_coconut_tco  #70 (line in Coconut source)
+def writeJSONReports(path: str, reports: _coconut.typing.Sequence[Report]) -> IO[Unit]:  #70 (line in Coconut source)
     """
     writeJSONReports :: FilePath -> [Report] -> IO ()
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(encodeFile)(path, (headerRoot, critVersion, reports))  #73 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(encodeFile)(path, (headerRoot, critVersion, reports))  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeJSONReports)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeJSONReports)  #70 (line in Coconut source)
 
 
-@do  #76 (line in Coconut source)
-async def readJSONReports(path: str) -> IO[Either[str, ReportFileContents]]:  #77 (line in Coconut source)
+@do  #77 (line in Coconut source)
+async def readJSONReports(path: str) -> IO[Either[str, ReportFileContents]]:  #78 (line in Coconut source)
     """
     readJSONReports :: FilePath -> IO (Either String ReportFileContents)
     -- warns if they're from another version
-    """  #81 (line in Coconut source)
-    contents = await eitherDecodeFileStrict(ReportFileContents, path)  #82 (line in Coconut source)
-    found = either(const((headerRoot, critVersion)), (_coconut.operator.itemgetter((_coconut.slice(None, 2)))), contents)  #83 (line in Coconut source)
-    await when(found != (headerRoot, critVersion), hPutStrLn(  #84 (line in Coconut source)
-        stderr, f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}"))  #85 (line in Coconut source)
-    return pure(contents)  #87 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    contents = await eitherDecodeFileStrict(ReportFileContents, path)  #83 (line in Coconut source)
+    found = either(const((headerRoot, critVersion)), (_coconut.operator.itemgetter((_coconut.slice(None, 2)))), contents)  #84 (line in Coconut source)
+    await when(found != (headerRoot, critVersion), hPutStrLn(  #85 (line in Coconut source)
+        stderr, f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}"))  #86 (line in Coconut source)
+    return pure(contents)  #88 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readJSONReports)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readJSONReports)  #77 (line in Coconut source)
 
 
-__all__ = [  #90 (line in Coconut source)
-    "headerRoot",  #91 (line in Coconut source)
-    "critVersion",  #92 (line in Coconut source)
-    "header",  #93 (line in Coconut source)
-    "writeRecords",  #94 (line in Coconut source)
-    "readRecords",  #95 (line in Coconut source)
-    "writeJSONReports",  #96 (line in Coconut source)
-    "readJSONReports",  #97 (line in Coconut source)
-    "ReportFileContents"]  #98 (line in Coconut source)
+__all__ = [  #91 (line in Coconut source)
+    "headerRoot",  #92 (line in Coconut source)
+    "critVersion",  #93 (line in Coconut source)
+    "header",  #94 (line in Coconut source)
+    "writeRecords",  #95 (line in Coconut source)
+    "readRecords",  #96 (line in Coconut source)
+    "writeJSONReports",  #97 (line in Coconut source)
+    "readJSONReports",  #98 (line in Coconut source)
+    "ReportFileContents"]  #99 (line in Coconut source)

@@ -40,9 +40,7 @@ class Celsius:
     def __getSerialize__() -> S.Get[T.Any] = S.getWord8.__fmap__(n => Celsius(n - 100))
 
 
-type Floats = Maybe[float][]
 type Several = (int; str; bool; Fraction)
-type Pairs = T.Mapping[str, float]
 
 
 def test_cereal_format() -> None:
@@ -59,9 +57,9 @@ def test_cereal_format() -> None:
 @pytest.mark.parametrize("tp, x", [
     (float, -0.1),
     (float, float("inf")),
-    (Floats, [Just(1.5), nothing]),
+    (type Maybe[float][], [Just(1.5), nothing]),
     (Several, (2**100, "h\xe9", True, Fraction(1, 3))),
-    (Pairs, {"a": 1.0, "b": 2.5}),
+    (T.Mapping[str, float], {"a": 1.0, "b": 2.5}),
     (Shape, Circle(2.0)),
     (Int, 7),
 ])

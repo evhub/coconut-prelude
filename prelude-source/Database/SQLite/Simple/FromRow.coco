@@ -22,6 +22,7 @@ from prelude.Database.SQLite.Simple.FromField import (
 from prelude.Database.SQLite.Simple.Ok import Errors, ManyErrors, Ok, Result
 from prelude.Database.SQLite.Simple.Types import SQLData, SQLNull, _type_name_of
 from prelude.Data.Time import Day, UTCTime
+from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts
 
 
@@ -79,8 +80,7 @@ case def field[A]:
     field :: FromField a => RowParser a
     -- the next column, as a tp
     """
-    type(tp: type[A]) -> RowParser[A]
-    type(tp: T.Any) -> RowParser[T.Any]
+    type(tp: TypeForm[A]) -> RowParser[A]
     case(tp) = fieldWith(fromField(tp))
 
 
@@ -96,8 +96,7 @@ case def fromRow[A]:
     --  Maybe of a row is Nothing if all of its columns are NULL (as in a
     --  LEFT JOIN), and T.Any is a tuple of whatever there is
     """
-    type(tp: type[A]) -> RowParser[A]
-    type(tp: T.Any) -> RowParser[T.Any]
+    type(tp: TypeForm[A]) -> RowParser[A]
     case(tp):
         origin, args = type_parts(tp)
         return _row_parser(origin, args)

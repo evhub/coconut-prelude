@@ -1,0 +1,127 @@
+"""
+Database.Persist.Sql.Run: running actions, each in a transaction that's
+undone if there's an exception.
+"""
+
+from prelude.base.classes import seqM
+from prelude.base.io import IO, asIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Exception import bracket, mask, onException
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Control.Monad.Trans.Resource import runResourceT
+from prelude.Data.Pool import Pool, defaultPoolConfig, destroyAllResources, newPool, withResource
+from prelude.Database.Persist.Sql.Raw import withBackend
+from prelude.Database.Persist.SqlBackend import IsolationLevel, SqlBackend, SqlPersistT
+
+
+type ConnectionPool = Pool[SqlBackend]
+
+
+def _run_in[A](level: Maybe[IsolationLevel], action: SqlPersistT[A], conn: SqlBackend) -> IO[A] =
+    mask(restore => (
+        conn.connBegin(level) `seqM` onException(restore(_unwrapped(action, conn)), conn.connRollback)
+    ).__bind__(result => onException(conn.connCommit, conn.connRollback).__fmap__(const(result))))
+
+
+def _unwrapped[A](action: SqlPersistT[A], conn: SqlBackend) -> IO[A] =
+    asIO(runResourceT(runReaderT(action, conn)))
+
+
+def runSqlConn[A](action: SqlPersistT[A], conn: SqlBackend) -> IO[A] =
+    """
+    runSqlConn :: MonadUnliftIO m => ReaderT SqlBackend m a -> SqlBackend -> m a
+    """
+    _run_in(nothing, action, conn)
+
+
+def runSqlConnWithIsolation[A](action: SqlPersistT[A], conn: SqlBackend, level: IsolationLevel) -> IO[A] =
+    """
+    runSqlConnWithIsolation :: MonadUnliftIO m => ReaderT SqlBackend m a -> SqlBackend -> IsolationLevel -> m a
+    """
+    _run_in(Just(level), action, conn)
+
+
+def runSqlPool[A](action: SqlPersistT[A], pool: ConnectionPool) -> IO[A] =
+    """
+    runSqlPool :: MonadUnliftIO m => ReaderT SqlBackend m a -> Pool SqlBackend -> m a
+    -- with one of the pool's connections
+    """
+    withResource(pool, runSqlConn$(action))
+
+
+def runSqlPoolWithIsolation[A](action: SqlPersistT[A], pool: ConnectionPool, level: IsolationLevel) -> IO[A] =
+    """
+    runSqlPoolWithIsolation :: MonadUnliftIO m => ReaderT SqlBackend m a -> Pool SqlBackend -> IsolationLevel -> m a
+    """
+    withResource(pool, conn => runSqlConnWithIsolation(action, conn, level))
+
+
+def runSqlPoolNoTransaction[A](action: SqlPersistT[A], pool: ConnectionPool) -> IO[A] =
+    """
+    runSqlPoolNoTransaction :: ReaderT SqlBackend m a -> Pool SqlBackend -> Maybe IsolationLevel -> m a
+    -- each statement is done at once, even if a later one fails
+    """
+    withResource(pool, _unwrapped$(action))
+
+
+#: runSqlPersistMPool :: ReaderT SqlBackend (NoLoggingT (ResourceT IO)) a -> Pool SqlBackend -> IO a
+runSqlPersistMPool = runSqlPool
+
+#: runSqlPersistM :: ReaderT SqlBackend (NoLoggingT (ResourceT IO)) a -> SqlBackend -> IO a
+runSqlPersistM = runSqlConn
+
+
+def withSqlConn[A](open_: IO[SqlBackend], use: SqlBackend -> IO[A]) -> IO[A] =
+    """
+    withSqlConn :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> (SqlBackend -> m a) -> m a
+    -- closes the connection at the end
+    """
+    bracket(open_, .connClose, use)
+
+
+def createSqlPool(open_: IO[SqlBackend], size: int) -> IO[ConnectionPool] =
+    """
+    createSqlPool :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> Int -> m (Pool SqlBackend)
+    -- at most size connections, which close if they aren't used for ten minutes
+    """
+    newPool(defaultPoolConfig(open_, .connClose, 600, size))
+
+
+def withSqlPool[A](open_: IO[SqlBackend], size: int, use: ConnectionPool -> IO[A]) -> IO[A] =
+    """
+    withSqlPool :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> Int -> (Pool SqlBackend -> m a) -> m a
+    """
+    bracket(createSqlPool(open_, size), destroyAllResources, use)
+
+
+def transactionSave() -> SqlPersistT[Unit] =
+    """
+    transactionSave :: MonadIO m => ReaderT SqlBackend m ()
+    -- commits the transaction so far, and starts a new one
+    """
+    withBackend(conn => conn.connCommit `seqM` conn.connBegin(nothing))
+
+
+def transactionUndo() -> SqlPersistT[Unit] =
+    """
+    transactionUndo :: MonadIO m => ReaderT SqlBackend m ()
+    -- undoes the transaction so far, and starts a new one
+    """
+    withBackend(conn => conn.connRollback `seqM` conn.connBegin(nothing))
+
+
+__all__ = [
+    "runSqlConn",
+    "runSqlConnWithIsolation",
+    "runSqlPool",
+    "runSqlPoolWithIsolation",
+    "runSqlPoolNoTransaction",
+    "runSqlPersistMPool",
+    "runSqlPersistM",
+    "withSqlConn",
+    "createSqlPool",
+    "withSqlPool",
+    "transactionSave",
+    "transactionUndo",
+    "ConnectionPool",
+]

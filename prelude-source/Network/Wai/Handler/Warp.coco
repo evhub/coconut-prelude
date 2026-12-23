@@ -92,10 +92,10 @@ from prelude.Network.Wai import (
     ResponseStream,
     SockAddr,
     StreamingBody,
-    _pieces_of,
     responseLBS,
     responseStatus,
 )
+from prelude.Network.Wai.Internal import _pieces_of
 from prelude.System.IO import hPutStr, stderr
 
 

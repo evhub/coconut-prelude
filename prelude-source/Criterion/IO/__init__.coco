@@ -17,6 +17,7 @@ from prelude.Data.Binary.Get import Get, isEmpty, runGetOrFail
 from prelude.Data.Binary import get as _get
 from prelude.Data.ByteString import readFile as _readFile, writeFile as _writeFile
 from prelude.System.IO import hPutStrLn, stderr
+from prelude.typevars import TypeForm
 
 
 #: headerRoot :: String
@@ -42,7 +43,7 @@ def writeRecords(path: str, records: T.Any$[]) -> IO[Unit] =
     _writeFile(path, header + b"".join(map(_encode, records)))
 
 
-def readRecords(tp: T.Any, path: str) -> IO[Either[str, T.List[T.Any]]] =
+def readRecords[A](tp: TypeForm[A], path: str) -> IO[Either[str, T.List[A]]] =
     """
     readRecords :: Binary a => FilePath -> IO (Either String [a])
     -- given their type, such as Report

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff9d7916
+# __coconut_hash__ = 0xb92ae0bc
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Data/Attoparsec/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -42,7 +42,7 @@ use Text.Megaparsec.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -485,7 +485,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #283 (
 
 #: data Number = I Integer | D Double
 if TYPE_CHECKING:  #290 (line in Coconut source)
-    Number = _coconut.TypeAliasType("Number", '_coconut.typing.Union[int, float]')  #290 (line in Coconut source)
+    Number = _coconut.TypeAliasType("Number", '_coconut.typing.Union[int, float]')  # type: _coconut.typing.TypeAlias  #290 (line in Coconut source)
 else:  #290 (line in Coconut source)
     Number = _coconut_type_alias('Number', '_coconut.typing.Union[int, float]', _coconut.globals())  #290 (line in Coconut source)
 

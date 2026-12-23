@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb41ea48
+# __coconut_hash__ = 0x8218e478
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ next state, and where that one starts. Then the symbols are put together into ta
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -382,19 +382,19 @@ else:  #36 (line in Coconut source)
     _Symbol = _coconut_union__Symbol  #36 (line in Coconut source)
 
 if TYPE_CHECKING:  #53 (line in Coconut source)
-    _Symbols = _coconut.TypeAliasType("_Symbols", 'T.List[(_coconut.typing.Tuple[int, _Symbol])]')  #53 (line in Coconut source)
+    _Symbols = _coconut.TypeAliasType("_Symbols", 'T.List[(_coconut.typing.Tuple[int, _Symbol])]')  # type: _coconut.typing.TypeAlias  #53 (line in Coconut source)
 else:  #53 (line in Coconut source)
     _Symbols = _coconut_type_alias('_Symbols', 'T.List[(_coconut.typing.Tuple[int, _Symbol])]', _coconut.globals())  #53 (line in Coconut source)
 
 
 #: a state of the machine, which is None at the end
 if TYPE_CHECKING:  #56 (line in Coconut source)
-    _State = _coconut.TypeAliasType("_State", '_coconut.typing.Callable[[int], (_coconut.typing.Tuple[_Symbols, _Next])]')  #56 (line in Coconut source)
+    _State = _coconut.TypeAliasType("_State", '_coconut.typing.Callable[[int], (_coconut.typing.Tuple[_Symbols, _Next])]')  # type: _coconut.typing.TypeAlias  #56 (line in Coconut source)
 else:  #56 (line in Coconut source)
     _State = _coconut_type_alias('_State', '_coconut.typing.Callable[[int], (_coconut.typing.Tuple[_Symbols, _Next])]', _coconut.globals())  #56 (line in Coconut source)
 
 if TYPE_CHECKING:  #57 (line in Coconut source)
-    _Next = _coconut.TypeAliasType("_Next", '(_coconut.typing.Tuple[T.Any, int])')  #57 (line in Coconut source)
+    _Next = _coconut.TypeAliasType("_Next", '(_coconut.typing.Tuple[T.Any, int])')  # type: _coconut.typing.TypeAlias  #57 (line in Coconut source)
 else:  #57 (line in Coconut source)
     _Next = _coconut_type_alias('_Next', '(_coconut.typing.Tuple[T.Any, int])', _coconut.globals())  #57 (line in Coconut source)
 
@@ -947,7 +947,7 @@ class _Reader(_coconut.typing.NamedTuple("_Reader", [("options", 'ParseOptions')
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('options', 'symbols', 'position'))  #412 (line in Coconut source)
 
 if TYPE_CHECKING:  #415 (line in Coconut source)
-    _Linked = _coconut.TypeAliasType("_Linked", 'T.Any')  #415 (line in Coconut source)
+    _Linked = _coconut.TypeAliasType("_Linked", 'T.Any')  # type: _coconut.typing.TypeAlias  #415 (line in Coconut source)
 else:  #415 (line in Coconut source)
     _Linked = _coconut_type_alias('_Linked', 'T.Any', _coconut.globals())  #415 (line in Coconut source)
 

@@ -19,11 +19,12 @@ from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
 from prelude.base.types import EQ, Just, Maybe, Ordering, nothing
+from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts
 
 
 # (def is a keyword)
-def def_(tp: T.Any) -> T.Any =
+def def_[A](tp: TypeForm[A]) -> A =
     """
     def :: Default a => a
     -- of the type tp

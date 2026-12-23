@@ -98,6 +98,7 @@ from prelude.Network.Wai.Parse import (
 )
 from prelude.Text.Read import readEither
 from prelude.Text.Regex import matchRegexAll, mkRegex
+from prelude.typevars import TypeForm
 from prelude.util import unalias
 import prelude.Data.Aeson as _Aeson
 
@@ -439,14 +440,14 @@ case def _parse_bool:
     case(_) = Left("parseParam Bool: no parse")
 
 
-def parseParamList(tp: T.Any, s: str) -> Either[str, T.Any]:
+def parseParamList[A](tp: TypeForm[A], s: str) -> Either[str, T.List[A]]:
     """
     parseParamList :: Parsable a => Text -> Either Text [a]
     -- several of them, between commas
     """
     found = [parseParam(tp, piece) for piece in s.split(",")]
     problems = [x for x in found if x `isinstance` Left]
-    return problems[0] if problems else Right([either(ident, ident, x) for x in found])
+    return Left(problems[0].x) if problems else Right([x.x for x in found if x `isinstance` Right])
 
 
 case def _given:
@@ -483,8 +484,7 @@ case def pathParam[A]:
     --  next_.
     """
     type(name: str) -> ActionM[str]
-    type(name: str, tp: T.Type[A]) -> ActionM[A]
-    type(name: str, tp: T.Any) -> ActionM[T.Any]
+    type(name: str, tp: TypeForm[A]) -> ActionM[A]
     case(name, tp=str) = _param(.envPathParams, PathParameterNotFound, (_name, _s, _reason) => _Next(), name, tp)
 
 
@@ -494,8 +494,7 @@ case def queryParam[A]:
     -- what's after the question mark in the URL
     """
     type(name: str) -> ActionM[str]
-    type(name: str, tp: T.Type[A]) -> ActionM[A]
-    type(name: str, tp: T.Any) -> ActionM[T.Any]
+    type(name: str, tp: TypeForm[A]) -> ActionM[A]
     case(name, tp=str) = _param(.envQueryParams, QueryParameterNotFound, FailedToParseParameter, name, tp)
 
 
@@ -505,8 +504,7 @@ case def formParam[A]:
     -- a field of the form in the request's body
     """
     type(name: str) -> ActionM[str]
-    type(name: str, tp: T.Type[A]) -> ActionM[A]
-    type(name: str, tp: T.Any) -> ActionM[T.Any]
+    type(name: str, tp: TypeForm[A]) -> ActionM[A]
     case(name, tp=str) = formParams `bind` (
         found => _param(const(found), FormFieldNotFound, FailedToParseParameter, name, tp)
     )
@@ -518,8 +516,7 @@ case def pathParamMaybe[A]:
     -- Nothing if it isn't there, or isn't one of its type
     """
     type(name: str) -> ActionM[Maybe[str]]
-    type(name: str, tp: T.Type[A]) -> ActionM[Maybe[A]]
-    type(name: str, tp: T.Any) -> ActionM[Maybe[T.Any]]
+    type(name: str, tp: TypeForm[A]) -> ActionM[Maybe[A]]
     case(name, tp=str) = _param_maybe(.envPathParams, name, tp)
 
 
@@ -528,8 +525,7 @@ case def queryParamMaybe[A]:
     queryParamMaybe :: Parsable a => Text -> ActionM (Maybe a)
     """
     type(name: str) -> ActionM[Maybe[str]]
-    type(name: str, tp: T.Type[A]) -> ActionM[Maybe[A]]
-    type(name: str, tp: T.Any) -> ActionM[Maybe[T.Any]]
+    type(name: str, tp: TypeForm[A]) -> ActionM[Maybe[A]]
     case(name, tp=str) = _param_maybe(.envQueryParams, name, tp)
 
 
@@ -538,8 +534,7 @@ case def formParamMaybe[A]:
     formParamMaybe :: Parsable a => Text -> ActionM (Maybe a)
     """
     type(name: str) -> ActionM[Maybe[str]]
-    type(name: str, tp: T.Type[A]) -> ActionM[Maybe[A]]
-    type(name: str, tp: T.Any) -> ActionM[Maybe[T.Any]]
+    type(name: str, tp: TypeForm[A]) -> ActionM[Maybe[A]]
     case(name, tp=str) = formParams |> fmap$(_parse_maybe$(tp, name))
 
 
@@ -578,7 +573,7 @@ _form: ActionM[(Param[]; _Files[bytes])] = _with_body(_parse_form$(defaultParseR
 formParams: ActionM[Param[]] = _form |> fmap$(.[0])
 
 
-def formData(tp: T.Any) -> ActionM[T.Any] =
+def formData[A](tp: TypeForm[A]) -> ActionM[A] =
     """
     formData :: FromForm a => ActionM a
     -- the form that was sent, as a data type, or whatever else

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ce13d58
+# __coconut_hash__ = 0x20b53570
 
-# Compiled with Coconut version 3.4.0-post_dev31
+# Compiled with Coconut version 3.4.0-post_dev32
 # This file was compiled from ../../../prelude-source/Data/List/Ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes its own comparison, named with By.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev31', '39', True)
+_coconut_header_info = ('3.4.0-post_dev32', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -110,7 +110,7 @@ from prelude.Data.List import sortBy  # NOQA (re-exported)  #19 (line in Coconut
 from prelude.Data.List import sortOn  # NOQA (re-exported)  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    _Cmp = _coconut.TypeAliasType("_Cmp", '_coconut.typing.Callable[[T.Any, T.Any], Ordering]')  #21 (line in Coconut source)
+    _Cmp = _coconut.TypeAliasType("_Cmp", '_coconut.typing.Callable[[T.Any, T.Any], Ordering]')  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     _Cmp = _coconut_type_alias('_Cmp', '_coconut.typing.Callable[[T.Any, T.Any], Ordering]', _coconut.globals())  #21 (line in Coconut source)
 
@@ -232,12 +232,12 @@ class _Move(_coconut.typing.NamedTuple("_Move", [("emit", 'int'), ("takes", '(_c
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('emit', 'takes'))  #79 (line in Coconut source)
 
 if TYPE_CHECKING:  #83 (line in Coconut source)
-    _Moves = _coconut.TypeAliasType("_Moves", 'T.Mapping[Ordering, _Move]')  #83 (line in Coconut source)
+    _Moves = _coconut.TypeAliasType("_Moves", 'T.Mapping[Ordering, _Move]')  # type: _coconut.typing.TypeAlias  #83 (line in Coconut source)
 else:  #83 (line in Coconut source)
     _Moves = _coconut_type_alias('_Moves', 'T.Mapping[Ordering, _Move]', _coconut.globals())  #83 (line in Coconut source)
 
 if TYPE_CHECKING:  #84 (line in Coconut source)
-    _Head = _coconut.TypeAliasType("_Head", 'T.Tuple[T.Any, ...]')  #84 (line in Coconut source)
+    _Head = _coconut.TypeAliasType("_Head", 'T.Tuple[T.Any, ...]')  # type: _coconut.typing.TypeAlias  #84 (line in Coconut source)
 else:  #84 (line in Coconut source)
     _Head = _coconut_type_alias('_Head', 'T.Tuple[T.Any, ...]', _coconut.globals())  #84 (line in Coconut source)
 
@@ -625,7 +625,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSet)  #255 (line in Cocon
 
 
 if TYPE_CHECKING:  #268 (line in Coconut source)
-    _Entry = _coconut.TypeAliasType("_Entry", '(_coconut.typing.Tuple[T.Any, int, T.Any, T.Iterator[T.Any]])')  #268 (line in Coconut source)
+    _Entry = _coconut.TypeAliasType("_Entry", '(_coconut.typing.Tuple[T.Any, int, T.Any, T.Iterator[T.Any]])')  # type: _coconut.typing.TypeAlias  #268 (line in Coconut source)
 else:  #268 (line in Coconut source)
     _Entry = _coconut_type_alias('_Entry', '(_coconut.typing.Tuple[T.Any, int, T.Any, T.Iterator[T.Any]])', _coconut.globals())  #268 (line in Coconut source)
 

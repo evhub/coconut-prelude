@@ -1,0 +1,244 @@
+"""
+Database.Persist.Sql.Raw: SQL of your own. Text that isn't a query's own
+should always be a parameter, and never made part of the query.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \lift, liftIO, seqM
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, maybe, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Logger import LevelDebug, defaultLoc
+from prelude.Control.Monad.Trans.Reader import ReaderT, ask
+from prelude.Data.Acquire import Acquire, allocateAcquire, with_
+from prelude.Data.Conduit import ConduitT, yield_
+from prelude.Database.Persist.PersistValue import PersistNull, PersistValue, persistParser
+from prelude.Database.Persist.SqlBackend import Row, SqlBackend, SqlPersistT
+from prelude.Database.Persist.Types import (
+    Entity,
+    Key,
+    PersistMarshalError,
+    entityDef,
+    fromEntityValues,
+    getEntityKeyFields,
+    keyAndEntityFields,
+    keyFromValues,
+)
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+def withBackend[A](func: SqlBackend -> IO[A]) -> SqlPersistT[A] =
+    """
+    -- (not in Haskell) what func does with the connection
+    """
+    ReaderT(conn => liftIO(func(conn)))
+
+
+def _logged(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[Unit] =
+    maybe(
+        IO.__pure__(()), log => log(defaultLoc, "SQL", LevelDebug(), f"{sql}; {show(list(values))}"), conn.connLogFunc
+    )
+
+
+def _execute(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[int] =
+    _logged(conn, sql, values).__bind__(_ => conn.connExecute(sql, values))
+
+
+def _rows(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[T.List[Row]] =
+    _logged(conn, sql, values).__bind__(_ => with_(conn.connQuery(sql, values), rows => IO(() => list(rows))))
+
+
+def _parsed[A](result: Either[str, A], row: Row) -> IO[A] =
+    """What a row is, or the exception that says why it isn't."""
+    either(err => throwIO(PersistMarshalError(f"{err}, vals: {show(row)}")), IO.__pure__, result)
+
+
+def _parsed_rows[A](parser: Row -> Either[str, A], rows: T.List[Row]) -> IO[T.List[A]] =
+    results = list(map(parser, rows))
+    match next(((err.x, row) for err, row in zip(results, rows) if err `isinstance` Left), None):
+        case None = IO.__pure__([T.cast(T.Any, result).x for result in results])
+        case (err, row) = _parsed(Left(err), row)
+
+
+def queryRows[A](parser: Row -> Either[str, A], sql: SqlBackend -> (str; PersistValue[])) -> SqlPersistT[T.List[A]] =
+    """
+    -- (not in Haskell) the results of a query, which can depend on the
+    --  connection (for its names, for example), as what parser makes of each
+    """
+    withBackend(conn => _rows(conn, *sql(conn)).__bind__(_parsed_rows$(parser)))
+
+
+def rawExecute(sql: str, values: PersistValue[]) -> SqlPersistT[Unit] =
+    """
+    rawExecute :: MonadIO m => Text -> [PersistValue] -> ReaderT SqlBackend m ()
+    """
+    rawExecuteCount(sql, values).__fmap__(const(()))
+
+
+def rawExecuteCount(sql: str, values: PersistValue[]) -> SqlPersistT[int] =
+    """
+    rawExecuteCount :: MonadIO m => Text -> [PersistValue] -> ReaderT SqlBackend m Int64
+    -- how many rows it changed
+    """
+    withBackend(conn => _execute(conn, sql, values))
+
+
+def rawQueryRes(sql: str, values: PersistValue[]) -> SqlPersistT[Acquire[T.Iterator[Row]]] =
+    """
+    rawQueryRes :: Text -> [PersistValue] -> ReaderT SqlBackend m1 (Acquire (ConduitM () [PersistValue] m2 ()))
+    -- (here, what's acquired is an iterator)
+    """
+    withBackend(conn => _logged(conn, sql, values).__fmap__(_ => conn.connQuery(sql, values)))
+
+
+def rawQuery(sql: str, values: PersistValue[]) -> ConduitT[T.Any, Row, Unit] =
+    """
+    rawQuery :: MonadResource m => Text -> [PersistValue] -> ConduitM () [PersistValue] (ReaderT SqlBackend m) ()
+    -- each row, as it's needed
+    """
+    conduitQuery(Right, _ => (sql, values))
+
+
+def conduitQuery[A](
+    parser: Row -> Either[str, A], sql: SqlBackend -> (str; PersistValue[])
+) -> ConduitT[T.Any, A, Unit] =
+    """
+    -- (not in Haskell) queryRows, but as a conduit
+    """
+    from prelude.Control.Monad.Trans.Resource import release
+
+    def rest(key: T.Any, rows: T.Iterator[Row]) -> T.Any =
+        liftIO(IO(() => next(rows, None))) `bind` (row => (
+            lift(lift(release(key))) if row is None
+            else liftIO(_parsed(parser(row), row)) `bind` yield_ `seqM` rest(key, rows)
+        ))
+
+    lift(ask) `bind` (conn => (
+        lift(lift(_acquired(conn, *sql(conn)))) `bind` (def ((key, rows)) => rest(key, rows))
+    )) |> _as_conduit
+
+
+def _acquired(conn: SqlBackend, sql: str, values: PersistValue[]) -> T.Any =
+    liftIO(_logged(conn, sql, values)) `bind` (_ => allocateAcquire(conn.connQuery(sql, values)))
+
+
+def _as_conduit(m: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    from prelude.Data.Conduit import asConduit
+    asConduit(m)
+
+
+# Results of any type:
+
+
+data Single[A](unSingle: A):
+    """
+    newtype Single a = Single { unSingle :: a }
+    -- one column. The type of a column can also be given without it, but in
+    --  a tuple a Key is all of an entity's key, while Single[Key[Person]] is one column
+    """
+
+
+data RowType(columns: int, entities: T.Tuple[T.Any, ...], parser: Row -> Either[str, T.Any]):
+    """
+    class RawSql a
+    -- a type of rows: how many columns it has, which entities it has (each a
+    --  ?? in the query), and how a row is parsed
+    """
+
+
+@memoize(None)
+def _row_type_of(tp: T.Any) -> RowType = _row_type(*type_parts(tp), tp)
+
+
+def rowType(tp: T.Any) -> RowType =
+    """
+    -- the RawSql instance of a type: Entity[Person], Key[Person], Single[int],
+    --  a Maybe of one of them (all NULL, for Nothing), any type that a
+    --  column can have, or a tuple of these
+    """
+    _row_type_of(tp)
+
+
+case def _row_type:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> RowType
+    case(==Entity, (record,), _) = RowType(
+        len(keyAndEntityFields(entityDef(record))), (record,), fromEntityValues$(record)
+    )
+    case(==Key, (record,), _) = RowType(
+        len(getEntityKeyFields(entityDef(record))), (), keyFromValues$(record)
+    )
+    case(==Single, (inner,), _) =
+        parser = persistParser(inner)
+        RowType(1, (), row => either(Left, Single ..> Right, parser(row[0])))
+    case(origin, (inner,), _ if (origin is Maybe or origin is Just) and type_parts(inner)[0] in (Entity, Key)) =
+        found = rowType(inner)
+        found._replace(parser=row => (
+            Right(nothing) if all(x == PersistNull() for x in row) else either(Left, Just ..> Right, found.parser(row))
+        ))
+    case(origin, args, _ if origin is tuple and args and Ellipsis not in args) = _tuple_type(list(map(rowType, args)))
+    case(_, _, tp) =
+        parser = persistParser(tp)
+        RowType(1, (), row => parser(row[0]))
+
+
+def _tuple_type(parts: T.List[RowType]) -> RowType =
+    ends = list(scan((+), [part.columns for part in parts]))
+
+    def parse(row: Row) -> Either[str, T.Any]:
+        results = [part.parser(row[end - part.columns : end]) for part, end in zip(parts, ends)]
+        failed = [x for x in results if x `isinstance` Left]
+        return failed[0] if failed else Right(tuple(x.x for x in results))
+
+    RowType(ends[-1], tuple(entity for part in parts for entity in part.entities), parse)
+
+
+def rawSql[A](tp: TypeForm[A], sql: str, values: PersistValue[]) -> SqlPersistT[T.List[A]] =
+    """
+    rawSql :: (RawSql a, MonadIO m) => Text -> [PersistValue] -> ReaderT SqlBackend m [a]
+    -- the results of a query, as values of a type, where each ?? in the
+    --  query stands for the columns of an Entity:
+    --  type Books = (Entity[Person]; Single[int])
+    --  rawSql(Books, "select ??, count(*) from person, book where person.id = book.owner", [])
+    """
+    queryRows(parse, conn => (_with_columns(conn, found, sql), values)) where:
+        found = rowType(tp)
+
+        def parse(row: Row) -> Either[str, T.Any] = (
+            found.parser(row) if len(row) == found.columns
+            else Left(f"rawSql: wrong number of columns, got {len(row)} but expected {found.columns}")
+        )
+
+
+def _with_columns(conn: SqlBackend, found: RowType, sql: str) -> str:
+    """sql with the columns of each entity for each ??."""
+    pieces = sql.split("??")
+    if len(pieces) - 1 != len(found.entities):
+        raise ValueError(
+            f"rawSql: the query has {len(pieces) - 1} of the placeholder ??, but its type has {len(found.entities)} entities"
+        )
+    columns = [
+        ", ".join(
+            f"{conn.connEscape(entityDef(entity).entityDB)}.{conn.connEscape(field.fieldDB)}"
+            for field in keyAndEntityFields(entityDef(entity))
+        )
+        for entity in found.entities
+    ]
+    return pieces[0] + "".join(names + piece for names, piece in zip(columns, pieces[1:]))
+
+
+__all__ = [
+    "withBackend",
+    "queryRows",
+    "rawExecute",
+    "rawExecuteCount",
+    "rawQueryRes",
+    "rawQuery",
+    "conduitQuery",
+    "Single",
+    "RowType",
+    "rowType",
+    "rawSql",
+]
