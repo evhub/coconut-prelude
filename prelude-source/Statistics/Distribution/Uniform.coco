@@ -1,0 +1,64 @@
+"""
+Statistics.Distribution.Uniform (the statistics package): the uniform
+distribution of the numbers between two others.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import required, shown
+from prelude.System.Random.Stateful import uniformRM
+
+
+data UniformDistribution(uniformA: float, uniformB: float) from ContDistr:
+    """
+    data UniformDistribution = UniformDistribution {uniformA :: Double, uniformB :: Double}
+    """
+    def _size(self) -> float = self.uniformB - self.uniformA
+
+    def __cumulative__(self, x: float) -> float =
+        0.0 if x < self.uniformA else 1.0 if x > self.uniformB else (x - self.uniformA) / self._size()
+
+    def __density__(self, x: float) -> float = 1 / self._size() if self.uniformA <= x <= self.uniformB else 0.0
+
+    def __quantile__(self, p: float) -> float = self.uniformA + self._size() * p
+
+    def __complQuantile__(self, p: float) -> float = self.uniformB - self._size() * p
+
+    def __mean__(self) -> float = 0.5 * (self.uniformA + self.uniformB)
+
+    def __variance__(self) -> float = self._size() ** 2 / 12
+
+    def __entropy__(self) -> float = _math.log(self._size())
+
+    def __genContVar__(self, gen: T.Any) -> T.Any = uniformRM((self.uniformA, self.uniformB), gen)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("uniformDistr", *self)(d)
+
+
+def uniformDistr(a: float, b: float) -> UniformDistribution =
+    """
+    uniformDistr :: Double -> Double -> UniformDistribution
+    """
+    required("uniformDistr: wrong parameters", uniformDistrE(a, b))
+
+
+def uniformDistrE(a: float, b: float) -> Maybe[UniformDistribution] =
+    """
+    uniformDistrE :: Double -> Double -> Maybe UniformDistribution
+    """
+    Just(UniformDistribution(float(min(a, b)), float(max(a, b)))) if a != b else nothing
+
+
+readable_function(uniformDistr, 2)
+
+
+__all__ = [
+    "UniformDistribution",
+    "uniformDistr",
+    "uniformDistrE",
+]

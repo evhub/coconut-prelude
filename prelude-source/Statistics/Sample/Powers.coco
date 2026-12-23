@@ -1,0 +1,129 @@
+"""
+Statistics.Sample.Powers (the statistics package): a summary of a sample, the
+sums of its powers, that its moments can be found from in constant time, and
+that can be put together with another's. They aren't as precise as
+Statistics.Sample's.
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+
+
+data Powers(sums: Vector[float]):
+    """
+    newtype Powers = Powers (Vector Double)
+    -- a Semigroup, for powers of the same order
+    """
+
+    def __mappend__(self, other: Powers) -> Powers =
+        Powers(tuple(a + b for a, b in zip(self.sums, other.sums)))
+
+
+def powers(k: int, xs: float$[]) -> Powers =
+    """
+    powers :: Vector v Double => Int -> v Double -> Powers
+    -- up to the kth ones, of which there must be at least 2
+    """
+    (
+        error("powers: too few powers") if k < 2
+        else Powers(reduce(
+            (sums, x) => tuple(s + x**i for i, s in enumerate(sums)), xs, (0.0,) * (k + 1),
+        ))
+    )
+
+
+def order(p: Powers) -> int =
+    """
+    order :: Powers -> Int
+    -- the greatest power
+    """
+    len(p.sums) - 1
+
+
+def \count(p: Powers) -> int =
+    """
+    count :: Powers -> Int
+    """
+    int(p.sums[0])
+
+
+def \sum(p: Powers) -> float =
+    """
+    sum :: Powers -> Double
+    """
+    p.sums[1]
+
+
+def mean(p: Powers) -> float =
+    """
+    mean :: Powers -> Double
+    """
+    p.sums[1] / p.sums[0] if p.sums[0] else 0.0
+
+
+def centralMoment(k: int, p: Powers) -> float =
+    """
+    centralMoment :: Int -> Powers -> Double
+    """
+    (
+        error(f"centralMoment: invalid argument {k}, of {order(p)} powers") if not 0 <= k <= order(p)
+        else 1.0 if k == 0
+        else reduce(
+            (total, i) => total + _math.comb(k, i) * (-m) ** (k - i) * p.sums[i], range(k + 1), 0.0,
+        ) / p.sums[0]
+    ) where:
+        m = mean(p)
+
+
+def variance(p: Powers) -> float =
+    """
+    variance :: Powers -> Double
+    """
+    centralMoment(2, p)
+
+
+def varianceUnbiased(p: Powers) -> float =
+    """
+    varianceUnbiased :: Powers -> Double
+    """
+    variance(p) * n / (n - 1) if n > 1 else 0.0 where:
+        n = \count(p)
+
+
+def stdDev(p: Powers) -> float =
+    """
+    stdDev :: Powers -> Double
+    """
+    variance(p) |> _math.sqrt
+
+
+def skewness(p: Powers) -> float =
+    """
+    skewness :: Powers -> Double
+    """
+    centralMoment(3, p) * variance(p) ** (-1.5)
+
+
+def kurtosis(p: Powers) -> float =
+    """
+    kurtosis :: Powers -> Double
+    """
+    centralMoment(4, p) / variance(p) ** 2 - 3
+
+
+__all__ = [
+    "Powers",
+    "powers",
+    "order",
+    "count",
+    "sum",
+    "mean",
+    "centralMoment",
+    "variance",
+    "varianceUnbiased",
+    "stdDev",
+    "skewness",
+    "kurtosis",
+]

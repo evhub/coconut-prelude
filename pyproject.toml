@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coconut-prelude"
-version = "0.27.0"
+version = "0.28.0"
 description = "An implementation of Haskell's Prelude and base libraries in Python using Coconut."
 readme = "README.md"
 license = { text = "Apache-2.0" }

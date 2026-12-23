@@ -1,0 +1,348 @@
+import math
+import typing as T
+
+import pytest
+
+from prelude import Just, Left, Nothing, read, show, unIO
+from prelude.Data.Either import isLeft
+from prelude.Statistics.Autocorrelation import autocorrelation, autocovariance
+from prelude.Statistics.ConfidenceInt import binomialCI, poissonCI
+from prelude.Statistics.Correlation import pearson, pearson2, pearsonMatByRow, spearman, spearman2
+from prelude.Statistics.Correlation.Kendall import kendall
+from prelude.Statistics.Distribution import (
+    ContDistr, DiscreteDistr, complCumulative, complQuantile, cumulative, density, entropy, fromSample,
+    genContVar, genDiscreteVar, logDensity, logProbability, maybeMean, maybeVariance, probability,
+    quantile, stdDev, variance,
+)
+from prelude.Statistics.Distribution import \mean as meanOf
+from prelude.Statistics.Distribution.Beta import betaDistr, improperBetaDistr
+from prelude.Statistics.Distribution.Binomial import binomial
+from prelude.Statistics.Distribution.CauchyLorentz import cauchyDistribution
+from prelude.Statistics.Distribution.ChiSquared import chiSquared
+from prelude.Statistics.Distribution.DiscreteUniform import discreteUniformAB
+from prelude.Statistics.Distribution.Exponential import exponential
+from prelude.Statistics.Distribution.FDistribution import fDistribution
+from prelude.Statistics.Distribution.Gamma import gammaDistr
+from prelude.Statistics.Distribution.Geometric import geometric, geometric0
+from prelude.Statistics.Distribution.Hypergeometric import hypergeometric
+from prelude.Statistics.Distribution.Laplace import laplace
+from prelude.Statistics.Distribution.Lognormal import lognormalDistr
+from prelude.Statistics.Distribution.NegativeBinomial import negativeBinomial
+from prelude.Statistics.Distribution.Normal import normalDistr, normalDistrErr, standard
+from prelude.Statistics.Distribution.Poisson import poisson
+from prelude.Statistics.Distribution.StudentT import studentT, studentTUnstandardized
+from prelude.Statistics.Distribution.Transform import scaleAround
+from prelude.Statistics.Distribution.Uniform import uniformDistr
+from prelude.Statistics.Distribution.Weibull import weibullDistr
+from prelude.Statistics.Function import minMax, nextHighestPowerOfTwo, partialSort
+from prelude.Statistics.Matrix import dimension, fromRows, multiplyV, power, toRowLists, transpose
+from prelude.Statistics.Matrix.Algorithms import qr
+from prelude.Statistics.Quantile import hazen, median, medianUnbiased, midspread, quantiles, \s
+from prelude.Statistics.Regression import bootstrapRegress, olsRegress
+from prelude.Statistics.Resampling import (
+    Function, Mean, StdDev, Variance, VarianceUnbiased, estimate, jackknife, resample,
+)
+from prelude.Statistics.Resampling.Bootstrap import basicBootstrap, bootstrapBCA
+import prelude.Statistics.Sample as S
+from prelude.Statistics.Sample.Histogram import histogram
+from prelude.Statistics.Sample.KernelDensity import kde
+from prelude.Statistics.Sample.KernelDensity.Simple import gaussianPDF
+from prelude.Statistics.Sample.Normalize import standardize
+from prelude.Statistics.Sample.Powers import powers
+from prelude.Statistics.Sample.Powers import \variance as powersVariance
+from prelude.Statistics.Test.Bartlett import bartlettTest
+from prelude.Statistics.Test.ChiSquared import chi2test
+from prelude.Statistics.Test.KolmogorovSmirnov import kolmogorovSmirnovTest, kolmogorovSmirnovTest2
+from prelude.Statistics.Test.KruskalWallis import kruskalWallisTest
+from prelude.Statistics.Test.Levene import levenesTest
+from prelude.Statistics.Test.Levene import Mean as ByMean, Median as ByMedian, Trimmed
+from prelude.Statistics.Test.MannWhitneyU import mannWhitneyU, mannWhitneyUCriticalValue, mannWhitneyUtest
+from prelude.Statistics.Test.StudentT import pairedTTest, studentTTest, welchTTest
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, SamplesDiffer, Significant, isSignificant,
+)
+from prelude.Statistics.Test.WilcoxonT import wilcoxonMatchedPairCriticalValue, wilcoxonMatchedPairTest
+from prelude.Statistics.Transform import dct, fft, idct, ifft
+from prelude.Statistics.Types import operator ±
+from prelude.Statistics.Types import Estimate, NormalErr, cl95, confidenceInterval, mkPValue, pValue
+from prelude.System.Random.MWC import create
+
+# (the expected numbers are SciPy's)
+
+xs_a = [2.1, 3.4, 1.9, 5.6, 4.4, 3.8]
+xs_b = [4.5, 6.1, 5.0, 7.2, 3.9, 6.6, 5.8]
+xs_c = [1.0, 9.5, 3.2, 7.7, 0.4, 8.8]
+xs_d = [2.0, 3.1, 2.5, 5.0, 4.9, 3.0]
+pairs = list(zip(xs_a, xs_d))
+
+
+def near(x, rel=1e-10) = pytest.approx(x, rel=rel, abs=1e-13)
+
+
+continuous = [
+    betaDistr(2, 3), cauchyDistribution(1, 2), chiSquared(5), exponential(2.5), fDistribution(3, 7),
+    gammaDistr(0.3, 2), laplace(1, 2), lognormalDistr(0.5, 0.8), normalDistr(3, 2), studentT(3.5),
+    uniformDistr(-1, 4), weibullDistr(1.5, 2), scaleAround(5, 2, gammaDistr(2, 1)),
+    studentTUnstandardized(4, 1, 2),
+]
+discrete = [
+    binomial(10, 0.3), binomial(5, 1), discreteUniformAB(2, 9), geometric(0.3), geometric0(0.3),
+    hypergeometric(5, 20, 7), negativeBinomial(2.5, 0.4), poisson(4),
+]
+
+
+@pytest.mark.parametrize("d", continuous, ids=repr)
+def test_continuous_distributions(d):
+    ps = [0.001, 0.2, 0.5, 0.9]
+    xs = [quantile(d, p) for p in ps]
+    assert [cumulative(d, x) for x in xs] == near(ps)
+    assert [complCumulative(d, x) for x in xs] == near([1 - p for p in ps])
+    assert [complQuantile(d, 1 - p) for p in ps] == near(xs, rel=1e-8)
+    assert [math.log(density(d, x)) for x in xs] == near([logDensity(d, x) for x in xs])
+    # the density is the derivative of the probability
+    h = 1e-5
+    slopes = [(cumulative(d, x + h) - cumulative(d, x - h)) / (2 * h) for x in xs[1:]]
+    assert slopes == near([density(d, x) for x in xs[1:]], rel=1e-4)
+
+
+@pytest.mark.parametrize("d", discrete, ids=repr)
+def test_discrete_distributions(d):
+    ps = [probability(d, k) for k in range(200)]
+    assert sum(ps) == near(1)
+    assert sum(k * p for k, p in enumerate(ps)) == near(meanOf(d))
+    assert sum((k - meanOf(d)) ** 2 * p for k, p in enumerate(ps)) == near(variance(d), rel=1e-9)
+    assert sum(-p * math.log(p) for p in ps if p > 0) == near(entropy(d), rel=1e-9)
+    assert [cumulative(d, k) for k in range(20)] == near(scan((+), ps)$[:20] |> list)
+    assert [cumulative(d, k + 0.5) + complCumulative(d, k + 0.5) for k in range(20)] == near([1] * 20)
+    assert probability(d, -1) == 0
+    assert [math.exp(logProbability(d, k)) for k in range(10)] == near(ps[:10])
+
+
+@pytest.mark.parametrize("d", [*continuous, *discrete], ids=repr)
+def test_show_read_distributions(d):
+    assert read(show(d)) == d
+
+
+def test_moments_that_do_not_exist():
+    assert maybeMean(cauchyDistribution(0, 1)) == Nothing()
+    assert maybeMean(studentT(1)) == Nothing()
+    assert maybeVariance(studentT(2)) == Nothing()
+    assert maybeVariance(studentT(3)) == Just(near(3))
+    assert maybeMean(fDistribution(3, 2)) == Nothing()
+    with pytest.raises(Exception, match="mean"):
+        meanOf(studentT(1))
+
+
+def test_invalid_parameters():
+    assert isLeft(normalDistrErr(0, -1))
+    with pytest.raises(Exception):
+        betaDistr(-1, 2)
+    assert meanOf(improperBetaDistr(0.5, 0.5)) == 0.5
+    with pytest.raises(Exception):
+        quantile(standard, 1.5)
+
+
+def test_tails():
+    assert cumulative(standard, -30) == near(4.906713927148187e-198)
+    assert complCumulative(gammaDistr(1, 1), 50) == near(math.exp(-50))
+    assert complQuantile(standard, 1e-20) == near(9.262340089798408)
+
+
+def test_from_sample():
+    assert fromSample(standard, xs_a) == Just(normalDistr(S.mean(xs_a), math.sqrt(S.variance(xs_a))))
+    assert fromSample(exponential(1), xs_a) == Just(exponential(1 / S.mean(xs_a)))
+    assert fromSample(standard, []) == Nothing()
+
+
+def test_your_own_distribution():
+    # only what's needed: the rest is found from it
+    data Triangle() from ContDistr:
+        def __cumulative__(self, x) = min(1.0, max(0.0, x)) ** 2
+        def __density__(self, x) = 2 * x if 0 <= x <= 1 else 0.0
+        def __quantile__(self, p) = math.sqrt(p)
+
+    data Coin(p: float) from DiscreteDistr:
+        def __probability__(self, k) = [1 - self.p, self.p][k] if k in (0, 1) else 0.0
+        def __cumulative__(self, x) = 0.0 if x < 0 else 1 - self.p if x < 1 else 1.0
+
+    assert complCumulative(Triangle(), 0.5) == 0.75
+    assert logDensity(Triangle(), 0.5) == 0
+    gen = unIO(create)
+    assert 0 <= unIO(genContVar(Triangle(), gen)) <= 1
+    assert logProbability(Coin(0.25), 1) == near(math.log(0.25))
+
+
+def test_samples():
+    assert S.mean(xs_a) == S.welfordMean(xs_a) == near(3.533333333333333)
+    assert S.meanVariance(xs_a) == near((3.533333333333333, 1.6388888888888886))
+    assert S.varianceUnbiased(xs_a) == near(1.9666666666666663)
+    assert S.stdDev(xs_a) == near(math.sqrt(1.9666666666666663))
+    assert S.skewness(xs_a) == near(0.1741618706083807)
+    assert S.kurtosis(xs_a) == near(-1.1291762137316863)
+    assert S.harmonicMean(xs_a) == near(3.052462732998662)
+    assert S.geometricMean(xs_a) == near(3.290884843427439)
+    assert S.fastVariance(xs_a) == near(S.variance(xs_a))
+    assert S.expectation((.**2), [1.0, 2.0]) == 2.5
+    assert S.meanWeighted([(1.0, 3.0), (5.0, 1.0)]) == 2
+    assert powersVariance(powers(2, xs_a)) == near(S.variance(xs_a))
+    assert S.covariance2(xs_a, xs_d) == near(S.covariance(pairs))
+    assert standardize([1.0, 2.0, 3.0]) == Just(near((-1, 0, 1)))
+    assert standardize([1.0, 1.0]) == Nothing()
+
+
+def test_functions():
+    assert minMax(xs_a) == (1.9, 5.6)
+    assert list(map(nextHighestPowerOfTwo, [1, 5, 8, 1000])) == [1, 8, 8, 1024]
+    assert sorted(partialSort(2, xs_a)[:2]) == [1.9, 2.1]
+    assert histogram(5, [1.0, 2.0, 3.0, 4.0, 5.0, 5.0])[1] == (1, 1, 1, 1, 2)
+
+
+def test_quantiles():
+    assert quantiles(\s, [1, 2, 3], 4, xs_a) == near((2.425, 3.6, 4.25))
+    assert quantiles(medianUnbiased, [1], 4, xs_a) == near((2.0833333333333335,))
+    assert median(hazen, xs_a) == near(3.6)
+    assert midspread(\s, 4, xs_a) == near(1.825)
+
+
+def test_correlation():
+    assert pearson(pairs) == pearson2(xs_a, xs_d) == near(0.9137108677193027)
+    assert spearman(pairs) == spearman2(xs_a, xs_d) == near(0.8857142857142858)
+    assert kendall(pairs) == near(0.7333333333333333)
+    assert kendall([(1, 2), (1, 3), (2, 2), (3, 5), (3, 5), (4, 1)]) == near(0)
+    r = 0.9137108677193027
+    assert toRowLists(pearsonMatByRow(fromRows([xs_a, xs_d]))) == [near([1, r]), near([r, 1])]
+
+
+def test_autocorrelation():
+    assert autocovariance([1.0, 2.0, 3.0, 4.0]) == near((1.25, 0.3125, -0.375))
+    assert autocorrelation([1.0, 2.0, 3.0, 4.0])[0] == near((1, 0.25, -0.3))
+
+
+def test_transforms():
+    xs = [1.0, 2.0, 3.0, 5.0]
+    assert fft(xs) == near((11, -2 + 3j, -3, -2 - 3j))
+    assert ifft(fft(xs)) == near(tuple(xs))
+    # idct(dct(xs)) is 2n * xs, as in Haskell
+    assert idct(dct(xs)) == near(tuple(8 * x for x in xs))
+    with pytest.raises(Exception):
+        fft([1.0, 2.0, 3.0])
+
+
+def test_matrices():
+    m = fromRows([[1.0, 2.0], [3.0, 4.0], [5.0, 7.0]])
+    q, r = qr(m)
+    assert dimension(m) == (3, 2)
+    assert toRowLists(q @ r) == [near([1, 2]), near([3, 4]), near([5, 7])]
+    assert toRowLists(transpose(q) @ q) == [near([1, 0]), near([0, 1])]
+    assert multiplyV(m, [1.0, -1.0]) == (-1, -1, -2)
+    assert toRowLists(power(fromRows([[1.0, 1.0], [1.0, 0.0]]), 10)) == [[89, 55], [55, 34]]
+
+
+def test_t_tests():
+    result = t => (t.x.testStatistics, pValue(t.x.testSignificance))
+    assert result(studentTTest(SamplesDiffer(), xs_a, xs_b)) == near((-2.8725384175373647, 0.015172466566304877))
+    welch = T.cast(T.Any, welchTTest(SamplesDiffer(), xs_a, xs_b))
+    assert result(welch) == near((-2.830935160400806, 0.01805367523669513))
+    assert welch.x.testDistribution.studentTndf == near(9.862779396763242)
+    assert result(pairedTTest(AGreater(), pairs)) == near((0.500767067697219, 0.3188979552523284))
+    assert studentTTest(SamplesDiffer(), [1.0], xs_b) == Nothing()
+    assert [isSignificant(mkPValue(p), welch.x) for p in (0.05, 0.01)] == [Significant(), NotSignificant()]
+
+
+def test_rank_tests():
+    wilcoxon = test => pValue(wilcoxonMatchedPairTest(test, pairs).testSignificance)
+    assert [wilcoxon(SamplesDiffer()), wilcoxon(AGreater())] == near([0.6875, 0.34375])
+    assert mannWhitneyU(xs_a, xs_b) == (4, 38)
+    # its p-values are 0.014, for either way, and 0.007, for b's being greater
+    found = [mannWhitneyUtest(t, mkPValue(p), xs_a, xs_b) for t, p in [
+        (SamplesDiffer(), 0.02), (SamplesDiffer(), 0.01), (BGreater(), 0.01), (AGreater(), 0.5),
+    ]]
+    assert found == [Just(Significant()), Just(NotSignificant()), Just(Significant()), Just(NotSignificant())]
+    # (from tables)
+    critical = [
+        mannWhitneyUCriticalValue(sizes, mkPValue(p))
+        for sizes, p in [((20, 20), 0.05), ((5, 5), 0.025), ((2, 2), 0.05)]
+    ]
+    assert critical == [Just(138), Just(2), Nothing()]
+    assert [wilcoxonMatchedPairCriticalValue(n, mkPValue(0.05)) for n in (4, 5, 10, 20)] == [
+        Nothing(), Just(0), Just(10), Just(60)
+    ]
+    kruskal = T.cast(T.Any, kruskalWallisTest([xs_a, xs_b, xs_c])).x
+    assert (kruskal.testStatistics, pValue(kruskal.testSignificance)) == near((3.224812030075192, 0.19940725957165722))
+
+
+def test_other_tests():
+    result = t => (t.x.testStatistics, pValue(t.x.testSignificance))
+    assert result(chi2test(0, [(10, 15.0), (20, 25.0), (30, 25.0), (40, 35.0)])) == near(
+        (4.380952380952381, 0.2231580559564996)
+    )
+    assert result(kolmogorovSmirnovTest(normalDistr(4, 1.5), xs_a)) == near(
+        (0.23069608150119753, 0.8429372996555707), rel=1e-6
+    )
+    same = T.cast(T.Any, kolmogorovSmirnovTest2(xs_a, xs_a))
+    assert pValue(same.x.testSignificance) == 1
+    right = def (t: T.Any) => (t.x.testStatistics, pValue(t.x.testSignificance))
+    assert right(bartlettTest([xs_a, xs_b, xs_c])) == near((9.274935320514093, 0.009682185191394962))
+    assert right(levenesTest(ByMedian(), [xs_a, xs_b, xs_c])) == near((17.65531006435059, 8.939263796940396e-05))
+    assert right(levenesTest(ByMean(), [xs_a, xs_b, xs_c])) == near((19.798382281296615, 4.7050442455877084e-05))
+    assert not isLeft(levenesTest(Trimmed(0.1), [xs_a, xs_b, xs_c]))
+    assert bartlettTest([xs_a]) == Left("At least two groups are required for Bartlett's test.")
+    assert isLeft(levenesTest(ByMean(), [[1.0, 1.0], [2.0, 2.0]]))
+
+
+def test_confidence_intervals():
+    assert 2.0 ± 0.1 == Estimate(2.0, NormalErr(0.1))
+    assert read(show(2.0 ± 0.1), Estimate) == 2.0 ± 0.1
+    assert confidenceInterval(poissonCI(cl95, 10)) == near((4.795388696132436, 18.390356042017775), rel=1e-6)
+    assert confidenceInterval(binomialCI(cl95, 10, 3)) == near((0.06673951117773448, 0.6524528500599972))
+
+
+def test_regression():
+    xs, ys = [1.0, 2.0, 3.0, 4.0], [0.0, 1.0, 1.0, 3.0]
+    coefficients, r2 = olsRegress([xs, ys], [2 * x - 3 * y + 5 for x, y in zip(xs, ys)])
+    assert coefficients == near((2, -3, 5))
+    assert r2 == near(1)
+    gen = unIO(create)
+    estimates, _ = unIO(bootstrapRegress(gen, 50, cl95, olsRegress, [xs_b], [3 * x for x in xs_b]))
+    assert [e.estPoint for e in estimates] == pytest.approx([3, 0], abs=1e-9)
+    low, high = confidenceInterval(estimates[0])
+    assert (low, high) == pytest.approx((3, 3), abs=1e-6)
+    with pytest.raises(Exception, match="mismatch"):
+        olsRegress([[1.0]], [1.0, 2.0])
+
+
+def test_resampling():
+    without = [[*xs_a[:i], *xs_a[i + 1 :]] for i in range(6)]
+    ests = [Mean(), Variance(), VarianceUnbiased(), StdDev(), Function(max)]
+    assert [jackknife(e, xs_a) for e in ests] == [near(tuple(estimate(e, xs) for xs in without)) for e in ests]
+    results = unIO(resample(unIO(create), [Mean(), StdDev()], 500, xs_a))
+    assert [len(b.resamples) for _, b in results] == [500, 500]
+    bca = bootstrapBCA(cl95, xs_a, results)[0]
+    low, high = confidenceInterval(bca)
+    assert bca.estPoint == S.mean(xs_a)
+    assert 2.2 < low < 3 < 4 < high < 4.9
+    low1, high1 = confidenceInterval(basicBootstrap(cl95, results[0][1]))
+    assert 2.2 < low1 < 3 < 4 < high1 < 4.9
+
+
+def test_density_estimates():
+    gen = unIO(create)
+    xs = [unIO(genContVar(standard, gen)) for _ in range(500)]
+    points, heights = kde(64, xs)
+    step = points[1] - points[0]
+    assert len(points) == len(heights) == 64
+    assert sum(heights) * step == near(1, rel=0.05)
+    assert max(heights) == near(density(standard, 0), rel=0.2)
+    points1, heights1 = gaussianPDF(50, xs)
+    assert sum(heights1) * (points1.fromPoints[1] - points1.fromPoints[0]) == near(1, rel=0.01)
+
+
+def test_generating():
+    gen = unIO(create)
+    mean_of = act => S.mean([unIO(act) for _ in range(2000)])
+    assert [mean_of(genDiscreteVar(d, gen)) for d in (poisson(3), poisson(40), negativeBinomial(3, 0.4), binomial(9, 0.4))] == near(
+        [3, 40, 4.5, 3.6], rel=0.1
+    )
+    d = gammaDistr(2, 3)
+    assert mean_of(genContVar(d, gen)) == near(6, rel=0.1)
+    assert stdDev(d) == near(math.sqrt(18))

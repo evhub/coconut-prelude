@@ -1,0 +1,315 @@
+"""
+Statistics.Types (the statistics package): confidence levels, p-values, and
+estimates with their errors.
+
+    estimateNormErr(2.5, 0.1)                 # 2.5 ± 0.1
+    e = estimateFromInterval(2.5, (2.0, 3.5), cl95)
+    confidenceInterval(e)                     # (2.0, 3.5)
+
+A confidence level is stored as its significance level, 1 minus it, since
+those that are used are near 1.
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import deriving, readable_function
+from prelude.Statistics.Distribution import cumulative, quantile
+from prelude.Statistics.Distribution.Normal import standard
+from prelude.Statistics.Internal import required, shown
+
+
+type Sample = float[]
+type WeightedSample = (float; float)[]
+type Weights = float[]
+
+
+# Confidence levels:
+
+
+data CL[A](significance: A):
+    """
+    newtype CL a = CL a
+    -- how likely an interval is to have the true value in it. They're ordered
+    --  by that, so cl90 < cl95.
+    """
+    def __lt__(self, other: T.Any) -> bool = self.significance > other.significance
+    def __le__(self, other: T.Any) -> bool = self.significance >= other.significance
+    def __gt__(self, other: T.Any) -> bool = self.significance < other.significance
+    def __ge__(self, other: T.Any) -> bool = self.significance <= other.significance
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("mkCLFromSignificance", self.significance)(d)
+
+
+def mkCL(p: float) -> CL[float] =
+    """
+    mkCL :: (Ord a, Num a) => a -> CL a
+    -- from the level itself, such as 0.95
+    """
+    required("mkCL: probability is out of [0,1] range", mkCLE(p))
+
+
+def mkCLE(p: float) -> Maybe[CL[float]] =
+    """
+    mkCLE :: (Ord a, Num a) => a -> Maybe (CL a)
+    """
+    mkCLFromSignificanceE(1 - p)
+
+
+def mkCLFromSignificance(p: float) -> CL[float] =
+    """
+    mkCLFromSignificance :: (Ord a, Num a) => a -> CL a
+    -- from 1 minus the level, such as 0.05
+    """
+    required("mkCLFromSignificance: probability is out of [0,1] range", mkCLFromSignificanceE(p))
+
+
+def mkCLFromSignificanceE(p: float) -> Maybe[CL[float]] =
+    """
+    mkCLFromSignificanceE :: (Ord a, Num a) => a -> Maybe (CL a)
+    """
+    Just(CL(p)) if 0 <= p <= 1 else nothing
+
+
+readable_function(mkCLFromSignificance, 1)
+
+
+def confidenceLevel(cl: CL[float]) -> float =
+    """
+    confidenceLevel :: Num a => CL a -> a
+    """
+    1 - cl.significance
+
+
+def significanceLevel[A](cl: CL[A]) -> A =
+    """
+    significanceLevel :: CL a -> a
+    """
+    cl.significance
+
+
+#: cl90, cl95, cl99 :: Fractional a => CL a
+cl90: CL[float] = CL(0.10)
+cl95: CL[float] = CL(0.05)
+cl99: CL[float] = CL(0.01)
+
+
+# P-values:
+
+
+data PValue[A](p: A):
+    """
+    newtype PValue a = PValue a
+    -- how likely something at least this far from what was expected is
+    """
+    def __showsPrec__(self, d: int) -> ShowS = shown("mkPValue", self.p)(d)
+
+
+deriving("Ord")(PValue)
+
+
+def pValue[A](p: PValue[A]) -> A =
+    """
+    pValue :: PValue a -> a
+    """
+    p.p
+
+
+def mkPValue(p: float) -> PValue[float] =
+    """
+    mkPValue :: (Ord a, Num a) => a -> PValue a
+    """
+    required("mkPValue: probability is out of [0,1] range", mkPValueE(p))
+
+
+def mkPValueE(p: float) -> Maybe[PValue[float]] =
+    """
+    mkPValueE :: (Ord a, Num a) => a -> Maybe (PValue a)
+    """
+    Just(PValue(p)) if 0 <= p <= 1 else nothing
+
+
+readable_function(mkPValue, 1)
+
+
+def nSigma(n: float) -> PValue[float] =
+    """
+    nSigma :: Double -> PValue Double
+    -- of a normal number that's n standard deviations from the mean, on
+    --  either side
+    """
+    mkPValue(2 * cumulative(standard, -n))
+
+
+def nSigma1(n: float) -> PValue[float] =
+    """
+    nSigma1 :: Double -> PValue Double
+    -- on one side
+    """
+    mkPValue(cumulative(standard, -n))
+
+
+def getNSigma(p: PValue[float]) -> float =
+    """
+    getNSigma :: PValue Double -> Double
+    """
+    -quantile(standard, pValue(p) / 2)
+
+
+def getNSigma1(p: PValue[float]) -> float =
+    """
+    getNSigma1 :: PValue Double -> Double
+    """
+    -quantile(standard, pValue(p))
+
+
+# Estimates:
+
+
+data NormalErr[A](normalError: A):
+    """
+    newtype NormalErr a = NormalErr {normalError :: a}
+    -- a standard deviation
+    """
+    def __scale__(self, k: T.Any) -> NormalErr[A] = NormalErr(abs(k) * self.normalError)
+
+
+deriving("Read")(NormalErr)
+
+
+data ConfInt[A](confIntLDX: A, confIntUDX: A, confIntCL: CL[float]):
+    """
+    data ConfInt a = ConfInt {confIntLDX :: a, confIntUDX :: a, confIntCL :: CL Double}
+    -- how far an interval goes below and above an estimate
+    """
+
+    def __scale__(self, k: T.Any) -> ConfInt[A] =
+        ConfInt(low, high, self.confIntCL) where:
+            a, b = abs(k) * T.cast(T.Any, self.confIntLDX), abs(k) * T.cast(T.Any, self.confIntUDX)
+            low, high = (a, b) if k >= 0 else (b, a)
+
+
+deriving("Read")(ConfInt)
+
+
+data Estimate[E, A](estPoint: A, estError: E):
+    """
+    data Estimate e a = Estimate {estPoint :: a, estError :: e a}
+    -- (E is the whole type of the error here, as in Estimate[NormalErr[float],
+    --  float])
+    """
+
+    def __scale__(self, k: T.Any) -> Estimate[E, A] =
+        Estimate(k * T.cast(T.Any, self.estPoint), scale(k, self.estError))
+
+
+deriving("Read")(Estimate)
+
+
+data UpperLimit[A](upperLimit: A, ulConfidenceLevel: CL[float]):
+    """
+    data UpperLimit a = UpperLimit {upperLimit :: a, ulConfidenceLevel :: CL Double}
+    """
+
+
+deriving("Read")(UpperLimit)
+
+
+data LowerLimit[A](lowerLimit: A, llConfidenceLevel: CL[float]):
+    """
+    data LowerLimit a = LowerLimit {lowerLimit :: a, llConfidenceLevel :: CL Double}
+    """
+
+
+deriving("Read")(LowerLimit)
+
+
+def scale[E](k: T.Any, e: E) -> E =
+    """
+    scale :: (Scale e, Ord a, Num a) => a -> e a -> e a
+    -- an estimate or an error of something k times as big, overridden by the
+    --  __scale__ method
+    """
+    method(e, "__scale__")(k)
+
+
+operator ±
+
+
+def estimateNormErr[A](x: A, dx: A) -> Estimate[NormalErr[A], A] =
+    """
+    estimateNormErr, (±) :: a -> a -> Estimate NormalErr a
+    """
+    Estimate(x, NormalErr(dx))
+
+
+(±) = estimateNormErr
+
+
+def estimateFromErr[A](x: A, errors: (A; A), cl: CL[float]) -> Estimate[ConfInt[A], A] =
+    """
+    estimateFromErr :: a -> (a, a) -> CL Double -> Estimate ConfInt a
+    -- given how far the interval goes below and above x
+    """
+    Estimate(x, ConfInt(errors[0], errors[1], cl))
+
+
+def estimateFromInterval(x: float, interval: (float; float), cl: CL[float]) -> Estimate[ConfInt[float], float] =
+    """
+    estimateFromInterval :: Num a => a -> (a, a) -> CL Double -> Estimate ConfInt a
+    -- given the interval
+    """
+    Estimate(x, ConfInt(x - interval[0], interval[1] - x, cl))
+
+
+def confidenceInterval(e: Estimate[ConfInt[float], float]) -> (float; float) =
+    """
+    confidenceInterval :: Num a => Estimate ConfInt a -> (a, a)
+    """
+    (e.estPoint - e.estError.confIntLDX, e.estPoint + e.estError.confIntUDX)
+
+
+def asymErrors[A](e: Estimate[ConfInt[A], A]) -> (A; A) =
+    """
+    asymErrors :: Estimate ConfInt a -> (a, a)
+    """
+    (e.estError.confIntLDX, e.estError.confIntUDX)
+
+
+__all__ = [
+    "CL",
+    "mkCL",
+    "mkCLE",
+    "mkCLFromSignificance",
+    "mkCLFromSignificanceE",
+    "confidenceLevel",
+    "significanceLevel",
+    "cl90",
+    "cl95",
+    "cl99",
+    "PValue",
+    "pValue",
+    "mkPValue",
+    "mkPValueE",
+    "nSigma",
+    "nSigma1",
+    "getNSigma",
+    "getNSigma1",
+    "NormalErr",
+    "ConfInt",
+    "Estimate",
+    "UpperLimit",
+    "LowerLimit",
+    "scale",
+    "estimateNormErr",
+    (±).__name__,
+    "estimateFromErr",
+    "estimateFromInterval",
+    "confidenceInterval",
+    "asymErrors",
+    "Sample",
+    "WeightedSample",
+    "Weights",
+]

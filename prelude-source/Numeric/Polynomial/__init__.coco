@@ -1,0 +1,46 @@
+"""
+Numeric.Polynomial (the math-functions package): the value of a polynomial,
+given its coefficients, from the constant one on. (Haskell has functions for
+vectors, and others with an L after their names for lists.)
+"""
+
+import typing as T
+
+
+def evaluatePolynomial(x: T.Any, coefficients: T.Any[]) -> T.Any =
+    """
+    evaluatePolynomial :: Num a => a -> Vector a -> a
+    -- 1 + 2x + 3x^2 is [1, 2, 3]
+    """
+    reduce((r, a) => a + r * x, reversed(coefficients), 0)
+
+
+def evaluateEvenPolynomial(x: T.Any, coefficients: T.Any[]) -> T.Any =
+    """
+    evaluateEvenPolynomial :: Num a => a -> Vector a -> a
+    -- 1 + 2x^2 + 3x^4 is [1, 2, 3]
+    """
+    evaluatePolynomial(x * x, coefficients)
+
+
+def evaluateOddPolynomial(x: T.Any, coefficients: T.Any[]) -> T.Any =
+    """
+    evaluateOddPolynomial :: Num a => a -> Vector a -> a
+    -- x + 2x^3 + 3x^5 is [1, 2, 3]
+    """
+    x * evaluatePolynomial(x * x, coefficients)
+
+
+evaluatePolynomialL = evaluatePolynomial
+evaluateEvenPolynomialL = evaluateEvenPolynomial
+evaluateOddPolynomialL = evaluateOddPolynomial
+
+
+__all__ = [
+    "evaluatePolynomial",
+    "evaluateEvenPolynomial",
+    "evaluateOddPolynomial",
+    "evaluatePolynomialL",
+    "evaluateEvenPolynomialL",
+    "evaluateOddPolynomialL",
+]

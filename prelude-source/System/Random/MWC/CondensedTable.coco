@@ -1,0 +1,122 @@
+"""
+System.Random.MWC.CondensedTable (the mwc-random package): discrete
+distributions that are looked up in tables, for generating many numbers from
+the same one.
+
+    table = tableFromWeights([("heads", 3), ("tails", 1)])
+    genFromTable(table, gen)
+
+The probabilities are rounded to multiples of 2^-32.
+"""
+
+import typing as T
+
+from bisect import bisect_right as _bisect_right
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+from prelude.Statistics.Distribution import probability
+from prelude.Statistics.Distribution.Binomial import binomial
+from prelude.Statistics.Distribution.Poisson import poisson
+from prelude.System.Random import genWord32
+from prelude.System.Random.Stateful import modifyGen
+
+
+data CondensedTable[A](outcomes: Vector[A], limits: Vector[int]):
+    """
+    data CondensedTable v a
+    -- each outcome, and the first 32-bit word that's past it (Haskell's are
+    --  four arrays, by the bytes of a word, but a binary search is faster
+    --  here)
+    """
+
+
+type CondensedTableV[A] = CondensedTable[A]
+type CondensedTableU[A] = CondensedTable[A]
+
+
+def genFromTable(table: CondensedTable[T.Any], gen: T.Any) -> T.Any =
+    """
+    genFromTable :: (StatefulGen g m, Vector v a) => CondensedTable v a -> g -> m a
+    """
+    modifyGen(gen, genWord32 ..> def ((w, g)) => (table.outcomes[_bisect_right(table.limits, w)], g))
+
+
+def tableFromProbabilities[A](xs: (A; float)$[]) -> CondensedTable[A] =
+    """
+    tableFromProbabilities :: Vector v (a, Double) => v (a, Double) -> CondensedTable v a
+    -- given each outcome's probability, which must add up to 1
+    """
+    tableFromIntWeights([(x, min(2**32 - 1, round(p * 2**32))) for x, p in xs if p > 0])
+
+
+def tableFromWeights[A](xs: (A; float)$[]) -> CondensedTable[A] =
+    """
+    tableFromWeights :: Vector v (a, Double) => v (a, Double) -> CondensedTable v a
+    -- given weights that can add up to anything
+    """
+    (
+        tableFromProbabilities((x, w / total) for x, w in positive) if positive
+        else error("tableFromWeights: no positive weights")
+    ) where:
+        positive = [(x, w) for x, w in xs if w > 0]
+        total = sum(w for _, w in positive)
+
+
+def tableFromIntWeights[A](xs: (A; int)$[]) -> CondensedTable[A] =
+    """
+    tableFromIntWeights :: Vector v (a, Word32) => v (a, Word32) -> CondensedTable v a
+    -- given weights that add up to 2^32, or almost do
+    """
+    (
+        CondensedTable(tuple(x for x, _ in positive), tuple(sums[:-1])) if positive
+        else error("tableFromIntWeights: empty table")
+    ) where:
+        positive = [(x, w) for x, w in xs if w != 0]
+        total = sum(w for _, w in positive)
+        # (rounded so that they do)
+        sums = [s * 2**32 // total for s in scan((+), [w for _, w in positive])]
+
+
+_negligible = 2.0**-33
+
+
+def tablePoisson(rate: float) -> CondensedTable[int] =
+    """
+    tablePoisson :: Double -> CondensedTableU Int
+    """
+    (
+        error("tablePoisson: negative lambda") if rate < 0
+        else tableFromWeights(from_(mode, 1) :: from_(mode - 1, -1))
+    ) where:
+        d = poisson(max(rate, 0))
+        mode = int(rate)
+        from_ = (start, step) => (
+            count(start, step)
+            |> map$(k => (k, probability(d, k)))
+            |> takewhile$(def ((_, p)) => p >= _negligible)
+        )
+
+
+def tableBinomial(n: int, p: float) -> CondensedTable[int] =
+    """
+    tableBinomial :: Int -> Double -> CondensedTableU Int
+    """
+    (
+        error("tableBinomial: non-positive number of tries") if n <= 0
+        else tableFromWeights((k, probability(d, k)) for k in range(n + 1))
+    ) where:
+        d = binomial(max(n, 0), p)
+
+
+__all__ = [
+    "CondensedTable",
+    "genFromTable",
+    "tableFromProbabilities",
+    "tableFromWeights",
+    "tableFromIntWeights",
+    "tablePoisson",
+    "tableBinomial",
+    "CondensedTableV",
+    "CondensedTableU",
+]

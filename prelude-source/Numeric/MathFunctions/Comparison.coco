@@ -1,0 +1,72 @@
+"""
+Numeric.MathFunctions.Comparison (the math-functions package): whether floats
+are nearly the same. A ulp is the distance from a float to the next one.
+"""
+
+import struct as _struct
+
+
+def relativeError(a: float, b: float) -> float =
+    """
+    relativeError :: Double -> Double -> Double
+    -- 0 if both are 0
+    """
+    0.0 if a == 0 == b else abs(a - b) / max(abs(a), abs(b))
+
+
+def eqRelErr(eps: float, a: float, b: float) -> bool =
+    """
+    eqRelErr :: Double -> Double -> Double -> Bool
+    """
+    relativeError(a, b) < eps
+
+
+def _order(x: float) -> int =
+    """Where x is among the floats, starting from 0 for 0.0, with -1 for -0.0."""
+    n if n >= 0 else -n - 2**63 - 1 where:
+        (n,) = _struct.unpack("<q", _struct.pack("<d", x))
+
+
+def _unorder(n: int) -> float =
+    _struct.unpack("<d", _struct.pack("<q", n if n >= 0 else -n - 2**63 - 1))[0]
+
+
+def addUlps(n: int, x: float) -> float =
+    """
+    addUlps :: Int -> Double -> Double
+    -- the nth float after x, or before it if n is negative
+    """
+    _unorder(_order(x) + n)
+
+
+def ulpDelta(a: float, b: float) -> int =
+    """
+    ulpDelta :: Double -> Double -> Int64
+    -- how many floats after a b is
+    """
+    _order(b) - _order(a)
+
+
+def ulpDistance(a: float, b: float) -> int =
+    """
+    ulpDistance :: Double -> Double -> Word64
+    """
+    abs(ulpDelta(a, b))
+
+
+def within(ulps: int, a: float, b: float) -> bool =
+    """
+    within :: Int -> Double -> Double -> Bool
+    -- whether they're at most this many ulps apart
+    """
+    ulpDistance(a, b) <= ulps
+
+
+__all__ = [
+    "relativeError",
+    "eqRelErr",
+    "addUlps",
+    "ulpDelta",
+    "ulpDistance",
+    "within",
+]

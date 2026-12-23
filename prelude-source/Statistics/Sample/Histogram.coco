@@ -1,0 +1,56 @@
+"""
+Statistics.Sample.Histogram (the statistics package): how many of a sample are
+in each of some bins of the same size.
+"""
+
+from collections import Counter as _Counter
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+from prelude.Numeric.MathFunctions.Constants import m_epsilon, m_tiny
+from prelude.Statistics.Function import minMax
+
+
+def histogram(bins: int, xs: float[]) -> (Vector[float]; Vector[int]) =
+    """
+    histogram :: (Vector v0 Double, Vector v1 Double, Num b, Vector v1 b) => Int -> v0 Double -> (v1 Double, v1 b)
+    -- where each bin starts, and how many are in it
+    """
+    (tuple(low + i * width for i in count()$[:bins]), histogram_(bins, low, high, xs)) where:
+        low, high = \range(bins, xs)
+        width = (high - low) / bins
+
+
+def histogram_(bins: int, low: float, high: float, xs: float[]) -> Vector[int] =
+    """
+    histogram_ :: (Num b, RealFrac a, Vector v0 a, Vector v1 b) => Int -> a -> a -> v0 a -> v1 b
+    -- between two bounds, which every one must be between
+    """
+    tuple(counts[i] for i in count()$[:bins]) where:
+        width = (high - low) / bins * (1 + m_epsilon)
+        counts = _Counter(int((x - low) / width) for x in xs)
+
+
+def \range(bins: int, xs: float[]) -> (float; float):
+    """
+    range :: Vector v Double => Int -> v Double -> (Double, Double)
+    -- bounds for the bins of a histogram, with the least and greatest of xs in
+    --  the middle of the first and last
+    """
+    if bins < 1:
+        return error("range: invalid bin count")
+    elif not xs:
+        return error("range: empty sample")
+    low, high = minMax(xs)
+    if low == high:
+        a = abs(low) / 10
+        return (-1.0, 1.0) if a < m_tiny else (low - a, low + a)
+    half = (high - low) / ((bins - 1) * 2) if bins > 1 else 0.0
+    return (low - half, high + half)
+
+
+__all__ = [
+    "histogram",
+    "histogram_",
+    "range",
+]

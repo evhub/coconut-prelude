@@ -1,0 +1,70 @@
+"""
+Statistics.Resampling.Bootstrap (the statistics package): confidence intervals
+from Statistics.Resampling's results.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.Data.Vector import Vector
+from prelude.Statistics.Distribution import cumulative, quantile
+from prelude.Statistics.Distribution.Normal import standard
+from prelude.Statistics.Resampling.Internal import Bootstrap, Estimator, jackknife
+from prelude.Statistics.Sample import mean
+from prelude.Statistics.Types import (
+    CL, ConfInt, Estimate, estimateFromErr, estimateFromInterval, significanceLevel,
+)
+
+
+type _Result = (Estimator; Bootstrap[Vector[float], float])
+
+
+def bootstrapBCA(cl: CL[float], xs: float[], results: _Result[]) -> T.List[Estimate[ConfInt[float], float]] =
+    """
+    bootstrapBCA :: CL Double -> Sample -> [(Estimator, Bootstrap Vector Double)] -> [Estimate ConfInt Double]
+    -- bias-corrected and accelerated, which is better for statistics whose
+    --  distribution isn't symmetric
+    """
+    [_corrected(cl, xs, est, b) for est, b in results]
+
+
+def _corrected(
+    cl: CL[float], xs: float[], est: Estimator, b: Bootstrap[Vector[float], float]
+) -> Estimate[ConfInt[float], float]:
+    n = len(b.resamples)
+    bias = quantile(standard, sum(1 for x in b.resamples if x < b.fullSample) / n)
+    if len(xs) == 1 or not _math.isfinite(bias):
+        return estimateFromErr(b.fullSample, (0.0, 0.0), cl)
+    without = jackknife(est, xs)
+    m = mean(without)
+    squares = sum((m - x) ** 2 for x in without)
+    acceleration = sum((m - x) ** 3 for x in without) / (6 * squares**1.5)
+    z = quantile(standard, significanceLevel(cl) / 2)
+
+    def bound(b1: float) -> float =
+        b.resamples[min(n - 1, max(0, round(n * cumulative(standard, corrected))))] where:
+            corrected = bias + b1 / (1 - acceleration * b1)
+
+    return estimateFromInterval(b.fullSample, (bound(bias + z), bound(bias - z)), cl)
+
+
+def basicBootstrap(cl: CL[float], b: Bootstrap[Vector[float], float]) -> Estimate[ConfInt[float], float] =
+    """
+    basicBootstrap :: (Vector v a, Ord a, Num a) => CL Double -> Bootstrap v a -> Estimate ConfInt a
+    -- the quantiles of the results
+    """
+    estimateFromInterval(b.fullSample, _middle(cl, b.resamples), cl)
+
+
+def _middle(cl: CL[float], xs: float[]) -> (float; float) =
+    """What the middle of xs is between, leaving out as many on each side as the confidence level says."""
+    (ys[bounded(round(cut))], ys[bounded(int(len(ys) - cut))]) where:
+        ys = sorted(xs)
+        cut = len(ys) * significanceLevel(cl) / 2
+        bounded = (def (i: int) -> int => max(0, min(len(ys) - 1, i)))
+
+
+__all__ = [
+    "bootstrapBCA",
+    "basicBootstrap",
+]

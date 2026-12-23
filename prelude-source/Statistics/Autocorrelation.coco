@@ -1,0 +1,43 @@
+"""
+Statistics.Autocorrelation (the statistics package): how a series is related to
+itself some steps later.
+"""
+
+import math as _math
+
+from prelude.Data.Vector import Vector
+from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Sample import mean
+
+
+def autocovariance(xs: float[]) -> Vector[float] =
+    """
+    autocovariance :: (Vector v Double, Vector v Int) => v Double -> v Double
+    -- with itself 0, 1, ... steps later
+    """
+    tuple(_sum(kbn, map((*), centered, centered[k:])) / len(xs) for k in range(len(xs) - 1)) where:
+        m = mean(xs)
+        centered = [x - m for x in xs]
+
+
+def autocorrelation(xs: float[]) -> (Vector[float]; Vector[float]; Vector[float]) =
+    """
+    autocorrelation :: (Vector v Double, Vector v Int) => v Double -> (v Double, v Double, v Double)
+    -- and the bounds of a 95% confidence interval of each one, if they were
+    --  independent
+    """
+    (r, _bounds((-), spreads, n), _bounds((+), spreads, n)) where:
+        n = len(xs)
+        covariances = autocovariance(xs)
+        r = tuple(c / covariances[0] for c in covariances)
+        spreads = [1.96 * _math.sqrt((v * 2 + 1) / n) for v in scan((+), [c * c for c in r])]
+
+
+def _bounds(op: (float, float) -> float, spreads: float[], n: int) -> Vector[float] =
+    (1.0, *[op(-1 / n, d) for d in spreads[1:]])
+
+
+__all__ = [
+    "autocovariance",
+    "autocorrelation",
+]

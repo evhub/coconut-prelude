@@ -1,0 +1,31 @@
+"""
+Numeric.Polynomial.Chebyshev (the math-functions package): sums of Chebyshev
+polynomials, given their coefficients.
+"""
+
+
+def chebyshev(x: float, coefficients: float[]) -> float =
+    """
+    chebyshev :: Vector v Double => Double -> v Double -> Double
+    """
+    coefficients[0] + x * b0 - b1 where:
+        b0, b1 = _clenshaw(x, coefficients[1:])[:2]
+
+
+def chebyshevBroucke(x: float, coefficients: float[]) -> float =
+    """
+    chebyshevBroucke :: Vector v Double => Double -> v Double -> Double
+    -- as Broucke defines them, with half of the first coefficient
+    """
+    (b0 - b2) * 0.5 where:
+        b0, _, b2 = _clenshaw(x, coefficients)
+
+
+def _clenshaw(x: float, coefficients: float[]) -> (float; float; float) =
+    reduce((bs, k) => (k + 2 * x * bs[0] - bs[1], bs[0], bs[1]), reversed(coefficients), (0.0, 0.0, 0.0))
+
+
+__all__ = [
+    "chebyshev",
+    "chebyshevBroucke",
+]

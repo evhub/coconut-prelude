@@ -1,0 +1,86 @@
+"""
+Statistics.Test.StudentT (the statistics package): Student's t-test, of whether
+two samples have the same mean.
+"""
+
+import math as _math
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Statistics.Distribution import cumulative
+from prelude.Statistics.Distribution.StudentT import StudentT, studentT
+from prelude.Statistics.Sample import meanVarianceUnb
+from prelude.Statistics.Types import PValue, mkPValue
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
+    Significant, Test, TestResult, isSignificant, significant,
+)  # NOQA (re-exported)
+
+
+case def _significance:
+    type(test: PositionTest, d: StudentT, t: float) -> PValue[float]
+    case(SamplesDiffer(), d, t) = mkPValue(min(1.0, 2 * cumulative(d, -abs(t))))
+    case(AGreater(), d, t) = mkPValue(cumulative(d, -t))
+    case(BGreater(), d, t) = mkPValue(cumulative(d, t))
+
+
+def _tested(test: PositionTest, difference: float, variance: float, ndf: float) -> Maybe[Test[StudentT]] =
+    Just(Test(_significance(test, d, t), t, d)) where:
+        d = studentT(ndf)
+        t = difference / _math.sqrt(variance)
+
+
+def studentTTest(test: PositionTest, xs: float[], ys: float[]) -> Maybe[Test[StudentT]]:
+    """
+    studentTTest :: Vector v Double => PositionTest -> v Double -> v Double -> Maybe (Test StudentT)
+    -- of samples from distributions with the same variance. Nothing if either
+    --  has fewer than two numbers.
+    """
+    n, m = len(xs), len(ys)
+    if min(n, m) < 2:
+        return nothing
+    mx, vx = meanVarianceUnb(xs)
+    my, vy = meanVarianceUnb(ys)
+    pooled = ((n - 1) * vx + (m - 1) * vy) / (n + m - 2)
+    return _tested(test, mx - my, pooled * (1 / n + 1 / m), n + m - 2)
+
+
+def welchTTest(test: PositionTest, xs: float[], ys: float[]) -> Maybe[Test[StudentT]]:
+    """
+    welchTTest :: Vector v Double => PositionTest -> v Double -> v Double -> Maybe (Test StudentT)
+    -- which doesn't need the variances to be the same
+    """
+    if min(len(xs), len(ys)) < 2:
+        return nothing
+    mx, vx = meanVarianceUnb(xs)
+    my, vy = meanVarianceUnb(ys)
+    ex, ey = vx / len(xs), vy / len(ys)
+    ndf = (ex + ey) ** 2 / (ex**2 / (len(xs) - 1) + ey**2 / (len(ys) - 1))
+    return _tested(test, mx - my, ex + ey, ndf)
+
+
+def pairedTTest(test: PositionTest, xys: (float; float)[]) -> Maybe[Test[StudentT]]:
+    """
+    pairedTTest :: (Vector v (Double, Double), Vector v Double) => PositionTest -> v (Double, Double) -> Maybe (Test StudentT)
+    -- of two measurements of each thing
+    """
+    if len(xys) < 2:
+        return nothing
+    m, v = meanVarianceUnb([x - y for x, y in xys])
+    return _tested(test, m, v / len(xys), len(xys) - 1)
+
+
+__all__ = [
+    "studentTTest",
+    "welchTTest",
+    "pairedTTest",
+    "AGreater",
+    "BGreater",
+    "NotSignificant",
+    "PositionTest",
+    "SamplesDiffer",
+    "Significant",
+    "Test",
+    "TestResult",
+    "isSignificant",
+    "significant",
+]

@@ -1,0 +1,132 @@
+"""
+Statistics.Quantile (the statistics package): the quantiles of a sample.
+
+    median(medianUnbiased, xs)
+    quantile(s, 1, 4, xs)               # the first of four, as R has it
+
+There are several ways to put a quantile between two numbers of a sample,
+which a ContParam chooses.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+
+
+data ContParam(alpha: float, beta: float):
+    """
+    data ContParam = ContParam Double Double
+    """
+    @staticmethod
+    def __def__() -> ContParam = s
+
+
+#: cadpw, hazen, spss, s, medianUnbiased, normalUnbiased :: ContParam
+#: -- California's Department of Public Works, Hazen's, SPSS's, S's (and R's,
+#: --  and the default), and those that are best if nothing is known about the
+#: --  distribution, or if it's normal
+cadpw = ContParam(0.0, 1.0)
+hazen = ContParam(0.5, 0.5)
+spss = ContParam(0.0, 0.0)
+s = ContParam(1.0, 1.0)
+medianUnbiased = ContParam(1 / 3, 1 / 3)
+normalUnbiased = ContParam(3 / 8, 3 / 8)
+
+
+def _checked(name: str, ks: int$[], q: int, xs: float[]) -> T.List[float]:
+    """xs in order."""
+    if q < 2:
+        return error(f"{name}: At least 2 quantiles is needed")
+    elif any(not 0 <= k <= q for k in ks):
+        return error(f"{name}: Wrong quantile number")
+    elif not xs:
+        return error(f"{name}: Sample is empty")
+    elif any(map(_math.isnan, xs)):
+        return error(f"{name}: Sample contains NaNs")
+    return sorted(xs)
+
+
+def _estimate(p: ContParam, q: int, xs: float[], k: int) -> float =
+    (1 - g) * item(int(j) - 1) + g * item(int(j)) where:
+        g, j = _math.modf(p.alpha + k / q * (len(xs) + 1 - p.alpha - p.beta))
+        item = (def (i: int) -> float => xs[max(0, min(len(xs) - 1, i))])
+
+
+def weightedAvg(k: int, q: int, xs: float[]) -> float =
+    """
+    weightedAvg :: Vector v Double => Int -> Int -> v Double -> Double
+    -- quantile s, as many do it
+    """
+    _estimate(s, q, _checked("weightedAvg", [k], q, xs), k)
+
+
+def quantile(p: ContParam, k: int, q: int, xs: float[]) -> float =
+    """
+    quantile :: Vector v Double => ContParam -> Int -> Int -> v Double -> Double
+    -- the kth of q
+    """
+    _estimate(p, q, _checked("quantile", [k], q, xs), k)
+
+
+continuousBy = quantile
+
+
+def quantiles(p: ContParam, ks: T.Any, q: int, xs: float[]) -> T.Any =
+    """
+    quantiles :: (Vector v Double, Foldable f, Functor f) => ContParam -> f Int -> Int -> v Double -> f Double
+    -- several of them, sorting xs only once
+    """
+    ks |> fmap$(_estimate$(p, q, _checked("quantiles", ks, q, xs)))
+
+
+def quantilesVec(p: ContParam, ks: int[], q: int, xs: float[]) -> Vector[float] =
+    """
+    quantilesVec :: (Vector v Double, Vector v Int) => ContParam -> v Int -> Int -> v Double -> v Double
+    """
+    quantiles(p, tuple(ks), q, xs)
+
+
+def median(p: ContParam, xs: float[]) -> float =
+    """
+    median :: Vector v Double => ContParam -> v Double -> Double
+    """
+    quantile(p, 1, 2, xs)
+
+
+def mad(p: ContParam, xs: float[]) -> float =
+    """
+    mad :: Vector v Double => ContParam -> v Double -> Double
+    -- the median of how far they are from the median
+    """
+    median(p, [abs(x - m) for x in xs]) where:
+        m = median(p, xs)
+
+
+def midspread(p: ContParam, q: int, xs: float[]) -> float =
+    """
+    midspread :: Vector v Double => ContParam -> Int -> v Double -> Double
+    -- the last quantile minus the first (the interquartile range, if q is 4)
+    """
+    high - low where:
+        low, high = quantilesVec(p, (1, q - 1), q, xs)
+
+
+__all__ = [
+    "ContParam",
+    "cadpw",
+    "hazen",
+    "spss",
+    "s",
+    "medianUnbiased",
+    "normalUnbiased",
+    "weightedAvg",
+    "quantile",
+    "continuousBy",
+    "quantiles",
+    "quantilesVec",
+    "median",
+    "mad",
+    "midspread",
+]

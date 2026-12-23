@@ -1,0 +1,151 @@
+"""
+Numeric.Series (the math-functions package): infinite sequences, their sums, and
+continued fractions.
+
+    # exp(x) is the sum of x^n / n!
+    exp = x => sumPowerSeries(x, scanSequence((/), 1, enumSequenceFrom(1)))
+"""
+
+import typing as T
+
+from prelude.Numeric.MathFunctions.Constants import m_epsilon
+
+
+data \Sequence[A](start: T.Any, step: T.Any -> (A; T.Any)):
+    """
+    data Sequence a = forall s. Sequence s (s -> (a, s))
+    -- where to start, and what gives an element and where to go on from. It's
+    --  an Applicative, whose arithmetic is that of the elements.
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Sequence[B] = Sequence((), s => (x, s))
+
+    def __fmap__[B](self, func: A -> B) -> Sequence[B] =
+        Sequence(self.start, self.step ..> (def ((x, s)) => (func(x), s)))
+
+    def __ap__(self, other: T.Any) -> Sequence[T.Any] = _zipped((f, x) => f(x), self, other)
+
+    def __add__(self, other: T.Any) -> T.Any = _zipped((+), self, other)
+    def __radd__(self, other: T.Any) -> T.Any = _zipped((+), other, self)
+    def __sub__(self, other: T.Any) -> T.Any = _zipped((-), self, other)
+    def __rsub__(self, other: T.Any) -> T.Any = _zipped((-), other, self)
+    def __mul__(self, other: T.Any) -> T.Any = _zipped((*), self, other)
+    def __rmul__(self, other: T.Any) -> T.Any = _zipped((*), other, self)
+    def __truediv__(self, other: T.Any) -> Sequence[T.Any] = _zipped((/), self, other)
+    def __rtruediv__(self, other: T.Any) -> Sequence[T.Any] = _zipped((/), other, self)
+    def __neg__(self) -> Sequence[T.Any] = self.__fmap__((-))
+    def __abs__(self) -> Sequence[T.Any] = self.__fmap__(def (x: T.Any) -> T.Any => abs(x))
+
+    def __toList__(self) -> A$[] = unfold(self.step, self.start)
+
+    def __repr__(self) -> str = "<Sequence>"
+
+
+def _zipped(op: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> Sequence[T.Any]:
+    """The results of op on each pair of elements, where a number is a sequence of itself."""
+    seq1 = xs if xs `isinstance` Sequence else Sequence.__pure__(xs)
+    seq2 = ys if ys `isinstance` Sequence else Sequence.__pure__(ys)
+
+    def step(s: (T.Any; T.Any)) -> (T.Any; (T.Any; T.Any)) =
+        (op(x, y), (s1, s2)) where:
+            x, s1 = seq1.step(s[0])
+            y, s2 = seq2.step(s[1])
+
+    return Sequence((seq1.start, seq2.start), step)
+
+
+def enumSequenceFrom(n: T.Any) -> Sequence[T.Any] =
+    """
+    enumSequenceFrom :: Num a => a -> Sequence a
+    """
+    enumSequenceFromStep(n, 1)
+
+
+def enumSequenceFromStep(n: T.Any, step: T.Any) -> Sequence[T.Any] =
+    """
+    enumSequenceFromStep :: Num a => a -> a -> Sequence a
+    """
+    Sequence(n, x => (x, x + step))
+
+
+def scanSequence[A, B](func: (B, A) -> B, start: B, xs: Sequence[A]) -> Sequence[B] =
+    """
+    scanSequence :: (b -> a -> b) -> b -> Sequence a -> Sequence b
+    -- scanl
+    """
+    Sequence((start, xs.start), _scan_step$(func, xs.step))
+
+
+def _scan_step(func: (T.Any, T.Any) -> T.Any, step: T.Any -> (T.Any; T.Any), s: (T.Any; T.Any)) -> (T.Any; (T.Any; T.Any)) =
+    (s[0], (func(s[0], x), rest)) where:
+        x, rest = step(s[1])
+
+
+def sumSeries(xs: Sequence[float]) -> float =
+    """
+    sumSeries :: Sequence Double -> Double
+    -- up to where the terms don't change the sum any more
+    """
+    _sum_from(xs.step, *xs.step(xs.start))
+
+
+def _sum_from(step: T.Any -> (float; T.Any), total: float, s: T.Any) -> float:
+    d, rest = step(s)
+    if abs(d) < m_epsilon * abs(total) or d == 0:
+        return total
+    return _sum_from(step, total + d, rest)
+
+
+def sumPowerSeries(x: float, coefficients: Sequence[float]) -> float =
+    """
+    sumPowerSeries :: Double -> Sequence Double -> Double
+    -- the sum of x^n times the nth coefficient
+    """
+    sumSeries(scanSequence((*), 1.0, Sequence.__pure__(x)) * coefficients)
+
+
+def sequenceToList[A](xs: Sequence[A]) -> A$[] =
+    """
+    sequenceToList :: Sequence a -> [a]
+    -- as an infinite iterator
+    """
+    unfold(xs.step, xs.start)
+
+
+_tiny = 1e-60
+
+
+def _nonzero(x: float) -> float = _tiny if x == 0 else x
+
+
+def evalContFractionB(terms: Sequence[(float; float)]) -> float =
+    """
+    evalContFractionB :: Sequence (Double, Double) -> Double
+    -- b0 + a1 / (b1 + a2 / (b2 + ...)), given each (a, b), of which the first
+    --  a isn't used, by the modified Lentz algorithm
+    """
+    _fraction_from(terms.step, f, f, 0.0, rest) where:
+        (_, b), rest = terms.step(terms.start)
+        f = _nonzero(b)
+
+
+def _fraction_from(step: T.Any -> T.Any, f: float, c: float, d: float, s: T.Any) -> float:
+    (a, b), rest = step(s)
+    new_d = 1 / _nonzero(b + a * d)
+    new_c = _nonzero(b + a / c)
+    delta = new_c * new_d
+    if abs(delta - 1) < m_epsilon:
+        return f * delta
+    return _fraction_from(step, f * delta, new_c, new_d, rest)
+
+
+__all__ = [
+    "Sequence",
+    "enumSequenceFrom",
+    "enumSequenceFromStep",
+    "scanSequence",
+    "sumSeries",
+    "sumPowerSeries",
+    "sequenceToList",
+    "evalContFractionB",
+]

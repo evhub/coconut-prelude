@@ -1,0 +1,156 @@
+import math
+
+import pytest
+
+from prelude import bind, unIO
+from prelude.Control.Monad import replicateM
+from prelude.Data.Vector.Mutable import freeze, thaw
+from prelude.Data.Word import Word8, Word32
+from prelude.Data.Int import Int8
+from prelude.System.Random import mkStdGen
+from prelude.System.Random.MWC import (
+    create, createSystemRandom, fromSeed, initialize, restore, save, toSeed, uniform, uniformR,
+    uniformVector, withSystemRandomST,
+)
+from prelude.System.Random.MWC.CondensedTable import (
+    genFromTable, tableBinomial, tableFromIntWeights, tableFromProbabilities, tableFromWeights, tablePoisson,
+)
+from prelude.System.Random.MWC.Distributions import (
+    bernoulli, beta, binomial, categorical, chiSquare, dirichlet, exponential, gamma, geometric0,
+    geometric1, logCategorical, normal, poisson, standard, truncatedExp, uniformPermutation,
+    uniformShuffle, uniformShuffleM,
+)
+from prelude.System.Random.Stateful import runStateGen_, uniformRM
+from prelude.tests.helpers import raised
+
+
+def test_same_numbers_as_haskell():
+    gen = unIO(create)
+    words = [unIO(uniform(Word32, gen)) for _ in range(513)]
+    # (from mwc-random's own tests)
+    assert words[:6] == [2254043345, 562229898, 1034503294, 2470032534, 2831944869, 3042560015]
+    assert words[-6:] == [33517291, 2660126073, 689133464, 2248134097, 3874737781, 3358012678]
+
+
+type Mixed = (bool; float; Word8)
+
+
+def test_uniform():
+    gen = unIO(create)
+    b, x, w = unIO(uniform(Mixed, gen))
+    assert b `isinstance` bool and 0 < x <= 1 and w `isinstance` Word8
+    assert -(2**63) <= unIO(uniform(int, gen)) < 2**63
+    with pytest.raises(Exception, match="no Variate instance for str"):
+        unIO(uniform(str, gen))
+
+
+def test_uniform_ranges():
+    gen = unIO(create)
+    draw = (bounds, n) => [unIO(uniformR(bounds, gen)) for _ in range(n)]
+    assert set(draw((1, 6), 500)) == set(range(1, 7))
+    assert set(draw((3, 1), 100)) == {1, 2, 3}
+    assert set(draw((Int8(-128), Int8(127)), 5000)) == set(range(-128, 128))
+    assert set(draw((False, True), 50)) == {False, True}
+    assert draw((True, True), 3) == [True] * 3
+    assert all(2 < x <= 5 for x in draw((2.0, 5.0), 500))
+    assert all(1 <= n <= 2 and 0 < x <= 0.5 for n, x in draw(((1, 0.0), (2, 0.5)), 100))
+    assert -(2**63) <= draw((-(2**63), 2**63 - 1), 1)[0] < 2**63
+
+
+def test_seeds():
+    gen = unIO(initialize([1, 2, 3]))
+    unIO(uniformVector(gen, 300))
+    seed = unIO(save(gen))
+    after = unIO(uniformVector(gen, 10))
+    assert unIO(restore(seed) `bind` uniformVector$(?, 10)) == after
+    assert unIO(initialize(fromSeed(seed)) `bind` uniformVector$(?, 10)) == after
+    assert toSeed(fromSeed(seed)) == seed
+    assert unIO(initialize([1, 2, 4]) `bind` save) != unIO(initialize([1, 2, 3]) `bind` save)
+    assert unIO(initialize([]) `bind` save) == unIO(create `bind` save)
+
+
+def test_system_random():
+    assert unIO(createSystemRandom `bind` save) != unIO(createSystemRandom `bind` save)
+    assert unIO(withSystemRandomST(uniformR$((1, 1)))) == 1
+
+
+def test_stateful_functions():
+    # those of System.Random.Stateful work with a Gen
+    gen = unIO(create)
+    assert unIO(replicateM(20, uniformRM((1, 3), gen))) |> set == {1, 2, 3}
+
+
+# Each distribution's mean and variance:
+samplers = [
+    ("standard", standard, 0, 1),
+    ("normal", normal$(3, 2), 3, 4),
+    ("exponential", exponential$(2), 0.5, 0.25),
+    ("truncatedExp", truncatedExp$(1e-9, (1, 3)), 2, 1 / 3),
+    ("gamma", gamma$(2.5, 2), 5, 10),
+    ("small gamma", gamma$(0.4, 1), 0.4, 0.4),
+    ("chiSquare", chiSquare$(3), 3, 6),
+    ("beta", beta$(2, 3), 0.4, 0.04),
+    ("geometric0", geometric0$(0.3), 7 / 3, 0.7 / 0.09),
+    ("geometric1", geometric1$(0.3), 1 / 0.3, 0.7 / 0.09),
+    ("binomial", binomial$(10, 0.3), 3, 2.1),
+    ("likely binomial", binomial$(10, 0.8), 8, 1.6),
+    ("large binomial", binomial$(200, 0.4), 80, 48),
+    ("poisson", poisson$(4), 4, 4),
+    ("large poisson", poisson$(50), 50, 50),
+    ("bernoulli", bernoulli$(0.2), 0.2, 0.16),
+    ("categorical", categorical$([1, 2, 1]), 1, 0.5),
+    ("logCategorical", logCategorical$([-900, -900]), 0.5, 0.25),
+    ("tablePoisson", genFromTable$(tablePoisson(4.5)), 4.5, 4.5),
+    ("tableBinomial", genFromTable$(tableBinomial(10, 0.3)), 3, 2.1),
+    ("tableFromWeights", genFromTable$(tableFromWeights([(0, 3), (4, 1), (9, 0)])), 1, 3),
+]
+
+
+@pytest.mark.parametrize(("sampler", "mean", "variance"), [t[1:] for t in samplers], ids=[t[0] for t in samplers])
+def test_distributions(sampler, mean, variance):
+    n = 4000
+    gen = unIO(create)
+    xs = [float(unIO(sampler(gen))) for _ in range(n)]
+    middle = sum(xs) / n
+    # (five standard errors, from a generator that always starts the same)
+    assert middle == pytest.approx(mean, abs=5 * math.sqrt(variance / n))
+    assert sum((x - middle) ** 2 for x in xs) / n == pytest.approx(variance, rel=0.2)
+
+
+def test_any_monad():
+    # a pure generator, in State
+    assert runStateGen_(mkStdGen(42), standard) == runStateGen_(mkStdGen(42), standard)
+
+
+def test_dirichlet():
+    xs = unIO(create `bind` dirichlet$([1, 2, 3]))
+    assert len(xs) == 3
+    assert sum(xs) == pytest.approx(1)
+
+
+def test_permutations():
+    gen = unIO(create)
+    assert sorted(unIO(uniformPermutation(10, gen))) == list(range(10))
+    assert sorted(unIO(uniformShuffle("hello", gen))) == sorted("hello")
+    vec = unIO(thaw((1, 2, 3, 4)))
+    unIO(uniformShuffleM(vec, gen))
+    assert sorted(unIO(freeze(vec))) == [1, 2, 3, 4]
+    assert {unIO(uniformPermutation(3, gen)) for _ in range(200)} |> len == 6
+
+
+def test_tables():
+    gen = unIO(create)
+    table = tableFromProbabilities([("a", 0.5), ("b", 0.0), ("c", 0.5)])
+    assert {unIO(genFromTable(table, gen)) for _ in range(50)} == {"a", "c"}
+    assert {unIO(genFromTable(tableFromIntWeights([("x", 2**32)]), gen)) for _ in range(5)} == {"x"}
+    with pytest.raises(Exception, match="empty table"):
+        tableFromIntWeights([])
+
+
+def test_invalid_parameters():
+    gen = unIO(create)
+    actions = [
+        () => gamma(-1, 1, gen), () => binomial(0, 0.5, gen), () => binomial(1, 2, gen), () => geometric0(0, gen),
+        () => categorical([], gen), () => chiSquare(0, gen), () => poisson(-1, gen), () => uniformPermutation(-1, gen),
+    ]
+    assert all(raised(action) `isinstance` Exception for action in actions)

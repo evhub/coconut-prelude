@@ -1,0 +1,38 @@
+"""
+Statistics.Resampling (the statistics package): estimates of how certain a
+statistic of a sample is, from other samples that are taken from it.
+
+    results = await resample(gen, [Mean(), StdDev()], 1000, xs)
+    bootstrapBCA(cl95, xs, results)        # from Statistics.Resampling.Bootstrap
+"""
+
+# (this is first, so that it doesn't hide the type)
+import prelude.Statistics.Resampling.Bootstrap as _bootstrap  # NOQA (loaded for the names below)
+
+from prelude.Statistics.Resampling.Internal import (
+    Resample, Bootstrap, Estimator, estimate, resampleVector, resampleST, resample,
+    splitGen, jackknife, jackknifeMean, jackknifeVariance, jackknifeVarianceUnb,
+    jackknifeStdDev, Mean, Variance, VarianceUnbiased, StdDev, Function,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Resample",
+    "Bootstrap",
+    "Estimator",
+    "estimate",
+    "resampleVector",
+    "resampleST",
+    "resample",
+    "splitGen",
+    "jackknife",
+    "jackknifeMean",
+    "jackknifeVariance",
+    "jackknifeVarianceUnb",
+    "jackknifeStdDev",
+    "Mean",
+    "Variance",
+    "VarianceUnbiased",
+    "StdDev",
+    "Function",
+]

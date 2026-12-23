@@ -1,0 +1,159 @@
+"""
+Statistics.Test.KolmogorovSmirnov (the statistics package): whether a sample is
+from a distribution, or two are from the same one, by how far apart their
+cumulative distributions are at most.
+"""
+
+import math as _math
+import typing as T
+
+from bisect import bisect_right as _bisect_right
+
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Statistics.Distribution import cumulative
+from prelude.Statistics.Matrix import Matrix, center, generate, \map as _map
+from prelude.Statistics.Types import mkPValue
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
+    Significant, Test, TestResult, isSignificant, significant,
+)  # NOQA (re-exported)
+
+
+def _tested(probability: float, d: float) -> Maybe[Test[Unit]] =
+    Just(Test(mkPValue(min(1.0, max(0.0, 1 - probability))), d, ()))
+
+
+def kolmogorovSmirnovTest(d: T.Any, xs: float[]) -> Maybe[Test[Unit]] =
+    """
+    kolmogorovSmirnovTest :: (Distribution d, Vector v Double) => d -> v Double -> Maybe (Test ())
+    -- whose parameters weren't found from the sample
+    """
+    kolmogorovSmirnovTestCdf(cumulative$(d), xs)
+
+
+def kolmogorovSmirnovTestCdf(cdf: float -> float, xs: float[]) -> Maybe[Test[Unit]] =
+    """
+    kolmogorovSmirnovTestCdf :: Vector v Double => (Double -> Double) -> v Double -> Maybe (Test ())
+    """
+    _tested(kolmogorovSmirnovProbability(len(xs), d), d) if xs else nothing where:
+        d = kolmogorovSmirnovCdfD(cdf, xs)
+
+
+def kolmogorovSmirnovTest2(xs: float[], ys: float[]) -> Maybe[Test[Unit]] =
+    """
+    kolmogorovSmirnovTest2 :: Vector v Double => v Double -> v Double -> Maybe (Test ())
+    -- of two samples, approximately
+    """
+    _tested(_limit(z), z) if xs and ys else nothing where:
+        n = _math.sqrt(len(xs) * len(ys) / (len(xs) + len(ys))) if xs and ys else 1.0
+        z = kolmogorovSmirnov2D(xs, ys) * (n + 0.12 + 0.11 / n)
+
+
+def _limit(z: float) -> float =
+    """The distribution for large samples."""
+    (
+        0.0 if z < 0.05
+        else _math.sqrt(2 * _math.pi) / z * sum(y ** (k * k) for k in (1, 3, 5, 7)) if z < 1.18
+        else 1 - 2 * (x - x**4 + x**9)
+    ) where:
+        y = _math.exp(-_math.pi**2 / (8 * max(z, 0.05) ** 2))
+        x = _math.exp(-2 * z * z)
+
+
+def kolmogorovSmirnovCdfD(cdf: float -> float, xs: float[]) -> float =
+    """
+    kolmogorovSmirnovCdfD :: Vector v Double => (Double -> Double) -> v Double -> Double
+    """
+    max((
+        max(abs(p - i / len(xs)), abs(p - (i + 1) / len(xs)))
+        for i, p in enumerate(map(cdf, sorted(xs)))
+    ), default=0.0)
+
+
+def kolmogorovSmirnovD(d: T.Any, xs: float[]) -> float =
+    """
+    kolmogorovSmirnovD :: (Distribution d, Vector v Double) => d -> v Double -> Double
+    """
+    kolmogorovSmirnovCdfD(cumulative$(d), xs)
+
+
+def kolmogorovSmirnov2D(xs: float[], ys: float[]) -> float =
+    """
+    kolmogorovSmirnov2D :: Vector v Double => v Double -> v Double -> Double
+    """
+    max((abs(below(xs1, z) - below(ys1, z)) for z in [*xs, *ys]), default=0.0) if xs and ys else 0.0 where:
+        xs1, ys1 = sorted(xs), sorted(ys)
+        below = (zs, z) => _bisect_right(zs, z) / len(zs)
+
+
+# A matrix times a power of ten, since its elements would overflow:
+type _Scaled = (int; Matrix)
+
+
+def kolmogorovSmirnovProbability(n: int, d: float) -> float:
+    """
+    kolmogorovSmirnovProbability :: Int -> Double -> Double
+    -- that the distance of a sample of n numbers from its own distribution is
+    --  less than d, by Marsaglia, Tsang, and Wang's method
+    """
+    s = n * d * d
+    if s > 7.24 or s > 3.76 and n > 99:
+        return 1 - 2 * _math.exp(-(2.000071 + 0.331 / _math.sqrt(n) + 1.409 / n) * s)
+    k = int(n * d) + 1
+    exponent, m = _power((0, _durbin(2 * k - 1, k - n * d)), n)
+    result, e = reduce(_times$(n), range(1, n + 1), (center(m), exponent))
+    return result * 10.0**e
+
+
+def _times(n: int, acc: (float; int), i: int) -> (float; int) =
+    (x * 1e140, e - 140) if x < 1e-140 else (x, e) where:
+        x, e = acc[0] * i / n, acc[1]
+
+
+def _durbin(size: int, h: float) -> Matrix =
+    generate(size, size, element) where:
+        corner = (2 * h - 1) ** size if 2 * h > 1 else 0.0
+
+        def element(i, j):
+            if i - j + 1 < 0:
+                return 0.0
+            taken = (
+                (h ** (i + 1) if j == 0 else 0.0)
+                + (h ** (size - j) if i == size - 1 else 0.0)
+                - (corner if i == size - 1 and j == 0 else 0.0)
+            )
+            return (1.0 - taken) / _math.factorial(i - j + 1)
+
+
+def _multiply(m1: _Scaled, m2: _Scaled) -> _Scaled =
+    (e + 140, _map((.*1e-140), product)) if center(product) > 1e140 else (e, product) where:
+        e, product = m1[0] + m2[0], m1[1] @ m2[1]
+
+
+def _power(m: _Scaled, n: int) -> _Scaled:
+    if n == 1:
+        return m
+    half = _power(m, n // 2)
+    whole = _multiply(half, half)
+    return _multiply(whole, m) if n % 2 else whole
+
+
+__all__ = [
+    "kolmogorovSmirnovTest",
+    "kolmogorovSmirnovTestCdf",
+    "kolmogorovSmirnovTest2",
+    "kolmogorovSmirnovCdfD",
+    "kolmogorovSmirnovD",
+    "kolmogorovSmirnov2D",
+    "kolmogorovSmirnovProbability",
+    "AGreater",
+    "BGreater",
+    "NotSignificant",
+    "PositionTest",
+    "SamplesDiffer",
+    "Significant",
+    "Test",
+    "TestResult",
+    "isSignificant",
+    "significant",
+]

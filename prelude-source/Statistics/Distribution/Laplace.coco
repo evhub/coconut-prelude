@@ -1,0 +1,79 @@
+"""
+Statistics.Distribution.Laplace (the statistics package): the Laplace
+distribution, which is exponential on both sides.
+"""
+
+import math as _math
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import required, shown
+from prelude.Statistics.Quantile import median, medianUnbiased
+from prelude.Statistics.Sample import mean as sampleMean
+
+
+data LaplaceDistribution(ldLocation: float, ldScale: float) from ContDistr:
+    """
+    data LaplaceDistribution = LD {ldLocation :: Double, ldScale :: Double}
+    """
+
+    def __cumulative__(self, x: float) -> float =
+        0.5 * _math.exp(y) if y <= 0 else 1 - 0.5 * _math.exp(-y) where:
+            y = (x - self.ldLocation) / self.ldScale
+
+    def __complCumulative__(self, x: float) -> float =
+        1 - 0.5 * _math.exp(y) if y <= 0 else 0.5 * _math.exp(-y) where:
+            y = (x - self.ldLocation) / self.ldScale
+
+    def __logDensity__(self, x: float) -> float =
+        -abs(x - self.ldLocation) / self.ldScale - _math.log(2 * self.ldScale)
+
+    def __quantile__(self, p: float) -> float =
+        (
+            -_math.inf if p == 0
+            else _math.inf if p == 1
+            else m + s * _math.log(2 * p) if p <= 0.5
+            else m - s * _math.log(2 - 2 * p)
+        ) where:
+            m, s = self.ldLocation, self.ldScale
+
+    def __complQuantile__(self, p: float) -> float = 2 * self.ldLocation - self.__quantile__(p)
+
+    def __mean__(self) -> float = self.ldLocation
+
+    def __variance__(self) -> float = 2 * self.ldScale**2
+
+    def __entropy__(self) -> float = 1 + _math.log(2 * self.ldScale)
+
+    @staticmethod
+    def __fromSample__(xs: float[]) -> Maybe[LaplaceDistribution] =
+        laplaceE(m, sampleMean([abs(x - m) for x in xs])) if xs else nothing where:
+            m = median(medianUnbiased, xs) if xs else 0.0
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("laplace", *self)(d)
+
+
+def laplace(location: float, scale: float) -> LaplaceDistribution =
+    """
+    laplace :: Double -> Double -> LaplaceDistribution
+    """
+    required(f"laplace: scale parameter must be positive. Got {scale}", laplaceE(location, scale))
+
+
+def laplaceE(location: float, scale: float) -> Maybe[LaplaceDistribution] =
+    """
+    laplaceE :: Double -> Double -> Maybe LaplaceDistribution
+    """
+    Just(LaplaceDistribution(float(location), float(scale))) if scale > 0 else nothing
+
+
+readable_function(laplace, 2)
+
+
+__all__ = [
+    "LaplaceDistribution",
+    "laplace",
+    "laplaceE",
+]

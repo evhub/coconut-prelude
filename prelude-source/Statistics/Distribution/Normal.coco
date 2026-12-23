@@ -1,0 +1,96 @@
+"""
+Statistics.Distribution.Normal (the statistics package): the normal
+distribution.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.show import ShowS
+from prelude.base.types import Either, Left, Maybe, Right, error, nothing
+from prelude.util import readable_function
+from prelude.Data.Either import either
+from prelude.Data.Either.Extra import eitherToMaybe
+from prelude.Numeric.MathFunctions.Constants import m_ln_sqrt_2_pi, m_sqrt_2
+from prelude.Numeric.SpecFunctions import erfc, invErfc
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import shown
+from prelude.Statistics.Sample import meanVariance
+from prelude.System.Random.MWC.Distributions import normal as _normal
+
+
+data NormalDistribution(mu: float, sigma: float) from ContDistr:
+    """
+    data NormalDistribution
+    -- its mean and standard deviation
+    """
+    def __cumulative__(self, x: float) -> float = erfc((self.mu - x) / (m_sqrt_2 * self.sigma)) / 2
+
+    def __complCumulative__(self, x: float) -> float = erfc((x - self.mu) / (m_sqrt_2 * self.sigma)) / 2
+
+    def __logDensity__(self, x: float) -> float =
+        -y * y / 2 - _math.log(self.sigma) - m_ln_sqrt_2_pi where:
+            y = (x - self.mu) / self.sigma
+
+    def __quantile__(self, p: float) -> float =
+        self.mu if p == 0.5 else self.mu - invErfc(2 * p) * m_sqrt_2 * self.sigma
+
+    def __complQuantile__(self, p: float) -> float =
+        self.mu if p == 0.5 else self.mu + invErfc(2 * p) * m_sqrt_2 * self.sigma
+
+    def __mean__(self) -> float = self.mu
+
+    def __variance__(self) -> float = self.sigma**2
+
+    def __entropy__(self) -> float = 0.5 * _math.log(2 * _math.pi * _math.e * self.sigma**2)
+
+    def __genContVar__(self, gen: T.Any) -> T.Any = _normal(self.mu, self.sigma, gen)
+
+    @staticmethod
+    def __fromSample__(xs: float[]) -> Maybe[NormalDistribution] =
+        normalDistrE(m, _math.sqrt(v)) if len(xs) > 1 else nothing where:
+            m, v = meanVariance(xs) if xs else (0.0, 0.0)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("normalDistr", *self)(d)
+
+
+def normalDistr(mu: float, sigma: float) -> NormalDistribution =
+    """
+    normalDistr :: Double -> Double -> NormalDistribution
+    -- its mean and standard deviation
+    """
+    either(error, ident, normalDistrErr(mu, sigma))
+
+
+def normalDistrE(mu: float, sigma: float) -> Maybe[NormalDistribution] =
+    """
+    normalDistrE :: Double -> Double -> Maybe NormalDistribution
+    """
+    eitherToMaybe(normalDistrErr(mu, sigma))
+
+
+def normalDistrErr(mu: float, sigma: float) -> Either[str, NormalDistribution] =
+    """
+    normalDistrErr :: Double -> Double -> Either String NormalDistribution
+    """
+    (
+        Right(NormalDistribution(float(mu), float(sigma))) if sigma > 0
+        else Left(f"normalDistr: standard deviation must be positive. Got {sigma}")
+    )
+
+
+readable_function(normalDistr, 2)
+
+
+#: standard :: NormalDistribution
+#: -- with a mean of 0 and a standard deviation of 1
+standard = normalDistr(0, 1)
+
+
+__all__ = [
+    "NormalDistribution",
+    "normalDistr",
+    "normalDistrE",
+    "normalDistrErr",
+    "standard",
+]

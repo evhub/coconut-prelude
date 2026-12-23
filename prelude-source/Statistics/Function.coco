@@ -1,0 +1,119 @@
+"""
+Statistics.Function (the statistics package): sorting, and other helpers.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.foldable import mapM_
+from prelude.base.types import Ordering
+from prelude.Data.List import sortBy as _sortBy
+from prelude.Data.Vector import Vector
+from prelude.Numeric.MathFunctions.Comparison import within  # NOQA (re-exported)
+
+
+def minMax(xs: float$[]) -> (float; float) =
+    """
+    minMax :: Vector v Double => v Double -> (Double, Double)
+    -- the least and the greatest, in one pass
+    """
+    reduce((def ((low, high), x) => (min(low, x), max(high, x))), xs, (_math.inf, -_math.inf))
+
+
+def \sort(xs: T.Any$[]) -> Vector[T.Any] =
+    """
+    sort :: Vector Double -> Vector Double
+    """
+    (
+        xs
+        |> sorted
+        |> tuple
+    )
+
+
+gsort = \sort
+
+
+def sortBy[A](cmp: (A, A) -> Ordering, xs: A[]) -> Vector[A] =
+    """
+    sortBy :: Vector v e => Comparison e -> v e -> v e
+    """
+    _sortBy(cmp, xs) |> tuple
+
+
+def partialSort[A](k: int, xs: A[]) -> Vector[A] =
+    """
+    partialSort :: (Vector v e, Ord e) => Int -> v e -> v e
+    -- so that the least k are at the start, in order (which are all of them,
+    --  here)
+    """
+    \sort(xs)
+
+
+def indexed[A](xs: A$[]) -> Vector[(int; A)] =
+    """
+    indexed :: Vector v e => v e -> v (Int, e)
+    """
+    (
+        xs
+        |> enumerate
+        |> tuple
+    )
+
+
+def indices(xs: T.Any[]) -> Vector[int] =
+    """
+    indices :: Vector v a => v a -> v Int
+    """
+    (
+        xs
+        |> len
+        |> range
+        |> tuple
+    )
+
+
+def nextHighestPowerOfTwo(n: int) -> int =
+    """
+    nextHighestPowerOfTwo :: Int -> Int
+    -- n itself, if it's one
+    """
+    1 << max(0, n - 1).bit_length()
+
+
+def square(x: float) -> float =
+    """
+    square :: Double -> Double
+    """
+    x * x
+
+
+def for_(start: int, end: int, func: int -> T.Any) -> T.Any =
+    """
+    for :: Monad m => Int -> Int -> (Int -> m ()) -> m ()
+    -- func's action for each number from start up to end, without it
+    """
+    mapM_(func, range(start, end))
+
+
+def rfor(start: int, end: int, func: int -> T.Any) -> T.Any =
+    """
+    rfor :: Monad m => Int -> Int -> (Int -> m ()) -> m ()
+    -- for each number from start - 1 down to end
+    """
+    mapM_(func, range(start - 1, end - 1, -1))
+
+
+__all__ = [
+    "minMax",
+    "sort",
+    "gsort",
+    "sortBy",
+    "partialSort",
+    "indexed",
+    "indices",
+    "nextHighestPowerOfTwo",
+    "square",
+    "for_",
+    "rfor",
+]

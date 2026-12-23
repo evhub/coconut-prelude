@@ -1,0 +1,72 @@
+"""
+Statistics.Distribution.Exponential (the statistics package): the exponential
+distribution, of how long it takes until something happens.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import expm1, log1p
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import required, shown
+from prelude.Statistics.Sample import mean as sampleMean
+from prelude.System.Random.MWC.Distributions import exponential as _exponential
+
+
+data ExponentialDistribution(edLambda: float) from ContDistr:
+    """
+    newtype ExponentialDistribution = ED {edLambda :: Double}
+    """
+    def __cumulative__(self, x: float) -> float = 0.0 if x <= 0 else -expm1(-self.edLambda * x)
+
+    def __complCumulative__(self, x: float) -> float = 1.0 if x <= 0 else _math.exp(-self.edLambda * x)
+
+    def __logDensity__(self, x: float) -> float =
+        -_math.inf if x < 0 else _math.log(self.edLambda) - self.edLambda * x
+
+    def __quantile__(self, p: float) -> float = _math.inf if p == 1 else -log1p(-p) / self.edLambda
+
+    def __complQuantile__(self, p: float) -> float = _math.inf if p == 0 else -_math.log(p) / self.edLambda
+
+    def __mean__(self) -> float = 1 / self.edLambda
+
+    def __variance__(self) -> float = 1 / self.edLambda**2
+
+    def __entropy__(self) -> float = 1 - _math.log(self.edLambda)
+
+    def __genContVar__(self, gen: T.Any) -> T.Any = _exponential(self.edLambda, gen)
+
+    @staticmethod
+    def __fromSample__(xs: float[]) -> Maybe[ExponentialDistribution] =
+        exponentialE(1 / m) if xs and m > 0 else nothing where:
+            m = sampleMean(xs) if xs else 0.0
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("exponential", *self)(d)
+
+
+def exponential(rate: float) -> ExponentialDistribution =
+    """
+    exponential :: Double -> ExponentialDistribution
+    -- how often it happens
+    """
+    required(f"exponential: scale parameter must be positive. Got {rate}", exponentialE(rate))
+
+
+def exponentialE(rate: float) -> Maybe[ExponentialDistribution] =
+    """
+    exponentialE :: Double -> Maybe ExponentialDistribution
+    """
+    Just(ExponentialDistribution(float(rate))) if rate > 0 else nothing
+
+
+readable_function(exponential, 1)
+
+
+__all__ = [
+    "ExponentialDistribution",
+    "exponential",
+    "exponentialE",
+]

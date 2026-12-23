@@ -1,0 +1,34 @@
+"""
+Numeric.SpecFunctions.Extra (the math-functions package): parts of other
+functions.
+"""
+
+import math as _math
+
+from prelude.Numeric.SpecFunctions import bd0, logBeta, logGamma, logGammaCorrection  # NOQA (re-exported)
+
+
+def chooseExact(n: int, k: int) -> float =
+    """
+    chooseExact :: Int -> Int -> Double
+    """
+    float(_math.comb(n, k))
+
+
+def logChooseFast(n: float, k: float) -> float =
+    """
+    logChooseFast :: Double -> Double -> Double
+    -- logChoose, whose arguments needn't be whole numbers
+    """
+    -_math.log(n + 1) - logBeta(n - k + 1, k + 1)
+
+
+logGammaAS245 = logGamma
+
+
+__all__ = [
+    "bd0",
+    "chooseExact",
+    "logChooseFast",
+    "logGammaAS245",
+]

@@ -1,0 +1,291 @@
+"""
+Statistics.Sample (the statistics package): what describes a sample, a
+sequence of floats.
+
+    import prelude.Statistics.Sample as S
+
+    xs = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]
+    S.mean(xs), S.variance(xs), S.stdDev(xs)      # 5.0, 4.0, 2.138...
+
+They add with Numeric.Sum's kbn, and those that start with fast don't, but
+take only one pass.
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Function import minMax
+
+type Sample = float[]
+type WeightedSample = (float; float)[]
+
+
+def \range(xs: Sample) -> float =
+    """
+    range :: Vector v Double => v Double -> Double
+    -- the greatest minus the least
+    """
+    high - low where:
+        low, high = minMax(xs)
+
+
+def mean(xs: Sample) -> float =
+    """
+    mean :: Vector v Double => v Double -> Double
+    -- (nan if there aren't any)
+    """
+    _sum(kbn, xs) / len(xs) if xs else _math.nan
+
+
+def expectation[A](func: A -> float, xs: A[]) -> float =
+    """
+    expectation :: Vector v a => (a -> Double) -> v a -> Double
+    -- the mean of a function of each
+    """
+    (
+        xs
+        |> map$(func)
+        |> list
+        |> mean
+    )
+
+
+def welfordMean(xs: float$[]) -> float =
+    """
+    welfordMean :: Vector v Double => v Double -> Double
+    -- by moving it for each number, in one pass
+    """
+    _welford(xs)[1]
+
+
+def _welford(xs: float$[]) -> (int; float; float) =
+    """How many there are, their mean, and the sum of squares of what they are from it."""
+    reduce(step, xs, (0, 0.0, 0.0)) where:
+        def step((n, m, s), x) =
+            (n + 1, new, s + (x - m) * (x - new)) where:
+                new = m + (x - m) / (n + 1)
+
+
+def meanWeighted(xs: (float; float)$[]) -> float =
+    """
+    meanWeighted :: Vector v (Double, Double) => v (Double, Double) -> Double
+    -- of numbers with their weights
+    """
+    _welford_weighted(xs)[1]
+
+
+def _welford_weighted(xs: (float; float)$[]) -> (float; float; float) =
+    reduce(step, xs, (0.0, 0.0, 0.0)) where:
+        def step((total, m, s), (x, w)) =
+            (total + w, new, s + w * (x - m) * (x - new)) where:
+                new = m + w * (x - m) / (total + w) if total + w != 0 else 0.0
+
+
+def harmonicMean(xs: Sample) -> float =
+    """
+    harmonicMean :: Vector v Double => v Double -> Double
+    """
+    len(xs) / reduce((+), map((1/.), xs), 0.0)
+
+
+def geometricMean(xs: Sample) -> float =
+    """
+    geometricMean :: Vector v Double => v Double -> Double
+    """
+    _math.exp(mean(list(map(_math.log, xs))))
+
+
+def centralMoment(k: int, xs: Sample) -> float:
+    """
+    centralMoment :: Vector v Double => Int -> v Double -> Double
+    -- the mean of the kth powers of how far they are from the mean
+    """
+    if k < 0:
+        return error("centralMoment: negative input")
+    elif k < 2:
+        return 1.0 - k
+    m = mean(xs)
+    return _sum(kbn, [(x - m) ** k for x in xs]) / len(xs)
+
+
+def centralMoments(j: int, k: int, xs: Sample) -> (float; float) =
+    """
+    centralMoments :: Vector v Double => Int -> Int -> v Double -> (Double, Double)
+    """
+    (centralMoment(j, xs), centralMoment(k, xs))
+
+
+def skewness(xs: Sample) -> float =
+    """
+    skewness :: Vector v Double => v Double -> Double
+    -- positive if the tail above the mean is longer
+    """
+    centralMoment(3, xs) * centralMoment(2, xs) ** (-1.5)
+
+
+def kurtosis(xs: Sample) -> float =
+    """
+    kurtosis :: Vector v Double => v Double -> Double
+    -- the excess kurtosis, 0 for a normal distribution
+    """
+    centralMoment(4, xs) / centralMoment(2, xs) ** 2 - 3
+
+
+def _square_errors(m: float, xs: Sample) -> float = _sum(kbn, [(x - m) ** 2 for x in xs])
+
+
+def variance(xs: Sample) -> float =
+    """
+    variance :: Vector v Double => v Double -> Double
+    -- of the sample itself, dividing by how many there are
+    """
+    meanVariance(xs)[1]
+
+
+def varianceUnbiased(xs: Sample) -> float =
+    """
+    varianceUnbiased :: Vector v Double => v Double -> Double
+    -- an estimate of what the sample is from's, dividing by one less
+    """
+    meanVarianceUnb(xs)[1]
+
+
+def meanVariance(xs: Sample) -> (float; float) =
+    """
+    meanVariance :: Vector v Double => v Double -> (Double, Double)
+    """
+    (m, _square_errors(m, xs) / len(xs) if len(xs) > 1 else 0.0) where:
+        m = mean(xs)
+
+
+def meanVarianceUnb(xs: Sample) -> (float; float) =
+    """
+    meanVarianceUnb :: Vector v Double => v Double -> (Double, Double)
+    """
+    (m, _square_errors(m, xs) / (len(xs) - 1) if len(xs) > 1 else 0.0) where:
+        m = mean(xs)
+
+
+def stdDev(xs: Sample) -> float =
+    """
+    stdDev :: Vector v Double => v Double -> Double
+    -- the square root of varianceUnbiased
+    """
+    varianceUnbiased(xs) |> _math.sqrt
+
+
+def stdErrMean(xs: Sample) -> float =
+    """
+    stdErrMean :: Vector v Double => v Double -> Double
+    -- the standard error of the mean
+    """
+    stdDev(xs) / _math.sqrt(len(xs))
+
+
+def varianceWeighted(xs: WeightedSample) -> float =
+    """
+    varianceWeighted :: Vector v (Double, Double) => v (Double, Double) -> Double
+    """
+    s / total if len(xs) > 1 else 0.0 where:
+        total, _, s = _welford_weighted(xs)
+
+
+def fastVariance(xs: float$[]) -> float =
+    """
+    fastVariance :: Vector v Double => v Double -> Double
+    """
+    s / n if n > 1 else 0.0 where:
+        n, _, s = _welford(xs)
+
+
+def fastVarianceUnbiased(xs: float$[]) -> float =
+    """
+    fastVarianceUnbiased :: Vector v Double => v Double -> Double
+    """
+    s / (n - 1) if n > 1 else 0.0 where:
+        n, _, s = _welford(xs)
+
+
+def fastStdDev(xs: float$[]) -> float =
+    """
+    fastStdDev :: Vector v Double => v Double -> Double
+    """
+    fastVariance(xs) |> _math.sqrt
+
+
+def covariance(xys: (float; float)[]) -> float:
+    """
+    covariance :: (Vector v (Double, Double), Vector v Double) => v (Double, Double) -> Double
+    """
+    if not xys:
+        return 0.0
+    mx, my = mean([x for x, _ in xys]), mean([y for _, y in xys])
+    return mean([(x - mx) * (y - my) for x, y in xys])
+
+
+def correlation(xys: (float; float)[]) -> float:
+    """
+    correlation :: (Vector v (Double, Double), Vector v Double) => v (Double, Double) -> Double
+    -- Pearson's, from -1 to 1 (nan if either side is all the same)
+    """
+    if not xys:
+        return 0.0
+    spread = _math.sqrt(variance([x for x, _ in xys]) * variance([y for _, y in xys]))
+    return covariance(xys) / spread if spread != 0 else _math.nan
+
+
+def covariance2(xs: Sample, ys: Sample) -> float =
+    """
+    covariance2 :: Vector v Double => v Double -> v Double -> Double
+    -- of two samples of the same length
+    """
+    covariance(pair(xs, ys))
+
+
+def correlation2(xs: Sample, ys: Sample) -> float =
+    """
+    correlation2 :: Vector v Double => v Double -> v Double -> Double
+    """
+    correlation(pair(xs, ys))
+
+
+def pair[A, B](xs: A[], ys: B[]) -> Vector[(A; B)] =
+    """
+    pair :: (Vector v a, Vector v b, Vector v (a, b)) => v a -> v b -> v (a, b)
+    -- zip, for vectors of the same length
+    """
+    tuple(zip(xs, ys)) if len(xs) == len(ys) else error("pair: vector must have same length")
+
+
+__all__ = [
+    "range",
+    "mean",
+    "expectation",
+    "welfordMean",
+    "meanWeighted",
+    "harmonicMean",
+    "geometricMean",
+    "centralMoment",
+    "centralMoments",
+    "skewness",
+    "kurtosis",
+    "variance",
+    "varianceUnbiased",
+    "meanVariance",
+    "meanVarianceUnb",
+    "stdDev",
+    "stdErrMean",
+    "varianceWeighted",
+    "fastVariance",
+    "fastVarianceUnbiased",
+    "fastStdDev",
+    "covariance",
+    "correlation",
+    "covariance2",
+    "correlation2",
+    "pair",
+    "Sample",
+    "WeightedSample",
+]

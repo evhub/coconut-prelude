@@ -1,0 +1,106 @@
+"""
+Statistics.Distribution.Weibull (the statistics package): the Weibull
+distribution, of how long something works for.
+"""
+
+import math as _math
+
+from prelude.base.show import ShowS
+from prelude.base.types import Either, Left, Maybe, Right, error, nothing
+from prelude.util import readable_function
+from prelude.Data.Either import either
+from prelude.Data.Either.Extra import eitherToMaybe
+from prelude.Numeric.MathFunctions.Constants import m_eulerMascheroni
+from prelude.Numeric.SpecFunctions import expm1, log1p
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import shown
+from prelude.Statistics.Sample import meanVarianceUnb
+
+
+data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
+    """
+    data WeibullDistribution = WD {wdShape :: Double, wdLambda :: Double}
+    """
+    def __cumulative__(self, x: float) -> float = 0.0 if x < 0 else -expm1(-(x / self.wdLambda) ** self.wdShape)
+
+    def __complCumulative__(self, x: float) -> float =
+        1.0 if x < 0 else _math.exp(-(x / self.wdLambda) ** self.wdShape)
+
+    def __logDensity__(self, x: float) -> float =
+        (
+            -_math.inf if x < 0 or x == 0 and k > 1
+            else _math.inf if x == 0 and k < 1
+            else _math.log(k / scale) + (0.0 if k == 1 else (k - 1) * _math.log(x / scale)) - (x / scale) ** k
+        ) where:
+            k, scale = self.wdShape, self.wdLambda
+
+    def __quantile__(self, p: float) -> float =
+        _math.inf if p == 1 else self.wdLambda * (-log1p(-p)) ** (1 / self.wdShape)
+
+    def __complQuantile__(self, p: float) -> float =
+        _math.inf if p == 0 else self.wdLambda * (-_math.log(p)) ** (1 / self.wdShape)
+
+    def __mean__(self) -> float = self.wdLambda * _math.gamma(1 + 1 / self.wdShape)
+
+    def __variance__(self) -> float =
+        self.wdLambda**2 * (_math.gamma(1 + 2 / self.wdShape) - _math.gamma(1 + 1 / self.wdShape) ** 2)
+
+    def __entropy__(self) -> float =
+        m_eulerMascheroni * (1 - 1 / self.wdShape) + _math.log(self.wdLambda / self.wdShape) + 1
+
+    @staticmethod
+    def __fromSample__(xs: float[]) -> Maybe[WeibullDistribution] =
+        eitherToMaybe(weibullDistrApproxMeanStddevErr(m, _math.sqrt(v))) if len(xs) > 1 and m != 0 != v else nothing where:
+            m, v = meanVarianceUnb(xs) if xs else (0.0, 0.0)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("weibullDistr", *self)(d)
+
+
+def weibullDistr(shape: float, scale: float) -> WeibullDistribution =
+    """
+    weibullDistr :: Double -> Double -> WeibullDistribution
+    """
+    either(error, ident, weibullDistrErr(shape, scale))
+
+
+def weibullDistrErr(shape: float, scale: float) -> Either[str, WeibullDistribution] =
+    """
+    weibullDistrErr :: Double -> Double -> Either String WeibullDistribution
+    """
+    (
+        Right(WeibullDistribution(float(shape), float(scale))) if shape > 0 and scale > 0
+        else Left(f"weibullDistr: both shape and lambda must be positive. Got shape {shape} and lambda {scale}")
+    )
+
+
+def weibullStandard(shape: float) -> WeibullDistribution =
+    """
+    weibullStandard :: Double -> WeibullDistribution
+    -- with a scale of 1
+    """
+    weibullDistr(shape, 1.0)
+
+
+def weibullDistrApproxMeanStddevErr(m: float, s: float) -> Either[str, WeibullDistribution] =
+    """
+    weibullDistrApproxMeanStddevErr :: Double -> Double -> Either String WeibullDistribution
+    -- about what has this mean and standard deviation, if they aren't too far
+    --  apart
+    """
+    (
+        weibullDistrErr(shape, m / _math.gamma(1 + 1 / shape)) if 0.033 <= s / m <= 1.45
+        else Left(f"weibullDistr: stddev-mean ratio outside approximation accuracy range [0.033, 1.45]. Got stddev {s} and mean {m}")
+    ) where:
+        shape = (s / m) ** (-1.086)
+
+
+readable_function(weibullDistr, 2)
+
+
+__all__ = [
+    "WeibullDistribution",
+    "weibullDistr",
+    "weibullDistrErr",
+    "weibullStandard",
+    "weibullDistrApproxMeanStddevErr",
+]

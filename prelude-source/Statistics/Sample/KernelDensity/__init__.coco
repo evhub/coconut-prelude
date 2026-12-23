@@ -1,0 +1,72 @@
+"""
+Statistics.Sample.KernelDensity (the statistics package): an estimate of the
+density of the distribution that a sample is from, by Botev's method, which
+doesn't assume that it's nearly normal.
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+from prelude.Numeric.MathFunctions.Constants import m_sqrt_2_pi
+from prelude.Numeric.RootFinding import AbsTol, RiddersParam, fromRoot, ridders
+from prelude.Statistics.Function import minMax, nextHighestPowerOfTwo
+from prelude.Statistics.Sample.Histogram import histogram_
+from prelude.Statistics.Transform import dct, idct
+
+
+def kde(points: int, xs: float[]) -> (Vector[float]; Vector[float]) =
+    """
+    kde :: (Vector v CD, Vector v Double, Vector v Int) => Int -> v Double -> (v Double, v Double)
+    -- some points, whose number is rounded up to a power of two, and the
+    --  density at each
+    """
+    kde_(points, low - size / 10, high + size / 10, xs) where:
+        low, high = minMax(xs) if xs else (0.0, 0.0)
+        size = high - low if high > low else 1.0
+
+
+def kde_(points: int, low: float, high: float, xs: float[]) -> (Vector[float]; Vector[float]):
+    """
+    kde_ :: (Vector v CD, Vector v Double, Vector v Int) => Int -> Double -> Double -> v Double -> (v Double, v Double)
+    -- between two bounds
+    """
+    if not xs:
+        return error("kde: empty sample")
+    elif points <= 1:
+        return error("kde: invalid number of points")
+    n = nextHighestPowerOfTwo(points)
+    size = high - low
+    waves = dct([c / len(xs) for c in histogram_(n, low, high, xs)])
+    t = _bandwidth(len(xs), waves)
+    smooth = [a * _math.exp(-0.5 * (k * _math.pi) ** 2 * t) for k, a in enumerate(waves)]
+    return (
+        tuple(low + size / (n - 1) * i for i in range(n)),
+        tuple(y / (2 * size) for y in idct(smooth)),
+    )
+
+
+def _bandwidth(count_: int, waves: float[]) -> float:
+    """The square of the best width of the Gaussians to smooth it with, as a part of the range."""
+    squares = [(k * k, (a / 2) ** 2) for k, a in enumerate(waves) if k > 0]
+
+    def roughness(q: int, t: float) -> float =
+        """The norm of the density's qth derivative, once it's smoothed."""
+        2 * _math.pi ** (2 * q) * sum(i**q * a2 * _math.exp(-i * _math.pi**2 * t) for i, a2 in squares)
+
+    def next_roughness(h: float, s: int) -> float =
+        roughness(s, (2 * c * k0 / count_ / h) ** (2 / (3 + 2 * s))) where:
+            c = (1 + 0.5 ** (s + 0.5)) / 3
+            k0 = _math.prod(range(1, 2 * s, 2)) / m_sqrt_2_pi
+
+    def error_at(t: float) -> float =
+        t - (count_ * 2 * _math.sqrt(_math.pi) * h) ** (-0.4) if h > 0 else -_math.inf where:
+            h = reduce((h1, s) => next_roughness(h1, s) if h1 > 0 else 0.0, range(6, 1, -1), roughness(7, t))
+
+    return fromRoot(0.28 * count_ ** (-0.4), ridders(RiddersParam(riddersTol=AbsTol(1e-14)), (0, 0.1), error_at))
+
+
+__all__ = [
+    "kde",
+    "kde_",
+]

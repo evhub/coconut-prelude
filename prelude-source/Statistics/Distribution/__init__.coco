@@ -1,0 +1,320 @@
+"""
+Statistics.Distribution (the statistics package): what probability
+distributions have in common. Each one has a module of its own:
+
+    from prelude.Statistics.Distribution import cumulative, quantile, mean
+    from prelude.Statistics.Distribution.Normal import normalDistr
+
+    d = normalDistr(100, 15)
+    cumulative(d, 130)              # 0.9772...
+    quantile(d, 0.5)                # 100.0
+    genContVar(d, gen)              # an action, with a generator from
+                                    #  System.Random.Stateful or System.Random.MWC
+
+A new distribution is a class with ContDistr or DiscreteDistr as a base, and
+some of their methods.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.instances import method
+from prelude.base.instances import noInstance
+from prelude.base.types import Just, Maybe, error
+from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.System.Random.Stateful import uniformDouble01M
+
+
+# Every method is defined by others, as in a Haskell class with a minimal
+#  definition, so a distribution without any of them would go on forever.
+
+
+class Distribution:
+    """
+    class Distribution d where
+        cumulative :: d -> Double -> Double
+        complCumulative :: d -> Double -> Double
+    -- and the methods of MaybeMean, Mean, MaybeVariance, Variance,
+    --  MaybeEntropy, and Entropy, which a distribution needn't define
+    """
+    __slots__ = ()
+
+    def __cumulative__(self, x: float) -> float = 1 - self.__complCumulative__(x)
+
+    def __complCumulative__(self, x: float) -> float = 1 - self.__cumulative__(x)
+
+    def __mean__(self) -> float = noInstance("mean", self)
+
+    def __maybeMean__(self) -> Maybe[float] = Just(self.__mean__())
+
+    def __variance__(self) -> float = noInstance("variance", self)
+
+    def __maybeVariance__(self) -> Maybe[float] = Just(self.__variance__())
+
+    def __entropy__(self) -> float = noInstance("entropy", self)
+
+    def __maybeEntropy__(self) -> Maybe[float] = Just(self.__entropy__())
+
+
+class DiscreteDistr(Distribution):
+    """
+    class Distribution d => DiscreteDistr d where
+        probability :: d -> Int -> Double
+        logProbability :: d -> Int -> Double
+    """
+    __slots__ = ()
+
+    def __probability__(self, n: int) -> float = _exp(self.__logProbability__(n))
+
+    def __logProbability__(self, n: int) -> float = _log(self.__probability__(n))
+
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = noInstance("genDiscreteVar", self)
+
+    def __genContVar__(self, gen: T.Any) -> T.Any = self.__genDiscreteVar__(gen) |> fmap$(float)
+
+
+class ContDistr(Distribution):
+    """
+    class Distribution d => ContDistr d where
+        density :: d -> Double -> Double
+        logDensity :: d -> Double -> Double
+        quantile :: d -> Double -> Double
+        complQuantile :: d -> Double -> Double
+    """
+    __slots__ = ()
+
+    def __density__(self, x: float) -> float = _exp(self.__logDensity__(x))
+
+    def __logDensity__(self, x: float) -> float = _log(self.__density__(x))
+
+    def __quantile__(self, p: float) -> float = self.__complQuantile__(1 - p)
+
+    def __complQuantile__(self, p: float) -> float = self.__quantile__(1 - p)
+
+    def __genContVar__(self, gen: T.Any) -> T.Any = genContinuous(self, gen)
+
+
+def _exp(x: float) -> float = _math.exp(x) if x < 709 else _math.inf
+
+
+def _log(x: float) -> float = _math.log(x) if x > 0 else -_math.inf
+
+
+def cumulative(d: T.Any, x: float) -> float =
+    """
+    cumulative :: Distribution d => d -> Double -> Double
+    -- the probability of at most x
+    """
+    method(d, "__cumulative__")(x)
+
+
+def complCumulative(d: T.Any, x: float) -> float =
+    """
+    complCumulative :: Distribution d => d -> Double -> Double
+    -- the probability of more than x, which is more precise than 1 - cumulative
+    """
+    method(d, "__complCumulative__")(x)
+
+
+def probability(d: T.Any, n: int) -> float =
+    """
+    probability :: DiscreteDistr d => d -> Int -> Double
+    """
+    method(d, "__probability__")(n)
+
+
+def logProbability(d: T.Any, n: int) -> float =
+    """
+    logProbability :: DiscreteDistr d => d -> Int -> Double
+    """
+    method(d, "__logProbability__")(n)
+
+
+def density(d: T.Any, x: float) -> float =
+    """
+    density :: ContDistr d => d -> Double -> Double
+    """
+    method(d, "__density__")(x)
+
+
+def logDensity(d: T.Any, x: float) -> float =
+    """
+    logDensity :: ContDistr d => d -> Double -> Double
+    """
+    method(d, "__logDensity__")(x)
+
+
+def _checked(name: str, p: float) -> float =
+    p if 0 <= p <= 1 else error(f"{name}: p must be in [0,1] range. Got: {p}")
+
+
+def quantile(d: T.Any, p: float) -> float =
+    """
+    quantile :: ContDistr d => d -> Double -> Double
+    -- the x that the probability of at most x is p for
+    """
+    method(d, "__quantile__")(_checked("quantile", p))
+
+
+def complQuantile(d: T.Any, p: float) -> float =
+    """
+    complQuantile :: ContDistr d => d -> Double -> Double
+    -- the x that the probability of more than x is p for
+    """
+    method(d, "__complQuantile__")(_checked("complQuantile", p))
+
+
+def mean(d: T.Any) -> float =
+    """
+    mean :: Mean d => d -> Double
+    """
+    method(d, "__mean__")()
+
+
+def maybeMean(d: T.Any) -> Maybe[float] =
+    """
+    maybeMean :: MaybeMean d => d -> Maybe Double
+    -- Nothing if it's undefined for these parameters
+    """
+    method(d, "__maybeMean__")()
+
+
+def variance(d: T.Any) -> float =
+    """
+    variance :: Variance d => d -> Double
+    """
+    method(d, "__variance__")()
+
+
+def maybeVariance(d: T.Any) -> Maybe[float] =
+    """
+    maybeVariance :: MaybeVariance d => d -> Maybe Double
+    """
+    method(d, "__maybeVariance__")()
+
+
+def stdDev(d: T.Any) -> float =
+    """
+    stdDev :: Variance d => d -> Double
+    """
+    _math.sqrt(variance(d))
+
+
+def maybeStdDev(d: T.Any) -> Maybe[float] =
+    """
+    maybeStdDev :: MaybeVariance d => d -> Maybe Double
+    """
+    maybeVariance(d) |> fmap$(_math.sqrt)
+
+
+def entropy(d: T.Any) -> float =
+    """
+    entropy :: Entropy d => d -> Double
+    -- in nats
+    """
+    method(d, "__entropy__")()
+
+
+def maybeEntropy(d: T.Any) -> Maybe[float] =
+    """
+    maybeEntropy :: MaybeEntropy d => d -> Maybe Double
+    """
+    method(d, "__maybeEntropy__")()
+
+
+def fromSample(tp: T.Any, xs: float[]) -> Maybe[T.Any] =
+    """
+    fromSample :: (FromSample d a, Vector v a) => v a -> Maybe d
+    -- the distribution of type tp that fits a sample, if there is one, from
+    --  the static method __fromSample__
+    """
+    method(tp, "__fromSample__")(xs)
+
+
+def genContVar(d: T.Any, gen: T.Any) -> T.Any =
+    """
+    genContVar :: (ContGen d, StatefulGen g m) => d -> g -> m Double
+    """
+    method(d, "__genContVar__")(gen)
+
+
+def genDiscreteVar(d: T.Any, gen: T.Any) -> T.Any =
+    """
+    genDiscreteVar :: (DiscreteGen d, StatefulGen g m) => d -> g -> m Int
+    """
+    method(d, "__genDiscreteVar__")(gen)
+
+
+def genContinuous(d: T.Any, gen: T.Any) -> T.Any =
+    """
+    genContinuous :: (ContDistr d, StatefulGen g m) => d -> g -> m Double
+    -- the quantile of a random number, for any continuous distribution
+    """
+    uniformDouble01M(gen) |> fmap$(quantile$(d))
+
+
+def findRoot(d: T.Any, p: float, guess: float, low: float, high: float) -> float =
+    """
+    findRoot :: ContDistr d => d -> Double -> Double -> Double -> Double -> Double
+    -- the quantile of p, by Newton's method from a guess, between two bounds
+    """
+    _find_root(d, p, 150, 1.0, guess, low, high)
+
+
+def _find_root(d: T.Any, p: float, steps: int, dx: float, x: float, low: float, high: float) -> float:
+    if abs(dx) <= 1e-15 or steps == 0:
+        return x
+    err = cumulative(d, x) - p
+    new_low, new_high = (x, high) if err < 0 else (low, x)
+    slope = density(d, x)
+    new_x = x - err / slope if slope != 0 else _math.nan
+    y = new_x if new_low <= new_x <= new_high else (new_low + new_high) / 2
+    return _find_root(d, p, steps - 1, y - x, y, new_low, new_high)
+
+
+def sumProbabilities(d: T.Any, low: int, high: int) -> float =
+    """
+    sumProbabilities :: DiscreteDistr d => d -> Int -> Int -> Double
+    """
+    min(1.0, _sum(kbn, map(probability$(d), range(low, high + 1))))
+
+
+def summedEntropy(d: DiscreteDistr, low: int, high: float) -> float =
+    """
+    The entropy of a discrete distribution between two numbers, by adding up
+    the terms of all of those it's at all likely to be.
+    """
+    _sum(kbn, map(term, range(max(low, start), int(min(high, end)) + 1))) where:
+        spread = 40 * stdDev(d)
+        start, end = _math.floor(mean(d) - spread), mean(d) + spread + 60
+        term = (def (n: int) -> float => (p => -p * _math.log(p) if p > 0 else 0.0)(probability(d, n)))
+
+
+__all__ = [
+    "Distribution",
+    "DiscreteDistr",
+    "ContDistr",
+    "cumulative",
+    "complCumulative",
+    "probability",
+    "logProbability",
+    "density",
+    "logDensity",
+    "quantile",
+    "complQuantile",
+    "mean",
+    "maybeMean",
+    "variance",
+    "maybeVariance",
+    "stdDev",
+    "maybeStdDev",
+    "entropy",
+    "maybeEntropy",
+    "fromSample",
+    "genContVar",
+    "genDiscreteVar",
+    "genContinuous",
+    "findRoot",
+    "sumProbabilities",
+    "summedEntropy",
+]

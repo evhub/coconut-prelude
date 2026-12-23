@@ -1,0 +1,80 @@
+"""
+Numeric.MathFunctions.Constants (the math-functions package): what a float
+can hold, and some numbers.
+"""
+
+import math as _math
+import sys as _sys
+
+
+#: m_huge :: Double
+#: -- the largest float
+m_huge: float = _sys.float_info.max
+
+#: m_tiny :: Double
+#: -- the smallest positive float that has all of its digits
+m_tiny: float = _sys.float_info.min
+
+#: m_max_exp :: Int
+m_max_exp: int = _sys.float_info.max_exp
+
+m_pos_inf: float = _math.inf
+m_neg_inf: float = -_math.inf
+m_NaN: float = _math.nan
+
+#: m_max_log :: Double
+#: -- the largest x whose exp(x) isn't infinite
+m_max_log: float = 709.782712893384
+
+#: m_min_log :: Double
+#: -- the least x whose exp(x) is at least m_tiny
+m_min_log: float = -708.3964185322641
+
+#: m_sqrt_2 :: Double
+m_sqrt_2: float = 1.4142135623730950488
+
+#: m_sqrt_2_pi :: Double
+#: -- sqrt(2 * pi)
+m_sqrt_2_pi: float = 2.5066282746310005024
+
+#: m_2_sqrt_pi :: Double
+#: -- 2 / sqrt(pi)
+m_2_sqrt_pi: float = 1.1283791670955125739
+
+#: m_1_sqrt_2 :: Double
+#: -- 1 / sqrt(2)
+m_1_sqrt_2: float = 0.70710678118654752440
+
+#: m_epsilon :: Double
+#: -- the difference between 1 and the next float
+m_epsilon: float = _sys.float_info.epsilon
+
+#: m_sqrt_eps :: Double
+m_sqrt_eps: float = 1.4901161193847656e-8
+
+#: m_ln_sqrt_2_pi :: Double
+#: -- log(sqrt(2 * pi))
+m_ln_sqrt_2_pi: float = 0.91893853320467274178
+
+#: m_eulerMascheroni :: Double
+m_eulerMascheroni: float = 0.5772156649015328606
+
+
+__all__ = [
+    "m_huge",
+    "m_tiny",
+    "m_max_exp",
+    "m_pos_inf",
+    "m_neg_inf",
+    "m_NaN",
+    "m_max_log",
+    "m_min_log",
+    "m_sqrt_2",
+    "m_sqrt_2_pi",
+    "m_2_sqrt_pi",
+    "m_1_sqrt_2",
+    "m_epsilon",
+    "m_sqrt_eps",
+    "m_ln_sqrt_2_pi",
+    "m_eulerMascheroni",
+]

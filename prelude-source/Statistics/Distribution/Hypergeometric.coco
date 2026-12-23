@@ -1,0 +1,79 @@
+"""
+Statistics.Distribution.Hypergeometric (the statistics package): the
+hypergeometric distribution, of how many of some things that are taken from a
+population are of one kind.
+"""
+
+import math as _math
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import choose, logChoose
+from prelude.Statistics.Distribution import DiscreteDistr, sumProbabilities, summedEntropy
+from prelude.Statistics.Internal import required, shown
+
+
+data HypergeometricDistribution(hdM: int, hdL: int, hdK: int) from DiscreteDistr:
+    """
+    data HypergeometricDistribution = HD {hdM :: Int, hdL :: Int, hdK :: Int}
+    """
+    def _bounds(self) -> (int; int) = (max(0, self.hdM + self.hdK - self.hdL), min(self.hdM, self.hdK))
+
+    def __probability__(self, n: int) -> float =
+        (
+            0.0 if not low <= n <= high
+            else choose(m, n) * choose(l - m, k - n) / choose(l, k) if l < 1000
+            else _math.exp(self.__logProbability__(n))
+        ) where:
+            m, l, k = self.hdM, self.hdL, self.hdK
+            low, high = self._bounds()
+
+    def __logProbability__(self, n: int) -> float =
+        -_math.inf if not low <= n <= high else logChoose(m, n) + logChoose(l - m, k - n) - logChoose(l, k) where:
+            m, l, k = self.hdM, self.hdL, self.hdK
+            low, high = self._bounds()
+
+    def __cumulative__(self, x: float) -> float =
+        0.0 if x < low else 1.0 if x >= high else sumProbabilities(self, low, _math.floor(x)) where:
+            low, high = self._bounds()
+
+    def __complCumulative__(self, x: float) -> float =
+        1.0 if x < low else 0.0 if x >= high else sumProbabilities(self, _math.floor(x) + 1, high) where:
+            low, high = self._bounds()
+
+    def __mean__(self) -> float = self.hdK * self.hdM / self.hdL
+
+    def __variance__(self) -> float =
+        0.0 if l == 1 else k * p * (1 - p) * (l - k) / (l - 1) where:
+            l, k = self.hdL, self.hdK
+            p = self.hdM / l
+
+    def __entropy__(self) -> float = summedEntropy(self, *self._bounds())
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("hypergeometric", *self)(d)
+
+
+def hypergeometric(m: int, l: int, k: int) -> HypergeometricDistribution =
+    """
+    hypergeometric :: Int -> Int -> Int -> HypergeometricDistribution
+    -- m of the l things are of this kind, and k things are taken
+    """
+    required(f"hypergeometric: m={m} l={l} k={k} should hold: l>0 & m in [0,l] & k in (0,l]", hypergeometricE(m, l, k))
+
+
+def hypergeometricE(m: int, l: int, k: int) -> Maybe[HypergeometricDistribution] =
+    """
+    hypergeometricE :: Int -> Int -> Int -> Maybe HypergeometricDistribution
+    """
+    Just(HypergeometricDistribution(m, l, k)) if l > 0 and 0 <= m <= l and 0 < k <= l else nothing
+
+
+readable_function(hypergeometric, 3)
+
+
+__all__ = [
+    "hypergeometric",
+    "HypergeometricDistribution",
+    "hypergeometricE",
+]

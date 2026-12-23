@@ -78,10 +78,11 @@ prelude-source/
 ├── Debug/                   # Debug.Trace
 ├── GHC/                     # Stack, Records, Exts, Float, Conc
 ├── Test/                    # Test.QuickCheck (+ Monadic, All, and Instances, which arbitrary imports when it first runs: put a new type's instance there if filling in its fields could make an invalid value), Test.HUnit, Test.Hspec (Core holds Spec, Hooks, Formatters, and Runner; + Expectations, QuickCheck, Megaparsec, and Wai, whose WaiSession is an example by way of `__evaluateExample__`), Test.Tasty (Core holds the tree and results, Run its workers over STM; + HUnit, QuickCheck, Hedgehog, Bench, Options, Patterns, Providers, Ingredients, CmdLine, Runners)
-├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process (+ Typed), Console.ANSI, Random, CPUTime, Info, Mem (+ Weak, StableName), Clock (+ Seconds), Envy (settings from environment variables)
+├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process (+ Typed), Console.ANSI, Random (+ Stateful, and MWC, whose Distributions are samplers of a pure generator that `modifyGen` runs in any monad), CPUTime, Info, Mem (+ Weak, StableName), Clock (+ Seconds), Envy (settings from environment variables)
 ├── Codec/                   # Compression.GZip, Zlib, and Zlib.Raw, on zlib (Zlib/Internal holds the parameters, errors, and both directions)
 ├── Database/                # SQLite.Simple, on sqlite3 (FromRow and FromField resolve a type into a parser once per query)
-├── Numeric/                 # Numeric and Numeric.Natural
+├── Numeric/                 # Numeric, Numeric.Natural, and the math-functions package (SpecFunctions, RootFinding, Series, Sum, Polynomial, MathFunctions), whose tests compare with SciPy's values
+├── Statistics/              # the statistics package: Distribution (base classes whose dunder methods have defaults in terms of each other, and a module for each distribution, which `Internal.shown` and `readable_function` make Show and Read), Sample, Quantile, Test, Resampling (Internal holds it), Regression, and Matrix (dense-linear-algebra)
 ├── Prettyprinter/           # Wadler/Leijen pretty printing (the prettyprinter package), + Util, Render (Text, String, Terminal, Util), Symbols
 ├── Pipes/                   # effectful streams (the pipes package): a frame-stack interpreter, + Prelude's stages and folds, Lift, and Core
 ├── Streaming/               # the streaming package: Internal (the Stream union, whose binds are frames that `expose` unwinds), Prelude (streams of Data.Functor.Of's elements), and functions of any functor

@@ -1,0 +1,149 @@
+"""
+Numeric.Sum (the math-functions package): sums of floats that keep what
+rounding loses. (Python's math.fsum is exact, if that's all you need.)
+
+    sum(kbn, xs)           # Kahan, Babuška, and Neumaier's
+    sum(kahan, xs)
+
+The function given first chooses the summation, by its argument's type, as in
+Haskell. With any function other than kahan, kbn, and kb2, say where to start:
+
+    sumWith(KBNSum(), func, xs)
+"""
+
+import typing as T
+
+from prelude.base.foldable import \toList
+
+
+class Summation(T.Protocol):
+    """
+    class Summation s where
+        zero :: s
+        add :: s -> Double -> s
+    """
+    def add(self, x: float) -> T.Any: ...
+
+
+data KahanSum(total: float = 0.0, lost: float = 0.0):
+    """
+    data KahanSum = KahanSum Double Double
+    """
+
+    def add(self, x: float) -> KahanSum =
+        KahanSum(new, (new - self.total) - y) where:
+            y = x - self.lost
+            new = self.total + y
+
+    @staticmethod
+    def __mempty__() -> KahanSum = KahanSum()
+
+    def __mappend__(self, other: KahanSum) -> KahanSum = self.add(other.total).add(-other.lost)
+
+
+data KBNSum(total: float = 0.0, lost: float = 0.0):
+    """
+    data KBNSum = KBNSum Double Double
+    """
+
+    def add(self, x: float) -> KBNSum =
+        KBNSum(new, self.lost + _lost(self.total, x, new)) where:
+            new = self.total + x
+
+    @staticmethod
+    def __mempty__() -> KBNSum = KBNSum()
+
+    def __mappend__(self, other: KBNSum) -> KBNSum = self.add(other.total).add(other.lost)
+
+
+data KB2Sum(total: float = 0.0, lost: float = 0.0, lost2: float = 0.0):
+    """
+    data KB2Sum = KB2Sum Double Double Double
+    """
+
+    def add(self, x: float) -> KB2Sum =
+        KB2Sum(new, new_lost, self.lost2 + _lost(self.lost, k, new_lost)) where:
+            new = self.total + x
+            k = _lost(self.total, x, new)
+            new_lost = self.lost + k
+
+    @staticmethod
+    def __mempty__() -> KB2Sum = KB2Sum()
+
+    def __mappend__(self, other: KB2Sum) -> KB2Sum = self.add(other.total).add(other.lost).add(other.lost2)
+
+
+def _lost(a: float, b: float, total: float) -> float =
+    """What rounding lost in a + b."""
+    (a - total) + b if abs(a) >= abs(b) else (b - total) + a
+
+
+def add[S](s: S, x: float) -> S =
+    """
+    add :: Summation s => s -> Double -> s
+    """
+    T.cast(T.Any, s).add(x)
+
+
+def kahan(s: KahanSum) -> float =
+    """
+    kahan :: KahanSum -> Double
+    """
+    s.total
+
+
+def kbn(s: KBNSum) -> float =
+    """
+    kbn :: KBNSum -> Double
+    """
+    s.total + s.lost
+
+
+def kb2(s: KB2Sum) -> float =
+    """
+    kb2 :: KB2Sum -> Double
+    """
+    s.total + s.lost + s.lost2
+
+
+def sumWith[S](zero: S, func: S -> float, xs: T.Any) -> float =
+    """Any summation of xs, from its zero, and with what gets the sum from it."""
+    func(reduce(add, toList(xs), zero))
+
+
+_zeros = {kahan: KahanSum(), kbn: KBNSum(), kb2: KB2Sum()}
+
+
+def \sum(func: T.Any -> float, xs: T.Any) -> float =
+    """
+    sum :: (Summation s, Foldable f) => (s -> Double) -> f Double -> Double
+    """
+    sumWith(_zeros[func], func, xs)
+
+
+sumVector = \sum
+
+
+def pairwiseSum(xs: float[]) -> float =
+    """
+    pairwiseSum :: Vector v Double => v Double -> Double
+    -- by halves, which loses less than adding from the start
+    """
+    reduce((+), xs, 0.0) if len(xs) <= 256 else pairwiseSum(xs[:half]) + pairwiseSum(xs[half:]) where:
+        half = len(xs) // 2
+
+
+__all__ = [
+    "Summation",
+    "KahanSum",
+    "KBNSum",
+    "KB2Sum",
+    "add",
+    "kahan",
+    "kbn",
+    "kb2",
+    "sumWith",
+    "sum",
+    "sumVector",
+    "pairwiseSum",
+]

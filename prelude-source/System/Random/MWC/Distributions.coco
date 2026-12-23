@@ -1,0 +1,387 @@
+"""
+System.Random.MWC.Distributions (the mwc-random package): random numbers that
+aren't uniformly distributed, from any generator of System.Random.Stateful's or
+System.Random.MWC's.
+
+    runStateGen_(mkStdGen(42), gen => normal(0, 1, gen))      # in State
+    createSystemRandom `bind` (gen => exponential(2, gen))    # in IO
+"""
+
+import math as _math
+import typing as T
+
+from bisect import bisect_left as _bisect_left
+
+from prelude.base.classes import bind
+from prelude.base.foldable import mapM_
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+from prelude.Data.Vector.Mutable import MVector, freeze, write
+from prelude.Numeric.SpecFunctions import logFactorial
+from prelude.System.Random import genWord64, randomR, uniformShuffleList
+from prelude.System.Random.Stateful import modifyGen
+
+
+# Each one is a function of a pure generator, that gives a value and the next
+#  generator, so that those that try again are loops, in any monad.
+
+
+def _positive(g: T.Any) -> (float; T.Any) =
+    """More than 0, and at most 1."""
+    ((w + 1) / 2**64, g2) where:
+        w, g2 = genWord64(g)
+
+
+# The normal distribution, by the modified ziggurat algorithm (Doornik's), whose
+#  128 blocks have the same area:
+
+_tail_start = 3.442619855899
+
+
+def _blocks() -> Vector[float] =
+    (area / f, _tail_start, *edges, 0.0) where:
+        area, f = 9.91256303526217e-3, _math.exp(-0.5 * _tail_start**2)
+
+        def step((b, height)) =
+            (h, (h, _math.exp(-0.5 * h * h))) where:
+                h = _math.sqrt(-2 * _math.log(area / b + height))
+
+        edges = unfold(step, (_tail_start, f))$[:126]
+
+
+_edges = _blocks()
+_ratios = tuple(map((/), _edges[1:], _edges))
+
+
+def _standard(g: T.Any) -> (float; T.Any):
+    x, g2 = _positive(g)
+    w, g3 = genWord64(g2)
+    u, i = 2 * x - 1, w & 127
+    if abs(u) < _ratios[i]:
+        return (u * _edges[i], g3)
+    elif i == 0:
+        y, g4 = _standard_tail(g3)
+        return (_math.copysign(y, u), g4)
+    # between the block and the curve
+    z = u * _edges[i]
+    d = _math.exp(-0.5 * (_edges[i] ** 2 - z * z))
+    e = _math.exp(-0.5 * (_edges[i + 1] ** 2 - z * z))
+    c, g5 = _positive(g3)
+    return (z, g5) if e + c * (d - e) < 1 else _standard(g5)
+
+
+def _standard_tail(g: T.Any) -> (float; T.Any):
+    """More than _tail_start."""
+    u, g2 = _positive(g)
+    v, g3 = _positive(g2)
+    x = _math.log(u) / _tail_start
+    return (_tail_start - x, g3) if -2 * _math.log(v) >= x * x else _standard_tail(g3)
+
+
+def standard(gen: T.Any) -> T.Any =
+    """
+    standard :: StatefulGen g m => g -> m Double
+    -- a normally distributed number, with a mean of 0 and a standard deviation
+    --  of 1
+    """
+    modifyGen(gen, _standard)
+
+
+def normal(m: float, s: float, gen: T.Any) -> T.Any =
+    """
+    normal :: StatefulGen g m => Double -> Double -> g -> m Double
+    -- with this mean and standard deviation
+    """
+    modifyGen(gen, _standard ..> def ((x, g)) => (m + s * x, g))
+
+
+def exponential(rate: float, gen: T.Any) -> T.Any =
+    """
+    exponential :: StatefulGen g m => Double -> g -> m Double
+    -- with a mean of 1 / rate
+    """
+    modifyGen(gen, _positive ..> def ((x, g)) => (-_math.log(x) / rate, g))
+
+
+def truncatedExp(rate: float, bounds: (float; float), gen: T.Any) -> T.Any =
+    """
+    truncatedExp :: StatefulGen g m => Double -> (Double, Double) -> g -> m Double
+    -- an exponentially distributed number that's between two bounds
+    """
+    modifyGen(
+        gen,
+        _positive ..> (def ((p, g)) => (a - _math.log((1 - p) + p * _math.exp(-rate * (b - a))) / rate, g)),
+    ) where:
+        a, b = bounds
+
+
+# The gamma distribution, by Marsaglia and Tsang's method:
+
+
+def _gamma(a: float, g: T.Any) -> (float; T.Any):
+    a1 = (a + 1 if a < 1 else a) - 1 / 3
+    x, g2 = _standard(g)
+    u, g3 = _positive(g2)
+    v = (1 + x / _math.sqrt(9 * a1)) ** 3
+    if v <= 0 or u > 1 - 0.0331 * x**4 and _math.log(u) > 0.5 * x * x + a1 * (1 - v + _math.log(v)):
+        return _gamma(a, g3)
+    elif a >= 1:
+        return (a1 * v, g3)
+    y, g4 = _positive(g3)
+    return (y ** (1 / a) * a1 * v, g4)
+
+
+def gamma(a: float, b: float, gen: T.Any) -> T.Any =
+    """
+    gamma :: StatefulGen g m => Double -> Double -> g -> m Double
+    -- with this shape and scale
+    """
+    (
+        modifyGen(gen, _gamma$(a) ..> def ((x, g)) => (b * x, g)) if a > 0
+        else error("gamma: negative alpha parameter")
+    )
+
+
+def chiSquare(n: int, gen: T.Any) -> T.Any =
+    """
+    chiSquare :: StatefulGen g m => Int -> g -> m Double
+    -- with n degrees of freedom
+    """
+    gamma(0.5 * n, 2, gen) if n > 0 else error("chiSquare: number of degrees of freedom must be positive")
+
+
+def _dirichlet(weights: float$[], g: T.Any) -> (T.List[float]; T.Any) =
+    """Numbers that add up to 1."""
+    ([x / total for x in xs], g2) where:
+        def draw((xs, g1), a) =
+            ([*xs, x], new_g) where:
+                x, new_g = _gamma(a, g1)
+
+        xs, g2 = reduce(draw, weights, ([], g))
+        total = sum(xs)
+
+
+def beta(a: float, b: float, gen: T.Any) -> T.Any =
+    """
+    beta :: StatefulGen g m => Double -> Double -> g -> m Double
+    """
+    modifyGen(gen, _dirichlet$((a, b)) ..> def ((xs, g)) => (xs[0], g))
+
+
+def dirichlet(weights: T.Any, gen: T.Any) -> T.Any =
+    """
+    dirichlet :: (StatefulGen g m, Traversable t) => t Double -> g -> m (t Double)
+    -- numbers from 0 to 1 that add up to 1, given a sequence of parameters
+    """
+    modifyGen(gen, _dirichlet$(weights) ..> def ((xs, g)) => (type(weights)(xs), g))
+
+
+# Discrete distributions:
+
+
+def bernoulli(p: float, gen: T.Any) -> T.Any =
+    """
+    bernoulli :: StatefulGen g m => Double -> g -> m Bool
+    -- True with probability p
+    """
+    modifyGen(gen, _positive ..> def ((x, g)) => (x < p, g))
+
+
+def geometric0(p: float, gen: T.Any) -> T.Any =
+    """
+    geometric0 :: StatefulGen g m => Double -> g -> m Int
+    -- how many trials fail before one succeeds
+    """
+    (
+        error("geometric0: probability out of [0,1] range") if not 0 < p <= 1
+        else modifyGen(
+            gen,
+            _positive ..> (def ((x, g)) => (_math.floor(_math.log(x) / _math.log1p(-p)) if p < 1 else 0, g)),
+        )
+    )
+
+
+def geometric1(p: float, gen: T.Any) -> T.Any =
+    """
+    geometric1 :: StatefulGen g m => Double -> g -> m Int
+    -- how many trials it takes until one succeeds
+    """
+    geometric0(p, gen) |> fmap$((.+1))
+
+
+def categorical(weights: float[], gen: T.Any) -> T.Any =
+    """
+    categorical :: (StatefulGen g m, Vector v Double) => v Double -> g -> m Int
+    -- an index, with a probability in proportion to its weight
+    """
+    (
+        modifyGen(gen, _positive ..> def ((x, g)) => (_bisect_left(sums, x * sums[-1]), g)) if weights
+        else error("categorical: empty weights!")
+    ) where:
+        sums = scan((+), weights) |> list
+
+
+def logCategorical(weights: float[], gen: T.Any) -> T.Any =
+    """
+    logCategorical :: (StatefulGen g m, Vector v Double) => v Double -> g -> m Int
+    -- given the logarithms of the weights
+    """
+    (
+        categorical([_math.exp(w - max(weights)) for w in weights], gen) if weights
+        else error("logCategorical: empty weights!")
+    )
+
+
+def binomial(n: int, p: float, gen: T.Any) -> T.Any =
+    """
+    binomial :: StatefulGen g m => Int -> Double -> g -> m Int
+    -- how many of n trials succeed
+    """
+    (
+        error("binomial: number of trials must be positive") if n <= 0
+        else error("binomial: probability must be >= 0 and <= 1") if not 0 <= p <= 1
+        else modifyGen(gen, draw$(p)) if p <= 0.5
+        else modifyGen(gen, draw$(1 - p) ..> def ((k, g)) => (n - k, g))
+    ) where:
+        draw = (q, g) => (_binomial_by_inversion if n * q < 10 else _binomial_by_rejection)(n, q, g)
+
+
+def _binomial_by_inversion(n: int, p: float, g: T.Any) -> (int; T.Any) =
+    (_invert(n, p, u, (1 - p) ** n, 0), g2) where:
+        u, g2 = _positive(g)
+
+
+def _invert(n: int, p: float, u: float, height: float, k: int) -> int:
+    """The least k whose cumulative probability is at least u, given k's probability."""
+    if u <= height or k == n:
+        return k
+    return _invert(n, p, u - height, height * ((n - k) * p / ((k + 1) * (1 - p))), k + 1)
+
+
+def _binomial_by_rejection(n: int, p: float, g: T.Any) -> (int; T.Any):
+    """Kachitvichyanukul and Schmeiser's BTPE: under a triangle, two parallelograms, and two tails."""
+    q = 1 - p
+    np = n * p
+    mode = _math.floor(np + p)
+    middle = mode + 0.5
+    p1 = _math.floor(2.195 * _math.sqrt(np * q) - 4.6 * q) + 0.5
+    left, right = middle - p1, middle + p1
+    c = 0.134 + 20.5 / (15.3 + mode)
+    p2 = p1 * (1 + 2 * c)
+    a_left = (np + p - left) / (np + p - left * p)
+    a_right = (right - (np + p)) / (right * q)
+    rate_left, rate_right = a_left * (1 + 0.5 * a_left), a_right * (1 + 0.5 * a_right)
+    p3 = p2 + c / rate_left
+    p4 = p3 + c / rate_right
+    peak = logFactorial(mode) + logFactorial(n - mode)
+
+    def attempt(g1: T.Any) -> (int; T.Any):
+        u, g2 = randomR((0.0, p4), g1)
+        v, g3 = _positive(g2)
+        if u <= p1:
+            return (_math.floor(middle - p1 * v + u), g3)
+        x = (
+            left + (u - p1) / c if u <= p2
+            else left + _math.log(v) / rate_left if u <= p3
+            else right - _math.log(v) / rate_right
+        )
+        w = (
+            v * c + 1 - abs(x - middle) / p1 if u <= p2
+            else v * (u - p2) * rate_left if u <= p3
+            else v * (u - p3) * rate_right
+        )
+        k = _math.floor(x)
+        if (
+            0 <= k <= n and 0 < w and (w <= 1 or u > p2)
+            and _math.log(w) <= peak - logFactorial(k) - logFactorial(n - k) + (k - mode) * _math.log(p / q)
+        ):
+            return (k, g3)
+        return attempt(g3)
+
+    return attempt(g)
+
+
+def poisson(rate: float, gen: T.Any) -> T.Any =
+    """
+    poisson :: StatefulGen g m => Double -> g -> m Int
+    -- with this mean
+    """
+    (
+        error("poisson: negative lambda") if not rate >= 0
+        else modifyGen(gen, (_poisson_by_inversion if rate < 10 else _poisson_by_rejection)$(rate))
+    )
+
+
+def _poisson_by_inversion(rate: float, g: T.Any) -> (int; T.Any) =
+    (_invert_poisson(rate, u, _math.exp(-rate), 0), g2) where:
+        u, g2 = _positive(g)
+
+
+def _invert_poisson(rate: float, u: float, height: float, k: int) -> int:
+    if u <= height or height == 0:
+        return k
+    return _invert_poisson(rate, u - height, height * rate / (k + 1), k + 1)
+
+
+def _poisson_by_rejection(rate: float, g: T.Any) -> (int; T.Any):
+    """Hörmann's PTRS."""
+    b = 0.931 + 2.53 * _math.sqrt(rate)
+    a = 0.02483 * b - 0.059
+    u, g2 = _positive(g)
+    v, g3 = _positive(g2)
+    x = u - 0.5
+    edge = max(0.5 - abs(x), 1e-300)
+    k = _math.floor((2 * a / edge + b) * x + rate + 0.43)
+    surely = edge >= 0.07 and v <= 0.9277 - 3.6224 / (b - 2)
+    height = _math.log(v * (1.1239 + 1.1328 / (b - 3.4)) / (a / (edge * edge) + b))
+    if surely or k >= 0 and (edge >= 0.013 or v <= edge) and height <= k * _math.log(rate) - rate - logFactorial(k):
+        return (k, g3)
+    return _poisson_by_rejection(rate, g3)
+
+
+# Permutations:
+
+
+def uniformShuffle(xs: T.Any$[], gen: T.Any) -> T.Any =
+    """
+    uniformShuffle :: (StatefulGen g m, PrimMonad m, Vector v a) => v a -> g -> m (v a)
+    """
+    modifyGen(gen, uniformShuffleList$(tuple(xs)) ..> def ((ys, g)) => (tuple(ys), g))
+
+
+def uniformPermutation(n: int, gen: T.Any) -> T.Any =
+    """
+    uniformPermutation :: (StatefulGen g m, PrimMonad m, Vector v Int) => Int -> g -> m (v Int)
+    -- the numbers from 0 to n - 1, in a random order
+    """
+    uniformShuffle(range(n), gen) if n >= 0 else error("uniformPermutation: size must be >=0")
+
+
+def uniformShuffleM(vec: MVector[T.Any], gen: T.Any) -> T.Any =
+    """
+    uniformShuffleM :: (StatefulGen g m, PrimMonad m, MVector v a) => v (PrimState m) a -> g -> m ()
+    -- in place
+    """
+    freeze(vec) `bind` (xs => uniformShuffle(xs, gen)) `bind` (ys => mapM_((def ((i, y)) => write(vec, i, y)), enumerate(ys)))
+
+
+__all__ = [
+    "standard",
+    "normal",
+    "exponential",
+    "truncatedExp",
+    "gamma",
+    "chiSquare",
+    "beta",
+    "dirichlet",
+    "bernoulli",
+    "geometric0",
+    "geometric1",
+    "categorical",
+    "logCategorical",
+    "binomial",
+    "poisson",
+    "uniformShuffle",
+    "uniformPermutation",
+    "uniformShuffleM",
+]

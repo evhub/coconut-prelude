@@ -1,0 +1,73 @@
+"""
+Statistics.Test.KruskalWallis (the statistics package): whether several samples
+are from the same distribution, from their ranks.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.Vector import Vector
+from prelude.Statistics.Distribution import complCumulative
+from prelude.Statistics.Distribution.ChiSquared import chiSquared
+from prelude.Statistics.Sample import mean
+from prelude.Statistics.Types import mkPValue
+from prelude.Statistics.Test.Internal import rankUnsorted
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
+    Significant, Test, TestResult, isSignificant, significant,
+)  # NOQA (re-exported)
+
+
+def kruskalWallisRank(samples: T.Any[][]) -> T.List[Vector[float]] =
+    """
+    kruskalWallisRank :: (Unbox a, Ord a) => [Vector a] -> [Vector Double]
+    -- the ranks among all of them that each sample's numbers have, in order
+    """
+    [tuple(sorted(ranks[end - len(xs) : end])) for xs, end in zip(samples, ends)] where:
+        ranks = (
+            samples
+            |> flatten
+            |> list
+            |> rankUnsorted
+        )
+        ends = scan((+), map(len, samples))
+
+
+def kruskalWallis(samples: T.Any[][]) -> float =
+    """
+    kruskalWallis :: (Unbox a, Ord a) => [Vector a] -> Double
+    -- the test's statistic
+    """
+    (n - 1) * between / total where:
+        ranks = kruskalWallisRank(samples)
+        n = sum(map(len, samples))
+        middle = (n + 1) / 2
+        between = sum(len(rs) * (mean(rs) - middle) ** 2 for rs in ranks)
+        total = sum((r - middle) ** 2 for rs in ranks for r in rs)
+
+
+def kruskalWallisTest(samples: T.Any[][]) -> Maybe[Test[Unit]] =
+    """
+    kruskalWallisTest :: (Ord a, Unbox a) => [Vector a] -> Maybe (Test ())
+    -- Nothing if any sample has fewer than five numbers
+    """
+    Just(Test(mkPValue(complCumulative(chiSquared(len(samples) - 1), k)), k, ())) if enough else nothing where:
+        enough = len(samples) > 1 and all(len(xs) > 4 for xs in samples)
+        k = kruskalWallis(samples) if enough else 0.0
+
+
+__all__ = [
+    "kruskalWallisRank",
+    "kruskalWallis",
+    "kruskalWallisTest",
+    "AGreater",
+    "BGreater",
+    "NotSignificant",
+    "PositionTest",
+    "SamplesDiffer",
+    "Significant",
+    "Test",
+    "TestResult",
+    "isSignificant",
+    "significant",
+]

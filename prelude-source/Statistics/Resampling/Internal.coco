@@ -1,0 +1,202 @@
+"""
+Statistics.Resampling.Internal: what Statistics.Resampling is made of, apart from
+it so that its type Bootstrap can be imported from there, rather than the module
+of the same name.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.foldable import mapM
+from prelude.base.io import IO
+from prelude.base.types import error
+from prelude.Control.Concurrent import getNumCapabilities
+from prelude.Control.Concurrent.Async import forConcurrently
+from prelude.Control.Monad import replicateM
+from prelude.Data.Vector import Vector
+from prelude.Numeric.Sum import add, kbn, KBNSum
+from prelude.Statistics.Sample import mean, stdDev, variance, varianceUnbiased
+from prelude.System.Random.MWC import Gen, initialize, uniformVector
+from prelude.System.Random.Stateful import uniformListRM
+from prelude.Data.Word import Word32
+
+
+data Resample(fromResample: Vector[float]):
+    """
+    newtype Resample = Resample {fromResample :: Vector Double}
+    """
+
+
+data Bootstrap[V, A](fullSample: A, resamples: V):
+    """
+    data Bootstrap v a = Bootstrap {fullSample :: a, resamples :: v a}
+    -- a statistic of a sample, and of each one that was taken from it, from the
+    --  least to the greatest. (V is their whole type here, as in
+    --  Bootstrap[Vector[float], float].)
+    """
+
+
+union Estimator:
+    """
+    data Estimator = Mean | Variance | VarianceUnbiased | StdDev | Function (Sample -> Double)
+    -- a statistic
+    """
+    data Mean()
+    data Variance()
+    data VarianceUnbiased()
+    data StdDev()
+    data Function(func: float[] -> float)
+
+
+case def estimate:
+    """
+    estimate :: Estimator -> Sample -> Double
+    """
+    type(e: Estimator, xs: float[]) -> float
+    case(Mean(), xs) = mean(xs)
+    case(Variance(), xs) = variance(xs)
+    case(VarianceUnbiased(), xs) = varianceUnbiased(xs)
+    case(StdDev(), xs) = stdDev(xs)
+    case(Function(func), xs) = func(xs)
+
+
+def resampleVector[A](gen: T.Any, xs: A[]) -> T.Any =
+    """
+    resampleVector :: (PrimMonad m, Vector v a) => Gen (PrimState m) -> v a -> m (v a)
+    -- as many as there are, each of which is any of them
+    """
+    uniformListRM(len(xs), (0, len(xs) - 1), gen) |> fmap$(def (ks: int[]) -> Vector[A] => tuple(xs[k] for k in ks))
+
+
+def _estimates(gen: T.Any, ests: Estimator[], n: int, xs: float[]) -> T.Any =
+    """Of each of n samples, what every estimator gives."""
+    replicateM(n, resampleVector(gen, xs) |> fmap$(ys => [estimate(e, ys) for e in ests]))
+
+
+def _bootstraps(ests: Estimator[], xs: float[], rows: float[][]) -> T.List[Bootstrap[Vector[float], float]] =
+    [Bootstrap(estimate(e, xs), tuple(sorted(row[i] for row in rows))) for i, e in enumerate(ests)]
+
+
+def resampleST(gen: T.Any, ests: Estimator[], n: int, xs: float[]) -> T.Any =
+    """
+    resampleST :: PrimMonad m => Gen (PrimState m) -> [Estimator] -> Int -> Vector Double -> m [Bootstrap Vector Double]
+    -- in any monad, one after another
+    """
+    _estimates(gen, ests, n, xs) |> fmap$(_bootstraps$(ests, xs))
+
+
+def resample(
+    gen: Gen, ests: Estimator[], n: int, xs: float[]
+) -> IO[T.List[(Estimator; Bootstrap[Vector[float], float])]] =
+    """
+    resample :: GenIO -> [Estimator] -> Int -> Vector Double -> IO [(Estimator, Bootstrap Vector Double)]
+    -- the statistics of n samples, on as many threads as there are
+    --  capabilities, each with its own generator
+    """
+    (
+        getNumCapabilities
+        `bind` (k => splitGen(k, gen))
+        `bind` (gens => forConcurrently(
+            list(zip(gens, _balance(len(gens), n))), (def ((g, m)) => _estimates(g, ests, m, xs))
+        ))
+        |> fmap$(rows => list(zip(ests, _bootstraps(ests, xs, rows |> flatten |> list))))
+    )
+
+
+def _balance(slices: int, n: int) -> T.List[int] =
+    """n, as the sum of numbers that are as near to each other as they can be."""
+    [n // slices + (1 if i < n % slices else 0) for i in range(slices)]
+
+
+def splitGen(n: int, gen: Gen) -> IO[T.List[Gen]] =
+    """
+    splitGen :: Int -> GenIO -> IO [GenIO]
+    -- n generators, of which gen is the first, and the others start from it
+    """
+    mapM(_ => uniformVector(gen, 256, Word32) `bind` initialize, range(n - 1)) |> fmap$(gens => [gen, *gens][:n])
+
+
+# The jackknife, a statistic of a sample without each of its elements:
+
+
+case def jackknife:
+    """
+    jackknife :: Estimator -> Sample -> Vector Double
+    """
+    type(e: Estimator, xs: float[]) -> Vector[float]
+    case(Mean(), xs) = jackknifeMean(xs)
+    case(Variance(), xs) = jackknifeVariance(xs)
+    case(VarianceUnbiased(), xs) = jackknifeVarianceUnb(xs)
+    case(StdDev(), xs) = jackknifeStdDev(xs)
+    case(Function(func), xs if len(xs) > 1) = tuple(func([*xs[:i], *xs[i + 1 :]]) for i in range(len(xs)))
+    case(_, _) = error("jackknife: not enough elements in sample")
+
+
+def _sums_without(xs: float[]) -> T.List[float] =
+    """The sum of xs without each of its elements."""
+    [kbn(add(add(left, right.total), right.lost)) for left, right in zip(before, after)] where:
+        before = scan(add, xs, KBNSum())
+        after = [*scan(add, xs[::-1], KBNSum())][-2::-1]
+
+
+def jackknifeMean(xs: float[]) -> Vector[float] =
+    """
+    jackknifeMean :: Sample -> Vector Double
+    """
+    (
+        tuple(s / (len(xs) - 1) for s in _sums_without(xs)) if len(xs) > 1
+        else error("jackknifeMean: not enough elements in sample")
+    )
+
+
+def _jackknife_variance(xs: float[], fewer: int) -> Vector[float]:
+    n = len(xs) - 1
+    if n <= fewer:
+        return error("jackknifeVariance: not enough elements in sample")
+    m = mean(xs)
+    centered = [x - m for x in xs]
+    sums, squares = _sums_without(centered), _sums_without([x * x for x in centered])
+    return tuple((a - b * b / n) / (n - fewer) for a, b in zip(squares, sums))
+
+
+def jackknifeVariance(xs: float[]) -> Vector[float] =
+    """
+    jackknifeVariance :: Sample -> Vector Double
+    """
+    _jackknife_variance(xs, 0)
+
+
+def jackknifeVarianceUnb(xs: float[]) -> Vector[float] =
+    """
+    jackknifeVarianceUnb :: Sample -> Vector Double
+    """
+    _jackknife_variance(xs, 1)
+
+
+def jackknifeStdDev(xs: float[]) -> Vector[float] =
+    """
+    jackknifeStdDev :: Sample -> Vector Double
+    """
+    tuple(max(0.0, v) ** 0.5 for v in jackknifeVarianceUnb(xs))
+
+
+__all__ = [
+    "Resample",
+    "Bootstrap",
+    "Estimator",
+    "estimate",
+    "resampleVector",
+    "resampleST",
+    "resample",
+    "splitGen",
+    "jackknife",
+    "jackknifeMean",
+    "jackknifeVariance",
+    "jackknifeVarianceUnb",
+    "jackknifeStdDev",
+    "Mean",
+    "Variance",
+    "VarianceUnbiased",
+    "StdDev",
+    "Function",
+]

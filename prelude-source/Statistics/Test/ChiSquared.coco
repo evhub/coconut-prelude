@@ -1,0 +1,58 @@
+"""
+Statistics.Test.ChiSquared (the statistics package): Pearson's chi-squared
+test, of whether counts are what they were expected to be.
+"""
+
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Distribution import complCumulative
+from prelude.Statistics.Distribution.ChiSquared import ChiSquared, chiSquared
+from prelude.Statistics.Types import Estimate, NormalErr, mkPValue
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
+    Significant, Test, TestResult, isSignificant, significant,
+)  # NOQA (re-exported)
+
+
+def _tested(fitted: int, terms: float[]) -> Maybe[Test[ChiSquared]]:
+    n = len(terms) - fitted - 1
+    if fitted < 0:
+        return error(f"chi2test: negative NDF {fitted}")
+    elif n <= 0:
+        return nothing
+    d, chi2 = chiSquared(n), _sum(kbn, terms)
+    return Just(Test(mkPValue(complCumulative(d, chi2)), chi2, d))
+
+
+def chi2test(fitted: int, xs: (int; float)[]) -> Maybe[Test[ChiSquared]] =
+    """
+    chi2test :: (Vector v (Int, Double), Vector v Double) => Int -> v (Int, Double) -> Maybe (Test ChiSquared)
+    -- given each count and how much was expected, and how many parameters
+    --  that was fitted with
+    """
+    _tested(fitted, [(o - e) ** 2 / e for o, e in xs])
+
+
+def chi2testCont(fitted: int, xs: (Estimate[NormalErr[float], float]; float)[]) -> Maybe[Test[ChiSquared]] =
+    """
+    chi2testCont :: (Vector v (Estimate NormalErr Double, Double), Vector v Double) => Int -> v (Estimate NormalErr Double, Double) -> Maybe (Test ChiSquared)
+    -- given measurements with their errors. (Haskell's divides by an error
+    --  where it should divide by its square.)
+    """
+    _tested(fitted, [((o.estPoint - e) / o.estError.normalError) ** 2 for o, e in xs])
+
+
+__all__ = [
+    "chi2test",
+    "chi2testCont",
+    "AGreater",
+    "BGreater",
+    "NotSignificant",
+    "PositionTest",
+    "SamplesDiffer",
+    "Significant",
+    "Test",
+    "TestResult",
+    "isSignificant",
+    "significant",
+]

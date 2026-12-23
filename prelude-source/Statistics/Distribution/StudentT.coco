@@ -1,0 +1,91 @@
+"""
+Statistics.Distribution.StudentT (the statistics package): Student's t
+distribution, of a sample's mean divided by its standard error.
+"""
+
+import math as _math
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import digamma, incompleteBeta, invIncompleteBeta, log1p, logBeta
+from prelude.Statistics.Distribution.Transform import LinearTransform
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import required, shown
+
+
+data StudentT(studentTndf: float) from ContDistr:
+    """
+    newtype StudentT = StudentT {studentTndf :: Double}
+    """
+
+    def _tail(self, x: float) -> float =
+        """The probability of being at least this far from 0, on one side."""
+        0.5 * incompleteBeta(0.5 * self.studentTndf, 0.5, self.studentTndf / (self.studentTndf + x * x))
+
+    def __cumulative__(self, x: float) -> float = 1 - self._tail(x) if x > 0 else self._tail(x)
+
+    def __complCumulative__(self, x: float) -> float = self.__cumulative__(-x)
+
+    def __logDensity__(self, x: float) -> float =
+        -log1p(x * x / n) * 0.5 * (1 + n) - logBeta(0.5, 0.5 * n) - 0.5 * _math.log(n) where:
+            n = self.studentTndf
+
+    def __quantile__(self, p: float) -> float =
+        _math.copysign(_math.sqrt(n * (1 - x) / x) if x > 0 else _math.inf, p - 0.5) where:
+            n = self.studentTndf
+            x = invIncompleteBeta(0.5 * n, 0.5, 2 * min(p, 1 - p))
+
+    def __complQuantile__(self, p: float) -> float = -self.__quantile__(p)
+
+    def __mean__(self) -> float = required("mean: StudentT doesn't have one", self.__maybeMean__())
+
+    def __maybeMean__(self) -> Maybe[float] = Just(0.0) if self.studentTndf > 1 else nothing
+
+    def __variance__(self) -> float = required("variance: StudentT doesn't have one", self.__maybeVariance__())
+
+    def __maybeVariance__(self) -> Maybe[float] =
+        Just(self.studentTndf / (self.studentTndf - 2)) if self.studentTndf > 2 else nothing
+
+    def __entropy__(self) -> float =
+        0.5 * (n + 1) * (digamma((1 + n) / 2) - digamma(n / 2)) + 0.5 * _math.log(n) + logBeta(n / 2, 0.5) where:
+            n = self.studentTndf
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("studentT", *self)(d)
+
+
+def studentT(ndf: float) -> StudentT =
+    """
+    studentT :: Double -> StudentT
+    -- the number of degrees of freedom
+    """
+    required("studentT: non-positive number of degrees of freedom", studentTE(ndf))
+
+
+def studentTE(ndf: float) -> Maybe[StudentT] =
+    """
+    studentTE :: Double -> Maybe StudentT
+    """
+    Just(StudentT(float(ndf))) if ndf > 0 else nothing
+
+
+def studentTUnstandardized(ndf: float, mu: float, sigma: float) -> LinearTransform[StudentT] =
+    """
+    studentTUnstandardized :: Double -> Double -> Double -> LinearTransform StudentT
+    -- the number of degrees of freedom, the middle, and the scale
+    """
+    (
+        LinearTransform(mu, sigma, studentT(ndf)) if sigma > 0
+        else error(f"studentTUnstandardized: sigma must be > 0. Got: {sigma}")
+    )
+
+
+readable_function(studentT, 1)
+
+
+__all__ = [
+    "StudentT",
+    "studentT",
+    "studentTE",
+    "studentTUnstandardized",
+]

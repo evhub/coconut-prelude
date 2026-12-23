@@ -1,0 +1,90 @@
+"""
+Statistics.Distribution.Beta (the statistics package): the beta distribution,
+of a number from 0 to 1.
+"""
+
+import math as _math
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import digamma, incompleteBeta, invIncompleteBeta, log1p, logBeta
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import required, shown
+
+
+data BetaDistribution(bdAlpha: float, bdBeta: float) from ContDistr:
+    """
+    data BetaDistribution = BD {bdAlpha :: Double, bdBeta :: Double}
+    """
+
+    def __cumulative__(self, x: float) -> float =
+        0.0 if x <= 0 else 1.0 if x >= 1 else incompleteBeta(self.bdAlpha, self.bdBeta, x)
+
+    def __complCumulative__(self, x: float) -> float =
+        1.0 if x <= 0 else 0.0 if x >= 1 else incompleteBeta(self.bdBeta, self.bdAlpha, 1 - x)
+
+    def __logDensity__(self, x: float) -> float =
+        (
+            _math.nan if a <= 0 or b <= 0
+            else (a - 1) * _math.log(x) + (b - 1) * log1p(-x) - logBeta(a, b) if 0 < x < 1
+            else -_math.inf
+        ) where:
+            a, b = self.bdAlpha, self.bdBeta
+
+    def __quantile__(self, p: float) -> float = invIncompleteBeta(self.bdAlpha, self.bdBeta, p)
+
+    def __complQuantile__(self, p: float) -> float = 1 - invIncompleteBeta(self.bdBeta, self.bdAlpha, p)
+
+    def __mean__(self) -> float = self.bdAlpha / (self.bdAlpha + self.bdBeta)
+
+    def __variance__(self) -> float =
+        self.bdAlpha * self.bdBeta / (total * total * (total + 1)) where:
+            total = self.bdAlpha + self.bdBeta
+
+    def __entropy__(self) -> float =
+        logBeta(a, b) - (a - 1) * digamma(a) - (b - 1) * digamma(b) + (a + b - 2) * digamma(a + b) where:
+            a, b = self.bdAlpha, self.bdBeta
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("improperBetaDistr", *self)(d)
+
+
+def betaDistr(a: float, b: float) -> BetaDistribution =
+    """
+    betaDistr :: Double -> Double -> BetaDistribution
+    """
+    required(f"betaDistr: shape parameters must be positive. Got a = {a} b = {b}", betaDistrE(a, b))
+
+
+def betaDistrE(a: float, b: float) -> Maybe[BetaDistribution] =
+    """
+    betaDistrE :: Double -> Double -> Maybe BetaDistribution
+    """
+    Just(BetaDistribution(float(a), float(b))) if a > 0 and b > 0 else nothing
+
+
+def improperBetaDistr(a: float, b: float) -> BetaDistribution =
+    """
+    improperBetaDistr :: Double -> Double -> BetaDistribution
+    -- the parameters can also be 0
+    """
+    required(f"betaDistr: shape parameters must be non-negative. Got a = {a} b = {b}", improperBetaDistrE(a, b))
+
+
+def improperBetaDistrE(a: float, b: float) -> Maybe[BetaDistribution] =
+    """
+    improperBetaDistrE :: Double -> Double -> Maybe BetaDistribution
+    """
+    Just(BetaDistribution(float(a), float(b))) if a >= 0 and b >= 0 else nothing
+
+
+readable_function(improperBetaDistr, 2)
+
+
+__all__ = [
+    "BetaDistribution",
+    "betaDistr",
+    "betaDistrE",
+    "improperBetaDistr",
+    "improperBetaDistrE",
+]

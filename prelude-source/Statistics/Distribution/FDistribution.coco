@@ -1,0 +1,117 @@
+"""
+Statistics.Distribution.FDistribution (the statistics package): Fisher's F
+distribution, of the ratio of two variances.
+"""
+
+import math as _math
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import digamma, incompleteBeta, invIncompleteBeta, logBeta
+from prelude.Statistics.Distribution import ContDistr
+from prelude.Statistics.Internal import required, shown
+
+
+data FDistribution(fDistributionNDF1: float, fDistributionNDF2: float) from ContDistr:
+    """
+    data FDistribution = F {fDistributionNDF1 :: Double, fDistributionNDF2 :: Double}
+    """
+
+    def __cumulative__(self, x: float) -> float =
+        (
+            0.0 if x <= 0
+            else 1.0 if x == _math.inf
+            else incompleteBeta(n / 2, m / 2, n * x / (m + n * x)) if n * x < m
+            else 1 - incompleteBeta(m / 2, n / 2, m / (m + n * x))
+        ) where:
+            n, m = self.fDistributionNDF1, self.fDistributionNDF2
+
+    def __complCumulative__(self, x: float) -> float =
+        (
+            1.0 if x <= 0
+            else 0.0 if x == _math.inf
+            else 1 - incompleteBeta(n / 2, m / 2, n * x / (m + n * x)) if n * x < m
+            else incompleteBeta(m / 2, n / 2, m / (m + n * x))
+        ) where:
+            n, m = self.fDistributionNDF1, self.fDistributionNDF2
+
+    def __logDensity__(self, x: float) -> float =
+        (
+            -_math.inf if x <= 0
+            else (
+                0.5 * (_math.log(m) * m + _math.log(n) * n) - logBeta(0.5 * n, 0.5 * m)
+                + _math.log(x) * (0.5 * n - 1) - _math.log(m + n * x) * 0.5 * (n + m)
+            )
+        ) where:
+            n, m = self.fDistributionNDF1, self.fDistributionNDF2
+
+    def __quantile__(self, p: float) -> float =
+        self.__complQuantile__(1 - p) if p > 0.5 else m * x / (n * (1 - x)) where:
+            n, m = self.fDistributionNDF1, self.fDistributionNDF2
+            x = invIncompleteBeta(0.5 * n, 0.5 * m, p) if p <= 0.5 else 0.0
+
+    def __complQuantile__(self, p: float) -> float =
+        self.__quantile__(1 - p) if p > 0.5 else m * (1 - x) / (n * x) if x > 0 else _math.inf where:
+            n, m = self.fDistributionNDF1, self.fDistributionNDF2
+            x = invIncompleteBeta(0.5 * m, 0.5 * n, p) if p <= 0.5 else 0.0
+
+    def __mean__(self) -> float = required("mean: FDistribution doesn't have one", self.__maybeMean__())
+
+    def __maybeMean__(self) -> Maybe[float] =
+        Just(m / (m - 2)) if m > 2 else nothing where:
+            m = self.fDistributionNDF2
+
+    def __variance__(self) -> float = required("variance: FDistribution doesn't have one", self.__maybeVariance__())
+
+    def __maybeVariance__(self) -> Maybe[float] =
+        Just(2 * m**2 * (m + n - 2) / (n * (m - 2) ** 2 * (m - 4))) if m > 4 else nothing where:
+            n, m = self.fDistributionNDF1, self.fDistributionNDF2
+
+    def __entropy__(self) -> float =
+        (
+            _math.log(b / a) + logBeta(a, b) + (1 - a) * digamma(a) - (1 + b) * digamma(b) + (a + b) * digamma(a + b)
+        ) where:
+            a, b = 0.5 * self.fDistributionNDF1, 0.5 * self.fDistributionNDF2
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("fDistributionReal", *self)(d)
+
+
+def fDistribution(n: int, m: int) -> FDistribution =
+    """
+    fDistribution :: Int -> Int -> FDistribution
+    """
+    required("fDistribution: non-positive number of degrees of freedom", fDistributionE(n, m))
+
+
+def fDistributionE(n: int, m: int) -> Maybe[FDistribution] =
+    """
+    fDistributionE :: Int -> Int -> Maybe FDistribution
+    """
+    Just(FDistribution(float(n), float(m))) if n > 0 and m > 0 else nothing
+
+
+def fDistributionReal(n: float, m: float) -> FDistribution =
+    """
+    fDistributionReal :: Double -> Double -> FDistribution
+    """
+    required("fDistribution: non-positive number of degrees of freedom", fDistributionRealE(n, m))
+
+
+def fDistributionRealE(n: float, m: float) -> Maybe[FDistribution] =
+    """
+    fDistributionRealE :: Double -> Double -> Maybe FDistribution
+    """
+    Just(FDistribution(float(n), float(m))) if n > 0 and m > 0 else nothing
+
+
+readable_function(fDistributionReal, 2)
+
+
+__all__ = [
+    "FDistribution",
+    "fDistribution",
+    "fDistributionE",
+    "fDistributionReal",
+    "fDistributionRealE",
+]

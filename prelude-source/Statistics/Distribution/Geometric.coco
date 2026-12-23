@@ -1,0 +1,128 @@
+"""
+Statistics.Distribution.Geometric (the statistics package): the geometric
+distribution, of how many trials it takes until one succeeds, and
+GeometricDistribution0's, of how many fail before it.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import expm1, log1p
+from prelude.Statistics.Distribution import (
+    DiscreteDistr, complCumulative, cumulative, entropy, logProbability, probability, variance,
+)
+from prelude.Statistics.Internal import required, shown
+from prelude.System.Random.MWC.Distributions import geometric0 as _geometric0, geometric1 as _geometric1
+
+
+data GeometricDistribution(gdSuccess: float) from DiscreteDistr:
+    """
+    newtype GeometricDistribution = GD {gdSuccess :: Double}
+    """
+
+    def __probability__(self, n: int) -> float =
+        0.0 if n < 1 else p * (1 - p) ** (n - 1) if p >= 0.5 else p * _math.exp(log1p(-p) * (n - 1)) where:
+            p = self.gdSuccess
+
+    def __logProbability__(self, n: int) -> float =
+        -_math.inf if n < 1 or p == 1 != n else 0.0 if p == 1 else _math.log(p) + log1p(-p) * (n - 1) where:
+            p = self.gdSuccess
+
+    def __cumulative__(self, x: float) -> float =
+        (
+            0.0 if x < 1
+            else 1.0 if x == _math.inf
+            else 1 - (1 - self.gdSuccess) ** _math.floor(x) if self.gdSuccess >= 0.5
+            else -expm1(_math.floor(x) * log1p(-self.gdSuccess))
+        )
+
+    def __complCumulative__(self, x: float) -> float =
+        (
+            1.0 if x < 1
+            else 0.0 if x == _math.inf
+            else (1 - self.gdSuccess) ** _math.floor(x) if self.gdSuccess >= 0.5
+            else _math.exp(_math.floor(x) * log1p(-self.gdSuccess))
+        )
+
+    def __mean__(self) -> float = 1 / self.gdSuccess
+
+    def __variance__(self) -> float = (1 - self.gdSuccess) / self.gdSuccess**2
+
+    def __entropy__(self) -> float =
+        0.0 if p == 1 else -(p * _math.log(p) + (1 - p) * log1p(-p)) / p where:
+            p = self.gdSuccess
+
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _geometric1(self.gdSuccess, gen)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("geometric", *self)(d)
+
+
+data GeometricDistribution0(gdSuccess0: float) from DiscreteDistr:
+    """
+    newtype GeometricDistribution0 = GD0 {gdSuccess0 :: Double}
+    """
+    def _from1(self) -> GeometricDistribution = GeometricDistribution(self.gdSuccess0)
+
+    def __probability__(self, n: int) -> float = probability(self._from1(), n + 1)
+
+    def __logProbability__(self, n: int) -> float = logProbability(self._from1(), n + 1)
+
+    def __cumulative__(self, x: float) -> float = cumulative(self._from1(), x + 1)
+
+    def __complCumulative__(self, x: float) -> float = complCumulative(self._from1(), x + 1)
+
+    def __mean__(self) -> float = 1 / self.gdSuccess0 - 1
+
+    def __variance__(self) -> float = variance(self._from1())
+
+    def __entropy__(self) -> float = entropy(self._from1())
+
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _geometric0(self.gdSuccess0, gen)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("geometric0", *self)(d)
+
+
+def geometric(p: float) -> GeometricDistribution =
+    """
+    geometric :: Double -> GeometricDistribution
+    -- the probability that each trial succeeds
+    """
+    required(f"geometric: probability must be in (0,1] range. Got {p}", geometricE(p))
+
+
+def geometricE(p: float) -> Maybe[GeometricDistribution] =
+    """
+    geometricE :: Double -> Maybe GeometricDistribution
+    """
+    Just(GeometricDistribution(float(p))) if 0 < p <= 1 else nothing
+
+
+def geometric0(p: float) -> GeometricDistribution0 =
+    """
+    geometric0 :: Double -> GeometricDistribution0
+    """
+    required(f"geometric0: probability must be in (0,1] range. Got {p}", geometric0E(p))
+
+
+def geometric0E(p: float) -> Maybe[GeometricDistribution0] =
+    """
+    geometric0E :: Double -> Maybe GeometricDistribution0
+    """
+    Just(GeometricDistribution0(float(p))) if 0 < p <= 1 else nothing
+
+
+readable_function(geometric, 1)
+readable_function(geometric0, 1)
+
+
+__all__ = [
+    "GeometricDistribution0",
+    "GeometricDistribution",
+    "geometric",
+    "geometricE",
+    "geometric0",
+    "geometric0E",
+]

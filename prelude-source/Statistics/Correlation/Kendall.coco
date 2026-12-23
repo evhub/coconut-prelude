@@ -1,0 +1,51 @@
+"""
+Statistics.Correlation.Kendall (the statistics package): Kendall's tau, from
+how many pairs of points are in the same order both ways.
+"""
+
+import math as _math
+import typing as T
+
+from bisect import bisect_right as _bisect_right
+from collections import Counter as _Counter
+
+
+def kendall(xys: (T.Any; T.Any)[]) -> float:
+    """
+    kendall :: (Ord a, Ord b, Vector v (a, b)) => v (a, b) -> Double
+    -- tau-b, which is for ties too
+    """
+    if len(xys) <= 1:
+        return _math.nan
+    total = _pairs(len(xys))
+    ties_x, ties_y, ties = (_ties(zs) for zs in ([x for x, _ in xys], [y for _, y in xys], xys))
+    discordant = _inversions([y for _, y in sorted(xys)])[1]
+    concordant = total - discordant - ties_x - ties_y + ties
+    spread = _math.sqrt((total - ties_x) * (total - ties_y))
+    return (concordant - discordant) / spread if spread else _math.nan
+
+
+def _pairs(n: int) -> int = n * (n - 1) // 2
+
+
+def _ties(xs: T.Any$[]) -> int = (
+    xs
+    |> _Counter
+    |> .values()
+    |> map$(_pairs)
+    |> sum
+)
+
+
+def _inversions(xs: T.Any[]) -> (T.Any[]; int) =
+    """xs in order, and how many pairs of them weren't."""
+    (xs, 0) if len(xs) < 2 else (sorted(low :: high), n + m + crossed) where:
+        half = len(xs) // 2
+        low, n = _inversions(xs[:half]) if xs[1:] else (xs, 0)
+        high, m = _inversions(xs[half:]) if xs[1:] else (xs, 0)
+        crossed = sum(len(low) - _bisect_right(low, y) for y in high)
+
+
+__all__ = [
+    "kendall",
+]

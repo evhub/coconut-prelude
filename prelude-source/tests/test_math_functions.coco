@@ -1,0 +1,161 @@
+import math
+
+import pytest
+
+from prelude import alt, bind, mappend, read, show
+from prelude.Numeric.MathFunctions.Comparison import addUlps, eqRelErr, relativeError, ulpDelta, ulpDistance, within
+from prelude.Numeric.MathFunctions.Constants import m_epsilon, m_huge, m_tiny
+from prelude.Numeric.Polynomial import evaluateEvenPolynomial, evaluateOddPolynomial, evaluatePolynomial
+from prelude.Numeric.Polynomial.Chebyshev import chebyshev, chebyshevBroucke
+from prelude.Numeric.RootFinding import (
+    AbsTol, Found, NewtonParam, NotBracketed, RiddersParam, SearchFailed,
+    fromRoot, newtonRaphson, ridders,
+)
+from prelude.Numeric.Series import (
+    enumSequenceFrom, evalContFractionB, scanSequence, sequenceToList, sumPowerSeries, sumSeries,
+)
+from prelude.Numeric.SpecFunctions import (
+    choose, complIncompleteGamma, digamma, factorial, incompleteBeta, incompleteGamma, invErf, invErfc,
+    invIncompleteBeta, invIncompleteGamma, log1pmx, \log2, logBeta, logChoose, logFactorial, logGamma,
+    sinc, stirlingError,
+)
+from prelude.Numeric.SpecFunctions.Extra import bd0, chooseExact, logChooseFast
+from prelude.Numeric.Sum import KBNSum, add, kahan, kb2, kbn, pairwiseSum, \sum as sumOf, sumWith
+
+def near(x, rel=1e-12) = pytest.approx(x, rel=rel, abs=1e-300)
+
+
+def test_constants():
+    import sys
+    assert (m_epsilon, m_huge, m_tiny) == (sys.float_info.epsilon, sys.float_info.max, sys.float_info.min)
+
+
+def test_comparison():
+    assert relativeError(1.0, 1.0) == 0
+    assert relativeError(1.0, 2.0) == 0.5
+    assert eqRelErr(1e-9, 1.0, 1 + 1e-10)
+    assert not eqRelErr(1e-9, 1.0, 1.1)
+    assert addUlps(1, 1.0) == 1 + m_epsilon
+    assert ulpDistance(1.0, 1 + 2 * m_epsilon) == 2
+    assert ulpDelta(1 + 2 * m_epsilon, 1.0) == -2
+    # (-0 and 0 are different here, as in Haskell)
+    assert ulpDistance(-5e-324, 5e-324) == 3
+    assert within(2, 1.0, 1 + 2 * m_epsilon)
+    assert not within(1, 1.0, 1 + 2 * m_epsilon)
+
+
+def test_polynomials():
+    assert evaluatePolynomial(2, [1, 2, 3]) == 17
+    assert evaluateEvenPolynomial(2, [1, 2, 3]) == 57
+    assert evaluateOddPolynomial(2, [1, 2, 3]) == 114
+    assert evaluatePolynomial(2, []) == 0
+    # T0 + 2 T1 + 3 T2, where T2(x) = 2x^2 - 1
+    assert chebyshev(0.5, [1, 2, 3]) == near(1 + 1 - 1.5)
+    assert chebyshevBroucke(0.5, [1, 2, 3]) == near(0.5 + 1 - 1.5)
+
+
+def test_sums():
+    hard = [1.0, 1e100, 1.0, -1e100] * 100
+    assert sumOf(kbn, hard) == sumOf(kb2, hard) == 200
+    assert sumOf(kahan, [0.1] * 10) == 1
+    assert sumWith(KBNSum(), s => s.total, [1.0, 2.0]) == 3
+    assert kbn(add(KBNSum(), 2.5)) == 2.5
+    assert kbn(add(add(KBNSum(), 1.0), 1e100) `mappend` add(add(KBNSum(), 1.0), -1e100)) == 2
+    assert pairwiseSum([0.1] * 1000) == near(100)
+
+
+def test_series():
+    assert sequenceToList(enumSequenceFrom(1) * 2)$[:3] |> list == [2, 4, 6]
+    assert sequenceToList(scanSequence((+), 0, enumSequenceFrom(1)))$[:5] |> list == [0, 1, 3, 6, 10]
+    # the sum of 1 / 2^n, and of x^n / n!
+    assert sumSeries(1 / scanSequence((*), 1.0, enumSequenceFrom(1) * 0 + 2)) == near(2)
+    assert sumPowerSeries(1.5, scanSequence((/), 1.0, enumSequenceFrom(1))) == near(math.exp(1.5))
+    # the golden ratio: 1 + 1 / (1 + 1 / ...)
+    golden = evalContFractionB(enumSequenceFrom(0) |> fmap$(const((1.0, 1.0))))
+    assert golden == near((1 + math.sqrt(5)) / 2)
+
+
+def test_ridders():
+    assert ridders(RiddersParam(), (0, 3), x => x * x - 2) == Found(near(math.sqrt(2)))
+    assert ridders(RiddersParam(), (2, 3), x => x * x - 2) == NotBracketed()
+    assert ridders(RiddersParam(riddersMaxIter=1), (0, 3), x => x**3 - 2) == SearchFailed()
+    roughly = ridders(RiddersParam(riddersTol=AbsTol(1e-3)), (0, 3), x => x * x - 2)
+    assert fromRoot(0, roughly) == pytest.approx(math.sqrt(2), abs=1e-3)
+    assert fromRoot(7, NotBracketed()) == 7
+
+
+def test_newton():
+    assert newtonRaphson(NewtonParam(), (0, 1, 3), x => (x * x - 2, 2 * x)) == Found(near(math.sqrt(2)))
+    assert newtonRaphson(NewtonParam(), (2, 2.5, 3), x => (x * x - 2, 2 * x)) == NotBracketed()
+
+
+def test_root_is_a_monad():
+    assert (Found(2) `bind` (x => Found(x + 1))) == Found(3)
+    assert (Found(2) `bind` const(NotBracketed())) == NotBracketed()
+    assert (NotBracketed() `alt` Found(1)) == Found(1)
+    assert (Found(2) |> fmap$(.*3)) == Found(6)
+
+
+def test_gamma():
+    assert logGamma(10) == near(math.log(362880))
+    assert digamma(1) == near(-0.5772156649015329)
+    assert digamma(0.5) == near(-1.9635100260214235)
+    assert [incompleteGamma(a, x) for a, x in [(1, 1), (0.5, 2), (3, 0.1), (30, 25), (1000, 1010)]] == near([
+        0.6321205588285577, 0.9544997361036416, 0.0001546530702646717, 0.1821039159774551, 0.627678944736995,
+    ])
+    # far out, where 1 - incompleteGamma is only 0
+    assert complIncompleteGamma(1, 50) == near(math.exp(-50))
+    assert incompleteGamma(1, 50) == 1
+    assert incompleteGamma(2, math.inf) == 1
+    cases = [(a, p) for a in (0.3, 1, 5, 250) for p in (1e-5, 0.2, 0.7, 0.999)]
+    assert [incompleteGamma(a, invIncompleteGamma(a, p)) for a, p in cases] == near([p for _, p in cases])
+    with pytest.raises(Exception, match="Domain error"):
+        incompleteGamma(-1, 2)
+
+
+def test_beta():
+    assert logBeta(2, 3) == near(math.log(1 / 12))
+    assert (logBeta(0, 3), logBeta(-1, 3)) == (math.inf, -math.inf)
+    assert incompleteBeta(2, 3, 0.4) == near(0.5248)
+    assert incompleteBeta(5000, 4000, 0.55) == near(0.14444343162632712, rel=1e-10)
+    # (Haskell's goes on for a very long time)
+    assert incompleteBeta(5000, 0.001, 0.9999998) == near(0.0063124523654141969, rel=1e-9)
+    cases = [(a, b, p) for a in (0.2, 1, 40) for b in (0.7, 6, 3000) for p in (1e-6, 0.3, 0.9)]
+    assert [incompleteBeta(a, b, invIncompleteBeta(a, b, p)) for a, b, p in cases] == pytest.approx(
+        [p for _, _, p in cases], rel=1e-10
+    )
+    assert (invIncompleteBeta(2, 3, 0), invIncompleteBeta(2, 3, 1)) == (0, 1)
+
+
+def test_error_functions():
+    ps = [-0.99, -0.3, 1e-300, 1e-9, 0.2, 0.999]
+    assert [math.erf(invErf(p)) for p in ps] == near(ps)
+    qs = [1e-300, 1e-20, 0.01, 0.7, 1.9]
+    assert [math.erfc(invErfc(q)) for q in qs] == pytest.approx(qs, rel=1e-10)
+    assert (invErf(1), invErfc(2), invErfc(0)) == (math.inf, -math.inf, math.inf)
+
+
+def test_factorials():
+    assert factorial(20) == 2432902008176640000
+    assert factorial(171) == math.inf
+    assert logFactorial(500) == near(math.lgamma(501))
+    assert choose(5, 2) == 10
+    assert (choose(5, 6), chooseExact(100, 50)) == (0, float(math.comb(100, 50)))
+    assert choose(300, 150) == near(math.comb(300, 150), rel=1e-11)
+    assert logChoose(300, 150) == near(math.log(math.comb(300, 150)))
+    assert logChooseFast(10, 3) == near(math.log(120))
+    assert stirlingError(1) == near(1 - math.log(math.sqrt(2 * math.pi)))
+
+
+def test_small_functions():
+    assert (sinc(0), sinc(math.pi / 2)) == (1, near(2 / math.pi))
+    assert log1pmx(1e-9) == near(-5e-19, rel=1e-8)
+    assert [\log2(n) for n in (1, 2, 1023, 1024)] == [0, 1, 9, 10]
+    assert bd0(3, 2) == near(3 * math.log(1.5) - 1)
+    assert bd0(1e10 + 1, 1e10) == near(5e-11, rel=1e-8)
+
+
+def test_show_read():
+    assert show(Found(1.5)) == "Found 1.5"
+    assert read("NotBracketed") == NotBracketed()
+    assert read("Found 1.5") == Found(1.5)

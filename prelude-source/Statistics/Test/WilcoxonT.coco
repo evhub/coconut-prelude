@@ -1,0 +1,124 @@
+"""
+Statistics.Test.WilcoxonT (the statistics package): the Wilcoxon matched-pairs
+signed-rank test, of whether one of two measurements of each thing is usually
+greater.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Statistics.Distribution import cumulative, quantile
+from prelude.Statistics.Distribution.Normal import NormalDistribution, normalDistr
+from prelude.Statistics.Types import PValue, mkPValue, pValue
+from prelude.Statistics.Test.Internal import rankUnsorted
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
+    Significant, Test, TestResult, isSignificant, significant,
+)  # NOQA (re-exported)
+
+
+def wilcoxonMatchedPairSignedRank(xys: (T.Any; T.Any)[]) -> (int; float; float) =
+    """
+    wilcoxonMatchedPairSignedRank :: (Ord a, Num a, Unbox a) => Vector (a, a) -> (Int, Double, Double)
+    -- how many pairs aren't of the same number, and the sum of the ranks of
+    --  those whose first number is greater, and minus the sum for the others
+    """
+    (
+        len(differences),
+        sum((r for d, r in zip(differences, ranks) if d > 0), 0.0),
+        -sum((r for d, r in zip(differences, ranks) if d < 0), 0.0),
+    ) where:
+        differences = [x - y for x, y in xys if x != y]
+        ranks = rankUnsorted(list(map(abs, differences)))
+
+
+def _subsets(n: int) -> T.List[int] =
+    """How many sets of the numbers from 1 to n add up to at most 0, 1, ..., n * (n + 1) / 2."""
+    # the coefficients of the product of 1 + x^i
+    (
+        range(1, n + 1)
+        |> reduce$((cs, i) => list(map((+), cs + [0] * i, [0] * i + cs)), ?, [1])
+        |> scan$((+))
+        |> list
+    )
+
+
+def _approximately(n: int) -> NormalDistribution =
+    normalDistr(n * (n + 1) / 4, _math.sqrt(n * (n + 1) * (2 * n + 1) / 24))
+
+
+def wilcoxonMatchedPairCriticalValue(n: int, p: PValue[float]) -> Maybe[int]:
+    """
+    wilcoxonMatchedPairCriticalValue :: Int -> PValue Double -> Maybe Int
+    -- the greatest sum of ranks that's significant, for n pairs in a one-tailed
+    --  test. Nothing if none is.
+    """
+    critical = (
+        sum(1 for _ in takewhile((. <= 2**n * pValue(p)), _subsets(n))) - 1 if n < 100
+        else round(quantile(_approximately(n), pValue(p)))
+    )
+    return Just(critical) if critical >= 0 else nothing
+
+
+def wilcoxonMatchedPairSignificance(n: int, t: float) -> PValue[float] =
+    """
+    wilcoxonMatchedPairSignificance :: Int -> Double -> PValue Double
+    -- how likely a sum of ranks of at most t is, for n pairs in a one-tailed
+    --  test
+    """
+    mkPValue(
+        _subsets(n)[min(int(t), n * (n + 1) // 2)] / 2**n if n < 100
+        else cumulative(_approximately(n), t)
+    )
+
+
+case def _tails:
+    """The sum of ranks that has to be small enough, and how many tails there are."""
+    type(test: PositionTest, plus: float, minus: float) -> (float; int)
+    case(AGreater(), _, minus) = (abs(minus), 1)
+    case(BGreater(), plus, _) = (abs(plus), 1)
+    case(SamplesDiffer(), plus, minus) = (min(abs(plus), abs(minus)), 2)
+
+
+def wilcoxonMatchedPairSignificant(
+    test: PositionTest, p: PValue[float], ranks: (int; float; float)
+) -> Maybe[TestResult] =
+    """
+    wilcoxonMatchedPairSignificant :: PositionTest -> PValue Double -> (Int, Double, Double) -> Maybe TestResult
+    -- given wilcoxonMatchedPairSignedRank's result
+    """
+    (
+        wilcoxonMatchedPairCriticalValue(n, mkPValue(pValue(p) / tails))
+        |> fmap$(critical => significant(t <= critical))
+    ) where:
+        n, plus, minus = ranks
+        t, tails = _tails(test, plus, minus)
+
+
+def wilcoxonMatchedPairTest(test: PositionTest, xys: (T.Any; T.Any)[]) -> Test[Unit] =
+    """
+    wilcoxonMatchedPairTest :: (Ord a, Num a, Unbox a) => PositionTest -> Vector (a, a) -> Test ()
+    """
+    Test(mkPValue(min(1.0, tails * pValue(wilcoxonMatchedPairSignificance(n, t)))), t, ()) where:
+        n, plus, minus = wilcoxonMatchedPairSignedRank(xys)
+        t, tails = _tails(test, plus, minus)
+
+
+__all__ = [
+    "wilcoxonMatchedPairSignedRank",
+    "wilcoxonMatchedPairCriticalValue",
+    "wilcoxonMatchedPairSignificance",
+    "wilcoxonMatchedPairSignificant",
+    "wilcoxonMatchedPairTest",
+    "AGreater",
+    "BGreater",
+    "NotSignificant",
+    "PositionTest",
+    "SamplesDiffer",
+    "Significant",
+    "Test",
+    "TestResult",
+    "isSignificant",
+    "significant",
+]

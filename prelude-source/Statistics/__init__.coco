@@ -1,0 +1,8 @@
+"""
+The statistics package: Statistics.Distribution and a module for each
+distribution, Statistics.Sample and Statistics.Quantile for what describes a
+sample, Statistics.Test for tests of hypotheses, and others. A vector is any
+sequence of floats; the results that are vectors are tuples.
+"""
+
+__all__: list = []

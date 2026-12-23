@@ -1,0 +1,37 @@
+"""
+Statistics.Matrix.Algorithms (the dense-linear-algebra package): the QR
+decomposition.
+"""
+
+from prelude.Data.Vector import Vector
+from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Matrix import Matrix, fromColumns, fromRows, norm, toColumns
+
+
+def qr(m: Matrix) -> (Matrix; Matrix) =
+    """
+    qr :: Matrix -> (Matrix, Matrix)
+    -- a matrix with orthonormal columns and an upper triangular one, whose
+    --  product is m, by the modified Gram-Schmidt process
+    """
+    (fromColumns(qs), fromRows(rs)) where:
+        qs, rs = _orthogonalize(toColumns(m), (), ())
+
+
+def _orthogonalize(
+    columns: Vector[float][], qs: Vector[Vector[float]], rs: Vector[Vector[float]]
+) -> (Vector[Vector[float]]; Vector[Vector[float]]):
+    """Takes the first column's direction out of the rest of them, and goes on with those."""
+    if not columns:
+        return (qs, rs)
+    first, *rest = columns
+    size = norm(first)
+    q = tuple(x / size for x in first)
+    parts = [_sum(kbn, map((*), q, xs)) for xs in rest]
+    left = [tuple(x - p * y for x, y in zip(xs, q)) for xs, p in zip(rest, parts)]
+    return _orthogonalize(left, (*qs, q), (*rs, (*((0.0,) * len(qs)), size, *parts)))
+
+
+__all__ = [
+    "qr",
+]

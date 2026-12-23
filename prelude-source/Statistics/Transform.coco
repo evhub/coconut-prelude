@@ -1,0 +1,87 @@
+"""
+Statistics.Transform (the statistics package): the discrete cosine and Fourier
+transforms, of as many numbers as a power of two.
+"""
+
+import cmath as _cmath
+import math as _math
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+
+
+type CD = complex
+
+
+def _checked[A](name: str, xs: A[]) -> A[] =
+    xs if xs and len(xs) & (len(xs) - 1) == 0 else error(f"{name}: bad vector length")
+
+
+def fft(xs: CD[]) -> Vector[complex] =
+    """
+    fft :: Vector v CD => v CD -> v CD
+    """
+    _fft(tuple(map(complex, _checked("fft", xs)))) |> tuple
+
+
+def _fft(xs: complex[]) -> complex[]:
+    if len(xs) == 1:
+        return xs
+    evens, odds = _fft(xs[::2]), _fft(xs[1::2])
+    turned = [_cmath.rect(1.0, -_math.tau * k / len(xs)) * x for k, x in enumerate(odds)]
+    return [*map((+), evens, turned), *map((-), evens, turned)]
+
+
+def ifft(xs: CD[]) -> Vector[complex] =
+    """
+    ifft :: Vector v CD => v CD -> v CD
+    -- fft's inverse
+    """
+    tuple(y.conjugate() / len(xs) for y in fft([complex(x).conjugate() for x in _checked("ifft", xs)]))
+
+
+def dct(xs: float[]) -> Vector[float]:
+    """
+    dct :: (Vector v CD, Vector v Double, Vector v Int) => v Double -> v Double
+    -- the second one, without scaling: twice the sum of x_n * cos(pi * k *
+    --  (2n + 1) / 2N)
+    """
+    n = len(_checked("dct", xs))
+    ys = fft([*xs[::2], *xs[::-2]] if n > 1 else xs)
+    return (2 * ys[0].real, *((2 * _cmath.rect(1.0, -k * _math.pi / (2 * n)) * y).real for k, y in enumerate(ys) if k))
+
+
+def idct(xs: float[]) -> Vector[float]:
+    """
+    idct :: (Vector v CD, Vector v Double) => v Double -> v Double
+    -- 2N times dct's inverse
+    """
+    n = len(_checked("idct", xs))
+    ys = ifft([(n if k == 0 else 2 * n) * _cmath.rect(1.0, k * _math.pi / (2 * n)) * x for k, x in enumerate(xs)])
+    return tuple(ys[k // 2 if k % 2 == 0 else n - k // 2 - 1].real for k in range(n))
+
+
+def dct_(xs: CD[]) -> Vector[float] =
+    """
+    dct_ :: (Vector v CD, Vector v Double, Vector v Int) => v CD -> v Double
+    -- of the real parts
+    """
+    dct([complex(x).real for x in xs])
+
+
+def idct_(xs: CD[]) -> Vector[float] =
+    """
+    idct_ :: (Vector v CD, Vector v Double) => v CD -> v Double
+    """
+    idct([complex(x).real for x in xs])
+
+
+__all__ = [
+    "fft",
+    "ifft",
+    "dct",
+    "idct",
+    "dct_",
+    "idct_",
+    "CD",
+]

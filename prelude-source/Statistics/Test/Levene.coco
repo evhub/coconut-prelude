@@ -1,0 +1,73 @@
+"""
+Statistics.Test.Levene (the statistics package): Levene's test, of whether
+several samples have the same variance, which don't have to be normally
+distributed.
+"""
+
+import math as _math
+
+from prelude.base.types import Either, Left, Right, error
+from prelude.Data.Vector import Vector
+from prelude.Statistics.Distribution import complCumulative
+from prelude.Statistics.Distribution.FDistribution import FDistribution, fDistribution
+from prelude.Statistics.Quantile import median, medianUnbiased
+from prelude.Statistics.Sample import mean
+from prelude.Statistics.Test.Types import Test
+from prelude.Statistics.Types import mkPValue
+
+
+union Center:
+    """
+    data Center = Mean | Median | Trimmed Double
+    -- what a sample's numbers are far from: its mean, its median, or its mean
+    --  without this proportion of them at each end
+    """
+    data Mean()
+    data Median()
+    data Trimmed(proportion: float)
+
+
+case def _distances:
+    """How far each number that's used is from the center."""
+    type(center: Center, xs: float[]) -> Vector[float]
+    case(Mean(), xs) = _far_from(mean(xs), xs)
+    case(Median(), xs) = _far_from(median(medianUnbiased, xs), xs)
+    case(Trimmed(p), xs if 0 <= p < 0.5):
+        cut = _math.ceil(p * len(xs))
+        middle = sorted(xs)[cut : len(xs) - cut]
+        return _far_from(mean(middle), middle)
+    case(Trimmed(_), _) = error(
+        "Statistics.Test.Levene: trimming: proportion must be between 0 and 0.5"
+    )
+
+
+def _far_from(center: float, xs: float[]) -> Vector[float] = tuple(abs(x - center) for x in xs)
+
+
+def levenesTest(center: Center, samples: float[][]) -> Either[str, Test[FDistribution]]:
+    """
+    levenesTest :: Vector v Double => Center -> [v Double] -> Either String (Test FDistribution)
+    -- Left with what's wrong with the samples, if there are fewer than two, or
+    --  they don't vary
+    """
+    if len(samples) < 2:
+        return Left("At least two samples required")
+    distances = [_distances(center, xs) for xs in samples]
+    n, k = sum(map(len, distances)), len(samples)
+    middles = list(map(mean, distances))
+    middle = sum(m * len(zs) for m, zs in zip(middles, distances)) / n
+    between = sum(len(zs) * (m - middle) ** 2 for m, zs in zip(middles, distances))
+    within = sum((z - m) ** 2 for m, zs in zip(middles, distances) for z in zs)
+    if not 0 < within < _math.inf:
+        return Left("Invalid denominator in W-statistic calculation")
+    w, d = (n - k) / (k - 1) * (between / within), fDistribution(k - 1, n - k)
+    return Right(Test(mkPValue(complCumulative(d, w)), w, d))
+
+
+__all__ = [
+    "Center",
+    "Mean",
+    "Median",
+    "Trimmed",
+    "levenesTest",
+]

@@ -1,0 +1,119 @@
+"""
+Statistics.Test.MannWhitneyU (the statistics package): the Mann-Whitney U test
+(or the Wilcoxon rank-sum test), of whether numbers from one distribution are
+usually greater than those from another.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Numeric.SpecFunctions import choose
+from prelude.Statistics.Distribution import quantile
+from prelude.Statistics.Distribution.Normal import standard
+from prelude.Statistics.Types import PValue, pValue
+from prelude.Statistics.Test.Internal import rankUnsorted
+from prelude.Statistics.Test.Types import (
+    AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
+    Significant, Test, TestResult, isSignificant, significant,
+)  # NOQA (re-exported)
+
+
+def wilcoxonRankSums(xs: T.Any[], ys: T.Any[]) -> (float; float) =
+    """
+    wilcoxonRankSums :: (Ord a, Unbox a) => Vector a -> Vector a -> (Double, Double)
+    -- the sums of each sample's ranks among both
+    """
+    (sum(ranks[: len(xs)]), sum(ranks[len(xs) :])) where:
+        ranks = rankUnsorted([*xs, *ys])
+
+
+def mannWhitneyU(xs: T.Any[], ys: T.Any[]) -> (float; float) =
+    """
+    mannWhitneyU :: (Ord a, Unbox a) => Vector a -> Vector a -> (Double, Double)
+    -- in how many pairs of one from each sample the first, and the second, is
+    --  greater
+    """
+    (r1 - len(xs) * (len(xs) + 1) / 2, r2 - len(ys) * (len(ys) + 1) / 2) where:
+        r1, r2 = wilcoxonRankSums(xs, ys)
+
+
+def _arrangements(m: int, n: int) -> T.List[int]:
+    """How many ways there are to arrange m and n numbers so that U is 0, 1, ..., m * n."""
+    # the coefficients of a Gaussian binomial: the product of (1 - x^(n + i)) / (1 - x^i)
+    size = m * n + 1
+
+    def times(cs: T.List[int], i: int) -> T.List[int] =
+        [c - (cs[k - (n + i)] if k >= n + i else 0) for k, c in enumerate(cs)]
+
+    def over_(cs: T.List[int], i: int) -> T.List[int] =
+        # (adding up every ith coefficient)
+        [columns[k % i][k // i] for k in range(size)] where:
+            columns = [list(scan((+), cs[start::i])) for start in range(i)]
+
+    return reduce((cs, i) => over_(times(cs, i), i), range(1, m + 1), [1] + [0] * (size - 1))
+
+
+def mannWhitneyUCriticalValue(sizes: (int; int), p: PValue[float]) -> Maybe[int]:
+    """
+    mannWhitneyUCriticalValue :: (Int, Int) -> PValue Double -> Maybe Int
+    -- the greatest U that's significant, for samples of these sizes in a
+    --  one-tailed test. Nothing if none is.
+    """
+    m, n = min(sizes), max(sizes)
+    if m < 1:
+        return nothing
+    limit = choose(m + n, n) * pValue(p)
+    fewer = sum(1 for _ in takewhile((.<=limit), scan((+), _arrangements(m, n))))
+    return Just(fewer - 1) if fewer else nothing
+
+
+case def _tails:
+    """What of U for the null hypothesis and the p-value has to be small enough."""
+    type(test: PositionTest, us: (float; float), p: float) -> (float; float)
+    case(AGreater(), (_, u2), p) = (u2, p)
+    case(BGreater(), (u1, _), p) = (u1, p)
+    case(SamplesDiffer(), (u1, u2), p) = (min(u1, u2), p / 2)
+
+
+def mannWhitneyUSignificant(
+    test: PositionTest, sizes: (int; int), p: PValue[float], us: (float; float)
+) -> Maybe[TestResult]:
+    """
+    mannWhitneyUSignificant :: PositionTest -> (Int, Int) -> PValue Double -> (Double, Double) -> Maybe TestResult
+    -- given the sizes of the samples, and mannWhitneyU's result. Nothing if
+    --  they're too small for any to be significant.
+    """
+    n, m = sizes
+    u, tail = _tails(test, us, pValue(p))
+    if max(n, m) > 20:
+        # (nearly normal)
+        z = (u - n * m / 2) / _math.sqrt(n * m * (n + m + 1) / 12)
+        return Just(significant(z < quantile(standard, tail)))
+    return mannWhitneyUCriticalValue(sizes, PValue(tail)) |> fmap$(critical => significant(u <= critical))
+
+
+def mannWhitneyUtest(test: PositionTest, p: PValue[float], xs: T.Any[], ys: T.Any[]) -> Maybe[TestResult] =
+    """
+    mannWhitneyUtest :: (Ord a, Unbox a) => PositionTest -> PValue Double -> Vector a -> Vector a -> Maybe TestResult
+    """
+    mannWhitneyUSignificant(test, (len(xs), len(ys)), p, mannWhitneyU(xs, ys))
+
+
+__all__ = [
+    "wilcoxonRankSums",
+    "mannWhitneyU",
+    "mannWhitneyUCriticalValue",
+    "mannWhitneyUSignificant",
+    "mannWhitneyUtest",
+    "AGreater",
+    "BGreater",
+    "NotSignificant",
+    "PositionTest",
+    "SamplesDiffer",
+    "Significant",
+    "Test",
+    "TestResult",
+    "isSignificant",
+    "significant",
+]

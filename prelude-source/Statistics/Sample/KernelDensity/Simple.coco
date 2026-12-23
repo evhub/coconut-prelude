@@ -1,0 +1,129 @@
+"""
+Statistics.Sample.KernelDensity.Simple (the statistics package): simpler
+estimates of a density, which are good if it's nearly normal.
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector
+from prelude.Numeric.MathFunctions.Constants import m_2_sqrt_pi, m_sqrt_2_pi
+from prelude.Statistics.Function import minMax
+from prelude.Statistics.Sample import stdDev
+
+
+data Points(fromPoints: Vector[float]):
+    """
+    newtype Points = Points {fromPoints :: Vector Double}
+    -- where a density is estimated
+    """
+
+
+type Bandwidth = float
+
+#: type Kernel = Double -> Double -> Double -> Double -> Double
+#: -- of a scale, a bandwidth, a point to estimate at, and one of the sample
+type Kernel = (float, float, float, float) -> float
+
+
+def epanechnikovBW(n: float) -> float =
+    """
+    epanechnikovBW :: Double -> Bandwidth
+    """
+    (80 / (n * m_2_sqrt_pi)) ** 0.2
+
+
+def gaussianBW(n: float) -> float =
+    """
+    gaussianBW :: Double -> Bandwidth
+    """
+    (4 / (n * 3)) ** 0.2
+
+
+def bandwidth(func: float -> float, xs: float[]) -> float =
+    """
+    bandwidth :: Vector v Double => (Double -> Bandwidth) -> v Double -> Bandwidth
+    """
+    stdDev(xs) * func(float(len(xs)))
+
+
+def choosePoints(n: int, h: float, xs: float[]) -> Points =
+    """
+    choosePoints :: Vector v Double => Int -> Double -> v Double -> Points
+    -- n points, which start h before the least of xs, and end h after the
+    --  greatest
+    """
+    Points(tuple(low - h + i * step for i in range(n))) where:
+        low, high = minMax(xs)
+        step = (high - low + 2 * h) / (n - 1)
+
+
+def epanechnikovKernel(f: float, h: float, p: float, v: float) -> float =
+    """
+    epanechnikovKernel :: Kernel
+    """
+    f * (1 - u * u) if abs(u) <= 1 else 0.0 where:
+        u = (v - p) / (h * 0.75)
+
+
+def gaussianKernel(f: float, h: float, p: float, v: float) -> float =
+    """
+    gaussianKernel :: Kernel
+    """
+    _math.exp(-0.5 * u * u) * f / m_sqrt_2_pi where:
+        u = (v - p) / h
+
+
+def estimatePDF(kernel: Kernel, h: float, xs: float[], points: Points) -> Vector[float] =
+    """
+    estimatePDF :: Vector v Double => Kernel -> Bandwidth -> v Double -> Points -> Vector Double
+    """
+    (
+        tuple(sum(kernel(f, h, p, x) for x in xs) for p in points.fromPoints) if len(xs) > 1
+        else error("estimatePDF: at least two points required")
+    ) where:
+        f = 1 / (h * len(xs)) if xs and h else _math.inf
+
+
+def simplePDF(
+    func: float -> float, kernel: Kernel, k: float, n: int, xs: float[]
+) -> (Points; Vector[float]) =
+    """
+    simplePDF :: Vector v Double => (Double -> Double) -> Kernel -> Double -> Int -> v Double -> (Points, Vector Double)
+    -- given a bandwidth's function, a kernel, how many bandwidths to go on
+    --  for past the sample, and how many points to estimate at
+    """
+    (points, estimatePDF(kernel, h, xs, points)) where:
+        h = bandwidth(func, xs)
+        points = choosePoints(n, h * k, xs)
+
+
+def epanechnikovPDF(n: int, xs: float[]) -> (Points; Vector[float]) =
+    """
+    epanechnikovPDF :: Vector v Double => Int -> v Double -> (Points, Vector Double)
+    """
+    simplePDF(epanechnikovBW, epanechnikovKernel, 1, n, xs)
+
+
+def gaussianPDF(n: int, xs: float[]) -> (Points; Vector[float]) =
+    """
+    gaussianPDF :: Vector v Double => Int -> v Double -> (Points, Vector Double)
+    """
+    simplePDF(gaussianBW, gaussianKernel, 3, n, xs)
+
+
+__all__ = [
+    "Points",
+    "epanechnikovBW",
+    "gaussianBW",
+    "bandwidth",
+    "choosePoints",
+    "epanechnikovKernel",
+    "gaussianKernel",
+    "estimatePDF",
+    "simplePDF",
+    "epanechnikovPDF",
+    "gaussianPDF",
+    "Bandwidth",
+    "Kernel",
+]

@@ -1,0 +1,81 @@
+"""
+Statistics.Distribution.Poisson (the statistics package): the Poisson
+distribution, of how many times something happens.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.show import ShowS
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import readable_function
+from prelude.Numeric.SpecFunctions import complIncompleteGamma, incompleteGamma, logFactorial, stirlingError
+from prelude.Numeric.SpecFunctions.Extra import bd0
+from prelude.Statistics.Distribution import DiscreteDistr, summedEntropy
+from prelude.Statistics.Internal import required, shown
+from prelude.System.Random.MWC.Distributions import poisson as _poisson
+
+
+data PoissonDistribution(poissonLambda: float) from DiscreteDistr:
+    """
+    newtype PoissonDistribution = PD {poissonLambda :: Double}
+    """
+
+    def __probability__(self, n: int) -> float =
+        # (Loader's algorithm)
+        (
+            0.0 if n < 0
+            else _math.exp(-rate) if n == 0
+            else 0.0 if rate == 0
+            else _math.exp(-stirlingError(n) - bd0(n, rate)) / _math.sqrt(2 * _math.pi * n)
+        ) where:
+            rate = self.poissonLambda
+
+    def __logProbability__(self, n: int) -> float =
+        (
+            -_math.inf if n < 0 or rate == 0 and n > 0
+            else -rate if n == 0
+            else _math.log(rate) * n - logFactorial(n) - rate
+        ) where:
+            rate = self.poissonLambda
+
+    def __cumulative__(self, x: float) -> float =
+        0.0 if x < 0 else 1.0 if x == _math.inf else complIncompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+
+    def __complCumulative__(self, x: float) -> float =
+        1.0 if x < 0 else 0.0 if x == _math.inf else incompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _poisson(self.poissonLambda, gen)
+
+    def __mean__(self) -> float = self.poissonLambda
+
+    def __variance__(self) -> float = self.poissonLambda
+
+    def __entropy__(self) -> float = summedEntropy(self, 0, _math.inf)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("poisson", *self)(d)
+
+
+def poisson(rate: float) -> PoissonDistribution =
+    """
+    poisson :: Double -> PoissonDistribution
+    -- how many times it happens on average
+    """
+    required(f"poisson: lambda must be non-negative. Got {rate}", poissonE(rate))
+
+
+def poissonE(rate: float) -> Maybe[PoissonDistribution] =
+    """
+    poissonE :: Double -> Maybe PoissonDistribution
+    """
+    Just(PoissonDistribution(float(rate))) if rate >= 0 else nothing
+
+
+readable_function(poisson, 1)
+
+
+__all__ = [
+    "PoissonDistribution",
+    "poisson",
+    "poissonE",
+]

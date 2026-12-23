@@ -1,0 +1,47 @@
+"""
+Statistics.Test.Internal (the statistics package): the ranks of a sample.
+"""
+
+import typing as T
+
+from prelude.Data.List import groupBy
+from prelude.Data.Vector import Vector
+
+
+def rank[A](eq: (A, A) -> bool, xs: A[]) -> Vector[float] =
+    """
+    rank :: (Vector v a, Vector v Double) => (a -> a -> Bool) -> v a -> v Double
+    -- of a sorted vector: where each one is, from 1, or the middle of those
+    --  that are equal to it
+    """
+    tuple(
+        end - (size - 1) / 2
+        for size, end in zip(sizes, scan((+), sizes))
+        for _ in range(size)
+    ) where:
+        sizes = [len(ys) for ys in groupBy(eq, xs)]
+
+
+def rankUnsorted(xs: T.Any[]) -> Vector[float] =
+    """
+    rankUnsorted :: (Ord a, Vector v a) => v a -> v Double
+    """
+    tuple(r for _, r in sorted(zip(order, ranks))) where:
+        order = sorted(range(len(xs)), key=xs[])
+        ranks = rank((==), [xs[i] for i in order])
+
+
+def splitByTags[A](xs: (bool; A)$[]) -> (Vector[A]; Vector[A]) =
+    """
+    splitByTags :: (Vector v a, Vector v (Bool, a)) => v (Bool, a) -> (v a, v a)
+    -- those with True, and those with False
+    """
+    (tuple(x for tag, x in ys if tag), tuple(x for tag, x in ys if not tag)) where:
+        ys = list(xs)
+
+
+__all__ = [
+    "rank",
+    "rankUnsorted",
+    "splitByTags",
+]

@@ -1,0 +1,72 @@
+"""
+Statistics.ConfidenceInt (the statistics package): confidence intervals of
+counts.
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Statistics.Distribution import complQuantile, quantile
+from prelude.Statistics.Distribution.Beta import betaDistr
+from prelude.Statistics.Distribution.ChiSquared import chiSquared
+from prelude.Statistics.Types import (
+    CL, ConfInt, Estimate, NormalErr, estimateFromInterval, estimateNormErr, significanceLevel,
+)
+
+
+def poissonNormalCI(n: int) -> Estimate[NormalErr[float], float] =
+    """
+    poissonNormalCI :: Int -> Estimate NormalErr Double
+    -- of how many times something happens on average, if it happened n times,
+    --  as a normal distribution
+    """
+    estimateNormErr(float(n), _math.sqrt(n)) if n >= 0 else error("poissonNormalCI: negative number of trials")
+
+
+def poissonCI(cl: CL[float], n: int) -> Estimate[ConfInt[float], float]:
+    """
+    poissonCI :: CL Double -> Int -> Estimate ConfInt Double
+    """
+    if n < 0:
+        return error("poissonCI: negative number of trials")
+    p = significanceLevel(cl) / 2
+    low = 0.5 * quantile(chiSquared(2 * n), p) if n > 0 else 0.0
+    return estimateFromInterval(float(n), (low, 0.5 * complQuantile(chiSquared(2 * n + 2), p)), cl)
+
+
+def _checked(name: str, n: int, k: int) -> None:
+    if n <= 0 or k < 0:
+        return error(f"{name}: negative number of events")
+    elif k > n:
+        return error(f"{name}: more successes than trials")
+
+
+def naiveBinomialCI(n: int, k: int) -> Estimate[NormalErr[float], float]:
+    """
+    naiveBinomialCI :: Int -> Int -> Estimate NormalErr Double
+    -- of the probability of what happened in k of n trials, as a normal
+    --  distribution
+    """
+    _checked("naiveBinomialCI", n, k)
+    p = k / n
+    return estimateNormErr(p, _math.sqrt(p * (1 - p) / n))
+
+
+def binomialCI(cl: CL[float], n: int, k: int) -> Estimate[ConfInt[float], float]:
+    """
+    binomialCI :: CL Double -> Int -> Int -> Estimate ConfInt Double
+    -- Clopper and Pearson's
+    """
+    _checked("binomialCI", n, k)
+    p = significanceLevel(cl) / 2
+    low = quantile(betaDistr(k, n - k + 1), p) if k > 0 else 0.0
+    high = complQuantile(betaDistr(k + 1, n - k), p) if k < n else 1.0
+    return estimateFromInterval(k / n, (low, high), cl)
+
+
+__all__ = [
+    "poissonNormalCI",
+    "poissonCI",
+    "naiveBinomialCI",
+    "binomialCI",
+]

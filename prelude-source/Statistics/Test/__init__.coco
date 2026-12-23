@@ -1,0 +1,10 @@
+"""
+Statistics.Test (the statistics package): tests of hypotheses.
+
+    from prelude.Statistics.Test.StudentT import welchTTest, SamplesDiffer
+
+    welchTTest(SamplesDiffer(), xs, ys)      # Just a Test, or Nothing if one is
+                                             #  too short
+"""
+
+__all__: list = []

@@ -1,0 +1,275 @@
+"""
+Numeric.RootFinding (the math-functions package): where a function of a float
+is 0.
+
+    ridders(RiddersParam(), (0, 2), x => x * x - 2)               # Root(1.414...)
+    newtonRaphson(NewtonParam(), (0, 1, 2), x => (x * x - 2, 2 * x))
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.base.classes import Monadic
+from prelude.util import deriving
+from prelude.Numeric.MathFunctions.Comparison import eqRelErr, within
+from prelude.Numeric.MathFunctions.Constants import m_epsilon
+
+
+union Root[A] from Monadic[A]:
+    """
+    data Root a = NotBracketed | SearchFailed | Root a
+    -- the function has the same sign at both ends, it took too many steps, or
+    --  it's this. (Found is Haskell's Root, whose name is the type's here.)
+    """
+    data NotBracketed()
+    data SearchFailed()
+    data Found(x: A)
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Root[B] = Found(x)
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Root[B]
+            case(Found(x), func) = Found(func(x))
+            case(r, _) = r
+
+        case def __bind__[B]:
+            type(self, func: A -> Root[B]) -> Root[B]
+            case(Found(x), func) = func(x)
+            case(r, _) = r
+
+        @staticmethod
+        def __empty__() -> Root[T.Any] = NotBracketed()
+
+        case def __alt__:
+            type(self, other: Root[A]) -> Root[A]
+            case(r `isinstance` Found, _) = r
+            case(_, r `isinstance` Found) = r
+            case(NotBracketed(), r) = r
+            case(r, _) = r
+
+        def __toList__(self) -> A[] = [self.x] if self `isinstance` Found else []
+
+
+deriving("Read")(Root)
+
+
+def fromRoot[A](default: A, r: Root[A]) -> A =
+    """
+    fromRoot :: a -> Root a -> a
+    """
+    r.x if r `isinstance` Found else default
+
+
+union Tolerance:
+    """
+    data Tolerance = RelTol Double | AbsTol Double
+    -- how far apart two values can be, relatively or not
+    """
+    data RelTol(eps: float)
+    data AbsTol(tol: float)
+
+
+case def withinTolerance:
+    """
+    withinTolerance :: Tolerance -> Double -> Double -> Bool
+    -- a ulp apart always is
+    """
+    type(tolerance: Tolerance, a: float, b: float) -> bool
+    case(_, a, b if within(1, a, b)) = True
+    case(RelTol(eps), a, b) = eqRelErr(eps, a, b)
+    case(AbsTol(tol), a, b) = abs(a - b) < tol
+
+
+def matchRoot(tolerance: Tolerance, step: T.Any) -> Maybe[Root[float]] =
+    """
+    matchRoot :: IterationStep a => Tolerance -> a -> Maybe (Root Double)
+    -- whether a step is the last one, overridden by the __matchRoot__ method
+    """
+    step.__matchRoot__(tolerance)
+
+
+def findRoot(maxSteps: int, tolerance: Tolerance, steps: T.Any$[]) -> Root[float] =
+    """
+    findRoot :: IterationStep a => Int -> Tolerance -> [a] -> Root Double
+    """
+    next((r.x for r in map(matchRoot$(tolerance), steps |> .$[:maxSteps]) if r `isinstance` Just), SearchFailed())
+
+
+def _halfway(tolerance: Tolerance, a: float, b: float) -> Maybe[Root[float]] =
+    Just(Found((a + b) / 2)) if withinTolerance(tolerance, a, b) else nothing
+
+
+# Ridders' method:
+
+
+data RiddersParam(riddersMaxIter: int = 100, riddersTol: Tolerance = RelTol(4 * m_epsilon)):
+    """
+    data RiddersParam = RiddersParam {riddersMaxIter :: Int, riddersTol :: Tolerance}
+    """
+    @staticmethod
+    def __def__() -> RiddersParam = RiddersParam()
+
+
+union RiddersStep:
+    """
+    data RiddersStep = RiddersStep Double Double | RiddersBisect Double Double | RiddersRoot Double | RiddersNoBracket
+    -- where the root is between after a step, or the root. (RiddersInterval is
+    --  Haskell's constructor RiddersStep.)
+    """
+    data RiddersInterval(low: float, high: float)
+    data RiddersBisect(low: float, high: float)
+    data RiddersRoot(x: float)
+    data RiddersNoBracket()
+
+    with:
+        case def __matchRoot__:
+            type(self, tolerance: Tolerance) -> Maybe[Root[float]]
+            case(RiddersRoot(x), _) = Just(Found(x))
+            case(RiddersNoBracket(), _) = Just(NotBracketed())
+            case(RiddersInterval(a, b), tolerance) = _halfway(tolerance, a, b)
+            case(RiddersBisect(a, b), tolerance) = _halfway(tolerance, a, b)
+
+
+def ridders(p: RiddersParam, bracket: (float; float), func: float -> float) -> Root[float] =
+    """
+    ridders :: RiddersParam -> (Double, Double) -> (Double -> Double) -> Root Double
+    -- a root between two numbers, where func has different signs
+    """
+    findRoot(p.riddersMaxIter, p.riddersTol, riddersIterations(bracket, func))
+
+
+def riddersIterations(bracket: (float; float), func: float -> float) -> RiddersStep$[]:
+    """
+    riddersIterations :: (Double, Double) -> (Double -> Double) -> [RiddersStep]
+    """
+    low, high = sorted(bracket)
+    f_low, f_high = func(low), func(high)
+    if f_low == 0:
+        return (|RiddersRoot(low)|)
+    elif f_high == 0:
+        return (|RiddersRoot(high)|)
+    elif f_low * f_high > 0:
+        return (|RiddersNoBracket()|)
+    return (|RiddersInterval(low, high)|) :: _ridders_from(func, low, f_low, high, f_high)
+
+
+def _ridders_from(func: float -> float, a: float, fa: float, b: float, fb: float) -> RiddersStep$[]:
+    m = (a + b) / 2
+    fm = func(m)
+    if fm == 0:
+        return (|RiddersRoot(m)|)
+    n = m - _math.copysign(1.0, fb - fa) * (b - a) * 0.5 * fm / _math.sqrt(fm * fm - fa * fb)
+    fn = func(n)
+    if fn == 0:
+        return (|RiddersRoot(n)|)
+    inside = a < n < b
+    x, fx, y, fy = (
+        ((a, fa, m, fm) if fm * fa < 0 else (m, fm, b, fb)) if not inside
+        else (*sorted([(n, fn), (m, fm)])[0], *sorted([(n, fn), (m, fm)])[1]) if fn * fm < 0
+        else (a, fa, n, fn) if fn * fa < 0
+        else (n, fn, b, fb)
+    )
+    return (|(RiddersInterval if inside else RiddersBisect)(x, y)|) :: _ridders_from(func, x, fx, y, fy)
+
+
+# Newton's method:
+
+
+data NewtonParam(newtonMaxIter: int = 50, newtonTol: Tolerance = RelTol(4 * m_epsilon)):
+    """
+    data NewtonParam = NewtonParam {newtonMaxIter :: Int, newtonTol :: Tolerance}
+    """
+    @staticmethod
+    def __def__() -> NewtonParam = NewtonParam()
+
+
+union NewtonStep:
+    """
+    data NewtonStep = NewtonStep Double Double | NewtonBisection Double Double | NewtonRoot Double | NewtonNoBracket
+    -- where a step went from and to, or what the root is between after a
+    --  bisection, or the root. (NewtonMove is Haskell's constructor NewtonStep.)
+    """
+    data NewtonMove(start: float, end: float)
+    data NewtonBisection(low: float, high: float)
+    data NewtonRoot(x: float)
+    data NewtonNoBracket()
+
+    with:
+        case def __matchRoot__:
+            type(self, tolerance: Tolerance) -> Maybe[Root[float]]
+            case(NewtonRoot(x), _) = Just(Found(x))
+            case(NewtonNoBracket(), _) = Just(NotBracketed())
+            case(NewtonMove(x, y), tolerance) = Just(Found(y)) if withinTolerance(tolerance, x, y) else nothing
+            case(NewtonBisection(a, b), tolerance) = _halfway(tolerance, a, b)
+
+
+def newtonRaphson(p: NewtonParam, guess: (float; float; float), func: float -> (float; float)) -> Root[float] =
+    """
+    newtonRaphson :: NewtonParam -> (Double, Double, Double) -> (Double -> (Double, Double)) -> Root Double
+    -- a root between the first and last of three numbers, starting from the
+    --  second, given a function and its derivative. It bisects where a step
+    --  would go too far.
+    """
+    findRoot(p.newtonMaxIter, p.newtonTol, newtonRaphsonIterations(guess, func))
+
+
+def newtonRaphsonIterations(bracket: (float; float; float), func: float -> (float; float)) -> NewtonStep$[]:
+    """
+    newtonRaphsonIterations :: (Double, Double, Double) -> (Double -> (Double, Double)) -> [NewtonStep]
+    """
+    low, guess, high = bracket
+    f_low, f_high = func(low)[0], func(high)[0]
+    start = guess if low <= guess <= high or high <= guess <= low else (low + high) / 2
+    if f_low == 0:
+        return (|NewtonRoot(low)|)
+    elif f_high == 0:
+        return (|NewtonRoot(high)|)
+    elif f_low * f_high > 0:
+        return (|NewtonNoBracket()|)
+    return _newton_from(func, high, start, low) if f_low > 0 else _newton_from(func, low, start, high)
+
+
+def _newton_from(func: float -> (float; float), a: float, x: float, b: float) -> NewtonStep$[]:
+    """Steps from x, where func is negative at a, and positive at b."""
+    f, slope = func(x)
+    if f == 0:
+        return (|NewtonRoot(x)|)
+    new_a, new_b = (a, x) if f > 0 else (x, b)
+    y = x - f / slope if slope != 0 else _math.nan
+    if (y - a) * (y - b) < 0:
+        return (|NewtonMove(x, y)|) :: _newton_from(func, new_a, y, new_b)
+    return (|NewtonBisection(new_a, new_b)|) :: _newton_from(func, new_a, (new_a + new_b) / 2, new_b)
+
+
+__all__ = [
+    "Root",
+    "fromRoot",
+    "Tolerance",
+    "withinTolerance",
+    "matchRoot",
+    "findRoot",
+    "RiddersParam",
+    "RiddersStep",
+    "ridders",
+    "riddersIterations",
+    "NewtonParam",
+    "NewtonStep",
+    "newtonRaphson",
+    "newtonRaphsonIterations",
+    "NotBracketed",
+    "SearchFailed",
+    "Found",
+    "RelTol",
+    "AbsTol",
+    "RiddersInterval",
+    "RiddersBisect",
+    "RiddersRoot",
+    "RiddersNoBracket",
+    "NewtonMove",
+    "NewtonBisection",
+    "NewtonRoot",
+    "NewtonNoBracket",
+]

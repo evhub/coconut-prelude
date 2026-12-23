@@ -1,0 +1,36 @@
+"""
+Statistics.Internal (the statistics package): how a type whose constructor
+checks its arguments is shown and read, as a call of the function that makes it.
+"""
+
+import typing as T
+
+from prelude.base.show import ShowS, showParen, showString, showsPrec
+from prelude.base.types import Just, Maybe, Nothing, error
+
+
+def shown(con: str, *fields: T.Any) -> int -> ShowS =
+    """
+    defaultShow1, defaultShow2, defaultShow3 :: (Show a, Show b, Show c) => String -> a -> b -> c -> Int -> ShowS
+    """
+    d => showParen(d > 10, showString(con) <.. _fields(fields))
+
+
+def _fields(fields: T.Any[]) -> ShowS =
+    rest => reduce((s, x) => " " + showsPrec(11, x)(s), reversed(fields), rest)
+
+
+case def required[A]:
+    """
+    What a Maybe holds, or an error that says what's wrong with a function's
+    arguments.
+    """
+    type(message: str, m: Maybe[A]) -> A
+    case(_, Just(x)) = x
+    case(message, Nothing()) = error(message)
+
+
+__all__ = [
+    "shown",
+    "required",
+]

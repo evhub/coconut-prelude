@@ -1,0 +1,25 @@
+"""
+Statistics.Sample.Normalize (the statistics package): samples with a mean of 0
+and a standard deviation of 1.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Vector import Vector
+from prelude.Statistics.Sample import mean, stdDev
+
+
+def standardize(xs: float[]) -> Maybe[Vector[float]]:
+    """
+    standardize :: Vector v Double => v Double -> Maybe (v Double)
+    -- Nothing if they're all the same
+    """
+    sigma = stdDev(xs)
+    if len(xs) < 2 or sigma == 0:
+        return nothing
+    m = mean(xs)
+    return Just(tuple((x - m) / sigma for x in xs))
+
+
+__all__ = [
+    "standardize",
+]

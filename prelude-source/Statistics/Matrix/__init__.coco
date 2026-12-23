@@ -1,0 +1,266 @@
+"""
+Statistics.Matrix (the dense-linear-algebra package): small matrices of floats,
+in row-major order.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.Vector import Vector as _Vector
+from prelude.Numeric.Sum import kbn, \sum as _sum
+
+
+type Vector = _Vector[float]
+
+
+data Matrix(rows: int, cols: int, vector: _Vector[float]):
+    """
+    data Matrix = Matrix {rows :: Int, cols :: Int, vector :: Vector Double}
+    """
+    def __matmul__(self, other: Matrix) -> Matrix = multiply(self, other)
+
+
+def fromVector(r: int, c: int, xs: float[]) -> Matrix =
+    """
+    fromVector :: Int -> Int -> Vector Double -> Matrix
+    -- how many rows and columns there are, and all of it, row by row
+    """
+    Matrix(r, c, tuple(float(x) for x in xs)) if r * c == len(xs) else error("fromVector: input size mismatch")
+
+
+fromList = fromVector
+
+
+def fromRows(xss: float[][]) -> Matrix:
+    """
+    fromRows :: [Vector] -> Matrix
+    """
+    if not xss:
+        return error("fromRows: empty list of rows!")
+    elif any(len(xs) != len(xss[0]) for xs in xss):
+        return error("fromRows: row sizes do not match")
+    elif not xss[0]:
+        return error("fromRows: zero columns in matrix")
+    return fromVector(len(xss), len(xss[0]), xss |> flatten |> list)
+
+
+fromRowLists = fromRows
+
+
+def fromColumns(xss: float[][]) -> Matrix =
+    """
+    fromColumns :: [Vector] -> Matrix
+    """
+    transpose(fromRows(xss))
+
+
+def toVector(m: Matrix) -> _Vector[float] =
+    """
+    toVector :: Matrix -> Vector Double
+    """
+    m.vector
+
+
+def \toList(m: Matrix) -> T.List[float] =
+    """
+    toList :: Matrix -> [Double]
+    """
+    list(m.vector)
+
+
+def toRows(m: Matrix) -> T.List[_Vector[float]] =
+    """
+    toRows :: Matrix -> [Vector]
+    """
+    [row(m, i) for i in range(m.rows)]
+
+
+def toRowLists(m: Matrix) -> T.List[T.List[float]] =
+    """
+    toRowLists :: Matrix -> [[Double]]
+    """
+    [list(r) for r in toRows(m)]
+
+
+def toColumns(m: Matrix) -> T.List[_Vector[float]] =
+    """
+    toColumns :: Matrix -> [Vector]
+    """
+    [column(m, j) for j in range(m.cols)]
+
+
+def generate(r: int, c: int, func: (int, int) -> float) -> Matrix =
+    """
+    generate :: Int -> Int -> (Int -> Int -> Double) -> Matrix
+    """
+    Matrix(r, c, tuple(func(i, j) for i, j in cartesian_product(range(r), range(c))))
+
+
+def generateSym(n: int, func: (int, int) -> float) -> Matrix =
+    """
+    generateSym :: Int -> (Int -> Int -> Double) -> Matrix
+    -- a symmetric one, calling func only for j >= i
+    """
+    generate(n, n, (i, j) => half[min(i, j)][abs(i - j)]) where:
+        half = [[func(i, j) for j in range(i, n)] for i in range(n)]
+
+
+def \ident(n: int) -> Matrix =
+    """
+    ident :: Int -> Matrix
+    """
+    diag((1.0,) * n)
+
+
+def diag(xs: float[]) -> Matrix =
+    """
+    diag :: Vector -> Matrix
+    """
+    generate(len(xs), len(xs), (i, j) => xs[i] if i == j else 0.0)
+
+
+def dimension(m: Matrix) -> (int; int) =
+    """
+    dimension :: Matrix -> (Int, Int)
+    """
+    (m.rows, m.cols)
+
+
+def center(m: Matrix) -> float =
+    """
+    center :: Matrix -> Double
+    -- the element in the middle
+    """
+    unsafeIndex(m, m.rows // 2, m.cols // 2)
+
+
+def _dot(xs: float[], ys: float[]) -> float = _sum(kbn, [x * y for x, y in zip(xs, ys)])
+
+
+def multiply(m1: Matrix, m2: Matrix) -> Matrix =
+    """
+    multiply :: Matrix -> Matrix -> Matrix
+    """
+    (
+        Matrix(m1.rows, m2.cols, tuple(_dot(xs, ys) for xs, ys in cartesian_product(toRows(m1), toColumns(m2))))
+        if m1.cols == m2.rows
+        else error(f"multiply: matrices unconformable {(m1.cols, m2.rows)}")
+    )
+
+
+def multiplyV(m: Matrix, xs: float[]) -> _Vector[float] =
+    """
+    multiplyV :: Matrix -> Vector -> Vector
+    """
+    (
+        tuple(_dot(xs, ys) for ys in toRows(m)) if m.cols == len(xs)
+        else error(f"multiplyV: matrix/vector unconformable {(m.cols, len(xs))}")
+    )
+
+
+def transpose(m: Matrix) -> Matrix =
+    """
+    transpose :: Matrix -> Matrix
+    """
+    generate(m.cols, m.rows, (i, j) => unsafeIndex(m, j, i))
+
+
+def power(m: Matrix, n: int) -> Matrix:
+    """
+    power :: Matrix -> Int -> Matrix
+    -- for a positive n
+    """
+    if n == 1:
+        return m
+    half = power(m, n // 2)
+    return half @ half @ m if n % 2 else half @ half
+
+
+def norm(xs: float[]) -> float =
+    """
+    norm :: Vector -> Double
+    -- the length of a vector
+    """
+    _dot(xs, xs) |> _math.sqrt
+
+
+def column(m: Matrix, j: int) -> _Vector[float] =
+    """
+    column :: Matrix -> Int -> Vector
+    """
+    m.vector[j :: m.cols]
+
+
+def row(m: Matrix, i: int) -> _Vector[float] =
+    """
+    row :: Matrix -> Int -> Vector
+    """
+    m.vector[i * m.cols : (i + 1) * m.cols]
+
+
+def unsafeIndex(m: Matrix, i: int, j: int) -> float =
+    """
+    unsafeIndex :: Matrix -> Int -> Int -> Double
+    -- the element in a row and a column
+    """
+    m.vector[i * m.cols + j]
+
+
+def \map(func: float -> float, m: Matrix) -> Matrix =
+    """
+    map :: (Double -> Double) -> Matrix -> Matrix
+    """
+    Matrix(m.rows, m.cols, tuple(func(x) for x in m.vector))
+
+
+def hasNaN(m: Matrix) -> bool =
+    """
+    hasNaN :: Matrix -> Bool
+    """
+    any(_math.isnan(x) for x in m.vector)
+
+
+def bounds[R](func: (_Vector[float], int) -> R, m: Matrix, i: int, j: int) -> R =
+    """
+    bounds :: (Vector -> Int -> r) -> Matrix -> Int -> Int -> r
+    -- func with the vector and where the element of a row and a column is in it
+    """
+    (
+        error("bounds: row out of bounds") if not 0 <= i < m.rows
+        else error("bounds: column out of bounds") if not 0 <= j < m.cols
+        else func(m.vector, i * m.cols + j)
+    )
+
+
+__all__ = [
+    "Matrix",
+    "fromVector",
+    "fromList",
+    "fromRows",
+    "fromRowLists",
+    "fromColumns",
+    "toVector",
+    "toList",
+    "toRows",
+    "toRowLists",
+    "toColumns",
+    "generate",
+    "generateSym",
+    "ident",
+    "diag",
+    "dimension",
+    "center",
+    "multiply",
+    "multiplyV",
+    "transpose",
+    "power",
+    "norm",
+    "column",
+    "row",
+    "unsafeIndex",
+    "map",
+    "hasNaN",
+    "bounds",
+    "Vector",
+]

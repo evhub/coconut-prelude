@@ -1,0 +1,111 @@
+"""
+Statistics.Regression (the statistics package): multiple linear regression.
+
+    (a, b, c), r2 = olsRegress([xs, ys], zs)       # z is about a * x + b * y + c
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import error
+from prelude.Control.Concurrent import getNumCapabilities
+from prelude.Control.Concurrent.Async import forConcurrently
+from prelude.Control.Monad import replicateM
+from prelude.Data.Vector import Vector
+from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Matrix import Matrix, dimension, fromColumns, multiplyV, row, transpose, unsafeIndex
+from prelude.Statistics.Matrix.Algorithms import qr
+from prelude.Statistics.Resampling.Internal import _balance, splitGen
+from prelude.Statistics.Resampling.Bootstrap import _middle
+from prelude.Statistics.Sample import mean
+from prelude.Statistics.Types import CL, ConfInt, Estimate, estimateFromInterval
+from prelude.System.Random.MWC import Gen
+from prelude.System.Random.Stateful import uniformListRM
+
+
+def olsRegress(preds: float[][], resps: float[]) -> (Vector[float]; float):
+    """
+    olsRegress :: [Vector] -> Vector -> (Vector, Double)
+    -- the coefficients of each predictor, and a constant, that a linear
+    --  combination of them is nearest to resps with; and its rSquare
+    """
+    if not preds:
+        return error("olsRegress: no predictors given")
+    elif any(len(xs) != len(resps) for xs in preds):
+        return error(f"olsRegress: responder/predictor length mismatch {(len(resps), list(map(len, preds)))}")
+    m = fromColumns([*preds, (1.0,) * len(resps)])
+    coefficients = ols(m, resps)
+    return (coefficients, rSquare(m, resps, coefficients))
+
+
+def ols(a: Matrix, b: float[]) -> Vector[float] =
+    """
+    ols :: Matrix -> Vector -> Vector
+    -- the x that a @ x is nearest to b for, by ordinary least squares
+    """
+    _solve(r, multiplyV(transpose(q), b)) if a.rows >= a.cols else error(f"ols: fewer rows than columns {dimension(a)}") where:
+        q, r = qr(a) if a.rows >= a.cols else (a, a)
+
+
+def _solve(r: Matrix, b: float[]) -> Vector[float] =
+    """The x that r @ x is b for, where r is upper triangular, from the last one to the first."""
+    reduce(prepended, reversed(range(r.rows)), no_results) where:
+        no_results: Vector[float] = ()
+
+        def prepended(xs: Vector[float], i: int) -> Vector[float] =
+            ((b[i] - _sum(kbn, map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i), *xs)
+
+
+def rSquare(a: Matrix, b: float[], x: float[]) -> float =
+    """
+    rSquare :: Matrix -> Vector -> Vector -> Double
+    -- how much of b's variance a @ x accounts for, at most 1
+    """
+    1 - _sum(kbn, [(y - p) ** 2 for y, p in zip(b, multiplyV(a, x))]) / _sum(kbn, [(y - m) ** 2 for y in b]) where:
+        m = mean(b)
+
+
+type _Regression = (float[][], float[]) -> (Vector[float]; float)
+
+
+def bootstrapRegress(
+    gen: Gen, n: int, cl: CL[float], regress: _Regression, preds: float[][], resps: float[]
+) -> IO[(Vector[Estimate[ConfInt[float], float]]; Estimate[ConfInt[float], float])]:
+    """
+    bootstrapRegress :: GenIO -> Int -> CL Double -> ([Vector] -> Vector -> (Vector, Double)) -> [Vector] -> Vector -> IO (Vector (Estimate ConfInt Double), Estimate ConfInt Double)
+    -- confidence intervals of a regression's coefficients and rSquare, from n
+    --  samples of the points
+    """
+    if n < 1:
+        return error("bootstrapRegress: number of resamples must be positive")
+    elif any(len(xs) != len(resps) for xs in preds):
+        return error("bootstrapRegress: every vector must have the same length")
+
+    def again(ks: int[]) -> (Vector[float]; float) =
+        regress([[xs[k] for k in ks] for xs in preds], [resps[k] for k in ks])
+
+    def estimated(x: float, xs: float[]) -> Estimate[ConfInt[float], float] =
+        estimateFromInterval(x, _middle(cl, xs), cl)
+
+    def summarized(results: (Vector[float]; float)[]) -> T.Any =
+        (tuple(estimated(c, [cs[i] for cs, _ in results]) for i, c in enumerate(coefficients)), estimated(r2, [r for _, r in results])) where:
+            coefficients, r2 = regress(preds, resps)
+
+    return (
+        getNumCapabilities
+        `bind` (k => splitGen(k, gen))
+        `bind` (gens => forConcurrently(
+            list(zip(gens, _balance(len(gens), n))),
+            (def ((g, m)) => replicateM(m, uniformListRM(len(resps), (0, len(resps) - 1), g) |> fmap$(again))),
+        ))
+        |> fmap$(flatten ..> list ..> summarized)
+    )
+
+
+__all__ = [
+    "olsRegress",
+    "ols",
+    "rSquare",
+    "bootstrapRegress",
+]

@@ -1,0 +1,66 @@
+"""
+Statistics.Distribution.DiscreteUniform (the statistics package): the uniform
+distribution of a range of ints.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.show import ShowS
+from prelude.base.types import error
+from prelude.util import readable_function
+from prelude.Statistics.Distribution import DiscreteDistr
+from prelude.Statistics.Internal import shown
+from prelude.System.Random.Stateful import uniformRM
+
+
+data DiscreteUniform(rangeFrom: int, rangeTo: int) from DiscreteDistr:
+    """
+    data DiscreteUniform = U {rangeFrom :: Int, rangeTo :: Int}
+    """
+    def _size(self) -> int = self.rangeTo - self.rangeFrom + 1
+
+    def __probability__(self, n: int) -> float = 1 / self._size() if self.rangeFrom <= n <= self.rangeTo else 0.0
+
+    def __cumulative__(self, x: float) -> float =
+        (
+            0.0 if x < self.rangeFrom
+            else 1.0 if x > self.rangeTo
+            else (_math.floor(x) - self.rangeFrom + 1) / self._size()
+        )
+
+    def __mean__(self) -> float = (self.rangeFrom + self.rangeTo) / 2
+
+    def __variance__(self) -> float = (self._size() ** 2 - 1) / 12
+
+    def __entropy__(self) -> float = _math.log(self._size())
+
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = uniformRM((self.rangeFrom, self.rangeTo), gen)
+
+    def __showsPrec__(self, d: int) -> ShowS = shown("discreteUniformAB", *self)(d)
+
+
+def discreteUniform(n: int) -> DiscreteUniform =
+    """
+    discreteUniform :: Int -> DiscreteUniform
+    -- from 1 to n
+    """
+    DiscreteUniform(1, n) if n >= 1 else error(f"discreteUniform: range must be > 0. Got {n}")
+
+
+def discreteUniformAB(a: int, b: int) -> DiscreteUniform =
+    """
+    discreteUniformAB :: Int -> Int -> DiscreteUniform
+    -- from one to the other, both included
+    """
+    DiscreteUniform(min(a, b), max(a, b))
+
+
+readable_function(discreteUniformAB, 2)
+
+
+__all__ = [
+    "DiscreteUniform",
+    "discreteUniform",
+    "discreteUniformAB",
+]

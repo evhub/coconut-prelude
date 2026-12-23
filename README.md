@@ -280,6 +280,11 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Clock`, `.Clock.Seconds` | The system's clocks (the clock package): `getTime(Monotonic())` is a `TimeSpec`, or a number of seconds |
 | `prelude.Codec.Compression.GZip`, `.Zlib`, `.Zlib.Raw` | Compressing `bytes` (the zlib package): `GZip.decompress(GZip.compress(b"text"))`, with levels, strategies, and dictionaries |
 | `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
+| `prelude.Statistics.Distribution` (`.Normal`, `.Gamma`, `.Binomial`, `.StudentT`, …) | Probability distributions (the statistics package): `cumulative`, `quantile`, `density`, `probability`, `mean`, `variance`, `genContVar`, `fromSample`, …, of 19 of them and of your own |
+| `prelude.Statistics.Sample` (`.Powers`, `.Histogram`, `.KernelDensity`), `prelude.Statistics.Quantile`, `.Correlation`, `.Transform`, `.Matrix` | What a sample is like: `mean`, `stdDev`, `quantiles`, `spearman`, `kde`, `fft`, … |
+| `prelude.Statistics.Test.*`, `prelude.Statistics.Resampling` (`.Bootstrap`), `prelude.Statistics.Regression` | Tests of hypotheses (`welchTTest`, `mannWhitneyUtest`, `levenesTest`, …), confidence intervals from resampling, and `olsRegress` |
+| `prelude.Numeric.SpecFunctions`, `.RootFinding`, `.Series`, `.Sum`, `.Polynomial`, `.MathFunctions.Comparison` | The math-functions package: gamma and beta functions and their inverses, `ridders`, `newtonRaphson`, sums that keep what rounding loses, … |
+| `prelude.System.Random.MWC` (`.Distributions`, `.CondensedTable`) | A fast mutable generator with the same numbers as Haskell's (the mwc-random package), and `normal`, `gamma`, `binomial`, `poisson`, `uniformShuffle`, … |
 | `prelude.Numeric.Natural` | `Natural`, an int subclass whose arithmetic raises `Underflow` instead of going negative, and `minusNaturalMaybe` |
 | `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
 
@@ -394,6 +399,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.28.0
+
+- New: `Statistics` (the **statistics** package): 19 distributions (`Statistics.Distribution.Normal`, `.Gamma`, `.Binomial`, …), and what's needed to define your own; samples, quantiles, histograms, correlation, and kernel density estimates; t, chi-squared, Kolmogorov-Smirnov, Mann-Whitney, Wilcoxon, Kruskal-Wallis, Bartlett's, and Levene's tests; and the bootstrap, the jackknife, and linear regression. `Statistics.Matrix` is the **dense-linear-algebra** package.
+- New: `Numeric.SpecFunctions`, `.RootFinding`, `.Series`, `.Sum`, `.Polynomial`, and `.MathFunctions` (the **math-functions** package).
+- New: `System.Random.MWC` (the **mwc-random** package), which gives the same random words as in Haskell, with `.Distributions` and `.CondensedTable`. The distributions take any generator of `System.Random.Stateful`'s, too.
+- The functions and distributions have been compared with SciPy's. Where Haskell's have a mistake or lose digits, these don't: `FDistribution`'s standard deviation, `LognormalDistribution`'s entropy (which Haskell gives in bits), its `logDensity` where the density is 0 (`-inf`, rather than 0), the upper tails of the gamma and chi-squared distributions, the lower tail of the Poisson distribution, and `chi2testCont`, which divides by each error's square.
 
 ## Changes in 0.27.0
 

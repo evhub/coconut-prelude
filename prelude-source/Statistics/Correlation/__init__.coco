@@ -1,0 +1,59 @@
+"""
+Statistics.Correlation (the statistics package): how two series, given as
+pairs, are related.
+"""
+
+import typing as T
+
+from prelude.Statistics.Matrix import Matrix, fromRows, generateSym, row, toRows
+from prelude.Statistics.Sample import correlation, correlation2, pair
+from prelude.Statistics.Test.Internal import rankUnsorted
+
+
+#: pearson :: (Vector v (Double, Double), Vector v Double) => v (Double, Double) -> Double
+#: -- from -1 to 1, which are for those that are on a line
+pearson = correlation
+
+#: pearson2 :: Vector v Double => v Double -> v Double -> Double
+#: -- of two series of the same length
+pearson2 = correlation2
+
+
+def pearsonMatByRow(m: Matrix) -> Matrix =
+    """
+    pearsonMatByRow :: Matrix -> Matrix
+    -- of each row with each other
+    """
+    generateSym(m.rows, (i, j) => pearson(list(zip(row(m, i), row(m, j)))))
+
+
+def spearman(xys: (T.Any; T.Any)[]) -> float =
+    """
+    spearman :: (Ord a, Ord b, Vector v (a, b)) => v (a, b) -> Double
+    -- of their ranks, so 1 if one never goes down when the other goes up
+    """
+    pearson(list(zip(rankUnsorted([x for x, _ in xys]), rankUnsorted([y for _, y in xys]))))
+
+
+def spearman2(xs: T.Any[], ys: T.Any[]) -> float =
+    """
+    spearman2 :: (Ord a, Ord b, Vector v a, Vector v b) => v a -> v b -> Double
+    """
+    spearman(pair(xs, ys))
+
+
+def spearmanMatByRow(m: Matrix) -> Matrix =
+    """
+    spearmanMatByRow :: Matrix -> Matrix
+    """
+    pearsonMatByRow(fromRows(list(map(rankUnsorted, toRows(m)))))
+
+
+__all__ = [
+    "pearson",
+    "pearson2",
+    "pearsonMatByRow",
+    "spearman",
+    "spearman2",
+    "spearmanMatByRow",
+]

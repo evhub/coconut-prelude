@@ -1,0 +1,77 @@
+"""
+Statistics.Test.Types (the statistics package): what the tests of hypotheses
+give.
+"""
+
+from prelude.util import deriving
+from prelude.Statistics.Types import PValue
+
+
+union TestResult:
+    """
+    data TestResult = Significant | NotSignificant
+    -- whether the null hypothesis should be rejected
+    """
+    data Significant()
+    data NotSignificant()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(TestResult)
+
+
+data Test[D](testSignificance: PValue[float], testStatistics: float, testDistribution: D):
+    """
+    data Test distr = Test {testSignificance :: PValue Double, testStatistics :: Double, testDistribution :: distr}
+    -- how likely a result at least this far from the null hypothesis is, the
+    --  statistic itself, and the distribution that it has if the hypothesis
+    --  is true
+    """
+
+    def __fmap__[E](self, func: D -> E) -> Test[E] =
+        Test(self.testSignificance, self.testStatistics, func(self.testDistribution))
+
+
+deriving("Read")(Test)
+
+
+union PositionTest:
+    """
+    data PositionTest = SamplesDiffer | AGreater | BGreater
+    -- what to look for: a difference either way, or the first or second
+    --  sample's being greater
+    """
+    data SamplesDiffer()
+    data AGreater()
+    data BGreater()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(PositionTest)
+
+
+def significant(b: bool) -> TestResult =
+    """
+    significant :: Bool -> TestResult
+    """
+    Significant() if b else NotSignificant()
+
+
+def isSignificant[D](p: PValue[float], t: Test[D]) -> TestResult =
+    """
+    isSignificant :: PValue Double -> Test d -> TestResult
+    -- whether a test's significance is at most p
+    """
+    significant(p >= t.testSignificance)
+
+
+__all__ = [
+    "TestResult",
+    "Test",
+    "PositionTest",
+    "significant",
+    "isSignificant",
+    "Significant",
+    "NotSignificant",
+    "SamplesDiffer",
+    "AGreater",
+    "BGreater",
+]

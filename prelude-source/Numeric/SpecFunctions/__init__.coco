@@ -1,0 +1,558 @@
+"""
+Numeric.SpecFunctions (the math-functions package): the error, gamma, and beta
+functions, and others like them.
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Numeric.MathFunctions.Constants import (
+    m_epsilon, m_eulerMascheroni, m_ln_sqrt_2_pi, m_max_log,
+    m_min_log, m_neg_inf, m_pos_inf, m_tiny,
+)
+from prelude.Numeric.Polynomial import evaluateEvenPolynomial, evaluateOddPolynomial
+from prelude.Numeric.Polynomial.Chebyshev import chebyshevBroucke
+from prelude.Numeric.Series import enumSequenceFrom, evalContFractionB, scanSequence, sumPowerSeries
+
+
+# (Python's own error functions and logarithm of the gamma function are as
+#  accurate as math-functions' are)
+
+
+#: erf :: Double -> Double
+erf = _math.erf
+
+#: erfc :: Double -> Double
+#: -- 1 - erf x, without losing small ones
+erfc = _math.erfc
+
+#: log1p :: Double -> Double
+#: -- log (1 + x)
+log1p = _math.log1p
+
+#: expm1 :: Double -> Double
+#: -- exp x - 1
+expm1 = _math.expm1
+
+
+def _exp(x: float) -> float:
+    """exp, which is infinite rather than an error if it's too large, as in Haskell."""
+    return _math.exp(x) if x < 709.782712893384 else m_pos_inf
+
+
+def _pow(x: float, y: float) -> float:
+    """x ** y for a positive x, or infinite if it's too large."""
+    match safe_call((**), x, y):
+        case Expected(z, None):
+            return z
+        case Expected(_, _):
+            return m_pos_inf
+
+
+def _guess_inverse(p: float) -> float =
+    """A first guess of invErfc(p) (and of invErf(1 - p))."""
+    -0.70711 * ((2.30753 + t * 0.27061) / (1 + t * (0.99229 + t * 0.04481)) - t) where:
+        t = _math.sqrt(-2 * _math.log(0.5 * p))
+
+
+def _halley(wrong: float -> float, x: float) -> float =
+    x + err / (1.12837916709551257 * _math.exp(-x * x) - x * err) where:
+        err = wrong(x)
+
+
+def invErf(p: float) -> float:
+    """
+    invErf :: Double -> Double
+    -- of a number from -1 to 1
+    """
+    if abs(p) == 1:
+        return p * m_pos_inf
+    elif not abs(p) < 1:
+        return error("invErf: p must be in [-1,1] range")
+    elif abs(p) < 1e-8:
+        return p * _math.sqrt(_math.pi) / 2
+    improve = _halley$(x => abs(p) - erf(x))
+    return _math.copysign(improve(improve(_guess_inverse(1 - abs(p)))), p)
+
+
+def invErfc(p: float) -> float:
+    """
+    invErfc :: Double -> Double
+    -- of a number from 0 to 2
+    """
+    if p == 0:
+        return m_pos_inf
+    elif p == 2:
+        return m_neg_inf
+    elif not 0 < p < 2:
+        return error(f"invErfc: p must be in [0,2] got {p}")
+    small = min(p, 2 - p)
+    improve = _halley$(x => erfc(x) - small)
+    x = improve(improve(_guess_inverse(small)))
+    return x if p <= 1 else -x
+
+
+# The gamma function:
+
+
+def logGamma(x: float) -> float =
+    """
+    logGamma :: Double -> Double
+    -- infinite if x isn't positive
+    """
+    _math.lgamma(x) if x > 0 else m_pos_inf
+
+
+logGammaL = logGamma
+
+
+#: Coefficients for logGammaCorrection.
+_correction = (
+    0.16663894804518634, -1.384948176067564e-05, 9.81082564692473e-09, -1.809129475572494e-11,
+    6.221098041892606e-14, -3.399615005417722e-16, 2.683181998482699e-18,
+)
+
+
+def logGammaCorrection(x: float) -> float =
+    """
+    logGammaCorrection :: Double -> Double
+    -- what Stirling's approximation of logGamma x leaves out, if x is at
+    --  least 10
+    """
+    (
+        _math.nan if x < 10
+        else chebyshevBroucke(200 / (x * x) - 1, _correction) / x if x < 94906265.62425156
+        else 1 / (x * 12)
+    )
+
+
+#: Coefficients for _uniform_expansion.
+_temme = (
+    1.0, -0.33333333333333337, 0.08333333333333333, -0.014814814814814815, 0.0011574074074074073,
+    0.00035273368606701937, -0.00017875514403292183, 3.919263178522438e-05, -2.1854485106799924e-06,
+    -1.85406221071516e-06, 8.296711340953085e-07, -1.766595273682608e-07, 6.707853543401498e-09,
+    1.0261809784240307e-08, -4.382036018453354e-09, 9.14769958223679e-10, -2.551419399494625e-11,
+    -5.830772132550426e-11, 2.4361948020667415e-11, -5.027669280114176e-12, 1.1004392031956135e-13,
+    3.371763262400985e-13,
+)
+
+
+def incompleteGamma(a: float, x: float) -> float =
+    """
+    incompleteGamma :: Double -> Double -> Double
+    -- the regularized lower incomplete gamma function: from 0 to 1 for x from
+    --  0 to infinity
+    """
+    1 - tail if is_upper else tail where:
+        tail, is_upper = _gamma_tail(a, x)
+
+
+def complIncompleteGamma(a: float, x: float) -> float =
+    """
+    -- (not in Haskell) 1 - incompleteGamma a x, without losing small ones
+    """
+    tail if is_upper else 1 - tail where:
+        tail, is_upper = _gamma_tail(a, x)
+
+
+def _gamma_tail(a: float, x: float) -> (float; bool):
+    """incompleteGamma, or what it is from 1, and True."""
+    if not a > 0 or not x >= 0:
+        return error(f"incompleteGamma: Domain error z={a} x={x}")
+    elif x == 0 or x == m_pos_inf:
+        return (0.0, x > 0)
+    elif x < 1.4901161193847656e-8 and a > 1:
+        return (_pow(x, a) / a / _exp(logGamma(a)) * (1 - a * x / (a + 1)), False)
+    elif x < 1.1:
+        least = 0.75 * x if x >= 0.5 else -0.4 / _math.log(x)
+        return (_lower_series(a, x) if least < a else _alternating_series(a, x), False)
+    mu = (x - a) / a
+    if a > 20 and (a > 200 and 20 / a > mu * mu or abs(mu) < 0.4):
+        return (_uniform_expansion(a, mu), mu > 0)
+    elif x - 1 / (3 * x) < a:
+        return (_lower_series(a, x), False)
+    fraction = evalContFractionB(enumSequenceFrom(0).__fmap__(k => (k * (a - k), x - a + 2 * k + 1)))
+    return (_exp(_math.log(x) * a - x - logGamma(a)) / fraction, True)
+
+
+def _lower_series(a: float, x: float) -> float =
+    sumPowerSeries(x, scanSequence((/), 1.0, enumSequenceFrom(a + 1))) * factor where:
+        factor = (
+            _pow(x, a) / (_math.exp(x) * _math.exp(logGamma(a + 1))) if a < 10
+            else _pow(x * _math.e / a, a) / _math.exp(x) / _math.sqrt(_math.tau * a) / _math.exp(logGammaCorrection(a))
+            if a < 700 and x < 700
+            else _pow(x * _math.e / a * _math.exp(-x / a), a)
+            / _math.sqrt(_math.tau * a) / _math.exp(logGammaCorrection(a))
+        )
+
+
+def _alternating_series(a: float, x: float) -> float =
+    (
+        sumPowerSeries(-x, scanSequence((/), 1.0, enumSequenceFrom(1)) / enumSequenceFrom(a))
+        * _pow(x, a) / _exp(logGamma(a))
+    )
+
+
+def _uniform_expansion(a: float, mu: float) -> float:
+    """Whichever tail is smaller, by Temme's expansion, for a large a, and an x near it."""
+    y = -log1pmx(mu)
+    eta = _math.copysign(_math.sqrt(2 * y), mu)
+
+    # the terms are defined from the last one down, each by the one two after it
+    def term(state: (float; float; float), i: int) -> (float; float; float):
+        before, last, total = state
+        t = _temme[i] + (i + 1) * before / a
+        return (last, t, eta * total + t)
+
+    total = reduce(term, range(len(_temme) - 3, 0, -1), (_temme[-1], _temme[-2], 0.0))[2]
+    rest = _math.exp(-(a * y)) / _math.sqrt(_math.tau * a) * total / _math.exp(logGammaCorrection(a))
+    return 0.5 * erfc(abs(eta) * _math.sqrt(a / 2)) + (rest if mu > 0 else -rest)
+
+
+def invIncompleteGamma(a: float, p: float) -> float:
+    """
+    invIncompleteGamma :: Double -> Double -> Double
+    -- the x for which incompleteGamma a x is p
+    """
+    if not a > 0 or not 0 <= p <= 1:
+        return error(f"invIncompleteGamma: a must be positive, and p in [0,1] range. a={a} p={p}")
+    elif p == 0 or p == 1:
+        return 0.0 if p == 0 else m_pos_inf
+    return _improve_gamma(a, p, 0, _guess_gamma(a, p))
+
+
+def _guess_gamma(a: float, p: float) -> float:
+    if a > 1:
+        t = _math.sqrt(-2 * _math.log(min(p, 1 - p)))
+        x = (2.30753 + t * 0.27061) / (1 + t * (0.99229 + t * 0.04481)) - t
+        return max(1e-3, a * (1 - 1 / (9 * a) - (-x if p < 0.5 else x) / (3 * _math.sqrt(a))) ** 3)
+    split = 1 - a * (0.253 + a * 0.12)
+    return _pow(p / split, 1 / a) if p < split else 1 - _math.log(1 - (p - split) / (1 - split))
+
+
+def _improve_gamma(a: float, p: float, i: int, x: float) -> float:
+    """Halley's method, up to twelve times."""
+    if x == 0:
+        return 0.0
+    slope = _exp(-x + (a - 1) * _math.log(x) - logGamma(a))
+    if slope == m_pos_inf or slope == 0:
+        return 0.0 if slope else x
+    u = (incompleteGamma(a, x) - p) / slope
+    dx = u / (1 - 0.5 * min(1.0, u * ((a - 1) / x - 1)))
+    new_x = 0.5 * x if x < dx else x - dx
+    if i >= 12 or abs(dx) < 1e-8 * new_x:
+        return new_x
+    return _improve_gamma(a, p, i + 1, new_x)
+
+
+#: Stirling's error for 0, 0.5, 1, ..., 15.
+_stirling_errors = (
+    0.0, 0.15342640972002736, 0.08106146679532726, 0.05481412105191765, 0.0413406959554093, 0.03316287351993629,
+    0.02767792568499834, 0.023746163656297496, 0.020790672103765093, 0.018488450532673187, 0.016644691189821193,
+    0.015134973221917378, 0.013876128823070748, 0.012810465242920227, 0.01189670994589177, 0.011104559758206917,
+    0.010411265261972096, 0.009799416126158804, 0.009255462182712733, 0.008768700134139386, 0.00833056343336287,
+    0.00793411456431402, 0.007573675487951841, 0.007244554301320383, 0.00694284010720953, 0.006665247032707682,
+    0.006408994188004207, 0.006171712263039458, 0.0059513701127588475, 0.0057462165130101155, 0.005554733551962801,
+)
+_stirling = (1 / 12, -1 / 360, 1 / 1260, -1 / 1680, 1 / 1188)
+
+
+def stirlingError(n: float) -> float =
+    """
+    stirlingError :: Double -> Double
+    -- log(n!) - log(sqrt(2 * pi * n) * (n / e)^n)
+    """
+    (
+        _stirling_errors[int(n + n)] if n <= 15 and n + n == int(n + n)
+        else logGamma(n + 1) - (n + 0.5) * _math.log(n) + n - m_ln_sqrt_2_pi if n <= 15
+        else evaluateOddPolynomial(1 / n, _stirling[: 2 if n > 500 else 3 if n > 80 else 4 if n > 35 else 5])
+    )
+
+
+def digamma(x: float) -> float:
+    """
+    digamma :: Double -> Double
+    -- the derivative of logGamma
+    """
+    if not _math.isfinite(x):
+        return _math.nan
+    elif x <= 0 and x == int(x):
+        return m_neg_inf
+    elif x < 0:
+        return digamma(1 - x) + _math.pi / _math.tan(-_math.pi * x)
+    elif x <= 1e-6:
+        return -m_eulerMascheroni - 1 / x + 1.6449340668482264365 * x
+    # digamma(x) is digamma(x + 1) - 1 / x
+    steps = max(0, _math.ceil(12 - x))
+    y = x + steps
+    r = reduce((total, i) => total - 1 / (x + i), range(steps), 0.0)
+    return evaluateEvenPolynomial(
+        1 / y, (r + _math.log(y) - 0.5 / y, -1 / 12, 1 / 120, -1 / 252, 1 / 240, -1 / 132, 391 / 32760)
+    )
+
+
+# The beta function:
+
+
+def logBeta(a: float, b: float) -> float:
+    """
+    logBeta :: Double -> Double -> Double
+    -- -inf if one is negative, and inf if one is 0
+    """
+    p, q = min(a, b), max(a, b)
+    if p < 0:
+        return m_neg_inf
+    elif p == 0:
+        return m_pos_inf
+    elif q < 10:
+        return logGamma(p) + logGamma(q) - logGamma(p + q)
+    c = logGammaCorrection(q) - logGammaCorrection(p + q)
+    if p >= 10:
+        return (
+            _math.log(q) * -0.5 + m_ln_sqrt_2_pi + logGammaCorrection(p) + c
+            + (p - 0.5) * _math.log(p / (p + q)) + q * log1p(-(p / (p + q)))
+        )
+    return logGamma(p) + c + p - p * _math.log(p + q) + (q - 0.5) * log1p(-(p / (p + q)))
+
+
+def bd0(x: float, np: float) -> float:
+    """
+    bd0 :: Double -> Double -> Double
+    -- x * log (x / np) + np - x, without losing small ones
+    """
+    if not _math.isfinite(x) or not _math.isfinite(np) or np == 0:
+        return _math.nan
+    elif abs(x - np) >= 0.1 * (x + np):
+        return x * _math.log(x / np) + np - x
+    v = (x - np) / (x + np)
+    return _bd0_series(1, 2 * x * v * v * v, v * v, (x - np) * v)
+
+
+def _bd0_series(j: int, term: float, vv: float, total: float) -> float:
+    new_total = total + term / (2 * j + 1)
+    if new_total == total:
+        return total
+    return _bd0_series(j + 1, term * vv, vv, new_total)
+
+
+def incompleteBeta(a: float, b: float, x: float) -> float =
+    """
+    incompleteBeta :: Double -> Double -> Double -> Double
+    -- the regularized incomplete beta function: from 0 to 1 for x from 0 to 1
+    """
+    incompleteBeta_(logBeta(a, b), a, b, x)
+
+
+def incompleteBeta_(beta: float, a: float, b: float, x: float) -> float =
+    """
+    incompleteBeta_ :: Double -> Double -> Double -> Double -> Double
+    -- incompleteBeta, given logBeta a b
+    """
+    (
+        error(f"incompleteBeta_: a <= 0 || b <= 0. a={a} b={b} x={x}") if not (a > 0 and b > 0)
+        else error(f"incompleteBeta_: x out of [0,1] range. a={a} b={b} x={x}") if not 0 <= x <= 1
+        else float(x) if x == 0 or x == 1
+        else _lower_beta(beta, a, b, x, 1 - x) if a >= (a + b) * x
+        else 1 - _lower_beta(beta, b, a, 1 - x, x)
+    )
+
+
+def _lower_beta(beta: float, p: float, q: float, x: float, cx: float) -> float =
+    """incompleteBeta, for an x up to the mean, by its continued fraction (Haskell's adds up a series)."""
+    _beta_factor(beta, p, q, x, cx) / p * _beta_fraction(p, q, x, 1, 1.0, d, d) where:
+        d = 1 / _nonzero(1 - (p + q) * x / (p + 1))
+
+
+def _beta_factor(beta: float, p: float, q: float, x: float, cx: float) -> float:
+    """x^p * cx^q / exp(beta)"""
+    if min(p, q) >= 10:
+        # (what the large numbers have in common is left out)
+        n = p + q
+        correction = logGammaCorrection(n) - logGammaCorrection(p) - logGammaCorrection(q)
+        return _math.sqrt(p / n * q / _math.tau) * _exp(correction - bd0(p, n * x) - bd0(q, n * cx))
+    prod = _pow(x, p) * _pow(cx, q)
+    return (
+        prod / _math.exp(beta) if m_min_log < beta < m_max_log and m_tiny <= prod < m_pos_inf
+        else _exp(p * _math.log(x) + q * _math.log(cx) - beta)
+    )
+
+
+def _nonzero(x: float) -> float = x if abs(x) >= 1e-300 else 1e-300
+
+
+def _beta_fraction(p: float, q: float, x: float, m: int, c: float, d: float, total: float) -> float:
+    """Lentz's method, by two terms at a time."""
+    even = m * (q - m) * x / ((p + 2 * m - 1) * (p + 2 * m))
+    d1, c1 = 1 / _nonzero(1 + even * d), _nonzero(1 + even / c)
+    odd = -(p + m) * (p + q + m) * x / ((p + 2 * m) * (p + 2 * m + 1))
+    d2, c2 = 1 / _nonzero(1 + odd * d1), _nonzero(1 + odd / c1)
+    new_total = total * d1 * c1 * d2 * c2
+    if abs(d2 * c2 - 1) <= m_epsilon or m > 100000:
+        return new_total
+    return _beta_fraction(p, q, x, m + 1, c2, d2, new_total)
+
+
+def _inverse_beta(a: float, b: float, p: float) -> float:
+    """
+    invIncompleteBeta, for an x up to the mean, by Newton's method on the
+    logarithms, which bisects where it would go too far. (math-functions has
+    Halley's method, from more first guesses.)
+    """
+    beta = logBeta(a, b)
+    high = _math.log(a / (a + b))
+    # incompleteBeta(a, b, x) is x^a / (a * exp(beta)), except for a factor
+    #  between 1 and (1 - x)^(b - 1)
+    guess = (_math.log(p) + _math.log(a) + beta) / a
+    low = guess - max(0.0, (b - 1) * log1p(-a / (a + b))) / a - 1e-6
+
+    def error_at(y: float) -> (float; float):
+        x = _math.exp(y)
+        height = incompleteBeta_(beta, a, b, x) if x < 1 else 1.0
+        return (
+            (_math.log(height / p), _exp(a * y + (b - 1) * log1p(-x) - beta) / height) if height > 0
+            else (m_neg_inf, 0.0)
+        )
+
+    return _exp(guess) if guess < -700 else _math.exp(_newton(error_at, low, min(guess, high), high, 200))
+
+
+def _newton(func: float -> (float; float), low: float, x: float, high: float, steps: int) -> float:
+    err, slope = func(x)
+    new_low, new_high = (low, x) if err > 0 else (x, high)
+    y = x - err / slope if slope > 0 else m_neg_inf
+    new_x = y if new_low <= y <= new_high else (new_low + new_high) / 2
+    if err == 0 or steps == 0 or abs(new_x - x) <= 2 * m_epsilon * abs(x):
+        return new_x
+    return _newton(func, new_low, new_x, new_high, steps - 1)
+
+
+def invIncompleteBeta(a: float, b: float, p: float) -> float:
+    """
+    invIncompleteBeta :: Double -> Double -> Double -> Double
+    -- the x for which incompleteBeta a b x is p
+    """
+    if not (a > 0 and b > 0) or not 0 <= p <= 1:
+        return error(f"invIncompleteBeta: a and b must be positive, and p in [0,1] range. a={a} b={b} p={p}")
+    elif p == 0 or p == 1:
+        return float(p)
+    # by whichever end it's nearer to
+    elif incompleteBeta(a, b, a / (a + b)) < p:
+        return 1 - _inverse_beta(b, a, 1 - p)
+    return _inverse_beta(a, b, p)
+
+
+# Others:
+
+
+def sinc(x: float) -> float:
+    """
+    sinc :: Double -> Double
+    -- sin(x) / x
+    """
+    x2 = x * x
+    if abs(x) < 1.8250120749944284e-8:
+        return 1.0
+    elif abs(x) < 1.4284346431400855e-4:
+        return 1 - x2 / 6
+    elif abs(x) < 4.043633626430947e-3:
+        return 1 - x2 / 6 + x2 * x2 / 120
+    return _math.sin(x) / x
+
+
+def log1pmx(x: float) -> float:
+    """
+    log1pmx :: Double -> Double
+    -- log (1 + x) - x
+    """
+    if x < -1:
+        return error("log1pmx: x is less than -1")
+    elif x == -1:
+        return m_neg_inf
+    elif abs(x) > 0.95:
+        return _math.log(1 + x) - x
+    elif abs(x) < m_epsilon:
+        return -(x * x) / 2
+    return -x * x * sumPowerSeries(-x, 1 / enumSequenceFrom(2))
+
+
+def log2(n: int) -> int =
+    """
+    log2 :: Int -> Int
+    -- rounded down
+    """
+    n.bit_length() - 1 if n > 0 else error(f"log2: nonpositive input, got {n}")
+
+
+def factorial(n: int) -> float =
+    """
+    factorial :: Int -> Double
+    -- infinite if n is more than 170
+    """
+    (
+        error("factorial: negative input") if n < 0
+        else m_pos_inf if n > 170
+        else float(_math.factorial(n))
+    )
+
+
+def logFactorial(n: int) -> float =
+    """
+    logFactorial :: Integral a => a -> Double
+    """
+    logGamma(n + 1) if n >= 0 else error("logFactorial: negative input")
+
+
+def choose(n: int, k: int) -> float:
+    """
+    choose :: Int -> Int -> Double
+    -- how many ways there are to choose k of n things
+    """
+    if not 0 <= k <= n:
+        return 0.0
+    elif min(k, n - k) > 1000:
+        return _exp(logChoose(n, k))
+    match safe_call(float, _math.comb(n, k)):
+        case Expected(x, None):
+            return x
+        case Expected(_, _):
+            return m_pos_inf
+
+
+def logChoose(n: int, k: int) -> float =
+    """
+    logChoose :: Int -> Int -> Double
+    """
+    (
+        m_neg_inf if not 0 <= k <= n
+        else _math.log(_math.comb(n, k)) if min(k, n - k) < 50
+        else -_math.log(n + 1) - logBeta(n - k + 1, k + 1)
+    )
+
+
+__all__ = [
+    "erf",
+    "erfc",
+    "log1p",
+    "expm1",
+    "invErf",
+    "invErfc",
+    "logGamma",
+    "logGammaL",
+    "logGammaCorrection",
+    "incompleteGamma",
+    "complIncompleteGamma",
+    "invIncompleteGamma",
+    "stirlingError",
+    "digamma",
+    "logBeta",
+    "incompleteBeta",
+    "incompleteBeta_",
+    "invIncompleteBeta",
+    "sinc",
+    "log1pmx",
+    "log2",
+    "factorial",
+    "logFactorial",
+    "choose",
+    "logChoose",
+]
