@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8dcea6e
+# __coconut_hash__ = 0x45f79d7f
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Statistics/Sample/KernelDensity/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ doesn't assume that it's nearly normal.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -146,7 +146,7 @@ def _bandwidth(count_: int, waves: _coconut.typing.Sequence[float]) -> float:  #
         """The norm of the density's qth derivative, once it's smoothed."""  #54 (line in Coconut source)
         return 2 * _math.pi**(2 * q) * sum((i**q * a2 * _math.exp(-i * _math.pi**2 * t) for i, a2 in squares))  #55 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(roughness, None, {"int": lambda: int, "float": lambda: float})  #53 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(roughness, None, lambda: {"int": lambda: int, "float": lambda: float})  #53 (line in Coconut source)
 
 
     @_coconut_tco  #57 (line in Coconut source)
@@ -156,7 +156,7 @@ def _bandwidth(count_: int, waves: _coconut.typing.Sequence[float]) -> float:  #
 
         return _coconut_tail_call_of(roughness)(s, (2 * _coconut_where_c_0 * _coconut_where_k0_0 / count_ / h)**(2 / (3 + 2 * s)))  #58 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_roughness, None, {"float": lambda: float, "int": lambda: int})  #57 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_roughness, None, lambda: {"float": lambda: float, "int": lambda: int})  #57 (line in Coconut source)
 
 
     def error_at(t: float) -> float:  #62 (line in Coconut source)
@@ -164,7 +164,7 @@ def _bandwidth(count_: int, waves: _coconut.typing.Sequence[float]) -> float:  #
 
         return t - (count_ * 2 * _math.sqrt(_math.pi) * _coconut_where_h_0)**(-0.4) if _coconut_where_h_0 > 0 else -_math.inf  #63 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_at, None, {"float": lambda: float})  #62 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_at, None, lambda: {"float": lambda: float})  #62 (line in Coconut source)
 
 
     return _coconut_tail_call_of(fromRoot)(0.28 * count_**(-0.4), ridders(RiddersParam(riddersTol=AbsTol(1e-14)), (0, 0.1), error_at))  #66 (line in Coconut source)

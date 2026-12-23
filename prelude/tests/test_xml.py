@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdc35ffda
+# __coconut_hash__ = 0xcdc65fab
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_xml.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -217,7 +217,7 @@ def test_errors() -> None:  #98 (line in Coconut source)
     def error(text: str) -> str:  #99 (line in Coconut source)
         return _coconut_tail_call_of(either)(lambda err: f"{type(err).__name__}: {err}", const("fine"), parseText(PS(), text))  #100 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error, None, {"str": lambda: str})  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error, None, lambda: {"str": lambda: str})  #99 (line in Coconut source)
 
 
     assert [error(text) for text in ("<a>", "", "<a/><b/>", "<a></b>", "x<a/>")] == [  #102 (line in Coconut source)
@@ -387,7 +387,7 @@ def test_stream_parse() -> None:  #234 (line in Coconut source)
         return _coconut_tail_call_of(unIO)(  #237 (line in Coconut source)
             runConduit((_coconut_op_U2e_U7c)(P.parseLBS(PS(), text), P.force("people required", p))))  #238 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, {"T": lambda: T, "bytes": lambda: bytes})  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #237 (line in Coconut source)
 
 
     people = (  #240 (line in Coconut source)
@@ -409,7 +409,7 @@ def test_stream_combinators() -> None:  #253 (line in Coconut source)
     def parse(p: T.Any, text: str) -> T.Any:  #254 (line in Coconut source)
         return _coconut_tail_call_of(runConduitPure)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(C.yieldMany([text,]), P.parseText(PS())), p))  #254 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, {"T": lambda: T, "str": lambda: str})  #254 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"T": lambda: T, "str": lambda: str})  #254 (line in Coconut source)
 
 
     @_coconut_tco  #255 (line in Coconut source)
@@ -417,7 +417,7 @@ def test_stream_combinators() -> None:  #253 (line in Coconut source)
         return _coconut_tail_call_of(parse)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #255 (line in Coconut source)
             p, R.renderText(COMPACT)), C.fold), text)  #256 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(taken, None, {"T": lambda: T, "str": lambda: str})  #255 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(taken, None, lambda: {"T": lambda: T, "str": lambda: str})  #255 (line in Coconut source)
 
 
     either_of = P.choose([P.tagNoAttr("a", P.content), P.tagNoAttr(P.anyOf(["b", "c"]), pure("other"))])  #258 (line in Coconut source)

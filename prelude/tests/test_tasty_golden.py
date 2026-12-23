@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3b4ae14e
+# __coconut_hash__ = 0x96227f02
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_tasty_golden.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -196,7 +196,7 @@ def test_any_value(capsys: T.Any) -> None:  #81 (line in Coconut source)
         return _coconut_tail_call_of(G.goldenTest)(  #84 (line in Coconut source)
             "number", golden, IO.__pure__(3), lambda x, y: IO.__pure__(Just(f"{x} isn't {y}")), lambda x: IO(lambda: seen.append(x)))  #85 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tested, None, {"IO": lambda: IO, "int": lambda: int, "Tree": lambda: Tree})  #84 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tested, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Tree": lambda: Tree})  #84 (line in Coconut source)
 
 
     check(capsys, tested(IO.__pure__(2)), [], 1, "2 isn't 3")  #88 (line in Coconut source)
@@ -208,7 +208,7 @@ def test_any_value(capsys: T.Any) -> None:  #81 (line in Coconut source)
     def denied() -> T.Any:  #94 (line in Coconut source)
         raise PermissionError("no")  #95 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(denied, None, {"T": lambda: T})  #94 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(denied, None, lambda: {"T": lambda: T})  #94 (line in Coconut source)
 
 
     check(capsys, tested(IO(denied)), [], 1)  #97 (line in Coconut source)

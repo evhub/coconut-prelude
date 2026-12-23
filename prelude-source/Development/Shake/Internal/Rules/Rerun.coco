@@ -1,0 +1,49 @@
+"""
+Development.Shake.Internal.Rules.Rerun: rules that always run.
+"""
+
+import typing as T
+
+from prelude.base.classes import \pure, seqM
+from prelude.base.types import Unit, Maybe
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    ChangedRecomputeDiff,
+    Rules,
+    RuleResult,
+    RunMode,
+    RunResult,
+    addBuiltinRuleEx,
+    apply1,
+    noIdentity,
+    noLint,
+)
+from prelude.Development.Shake.Internal.History import historyDisable
+from prelude.Development.Shake.Internal.Monad import Action
+
+
+data AlwaysRerunQ() from RuleResult[Unit]:
+    def __show__(self) -> str = "alwaysRerun"
+
+
+#: alwaysRerun :: Action ()
+#: -- makes the rule run in every build that needs it. If the result is the
+#: --  same as before, what depends on it doesn't have to run.
+alwaysRerun: Action[Unit] = historyDisable `seqM` apply1(AlwaysRerunQ())
+
+
+def _run(key: T.Any, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[Unit]] =
+    \pure(RunResult(ChangedRecomputeDiff(), b"", ()))
+
+
+#: defaultRuleRerun :: Rules ()
+defaultRuleRerun: Rules[Unit] = addBuiltinRuleEx(
+    AlwaysRerunQ, BinaryOp(_ => b"", _ => AlwaysRerunQ()), noLint, noIdentity, _run
+)
+
+
+__all__ = [
+    "AlwaysRerunQ",
+    "alwaysRerun",
+    "defaultRuleRerun",
+]

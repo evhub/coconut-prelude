@@ -1,0 +1,167 @@
+"""
+Development.Shake.Internal.Profile: what a build did, and how long it took.
+"""
+
+import json as _json
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Development.Shake.Internal.Core import Entry, Result, Trace, showKey
+from prelude.Development.Shake.FilePath import takeExtension
+from prelude.System.Time.Extra import showDuration
+
+
+data ProfileEntry(
+    prfName: str,
+    # how many builds ago it last ran, and its value last changed
+    prfBuilt: int,
+    prfChanged: int,
+    prfDepends: T.List[T.List[int]],
+    prfExecution: float,
+    prfTraces: T.List[Trace],
+):
+    """What's known about a rule."""
+
+
+def _dependency_order(results: T.Dict[Entry, Result]) -> T.List[Entry] =
+    """Everything after what it depends on."""
+    list(_put_in_order(results, {}, list(results)[::-1]))
+
+
+case def _put_in_order:
+    # (an entry stays on the stack until everything that it needs is done)
+    type(results: T.Dict[Entry, Result], done: T.Dict[Entry, None], stack: T.List[Entry]) -> T.Dict[Entry, None]
+    case(_, done, []) = done
+    case(results, done, stack) =
+        waiting = [e for group in results[stack[-1]].depends for e in group if e in results and e not in done]
+        stack.extend(waiting) if waiting else done.setdefault(stack.pop())
+        _put_in_order(results, done, stack)
+
+
+def profileOf(results: T.Dict[Entry, Result]) -> T.List[ProfileEntry] =
+    """The rules, each after what it depends on."""
+    [ProfileEntry(
+        showKey(entry.key),
+        steps[r.built],
+        steps[r.changed],
+        [group for group in ([number[e] for e in es if e in number] for es in r.depends) if group],
+        r.execution,
+        sorted(r.traces, key=.traceStart),
+    ) for entry in order for r in [results[entry]]] where:
+        order = _dependency_order(results)
+        number = {entry: i for i, entry in enumerate(order)}
+        steps = {step: i for i, step in enumerate(sorted(
+            {step for r in results.values() for step in (r.built, r.changed)}, reverse=True
+        ))}
+
+
+def _last_run(profile: T.List[ProfileEntry]) -> T.List[ProfileEntry] = [
+    entry for entry in profile if not entry.prfBuilt
+]
+
+
+def _json_lines(xs: T.Any$[]) -> str = "[" + "\n,".join(map(_json.dumps, xs)) + "\n]"
+
+
+def _as_json(profile: T.List[ProfileEntry]) -> str =
+    _json_lines(
+        [e.prfName, round(e.prfExecution, 4), e.prfBuilt, e.prfChanged]
+        + ([e.prfDepends] if e.prfDepends or e.prfTraces else [])
+        + (
+            [[[t.traceMessage, round(t.traceStart, 4), round(t.traceEnd, 4)] for t in e.prfTraces]]
+            if e.prfTraces
+            else []
+        )
+        for e in profile
+    )
+
+
+case def _allocate:
+    # (each goes on the first line where the one before it has ended)
+    type(lines: T.Tuple[float, ...], trace: Trace) -> (T.Tuple[float, ...]; int)
+    case(lines, trace) = ((*lines[:line], trace.traceEnd, *lines[line + 1 :]), line) where:
+        line = next((i for i, end in enumerate(lines) if end <= trace.traceStart), len(lines))
+
+
+def _trace_events(process: int, traces: T.List[Trace]) -> T.Any$[] = map(
+    (def (trace, (_, line)) => {
+        "args": {},
+        "ph": "X",
+        "cat": "target",
+        "name": trace.traceMessage,
+        "tid": line,
+        "pid": process,
+        "ts": 1000000 * trace.traceStart,
+        "dur": 1000000 * (trace.traceEnd - trace.traceStart),
+    }),
+    in_order,
+    lines,
+) where:
+    in_order = sorted(traces, key=.traceStart)
+    lines = scan((def ((ends, _), trace) => _allocate(ends, trace)), in_order, ((), 0)) |> .$[1:]
+
+
+def _as_trace(profile: T.List[ProfileEntry]) -> str =
+    _json_lines(
+        *_trace_events(0, [trace._replace(traceMessage=e.prfName) for e in last for trace in e.prfTraces])
+        :: _trace_events(1, [trace for e in last for trace in e.prfTraces])
+    ) where:
+        last = _last_run(profile)
+
+
+def _longest(xs: (float; str)$[]) -> str = max(xs, default=None) |> found => (
+    "0s" if found is None else f"{showDuration(found[0])} ({found[1]})"
+)
+
+
+def _time(traces: Trace$[]) -> float = sum(trace.traceEnd - trace.traceStart for trace in traces)
+
+
+def _summary(profile: T.List[ProfileEntry]) -> T.List[str] =
+    """What a build did, in a few sentences."""
+    [
+        f"* This database has tracked {max((e.prfChanged for e in profile), default=0) + 1} runs.",
+        f"* There are {len(profile)} rules ({len(last)} rebuilt in the last run).",
+        f"* Building required {len(traces)} traced commands ({len(last_traces)} in the last run).",
+        f"* The total (unparallelised) time is {showDuration(sum(e.prfExecution for e in profile))} of which "
+        + f"{showDuration(_time(traces))} is traced commands.",
+        f"* The longest rule takes {_longest((e.prfExecution, e.prfName) for e in profile)}, and the longest traced "
+        + f"command takes {_longest((t.traceEnd - t.traceStart, t.traceMessage) for t in traces)}.",
+        f"* Last run gave an average parallelism of {_time(last_traces) / end if end else 0:.2f} times over "
+        + f"{showDuration(end)}.",
+    ] where:
+        last = _last_run(profile)
+        traces = [trace for e in profile for trace in e.prfTraces]
+        last_traces = [trace for e in last for trace in e.prfTraces]
+        end = max((trace.traceEnd for trace in last_traces), default=0.0)
+
+
+def _write(path: str, text: str) -> (;):
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(text)
+    return ()
+
+
+def writeProfile(path: str, results: T.Dict[Entry, Result]) -> IO[Unit] =
+    """
+    writeProfile :: FilePath -> Database -> IO ()
+    -- as JSON, as a .trace file (for chrome://tracing or Perfetto), or, for
+    --  anything else, as a summary (on the standard output for "-")
+    """
+    IO(() => _write_profile(path, takeExtension(path), profileOf(results)))
+
+
+case def _write_profile:
+    type(path: str, extension: str, profile: T.List[ProfileEntry]) -> Unit
+    case(path, ".json", profile) = _write(path, _as_json(profile))
+    case(path, ".trace", profile) = _write(path, _as_trace(profile))
+    case("-", _, profile) = print("\n".join(_summary(profile))) |> _ => ()
+    case(path, _, profile) = _write(path, "\n".join([*_summary(profile), ""]))
+
+
+__all__ = [
+    "ProfileEntry",
+    "profileOf",
+    "writeProfile",
+]

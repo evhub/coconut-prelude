@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe27ad3a5
+# __coconut_hash__ = 0xb33e160e
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Runner: running properties, and shrinking what fails.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -667,7 +667,7 @@ def _checked_group(config: RunnerConfig, group: Group) -> bool:  #276 (line in C
                 for i, progress in unIO(readIORef(running)).items()),  #291 (line in Coconut source)
             renderSummary(display.paint, unIO(readIORef(summary))) + "\n"])  #293 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(live, None, {"str": lambda: str})  #288 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(live, None, lambda: {"str": lambda: str})  #288 (line in Coconut source)
 
 
     def update(i: int, progress: Report[Progress]) -> None:  #296 (line in Coconut source)
@@ -676,14 +676,14 @@ def _checked_group(config: RunnerConfig, group: Group) -> bool:  #276 (line in C
                 unIO(modifyIORef(running, lambda d: {**d, i: progress}))  #299 (line in Coconut source)
             display.draw(None, live)  #300 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(update, None, {"int": lambda: int, "Report": lambda: Report, "Progress": lambda: Progress})  #296 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(update, None, lambda: {"int": lambda: int, "Report": lambda: Report, "Progress": lambda: Progress})  #296 (line in Coconut source)
 
 
     def changed(change: Summary) -> None:  #302 (line in Coconut source)
         with display.lock:  #303 (line in Coconut source)
             unIO(modifyIORef(summary, (lambda old: (mappend)(old, change))))  #304 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changed, None, {"Summary": lambda: Summary})  #302 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changed, None, lambda: {"Summary": lambda: Summary})  #302 (line in Coconut source)
 
 
     def check_one(item: (_coconut.typing.Tuple[int, (_coconut.typing.Tuple[PropertyName, Property])])) -> Result:  #306 (line in Coconut source)
@@ -697,7 +697,7 @@ def _checked_group(config: RunnerConfig, group: Group) -> bool:  #276 (line in C
             None if is_quiet and report.reportStatus == OK() else renderResult(display.paint, name, report), live, True)  #314 (line in Coconut source)
         return report.reportStatus  #316 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check_one, None, {"_coconut": lambda: _coconut, "int": lambda: int, "PropertyName": lambda: PropertyName, "Property": lambda: Property, "Result": lambda: Result})  #306 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check_one, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "PropertyName": lambda: PropertyName, "Property": lambda: Property, "Result": lambda: Result})  #306 (line in Coconut source)
 
 
     _sys.stdout.write(f"━━━ {group.groupName} ━━━\n")  #318 (line in Coconut source)

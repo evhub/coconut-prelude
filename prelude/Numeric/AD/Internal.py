@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x710d3b48
+# __coconut_hash__ = 0x1c571dfb
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Numeric/AD/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ numbers that work out derivatives. (Haskell uses types to tell them apart.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1213,7 +1213,7 @@ else:  #358 (line in Coconut source)
                         if totals[i] is not None:  #368 (line in Coconut source)
                             consume((_add_to(totals, j, totals[i] * partial) for j, partial in y.tape[i]))  #369 (line in Coconut source)
 
-                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(contribute, None, {"int": lambda: int})  #367 (line in Coconut source)
+                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(contribute, None, lambda: {"int": lambda: int})  #367 (line in Coconut source)
 
 
                     consume(map(contribute, range(y.place, len(xs) - 1, -1)))  #371 (line in Coconut source)
@@ -1388,7 +1388,7 @@ def towers(xss: T.List[T.List[T.Any]]) -> (_coconut.typing.Tuple[int, T.List[T.A
         entry.degree = len(xs) - 1  # NOQA (setting the fields of a new object)  #485 (line in Coconut source)
         return Tower(xs[0], tape, tape.add(entry), level)  #486 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(variable, None, {"T": lambda: T, "Tower": lambda: Tower})  #483 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(variable, None, lambda: {"T": lambda: T, "Tower": lambda: Tower})  #483 (line in Coconut source)
 
 
     return (level, list(map(variable, xss)))  #488 (line in Coconut source)
@@ -1438,7 +1438,7 @@ else:  #491 (line in Coconut source)
                         y.tape.extend(n)  #496 (line in Coconut source)
                         return y.entry.known[n]  #497 (line in Coconut source)
 
-                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivative, None, {"int": lambda: int, "T": lambda: T})  #495 (line in Coconut source)
+                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivative, None, lambda: {"int": lambda: int, "T": lambda: T})  #495 (line in Coconut source)
 
 
                     return map(derivative, count() if y.entry.degree == _math.inf else range(int(y.entry.degree) + 1))  #499 (line in Coconut source)

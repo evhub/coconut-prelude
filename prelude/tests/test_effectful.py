@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3fb1fef8
+# __coconut_hash__ = 0x13374ba0
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_effectful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -361,7 +361,7 @@ def test_operations_are_actions() -> None:  #113 (line in Coconut source)
     @_coconut_tco  #125 (line in Coconut source)
     def _coconut_lambda_0(exc: KeyError):  #125 (line in Coconut source)
         return _coconut_tail_call_of(pure)("caught")  #125 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"KeyError": lambda: KeyError})  #125 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"KeyError": lambda: KeyError})  #125 (line in Coconut source)
 
 
 
@@ -396,7 +396,7 @@ def test_interpose() -> None:  #141 (line in Coconut source)
         return send(op)  #147 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"FileSystem": lambda: FileSystem, "T": lambda: T, "Eff": lambda: Eff})  #144 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"FileSystem": lambda: FileSystem, "T": lambda: T, "Eff": lambda: Eff})  #144 (line in Coconut source)
 
 
     assert (  #149 (line in Coconut source)
@@ -413,7 +413,7 @@ def test_interpose() -> None:  #141 (line in Coconut source)
     def counted(op: FileSystem[T.Any]) -> Eff[T.Any]:  #159 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), send(op))  #159 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, {"FileSystem": lambda: FileSystem, "T": lambda: T, "Eff": lambda: Eff})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"FileSystem": lambda: FileSystem, "T": lambda: T, "Eff": lambda: Eff})  #159 (line in Coconut source)
 
 
     assert (  #160 (line in Coconut source)
@@ -536,7 +536,7 @@ def test_state() -> None:  #224 (line in Coconut source)
         return pure((y, z))  #232 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"Eff": lambda: Eff, "_coconut": lambda: _coconut, "int": lambda: int})  #225 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "_coconut": lambda: _coconut, "int": lambda: int})  #225 (line in Coconut source)
 
 
     assert runPureEff(runState(1, program())) == ((4, -7), 7)  #234 (line in Coconut source)
@@ -615,7 +615,7 @@ def test_error_types() -> None:  #267 (line in Coconut source)
             , str)  #271 (line in Coconut source)
             , int))  #272 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, {"T": lambda: T})  #268 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, lambda: {"T": lambda: T})  #268 (line in Coconut source)
 
 
     assert nested("a") == Right(Left("a"))  #276 (line in Coconut source)
@@ -641,7 +641,7 @@ def test_exceptions() -> None:  #289 (line in Coconut source)
     @_coconut_tco  #291 (line in Coconut source)
     def _coconut_lambda_1(exc: ValueError):  #291 (line in Coconut source)
         return _coconut_tail_call_of(pure)(str(exc))  #291 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"ValueError": lambda: ValueError})  #291 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"ValueError": lambda: ValueError})  #291 (line in Coconut source)
 
 # an error unwinds through finalizers, as an exception does
 
@@ -656,7 +656,7 @@ def test_exceptions() -> None:  #289 (line in Coconut source)
     assert unIO(runEff(order)) == ["in", "use", "out"]  #300 (line in Coconut source)
     def _coconut_lambda_2(exc: ValueError):  #301 (line in Coconut source)
         return get  #301 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"ValueError": lambda: ValueError})  #301 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"ValueError": lambda: ValueError})  #301 (line in Coconut source)
 
 
 
@@ -676,7 +676,7 @@ def test_unlift() -> None:  #305 (line in Coconut source)
         return get  #311 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"Eff": lambda: Eff, "int": lambda: int})  #306 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "int": lambda: int})  #306 (line in Coconut source)
 
 
     assert unIO(runEff(evalState(1, program()))) == 2  #313 (line in Coconut source)
@@ -723,7 +723,7 @@ def test_labeled() -> None:  #340 (line in Coconut source)
         return labeled("b", modify(_coconut_complex_partial(_coconut.operator.add, {1: a}, 2, ())))  #346 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"Eff": lambda: Eff, "Unit": lambda: Unit})  #341 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "Unit": lambda: Unit})  #341 (line in Coconut source)
 
 
     assert ((runPureEff)((LS.runState)("b", 0, (LS.execState)("a", 1, program())))) == (2, 12)  #348 (line in Coconut source)
@@ -780,13 +780,13 @@ def test_provider() -> None:  #373 (line in Coconut source)
         return provideWith_(Write, "out.txt", (_coconut_op_U3e_U3e_U3e)(Line("good"), Line("bye")))  #377 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"Eff": lambda: Eff, "Unit": lambda: Unit})  #374 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "Unit": lambda: Unit})  #374 (line in Coconut source)
 
 
     def runWrite(path: str) -> _coconut.typing.Callable[[Eff[T.Any]], Eff[T.Any]]:  #379 (line in Coconut source)
         return _coconut_lambda_partial(interpret_, Write, lambda op: modify(_coconut_lambda_partial(insertWith, lambda new, old: old + new, path, [op.text,])))  #380 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWrite, None, {"str": lambda: str, "_coconut": lambda: _coconut, "Eff": lambda: Eff, "T": lambda: T})  #379 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWrite, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "Eff": lambda: Eff, "T": lambda: T})  #379 (line in Coconut source)
 
 
     adjusted = (interpose)(  #382 (line in Coconut source)

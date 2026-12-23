@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3943e4ee
+# __coconut_hash__ = 0xd1ded20b
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_handles.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -194,7 +194,7 @@ def test_seeking(tmp_path: T.Any) -> None:  #80 (line in Coconut source)
         return IO.__pure__([size, world, w, o, pos, eof, rest, at_end])  #99 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_around, None, {"T": lambda: T, "IO": lambda: IO})  #84 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_around, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #84 (line in Coconut source)
 
 
     expected = [12, "world", "w", "o", 6, False, "world\n", True]  #101 (line in Coconut source)
@@ -258,7 +258,7 @@ def test_buffering(tmp_path: T.Any) -> None:  #135 (line in Coconut source)
         return IO.__pure__([default, blocked, lined >= 4, unbuffered, mode])  #151 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizes, None, {"T": lambda: T, "IO": lambda: IO})  #138 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizes, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #138 (line in Coconut source)
 
 
     assert unIO(withFile(path, WriteMode(), sizes)) == [BlockBuffering(nothing), 0, True, 7, NoBuffering()]  #153 (line in Coconut source)
@@ -275,7 +275,7 @@ def test_encodings(tmp_path: T.Any) -> None:  #156 (line in Coconut source)
         unIO(withFile(path, WriteMode(), lambda h: hSetEncoding(h, encoding).__bind__(lambda _: hPutStr(h, "é"))))  #160 (line in Coconut source)
         return _coconut_tail_call_of(unIO)(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore  #161 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_as, None, {"TextEncoding": lambda: TextEncoding, "bytes": lambda: bytes})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_as, None, lambda: {"TextEncoding": lambda: TextEncoding, "bytes": lambda: bytes})  #159 (line in Coconut source)
 
 
     assert [write_as(enc) for enc in (utf8, latin1, utf16le, utf8_bom)] == [  #163 (line in Coconut source)
@@ -301,14 +301,14 @@ def test_newlines_and_binary_mode(tmp_path: T.Any) -> None:  #176 (line in Cocon
         unIO(withFile(path, WriteMode(), lambda h: hSetNewlineMode(h, mode).__bind__(lambda _: hPutStr(h, "a\nb"))))  #180 (line in Coconut source)
         return _coconut_tail_call_of(unIO)(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore  #181 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_with, None, {"NewlineMode": lambda: NewlineMode, "bytes": lambda: bytes})  #179 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_with, None, lambda: {"NewlineMode": lambda: NewlineMode, "bytes": lambda: bytes})  #179 (line in Coconut source)
 
 
     @_coconut_tco  #183 (line in Coconut source)
     def read_with(setup: _coconut.typing.Callable[[T.Any], IO[Unit]]) -> str:  #183 (line in Coconut source)
         return _coconut_tail_call_of(unIO)(withFile(path, ReadMode(), lambda h: setup(h).__bind__(lambda _: hGetContents(h))))  #184 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_with, None, {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit, "str": lambda: str})  #183 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_with, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit, "str": lambda: str})  #183 (line in Coconut source)
 
 
     assert write_with(noNewlineTranslation) == b"a\nb"  #186 (line in Coconut source)
@@ -367,7 +367,7 @@ def test_pipes_can_be_looked_ahead() -> None:  #207 (line in Coconut source)
             [nothing_yet, still_nothing, ready, ab, ready2, eof, c, cd, done, newline, blank, r_, rest, end])  #233 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, {"IO": lambda: IO, "T": lambda: T})  #211 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #211 (line in Coconut source)
 
 
     assert unIO(talk()) == [False, False, True, "ab", True, False, "c", "cd", False, "\n", "", "r", "est", True]  #236 (line in Coconut source)

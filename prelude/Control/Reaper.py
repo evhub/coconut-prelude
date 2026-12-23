@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef5831ce
+# __coconut_hash__ = 0x8ecd136e
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/Control/Reaper.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ through every once in a while, for as long as there's anything in it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -319,7 +319,7 @@ def _reaper(  #83 (line in Coconut source)
                 (lambda tid: writeIORef(thread, Just(tid)))))),  #92 (line in Coconut source)
             ident))  #94 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_add_0, None, {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #88 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_add_0, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #88 (line in Coconut source)
 
 
     @_coconut_tco  #96 (line in Coconut source)
@@ -327,7 +327,7 @@ def _reaper(  #83 (line in Coconut source)
         return _coconut_tail_call_of((bind))(atomicModifyIORef(state, lambda before: (fmap(func, before), before)),  #97 (line in Coconut source)
             (lambda before: IO.__pure__(_coconut_where_workload_of_0(fmap(func, before)))))  #98 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_modify_0, None, {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO})  #96 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_modify_0, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO})  #96 (line in Coconut source)
 
 
     _coconut_where_stop_0 = atomicModifyIORef(state, lambda before: (fmap(const(settings.reaperEmpty), before), _coconut_where_workload_of_0(before)))  #101 (line in Coconut source)
@@ -341,7 +341,7 @@ def _reaper(  #83 (line in Coconut source)
         return writeIORef(thread, nothing) if ended else _coconut_where_reap_0()  #109 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_reap_0, None, {"IO": lambda: IO, "Unit": lambda: Unit})  #104 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_reap_0, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #104 (line in Coconut source)
 
 
     _coconut_where_reaping_0 = _coconut_where_reap_0()  #111 (line in Coconut source)

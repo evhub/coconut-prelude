@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcd3f8747
+# __coconut_hash__ = 0x620ce83b
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Numeric/SpecFunctions/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ functions, and others like them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -366,7 +366,7 @@ def _uniform_expansion(a: float, mu: float) -> float:  #196 (line in Coconut sou
         t = _temme[i] + (i + 1) * before / a  #204 (line in Coconut source)
         return (last, t, eta * total + t)  #205 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(term, None, {"_coconut": lambda: _coconut, "float": lambda: float, "int": lambda: int})  #202 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(term, None, lambda: {"_coconut": lambda: _coconut, "float": lambda: float, "int": lambda: int})  #202 (line in Coconut source)
 
 
     total = reduce(term, range(len(_temme) - 3, 0, -1), (_temme[-1], _temme[-2], 0.0))[2]  #207 (line in Coconut source)
@@ -672,7 +672,7 @@ def _inverse_beta(a: float, b: float, p: float) -> float:  #395 (line in Coconut
             (_math.log(height / p), _exp(a * y + (b - 1) * log1p(-x) - beta) / height) if height > 0  #412 (line in Coconut source)
             else (m_neg_inf, 0.0))  #413 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_at, None, {"float": lambda: float, "_coconut": lambda: _coconut})  #408 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_at, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut})  #408 (line in Coconut source)
 
 
     if guess < -700:  #416 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b4d5c21
+# __coconut_hash__ = 0x6a9ccbf
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_stm_lens_qc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -359,7 +359,7 @@ def test_quickcheck_passes() -> None:  #207 (line in Coconut source)
     def _coconut_lambda_0(d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]):  #211 (line in Coconut source)
         return True  #211 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #210 (line in Coconut source)
-        {"dict": lambda: dict, "str": lambda: str, "int": lambda: int, "tuple": lambda: tuple, "Maybe": lambda: Maybe, "Either": lambda: Either, "bool": lambda: bool})  #211 (line in Coconut source)
+        lambda: {"dict": lambda: dict, "str": lambda: str, "int": lambda: int, "tuple": lambda: tuple, "Maybe": lambda: Maybe, "Either": lambda: Either, "bool": lambda: bool})  #211 (line in Coconut source)
 
 
 
@@ -368,7 +368,7 @@ def test_quickcheck_passes() -> None:  #207 (line in Coconut source)
     @_coconut_tco  #213 (line in Coconut source)
     def _coconut_lambda_1(x: int):  #213 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 0), (x * 2 > x))  #213 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"int": lambda: int})  #213 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"int": lambda: int})  #213 (line in Coconut source)
 
 
 
@@ -378,7 +378,7 @@ def test_quickcheck_passes() -> None:  #207 (line in Coconut source)
         return p.getPositive > 0 and n.getNonNegative >= 0 and len(  #218 (line in Coconut source)
                         ne.getNonEmpty  #219 (line in Coconut source)
                     ) > 0  #220 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Q": lambda: Q,  #215 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Q": lambda: Q,  #215 (line in Coconut source)
                 "int": lambda: int})  #218 (line in Coconut source)
 
 
@@ -398,35 +398,35 @@ def test_quickcheck_shrinks() -> None:  #229 (line in Coconut source)
     def prop_lt(x: int, y: int) -> bool:  #230 (line in Coconut source)
         return x < 50 or y < 7  #230 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_lt, None, {"int": lambda: int, "bool": lambda: bool})  #230 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_lt, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #230 (line in Coconut source)
 
 
     assert failure(prop_lt, quiet._replace(maxSuccess=1000)).failingTestCase == ["50", "7"]  #231 (line in Coconut source)
 
     def _coconut_lambda_3(xs: list[int]):  #233 (line in Coconut source)
         return xs[::-1] == xs  #233 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"list": lambda: list, "int": lambda: int})  #233 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"list": lambda: list, "int": lambda: int})  #233 (line in Coconut source)
 
 
 
     assert failure((_coconut_lambda_3)).failingTestCase == ["[0,1]",]  #233 (line in Coconut source)
     def _coconut_lambda_4(s: str):  #234 (line in Coconut source)
         return len(s) < 3  #234 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"str": lambda: str})  #234 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"str": lambda: str})  #234 (line in Coconut source)
 
 
 
     assert failure((_coconut_lambda_4)).failingTestCase == ['"aaa"',]  #234 (line in Coconut source)
     def _coconut_lambda_5(x: int):  #235 (line in Coconut source)
         return x < 30  #235 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"int": lambda: int})  #235 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"int": lambda: int})  #235 (line in Coconut source)
 
 
 
     assert failure(Q.conjoin([True, (_coconut_lambda_5)])).failingTestCase == ["30",]  #235 (line in Coconut source)
     def _coconut_lambda_6(p: Point):  #236 (line in Coconut source)
         return p.x < 5 or p.y < 3  #236 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"Point": lambda: Point})  #236 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"Point": lambda: Point})  #236 (line in Coconut source)
 
 
 
@@ -434,7 +434,7 @@ def test_quickcheck_shrinks() -> None:  #229 (line in Coconut source)
     @_coconut_tco  #237 (line in Coconut source)
     def _coconut_lambda_7(xs: list[int]):  #237 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3d))(sorted(xs), xs)  #237 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, {"list": lambda: list, "int": lambda: int})  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"list": lambda: list, "int": lambda: int})  #237 (line in Coconut source)
 
 
 
@@ -449,7 +449,7 @@ def test_quickcheck_exceptions_and_discards() -> None:  #241 (line in Coconut so
     def prop_raises(x: int) -> None:  #242 (line in Coconut source)
         assert abs(x) < 5, "too big"  #243 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_raises, None, {"int": lambda: int})  #242 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_raises, None, lambda: {"int": lambda: int})  #242 (line in Coconut source)
 
 
     failed = failure(prop_raises)  #245 (line in Coconut source)
@@ -459,7 +459,7 @@ def test_quickcheck_exceptions_and_discards() -> None:  #241 (line in Coconut so
     @_coconut_tco  #249 (line in Coconut source)
     def _coconut_lambda_8(x: int):  #249 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 1000), True)  #249 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, {"int": lambda: int})  #249 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"int": lambda: int})  #249 (line in Coconut source)
 
 
 
@@ -468,7 +468,7 @@ def test_quickcheck_exceptions_and_discards() -> None:  #241 (line in Coconut so
     with pytest.raises(AssertionError, match="Falsified"):  #251 (line in Coconut source)
         def _coconut_lambda_9(x: int):  #252 (line in Coconut source)
             return x < 10  #252 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, {"int": lambda: int})  #252 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, lambda: {"int": lambda: int})  #252 (line in Coconut source)
 
 
 
@@ -482,7 +482,7 @@ def test_quickcheck_labels_and_generators() -> None:  #255 (line in Coconut sour
     @_coconut_tco  #256 (line in Coconut source)
     def _coconut_lambda_10(xs: list[int]):  #256 (line in Coconut source)
         return _coconut_tail_call_of(Q.classify)(not xs, "empty", Q.label("lists", True))  #256 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, {"list": lambda: list, "int": lambda: int})  #256 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"list": lambda: list, "int": lambda: int})  #256 (line in Coconut source)
 
 
 

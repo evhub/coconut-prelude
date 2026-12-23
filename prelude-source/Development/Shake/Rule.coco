@@ -1,0 +1,98 @@
+"""
+Development.Shake.Rule: new kinds of rules, for things that aren't files.
+
+A key is a data type whose base class says what its values are, as in
+data Package(name: str) from RuleResult[str]. addBuiltinRule says what to do for
+one that's needed (which can depend on rules that addUserRule adds), and
+apply1 needs one.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit, Maybe
+from prelude.Data.Binary import decode, encode
+from prelude.Development.Shake.Internal.Core import BinaryOp, Rules, RunMode, RunResult, addBuiltinRuleAt, ruleLocation
+from prelude.Development.Shake.Internal.Monad import Action
+from prelude.Development.Shake.Internal.Action import (
+    lintTrackAllow,
+    lintTrackRead,
+    lintTrackWrite,
+)  # NOQA (re-exported)
+from prelude.Development.Shake.Internal.Core import (
+    ChangedNothing,
+    ChangedRecomputeDiff,
+    ChangedRecomputeSame,
+    ChangedStore,
+    RuleResult,
+    RunChanged,
+    RunDependenciesChanged,
+    RunDependenciesSame,
+    \apply,
+    addUserRule,
+    apply1,
+    getUserRuleList,
+    getUserRuleMaybe,
+    getUserRuleOne,
+    noIdentity,
+    noLint,
+)  # NOQA (re-exported)
+from prelude.Development.Shake.Internal.History import (
+    historyIsEnabled,
+    historyLoad,
+    historySave,
+)  # NOQA (re-exported)
+
+
+#: type BuiltinLint key value = key -> value -> IO (Maybe String)
+#: -- whether a value is still right: if not, what it is now
+type BuiltinLint = (T.Any, T.Any) -> IO[Maybe[str]]
+
+#: type BuiltinIdentity key value = key -> value -> Maybe ByteString
+#: -- something that's different for different values, if they can be shared
+type BuiltinIdentity = (T.Any, T.Any) -> Maybe[bytes]
+
+#: type BuiltinRun key value = key -> Maybe ByteString -> RunMode -> Action (RunResult value)
+#: -- what to do, given what the last RunResult's runStore was, and whether what
+#: --  the rule depended on has changed
+type BuiltinRun = (T.Any, Maybe[bytes], RunMode) -> Action[RunResult[T.Any]]
+
+
+def addBuiltinRule(tp: type, lint: BuiltinLint, identity: BuiltinIdentity, run: BuiltinRun) -> Rules[Unit] =
+    """
+    addBuiltinRule :: (RuleResult key ~ value, ShakeValue key, ...) => BuiltinLint key value -> BuiltinIdentity key value -> BuiltinRun key value -> Rules ()
+    -- what to do for keys of type tp
+    """
+    addBuiltinRuleAt(ruleLocation(), tp, BinaryOp(encode, decode$(tp)), lint, identity, run)
+
+
+__all__ = [
+    "BuiltinLint",
+    "BuiltinIdentity",
+    "BuiltinRun",
+    "addBuiltinRule",
+    "RunMode",
+    "RunResult",
+    "lintTrackAllow",
+    "lintTrackRead",
+    "lintTrackWrite",
+    "ChangedNothing",
+    "ChangedRecomputeDiff",
+    "ChangedRecomputeSame",
+    "ChangedStore",
+    "RuleResult",
+    "RunChanged",
+    "RunDependenciesChanged",
+    "RunDependenciesSame",
+    "apply",
+    "addUserRule",
+    "apply1",
+    "getUserRuleList",
+    "getUserRuleMaybe",
+    "getUserRuleOne",
+    "noIdentity",
+    "noLint",
+    "historyIsEnabled",
+    "historyLoad",
+    "historySave",
+]

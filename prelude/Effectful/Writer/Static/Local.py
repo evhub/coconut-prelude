@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a24fecd
+# __coconut_hash__ = 0xc1d0292f
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Effectful/Writer/Static/Local.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ for collecting values of a monoid.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -166,7 +166,7 @@ def listen(m: Action[_coconut_typevar_A_1]) -> Eff[(_coconut.typing.Tuple[_cocon
             runIn(env, tell(all_told))  #55 (line in Coconut source)
         return (result, all_told)  #56 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(listening, None, {"Env": lambda: Env, "T": lambda: T})  #48 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(listening, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #48 (line in Coconut source)
 
 
     return _coconut_tail_call_of(Eff)(listening)  #58 (line in Coconut source)

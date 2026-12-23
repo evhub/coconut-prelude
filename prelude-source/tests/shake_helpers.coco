@@ -1,0 +1,86 @@
+"""What the tests of Development.Shake share: building in a temporary directory."""
+
+import os
+import time
+import typing as T
+
+from prelude.base.foldable import sequence_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Development.Shake import (
+    Action, Rules, liftIO, shakeArgs, shakeOptions
+)
+from prelude.Development.Shake.Internal.Options import ShakeOptions
+from prelude.System.Environment import withArgs
+
+from prelude.tests.helpers import raised
+
+
+_times = iter(count(time.time_ns() - 10**12, 10**9))
+
+
+def write(path: str, text: str) -> None:
+    """Writes a file, whose time is never the same as before."""
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w") as file:
+        file.write(text)
+    now = next(_times)
+    os.utime(path, ns=(now, now))
+
+
+def append(path: str, text: str) -> None =
+    write(path, (read(path) if os.path.exists(path) else "") + text)
+
+
+def read(path: str) -> str:
+    with open(path) as file:
+        return file.read()
+
+
+def do_io(thunk: () -> T.Any) -> Action[T.Any] =
+    """What a function does, in a rule."""
+    liftIO(IO(thunk))
+
+
+def log(text: str) -> Action[Unit] =
+    """Adds to a file, to say that something ran."""
+    do_io(() => _log(text))
+
+
+def _log(text: str) -> (;):
+    with open("log", "a") as file:
+        file.write(text)
+    return ()
+
+
+def logged() -> str:
+    """What has been logged since the last time."""
+    text = read("log") if os.path.exists("log") else ""
+    if text:
+        os.remove("log")
+    return text
+
+
+def attempt(rules: Rules[T.Any], *args: str, opts: ShakeOptions = shakeOptions) -> (BaseException?; T.List[str]):
+    """What a build program with these arguments raises, and its messages."""
+    messages: T.List[str] = []
+    quiet = opts._replace(shakeOutput=((_, msg) => IO(() => messages.append(msg) ?? ())))
+    return (raised(() => unIO(withArgs(["--exception", *args], shakeArgs(quiet, rules)))), messages)
+
+
+def build(rules: Rules[T.Any], *args: str, opts: ShakeOptions = shakeOptions) -> T.List[str]:
+    """Runs a build program, and gives its messages."""
+    error, messages = attempt(rules, *args, opts=opts)
+    if error is not None:
+        raise error
+    return messages
+
+
+def crash(rules: Rules[T.Any], *args: str, opts: ShakeOptions = shakeOptions) -> str =
+    """What a build that fails says."""
+    str(attempt(rules, *args, opts=opts)[0])
+
+
+def all_of(*rules: Rules[T.Any]) -> Rules[Unit] = sequence_(rules)

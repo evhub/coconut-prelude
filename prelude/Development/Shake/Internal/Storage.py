@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x6ab94f67
+
+# Compiled with Coconut version 3.4.0-post_dev27
+# This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Storage.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Development.Shake.Internal.Storage: the file of what was built, a log with a
+record for each result, so that what was finished is kept even if the build is
+interrupted. The last record of each key counts, and the file is written again
+when most of its records don't.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import json as _json  #8 (line in Coconut source)
+import os as _os  #9 (line in Coconut source)
+import struct as _struct  #10 (line in Coconut source)
+if TYPE_CHECKING:  #11 (line in Coconut source)
+    import typing as T  #11 (line in Coconut source)
+else:  #11 (line in Coconut source)
+    try:  #11 (line in Coconut source)
+        T = _coconut.typing  #11 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #11 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #11 (line in Coconut source)
+
+from prelude.base.io import IO  #13 (line in Coconut source)
+from prelude.base.types import Unit  #14 (line in Coconut source)
+from prelude.base.types import error  #14 (line in Coconut source)
+
+
+class Record(_coconut.typing.NamedTuple("Record", [("key", 'int'), ("kind", 'int'), ("encoded", 'bytes'), ("store", 'bytes'), ("built", 'int'), ("changed", 'int'), ("execution", 'float'), ("depends", 'T.Tuple[T.Tuple[int, ...], ...]'), ("traces", 'T.Tuple[(_coconut.typing.Tuple[str, float, float]), ...]')])):  #17 (line in Coconut source)
+    """What's kept of a result: numbers for its key and the kind of rule, and both of them as bytes."""  #28 (line in Coconut source)
+
+
+# the key, the kind, when it was built and changed, how long it took, and the sizes of what follows:
+    __slots__ = ()  #17 (line in Coconut source)
+    _coconut_is_data = True  #17 (line in Coconut source)
+    __match_args__ = ('key', 'kind', 'encoded', 'store', 'built', 'changed', 'execution', 'depends', 'traces')  #17 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
+    def __eq__(self, other):  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+    def __hash__(self):  #17 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
+    if not TYPE_CHECKING:  #17 (line in Coconut source)
+        key: int  #17 (line in Coconut source)
+        kind: int  #17 (line in Coconut source)
+        encoded: bytes  #17 (line in Coconut source)
+        store: bytes  #17 (line in Coconut source)
+        built: int  #17 (line in Coconut source)
+        changed: int  #17 (line in Coconut source)
+        execution: float  #17 (line in Coconut source)
+        depends: T.Tuple[T.Tuple[int, ...], ...]  #17 (line in Coconut source)
+        traces: T.Tuple[(_coconut.typing.Tuple[str, float, float]), ...]  #17 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key, kind, encoded, store, built, changed, execution, depends, traces,) = _coconut.data_field_getters(9)  #17 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key', 'kind', 'encoded', 'store', 'built', 'changed', 'execution', 'depends', 'traces'))  #17 (line in Coconut source)
+
+_fixed = _struct.Struct("<IIIIdIIII")  #32 (line in Coconut source)
+_size = _struct.Struct("<I")  #33 (line in Coconut source)
+
+
+def _encode(r: Record) -> bytes:  #36 (line in Coconut source)
+    _coconut_where_counts_0 = [n for group in r.depends for n in (len(group), *group)]  #37 (line in Coconut source)
+    _coconut_where_traces_0 = _json.dumps(r.traces).encode("utf-8") if r.traces else b""  #38 (line in Coconut source)
+    _coconut_where_body_0 = b"".join([  #39 (line in Coconut source)
+        _fixed.pack(  #40 (line in Coconut source)
+            r.key, r.kind, r.built, r.changed, r.execution, len(r.encoded), len(r.store), len(_coconut_where_counts_0), len(_coconut_where_traces_0)),  #41 (line in Coconut source)
+        r.encoded,  #43 (line in Coconut source)
+        r.store,  #44 (line in Coconut source)
+        _struct.pack(f"<{len(_coconut_where_counts_0)}I", *_coconut_where_counts_0), _coconut_where_traces_0])  #45 (line in Coconut source)
+
+
+    return _size.pack(len(_coconut_where_body_0)) + _coconut_where_body_0  #36 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encode)  #36 (line in Coconut source)
+
+
+def _group(counts: T.Tuple[int, ...]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Tuple[int, ...], T.Tuple[int, ...]])]:  #50 (line in Coconut source)
+# (the groups are one after another, with the size of each before it)
+    return (counts[1:counts[0] + 1], counts[counts[0] + 1:]) if counts else None  #52 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_group)  #50 (line in Coconut source)
+
+
+def _decode(body: bytes) -> Record:  #55 (line in Coconut source)
+    _coconut_where_fixed_0 = _fixed.size  #59 (line in Coconut source)
+    _coconut_where_key_0, _coconut_where_kind_0, _coconut_where_built_0, _coconut_where_changed_0, _coconut_where_execution_0, *_coconut_where_sizes_0 = _fixed.unpack_from(body)  #60 (line in Coconut source)
+    _coconut_where_keys_0 = _coconut_where_fixed_0 + _coconut_where_sizes_0[0]  #61 (line in Coconut source)
+    _coconut_where_stores_0 = _coconut_where_keys_0 + _coconut_where_sizes_0[1]  #62 (line in Coconut source)
+    _coconut_where_counts_1 = _struct.unpack_from(f"<{_coconut_where_sizes_0[2]}I", body, _coconut_where_stores_0)  #63 (line in Coconut source)
+    _coconut_where_traces_1 = tuple(map(tuple, _json.loads(body[_coconut_where_stores_0 + 4 * _coconut_where_sizes_0[2]:]))) if _coconut_where_sizes_0[3] else ()  #64 (line in Coconut source)
+
+
+    return Record(  #56 (line in Coconut source)
+        _coconut_where_key_0, _coconut_where_kind_0, body[_coconut_where_fixed_0:_coconut_where_keys_0], body[_coconut_where_keys_0:_coconut_where_stores_0], _coconut_where_built_0, _coconut_where_changed_0, _coconut_where_execution_0, tuple(unfold(_group, _coconut_where_counts_1)), _coconut_where_traces_1)  #57 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #55 (line in Coconut source)
+
+
+def _record(data: bytes, start: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, Record]), int])]:  #67 (line in Coconut source)
+# (the record at start, and where it ends; one that was cut off is the last thing in the file)
+    body = start + _size.size  #69 (line in Coconut source)
+    if body > len(data) or (end := body + _size.unpack_from(data, start)[0]) > len(data):  #70 (line in Coconut source)
+        return None  #71 (line in Coconut source)
+    return ((end, _decode(data[body:end])), end)  #72 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_record)  #67 (line in Coconut source)
+
+
+class Storage(_coconut.typing.NamedTuple("Storage", [("records", 'T.List[Record]'), ("kinds", 'T.List[str]'), ("file", 'T.BinaryIO'), ("lock", '_coconut.typing.Optional[T.BinaryIO]'), ("note", 'str')])):  #75 (line in Coconut source)
+    """The open file, with what was in it, the names of the kinds of rules, and anything to say about it."""  #76 (line in Coconut source)
+
+
+    __slots__ = ()  #75 (line in Coconut source)
+    _coconut_is_data = True  #75 (line in Coconut source)
+    __match_args__ = ('records', 'kinds', 'file', 'lock', 'note')  #75 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #75 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #75 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #75 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #75 (line in Coconut source)
+    def __eq__(self, other):  #75 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #75 (line in Coconut source)
+    def __hash__(self):  #75 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #75 (line in Coconut source)
+    if not TYPE_CHECKING:  #75 (line in Coconut source)
+        records: T.List[Record]  #75 (line in Coconut source)
+        kinds: T.List[str]  #75 (line in Coconut source)
+        file: T.BinaryIO  #75 (line in Coconut source)
+        lock: _coconut.typing.Optional[T.BinaryIO]  #75 (line in Coconut source)
+        note: str  #75 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #75 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #75 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #75 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #75 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #75 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (records, kinds, file, lock, note,) = _coconut.data_field_getters(5)  #75 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #75 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('records', 'kinds', 'file', 'lock', 'note'))  #75 (line in Coconut source)
+
+def _header(version: str, kinds: _coconut.typing.Sequence[str]) -> bytes:  #79 (line in Coconut source)
+    return _json.dumps(["shake-1", version, list(kinds)]).encode("utf-8") + b"\n"  #80 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_header)  #79 (line in Coconut source)
+
+
+def _parsed(data: bytes) -> _coconut.typing.Optional[(_coconut.typing.Tuple[str, T.List[str], int])]:  #83 (line in Coconut source)
+# (the version, the kinds of rules, and where the records start)
+    line, newline, _ = data.partition(b"\n")  #85 (line in Coconut source)
+    if not newline or not line.startswith(b'["shake-1", '):  #86 (line in Coconut source)
+        return None  #87 (line in Coconut source)
+    _, version, kinds = _json.loads(line)  #88 (line in Coconut source)
+    return (version, kinds, len(line) + 1)  #89 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #83 (line in Coconut source)
+
+
+def _read(path: str) -> bytes:  #92 (line in Coconut source)
+    if not _os.path.exists(path):  #93 (line in Coconut source)
+        return b""  #94 (line in Coconut source)
+    with open(path, "rb") as file:  #95 (line in Coconut source)
+        return file.read()  #96 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #92 (line in Coconut source)
+
+
+@_coconut_tco  #99 (line in Coconut source)
+def _lock(path: str) -> _coconut.typing.Optional[T.BinaryIO]:  #99 (line in Coconut source)
+    if _os.name == "nt":  #100 (line in Coconut source)
+        return None  #101 (line in Coconut source)
+    import fcntl  #102 (line in Coconut source)
+    file = open(path, "wb")  #103 (line in Coconut source)
+    try:  #104 (line in Coconut source)
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)  #105 (line in Coconut source)
+        return file  #106 (line in Coconut source)
+    except OSError:  #107 (line in Coconut source)
+        file.close()  #108 (line in Coconut source)
+        return _coconut_tail_call_of(error)(  #109 (line in Coconut source)
+            f"Shake failed to acquire a file lock on {path}\nThis usually means that another build is using the "  #110 (line in Coconut source)
+            + "same shakeFiles directory.")  #111 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lock)  #99 (line in Coconut source)
+
+
+def _open(directory: str, version: _coconut.typing.Optional[str], kinds: _coconut.typing.Sequence[str]) -> Storage:  #115 (line in Coconut source)
+    path = _os.path.join(directory, ".shake.database")  #116 (line in Coconut source)
+    _os.makedirs(directory, exist_ok=True)  #117 (line in Coconut source)
+    lock = _lock(_os.path.join(directory, ".shake.lock"))  #118 (line in Coconut source)
+    data = _read(path)  #119 (line in Coconut source)
+    parsed = _parsed(data)  #120 (line in Coconut source)
+    note = (  #121 (line in Coconut source)
+        "" if not data  #122 (line in Coconut source)
+        else "The Shake database was made by something else. All rules will be rebuilt." if parsed is None  #123 (line in Coconut source)
+        else (  #124 (line in Coconut source)
+            "The version of the rules changed. All rules will be rebuilt.\n"  #125 (line in Coconut source)
+            + f"  Old version: {parsed[0]}\n  New version: {version}"  #126 (line in Coconut source)
+        ) if version is not None and parsed[0] != version  #127 (line in Coconut source)
+        else "")  #128 (line in Coconut source)
+    if parsed is None or note:  #130 (line in Coconut source)
+        return Storage([], list(kinds), _rewritten(path, version or "", kinds, []), lock, note)  #131 (line in Coconut source)
+    old_version, old_kinds, start = parsed  #132 (line in Coconut source)
+    records = list(unfold(_coconut_partial(_record, data), start))  #133 (line in Coconut source)
+# (the last record of each key, in the order that they were written)
+    latest = [records[i][1] for i in sorted({r.key: i for i, (_, r) in enumerate(records)}.values())]  #135 (line in Coconut source)
+# (new kinds go after the old ones, so that the numbers in the records stay right)
+    all_kinds = [*old_kinds, *(kind for kind in kinds if kind not in old_kinds)]  #137 (line in Coconut source)
+    current = (  #138 (line in Coconut source)
+        all_kinds == old_kinds  #139 (line in Coconut source)
+        and len(records) <= 2 * len(latest) + 100  #140 (line in Coconut source)
+        and (records[-1][0] if records else start) == len(data))  #141 (line in Coconut source)
+    return Storage(  #143 (line in Coconut source)
+        latest,  #144 (line in Coconut source)
+        all_kinds,  #145 (line in Coconut source)
+        open(path, "ab", buffering=0) if current else _rewritten(path, old_version, all_kinds, latest),  #146 (line in Coconut source)
+        lock,  #147 (line in Coconut source)
+        "")  #148 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open)  #115 (line in Coconut source)
+
+
+@_coconut_tco  #152 (line in Coconut source)
+def _rewritten(path: str, version: str, kinds: _coconut.typing.Sequence[str], records: _coconut.typing.Iterable[Record]) -> T.BinaryIO:  #152 (line in Coconut source)
+    with open(path + ".new", "wb") as file:  #153 (line in Coconut source)
+        file.write(_header(version, kinds))  #154 (line in Coconut source)
+        file.writelines(map(_encode, records))  #155 (line in Coconut source)
+    _os.replace(path + ".new", path)  #156 (line in Coconut source)
+    return _coconut_tail_call_of(open)(path, "ab", buffering=0)  #157 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rewritten)  #152 (line in Coconut source)
+
+
+@_coconut_tco  #160 (line in Coconut source)
+def openStorage(directory: str, version: _coconut.typing.Optional[str], kinds: _coconut.typing.Sequence[str]) -> IO[Storage]:  #160 (line in Coconut source)
+    """What was kept in directory, if its version is the same (or there's no version to check)."""  #161 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open(directory, version, kinds))  #162 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openStorage)  #160 (line in Coconut source)
+
+
+@_coconut_tco  #165 (line in Coconut source)
+def closeStorage(storage: Storage) -> IO[Unit]:  #165 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (lambda _: ())((storage.file.close(), storage.lock.close() if storage.lock is not None else None)))  #166 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(closeStorage)  #165 (line in Coconut source)
+
+
+@_coconut_tco  #169 (line in Coconut source)
+def writeRecord(storage: Storage, r: Record) -> IO[Unit]:  #169 (line in Coconut source)
+# (a write of its own for each, so that threads can do it at once)
+    return _coconut_tail_call_of(IO)(lambda: (lambda _: ())(storage.file.write(_encode(r))))  #171 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeRecord)  #169 (line in Coconut source)
+
+
+__all__ = [  #174 (line in Coconut source)
+    "Record",  #175 (line in Coconut source)
+    "Storage",  #176 (line in Coconut source)
+    "openStorage",  #177 (line in Coconut source)
+    "closeStorage",  #178 (line in Coconut source)
+    "writeRecord"]  #179 (line in Coconut source)

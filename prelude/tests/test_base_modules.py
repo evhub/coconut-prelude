@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7d6fae7e
+# __coconut_hash__ = 0x92bc0903
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_base_modules.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -252,7 +252,7 @@ def test_typeable() -> None:  #124 (line in Coconut source)
     def inc(x: int) -> int:  #151 (line in Coconut source)
         return x + 1  #152 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #151 (line in Coconut source)
 
 
     assert show(typeOf(inc)) == "Integer -> Integer"  #154 (line in Coconut source)
@@ -280,7 +280,7 @@ def test_dynamic() -> None:  #159 (line in Coconut source)
     def inc(x: int) -> int:  #166 (line in Coconut source)
         return x + 1  #167 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #166 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #166 (line in Coconut source)
 
 
     d = toDyn(1)  #169 (line in Coconut source)
@@ -386,21 +386,21 @@ def test_functor_classes() -> None:  #234 (line in Coconut source)
     def len_eq(n: int, s: str) -> bool:  #250 (line in Coconut source)
         return n == len(s)  #250 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(len_eq, None, {"int": lambda: int, "str": lambda: str, "bool": lambda: bool})  #250 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(len_eq, None, lambda: {"int": lambda: int, "str": lambda: str, "bool": lambda: bool})  #250 (line in Coconut source)
 
 
     @_coconut_tco  #251 (line in Coconut source)
     def len_compare(n: int, s: str) -> Ordering:  #251 (line in Coconut source)
         return _coconut_tail_call_of(compare)(n, len(s))  #251 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(len_compare, None, {"int": lambda: int, "str": lambda: str, "Ordering": lambda: Ordering})  #251 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(len_compare, None, lambda: {"int": lambda: int, "str": lambda: str, "Ordering": lambda: Ordering})  #251 (line in Coconut source)
 
 
     @_coconut_tco  #252 (line in Coconut source)
     def times_ten(d: int, x: int) -> ShowS:  #252 (line in Coconut source)
         return _coconut_tail_call_of(showsPrec)(d, x * 10)  #252 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(times_ten, None, {"int": lambda: int, "ShowS": lambda: ShowS})  #252 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(times_ten, None, lambda: {"int": lambda: int, "ShowS": lambda: ShowS})  #252 (line in Coconut source)
 
 
     assert liftEq(len_eq, [1, 2], ["a", "bb"])  #254 (line in Coconut source)
@@ -450,7 +450,7 @@ def test_coerce() -> None:  #272 (line in Coconut source)
     def inc(x: int) -> int:  #292 (line in Coconut source)
         return x + 1  #293 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #292 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #292 (line in Coconut source)
 
 
     assert coerce(T.Callable[[Sum[int],], Sum[int]], inc)(Sum(1)) == Sum(2)  #295 (line in Coconut source)
@@ -558,7 +558,7 @@ def test_category_and_fail() -> None:  #379 (line in Coconut source)
     def inc(x: int) -> int:  #385 (line in Coconut source)
         return x + 1  #385 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #385 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #385 (line in Coconut source)
 
 
     assert andThen(inc, str)(1) == "2" and dot(str, inc)(1) == "2" and id(3) == 3  #387 (line in Coconut source)
@@ -603,7 +603,7 @@ def test_type_aliases_as_types() -> None:  #396 (line in Coconut source)
     def inc(x: int) -> int:  #403 (line in Coconut source)
         return x + 1  #403 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #403 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #403 (line in Coconut source)
 
 
     assert unalias(_Pair[int]) == T.Tuple[int, int] and unalias(int) is int  #405 (line in Coconut source)

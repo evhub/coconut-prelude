@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44305356
+# __coconut_hash__ = 0x3c30eee4
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Options/Applicative/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Extra: running parsers, and what they show if they fail.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -234,7 +234,7 @@ def _did_you_mean(arg: str, p: Parser) -> Chunk[Doc]:  #122 (line in Coconut sou
             return _coconut_tail_call_of(optionNames)(o)  #126 (line in Coconut source)
         return [] if unreachable else map(_coconut.operator.itemgetter((0)), o.optMain.commands)  #127 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_names_0, None, {"bool": lambda: bool, "Option": lambda: Option, "_coconut": lambda: _coconut, "str": lambda: str})  #125 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_names_0, None, lambda: {"bool": lambda: bool, "Option": lambda: Option, "_coconut": lambda: _coconut, "str": lambda: str})  #125 (line in Coconut source)
 
 
     _coconut_where_typed_0 = arg.partition("=")[0] if arg.startswith("--") else arg  #131 (line in Coconut source)
@@ -594,7 +594,7 @@ def parserFailure(  #162 (line in Coconut source)
             parserGlobals(prefs, reduce(Mult, _coconut_where_parents_0)) if prefs.prefHelpShowGlobal and _coconut_where_parents_0 else ParserHelp(),  #187 (line in Coconut source)
             errorHelp(_message(prefs, err))])  #188 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_shown_0, None, {"str": lambda: str, "ParserHelp": lambda: ParserHelp})  #182 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_shown_0, None, lambda: {"str": lambda: str, "ParserHelp": lambda: ParserHelp})  #182 (line in Coconut source)
 
 
     _coconut_where_around_0 = mconcat([  #191 (line in Coconut source)
@@ -611,7 +611,7 @@ def parserFailure(  #162 (line in Coconut source)
             Chunk(Just(parserUsage(prefs, _coconut_where_current_0.infoParser, " ".join([progn, *_coconut_where_names_1]))))  #199 (line in Coconut source)
             ).__mappend__)(descriptionHelp(_coconut_where_current_0.infoProgDesc if _coconut_where_current_0.infoFullDesc else noChunk))  #200 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_usage_0, None, {"str": lambda: str, "ParserHelp": lambda: ParserHelp})  #197 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_usage_0, None, lambda: {"str": lambda: str, "ParserHelp": lambda: ParserHelp})  #197 (line in Coconut source)
 
 
     return _coconut_tail_call_of(ParserFailure)(lambda progn: (_coconut_where_shown_0(progn), _coconut_where_code_0, prefs.prefColumns))  #171 (line in Coconut source)

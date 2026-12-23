@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9785dcd5
+# __coconut_hash__ = 0x96e496df
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_haskeline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -582,7 +582,7 @@ def typed(  #160 (line in Coconut source)
         return getInputLine("> ")  #168 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #165 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #165 (line in Coconut source)
 
 
     running = session(ask(), prefs, Settings(complete), width)  #170 (line in Coconut source)
@@ -795,13 +795,13 @@ def test_drawing() -> None:  #333 (line in Coconut source)
     def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen:  #343 (line in Coconut source)
         return _coconut_tail_call_of(show_all)(drawLineDiff(4, old, new), 4, screen)  #343 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn, None, {"Screen": lambda: Screen, "T": lambda: T})  #343 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn, None, lambda: {"Screen": lambda: Screen, "T": lambda: T})  #343 (line in Coconut source)
 
 
     def seen(screen: Screen) -> T.Any:  #344 (line in Coconut source)
         return ("\n".join((row.rstrip() for row in screen.rows)).rstrip(), screen.row, screen.column)  #345 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(seen, None, {"Screen": lambda: Screen, "T": lambda: T})  #344 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(seen, None, lambda: {"Screen": lambda: Screen, "T": lambda: T})  #344 (line in Coconut source)
 
 
     empty_ = Screen(4, 24)  #347 (line in Coconut source)
@@ -839,7 +839,7 @@ def test_several_lines() -> None:  #362 (line in Coconut source)
         return pure((first, initial, char, password, terminal, historyLines(history)))  #373 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #363 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #363 (line in Coconut source)
 
 
     running = session(ask())  #375 (line in Coconut source)
@@ -878,7 +878,7 @@ def test_transformer() -> None:  #386 (line in Coconut source)
             return pure(())  #395 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, {"InputT": lambda: InputT, "T": lambda: T, "Unit": lambda: Unit})  #387 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, lambda: {"InputT": lambda: InputT, "T": lambda: T, "Unit": lambda: Unit})  #387 (line in Coconut source)
 
 
     running = session(total(), base=(lambda m: execStateT(m, 0)))  #397 (line in Coconut source)
@@ -898,7 +898,7 @@ def test_external_print() -> None:  #403 (line in Coconut source)
         return getInputLine("> ")  #408 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #404 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #404 (line in Coconut source)
 
 
     running = session(ask())  #410 (line in Coconut source)
@@ -922,7 +922,7 @@ def test_waiting(monkeypatch: pytest.MonkeyPatch) -> None:  #417 (line in Coconu
             return _coconut_tail_call_of(original)(self, timeout)  #423 (line in Coconut source)
         return []  #423 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ready, None, {"Terminal": lambda: Terminal, "_coconut": lambda: _coconut, "float": lambda: float, "T": lambda: T, "int": lambda: int})  #421 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ready, None, lambda: {"Terminal": lambda: Terminal, "_coconut": lambda: _coconut, "float": lambda: float, "T": lambda: T, "int": lambda: int})  #421 (line in Coconut source)
 
 
     original = Terminal._ready  #425 (line in Coconut source)
@@ -939,7 +939,7 @@ def test_unhandled() -> None:  #430 (line in Coconut source)
     def failing(line: T.Any) -> T.Any:  #432 (line in Coconut source)
         return _coconut_tail_call_of(liftIO)(ioError(userError("oops")))  #432 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failing, None, {"T": lambda: T})  #432 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failing, None, lambda: {"T": lambda: T})  #432 (line in Coconut source)
 
 
     running = session(getInputLine("> "), settings=Settings(failing))  #433 (line in Coconut source)
@@ -967,7 +967,7 @@ def test_files(tmp_path) -> None:  #442 (line in Coconut source)
         return pure((char, first, password, anything, rest, end, terminal))  #452 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #443 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #443 (line in Coconut source)
 
 
     text = "\tc\nline one\nsecret\nxyz"  #454 (line in Coconut source)
@@ -990,7 +990,7 @@ def test_history_file(tmp_path) -> None:  #462 (line in Coconut source)
         running.type(line + "\n")  #468 (line in Coconut source)
         running.finish()  #469 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter, None, {"str": lambda: str})  #466 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter, None, lambda: {"str": lambda: str})  #466 (line in Coconut source)
 
 
     enter("one")  #471 (line in Coconut source)
@@ -1052,7 +1052,7 @@ def test_duplicates() -> None:  #519 (line in Coconut source)
         return pure(historyLines(history))  #524 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #520 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #520 (line in Coconut source)
 
 
     @_coconut_tco  #526 (line in Coconut source)
@@ -1062,7 +1062,7 @@ def test_duplicates() -> None:  #519 (line in Coconut source)
         running.type("a\nb\nb\na\n")  #529 (line in Coconut source)
         return _coconut_tail_call_of(running.finish)()  #530 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(kept, None, {"Prefs": lambda: Prefs, "T": lambda: T})  #526 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(kept, None, lambda: {"Prefs": lambda: Prefs, "T": lambda: T})  #526 (line in Coconut source)
 
 
     assert kept(defaultPrefs) == ["a", "b", "b", "a"]  #532 (line in Coconut source)
@@ -1093,7 +1093,7 @@ def test_interrupt() -> None:  #549 (line in Coconut source)
         return getInputLine("")  #553 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #550 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #550 (line in Coconut source)
 
 
     m = handleInterrupt(pure("interrupted"), withInterrupt(ask()))  #555 (line in Coconut source)
@@ -1123,7 +1123,7 @@ def test_from_io(monkeypatch) -> None:  #565 (line in Coconut source)
         return pure((first, last))  #576 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(names_, None, {"IO": lambda: IO, "T": lambda: T})  #568 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(names_, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #568 (line in Coconut source)
 
 
     assert unsafePerformIO(names_()) == (Just("Ada"), Just("Lovelace"))  #578 (line in Coconut source)

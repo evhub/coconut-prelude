@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa07a7230
+# __coconut_hash__ = 0xcc51b067
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/Statistics/Regression.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Statistics.Regression (the statistics package): multiple linear regression.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -162,7 +162,7 @@ def _solve(r: Matrix, b: _coconut.typing.Sequence[float]) -> Vector[float]:  #51
         return ((b[i] - _total(map((_coconut.operator.mul), row(r, i)[i + 1:], xs))) / unsafeIndex(r, i, i), *xs)  #57 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_prepended_0, None, {"Vector": lambda: Vector, "float": lambda: float, "int": lambda: int})  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_prepended_0, None, lambda: {"Vector": lambda: Vector, "float": lambda: float, "int": lambda: int})  #56 (line in Coconut source)
 
 
     return reduce(_coconut_where_prepended_0, reversed(range(r.rows)), _coconut_where_no_results_0)  #53 (line in Coconut source)
@@ -210,14 +210,14 @@ def bootstrapRegress(  #74 (line in Coconut source)
     def again(ks: _coconut.typing.Sequence[int]) -> (_coconut.typing.Tuple[Vector[float], float]):  #87 (line in Coconut source)
         return _coconut_tail_call_of(regress)([[xs[k] for k in ks] for xs in preds], [resps[k] for k in ks])  #88 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(again, None, {"_coconut": lambda: _coconut, "int": lambda: int, "Vector": lambda: Vector, "float": lambda: float})  #87 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(again, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "Vector": lambda: Vector, "float": lambda: float})  #87 (line in Coconut source)
 
 
     @_coconut_tco  #90 (line in Coconut source)
     def estimated(x: float, xs: _coconut.typing.Sequence[float]) -> Estimate[ConfInt[float], float]:  #90 (line in Coconut source)
         return _coconut_tail_call_of(estimateFromInterval)(x, _middle(cl, xs), cl)  #91 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimated, None, {"float": lambda: float, "_coconut": lambda: _coconut, "Estimate": lambda: Estimate, "ConfInt": lambda: ConfInt})  #90 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimated, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Estimate": lambda: Estimate, "ConfInt": lambda: ConfInt})  #90 (line in Coconut source)
 
 
     def summarized(results: _coconut.typing.Sequence[(_coconut.typing.Tuple[Vector[float], float])]) -> T.Any:  #93 (line in Coconut source)
@@ -225,7 +225,7 @@ def bootstrapRegress(  #74 (line in Coconut source)
 
         return (tuple((estimated(c, [cs[i] for cs, _ in results]) for i, c in enumerate(_coconut_where_coefficients_0))), estimated(_coconut_where_r2_0, [r for _, r in results]))  #94 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(summarized, None, {"_coconut": lambda: _coconut, "Vector": lambda: Vector, "float": lambda: float, "T": lambda: T})  #93 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(summarized, None, lambda: {"_coconut": lambda: _coconut, "Vector": lambda: Vector, "float": lambda: float, "T": lambda: T})  #93 (line in Coconut source)
 
 
     def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #97 (line in Coconut source)

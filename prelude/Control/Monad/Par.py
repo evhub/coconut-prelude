@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70093576
+# __coconut_hash__ = 0x2c38b83d
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Control/Monad/Par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ exception, so does the whole computation, and get stops waiting for the others.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -345,7 +345,7 @@ def _finish(forks: Forks, result: Either[Exception, _coconut_typevar_A_6]) -> IO
         def _coconut_lambda_0(first: Maybe[Exception]) -> Either[Exception, _coconut_typevar_A_6]:  #108 (line in Coconut source)
             return _coconut_tail_call_of(maybe)(result, Left, first)  #108 (line in Coconut source)
         if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #105 (line in Coconut source)
-                {"Maybe": lambda: Maybe, "Exception": lambda: Exception, "Either": lambda: Either, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6})  #108 (line in Coconut source)
+                lambda: {"Maybe": lambda: Maybe, "Exception": lambda: Exception, "Either": lambda: Either, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6})  #108 (line in Coconut source)
 
 
 
@@ -422,7 +422,7 @@ def put(ivar: IVar[_coconut_typevar_A_9], x: _coconut_typevar_A_9) -> Par[Unit]:
         if ok:  #152 (line in Coconut source)
             return _coconut_tail_call_of(pure)(())  #152 (line in Coconut source)
         return _coconut_tail_call_of(throwIO)(ValueError("Control.Monad.Par.put: the IVar is already full"))  #152 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"bool": lambda: bool})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"bool": lambda: bool})  #151 (line in Coconut source)
 
 
 
@@ -511,7 +511,7 @@ def parMapReduceRange(  #193 (line in Coconut source)
             (lambda left: (bind)(_coconut_where_go_0(middle + 1, high), (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #211 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"int": lambda: int, "Par": lambda: Par, "T": lambda: T})  #206 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"int": lambda: int, "Par": lambda: Par, "T": lambda: T})  #206 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_coconut_where_go_0)(*bounds)  #205 (line in Coconut source)

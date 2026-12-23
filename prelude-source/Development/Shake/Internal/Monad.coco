@@ -1,0 +1,220 @@
+"""
+Development.Shake.Internal.Monad: the Action monad's interpreter. An action's
+continuation is a stack of frames rather than Python's own stack, so chains of
+files that need each other can be of any length, and an action that has to wait
+for something (with capture) is only data until it can go on.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf, liftA2, mappend, mempty
+from prelude.base.io import IO, unIO, userError
+from prelude.base.trampoline import Bind
+from prelude.base.types import Unit, Either, Left, Right, either
+
+
+# What an action that isn't a bind does:
+
+
+data _Pure(x):
+    """Gives x."""
+
+
+data _Run(func: T.Any -> IO[T.Any]):
+    """Runs an IO action, given the environment."""
+
+
+data _Within(change: T.Any -> T.Any, m: T.Any):
+    """Runs m in a changed environment."""
+
+
+data _Catch(m: T.Any, handler: BaseException -> T.Any):
+    """Runs m, and then what handler gives for an exception in it."""
+
+
+data _Capture(register: (T.Any, Either[BaseException, T.Any] -> IO[Unit]) -> IO[T.Any]):
+    """Stops here, and goes on once what register got has been called."""
+
+
+data Action[A](step: T.Any) from Monadic[A]:
+    """
+    newtype Action a
+    -- something that a rule does, which can need the results of other rules.
+    --  liftIO brings an IO action into it.
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Action[B] = Action(_Pure(x))
+
+    def __bind__[B](self, func: A -> Action[B]) -> Action[B] = Action(Bind(self, func))
+
+    def __fmap__[B](self, func: A -> B) -> Action[B] = Action(Bind(self, func ..> Action.__pure__))
+
+    @staticmethod
+    def __fail__(msg: str) -> Action[T.Any] =
+        throwAction(userError(msg))
+
+    @staticmethod
+    def __throwM__(exc: BaseException) -> Action[T.Any] = throwAction(exc)
+
+    @staticmethod
+    def __liftIO__[B](io: IO[B]) -> Action[B] = liftAction(io)
+
+    @staticmethod
+    def __mempty__() -> Action[T.Any] = Action(_Pure(mempty))
+
+    def __mappend__[B](self, other: Action[B]) -> Action[A | B] = liftA2(mappend, self, other)
+
+    def __repr__(self) -> str = "<Action>"
+
+
+_nullAction: Action[None] = Action(_Pure(None))
+
+
+def asAction[A](m: Action[A]) -> Action[A] =
+    """
+    asAction :: Action a -> Action a
+    -- resolves placeholders like pure(x) and liftIO(io)
+    """
+    m `asActionOf` T.cast(T.Any, _nullAction)
+
+
+def _raise(exc: BaseException) -> T.NoReturn:
+    raise exc
+
+
+def throwAction(exc: BaseException) -> Action[T.Any] = Action(_Run(_ => IO(() => _raise(exc))))
+
+
+def liftAction[A](io: IO[A]) -> Action[A] =
+    """
+    liftIO, for when the type of the action isn't known otherwise
+    """
+    Action(_Run(_ => io))
+
+
+def withEnv(func: T.Any -> IO[T.Any]) -> Action[T.Any] =
+    """An IO action that gets the environment."""
+    Action(_Run(func))
+
+
+def within[A](change: T.Any -> T.Any, m: Action[A]) -> Action[A] = Action(_Within(change, m))
+
+
+def catchAction[A](m: Action[A], handler: BaseException -> Action[A]) -> Action[A] = Action(_Catch(m, handler))
+
+
+def tryAction[A](m: Action[A]) -> Action[Either[BaseException, A]] =
+    catchAction(m |> fmap$(Right), Left ..> Action.__pure__)
+
+
+def capture(register: (T.Any, Either[BaseException, T.Any] -> IO[Unit]) -> IO[T.Any]) -> Action[T.Any] =
+    """
+    captureRAW :: Capture (Either SomeException a) -> RAW k v ro rw a
+    -- register gets the environment and an action that goes on (from where
+    --  it's run) with a result, which has to run exactly once
+    """
+    Action(_Capture(register))
+
+
+# The interpreter's frames, on a cons list, are functions to call with a
+#  result, and these:
+
+
+data _Restore(env: T.Any, handler: (BaseException -> T.Any)?):
+    """The end of a _Within or a _Catch, with the environment outside of it."""
+
+
+data _Finish(func: Either[BaseException, T.Any] -> IO[T.Any]):
+    """The end."""
+
+
+data _Finished(func: Either[BaseException, T.Any] -> IO[T.Any], result: Either[BaseException, T.Any]):
+    """What's left when an action has ended."""
+
+
+type _Next = (T.Any; T.Any; T.Any)
+
+
+def _go_on(x: T.Any, frames: T.Any, env: T.Any) -> _Next | _Finished:
+    frame, rest = frames
+    match frame:
+        case _Restore(outer, _):
+            return _go_on(x, rest, outer)
+        case _Finish(func):
+            return _Finished(func, Right(x))
+        case _:
+            return (asAction(frame(x)), rest, env)
+
+
+def _unwind(exc: BaseException, frames: T.Any) -> _Next | _Finished:
+    frame, rest = frames
+    match frame:
+        case _Restore(outer, handler) if handler is not None:
+            return (_failed, ((_ => handler(exc)), rest), outer)
+        case _Finish(func):
+            return _Finished(func, Left(exc))
+        case _:
+            return _unwind(exc, rest)
+
+
+_failed: Action[T.Any] = Action(_Pure(None))
+
+
+def _step(m: Action, frames: T.Any, env: T.Any) -> _Next | _Finished | None:
+    # (a hot loop: a case def would check everything again for every case)
+    match m.step:
+        case Bind(inner, func):
+            return (asAction(inner), (func, frames), env)
+        case _Pure(x):
+            return _go_on(x, frames, env)
+        case _Run(func):
+            return _go_on(unIO(func(env)), frames, env)
+        case _Within(change, inner):
+            return (asAction(inner), (_Restore(env, None), frames), change(env))
+        case _Catch(inner, handler):
+            return (asAction(inner), (_Restore(env, handler), frames), env)
+        case _Capture(register):
+            unIO(register(env, either$(exc => IO(() => _run(throwAction(exc), frames, env)), x => IO(
+                () => _run(Action(_Pure(x)), frames, env)
+            ))))
+            return None
+
+
+def _attempt(m: Action, frames: T.Any, env: T.Any) -> _Next | _Finished | None:
+    try:
+        return _step(m, frames, env)
+    except Exception as exc:
+        return _unwind(exc, frames)
+
+
+def _run(m: Action, frames: T.Any, env: T.Any) -> None:
+    match _attempt(m, frames, env):
+        case None:
+            return None
+        case _Finished(func, result):
+            unIO(func(result))
+            return None
+        case (next_m, next_frames, next_env):
+            return _run(next_m, next_frames, next_env)
+
+
+def runAction[A](env: T.Any, m: Action[A], done: Either[BaseException, A] -> IO[T.Any]) -> IO[Unit] =
+    """
+    runAction :: Global -> Local -> Action a -> Capture (Either SomeException a)
+    -- runs m until it ends, and then done with its result, or until it has
+    --  to wait for something, which runs the rest
+    """
+    IO(() => _run(asAction(m), (_Finish(done), ()), env) or ())
+
+
+__all__ = [
+    "Action",
+    "asAction",
+    "throwAction",
+    "withEnv",
+    "within",
+    "catchAction",
+    "tryAction",
+    "capture",
+    "runAction",
+]

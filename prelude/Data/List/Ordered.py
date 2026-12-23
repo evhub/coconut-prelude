@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb67696
+# __coconut_hash__ = 0xa1fe8499
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Data/List/Ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes its own comparison, named with By.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -353,7 +353,7 @@ def _combine(moves: _Moves, keeps: (_coconut.typing.Tuple[bool, bool]), cmp: _Cm
             return None  #99 (line in Coconut source)
     _coconut_recursive_func_0 = step  #99 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"_coconut": lambda: _coconut, "_Head": lambda: _Head, "bool": lambda: bool, "T": lambda: T})  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "_Head": lambda: _Head, "bool": lambda: bool, "T": lambda: T})  #99 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_once)(unfold(step, ((), (), _BOTH)))  #114 (line in Coconut source)
@@ -725,7 +725,7 @@ def _all_by(cmp: _Cmp, with_equals: bool, xss: _coconut.typing.Iterable[_coconut
         taken, rest = _popped(heap, (), with_equals)  #312 (line in Coconut source)
         return (taken[0][2], (rest, taken, waiting)) if taken else None  #313 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T})  #304 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T})  #304 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_once)(unfold(step, (H.fromList(()), (), None)))  #315 (line in Coconut source)
@@ -819,7 +819,7 @@ def nubBy(pred: _coconut.typing.Callable[[_coconut_typevar_A_28, _coconut_typeva
         kept = _head((x for x in items if not last or pred(last[0], x)))  #367 (line in Coconut source)
         return (kept[0], kept) if kept else None  #368 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"_Head": lambda: _Head, "T": lambda: T})  #366 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_Head": lambda: _Head, "T": lambda: T})  #366 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_once)(unfold(step, ()))  #370 (line in Coconut source)

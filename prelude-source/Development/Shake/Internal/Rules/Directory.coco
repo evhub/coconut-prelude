@@ -1,0 +1,260 @@
+"""
+Development.Shake.Internal.Rules.Directory: finding out about directories and
+environment variables, so that rules run again if that changes.
+"""
+
+import hashlib as _hashlib
+import json as _json
+import os as _os
+import shutil as _shutil
+import typing as T
+
+from prelude.base.classes import \fmap, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit, Maybe, Just, nothing, maybe, error
+from prelude.Development.Shake.FilePath import toStandard
+from prelude.Development.Shake.Internal.Action import putWhen, runAfter
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    ChangedNothing,
+    ChangedRecomputeDiff,
+    Rules,
+    RuleResult,
+    RunResult,
+    addBuiltinRuleEx,
+    apply1,
+)
+from prelude.Development.Shake.Internal.FilePattern import FilePattern, Walk, walk
+from prelude.Development.Shake.Internal.Monad import Action, liftAction
+from prelude.Development.Shake.Internal.Options import Verbose
+
+
+data DoesFileExistQ(path: str) from RuleResult[bool]:
+    def __show__(self) -> str = f"doesFileExist {self.path}"
+
+
+data DoesDirectoryExistQ(path: str) from RuleResult[bool]:
+    def __show__(self) -> str = f"doesDirectoryExist {self.path}"
+
+
+data GetEnvQ(name: str) from RuleResult[Maybe[str]]:
+    def __show__(self) -> str = f"getEnv {self.name}"
+
+
+data GetDirectoryContentsQ(path: str) from RuleResult[T.List[str]]:
+    def __show__(self) -> str = f"getDirectoryContents {self.path}"
+
+
+data GetDirectoryFilesQ(path: str, patterns: T.Tuple[str, ...]) from RuleResult[T.List[str]]:
+    def __show__(self) -> str = f"getDirectoryFiles {self.path} [{' '.join(self.patterns)}]"
+
+
+data GetDirectoryDirsQ(path: str) from RuleResult[T.List[str]]:
+    def __show__(self) -> str = f"getDirectoryDirs {self.path}"
+
+
+def _contents(path: str) -> T.List[str] = sorted(_os.listdir(path or "."))
+
+
+def _directories(path: str) -> T.List[str] =
+    [name for name in _contents(path) if _os.path.isdir(_os.path.join(path, name))]
+
+
+def _files(root: str, directory: str, found: Walk) -> T.List[str] =
+    (
+        [path for path in map(inside, files) if _os.path.isfile(_os.path.join(root, path))]
+        + [path for name, rest in directories if _os.path.isdir(_os.path.join(root, inside(name)))
+           for path in _files(root, inside(name), rest)]
+    ) where:
+        inside = (name => f"{directory}/{name}" if directory else name)
+        files, directories = _step(_os.path.join(root, directory), found)
+
+
+def _step(directory: str, found: Walk) -> (T.List[str]; T.List[(str; Walk)]) =
+    found.matching(_contents(directory) if found.names is None else found.names)
+
+
+def getDirectoryFilesIO(root: str, patterns: FilePattern$[]) -> IO[T.List[str]] =
+    """
+    getDirectoryFilesIO :: FilePath -> [FilePattern] -> IO [FilePath]
+    """
+    IO(() => _files(root, "", walk(patterns)[1]))
+
+
+# Their rules, which always find out again, but only count as changed if the
+#  answer is different:
+
+
+def _query_rule(tp: type, get: (...) -> T.Any, ask: T.Any -> T.Any, witness: T.Any -> bytes) -> Rules[Unit] =
+    addBuiltinRuleEx(
+        tp,
+        BinaryOp(_put_fields, data => get(*_json.loads(data))),
+        (key, old) => IO(() => ask(key)) |> fmap$(new => nothing if new == old else Just(repr(new))),
+        (_, value) => Just(witness(value)),
+        (key, old, _) => liftAction(IO(() => ask(key))) |> fmap$(_answered$(witness, old)),
+    )
+
+
+def _put_fields(key: T.Any) -> bytes = _json.dumps(tuple(key)).encode("utf-8")
+
+
+def _answered(witness: T.Any -> bytes, old: Maybe[bytes], new: T.Any) -> RunResult[T.Any] =
+    RunResult(ChangedNothing() if old == Just(kept) else ChangedRecomputeDiff(), kept, new) where:
+        kept = witness(new)
+
+
+def _shown(value: T.Any) -> bytes = repr(value).encode("utf-8", "surrogateescape")
+
+
+def _hashed(value: T.Any) -> bytes = _hashlib.blake2b(_shown(value), digest_size=16).digest()
+
+
+def _get_files_q(path: str, patterns: T.List[str]) -> GetDirectoryFilesQ = GetDirectoryFilesQ(path, tuple(patterns))
+
+
+#: defaultRuleDirectory :: Rules ()
+defaultRuleDirectory: Rules[Unit] = (
+    _query_rule(DoesFileExistQ, DoesFileExistQ, (key => _os.path.isfile(key.path)), _shown)
+    `seqM` _query_rule(DoesDirectoryExistQ, DoesDirectoryExistQ, (key => _os.path.isdir(key.path)), _shown)
+    `seqM` _query_rule(GetEnvQ, GetEnvQ, (key => _environment(key.name)), _hashed)
+    `seqM` _query_rule(GetDirectoryContentsQ, GetDirectoryContentsQ, (key => _contents(key.path)), _hashed)
+    `seqM` _query_rule(
+        GetDirectoryFilesQ, _get_files_q, (key => _files(key.path, "", walk(key.patterns)[1])), _hashed
+    )
+    `seqM` _query_rule(GetDirectoryDirsQ, GetDirectoryDirsQ, (key => _directories(key.path)), _hashed)
+)
+
+
+def _environment(name: str) -> Maybe[str] = Just(_os.environ[name]) if name in _os.environ else nothing
+
+
+def doesFileExist(path: str) -> Action[bool] =
+    """
+    doesFileExist :: FilePath -> Action Bool
+    -- runs the rule again if that changes (as do the ones below). Don't use
+    --  these for files that the build makes.
+    """
+    apply1(DoesFileExistQ(toStandard(path)))
+
+
+def doesDirectoryExist(path: str) -> Action[bool] =
+    """
+    doesDirectoryExist :: FilePath -> Action Bool
+    """
+    apply1(DoesDirectoryExistQ(toStandard(path)))
+
+
+def \getEnv(name: str) -> Action[Maybe[str]] =
+    """
+    getEnv :: String -> Action (Maybe String)
+    -- an environment variable
+    """
+    apply1(GetEnvQ(name))
+
+
+def getEnvWithDefault(default: str, name: str) -> Action[str] =
+    """
+    getEnvWithDefault :: String -> String -> Action String
+    """
+    getEnv(name).__fmap__(maybe$(default, ident))
+
+
+def getEnvError(name: str) -> Action[str] =
+    """
+    getEnvError :: String -> Action String
+    """
+    getEnv(name).__fmap__(value => (
+        value.x if value `isinstance` Just else error(f"getEnvError: Environment variable {name} is undefined")
+    ))
+
+
+def getDirectoryContents(path: str) -> Action[T.List[str]] =
+    """
+    getDirectoryContents :: FilePath -> Action [FilePath]
+    -- everything in a directory, sorted
+    """
+    apply1(GetDirectoryContentsQ(path))
+
+
+def getDirectoryFiles(path: str, patterns: FilePattern[]) -> Action[T.List[str]] =
+    """
+    getDirectoryFiles :: FilePath -> [FilePattern] -> Action [FilePath]
+    -- the files under path that match any of patterns, relative to it
+    """
+    apply1(GetDirectoryFilesQ(path, tuple(patterns)))
+
+
+def getDirectoryDirs(path: str) -> Action[T.List[str]] =
+    """
+    getDirectoryDirs :: FilePath -> Action [FilePath]
+    -- the directories in a directory
+    """
+    apply1(GetDirectoryDirsQ(path))
+
+
+# Removing files:
+
+
+def _remove_directory(path: str) -> None:
+    _shutil.rmtree(path) if not _os.path.islink(path) else _os.remove(path)
+
+
+def _remove_item(path: str) -> None =
+    _remove_directory(path) if _os.path.isdir(path) else _os.remove(path) if _os.path.lexists(path) else None
+
+
+def _remove(directory: str, found: Walk) -> None:
+    files, directories = _step(directory, found)
+    consume(map(name => _remove_item(_os.path.join(directory, name)), files))
+    consume(
+        _remove(path, rest) for name, rest in directories if name not in files
+        for path in [_os.path.join(directory, name)] if _os.path.isdir(path)
+    )
+
+
+def _remove_files(directory: str, patterns: FilePattern$[]) -> (;):
+    if _os.path.isdir(directory):
+        everything, found = walk(patterns)
+        _remove_directory(directory) if everything else _remove(directory, found)
+    return ()
+
+
+def removeFiles(directory: str, patterns: FilePattern[]) -> IO[Unit] =
+    """
+    removeFiles :: FilePath -> [FilePattern] -> IO ()
+    -- removes the files (and whole directories) under directory that match
+    --  any of patterns: removeFiles("output", ["**"]) removes directory itself
+    """
+    IO(() => _remove_files(directory, patterns))
+
+
+def removeFilesAfter(directory: str, patterns: FilePattern[]) -> Action[Unit] =
+    """
+    removeFilesAfter :: FilePath -> [FilePattern] -> Action ()
+    -- removes files once the build has finished, for a rule that cleans up
+    """
+    putWhen(Verbose(), f"Will remove {' '.join(patterns)} from {directory}") `seqM` runAfter(
+        removeFiles(directory, patterns)
+    )
+
+
+__all__ = [
+    "DoesFileExistQ",
+    "DoesDirectoryExistQ",
+    "GetEnvQ",
+    "GetDirectoryContentsQ",
+    "GetDirectoryFilesQ",
+    "GetDirectoryDirsQ",
+    "getDirectoryFilesIO",
+    "defaultRuleDirectory",
+    "doesFileExist",
+    "doesDirectoryExist",
+    "getEnv",
+    "getEnvWithDefault",
+    "getEnvError",
+    "getDirectoryContents",
+    "getDirectoryFiles",
+    "getDirectoryDirs",
+    "removeFiles",
+    "removeFilesAfter",
+]

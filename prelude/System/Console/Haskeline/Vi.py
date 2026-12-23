@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x11829b8e
+# __coconut_hash__ = 0x4168a1c0
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Vi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -665,21 +665,21 @@ def _inline_searches(  #268 (line in Coconut source)
     def found(search: InlineSearch, state: Counted) -> CmdM[_coconut_typevar_S_2]:  #273 (line in Coconut source)
         return _coconut_tail_call_of(_remember(lastInlineSearch=Just(search)).__bind__)(lambda _: use(search, state))  #274 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, {"InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #273 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, lambda: {"InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #273 (line in Coconut source)
 
 
     @_coconut_tco  #276 (line in Coconut source)
     def new(till: bool, forward: bool) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]):  #276 (line in Coconut source)
         return _coconut_tail_call_of(keyCommand)(useChar(lambda c: _coconut_partial(found, InlineSearch(c, till, forward))))  #277 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(new, None, {"bool": lambda: bool, "_coconut": lambda: _coconut, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #276 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(new, None, lambda: {"bool": lambda: bool, "_coconut": lambda: _coconut, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #276 (line in Coconut source)
 
 
     def last(turn: _coconut.typing.Callable[[InlineSearch], InlineSearch]) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]):  #279 (line in Coconut source)
         return lambda state: gets(((lambda _coconut_obj: _coconut_obj.vi.lastInlineSearch) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastInlineSearch"))).__bind__(  #280 (line in Coconut source)
             lambda latest: maybe(otherwise(state), lambda search: use(turn(search), state), latest))  #281 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(last, None, {"_coconut": lambda: _coconut, "InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #279 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(last, None, lambda: {"_coconut": lambda: _coconut, "InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #279 (line in Coconut source)
 
 
     return _coconut_tail_call_of(keyMap)({  #284 (line in Coconut source)
@@ -812,7 +812,7 @@ def _with_movement(  #354 (line in Coconut source)
             withoutConsuming(otherwise)])  #373 (line in Coconut source)
             )(state)  #374 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(command, None, {"Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_4": lambda: _coconut_typevar_S_4})  #369 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(command, None, lambda: {"Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_4": lambda: _coconut_typevar_S_4})  #369 (line in Coconut source)
 
 
     return command  #375 (line in Coconut source)
@@ -976,13 +976,13 @@ def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]: 
         @_coconut_tco  #472 (line in Coconut source)
         def _coconut_lambda_1(e: SearchEntry):  #484 (line in Coconut source)
             return _coconut_tail_call_of(viSearchHist)(forward, e.entryState.before + e.entryState.after, cm)  #484 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"SearchEntry": lambda: SearchEntry})  #472 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"SearchEntry": lambda: SearchEntry})  #472 (line in Coconut source)
 
 
 
         def _coconut_lambda_2(_: SearchEntry):  #489 (line in Coconut source)
             return cm  #489 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"SearchEntry": lambda: SearchEntry})  #472 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"SearchEntry": lambda: SearchEntry})  #472 (line in Coconut source)
 
 
 
@@ -1000,7 +1000,7 @@ def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]: 
             withoutConsuming(change(_coconut_lambda_2))])  #487 (line in Coconut source)
             )(entry)  #488 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, {"SearchEntry": lambda: SearchEntry, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #472 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"SearchEntry": lambda: SearchEntry, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #472 (line in Coconut source)
 
 
     return _coconut_tail_call_of(setState(SearchEntry(emptyIM, c)).__bind__)(loop)  #489 (line in Coconut source)
@@ -1024,7 +1024,7 @@ def viSearchHist(forward: bool, term: Graphemes, cm: CommandMode) -> CmdM[Comman
                 lambda _: setState(enterCommandModeRight(result.foundHistory))),  #502 (line in Coconut source)
             found))  #504 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(look, None, {"Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #498 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(look, None, lambda: {"Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #498 (line in Coconut source)
 
 
     if term:  #507 (line in Coconut source)

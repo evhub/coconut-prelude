@@ -1,0 +1,74 @@
+"""
+Development.Shake.Internal.CmdOption: how to run a command.
+"""
+
+
+union CmdOption:
+    """
+    data CmdOption
+    -- options for cmd and command, given anywhere among the arguments
+    """
+    # the directory to run in (each one relative to the one before)
+    data Cwd(directory: str)
+    # the environment variables: all of them, one to add, or one to remove
+    data Env(variables: (str; str)[])
+    data AddEnv(name: str, value: str)
+    data RemEnv(name: str)
+    # directories to put before and after what's in PATH
+    data AddPath(before: str[], after: str[])
+    # what to give the command as its input: any number of these, one after another
+    data Stdin(text: str)
+    data StdinBS(data_: bytes)
+    data FileStdin(path: str)
+    data InheritStdin()
+    # run it with the shell, without quoting anything
+    data Shell()
+    # don't change the ends of lines in what's captured as a string (on Windows)
+    data BinaryPipes()
+    # what to call it while tracing, or "" for no tracing
+    data Traced(name: str)
+    # stop it after a number of seconds
+    data Timeout(seconds: float)
+    # whether to say what it printed if it fails (False and True by default)
+    data WithStdout(include: bool)
+    data WithStderr(include: bool)
+    # whether to print what it prints (by default, if that isn't captured)
+    data EchoStdout(echo: bool)
+    data EchoStderr(echo: bool)
+    # files to write what it prints to
+    data FileStdout(path: str)
+    data FileStderr(path: str)
+    # what to call the command line in messages
+    data UserCommand(command: str)
+    # don't let it have this process's open files
+    data CloseFileHandles()
+    # don't run it in a process group of its own, which is how it's stopped along
+    #  with anything that it started
+    data NoProcessGroup()
+
+
+__all__ = [
+    "CmdOption",
+    "Cwd",
+    "Env",
+    "AddEnv",
+    "RemEnv",
+    "AddPath",
+    "Stdin",
+    "StdinBS",
+    "FileStdin",
+    "InheritStdin",
+    "Shell",
+    "BinaryPipes",
+    "Traced",
+    "Timeout",
+    "WithStdout",
+    "WithStderr",
+    "EchoStdout",
+    "EchoStderr",
+    "FileStdout",
+    "FileStderr",
+    "UserCommand",
+    "CloseFileHandles",
+    "NoProcessGroup",
+]

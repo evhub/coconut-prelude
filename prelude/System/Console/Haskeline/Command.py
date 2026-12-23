@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbc82d30b
+# __coconut_hash__ = 0xc342a7b2
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Command.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ which command each key is for.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -477,7 +477,7 @@ class _coconut_union_CmdM(_coconut.union_base, Monadic[_coconut_typevar_A_1], _c
                         next_, new = edit(editor)  #98 (line in Coconut source)
                         return (next_.__bind__(func), new)  #99 (line in Coconut source)
 
-                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(edited, None, {"Editor": lambda: Editor, "_coconut": lambda: _coconut, "T": lambda: T})  #97 (line in Coconut source)
+                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(edited, None, lambda: {"Editor": lambda: Editor, "_coconut": lambda: _coconut, "T": lambda: T})  #97 (line in Coconut source)
 
 
                     return Edit(edited)  #101 (line in Coconut source)
@@ -1587,7 +1587,7 @@ def pasteCommand(paste: _coconut.typing.Callable[[Graphemes, _coconut_typevar_S_
                 lambda _: setState(applyArg(partial(paste, ring[0]), state)))  #396 (line in Coconut source)
         return Result(state.argState)  #397 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pasted, None, {"ArgMode": lambda: ArgMode, "_coconut_typevar_S_17": lambda: _coconut_typevar_S_17, "T": lambda: T, "Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM})  #394 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pasted, None, lambda: {"ArgMode": lambda: ArgMode, "_coconut_typevar_S_17": lambda: _coconut_typevar_S_17, "T": lambda: T, "Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM})  #394 (line in Coconut source)
 
 
     return lambda state: gets(((lambda _coconut_obj: _coconut_obj.killRing) if TYPE_CHECKING else _coconut.operator.attrgetter("killRing"))).__bind__(lambda ring: pasted(state, ring))  #399 (line in Coconut source)
@@ -1784,7 +1784,7 @@ def _in_history(forward: bool, state: _coconut_typevar_S_18, find: _coconut.typi
 
         raise _coconut_MatchError('match find(listSave(state), turn(editor.history)):', _coconut_case_match_to_0)  #436 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(look, None, {"Editor": lambda: Editor, "_coconut": lambda: _coconut, "CmdM": lambda: CmdM, "Maybe": lambda: Maybe, "_coconut_typevar_S_18": lambda: _coconut_typevar_S_18})  #434 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(look, None, lambda: {"Editor": lambda: Editor, "_coconut": lambda: _coconut, "CmdM": lambda: CmdM, "Maybe": lambda: Maybe, "_coconut_typevar_S_18": lambda: _coconut_typevar_S_18})  #434 (line in Coconut source)
 
 
     return Edit(look)  #440 (line in Coconut source)
@@ -1802,7 +1802,7 @@ def _step(forward: bool, all_the_way: bool, state: _coconut_typevar_S_19) -> Cmd
         *_, (found, new) = [(line, log), *_coconut_iter_getitem(_all_previous(line, log), _coconut.slice(None, None if all_the_way else 1))]  #445 (line in Coconut source)
         return _coconut_tail_call_of(Just)((listRestore(state, found), new))  #446 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(find, None, {"Graphemes": lambda: Graphemes, "HistLog": lambda: HistLog, "Maybe": lambda: Maybe, "_coconut": lambda: _coconut, "_coconut_typevar_S_19": lambda: _coconut_typevar_S_19})  #444 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(find, None, lambda: {"Graphemes": lambda: Graphemes, "HistLog": lambda: HistLog, "Maybe": lambda: Maybe, "_coconut": lambda: _coconut, "_coconut_typevar_S_19": lambda: _coconut_typevar_S_19})  #444 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_in_history(forward, state, find).__bind__)(lambda found: maybe(Result(state), setState, found))  #448 (line in Coconut source)
@@ -1958,7 +1958,7 @@ def _keep_searching(search: SearchMode) -> CmdM[InsertMode]:  #522 (line in Coco
         def _coconut_lambda_1(s: SearchMode):  #525 (line in Coconut source)
             return _coconut_tail_call_of(_searching)(  #525 (line in Coconut source)
                         True, s._replace(searchTerm=listSave(insertChar(c, InsertMode(s.searchTerm)))), s)  #526 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
 
 
 
@@ -1966,27 +1966,27 @@ def _keep_searching(search: SearchMode) -> CmdM[InsertMode]:  #522 (line in Coco
     @_coconut_tco  #536 (line in Coconut source)
     def _coconut_lambda_2(s: SearchMode):  #536 (line in Coconut source)
         return _coconut_tail_call_of(_searching)(False, s._replace(forward=False), s)  #536 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
 
 
 
     @_coconut_tco  #536 (line in Coconut source)
     def _coconut_lambda_3(s: SearchMode):  #536 (line in Coconut source)
         return _coconut_tail_call_of(_searching)(False, s._replace(forward=True), s)  #536 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
 
 
 
     @_coconut_tco  #536 (line in Coconut source)
     def _coconut_lambda_4(s: SearchMode):  #536 (line in Coconut source)
         return _coconut_tail_call_of(s._replace)(searchTerm=s.searchTerm[:-1])  #536 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
 
 
 
     def _coconut_lambda_5(s: SearchMode):  #536 (line in Coconut source)
         return s.foundHistory  #536 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"SearchMode": lambda: SearchMode})  #523 (line in Coconut source)
 
 
 
@@ -2180,7 +2180,7 @@ def _complete(key: Key, im: InsertMode) -> CmdM[InsertMode]:  #582 (line in Coco
             several = _coconut_case_match_to_1  #591 (line in Coconut source)
             return _coconut_tail_call_of(gets(((lambda _coconut_obj: _coconut_obj.prefs) if TYPE_CHECKING else _coconut.operator.attrgetter("prefs"))).__bind__)(lambda prefs: _choose(key, prefs, im, rest, several))  #592 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, {"_coconut": lambda: _coconut, "str": lambda: str, "Completion": lambda: Completion, "CmdM": lambda: CmdM, "InsertMode": lambda: InsertMode})  #583 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, lambda: {"_coconut": lambda: _coconut, "str": lambda: str, "Completion": lambda: Completion, "CmdM": lambda: CmdM, "InsertMode": lambda: InsertMode})  #583 (line in Coconut source)
 
 
     return Complete((graphemesToString(im.before)[::-1], graphemesToString(im.after)), found)  #594 (line in Coconut source)
@@ -2288,7 +2288,7 @@ def _list_completions(key: Key, prefs: Prefs, completions: _coconut.typing.Seque
         listing = _print_page(lines, size[1]) if prefs.completionPaging else effect(PrintLines(lines))  #616 (line in Coconut source)
         return _coconut_tail_call_of(_ask_first(prefs, len(completions), listing).__bind__)(lambda _: setState(im))  #617 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(show_all, None, {"_coconut": lambda: _coconut, "int": lambda: int, "CmdM": lambda: CmdM, "InsertMode": lambda: InsertMode})  #614 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(show_all, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "CmdM": lambda: CmdM, "InsertMode": lambda: InsertMode})  #614 (line in Coconut source)
 
 
     shown = gets(((lambda _coconut_obj: _coconut_obj.size) if TYPE_CHECKING else _coconut.operator.attrgetter("size"))).__bind__(show_all)  #619 (line in Coconut source)
@@ -2304,13 +2304,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_completions)  #613 (line 
 def _ask_first(prefs: Prefs, n: int, listing: CmdM[None]) -> CmdM[None]:  #625 (line in Coconut source)
     def _coconut_lambda_8(_: Message):  #626 (line in Coconut source)
         return listing  #626 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, {"Message": lambda: Message})  #626 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"Message": lambda: Message})  #626 (line in Coconut source)
 
 
 
     def _coconut_lambda_9(_: Message):  #630 (line in Coconut source)
         return Result(None)  #630 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, {"Message": lambda: Message})  #626 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, lambda: {"Message": lambda: Message})  #626 (line in Coconut source)
 
 
 
@@ -2341,21 +2341,21 @@ def _more(lines: _coconut.typing.Sequence[str], height: int) -> CmdM[None]:  #63
     def _coconut_lambda_10(_: Message):  #640 (line in Coconut source)
         return _coconut_tail_call_of((bind))((bind)(cleared, (lambda _: effect(PrintLines([lines[0],])))),  #640 (line in Coconut source)
             (lambda _: _more(lines[1:], height)))  #641 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, {"Message": lambda: Message})  #640 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"Message": lambda: Message})  #640 (line in Coconut source)
 
 
 
     one_line = _coconut_lambda_10  #640 (line in Coconut source)
     def _coconut_lambda_11(_: Message):  #646 (line in Coconut source)
         return Result(None)  #646 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, {"Message": lambda: Message})  #643 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, lambda: {"Message": lambda: Message})  #643 (line in Coconut source)
 
 
 
     @_coconut_tco  #649 (line in Coconut source)
     def _coconut_lambda_12(_: Message):  #649 (line in Coconut source)
         return _coconut_tail_call_of((bind))(cleared, (lambda _: _print_page(lines, height)))  #649 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, {"Message": lambda: Message})  #643 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, lambda: {"Message": lambda: Message})  #643 (line in Coconut source)
 
 
 

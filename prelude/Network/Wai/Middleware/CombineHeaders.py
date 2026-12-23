@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x59dc050e
+# __coconut_hash__ = 0x8f88a4c7
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/CombineHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ say it's the same.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -308,7 +308,7 @@ def combineHeaders(settings: CombineSettings) -> Middleware:  #104 (line in Coco
             req._replace(requestHeaders=combine(req.requestHeaders)) if settings.combineRequestHeaders else req,  #110 (line in Coconut source)
             _coconut_base_compose(_coconut_partial(mapResponseHeaders, combine), (respond, 0, False)) if settings.combineResponseHeaders else respond)  #111 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(combining, None, {"Application": lambda: Application})  #109 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(combining, None, lambda: {"Application": lambda: Application})  #109 (line in Coconut source)
 
 
     return combining  #113 (line in Coconut source)

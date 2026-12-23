@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x762cfaac
+# __coconut_hash__ = 0xf34b92b1
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Options/Applicative/BashCompletion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ load, which asks the program for completions with the others.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -154,7 +154,7 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
             bashCompletionQuery(  #50 (line in Coconut source)
                 parser_info, prefs, (opt_len, cmd_len) if enriched else None, words, index)))  #51 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_answer_0, None, {"bool": lambda: bool, "int": lambda: int, "T": lambda: T, "str": lambda: str, "CompletionResult": lambda: CompletionResult})  #48 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_answer_0, None, lambda: {"bool": lambda: bool, "int": lambda: int, "T": lambda: T, "str": lambda: str, "CompletionResult": lambda: CompletionResult})  #48 (line in Coconut source)
 
 
     @_coconut_tco  #55 (line in Coconut source)
@@ -163,7 +163,7 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
             lambda prog: CompletionResult(lambda progn: IO.__pure__(make(prog, progn))),  #56 (line in Coconut source)
             strOption(_hidden(f"{shell}-completion-script")))  #57 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_script_0, None, {"str": lambda: str, "_coconut": lambda: _coconut, "Parser": lambda: Parser, "CompletionResult": lambda: CompletionResult})  #55 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_script_0, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "Parser": lambda: Parser, "CompletionResult": lambda: CompletionResult})  #55 (line in Coconut source)
 
 
     _coconut_where_query_0 = (  #60 (line in Coconut source)

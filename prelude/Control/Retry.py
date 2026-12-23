@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce644d39
+# __coconut_hash__ = 0x2574e253
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ long as catch does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -806,7 +806,7 @@ def resumeRecoveringDynamic(  #301 (line in Coconut source)
         return _coconut_tail_call_of((bind))(try_(restore(action(current)), BaseException), _coconut_partial(_recovered, policy, _coconut_where_known_0, current, _coconut_partial(_coconut_where_go_0, restore)))  #311 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"T": lambda: T, "RetryStatus": lambda: RetryStatus})  #310 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"T": lambda: T, "RetryStatus": lambda: RetryStatus})  #310 (line in Coconut source)
 
 
     return _coconut_tail_call_of(mask)(lambda restore: _coconut_where_go_0(restore, status))  #307 (line in Coconut source)
@@ -910,7 +910,7 @@ def _with_action(handler: _coconut.typing.Callable[[RetryStatus], Handler[T.Any]
     @_coconut_tco  # type: ignore  #335 (line in Coconut source)
     def _coconut_lambda_2(exc: exc_type):  # type: ignore  #335 (line in Coconut source)
         return _coconut_tail_call_of((fmap))(toRetryAction, func(exc))  # type: ignore  #335 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"exc_type": lambda: exc_type})  # type: ignore  #335 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"exc_type": lambda: exc_type})  # type: ignore  #335 (line in Coconut source)
 
 
 
@@ -993,7 +993,7 @@ def resumeRecoverAll(status: RetryStatus, policy: RetryPolicyM, action: _coconut
         def _coconut_lambda_5(_: Exception):  #371 (line in Coconut source)
             return _coconut_tail_call_of(pure)(True)  #371 (line in Coconut source)
         if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None,  #370 (line in Coconut source)
-            {"Exception": lambda: Exception})  #371 (line in Coconut source)
+            lambda: {"Exception": lambda: Exception})  #371 (line in Coconut source)
 
 
 
@@ -1086,7 +1086,7 @@ def retryOnError(  #402 (line in Coconut source)
 # Reports:
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_1, None, {"RetryStatus": lambda: RetryStatus, "T": lambda: T})  #410 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_1, None, lambda: {"RetryStatus": lambda: RetryStatus, "T": lambda: T})  #410 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_coconut_where_go_1)(defaultRetryStatus)  #409 (line in Coconut source)
@@ -1108,7 +1108,7 @@ def logRetries(  #422 (line in Coconut source)
     @_coconut_tco  # type: ignore  #432 (line in Coconut source)
     def _coconut_lambda_7(exc: exc_type):  # type: ignore  #432 (line in Coconut source)
         return _coconut_tail_call_of((bind))(test(exc), (lambda retry: (seqM)(reporter(retry, exc, status), pure(retry))))  # type: ignore  #432 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, {"exc_type": lambda: exc_type})  # type: ignore  #432 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"exc_type": lambda: exc_type})  # type: ignore  #432 (line in Coconut source)
 
 
 

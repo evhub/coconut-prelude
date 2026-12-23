@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58091fee
+# __coconut_hash__ = 0x629dfe1d
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_criterion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -244,7 +244,7 @@ def test_runs() -> None:  #72 (line in Coconut source)
         unIO(count_)  #78 (line in Coconut source)
         return 1  #79 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(called, None, {"T": lambda: T, "int": lambda: int})  #77 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(called, None, lambda: {"T": lambda: T, "int": lambda: int})  #77 (line in Coconut source)
 
 
     kinds = [  #81 (line in Coconut source)
@@ -261,7 +261,7 @@ def test_runs() -> None:  #72 (line in Coconut source)
         unIO(runBenchmarkable_(bm, 12))  #93 (line in Coconut source)
         return unIO(readIORef(calls)) - before  #94 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runs, None, {"Benchmarkable": lambda: Benchmarkable, "int": lambda: int})  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runs, None, lambda: {"Benchmarkable": lambda: Benchmarkable, "int": lambda: int})  #91 (line in Coconut source)
 
 
     assert list(map(runs, kinds)) == [12,] * 7  #96 (line in Coconut source)
@@ -270,7 +270,7 @@ def test_runs() -> None:  #72 (line in Coconut source)
     def lazy(_: T.Any) -> T.Any:  #98 (line in Coconut source)
         return _coconut_tail_call_of(map)(called, range(3))  #98 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazy, None, {"T": lambda: T})  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazy, None, lambda: {"T": lambda: T})  #98 (line in Coconut source)
 
 
     assert [runs(nf(lazy, 0)), runs(whnf(lazy, 0))] == [36, 0]  #99 (line in Coconut source)
@@ -285,7 +285,7 @@ def test_environments() -> None:  #102 (line in Coconut source)
     def note(x: T.Any) -> IO[T.Any]:  #104 (line in Coconut source)
         return _coconut_tail_call_of((bind))(modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ()))), (lambda _: pure(x)))  #104 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, {"T": lambda: T, "IO": lambda: IO})  #104 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #104 (line in Coconut source)
 
 
     def logged(io: IO[T.Any]) -> T.List[T.Any]:  #106 (line in Coconut source)
@@ -293,7 +293,7 @@ def test_environments() -> None:  #102 (line in Coconut source)
         unIO(io)  #108 (line in Coconut source)
         return unIO(readIORef(log))[before:]  #109 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"IO": lambda: IO, "T": lambda: T})  #106 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #106 (line in Coconut source)
 
 
     batch = perBatchEnvWithCleanup(lambda n: note(("make", n)), lambda n, _: note(("clean", n)), lambda _: note("run"))  #111 (line in Coconut source)
@@ -469,7 +469,7 @@ def test_outliers() -> None:  #205 (line in Coconut source)
         return _coconut_tail_call_of(outlierVariance)(estimateFromErr(mean_, (0.0, 0.0), cl95), estimateFromErr(stdev, (0.0, 0.0), cl95), 50.0)  #212 (line in Coconut source)
 
 # (computed with the formula of Haskell's Criterion.Analysis)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance_of, None, {"float": lambda: float, "T": lambda: T})  #211 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance_of, None, lambda: {"float": lambda: float, "T": lambda: T})  #211 (line in Coconut source)
 
 
     assert variance_of(1.0, 0.0).ovEffect == Unaffected()  #215 (line in Coconut source)
@@ -493,7 +493,7 @@ def test_analysis() -> None:  #220 (line in Coconut source)
         return _coconut_tail_call_of(unIO)(withConfig(quick, runExceptT(  #229 (line in Coconut source)
             getGen_then(lambda gen: regress(gen, predictors, responder, report.reportMeasured)))))  #230 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(regression, None, {"_coconut": lambda: _coconut, "str": lambda: str, "T": lambda: T})  #229 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(regression, None, lambda: {"_coconut": lambda: _coconut, "str": lambda: str, "T": lambda: T})  #229 (line in Coconut source)
 
 
     assert regression(["iters",], "cycles") == Left('no data available for "cycles"')  #232 (line in Coconut source)
@@ -557,7 +557,7 @@ def test_program(tmp_path, capsys) -> None:  #269 (line in Coconut source)
         unIO(withArgs(list(args), withProgName("bench", defaultMainWith(config, benchmarks))))  #277 (line in Coconut source)
         return capsys.readouterr().out  #278 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, {"str": lambda: str, "Config": lambda: Config})  #276 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, lambda: {"str": lambda: str, "Config": lambda: Config})  #276 (line in Coconut source)
 
 
     assert main("--list") == "sort\nsums/10\nsums/1000\n"  #280 (line in Coconut source)

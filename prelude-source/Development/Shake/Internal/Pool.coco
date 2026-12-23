@@ -1,0 +1,176 @@
+"""
+Development.Shake.Internal.Pool: the threads that a build runs on. Nothing on
+a pool ever waits for anything else on it: an action that has to wait is put
+back on the pool, as a new job, once it can go on (see Monad's capture).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit, Either, Left, Maybe, Just, Nothing, nothing, maybe
+from prelude.base.foldable import mapM_
+from prelude.Control.Concurrent.Async import Async, asyncWithUnmask, cancelMany
+from prelude.Control.Exception import finally_, mask, throwIO, try_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    modifyTVar,
+    newTVar,
+    readTVar,
+    readTVarIO,
+    retry,
+    writeTVar,
+)
+import prelude.Data.Heap as _Heap
+from prelude.Data.Heap import Entry, Heap
+
+
+# The priorities of jobs, the most urgent first. One that starts something is
+#  less urgent than one that finishes it, so that less is going on at once:
+
+type PoolPriority = (int; float)
+
+PoolException: PoolPriority = (0, 0.0)
+PoolResume: PoolPriority = (1, 0.0)
+PoolStart: PoolPriority = (2, 0.0)
+PoolBatch: PoolPriority = (3, 0.0)
+
+
+def PoolDeprioritize(priority: float) -> PoolPriority = (4, priority)
+
+
+# (each job's priority also has how many were added before it, so that they're in order)
+type _Jobs = Heap[Entry[(int; float; int), IO[T.Any]]]
+
+
+data _State(
+    # what's left to do, and how many jobs there have been
+    jobs: _Jobs,
+    added: int,
+    # how many threads are running a job, and how many there are, of how many there should be
+    busy: int,
+    workers: int,
+    limit: int,
+    # how many things that aren't on the pool will add a job
+    awaited: int,
+    failure: Maybe[BaseException],
+)
+
+
+data Pool(state: TVar[_State], threads: TVar[T.Tuple[Async[T.Any], ...]]):
+    """A number of threads, and jobs for them."""
+
+
+def _modify(pool: Pool, func: _State -> _State) -> IO[Unit] = atomically(modifyTVar(pool.state, func))
+
+
+def addPool(priority: PoolPriority, pool: Pool, job: IO[T.Any]) -> IO[Unit] =
+    """
+    addPool :: PoolPriority -> Pool -> IO a -> IO ()
+    """
+    _modify(pool, s => s._replace(jobs=_Heap.insert(Entry((*priority, s.added), job), s.jobs), added=s.added + 1))
+
+
+def keepAlivePool(pool: Pool) -> IO[IO[Unit]] =
+    """
+    keepAlivePool :: Pool -> IO (IO ())
+    -- the pool doesn't finish until the resulting action has run
+    """
+    _modify(pool, s => s._replace(awaited=s.awaited + 1)) `seqM` pure(
+        _modify(pool, s => s._replace(awaited=s.awaited - 1))
+    )
+
+
+def _next_job(pool: Pool) -> STM[Maybe[IO[T.Any]]] =
+    readTVar(pool.state) `bind` (s => _take(pool, s, _Heap.uncons(s.jobs)))
+
+
+case def _take:
+    type(pool: Pool, s: _State, jobs: Maybe[(Entry; _Jobs)]) -> STM[Maybe[IO[T.Any]]]
+    case(pool, s, _ if s.failure `isinstance` Just or s.workers > s.limit) = _leave(pool, s)
+    case(pool, s, Just((job, jobs))) =
+        writeTVar(pool.state, s._replace(jobs=jobs, busy=s.busy + 1)) `seqM` pure(Just(job.payload))
+    case(pool, s, Nothing() if not s.busy and not s.awaited) = _leave(pool, s)
+    case(_, _, _) = retry
+
+
+def _leave(pool: Pool, s: _State) -> STM[Maybe[IO[T.Any]]] =
+    writeTVar(pool.state, s._replace(workers=s.workers - 1)) `seqM` pure(nothing)
+
+
+def _work(pool: Pool) -> IO[Unit] =
+    """Runs jobs until there are none, and nothing that could add one."""
+    atomically(_next_job(pool)) `bind` maybe$(
+        pure(()),
+        job => try_(job, BaseException) `bind` (result => _modify(pool, _finished$(result))) `bind` (_ => _work(pool)),
+    )
+
+
+case def _finished:
+    type(result: Either[BaseException, T.Any], s: _State) -> _State
+    case(Left(exc), s if s.failure == nothing) = s._replace(busy=s.busy - 1, failure=Just(exc))
+    case(_, s) = s._replace(busy=s.busy - 1)
+
+
+def _fork(pool: Pool) -> IO[Unit] = mask(
+    _ => asyncWithUnmask(unmask => unmask(_work(pool))) `bind` (
+        thread => atomically(modifyTVar(pool.threads, threads => (*threads, thread)))
+    )
+)
+
+
+def increasePool(pool: Pool) -> IO[IO[Unit]] =
+    """
+    increasePool :: Pool -> IO (IO ())
+    -- one more thread, until the resulting action has run
+    """
+    _resize(pool, 1) `seqM` _fork(pool) `seqM` pure(_modify(pool, s => s._replace(limit=s.limit - 1)))
+
+
+def _resize(pool: Pool, n: int) -> IO[Unit] =
+    _modify(pool, s => s._replace(limit=s.limit + n, workers=s.workers + n))
+
+
+def _wait_for_pool(pool: Pool) -> IO[Unit] = atomically(
+    readTVar(pool.state) `bind` (s => pure(()) if s.failure `isinstance` Just or not s.workers else retry)
+)
+
+
+def runPool(threads: int, start: Pool -> IO[T.Any]) -> IO[Unit] =
+    """
+    runPool :: Int -> (Pool -> IO ()) -> IO ()
+    -- runs the jobs that start adds, and the ones that they do; if one
+    --  raises an exception, the rest are stopped. With one thread, it's
+    --  this one.
+    """
+    atomically(
+        newTVar(_State(_Heap.empty, 0, 0, 0, 0, 0, nothing)) `bind` (
+            state => newTVar(()) |> fmap$(forked => Pool(state, forked))
+        )
+    ) `bind` (pool => _run_pool(threads, pool, start))
+
+
+def _run_pool(threads: int, pool: Pool, start: Pool -> IO[T.Any]) -> IO[Unit] = (
+    start(pool)
+    `seqM` _resize(pool, threads)
+    `seqM` (_work(pool) if threads == 1 else mapM_(_ => _fork(pool), range(threads))) `seqM` _wait_for_pool(pool)
+) `finally_` (
+    readTVarIO(pool.threads) `bind` cancelMany
+) `seqM` readTVarIO(pool.state) `bind` (s => maybe(pure(()), throwIO, s.failure))
+
+
+__all__ = [
+    "PoolException",
+    "PoolResume",
+    "PoolStart",
+    "PoolBatch",
+    "PoolDeprioritize",
+    "Pool",
+    "addPool",
+    "keepAlivePool",
+    "increasePool",
+    "runPool",
+    "PoolPriority",
+]

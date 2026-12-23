@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf26e4198
+# __coconut_hash__ = 0x76970a3c
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/examples/todo.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ description of its API (Servant), with a command line for both ends of it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -236,7 +236,7 @@ def app(store: Store) -> Application:  #69 (line in Coconut source)
     def _coconut_where_every_0(finished: bool) -> Handler[Items]:  #71 (line in Coconut source)
         return _coconut_tail_call_of(liftIO(readTVarIO(store)).__fmap__)(lambda items: [item for item in items.values() if finished or not item.done])  #72 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_every_0, None, {"bool": lambda: bool, "Handler": lambda: Handler, "Items": lambda: Items})  #71 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_every_0, None, lambda: {"bool": lambda: bool, "Handler": lambda: Handler, "Items": lambda: Items})  #71 (line in Coconut source)
 
 
     def _coconut_where__with_0(items: frozendict[int, Item], what: str) -> (_coconut.typing.Tuple[Item, frozendict[int, Item]]):  #74 (line in Coconut source)
@@ -244,7 +244,7 @@ def app(store: Store) -> Application:  #69 (line in Coconut source)
 
         return (_coconut_where_new_0, items | {_coconut_where_new_0.id: _coconut_where_new_0})  #75 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__with_0, None, {"frozendict": lambda: frozendict, "int": lambda: int, "Item": lambda: Item, "str": lambda: str, "_coconut": lambda: _coconut})  #74 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__with_0, None, lambda: {"frozendict": lambda: frozendict, "int": lambda: int, "Item": lambda: Item, "str": lambda: str, "_coconut": lambda: _coconut})  #74 (line in Coconut source)
 
 
     @do  #78 (line in Coconut source)
@@ -253,7 +253,7 @@ def app(store: Store) -> Application:  #69 (line in Coconut source)
         return return_(addHeader("/" + toUrlPiece(safeLink(api, getItem)(new.id)), new))  #81 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_add_0, None, {"str": lambda: str, "Handler": lambda: Handler, "Headers": lambda: Headers, "Item": lambda: Item})  #78 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_add_0, None, lambda: {"str": lambda: str, "Handler": lambda: Handler, "Headers": lambda: Headers, "Item": lambda: Item})  #78 (line in Coconut source)
 
 
     @do  #83 (line in Coconut source)
@@ -262,7 +262,7 @@ def app(store: Store) -> Application:  #69 (line in Coconut source)
         return return_(items[uid]) if uid in items else throwError(err404)  #86 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_one_0, None, {"int": lambda: int, "Handler": lambda: Handler, "Item": lambda: Item})  #83 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_one_0, None, lambda: {"int": lambda: int, "Handler": lambda: Handler, "Item": lambda: Item})  #83 (line in Coconut source)
 
 
     @do  #88 (line in Coconut source)
@@ -273,7 +273,7 @@ def app(store: Store) -> Application:  #69 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_finish_0, None, {"int": lambda: int, "Handler": lambda: Handler, "NoContent": lambda: NoContent})  #88 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_finish_0, None, lambda: {"int": lambda: int, "Handler": lambda: Handler, "NoContent": lambda: NoContent})  #88 (line in Coconut source)
 
 
     return _coconut_tail_call_of(serve)(api, (_coconut_where_every_0, _coconut_where_add_0, _coconut_where_one_0, _coconut_where_finish_0))  #70 (line in Coconut source)

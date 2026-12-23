@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -336,7 +336,7 @@ class _coconut:
     fmappables = list, tuple, dict, set, frozenset, bytes, bytearray, UserDict, UserList
     mappings_from_dicts = collections.Counter, collections.ChainMap, types.MappingProxyType
     abc.Sequence.register(collections.deque)
-    Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration
+    Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration
     str_like_types = str, bytes, bytearray
     class union_base:
         __slots__ = ()
@@ -672,12 +672,36 @@ def _coconut_name_to_pickle_by(obj):
     for attr in name.split("."):
         found = _coconut.getattr(found, attr, None)
     return _coconut_py_str(name) if found is obj else None
+_coconut_FunctionType, _coconut_copied_func_attrs = _coconut.types.FunctionType, _coconut.functools.WRAPPER_ASSIGNMENTS
+_coconut_copies_annotate, _coconut_copies_type_params = "__annotate__" in _coconut_copied_func_attrs, "__type_params__" in _coconut_copied_func_attrs
+_coconut_knows_copied_func_attrs = _coconut_copied_func_attrs == ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__" if _coconut_copies_annotate else "__annotations__") + (("__type_params__",) if _coconut_copies_type_params else ())
 def _coconut_update_wrapper(wrapper, func):
     """functools.update_wrapper, except that the attributes of a class (which include its methods) aren't copied, and __wrapped__ is set on Python 2 too."""
-    try:
-        _coconut.functools.update_wrapper(wrapper, func, updated=() if _coconut.isinstance(func, _coconut_type) else _coconut.functools.WRAPPER_UPDATES)
-    except _coconut.AttributeError:
-        pass
+    if _coconut_knows_copied_func_attrs and _coconut_type(func) is _coconut_FunctionType:
+        wrapper.__module__ = func.__module__
+        wrapper.__name__ = func.__name__
+        wrapper.__qualname__ = func.__qualname__
+        wrapper.__doc__ = func.__doc__
+        if _coconut_copies_annotate:
+            wrapper.__annotate__ = func.__annotate__
+        else:
+            wrapper.__annotations__ = func.__annotations__
+        if _coconut_copies_type_params:
+            wrapper.__type_params__ = func.__type_params__
+        if func.__dict__:
+            wrapper.__dict__.update(func.__dict__)
+    elif _coconut_sys.version_info < (3,):
+        try:
+            _coconut.functools.update_wrapper(wrapper, func, updated=() if _coconut.isinstance(func, _coconut_type) else _coconut.functools.WRAPPER_UPDATES)
+        except _coconut.AttributeError:
+            pass
+    else:
+        for attr in _coconut_copied_func_attrs:
+            value = _coconut.getattr(func, attr, _coconut_sentinel)
+            if value is not _coconut_sentinel:
+                _coconut.setattr(wrapper, attr, value)
+        if not _coconut.isinstance(func, _coconut_type):
+            wrapper.__dict__.update(_coconut.getattr(func, "__dict__", ()))
     wrapper.__wrapped__ = func
 def _coconut_get_base_module(obj):
     return obj.__class__.__module__.split(".", 1)[0]
@@ -773,7 +797,7 @@ class _coconut_base_FunctionMatchError(MatchError):
             MatchError.__init__(self, *self.args[:2])
         # (not object.__getattribute__, which on Python 2 is that of Coconut's own object class, which PyPy only lets take instances of it)
         return _coconut.Exception.__getattribute__(self, name)
-_coconut_tuple, _coconut_FunctionType, _coconut_MethodType, _coconut_BuiltinFunctionType, _coconut_functools_partial = _coconut.tuple, _coconut.types.FunctionType, _coconut.types.MethodType, _coconut.types.BuiltinFunctionType, _coconut.functools.partial
+_coconut_tuple, _coconut_MethodType, _coconut_BuiltinFunctionType, _coconut_functools_partial = _coconut.tuple, _coconut.types.MethodType, _coconut.types.BuiltinFunctionType, _coconut.functools.partial
 def _coconut_tail_call(_coconut_func, *args, **kwargs):
     """Make a tail call of _coconut_func, for the loop of the tail call optimized function that it's returned to to make.
 
@@ -794,7 +818,10 @@ def _coconut_tco(func):
             result = call_func(*args, **kwargs) if kwargs else call_func(*args)  # use 'coconut --no-tco' to clean up your traceback
         return result
         tail_caller
-    _coconut.functools.update_wrapper(tail_call_optimized_func, func)
+    if _coconut_knows_copied_func_attrs:
+        _coconut_update_wrapper(tail_call_optimized_func, func)
+    else:
+        _coconut.functools.update_wrapper(tail_call_optimized_func, func)
     tail_call_optimized_func._coconut_tco_func = func
     return tail_call_optimized_func
 _coconut_tco_code = _coconut_tco(lambda: None).__code__
@@ -1275,21 +1302,29 @@ class _coconut_attritemgetter(_coconut_base_callable):
         return parts
 class _coconut_compostion_baseclass(_coconut_base_callable):
     def __init__(self, func, *func_infos):
+        self._coconut_set_funcs(func, func_infos)
+    def _coconut_set_funcs(self, func, func_infos):
         _coconut_update_wrapper(self, func)
         if _coconut.isinstance(func, self.__class__):
             self._coconut_func = func._coconut_func
             func_infos = func._coconut_func_infos + func_infos
         else:
             self._coconut_func = func
-        self._coconut_func_infos = []
+        for f_info in func_infos:
+            if _coconut.isinstance(f_info[0], self.__class__):
+                func_infos = _coconut.tuple(self._coconut_flatten_infos(func_infos))
+                break
+        self._coconut_func_infos = func_infos
+    def _coconut_flatten_infos(self, func_infos):
+        """Replace the functions in func_infos that are compositions themselves with the functions that they compose."""
         for f_info in func_infos:
             f = f_info[0]
             if _coconut.isinstance(f, self.__class__):
-                self._coconut_func_infos.append((f._coconut_func,) + f_info[1:])
-                self._coconut_func_infos += f._coconut_func_infos
+                yield (f._coconut_func,) + f_info[1:]
+                for inner_info in f._coconut_func_infos:
+                    yield inner_info
             else:
-                self._coconut_func_infos.append(f_info)
-        self._coconut_func_infos = _coconut.tuple(self._coconut_func_infos)
+                yield f_info
     def __reduce__(self):
         return (self.__class__, (self._coconut_func,) + self._coconut_func_infos)
     def _coconut_parts(self):
@@ -1300,11 +1335,13 @@ class _coconut_compostion_baseclass(_coconut_base_callable):
 class _coconut_base_compose(_coconut_compostion_baseclass):
     __slots__ = ()
     def __init__(self, func, *func_infos):
-        _coconut_compostion_baseclass.__init__(self, func, *func_infos)
-        if _coconut.all(stars == 0 and not none_aware for f, stars, none_aware in self._coconut_func_infos):
-            self._coconut_plain_funcs = _coconut.tuple(f for f, stars, none_aware in self._coconut_func_infos)
+        self._coconut_set_funcs(func, func_infos)
+        for f, stars, none_aware in self._coconut_func_infos:
+            if stars != 0 or none_aware:
+                self._coconut_plain_funcs = None
+                break
         else:
-            self._coconut_plain_funcs = None
+            self._coconut_plain_funcs = _coconut.tuple([f_info[0] for f_info in self._coconut_func_infos])
     def __call__(_coconut_self, *args, **kwargs):
         arg = _coconut_self._coconut_func(*args, **kwargs) if kwargs else _coconut_self._coconut_func(*args)
         plain_funcs = _coconut_self._coconut_plain_funcs
@@ -1379,7 +1416,7 @@ def _coconut_forward_compose(func, *funcs):
     """Forward composition operator (..>).
 
     (..>)(f, g) is effectively equivalent to (*args, **kwargs) => g(f(*args, **kwargs))."""
-    return _coconut_base_compose(func, *((f, 0, False) for f in funcs))
+    return _coconut_base_compose(func, *[(f, 0, False) for f in funcs])
 def _coconut_back_compose(*funcs):
     """Backward composition operator (<..).
 
@@ -1389,7 +1426,7 @@ def _coconut_forward_none_compose(func, *funcs):
     """Forward none-aware composition operator (..?>).
 
     (..?>)(f, g) is effectively equivalent to (*args, **kwargs) => g?(f(*args, **kwargs))."""
-    return _coconut_base_compose(func, *((f, 0, True) for f in funcs))
+    return _coconut_base_compose(func, *[(f, 0, True) for f in funcs])
 def _coconut_back_none_compose(*funcs):
     """Backward none-aware composition operator (<..?).
 
@@ -1399,7 +1436,7 @@ def _coconut_forward_star_compose(func, *funcs):
     """Forward star composition operator (..*>).
 
     (..*>)(f, g) is effectively equivalent to (*args, **kwargs) => g(*f(*args, **kwargs))."""
-    return _coconut_base_compose(func, *((f, 1, False) for f in funcs))
+    return _coconut_base_compose(func, *[(f, 1, False) for f in funcs])
 def _coconut_back_star_compose(*funcs):
     """Backward star composition operator (<*..).
 
@@ -1409,7 +1446,7 @@ def _coconut_forward_none_star_compose(func, *funcs):
     """Forward none-aware star composition operator (..?*>).
 
     (..?*>)(f, g) is effectively equivalent to (*args, **kwargs) => g?(*f(*args, **kwargs))."""
-    return _coconut_base_compose(func, *((f, 1, True) for f in funcs))
+    return _coconut_base_compose(func, *[(f, 1, True) for f in funcs])
 def _coconut_back_none_star_compose(*funcs):
     """Backward none-aware star composition operator (<*?..).
 
@@ -1419,7 +1456,7 @@ def _coconut_forward_dubstar_compose(func, *funcs):
     """Forward double star composition operator (..**>).
 
     (..**>)(f, g) is effectively equivalent to (*args, **kwargs) => g(**f(*args, **kwargs))."""
-    return _coconut_base_compose(func, *((f, 2, False) for f in funcs))
+    return _coconut_base_compose(func, *[(f, 2, False) for f in funcs])
 def _coconut_back_dubstar_compose(*funcs):
     """Backward double star composition operator (<**..).
 
@@ -1429,7 +1466,7 @@ def _coconut_forward_none_dubstar_compose(func, *funcs):
     """Forward none-aware double star composition operator (..?**>).
 
     (..?**>)(f, g) is effectively equivalent to (*args, **kwargs) => g?(**f(*args, **kwargs))."""
-    return _coconut_base_compose(func, *((f, 2, True) for f in funcs))
+    return _coconut_base_compose(func, *[(f, 2, True) for f in funcs])
 def _coconut_back_none_dubstar_compose(*funcs):
     """Backward none-aware double star composition operator (<**?..).
 
@@ -3557,10 +3594,10 @@ def _coconut_annotate_match(func, annotations, closure, classdict):
             if format == annotationlib.Format.VALUE_WITH_FAKE_GLOBALS:
                 raise _coconut.NotImplementedError
             new_annotations = get_annotations({} if annotate is None else annotationlib.call_annotate_function(annotate, format, owner=func))
-            return new_annotations if format == annotationlib.Format.STRING else _coconut_lazy_annotations(new_annotations, globals, classdict, closure, type_params)
+            return new_annotations if format == annotationlib.Format.STRING else _coconut_make_lazy_annotations(new_annotations, globals, classdict, closure, type_params)
         func.__annotate__ = __annotate__
     else:
-        func.__annotations__ = _coconut_lazy_annotations(get_annotations(func.__annotations__), globals, classdict, closure, type_params)
+        func.__annotations__ = _coconut_make_lazy_annotations(get_annotations(func.__annotations__), globals, classdict, closure, type_params)
 def _coconut_type_params_dict(type_params):
     """Get a dictionary of the given __type_params__, which only code compiled for Python 3.12+ has, by name."""
     return _coconut.dict((type_param.__name__, type_param) for type_param in type_params or ())
@@ -3598,21 +3635,23 @@ class _coconut_lazy_annotations(_coconut_py_dict):
 
     Each annotation starts out as its source string (as with from __future__ import annotations) and is evaluated,
     in the scope it was defined in, when the annotations are first accessed; any annotation that can't be evaluated yet
-    (e.g. because it refers to a name that hasn't been defined yet) stays a string until they're accessed again."""
-    __slots__ = ("_coconut_pending", "_coconut_globals", "_coconut_classdict", "_coconut_closure", "_coconut_type_params", "_coconut_data_fields", "_coconut_are_field_types", "_coconut_lock", "_coconut_evaluating")
-    def __init__(self, annotations, globals, classdict=None, closure=None, type_params=None, data_fields=(), are_field_types=False):
-        _coconut_py_dict.__init__(self, annotations)
-        self._coconut_pending = _coconut.set(annotations)
-        self._coconut_lock = _coconut.threading.RLock()
-        self._coconut_evaluating = False
-        self._coconut_globals = globals
-        self._coconut_classdict = classdict
-        self._coconut_closure = {} if closure is None else _coconut.dict(closure)
-        self._coconut_type_params = _coconut_type_params_dict(type_params) if type_params else {}
-        self._coconut_data_fields = data_fields
-        self._coconut_are_field_types = are_field_types
+    (e.g. because it refers to a name that hasn't been defined yet) stays a string until they're accessed again.
+
+    These get made for every function with annotations every time its def runs, so this has no __init__ (see
+    _coconut_make_lazy_annotations), and _coconut_get_pending sets up what's only needed to evaluate the annotations."""
+    __slots__ = ("_coconut_scope", "_coconut_pending", "_coconut_lock", "_coconut_evaluating")
+    def _coconut_get_pending(self):
+        """Get the set of the names of the annotations that still have to be evaluated."""
+        if self._coconut_pending is None:
+            with _coconut_lazy_annotations_lock:
+                if self._coconut_pending is None:
+                    self._coconut_evaluating = False
+                    self._coconut_lock = _coconut.threading.RLock()
+                    self._coconut_pending = _coconut.set(_coconut_py_dict.keys(self))
+        return self._coconut_pending
     def _coconut_evaluate(self):
-        if not self._coconut_pending:
+        pending = self._coconut_pending
+        if not pending and (pending is not None or not self._coconut_get_pending()):
             return
         # (the lock makes other threads wait until the annotations are evaluated)
         with self._coconut_lock:
@@ -3621,6 +3660,8 @@ class _coconut_lazy_annotations(_coconut_py_dict):
                 return
             self._coconut_evaluating = True
             try:
+                globals, classdict, closure, type_params, data_fields, are_field_types = self._coconut_scope
+                closure = closure() if _coconut.callable(closure) else closure or {}
                 for name in _coconut.tuple(self._coconut_pending):
                     source = _coconut_py_dict.get(self, name)
                     if not _coconut.isinstance(source, (_coconut.str, _coconut_py_str)):
@@ -3630,10 +3671,9 @@ class _coconut_lazy_annotations(_coconut_py_dict):
                         _coconut_py_dict.__setitem__(self, name, source[:-1])
                         self._coconut_pending.discard(name)
                         continue
-                    is_field_type = self._coconut_are_field_types or name in self._coconut_data_fields
-                    scope = _coconut_annotation_scope(self._coconut_classdict, self._coconut_closure, self._coconut_type_params, self._coconut_data_fields, is_field_type)
+                    scope = _coconut_annotation_scope(classdict, closure, type_params, data_fields, are_field_types or name in data_fields)
                     try:
-                        value = _coconut.eval(source, self._coconut_globals, scope)
+                        value = _coconut.eval(source, globals, scope)
                     except _coconut.Exception:
                         pass
                     else:
@@ -3642,14 +3682,20 @@ class _coconut_lazy_annotations(_coconut_py_dict):
             finally:
                 self._coconut_evaluating = False
     def __setitem__(self, name, value):
+        pending = self._coconut_get_pending()
         _coconut_py_dict.__setitem__(self, name, value)
         if _coconut.isinstance(value, (_coconut.str, _coconut_py_str)):
-            self._coconut_pending.add(name)
+            pending.add(name)
         else:
-            self._coconut_pending.discard(name)
+            pending.discard(name)
     def __delitem__(self, name):
+        pending = self._coconut_get_pending()
         _coconut_py_dict.__delitem__(self, name)
-        self._coconut_pending.discard(name)
+        pending.discard(name)
+    if _coconut.hasattr(_coconut_py_dict, "__ior__"):
+        def __ior__(self, other):
+            self._coconut_get_pending()
+            return _coconut_py_dict.__ior__(self, other)
     def __getitem__(self, name):
         self._coconut_evaluate()
         return _coconut_py_dict.__getitem__(self, name)
@@ -3701,19 +3747,27 @@ class _coconut_lazy_annotations(_coconut_py_dict):
         self._coconut_pending.discard(name)
         return name, value
     def clear(self):
+        pending = self._coconut_get_pending()
         _coconut_py_dict.clear(self)
-        self._coconut_pending.clear()
+        pending.clear()
+_coconut_lazy_annotations_lock = _coconut.threading.RLock()
+def _coconut_make_lazy_annotations(annotations, globals, classdict=None, closure=None, type_params=(), data_fields=(), are_field_types=False):
+    """Make a _coconut_lazy_annotations of the given annotations, to be evaluated in the given scope (see _coconut_annotation_scope),
+    where closure can also be a function that returns it, so that it only gets made if the annotations are accessed."""
+    lazy_annotations = _coconut_lazy_annotations(annotations)
+    lazy_annotations._coconut_scope = (globals, classdict, closure, _coconut_type_params_dict(type_params) if type_params else (), data_fields, are_field_types)
+    lazy_annotations._coconut_pending = None
+    return lazy_annotations
 def _coconut_lazy_annotate_def(obj, classdict=None, closure=None, data_fields=(), are_field_types=False):
     """Make the annotations of the function that obj was defined as (which may have been decorated) lazy (see _coconut_lazy_annotations)."""
     # (this should never break code that worked when annotations were strings, whatever obj is)
     try:
-        # find the original function, keeping track of everything in between, which may share its annotations
+        # find the original function, keeping track of everything around it, which may share its annotations
         #  (including wrappers that are functions themselves, like _coconut_tco, whose globals aren't the original function's)
-        chain = []
-        func = obj
-        while _coconut.len(chain) < 64:
-            chain.append(func)
-            if _coconut.isinstance(func, _coconut.property):
+        func, wrappers = obj, []
+        while True:
+            is_plain_func = _coconut_type(func) is _coconut_FunctionType
+            if not is_plain_func and _coconut.isinstance(func, _coconut.property):
                 for accessor in (func.fget, func.fset, func.fdel):
                     if accessor is not None:
                         _coconut_lazy_annotate_def(accessor, classdict, closure, data_fields, are_field_types)
@@ -3722,20 +3776,25 @@ def _coconut_lazy_annotate_def(obj, classdict=None, closure=None, data_fields=()
             inner_func = _coconut.getattr(func, "__func__", None) or _coconut.getattr(func, "__wrapped__", None)
             if inner_func is None:
                 break
+            wrappers.append(func)
             func = inner_func
-        if not _coconut.hasattr(func, "__code__"):
+            if _coconut.len(wrappers) >= 64:
+                break
+        if not is_plain_func and not _coconut.hasattr(func, "__code__"):
             return
         annotations = _coconut.getattr(func, "__annotations__", None)
         if not annotations or _coconut.isinstance(annotations, _coconut_lazy_annotations):
             return
-        lazy_annotations = _coconut_lazy_annotations(annotations, func.__globals__, classdict, closure, _coconut.getattr(func, "__type_params__", None), data_fields, are_field_types)
-        for item in chain:
+        lazy_annotations = _coconut_make_lazy_annotations(annotations, func.__globals__, classdict, closure, _coconut.getattr(func, "__type_params__", None), data_fields, are_field_types)
+        for wrapper in wrappers:
             # (functools.wraps copies __annotate__ rather than __annotations__ on Python 3.14+, which makes an equal dictionary)
-            if _coconut.getattr(item, "__annotations__", None) == annotations:
+            wrapper_annotations = _coconut.getattr(wrapper, "__annotations__", None)
+            if wrapper_annotations is annotations or wrapper_annotations == annotations:
                 try:
-                    item.__annotations__ = lazy_annotations
+                    wrapper.__annotations__ = lazy_annotations
                 except _coconut.Exception:
                     pass
+        func.__annotations__ = lazy_annotations
     except _coconut.Exception:
         pass
 class _coconut_lazy_annotations_hook:
@@ -3755,13 +3814,13 @@ class _coconut_lazy_annotations_hook:
         except _coconut.Exception:
             return
         if annotations and not _coconut.isinstance(annotations, _coconut_lazy_annotations):
-            owner.__annotations__ = _coconut_lazy_annotations(annotations, self.globals, owner.__dict__, self.closure, data_fields=self.data_fields)
+            owner.__annotations__ = _coconut_make_lazy_annotations(annotations, self.globals, owner.__dict__, self.closure, data_fields=self.data_fields)
 def _coconut_lazy_annotate_func(annotate, globals):
     """Make the annotations returned by the given module __annotate__ function lazy (see _coconut_lazy_annotate_namespace)."""
     def __annotate__(format):
         annotations = annotate(format)
         if format == 1 and annotations and not _coconut.isinstance(annotations, _coconut_lazy_annotations):
-            annotations = _coconut_lazy_annotations(annotations, globals)
+            annotations = _coconut_make_lazy_annotations(annotations, globals)
         return annotations
     __annotate__._coconut_is_lazy = True
     return __annotate__
@@ -3775,9 +3834,10 @@ def _coconut_lazy_annotate_namespace(namespace, globals, closure=None, string_an
     annotations = namespace.get("__annotations__")
     if _coconut.isinstance(annotations, _coconut_lazy_annotations):
         if closure:
-            annotations._coconut_closure.update(closure)
+            scope = annotations._coconut_scope
+            annotations._coconut_scope = scope[:2] + (_coconut.dict(_coconut.itertools.chain((scope[2] or {}).items(), closure.items())),) + scope[3:]
     elif annotations is not None:
-        namespace["__annotations__"] = _coconut_lazy_annotations(annotations, globals, classdict, closure, data_fields=data_fields)
+        namespace["__annotations__"] = _coconut_make_lazy_annotations(annotations, globals, classdict, closure, data_fields=data_fields)
     # on Python 3.14+, code compiled for targets below 3.7 has string-wrapped annotations that use __annotate__
     elif _coconut_sys.version_info >= (3, 14):
         if classdict is not None:

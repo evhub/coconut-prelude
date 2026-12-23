@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e42ace5
+# __coconut_hash__ = 0x8a9a2fec
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -549,7 +549,7 @@ def test_Monad() -> None:  #288 (line in Coconut source)
         glob[0] = 2  # NOQA (deliberate mutation to check that bind doesn't call the function)  #326 (line in Coconut source)
         return _coconut_tail_call_of(Just)(glob[0])  #327 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(mutate_glob, None, {"int": lambda: int, "Maybe": lambda: Maybe})  #325 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(mutate_glob, None, lambda: {"int": lambda: int, "Maybe": lambda: Maybe})  #325 (line in Coconut source)
 
 
     assert nothing == (_coconut_op_U3e_U3e_U3e_U3d)(nothing, mutate_glob)  #329 (line in Coconut source)
@@ -571,7 +571,7 @@ def test_do() -> None:  #333 (line in Coconut source)
     def right3(x: int, y: int) -> Either[T.Any, int]:  #341 (line in Coconut source)
         return _coconut_tail_call_of(Right)(x + y)  #341 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(right3, None, {"int": lambda: int, "Either": lambda: Either, "T": lambda: T})  #340 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(right3, None, lambda: {"int": lambda: int, "Either": lambda: Either, "T": lambda: T})  #340 (line in Coconut source)
 
 
     assert right3 == Right(3)  #342 (line in Coconut source)
@@ -583,7 +583,7 @@ def test_do() -> None:  #333 (line in Coconut source)
         return a / b  #348 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div, None, {"int": lambda: int, "T": lambda: T, "float": lambda: float})  #344 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div, None, lambda: {"int": lambda: int, "T": lambda: T, "float": lambda: float})  #344 (line in Coconut source)
 
 
     assert safe_div(6, 3) == Just(2.0)  #350 (line in Coconut source)
@@ -596,7 +596,7 @@ def test_do() -> None:  #333 (line in Coconut source)
         return (x, y)  #357 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairs, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #353 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairs, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #353 (line in Coconut source)
 
 
     assert pairs() == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]  #359 (line in Coconut source)
@@ -610,7 +610,7 @@ def test_do() -> None:  #333 (line in Coconut source)
         return (a, b, c)  #367 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pythagorean, None, {"int": lambda: int, "T": lambda: T, "_coconut": lambda: _coconut})  #361 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pythagorean, None, lambda: {"int": lambda: int, "T": lambda: T, "_coconut": lambda: _coconut})  #361 (line in Coconut source)
 
 
     assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]  #369 (line in Coconut source)
@@ -621,7 +621,7 @@ def test_do() -> None:  #333 (line in Coconut source)
         yield  #374 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(no_binds, None, {"T": lambda: T, "int": lambda: int})  #371 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(no_binds, None, lambda: {"T": lambda: T, "int": lambda: int})  #371 (line in Coconut source)
 
 
     assert no_binds() == pure(1)  #376 (line in Coconut source)
@@ -723,7 +723,7 @@ def test_Miscellaneous_functions() -> None:  #455 (line in Coconut source)
     assert const(10)(5) == 10  #457 (line in Coconut source)
     def _coconut_lambda_1(x: int):  #458 (line in Coconut source)
         return x + 1  #458 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"int": lambda: int})  #458 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"int": lambda: int})  #458 (line in Coconut source)
 
 
 
@@ -1033,7 +1033,7 @@ def test_IO() -> None:  #659 (line in Coconut source)
     def three(x1: int, x2: int) -> T.Any:  #672 (line in Coconut source)
         return _coconut_tail_call_of(pure)(x1 + x2)  #672 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(three, None, {"int": lambda: int, "T": lambda: T})  #671 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(three, None, lambda: {"int": lambda: int, "T": lambda: T})  #671 (line in Coconut source)
 
 
     assert unIO(three) == 3  #673 (line in Coconut source)
@@ -1058,7 +1058,7 @@ def test_IO_output(capsys: T.Any) -> None:  #679 (line in Coconut source)
         return x + 1  #689 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, {"T": lambda: T, "int": lambda: int})  #683 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, lambda: {"T": lambda: T, "int": lambda: int})  #683 (line in Coconut source)
 
 
     assert main() == 2  #691 (line in Coconut source)

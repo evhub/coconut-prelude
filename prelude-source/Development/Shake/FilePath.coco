@@ -1,0 +1,127 @@
+"""
+Development.Shake.FilePath: System.FilePath, and a few more functions that
+build systems use.
+
+    dropDirectory1("obj/src/main.c") == "src/main.c"
+    normaliseEx("obj//../src/./main.c") == "src/main.c"
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, nothing
+from prelude.System.Directory import canonicalizePath
+from prelude.System.FilePath import *  # NOQA (re-exported)
+import prelude.System.FilePath as _FilePath
+from prelude.System.FilePath import isPathSeparator, isRelative, makeRelative, takeDrive, operator </>
+
+
+# On Windows, Shake's functions take and give paths with either separator:
+
+_on_windows: bool = _os.name == "nt"
+
+
+def toNative(path: str) -> str =
+    """
+    toNative :: FilePath -> FilePath
+    -- with the system's own separators
+    """
+    path.replace("/", "\\") if _on_windows else path
+
+
+def toStandard(path: str) -> str =
+    """
+    toStandard :: FilePath -> FilePath
+    -- with / as the separator
+    """
+    path.replace("\\", "/") if _on_windows else path
+
+
+#: exe :: String
+#: -- the extension of an executable
+exe: str = "exe" if _on_windows else ""
+
+
+def _past_first(path: str) -> int =
+    # (where the first separator is)
+    path |> enumerate |> filter$((def ((_, c)) => isPathSeparator(c))) |> map$(.[0]) |> next$(?, len(path))
+
+
+def takeDirectory1(path: str) -> str =
+    """
+    takeDirectory1 :: FilePath -> FilePath
+    -- "obj/src/main.c" gives "obj"
+    """
+    path[: _past_first(path)]
+
+
+def dropDirectory1(path: str) -> str =
+    """
+    dropDirectory1 :: FilePath -> FilePath
+    -- "obj/src/main.c" gives "src/main.c"
+    """
+    path[_past_first(path) + 1 :]
+
+
+def replaceDirectory1(path: str, directory: str) -> str =
+    """
+    replaceDirectory1 :: FilePath -> String -> FilePath
+    """
+    directory </> dropDirectory1(path)
+
+
+def makeRelativeEx(root: str, path: str) -> IO[Maybe[str]] =
+    """
+    makeRelativeEx :: FilePath -> FilePath -> IO (Maybe FilePath)
+    -- makeRelative, but it uses .. for a path outside of root; Nothing if
+    --  they're on different drives
+    """
+    pure(Just(relative)) if isRelative(relative) else canonicalizePath(root) `bind` (
+        a => canonicalizePath(path) `bind` (
+            b => pure(Just(_os.path.relpath(b, a)) if takeDrive(a) == takeDrive(b) else nothing)
+        )
+    ) where:
+        relative = makeRelative(root, path)
+
+
+case def _simplify:
+    type(done: T.Tuple[str, ...], part: str) -> T.Tuple[str, ...]
+    case((*init, last), ".." if last != "..") = tuple(init)
+    case(done, "") = done
+    case(done, ".") = done
+    case(done, part) = (*done, part)
+
+
+def normaliseEx(path: str) -> str =
+    """
+    normaliseEx :: FilePath -> FilePath
+    -- without empty parts, ., or .. after a directory (which can change what
+    --  a path means if the directory is a link)
+    """
+    toNative(drive + (
+        ("/" if rooted else "") + "/".join(parts) + ("/" if trailing else "") if parts
+        else "/" if rooted and trailing
+        else "/." if rooted
+        else "./" if trailing
+        else "."
+    )) where:
+        standard = toStandard(path)
+        drive = "/" if _on_windows and standard.startswith("//") else ""
+        rooted = standard.startswith("/")
+        trailing = standard.endswith("/")
+        parts: T.Tuple[str, ...] = standard.split("/") |> reduce$(_simplify, ?, ())
+
+
+__all__ = [
+    *_FilePath.__all__,
+    "toNative",
+    "toStandard",
+    "exe",
+    "takeDirectory1",
+    "dropDirectory1",
+    "replaceDirectory1",
+    "makeRelativeEx",
+    "normaliseEx",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc02dfec5
+# __coconut_hash__ = 0x121570fb
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Web/Scotty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ else in it as well, give it to the functions that make the actions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -745,7 +745,7 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 def _with_body(func: _coconut.typing.Callable[[_Body], _coconut_typevar_A_2]) -> ActionM[_coconut_typevar_A_2]:  #377 (line in Coconut source)
     def _coconut_lambda_0(env: ActionEnv):  #378 (line in Coconut source)
         return env.envBody  #378 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"ActionEnv": lambda: ActionEnv})  #378 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"ActionEnv": lambda: ActionEnv})  #378 (line in Coconut source)
 
 
 
@@ -1219,7 +1219,7 @@ def _param(  #459 (line in Coconut source)
     @_coconut_tco  #466 (line in Coconut source)
     def _coconut_lambda_1(env: ActionEnv):  #466 (line in Coconut source)
         return _coconut_tail_call_of(lookup)(name, params_of(env))  #466 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"ActionEnv": lambda: ActionEnv})  #466 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"ActionEnv": lambda: ActionEnv})  #466 (line in Coconut source)
 
 
 
@@ -1866,7 +1866,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(filesOpts)  #597 (line in Cocon
 def _modify_response(func: _coconut.typing.Callable[[_ScottyResponse], _ScottyResponse]) -> ActionM[Unit]:  #610 (line in Coconut source)
     def _coconut_lambda_3(env: ActionEnv):  #611 (line in Coconut source)
         return env.envResponse  #611 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"ActionEnv": lambda: ActionEnv})  #611 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"ActionEnv": lambda: ActionEnv})  #611 (line in Coconut source)
 
 
 

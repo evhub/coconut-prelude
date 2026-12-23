@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x34a4531f
+# __coconut_hash__ = 0x94d9eed
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_scalpel.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -177,7 +177,7 @@ def test_do() -> None:  #126 (line in Coconut source)
         return html(anySelector)  #131 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_a_b, None, {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "str": lambda: str})  #127 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_a_b, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "str": lambda: str})  #127 (line in Coconut source)
 
 
     assert scrapeStringLike("<a>foo</a><a>bar</a><a>baz</a>", chroot("a", with_a_b())) == Just("<a>bar</a>")  #133 (line in Coconut source)
@@ -188,7 +188,7 @@ def test_do() -> None:  #126 (line in Coconut source)
         return pure((i, await text(anySelector)))  #138 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered, None, {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #135 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #135 (line in Coconut source)
 
 
     page = "<article><p>A</p></article><article><p>B</p><p>C</p></article>"  #140 (line in Coconut source)
@@ -207,7 +207,7 @@ def test_do() -> None:  #126 (line in Coconut source)
         return pure("OK")  #148 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(only_one, None, {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "str": lambda: str})  #145 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(only_one, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "str": lambda: str})  #145 (line in Coconut source)
 
 
     assert scrapeStringLike("<a>1</a>", only_one()) == Just("OK")  #150 (line in Coconut source)
@@ -238,7 +238,7 @@ def test_transformer() -> None:  #182 (line in Coconut source)
         return pure(found)  #190 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(noted, None, {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "IO": lambda: IO, "str": lambda: str})  #185 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(noted, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "IO": lambda: IO, "str": lambda: str})  #185 (line in Coconut source)
 
 
     tags = parseTags("<a>x</a><b></b><a>y</a>")  #192 (line in Coconut source)
@@ -317,7 +317,7 @@ def test_urls() -> None:  #212 (line in Coconut source)
     def scraped(port: int) -> IO[T.Any]:  #223 (line in Coconut source)
         return _coconut_tail_call_of(mapM)(lambda path: scrapeURL(f"http://127.0.0.1:{port}/{path}", text("p" @ hasClass("a"))), ["utf8", "latin1"])  #224 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(scraped, None, {"int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #223 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(scraped, None, lambda: {"int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #223 (line in Coconut source)
 
 
     assert unIO(withApplication(pure(app), scraped)) == [Just("é"), Just("é")]  #226 (line in Coconut source)

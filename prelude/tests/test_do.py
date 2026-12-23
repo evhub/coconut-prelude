@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x825b68ef
+# __coconut_hash__ = 0xbe2c9cb0
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -528,7 +528,7 @@ def test_do_without_an_action_at_the_end() -> None:  #230 (line in Coconut sourc
         return await StateT(lambda s: Just((s, s))) + 1  #233 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(plain, None, {"T": lambda: T})  #231 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(plain, None, lambda: {"T": lambda: T})  #231 (line in Coconut source)
 
 
     err = raised(lambda: evalStateT(plain(), 1))  #235 (line in Coconut source)
@@ -566,7 +566,7 @@ def test_long_block() -> None:  #251 (line in Coconut source)
         return pure(counted[0])  #257 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(many, None, {"int": lambda: int, "Maybe": lambda: Maybe})  #252 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(many, None, lambda: {"int": lambda: int, "Maybe": lambda: Maybe})  #252 (line in Coconut source)
 
 
     assert many(20000) == Just(20000)  #259 (line in Coconut source)
@@ -581,7 +581,7 @@ def test_long_block() -> None:  #251 (line in Coconut source)
         return pure(c)  #268 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, {"int": lambda: int, "Maybe": lambda: Maybe})  #262 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, lambda: {"int": lambda: int, "Maybe": lambda: Maybe})  #262 (line in Coconut source)
 
 
     assert [checked(n) for n in (1, 2, 9)] == [nothing, Just(3), nothing]  #270 (line in Coconut source)
@@ -595,7 +595,7 @@ def test_long_block() -> None:  #251 (line in Coconut source)
         return [(a, b, c),]  #278 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(digits, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int})  #273 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(digits, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int})  #273 (line in Coconut source)
 
 
     assert digits() == [(a, b, c) for a in (1, 2) for b in (3, 4) for c in (5, 6)]  #280 (line in Coconut source)
@@ -628,7 +628,7 @@ def test_failing_patterns() -> None:  #283 (line in Coconut source)
         return like(x)  #287 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first, None, {"T": lambda: T, "_coconut": lambda: _coconut, "_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #284 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #284 (line in Coconut source)
 
 
     assert first(Just([1, 2]), Just) == Just(1) and first(Just([]), Just) == nothing  #289 (line in Coconut source)
@@ -660,7 +660,7 @@ def test_failing_patterns() -> None:  #283 (line in Coconut source)
         return [x,]  #301 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ones, None, {"T": lambda: T, "str": lambda: str})  #298 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ones, None, lambda: {"T": lambda: T, "str": lambda: str})  #298 (line in Coconut source)
 
 
     assert ones() == ["a", "c"]  #303 (line in Coconut source)
@@ -685,7 +685,7 @@ def test_failing_patterns() -> None:  #283 (line in Coconut source)
         return x  #308 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(yielded, None, {"T": lambda: T})  #305 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(yielded, None, lambda: {"T": lambda: T})  #305 (line in Coconut source)
 
 
     assert yielded() == [1, 3]  #310 (line in Coconut source)
@@ -695,7 +695,7 @@ def test_failing_patterns() -> None:  #283 (line in Coconut source)
         [y] = x  #314 (line in Coconut source)
         return y  #315 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inner, None, {"T": lambda: T})  #313 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inner, None, lambda: {"T": lambda: T})  #313 (line in Coconut source)
 
 
     @do  #317 (line in Coconut source)
@@ -714,7 +714,7 @@ def test_failing_patterns() -> None:  #283 (line in Coconut source)
         return Just(inner(x))  #321 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(others, None, {"T": lambda: T})  #317 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(others, None, lambda: {"T": lambda: T})  #317 (line in Coconut source)
 
 
     assert (isinstance)(raised(lambda: others(Just("b"))), MatchError)  #323 (line in Coconut source)

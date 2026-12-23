@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3584af4d
+# __coconut_hash__ = 0xe1c10219
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_lucid.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -247,7 +247,7 @@ def test_transformer() -> None:  #118 (line in Coconut source)
         return relaxHtmlT(p_("x"))  #129 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(relaxed, None, {"HtmlT": lambda: HtmlT, "T": lambda: T, "Unit": lambda: Unit})  #126 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(relaxed, None, lambda: {"HtmlT": lambda: HtmlT, "T": lambda: T, "Unit": lambda: Unit})  #126 (line in Coconut source)
 
 
     assert runState(renderTextT(relaxed()), 1) == ("<p>x</p>", 2)  #131 (line in Coconut source)
@@ -265,7 +265,7 @@ def test_io() -> None:  #134 (line in Coconut source)
         return with_(p_, [id_("n"),])(show(n))  #140 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(page, None, {"T": lambda: T, "HtmlT": lambda: HtmlT, "Unit": lambda: Unit})  #135 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(page, None, lambda: {"T": lambda: T, "HtmlT": lambda: HtmlT, "Unit": lambda: Unit})  #135 (line in Coconut source)
 
 
     ref = unsafePerformIO(newIORef(1))  #142 (line in Coconut source)

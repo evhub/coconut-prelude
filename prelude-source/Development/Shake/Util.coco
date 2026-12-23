@@ -1,0 +1,139 @@
+"""
+Development.Shake.Util: the files that C compilers write dependencies to, and
+build programs that remove what isn't needed any more.
+"""
+
+import os as _os
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Maybe, Right, Unit, nothing
+from prelude.Control.Exception import finally_
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Development.Shake.Internal.Args import shakeArgsWith
+from prelude.Development.Shake.Internal.Core import Rules, withoutActions
+from prelude.Development.Shake.Internal.Monad import Action, liftAction
+from prelude.Development.Shake.Internal.Options import ShakeOptions
+from prelude.Development.Shake.Internal.Rules.File import need, needed, want
+from prelude.System.Console.GetOpt import NoArg, Option
+
+
+def _makefile_words(text: str) -> T.List[str] =
+    # (a space in a file's name has a backslash before it)
+    [word.replace("\0", " ") for word in _re.sub(r"\\\s", "\0", text).split()]
+
+
+def parseMakefile(text: str) -> T.List[(str; T.List[str])] =
+    """
+    parseMakefile :: String -> [(FilePath, [FilePath])]
+    -- the targets of a makefile's rules, and what each depends on
+    -- e.g. parseMakefile("a: b c\\ndef: ee") == [("a", ["b", "c"]), ("def", ["ee"])]
+    """
+    [
+        (target, _makefile_words(depends))
+        for line in _re.sub(r"\\\r?\n", " ", text).splitlines()
+        for targets, _, depends in [line.partition("#")[0].partition(":")]
+        for target in _makefile_words(targets)
+    ]
+
+
+def _dependencies(path: str) -> IO[T.List[str]] = IO(() => _read(path)) |> fmap$(
+    text => [file for _, files in parseMakefile(text) for file in files]
+)
+
+
+def _read(path: str) -> str:
+    with open(path) as file:
+        return file.read()
+
+
+def needMakefileDependencies(path: str) -> Action[Unit] =
+    """
+    needMakefileDependencies :: FilePath -> Action ()
+    -- needs everything that a makefile (as gcc -MMD writes) says something
+    --  depends on
+    """
+    liftAction(_dependencies(path)) `bind` need
+
+
+def neededMakefileDependencies(path: str) -> Action[Unit] =
+    """
+    neededMakefileDependencies :: FilePath -> Action ()
+    -- needMakefileDependencies, with needed
+    """
+    liftAction(_dependencies(path)) `bind` needed
+
+
+def shakeArgsAccumulate[A](
+    opts: ShakeOptions,
+    flags: Option[Either[str, A -> A]][],
+    default: A,
+    act: (A, T.List[str]) -> IO[Maybe[Rules[T.Any]]],
+) -> IO[Unit] =
+    """
+    shakeArgsAccumulate :: ShakeOptions -> [OptDescr (Either String (a -> a))] -> a -> (a -> [String] -> IO (Maybe (Rules ()))) -> IO ()
+    -- shakeArgsWith, whose flags are changes to something, such as a record of
+    --  settings
+    """
+    shakeArgsWith(opts, flags, (changes, targets) => act(reduce((x, change) => change(x), changes, default), targets))
+
+
+def shakeArgsPrune(opts: ShakeOptions, prune: T.List[str] -> IO[T.Any], rules: Rules[T.Any]) -> IO[Unit] =
+    """
+    shakeArgsPrune :: ShakeOptions -> ([FilePath] -> IO ()) -> Rules () -> IO ()
+    -- shakeArgs, with a --prune flag, which runs prune after the build with
+    --  the files that it needed, so that it can remove the others
+    """
+    shakeArgsPruneWith(opts, prune, [], (_, targets) => \pure(
+        Just(want(targets) `seqM` withoutActions(rules) if targets else rules)
+    ))
+
+
+def _wrapped(flag: Option) -> Option =
+    from prelude.Development.Shake.Internal.Args import _map_arg
+    flag._replace(argDescr=_map_arg(fmap$(Just), flag.argDescr))
+
+
+@do
+async def shakeArgsPruneWith[A](
+    opts: ShakeOptions,
+    prune: T.List[str] -> IO[T.Any],
+    flags: Option[Either[str, A]][],
+    act: (T.List[A], T.List[str]) -> IO[Maybe[Rules[T.Any]]],
+) -> IO[Unit]:
+    """
+    shakeArgsPruneWith :: ShakeOptions -> ([FilePath] -> IO ()) -> [OptDescr (Either String a)] -> ([a] -> [String] -> IO (Maybe (Rules ()))) -> IO ()
+    -- shakeArgsPrune, with more flags, as in shakeArgsWith
+    """
+    pruning = await newIORef(False)
+    more = [Option("P", ["prune"], NoArg(Right(nothing)), "Remove stale files"), *map(_wrapped, flags)]
+    await shakeArgsWith(opts, more, (given, targets) => (
+        writeIORef(pruning, True) |> fmap$(_ => nothing) if nothing in given
+        else act([flag.x for flag in given], targets)
+    ))
+    if not await readIORef(pruning):
+        return \pure(())
+    path = await IO(_temporary_file)
+    return shakeArgsWith(opts._replace(shakeLiveFiles=(path, *opts.shakeLiveFiles)), more, (given, targets) => (
+        act([flag.x for flag in given if flag `isinstance` Just], targets)
+    )) `seqM` IO(() => _read(path).splitlines()) `bind` prune `finally_` IO(() => _os.remove(path)) |> fmap$(_ => ())
+
+
+def _temporary_file() -> str:
+    import tempfile
+    handle, path = tempfile.mkstemp()
+    _os.close(handle)
+    return path
+
+
+__all__ = [
+    "parseMakefile",
+    "needMakefileDependencies",
+    "neededMakefileDependencies",
+    "shakeArgsAccumulate",
+    "shakeArgsPrune",
+    "shakeArgsPruneWith",
+]

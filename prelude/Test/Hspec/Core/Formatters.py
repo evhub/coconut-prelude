@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x25d70224
+# __coconut_hash__ = 0xc6b0c8c1
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Formatters.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ those, whose fields are actions in FormatM:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1066,7 +1066,7 @@ def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (_coconut.ty
                     d for d in changes if (isinstance)(d, (Both, wanted))]),  #388 (line in Coconut source)
                 _none),]  #389 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(side, None, {"int": lambda: int, "T": lambda: T, "type": lambda: type, "_coconut": lambda: _coconut, "str": lambda: str, "FormatM": lambda: FormatM, "Unit": lambda: Unit})  #378 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(side, None, lambda: {"int": lambda: int, "T": lambda: T, "type": lambda: type, "_coconut": lambda: _coconut, "str": lambda: str, "FormatM": lambda: FormatM, "Unit": lambda: Unit})  #378 (line in Coconut source)
 
 
     return (  #392 (line in Coconut source)

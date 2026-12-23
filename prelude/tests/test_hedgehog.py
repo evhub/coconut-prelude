@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7b9ac90
+# __coconut_hash__ = 0x444268a0
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -491,7 +491,7 @@ def skip_test(log: IORef[T.List[Tried]]) -> Property:  #231 (line in Coconut sou
         return assert_(should_pass)  #251 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #237 (line in Coconut source)
 
 
     return prop  #253 (line in Coconut source)
@@ -910,7 +910,7 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
         return assert_(not has_big_neg(e))  #374 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #370 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #370 (line in Coconut source)
 
 
     assert [note.text() for note in failure_of(prop).failureAnnotations] == ["Neg (Num 10)",]  #376 (line in Coconut source)
@@ -928,7 +928,7 @@ def test_transformed_generators():  #379 (line in Coconut source)
         return assert_(n <= 10)  #388 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #383 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #383 (line in Coconut source)
 
 
     assert report_of(prop).reportStatus == OK()  #390 (line in Coconut source)
@@ -948,7 +948,7 @@ def minimal(*gens, holds) -> T.List[str]:  #397 (line in Coconut source)
         return assert_(holds(*found))  #403 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #400 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #400 (line in Coconut source)
 
 
     return [note.text() for note in failure_of(prop).failureAnnotations]  #405 (line in Coconut source)
@@ -981,7 +981,7 @@ def test_failures():  #425 (line in Coconut source)
     def error_of(thunk: _coconut.typing.Callable[[], T.Any]) -> str:  #426 (line in Coconut source)
         return failure_of(property(thunk)).failureMessage  #426 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_of, None, {"_coconut": lambda: _coconut, "T": lambda: T, "str": lambda: str})  #426 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_of, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "str": lambda: str})  #426 (line in Coconut source)
 
 
     assert error_of(_coconut_implicit_lambda(lambda _=None: evalEither(Left("oh no")))) == '"oh no"'  #427 (line in Coconut source)
@@ -1022,7 +1022,7 @@ def test_limits():  #454 (line in Coconut source)
         return assert_(n < 500)  #460 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #457 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #457 (line in Coconut source)
 
 
     assert failure_of(withShrinks(0, prop)).failureShrinks == 0  #462 (line in Coconut source)
@@ -1041,7 +1041,7 @@ def test_coverage():  #467 (line in Coconut source)
         return cover(95, "small", n < 9)  #474 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #468 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #468 (line in Coconut source)
 
 
     report = report_of(withTests(500, prop))  #476 (line in Coconut source)
@@ -1066,7 +1066,7 @@ def test_retries():  #485 (line in Coconut source)
         return assert_(times.get(n, 0) != 1)  #494 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #489 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #489 (line in Coconut source)
 
 
     assert failure_of(withRetries(3, prop)).failureShrinks > 0  #496 (line in Coconut source)
@@ -1164,7 +1164,7 @@ def test_report_of_exception(capsys):  #556 (line in Coconut source)
         return success  #561 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #557 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #557 (line in Coconut source)
 
 
     assert not unIO(check(prop))  #563 (line in Coconut source)
@@ -1181,7 +1181,7 @@ def test_report_coverage(capsys):  #569 (line in Coconut source)
         return cover(50, "never", False)  #573 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #570 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #570 (line in Coconut source)
 
 
     assert not unIO(check(prop))  #575 (line in Coconut source)
@@ -1305,7 +1305,7 @@ def store_test(has_bug: bool) -> Property:  #629 (line in Coconut source)
         return executeSequential([], actions)  #637 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #633 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #633 (line in Coconut source)
 
 
     return prop  #639 (line in Coconut source)
@@ -1342,7 +1342,7 @@ def test_parallel():  #656 (line in Coconut source)
             const(tick),  #662 (line in Coconut source)
             [Update(lambda state, _, output: state + 1), Ensure(lambda before, after, input_, output: (_coconut_op_U3d_U3d_U3d)(output, after))])  #663 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_command, None, {"IO": lambda: IO, "int": lambda: int, "Command": lambda: Command})  #660 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_command, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Command": lambda: Command})  #660 (line in Coconut source)
 
 
     def counts(tick: IO[int]) -> Property:  #666 (line in Coconut source)
@@ -1356,13 +1356,13 @@ def test_parallel():  #656 (line in Coconut source)
             return executeParallel(0, actions)  #675 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #667 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #667 (line in Coconut source)
 
 
         return prop  #677 (line in Coconut source)
 
 # two threads that are both ticking always read the same number
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, {"IO": lambda: IO, "int": lambda: int, "Property": lambda: Property})  #666 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Property": lambda: Property})  #666 (line in Coconut source)
 
 
     racy = readIORef(ref).__bind__(  #680 (line in Coconut source)

@@ -1,0 +1,829 @@
+"""
+Development.Shake.Internal.Action: what an action can do besides needing
+things: messages, exceptions, running parts at once, resources, and lint's
+checks.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, userError
+from prelude.base.types import Unit, Either, Left, Right, Maybe, Just, nothing, either, maybe, error
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Exception import finally_, mask, throwIO
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.Control.Monad.Trans.Resource import register, release, runInternalState, unprotect
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Development.Shake.Internal.Core import (
+    Env,
+    Local,
+    Rules,
+    Trace,
+    _in_order,
+    getEnv,
+    getLocal,
+    mergeLocals,
+    modifyLocal,
+    newLocal,
+    showKey,
+    statusOf,
+    timed,
+    topKey,
+)
+from prelude.Development.Shake.Internal.Errors import ShakeException, errorStructured
+from prelude.Development.Shake.Internal.Monad import (
+    Action,
+    capture,
+    catchAction,
+    runAction,
+    throwAction,
+    tryAction,
+    withEnv,
+    within,
+)
+from prelude.Development.Shake.Internal.Options import Error, Info, Progress, ShakeOptions, Verbose, Verbosity, Warn
+from prelude.Development.Shake.Internal.Pool import (
+    PoolBatch,
+    PoolDeprioritize,
+    PoolException,
+    PoolPriority,
+    PoolResume,
+    addPool,
+    increasePool,
+    keepAlivePool,
+)
+from prelude.System.Directory import getCurrentDirectory
+from prelude.System.Time.Extra import sleep
+
+
+#: getShakeOptions :: Action ShakeOptions
+getShakeOptions: Action[ShakeOptions] = getEnv |> fmap$(.shared.opts)
+
+
+#: getProgress :: Action Progress
+#: -- how far along the build is
+getProgress: Action[Progress] = withEnv(env => env.shared.progress)
+
+
+def runAfter(io: IO[T.Any]) -> Action[Unit] =
+    """
+    runAfter :: IO () -> Action ()
+    -- something to do once the build is finished and its database is closed
+    """
+    withEnv(env => atomicModifyIORef(env.shared.after, after => ((io, *after), ())))
+
+
+# Messages:
+
+
+#: getVerbosity :: Action Verbosity
+getVerbosity: Action[Verbosity] = getEnv |> fmap$(.verbosity)
+
+
+def putWhen(level: Verbosity, msg: str) -> Action[Unit] =
+    withEnv(env => env.shared.output(level, msg) if env.verbosity >= level else \pure(()))
+
+
+def putVerbose(msg: str) -> Action[Unit] =
+    """
+    putVerbose :: String -> Action ()
+    -- a message to show if the verbosity is at least Verbose (and similarly
+    --  for the ones below)
+    """
+    putWhen(Verbose(), msg)
+
+
+def putInfo(msg: str) -> Action[Unit] =
+    """
+    putInfo :: String -> Action ()
+    """
+    putWhen(Info(), msg)
+
+
+def putWarn(msg: str) -> Action[Unit] =
+    """
+    putWarn :: String -> Action ()
+    """
+    putWhen(Warn(), msg)
+
+
+def putError(msg: str) -> Action[Unit] =
+    """
+    putError :: String -> Action ()
+    """
+    putWhen(Error(), msg)
+
+
+def withVerbosity[A](level: Verbosity, act: Action[A]) -> Action[A] =
+    """
+    withVerbosity :: Verbosity -> Action a -> Action a
+    -- what act needs is built with the verbosity of the options, though
+    """
+    within(._replace(verbosity=level), act)
+
+
+def quietly[A](act: Action[A]) -> Action[A] =
+    """
+    quietly :: Action a -> Action a
+    -- only shows errors, and not traced commands
+    """
+    withVerbosity(Error(), act)
+
+
+def blockApply[A](reason: str, act: Action[A]) -> Action[A] =
+    """act, which can't need anything, because of reason."""
+    within(._replace(blocked=Just(reason)), act)
+
+
+def unsafeAllowApply[A](act: Action[A]) -> Action[A] =
+    """
+    unsafeAllowApply :: Action a -> Action a
+    -- lets act need things even where that's not allowed, such as in
+    --  withResource, which can make the build wait forever
+    """
+    within(._replace(blocked=nothing), act)
+
+
+def traced[A](msg: str, io: IO[A]) -> Action[A] =
+    """
+    traced :: String -> IO a -> Action a
+    -- runs io, and says so, with what it's for: this is what's shown of a
+    --  build by default. cmd traces its commands itself.
+    """
+    getEnv.__bind__(env => _traced(env, msg, maybe("", showKey, topKey(env)), io))
+
+
+def _traced[A](env: Env, msg: str, key: str, io: IO[A]) -> Action[A] =
+    putInfo(f"# {msg} (for {key})").__bind__(_ => withEnv(
+        _ => _timed_io(env.shared.time, opts.shakeTrace(key, msg, True).__bind__(_ => io) `finally_` opts.shakeTrace(
+            key, msg, False
+        ))
+    )).__bind__(def ((x, start, end)) => modifyLocal(
+        local => local._replace(traces=(*local.traces, Trace(msg, start, end)))
+    ).__fmap__(_ => x)) where:
+        opts = env.shared.opts
+
+
+def _timed_io[A](time: () -> float, io: IO[A]) -> IO[(A; float; float)] =
+    IO(time).__bind__(start => io.__fmap__(x => (x, start, time())))
+
+
+# Exceptions:
+
+
+def actionBracketEx[A, B](on_success: bool, alloc: IO[A], free: A -> IO[T.Any], act: A -> Action[B]) -> Action[B] =
+    # (if the whole build stops, free is run at its end)
+    withEnv(env => mask(_ => alloc `bind` (
+        x => runInternalState(register(free(x)), env.shared.cleanup) |> fmap$(key => (x, key))
+    ))) `bind` (def ((x, key)) => (
+        catchAction(act(x), exc => withEnv(const(release(key))) `seqM` throwAction(exc))
+        `bind` (y => withEnv(const(release(key) if on_success else unprotect(key))) |> fmap$(const(y)))
+    ))
+
+
+def actionBracket[A, B](alloc: IO[A], free: A -> IO[T.Any], act: A -> Action[B]) -> Action[B] =
+    """
+    actionBracket :: IO a -> (a -> IO b) -> (a -> Action c) -> Action c
+    """
+    actionBracketEx(True, alloc, free, act)
+
+
+def actionFinally[A](act: Action[A], io: IO[T.Any]) -> Action[A] =
+    """
+    actionFinally :: Action a -> IO b -> Action a
+    """
+    actionBracket(\pure(()), const(io), const(act))
+
+
+def actionOnException[A](act: Action[A], io: IO[T.Any]) -> Action[A] =
+    """
+    actionOnException :: Action a -> IO b -> Action a
+    """
+    actionBracketEx(False, \pure(()), const(io), const(act))
+
+
+def actionCatch[A](
+    act: Action[A], handler: T.Any -> Action[A], exc_type: type[BaseException] = Exception
+) -> Action[A] =
+    """
+    actionCatch :: Exception e => Action a -> (e -> Action a) -> Action a
+    -- catches exceptions of act itself, but not of what it needs, whose
+    --  rules have failed for good
+    """
+    catchAction(act, exc => (
+        handler(exc) if exc `isinstance` exc_type and not exc `isinstance` ShakeException else throwAction(exc)
+    ))
+
+
+case def actionRetry[A]:
+    """
+    actionRetry :: Int -> Action a -> Action a
+    -- up to n tries
+    """
+    type(n: int, act: Action[A]) -> Action[A]
+    case(n, _ if n <= 0) = throwAction(userError(f"actionRetry first argument must be positive, got {n}"))
+    case(1, act) = act
+    case(n, act) = catchAction(act, _ => actionRetry(n - 1, act))
+
+
+# Waiting:
+
+
+data Fence[A](state: IORef[T.Any]):
+    """Something to wait for: what has to go on once there's a result, or the result."""
+
+
+def newFence[A]() -> IO[Fence[A]] = newIORef(((), nothing)) |> fmap$(Fence)
+
+
+def signalFence(fence: Fence[T.Any], result: Either[BaseException, T.Any]) -> IO[Unit] =
+    atomicModifyIORef(fence.state, (def ((waiting, _)) => (((), Just(result)), waiting))) `bind` mapM_$(
+        go_on => go_on(result)
+    )
+
+
+def _requeue(
+    env: Env, resume: Either[BaseException, T.Any] -> IO[Unit]
+) -> (Either[BaseException, T.Any] -> IO[Unit]) =
+    result => addPool(PoolResume if result else PoolException, env.shared.pool, resume(result))
+
+
+def waitFence[A](fence: Fence[A]) -> Action[A] =
+    """The fence's result, for which nothing else has to wait."""
+    capture((env, resume) => atomicModifyIORef(fence.state, _joining$(_requeue(env, resume))) `bind` ident)
+
+
+case def _joining:
+    type(go_on: Either[BaseException, T.Any] -> IO[Unit], state: T.Any) -> (T.Any; IO[Unit])
+    case(go_on, (_, Just(result)) as state) = (state, go_on(result))
+    case(go_on, (waiting, none)) = (((*waiting, go_on), none), \pure(()))
+
+
+def requeue(priority: PoolPriority) -> Action[Unit] =
+    """Lets other jobs on the pool go first, if they're more urgent."""
+    timed(capture((env, resume) => addPool(priority, env.shared.pool, resume(Right(())))))
+
+
+def reschedule(priority: float) -> Action[Unit] =
+    """
+    reschedule :: Double -> Action ()
+    -- lets everything else go first, except for what's rescheduled with a
+    --  lower priority. For an action that takes long, but that nothing else
+    --  waits for.
+    """
+    requeue(PoolDeprioritize(-priority))
+
+
+def unsafeExtraThread[A](act: Action[A]) -> Action[A] =
+    """
+    unsafeExtraThread :: Action a -> Action a
+    -- runs act, which doesn't count towards shakeThreads, for something that
+    --  mostly waits
+    """
+    withEnv(env => increasePool(env.shared.pool)) `bind` (stop => (
+        tryAction(blockApply("Within unsafeExtraThread", act))
+        `bind` (result => withEnv(const(stop)) `seqM` requeue(PoolResume) `seqM` either(throwAction, \pure, result))
+    ))
+
+
+# Running many actions at once:
+
+
+data _Parts(left: int, results: T.Any, failed: bool):
+    """How many haven't finished, and what the others gave."""
+
+
+def parallel[A](acts: Action[A]$[]) -> Action[T.List[A]] =
+    """
+    parallel :: [Action a] -> Action [a]
+    -- runs actions at the same time, if there are enough threads. Needing many
+    --  things at once with need or apply is better where it's possible.
+    """
+    _parallel(list(acts))
+
+
+case def _parallel:
+    type(acts: T.List[Action[T.Any]]) -> Action[T.List[T.Any]]
+    case([]) = \pure([])
+    case([act]) = act |> fmap$(x => [x])
+    case(acts) = timed(capture((env, resume) => newIORef(_Parts(len(acts), frozendict(), False)) `bind` (
+        parts => mapM_((def ((i, act)) => _start_part(env, parts, i, act, _requeue(env, resume))), enumerate(acts))
+    ))) `bind` (results => (
+        modifyLocal(root => mergeLocals(root, [results[i][1] for i in range(len(acts))]))
+        `seqM` \pure([results[i][0] for i in range(len(acts))])
+    ))
+
+
+def _start_part(
+    env: Env, parts: IORef[_Parts], i: int, act: Action[T.Any], done: Either[BaseException, T.Any] -> IO[Unit]
+) -> IO[Unit] =
+    addPool(PoolResume, env.shared.pool, readIORef(parts) `bind` (
+        state => \pure(()) if state.failed
+        else runAction(newLocal(env), measured(act), result => (
+            atomicModifyIORef(parts, _part_done$(i, result, done)) `bind` ident
+        ))
+    ))
+
+
+def measured[A](act: Action[A]) -> Action[(A; Local)] =
+    """
+    act's result, and what it did, with a negative discount for its own time:
+    something else that waited for it, which discounted all of that, adds this.
+    """
+    withEnv(env => IO(env.shared.time)) `bind` (
+        start => act `bind` (x => getEnv `bind` (env => getLocal(
+            local => (x, local._replace(discount=local.discount - (env.shared.time() - start)))
+        )))
+    )
+
+
+case def _part_done:
+    type(
+        i: int, result: Either[BaseException, T.Any], done: Either[BaseException, T.Any] -> IO[Unit], parts: _Parts
+    ) -> (_Parts; IO[Unit])
+    case(_, _, _, _Parts(_, _, True) as parts) = (parts, \pure(()))
+    case(_, Left(_) as failure, done, parts) = (parts._replace(failed=True), done(failure))
+    case(i, Right(x), done, _Parts(left, results, _)) =
+        (_Parts(left - 1, now, False), done(Right(now)) if left == 1 else \pure(())) where:
+            now = results | {i: x}
+
+
+def forP[A, B](xs: A$[], func: A -> Action[B]) -> Action[T.List[B]] =
+    """
+    forP :: [a] -> (a -> Action b) -> Action [b]
+    """
+    parallel(map(func, xs))
+
+
+def par[A, B](left: Action[A], right: Action[B]) -> Action[(A; B)] =
+    """
+    par :: Action a -> Action b -> Action (a, b)
+    """
+    parallel(T.cast(T.List[Action[T.Any]], [left, right])) |> fmap$(tuple)
+
+
+data _Batched(item: T.Any, env: Env, fence: Fence[T.Any]):
+    """Something in a batch that hasn't started."""
+
+
+def batch[A, B](
+    most: int,
+    pred: (A -> Action[T.Any]) -> Rules[T.Any],
+    one: A -> Action[B],
+    many: T.List[B] -> Action[T.Any],
+) -> Rules[Unit] =
+    """
+    batch :: Int -> ((a -> Action ()) -> Rules ()) -> (a -> Action b) -> ([b] -> Action ()) -> Rules ()
+    -- rules for up to most things at once: pred adds a rule given what to do,
+    --  one is run for each, and many with what one gave for some of them
+    """
+    _batch(most, pred, one, many)
+
+
+case def _batch:
+    type(
+        most: int,
+        pred: (T.Any -> Action[T.Any]) -> Rules[T.Any],
+        one: T.Any -> Action[T.Any],
+        many: T.Any -> Action[T.Any]
+    ) -> Rules[Unit]
+    case(most, _, _, _ if most <= 0) = error(f"Can't call batchable with <= 0, you used {most}")
+    case(1, pred, one, many) = pred(x => one(x) `bind` (y => many([y])))
+    case(most, pred, one, many) = rulesIO(newIORef(())) `bind` (
+        todo => pred(x => one(x) `bind` _batch_item$(most, todo, many))
+    )
+
+
+def rulesIO[A](io: IO[A]) -> Rules[A] =
+    ReaderT(_ => io)
+
+
+type _Todo = IORef[T.Tuple[_Batched, ...]]
+
+
+def _batch_item(most: int, todo: _Todo, many: T.Any -> Action[T.Any], item: T.Any) -> Action[Unit] =
+    # (the first one starts a batch, but only once there's nothing else to do)
+    timed(withEnv(env => newFence() `bind` (fence => atomicModifyIORef(
+        todo, waiting => ((*waiting, _Batched(item, env, fence)), len(waiting) + 1)
+    ) `bind` (size => _start_batch(most, todo, many, env, size == most, size == 1)) `seqM` \pure(fence))) `bind` waitFence) `bind` (
+        local => modifyLocal(root => mergeLocals(root, [local]))
+    )
+
+
+def _start_batch(
+    most: int, todo: _Todo, many: T.Any -> Action[T.Any], env: Env, full: bool, some: bool
+) -> IO[Unit] =
+    (
+        addPool(PoolResume if full else PoolBatch, env.shared.pool, _run_batch(most, todo, many)) if full or some
+        else \pure(())
+    )
+
+
+def _run_batch(most: int, todo: _Todo, many: T.Any -> Action[T.Any]) -> IO[Unit] =
+    atomicModifyIORef(todo, waiting => (waiting[most:], (waiting[:most], len(waiting[most:])))) `bind` (
+        def ((now, left)) => \pure(()) if not now
+        else _start_batch(most, todo, many, now[0].env, left >= most, left >= 1) `seqM` runAction(
+            newLocal(now[0].env),
+            measured(many([batched.item for batched in now])),
+            result => mapM_((batched => signalFence(batched.fence, _shared_result(len(now), result))), now),
+        )
+    )
+
+
+case def _shared_result:
+    # (each of them took an equal part of the time)
+    type(size: int, result: Either[BaseException, (T.Any; Local)]) -> Either[BaseException, Local]
+    case(size, Right((_, local))) = Right(local._replace(discount=local.discount / size))
+    case(_, failure) = T.cast(T.Any, failure)
+
+
+def newCacheIO[K, V](act: K -> Action[V]) -> IO[K -> Action[V]] =
+    """
+    newCacheIO :: (Eq k, Hashable k) => (k -> Action v) -> IO (k -> Action v)
+    """
+    newIORef(frozendict()) |> fmap$(cache => key => withEnv(_ => newFence() `bind` (
+        fence => atomicModifyIORef(cache, _cached$(key, fence))
+    )) `bind` (def ((first, fence)) => _fill_cache(act(key), fence) if first else timed(waitFence(fence)) `bind` _add_cached))
+
+
+case def _cached:
+    type(key: T.Any, fence: Fence[T.Any], cache: frozendict[T.Any, Fence[T.Any]]) -> (frozendict; (bool; Fence[T.Any]))
+    case(key, _, cache if key in cache) = (cache, (False, cache[key]))
+    case(key, fence, cache) = (cache | {key: fence}, (True, fence))
+
+
+def _fill_cache(act: Action[T.Any], fence: Fence[T.Any]) -> Action[T.Any] =
+    getLocal(ident) `bind` (before => (
+        modifyLocal(._replace(depends=()))
+        `seqM` tryAction(act)
+        `bind` (result => getLocal(.depends) `bind` (depends => (
+            modifyLocal(local => mergeDepends(local._replace(depends=before.depends), depends))
+            `seqM` withEnv(_ => signalFence(fence, result |> fmap$(x => (x, depends))))
+        )) `seqM` either(throwAction, \pure, result))
+    ))
+
+
+case def _add_cached:
+    type(result: (T.Any; T.Any)) -> Action[T.Any]
+    case((x, depends)) = modifyLocal(local => mergeDepends(local, depends)) `seqM` \pure(x)
+
+
+def mergeDepends(local: Local, depends: T.Any) -> Local =
+    local._replace(depends=reduce((rest, group) => (group, rest), _in_order(depends), local.depends))
+
+
+def newCache[K, V](act: K -> Action[V]) -> Rules[K -> Action[V]] =
+    """
+    newCache :: (Eq k, Hashable k) => (k -> Action v) -> Rules (k -> Action v)
+    -- a function that runs act only once for each key in a build, and shares
+    --  what it needed, for something like parsing a file
+    """
+    rulesIO(newCacheIO(act))
+
+
+def orderOnlyAction[A](act: Action[A]) -> Action[A] =
+    """
+    orderOnlyAction :: Action a -> Action a
+    -- act, without depending on what it needs
+    """
+    getLocal(.depends) `bind` (
+        before => act `bind` (x => modifyLocal(._replace(depends=before)) |> fmap$(const(x)))
+    )
+
+
+# Lint's checks:
+
+
+def _if_linting(act: Action[Unit]) -> Action[Unit] =
+    getShakeOptions `bind` (opts => act if opts.shakeLint `isinstance` Just else \pure(()))
+
+
+def needed_by(local: Local) -> T.Set[T.Any] = {entry.key for group in _in_order(local.depends) for entry in group}
+
+
+def lintTrackRead(keys: T.Any$[]) -> Action[Unit] =
+    """
+    lintTrackRead :: ShakeValue key => [key] -> Action ()
+    -- says that a rule has used the values of keys, which it should need
+    """
+    _if_linting(_track(tuple(keys), (local, used) => local._replace(reads=local.reads + tuple(
+        key for key in used if key not in needed_by(local)
+    ))))
+
+
+def lintTrackWrite(keys: T.Any$[]) -> Action[Unit] =
+    """
+    lintTrackWrite :: ShakeValue key => [key] -> Action ()
+    -- says that a rule has changed the values of keys, which no other should
+    """
+    _if_linting(_track(tuple(keys), (local, used) => local._replace(writes=local.writes + used)))
+
+
+def _track(keys: T.Tuple[T.Any, ...], add: (Local, T.Tuple[T.Any, ...]) -> Local) -> Action[Unit] =
+    getEnv `bind` (env => modifyLocal(local => add(local, tuple(
+        key for key in keys if Just(key) != topKey(env) and not _allowed(local, key)
+    ))))
+
+
+def _allowed(local: Local, key: T.Any) -> bool = any(allow(key) for allow in local.allows)
+
+
+def lintTrackAllow(allow: T.Any -> bool) -> Action[Unit] =
+    """
+    lintTrackAllow :: ShakeValue key => (key -> Bool) -> Action ()
+    -- lets the rule use and change the keys for which allow is true (allow
+    --  gets keys of every type)
+    """
+    _if_linting(modifyLocal(local => local._replace(allows=(*local.allows, allow))))
+
+
+#: lintTrackFinished :: Action ()
+lintTrackFinished: Action[Unit] = getEnv `bind` (env => getLocal(ident) `bind` (
+    local => withEnv(_ => IO(() => _check_tracked(env, local))) `bind` (
+        unexpected => withEnv(_ => atomicModifyIORef(env.shared.absent, absent => (absent + unexpected, ())))
+    )
+))
+
+
+def _check_tracked(env: Env, local: Local) -> T.Tuple[(T.Any; T.Any), ...]:
+    depends = needed_by(local)
+    used = {key for key in local.reads if not _allowed(local, key)}
+    _check_used("used but not depended upon", [key for key in used if key not in depends])
+    # (something that was built by a rule has to be needed before it's used)
+    entries = env.shared.database.entries
+    _check_used(
+        "depended upon after being used", [key for key in used if T.cast(T.Any, statusOf(entries[key])).result.depends]
+    )
+    top = topKey(env)
+    return tuple(
+        (maybe(key, ident, top), key) for key in set(local.writes) if not _allowed(local, key)
+    )
+
+
+def _check_used(problem: str, keys: T.List[T.Any]) -> (;):
+    if keys:
+        raise errorStructured(
+            f"Lint checking error - {'value was' if len(keys) == 1 else f'{len(keys)} values were'} {problem}",
+            [("Used", Just(showKey(key))) for key in keys],
+            "",
+        )
+    return ()
+
+
+def lintCurrentDirectory(wanted: str, when_: str) -> IO[Unit] =
+    getCurrentDirectory `bind` (now => \pure(()) if now == wanted else throwIO(errorStructured(
+        "Lint checking error - current directory has changed",
+        [("When", Just(when_)), ("Wanted", Just(wanted)), ("Got", Just(now))],
+        "",
+    )))
+
+
+# What a rule says about itself:
+
+
+def _produces(checked: bool, paths: str[]) -> Action[Unit] =
+    modifyLocal(local => local._replace(produces=local.produces + tuple((checked, path) for path in paths)))
+
+
+#: producesChecked :: [FilePath] -> Action ()
+producesChecked: str[] -> Action[Unit] = _produces$(True)
+
+#: producesUnchecked :: [FilePath] -> Action ()
+producesUnchecked: str[] -> Action[Unit] = _produces$(False)
+
+
+#: producesCheck :: Action ()
+producesCheck: Action[Unit] = getLocal(.produces) `bind` (produces => withEnv(_ => IO(
+    () => _check_files([path for checked, path in produces if checked and not _os.path.isfile(path)])
+)))
+
+
+def _check_files(missing: str[]) -> (;):
+    if missing:
+        raise errorStructured(
+            "Files declared by 'produces' not produced",
+            [(f"File {i}", Just(path)) for i, path in enumerate(missing, 1)],
+            "",
+        )
+    return ()
+
+
+# Resources:
+
+
+data Resource(name: str, order: int, acquire: (Env, int) -> IO[Maybe[Fence[Unit]]], release: (Env, int) -> IO[Unit]):
+    """
+    data Resource
+    -- something of which there is only so much, or that can only be used so
+    --  often (see newResource and newThrottle)
+    """
+    def __repr__(self) -> str = self.name
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` Resource and self.order == other.order
+
+    def __hash__(self) -> int = self.order
+
+
+#: (what tells resources apart, and the order in which they're acquired)
+_resource_numbers = iter(count(1))
+
+
+def _check_quantity(shown: str, limit: int, wanted: int) -> (;):
+    if wanted < 0:
+        raise userError(f"You cannot acquire a negative quantity of {shown}, requested {wanted}")
+    if wanted > limit:
+        raise userError(f"You cannot acquire more than {limit} of {shown}, requested {wanted}")
+    return ()
+
+
+def _check_limit(kind: str, name: str, limit: int) -> (;):
+    if limit < 0:
+        raise userError(f"You cannot create a {kind} named {name} with a negative quantity, you used {limit}")
+    return ()
+
+
+data _Finite(available: int, waiting: T.Tuple[(int; Fence[Unit]), ...]):
+    """How much of a resource is left, and what waits for some of it."""
+
+
+def newResourceIO(name: str, limit: int) -> IO[Resource] =
+    """
+    newResourceIO :: String -> Int -> IO Resource
+    """
+    IO(() => _check_limit("resource", name, limit)) `seqM` newIORef(_Finite(limit, ())) |> fmap$(
+        state => Resource(
+            shown,
+            -next(_resource_numbers),
+            (_, wanted) => IO(() => _check_quantity(shown, limit, wanted)) `seqM` newFence() `bind` (
+                fence => atomicModifyIORef(state, _take$(wanted, fence))
+            ),
+            (_, given) => atomicModifyIORef(
+                state, finite => _hand_out(finite._replace(available=finite.available + given), \pure(()))
+            ) `bind` ident,
+        )
+    ) where:
+        shown = f"Resource {name}"
+
+
+case def _take:
+    type(wanted: int, fence: Fence[Unit], finite: _Finite) -> (_Finite; Maybe[Fence[Unit]])
+    case(wanted, _, _Finite(available, waiting) if wanted <= available) =
+        (_Finite(available - wanted, waiting), nothing)
+    case(wanted, fence, _Finite(available, waiting)) = (_Finite(available, (*waiting, (wanted, fence))), Just(fence))
+
+
+def _hand_out(finite: _Finite, done: IO[Unit]) -> (_Finite; IO[Unit]):
+    """Gives what's available to whatever is waiting and can use it."""
+    first = next((i for i, (wanted, _) in enumerate(finite.waiting) if wanted <= finite.available), None)
+    if first is None:
+        return (finite, done)
+    wanted, fence = finite.waiting[first]
+    return _hand_out(
+        _Finite(finite.available - wanted, finite.waiting[:first] + finite.waiting[first + 1 :]),
+        done `seqM` signalFence(fence, Right(())),
+    )
+
+
+data _Throttled(available: int, waiting: T.Tuple[(int; Fence[Unit]), ...], stop: IO[Unit]):
+    """Like _Finite, but in order, and with how to say that the pool can finish."""
+
+
+def newThrottleIO(name: str, limit: int, period: float) -> IO[Resource] =
+    """
+    newThrottleIO :: String -> Int -> Double -> IO Resource
+    """
+    IO(() => _check_limit("throttle", name, limit)) `seqM` newIORef(_Throttled(limit, (), \pure(()))) |> fmap$(
+        state => Resource(
+            shown,
+            next(_resource_numbers),
+            (env, wanted) => IO(() => _check_quantity(shown, limit, wanted)) `seqM` newFence() `bind` (
+                fence => keepAlivePool(env.shared.pool) `bind` (
+                    stop => atomicModifyIORef(state, _take_throttled$(wanted, fence, stop)) `bind` ident
+                )
+            ),
+            (_, given) => forkIO(sleep(period) `seqM` atomicModifyIORef(
+                state, throttled => _let_through(throttled, given, \pure(()))
+            ) `bind` ident) |> fmap$(const(())),
+        )
+    ) where:
+        shown = f"Throttle {name}"
+
+
+case def _take_throttled:
+    # (while anything is waiting, only a timer will go on with it)
+    type(wanted: int, fence: Fence[Unit], stop: IO[Unit], throttled: _Throttled) -> (_Throttled; IO[Maybe[Fence[Unit]]])
+    case(wanted, _, stop, _Throttled(available, (), old) if wanted <= available) =
+        (_Throttled(available - wanted, (), old), stop |> fmap$(const(nothing)))
+    case(wanted, fence, stop, _Throttled(available, (), _)) =
+        (_Throttled(0, ((wanted - available, fence),), stop), \pure(Just(fence)))
+    case(wanted, fence, stop, throttled) = (
+        throttled._replace(waiting=(*throttled.waiting, (wanted, fence))), stop |> fmap$(const(Just(fence)))
+    )
+
+
+case def _let_through:
+    type(throttled: _Throttled, given: int, done: IO[Unit]) -> (_Throttled; IO[Unit])
+    case(_Throttled(available, (), stop), given, done) =
+        (_Throttled(available + given, (), \pure(())), done `seqM` stop)
+    case(_Throttled(_, ((wanted, fence),) + rest, stop), given, done if given >= wanted) =
+        _let_through(_Throttled(0, rest, stop), given - wanted, done `seqM` signalFence(fence, Right(())))
+    case(_Throttled(_, ((wanted, fence),) + rest, stop), given, done) =
+        (_Throttled(0, ((wanted - given, fence), *rest), stop), done)
+
+
+def newResource(name: str, limit: int) -> Rules[Resource] =
+    """
+    newResource :: String -> Int -> Rules Resource
+    -- limit of something, such as a program that can only run limit times at
+    --  once, or megabytes of memory
+    """
+    rulesIO(newResourceIO(name, limit))
+
+
+def newThrottle(name: str, limit: int, period: float) -> Rules[Resource] =
+    """
+    newThrottle :: String -> Int -> Double -> Rules Resource
+    -- something that can only be used limit times every period seconds
+    """
+    rulesIO(newThrottleIO(name, limit, period))
+
+
+def withResource[A](resource: Resource, quantity: int, act: Action[A]) -> Action[A] =
+    """
+    withResource :: Resource -> Int -> Action a -> Action a
+    -- act, which can't need anything, once there's enough of resource
+    """
+    withEnv(env => resource.acquire(env, quantity)) `bind` maybe$(\pure(()), waitFence ..> timed) `seqM` getEnv.__bind__(
+        env => actionFinally(
+            blockApply(f"Within withResource using {resource}", act), resource.release(env, quantity)
+        )
+    )
+
+
+def withResources[A](resources: (Resource; int)[], act: Action[A]) -> Action[A] =
+    """
+    withResources :: [(Resource, Int)] -> Action a -> Action a
+    -- acquires them in an order that can't make two actions wait for each other
+    """
+    reduce((inner, resource) => withResource(resource, sum(needed[resource]), inner), in_order, act) where:
+        needed = collectby(.[0], resources, value_func=.[1])
+        in_order = sorted(needed, key=.order, reverse=True)
+
+
+__all__ = [
+    "getShakeOptions",
+    "getProgress",
+    "runAfter",
+    "getVerbosity",
+    "putWhen",
+    "putVerbose",
+    "putInfo",
+    "putWarn",
+    "putError",
+    "withVerbosity",
+    "quietly",
+    "blockApply",
+    "unsafeAllowApply",
+    "traced",
+    "actionBracketEx",
+    "actionBracket",
+    "actionFinally",
+    "actionOnException",
+    "actionCatch",
+    "actionRetry",
+    "Fence",
+    "newFence",
+    "signalFence",
+    "waitFence",
+    "requeue",
+    "reschedule",
+    "unsafeExtraThread",
+    "parallel",
+    "measured",
+    "forP",
+    "par",
+    "batch",
+    "rulesIO",
+    "newCacheIO",
+    "mergeDepends",
+    "newCache",
+    "orderOnlyAction",
+    "needed_by",
+    "lintTrackRead",
+    "lintTrackWrite",
+    "lintTrackAllow",
+    "lintTrackFinished",
+    "lintCurrentDirectory",
+    "producesChecked",
+    "producesUnchecked",
+    "producesCheck",
+    "Resource",
+    "newResourceIO",
+    "newThrottleIO",
+    "newResource",
+    "newThrottle",
+    "withResource",
+    "withResources",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcfcadc00
+# __coconut_hash__ = 0x9c1a0ce9
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Data/Machine/Process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Each one does what it needs to for the next output of the last one, and no more.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -621,7 +621,7 @@ def _giving(xs: T.Any, after: _P) -> _P:  #212 (line in Coconut source)
     def _coconut_where__next_of_0(it: T.Iterator[T.Any]) -> _P:  #216 (line in Coconut source)
         return _coconut_tail_call_of(Later)(memoize(1)(lambda: _coconut_where__given_0(next(it, _coconut_where_end_0), it)))  #216 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__next_of_0, None, {"T": lambda: T, "_P": lambda: _P})  #216 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__next_of_0, None, lambda: {"T": lambda: T, "_P": lambda: _P})  #216 (line in Coconut source)
 
 
     @_coconut_tco  #217 (line in Coconut source)
@@ -633,7 +633,7 @@ def _giving(xs: T.Any, after: _P) -> _P:  #212 (line in Coconut source)
 
 #: asParts :: Foldable f => Process (f a) a
 #: -- everything that's in each input
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__given_0, None, {"T": lambda: T, "_P": lambda: _P})  #217 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__given_0, None, lambda: {"T": lambda: T, "_P": lambda: _P})  #217 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_coconut_where__next_of_0)(iter(xs))  #214 (line in Coconut source)

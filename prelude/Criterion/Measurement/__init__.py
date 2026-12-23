@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f5ae1e6
+# __coconut_hash__ = 0xa99d1cc1
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Criterion/Measurement/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ package). Criterion has what most programs need.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -335,7 +335,7 @@ async def _measure_once(n: int, act: IO[T.Any]) -> IO[(_coconut.typing.Tuple[Mea
     def note_time(_phase: str, _info: T.Any) -> None:  #95 (line in Coconut source)
         times.append((_time.perf_counter(), _time.process_time()))  # NOQA (what a callback is told)  #96 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note_time, None, {"str": lambda: str, "T": lambda: T})  #95 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note_time, None, lambda: {"str": lambda: str, "T": lambda: T})  #95 (line in Coconut source)
 
 
     measured = await bracket_(  #98 (line in Coconut source)
@@ -494,7 +494,7 @@ async def runBenchmarkable(  #141 (line in Coconut source)
         return (finally_)(func(size, bm.runRepeatedly(environment, size)), bm.cleanEnv(size, environment))  #155 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, {"IO": lambda: IO, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, lambda: {"IO": lambda: IO, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #151 (line in Coconut source)
 
 
     first = await work()  #157 (line in Coconut source)
@@ -536,7 +536,7 @@ async def runBenchmark(bm: Benchmarkable, time_limit: float) -> IO[(_coconut.typ
         return loop(_next_size(size), now_over, (*so_far, m))  #185 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, {"float": lambda: float, "_coconut": lambda: _coconut, "Measured": lambda: Measured, "IO": lambda: IO, "Vector": lambda: Vector})  #179 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Measured": lambda: Measured, "IO": lambda: IO, "Vector": lambda: Vector})  #179 (line in Coconut source)
 
 
     return loop(1.0, 0.0, ())  #187 (line in Coconut source)

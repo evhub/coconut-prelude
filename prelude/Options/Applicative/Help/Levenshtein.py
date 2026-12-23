@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1db54af3
+# __coconut_hash__ = 0xcd007642
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Levenshtein.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Levenshtein: how far apart two words are.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -113,7 +113,7 @@ def _next_row(a: _coconut.typing.Sequence[T.Any], b: _coconut.typing.Sequence[T.
             _coconut_where_before_0[j - 1] + 1 if i and j and a[i] == b[j - 1] and a[i - 1] == b[j] else left + 1)  #26 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_distance_0, None, {"int": lambda: int})  #22 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_distance_0, None, lambda: {"int": lambda: int})  #22 (line in Coconut source)
 
 
     return (_coconut_where_last_0, tuple(scan(_coconut_where_distance_0, range(len(b)), i + 1)))  #19 (line in Coconut source)

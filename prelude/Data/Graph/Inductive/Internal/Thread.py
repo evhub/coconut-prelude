@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x25dc631f
+# __coconut_hash__ = 0x660a43e0
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Internal/Thread.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ what's left to do, so they work on graphs of any depth.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -119,7 +119,7 @@ def unvisited(g: Gr[T.Any, T.Any]) -> _Visit:  #21 (line in Coconut source)
     def adj(edges: inttree.Tree, own: _coconut.typing.Optional[int]) -> T.List[(_coconut.typing.Tuple[T.Any, int])]:  #28 (line in Coconut source)
         return [(l, w) for w, ls in inttree.items(edges) if w not in gone or w == own for l in ls]  #29 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(adj, None, {"inttree": lambda: inttree, "_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T})  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(adj, None, lambda: {"inttree": lambda: inttree, "_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T})  #28 (line in Coconut source)
 
 
     def visit(v: int) -> _coconut.typing.Optional[Context[T.Any, T.Any]]:  #31 (line in Coconut source)
@@ -129,7 +129,7 @@ def unvisited(g: Gr[T.Any, T.Any]) -> _Visit:  #21 (line in Coconut source)
         gone.add(v)  # NOQA (there's no persistent set to thread through the traversal instead)  #35 (line in Coconut source)
         return (adj(entry[0], None), v, entry[1], adj(entry[2], v))  #36 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit, None, {"int": lambda: int, "_coconut": lambda: _coconut, "Context": lambda: Context, "T": lambda: T})  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit, None, lambda: {"int": lambda: int, "_coconut": lambda: _coconut, "Context": lambda: Context, "T": lambda: T})  #31 (line in Coconut source)
 
 
     return visit  #38 (line in Coconut source)

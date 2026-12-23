@@ -1,6 +1,7 @@
 """Tests for the example programs."""
 
 import io
+import os
 import typing as T
 
 import pytest
@@ -10,7 +11,7 @@ from prelude.base.do_notation import do
 from prelude.base.io import unIO
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.examples import bank, chat, checks, jobs, language, links, todo
+from prelude.examples import bank, chat, checks, jobs, language, links, site, todo
 from prelude.examples.report import main as report_main
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.System.Environment import withArgs
@@ -19,6 +20,7 @@ from prelude.Network.WebSockets import Connection, receiveData, runClient, runSe
 import prelude.Test.Hspec.Wai as W
 from prelude.Control.Monad.State import evalState
 from prelude.tests.helpers import raised
+from prelude.tests.shake_helpers import build, read, write
 
 
 def test_language() -> None:
@@ -170,3 +172,42 @@ def test_chat() -> None:
         "ann: hi",
         "ann: hi", "bob left",
     ]
+
+
+def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    write("template.html", "<title>{{title}}</title>{{{body}}}")
+    write("style.css", "body { margin: 2em; }")
+    write("pages/one.txt", "First\n\nHello\n\nx < y\n")
+    write("pages/two.txt", "Second & last\nBye\n")
+
+    def built(*args: str) -> T.Set[str]:
+        """Which pages it wrote."""
+        before = {name: os.stat("public/" + name).st_mtime_ns for name in _public()}
+        build(site.rules(), "--lint", "-j3", *args)
+        return {name for name in _public() if before.get(name) != os.stat("public/" + name).st_mtime_ns}
+
+    def _public() -> T.List[str] = os.listdir("public") if os.path.exists("public") else []
+
+    assert built() == {"index.html", "one.html", "two.html", "style.css"}
+    assert read("public/one.html") == "<title>First</title><p>Hello</p><p>x &lt; y</p>"
+    assert read("public/index.html") == (
+        '<title>Notes</title><ul><li><a href="one.html">First</a></li>'
+        + '<li><a href="two.html">Second &amp; last</a></li></ul>'
+    )
+    write("pages/one.txt", "First\n\nHello again\n")
+    first = built()
+    write("pages/one.txt", "Changed\n\nHello again\n")
+    second = built()
+    write("template.html", "<h1>{{title}}</h1>{{{body}}}")
+    third = built()
+    write("pages/three.txt", "Third")
+    assert [first, second, third, built(), built()] == [
+        {"one.html"},
+        {"one.html", "index.html"},
+        {"one.html", "two.html", "index.html"},
+        {"three.html", "index.html"},
+        set(),
+    ]
+    build(site.rules(), "clean")
+    assert not os.path.exists("public/one.html")

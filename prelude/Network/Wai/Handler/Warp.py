@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6b4c88cc
+# __coconut_hash__ = 0xf438b9dc
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/Warp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ caches, and HTTP/2 work.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -894,7 +894,7 @@ def _send_stream(turn: _Turn, status: Status, headers: ResponseHeaders, body: St
         return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_1__ := turn.send(framed(data if (isinstance)(data, bytes) else toLazyByteString(data)))) is None else __coconut_none_coalesce_1__))  #495 (line in Coconut source)
 
 # (everything's sent as soon as it's written)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write, None, {"_coconut": lambda: _coconut, "Builder": lambda: Builder, "bytes": lambda: bytes, "IO": lambda: IO, "Unit": lambda: Unit})  #494 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write, None, lambda: {"_coconut": lambda: _coconut, "Builder": lambda: Builder, "bytes": lambda: bytes, "IO": lambda: IO, "Unit": lambda: Unit})  #494 (line in Coconut source)
 
 
     unIO(body(write, IO.__pure__(())))  #498 (line in Coconut source)
@@ -1383,7 +1383,7 @@ def _listen(settings: Settings, sock: T.Any, wrap: _Wrap, app: Application) -> N
             ) else None  #769 (line in Coconut source)
         unIO(forkIO(IO(lambda: live.running(serve))))  #770 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, {"T": lambda: T, "SockAddr": lambda: SockAddr})  #762 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"T": lambda: T, "SockAddr": lambda: SockAddr})  #762 (line in Coconut source)
 
 
     while not stopping.is_set():  #772 (line in Coconut source)

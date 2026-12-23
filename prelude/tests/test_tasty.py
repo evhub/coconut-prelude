@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x90991df5
+# __coconut_hash__ = 0x1c82b88c
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_tasty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,7 +144,7 @@ def outcomes(tree: Tasty.TestTree, *options: IsOption) -> T.List[str]:  #31 (lin
         return pure(lambda _: IO.__pure__([r.resultShortDescription for r in results]))  #39 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(watch, None, {"IO": lambda: IO, "T": lambda: T})  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(watch, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #36 (line in Coconut source)
 
 
     return _coconut_tail_call_of(unIO)(launchTestTree(OptionSet({type(x): x for x in options}), tree, watch))  #41 (line in Coconut source)
@@ -238,7 +238,7 @@ def test_steps(capsys: T.Any) -> None:  #107 (line in Coconut source)
         return step("three")  #113 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(steps, None, {"IO": lambda: IO, "Unit": lambda: Unit})  #108 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(steps, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #108 (line in Coconut source)
 
 
     _, out = run_main(capsys, HU.testCaseSteps("steps", steps))  #115 (line in Coconut source)
@@ -407,7 +407,7 @@ def test_order(capsys: T.Any) -> None:  #208 (line in Coconut source)
         return readIORef(log)  #219 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #209 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #209 (line in Coconut source)
 
 
     assert unIO(go()) == ["a", "b", "c"]  #221 (line in Coconut source)
@@ -443,7 +443,7 @@ def test_resources() -> None:  #232 (line in Coconut source)
         return readIORef(log)  #247 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"str": lambda: str, "int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #233 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"str": lambda: str, "int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #233 (line in Coconut source)
 
 
     assert unIO(go("", 1)) == ["before", "acquire", "use 5", "use 5", "release 5", "after"]  #249 (line in Coconut source)

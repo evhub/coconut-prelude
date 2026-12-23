@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x286a9861
+# __coconut_hash__ = 0xc1a6ed85
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Data/Conduit/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ bytes, or lists): sumE() adds up all of the numbers in a stream of lists.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1089,7 +1089,7 @@ def mapWhile(func: _coconut.typing.Callable[[_coconut_typevar_A_11], Maybe[_coco
             return _coconut_tail_call_of(leftover)(x)  #507 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_on_2, None, {"T": lambda: T, "_C": lambda: _C})  #502 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_on_2, None, lambda: {"T": lambda: T, "_C": lambda: _C})  #502 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_on_input)(_coconut_where_go_on_2)  #501 (line in Coconut source)
@@ -2037,7 +2037,7 @@ def foldl1(func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_typev
         if (isinstance)(acc, Just):  #794 (line in Coconut source)
             return _coconut_tail_call_of(Just)(func(acc.x, x))  #794 (line in Coconut source)
         return _coconut_tail_call_of(Just)(x)  #794 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"Maybe": lambda: Maybe, "_coconut_typevar_A_16": lambda: _coconut_typevar_A_16})  #794 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Maybe": lambda: Maybe, "_coconut_typevar_A_16": lambda: _coconut_typevar_A_16})  #794 (line in Coconut source)
 
 
 
@@ -2719,7 +2719,7 @@ def _discard(file: (_coconut.typing.Tuple[str, T.Any])) -> IO[Unit]:  #1132 (lin
     @_coconut_tco  #1134 (line in Coconut source)
     def _coconut_lambda_6(e: FileNotFoundError):  #1134 (line in Coconut source)
         return _coconut_tail_call_of(IO.__pure__)(())  #1134 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"FileNotFoundError": lambda: FileNotFoundError})  #1134 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"FileNotFoundError": lambda: FileNotFoundError})  #1134 (line in Coconut source)
 
 
 
@@ -2980,7 +2980,7 @@ def mapAccumS(  #1219 (line in Coconut source)
 
         return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_6)  #1229 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"SealedConduitT": lambda: SealedConduitT, "T": lambda: T, "_C": lambda: _C})  #1228 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"SealedConduitT": lambda: SealedConduitT, "T": lambda: T, "_C": lambda: _C})  #1228 (line in Coconut source)
 
 
     return _coconut_where_go_0(sealConduitT(source), state)  #1227 (line in Coconut source)

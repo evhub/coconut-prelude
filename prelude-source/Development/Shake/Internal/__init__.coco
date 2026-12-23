@@ -1,0 +1,14 @@
+"""
+Development.Shake.Internal: what Development.Shake is made of.
+
+- Core has the types of rules, actions, and what's kept about each key, and
+  decides what to rebuild; Action has the rest of what a rule can do; Derived
+  has what's made from those
+- Monad is Action's state, and Pool runs what can go on at once
+- Storage keeps the database, a log that each build adds to; History is the
+  cache of outputs that builds share
+- Rules has a module for each kind of thing that can be needed
+- Run runs a build, and Args does from a command line
+- Options, Errors, Progress, Profile, FilePattern, and CmdOption have what
+  they're called after
+"""

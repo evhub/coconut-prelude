@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb2f8346
+# __coconut_hash__ = 0x69684924
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ completion rather than being cancelled).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -526,7 +526,7 @@ def _then_cancel(waiting: IO[_coconut_typevar_A_18], asyncs: _coconut.typing.Ite
     @_coconut_tco  #247 (line in Coconut source)
     def _coconut_lambda_0(result: _coconut_typevar_A_18):  #247 (line in Coconut source)
         return _coconut_tail_call_of((seqM))(cancelMany(asyncs), pure(result))  #247 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"_coconut_typevar_A_18": lambda: _coconut_typevar_A_18})  #247 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_coconut_typevar_A_18": lambda: _coconut_typevar_A_18})  #247 (line in Coconut source)
 
 
 
@@ -1298,14 +1298,14 @@ def _right_or_raise(result: Either[_coconut_typevar_E_0, _coconut_typevar_A_35])
     @_coconut_tco  #581 (line in Coconut source)
     def _coconut_lambda_5(e: _coconut_typevar_E_0) -> IO[_coconut_typevar_A_35]:  #581 (line in Coconut source)
         return _coconut_tail_call_of(throwIO)(_LeftResult(e))  #581 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"_coconut_typevar_E_0": lambda: _coconut_typevar_E_0, "IO": lambda: IO, "_coconut_typevar_A_35": lambda: _coconut_typevar_A_35})  #581 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"_coconut_typevar_E_0": lambda: _coconut_typevar_E_0, "IO": lambda: IO, "_coconut_typevar_A_35": lambda: _coconut_typevar_A_35})  #581 (line in Coconut source)
 
 
 
     @_coconut_tco  #582 (line in Coconut source)
     def _coconut_lambda_6(x: _coconut_typevar_A_35) -> IO[_coconut_typevar_A_35]:  #582 (line in Coconut source)
         return _coconut_tail_call_of(IO)(lambda: x)  #582 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"_coconut_typevar_A_35": lambda: _coconut_typevar_A_35, "IO": lambda: IO})  #581 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"_coconut_typevar_A_35": lambda: _coconut_typevar_A_35, "IO": lambda: IO})  #581 (line in Coconut source)
 
 
 
@@ -1330,7 +1330,7 @@ def concurrentlyE(a: IO[Either[_coconut_typevar_E_1, _coconut_typevar_A_36]], b:
     def _coconut_lambda_7(result: T.Any):  #591 (line in Coconut source)
         return _coconut_tail_call_of(pure)(Left(result.x.args[0]) if (isinstance)(result, Left) else result)  #591 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None,  #590 (line in Coconut source)
-        {"T": lambda: T})  #591 (line in Coconut source)
+        lambda: {"T": lambda: T})  #591 (line in Coconut source)
 
 
 

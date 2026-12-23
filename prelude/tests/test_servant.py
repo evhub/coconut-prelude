@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7161bca0
+# __coconut_hash__ = 0x92782f1f
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_servant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -458,7 +458,7 @@ def test_auth() -> None:  #262 (line in Coconut source)
             NoSuchUser() if login.basicAuthUsername != b"ada"  #264 (line in Coconut source)
             else Authorized(ada) if login.basicAuthPassword == b"pw" else Unauthorized()))  #265 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"BasicAuthData": lambda: BasicAuthData, "IO": lambda: IO, "BasicAuthResult": lambda: BasicAuthResult, "User": lambda: User})  #263 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"BasicAuthData": lambda: BasicAuthData, "IO": lambda: IO, "BasicAuthResult": lambda: BasicAuthResult, "User": lambda: User})  #263 (line in Coconut source)
 
 
     secret = (  #268 (line in Coconut source)
@@ -537,7 +537,7 @@ def test_hoist() -> None:  #327 (line in Coconut source)
     def scaled(n: int) -> App[int]:  #328 (line in Coconut source)
         return _coconut_tail_call_of(asks)(_coconut_partial((_coconut.operator.mul), n))  #328 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaled, None, {"int": lambda: int, "App": lambda: App})  #328 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaled, None, lambda: {"int": lambda: int, "App": lambda: App})  #328 (line in Coconut source)
 
 
     api = "x" / Capture("n", int) / Get([JSON,], int) | Get([JSON,], int)  #330 (line in Coconut source)
@@ -648,7 +648,7 @@ def test_client() -> None:  #402 (line in Coconut source)
         return return_((some, one, new))  #411 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "Users": lambda: Users, "User": lambda: User})  #405 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "Users": lambda: Users, "User": lambda: User})  #405 (line in Coconut source)
 
 
     assert running(app, lambda env: runClientM(session(), env)) == Right(([grace,], grace, User(2, "Alan")))  #413 (line in Coconut source)
@@ -753,7 +753,7 @@ def test_client_parts() -> None:  #446 (line in Coconut source)
             echoed, flagged, password, named, total.getResponse, total.getHeadersHList, method.responseBody, good, bad))  #481 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, {"ClientM": lambda: ClientM, "T": lambda: T})  #470 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "T": lambda: T})  #470 (line in Coconut source)
 
 
     assert running(app, lambda env: runClientM(session(), env)) == Right((  #484 (line in Coconut source)
@@ -776,7 +776,7 @@ def test_streams(framing: T.Any) -> None:  #491 (line in Coconut source)
         return return_(sum(got))  #500 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, {"Source": lambda: Source, "int": lambda: int, "Handler": lambda: Handler})  #497 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, lambda: {"Source": lambda: Source, "int": lambda: int, "Handler": lambda: Handler})  #497 (line in Coconut source)
 
 
     app = serve(streams, (lambda n: handling(yieldMany(range(n))), total))  #502 (line in Coconut source)
@@ -790,7 +790,7 @@ def test_streams(framing: T.Any) -> None:  #491 (line in Coconut source)
         return return_((got, summed))  #510 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "int": lambda: int})  #505 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "int": lambda: int})  #505 (line in Coconut source)
 
 
     assert running(app, lambda env: runClientM(session(), env)) == Right((list(range(1000)), 4950))  #512 (line in Coconut source)
@@ -815,7 +815,7 @@ def test_client_cookies_and_middleware() -> None:  #517 (line in Coconut source)
         return return_((before, after))  #529 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "str": lambda: str})  #524 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "str": lambda: str})  #524 (line in Coconut source)
 
 
     jar = unIO(newTVarIO(createCookieJar([])))  #531 (line in Coconut source)
@@ -824,7 +824,7 @@ def test_client_cookies_and_middleware() -> None:  #517 (line in Coconut source)
     def logged(app: Client.ClientApplication) -> Client.ClientApplication:  #534 (line in Coconut source)
         return lambda req: (bind)(liftIO(modifyIORef(seen, lambda paths: [*paths, req.requestPath])), (lambda _: app(req)))  #535 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"Client": lambda: Client})  #534 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"Client": lambda: Client})  #534 (line in Coconut source)
 
 
     assert running(app, lambda env: runClientM(  #537 (line in Coconut source)

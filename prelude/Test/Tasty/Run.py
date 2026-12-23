@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5be49f50
+# __coconut_hash__ = 0x30d9db94
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Test/Tasty/Run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ waiting for it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1014,7 +1014,7 @@ async def _execute(  #189 (line in Coconut source)
         return withAsync(started, lambda running: timed(_with_timeout(limit, _wait_for(running))))  #202 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt, None, {"IO": lambda: IO, "_coconut": lambda: _coconut, "Time": lambda: Time, "Result": lambda: Result})  #198 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt, None, lambda: {"IO": lambda: IO, "_coconut": lambda: _coconut, "Time": lambda: Time, "Result": lambda: Result})  #198 (line in Coconut source)
 
 
     outcome: Either[BaseException, (_coconut.typing.Tuple[Time, Result])] = await try_(restore(attempt()), BaseException)  #204 (line in Coconut source)
@@ -1123,7 +1123,7 @@ async def _release_if_last(restore: _Restore, resource: _Resource) -> IO[Maybe[B
         return pure(users == 1)  #223 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(leave, None, {"STM": lambda: STM, "bool": lambda: bool})  #219 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(leave, None, lambda: {"STM": lambda: STM, "bool": lambda: bool})  #219 (line in Coconut source)
 
 
     is_last = await atomically(leave())  #225 (line in Coconut source)
@@ -1330,7 +1330,7 @@ def _plan_resource(options: OptionSet, spec: ResourceSpec, tree: _coconut.typing
         return pure(_Plan(inside.tests, (*inside.resources, resource)))  #295 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(plan, None, {"Path": lambda: Path, "_coconut": lambda: _coconut, "_Dependency": lambda: _Dependency, "_Resource": lambda: _Resource, "IO": lambda: IO, "_Plan": lambda: _Plan})  #288 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(plan, None, lambda: {"Path": lambda: Path, "_coconut": lambda: _coconut, "_Dependency": lambda: _Dependency, "_Resource": lambda: _Resource, "IO": lambda: IO, "_Plan": lambda: _Plan})  #288 (line in Coconut source)
 
 
     return plan  #297 (line in Coconut source)
@@ -1523,7 +1523,7 @@ def _plan_in_order(  #322 (line in Coconut source)
             [(dependency, _Exactly(test.path, test.status)) for test in added.tests] or previous))  #333 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, {"_coconut": lambda: _coconut, "_Plan": lambda: _Plan, "_Dependency": lambda: _Dependency, "_Planner": lambda: _Planner, "IO": lambda: IO})  #327 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"_coconut": lambda: _coconut, "_Plan": lambda: _Plan, "_Dependency": lambda: _Dependency, "_Planner": lambda: _Planner, "IO": lambda: IO})  #327 (line in Coconut source)
 
 
     return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((0)), foldM(add, (_Plan(), ()), trees))  #336 (line in Coconut source)
@@ -2179,7 +2179,7 @@ async def launchTestTree(options: OptionSet, tree: TestTree, watch: _coconut.typ
             lambda resource: (bind)(readTVar(resource.state), (lambda state: check(not _is_alive(state)))), plan.resources))))  #470 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clean_up, None, {"_coconut": lambda: _coconut, "T": lambda: T, "_Restore": lambda: _Restore, "IO": lambda: IO, "Unit": lambda: Unit})  #464 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clean_up, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "_Restore": lambda: _Restore, "IO": lambda: IO, "Unit": lambda: Unit})  #464 (line in Coconut source)
 
 
     @do  #473 (line in Coconut source)
@@ -2191,7 +2191,7 @@ async def launchTestTree(options: OptionSet, tree: TestTree, watch: _coconut.typ
         return pure(finish)  #479 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(running, None, {"_Restore": lambda: _Restore, "IO": lambda: IO, "T": lambda: T})  #473 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(running, None, lambda: {"_Restore": lambda: _Restore, "IO": lambda: IO, "T": lambda: T})  #473 (line in Coconut source)
 
 
     time, finish = await timed(mask(running))  #481 (line in Coconut source)

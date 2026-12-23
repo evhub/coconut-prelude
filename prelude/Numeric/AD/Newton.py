@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb27f57f7
+# __coconut_hash__ = 0xc821cec9
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Numeric/AD/Newton.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ long as they change:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -723,7 +723,7 @@ def _barriers(func: _coconut.typing.Callable[[T.Any], T.Any], constraints: T.Lis
     def walled(steepness: float) -> _coconut.typing.Callable[[T.Any], T.Any]:  #239 (line in Coconut source)
         return lambda ys: reduce((_coconut.operator.add), [_wall(steepness, constraint(ys)) for constraint in constraints], func(ys))  #240 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(walled, None, {"float": lambda: float, "_coconut": lambda: _coconut, "T": lambda: T})  #239 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(walled, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "T": lambda: T})  #239 (line in Coconut source)
 
 
     def stage(at: (_coconut.typing.Tuple[T.List[T.Any], T.Any]), steepness: float) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #242 (line in Coconut source)
@@ -731,7 +731,7 @@ def _barriers(func: _coconut.typing.Callable[[T.Any], T.Any], constraints: T.Lis
 
         return (_coconut_where_steps_0, _coconut_where_steps_0[-1] if _coconut_where_steps_0 else at[1])  #243 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stage, None, {"_coconut": lambda: _coconut, "T": lambda: T, "float": lambda: float})  #242 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stage, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "float": lambda: float})  #242 (line in Coconut source)
 
 
     stages = scan(stage, [2.0**n for n in range(1, 65)], ([xs,], xs))  #246 (line in Coconut source)

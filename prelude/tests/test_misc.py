@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe47707c0
+# __coconut_hash__ = 0x58733591
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_misc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -160,7 +160,7 @@ def test_st() -> None:  #55 (line in Coconut source)
     def sumST(xs: _coconut.typing.Iterable[int]) -> int:  #56 (line in Coconut source)
         return _coconut_tail_call_of(runST)((bind)(newSTRef(0), (lambda ref: (seqM)(mapM_(lambda x: modifySTRef(ref, _coconut_partial((_coconut.operator.add), x)), xs), readSTRef(ref)))))  #57 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumST, None, {"_coconut": lambda: _coconut, "int": lambda: int})  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumST, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #56 (line in Coconut source)
 
 
     assert sumST(range(101)) == 5050  #59 (line in Coconut source)
@@ -222,35 +222,35 @@ def test_readp_expressions() -> None:  #101 (line in Coconut source)
     def tok(p: P.ReadP) -> P.ReadP:  #102 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3c_U2a))(p, P.skipSpaces)  #102 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tok, None, {"P": lambda: P})  #102 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tok, None, lambda: {"P": lambda: P})  #102 (line in Coconut source)
 
 
     @_coconut_tco  #103 (line in Coconut source)
     def sym(c: str) -> P.ReadP:  #103 (line in Coconut source)
         return _coconut_tail_call_of(tok)(P.char(c))  #103 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym, None, {"str": lambda: str, "P": lambda: P})  #103 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym, None, lambda: {"str": lambda: str, "P": lambda: P})  #103 (line in Coconut source)
 
 
     @_coconut_tco  #104 (line in Coconut source)
     def atom() -> P.ReadP:  #104 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))(tok(number), P.between(sym("("), sym(")"), P.ReadP(lambda s, i: expr().run(s, i))))  #104 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(atom, None, {"P": lambda: P})  #104 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(atom, None, lambda: {"P": lambda: P})  #104 (line in Coconut source)
 
 
     @_coconut_tco  #105 (line in Coconut source)
     def term() -> P.ReadP:  #105 (line in Coconut source)
         return _coconut_tail_call_of(P.chainl1)(atom(), (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U2a_U3e)(sym("*"), pure((_coconut.operator.mul)))), ((_coconut_op_U2a_U3e)(sym("/"), pure((_coconut.operator.floordiv))))))  #105 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(term, None, {"P": lambda: P})  #105 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(term, None, lambda: {"P": lambda: P})  #105 (line in Coconut source)
 
 
     @_coconut_tco  #106 (line in Coconut source)
     def expr() -> P.ReadP:  #106 (line in Coconut source)
         return _coconut_tail_call_of(P.chainl1)(term(), (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U2a_U3e)(sym("+"), pure((_coconut.operator.add)))), ((_coconut_op_U2a_U3e)(sym("-"), pure((_coconut_minus))))))  #106 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(expr, None, {"P": lambda: P})  #106 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(expr, None, lambda: {"P": lambda: P})  #106 (line in Coconut source)
 
 
     assert P.readP_to_Maybe((_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(P.skipSpaces, expr()), P.eof), " 1 + 2 * (3 - 1) - 10 / 5 ") == Just(3)  #107 (line in Coconut source)
@@ -270,7 +270,7 @@ def test_readp_do() -> None:  #112 (line in Coconut source)
         return (a, b)  #118 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair, None, {"T": lambda: T})  #113 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair, None, lambda: {"T": lambda: T})  #113 (line in Coconut source)
 
 
     assert P.readP_to_S((_coconut_op_U3c_U2a)(pair(), P.eof), "4,5") == [((4, 5), ""),]  #120 (line in Coconut source)

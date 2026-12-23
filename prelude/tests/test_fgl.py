@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdf5efd68
+# __coconut_hash__ = 0xc3a9a9c1
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_fgl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Tests of Data.Graph.Inductive (the fgl package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -162,7 +162,7 @@ def _leads_to(vs: T.List[int], es: T.List[(_coconut.typing.Tuple[int, int, int])
     def relax(d: T.Dict[(_coconut.typing.Tuple[int, int]), float], u: int) -> T.Dict[(_coconut.typing.Tuple[int, int]), float]:  #42 (line in Coconut source)
         return {(v, w): min(d[v, w], d[v, u] + d[u, w]) for v in vs for w in vs}  #43 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(relax, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "float": lambda: float})  #42 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(relax, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "float": lambda: float})  #42 (line in Coconut source)
 
 
     return reduce(relax, vs, {  #45 (line in Coconut source)
@@ -213,7 +213,7 @@ def test_taking_apart_and_putting_together() -> None:  #55 (line in Coconut sour
         if _coconut_case_match_check_0 is False:  #70 (line in Coconut source)
             return False  #71 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"G": lambda: G, "str": lambda: str, "int": lambda: int, "bool": lambda: bool})  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"G": lambda: G, "str": lambda: str, "int": lambda: int, "bool": lambda: bool})  #59 (line in Coconut source)
 
 
     assert all((check(g, v) for vs, _, g in _graphs for v in vs))  #73 (line in Coconut source)
@@ -400,7 +400,7 @@ def test_independent_sets() -> None:  #217 (line in Coconut source)
         kept = set(vs)  #219 (line in Coconut source)
         return not any((v != w and v in kept and w in kept for v, w, _ in es))  #220 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_independent, None, {"_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T, "bool": lambda: bool})  #218 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_independent, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T, "bool": lambda: bool})  #218 (line in Coconut source)
 
 
     largest = [  #222 (line in Coconut source)
@@ -436,7 +436,7 @@ def test_dominators() -> None:  #248 (line in Coconut source)
         there = G.reachable(root, g)  #250 (line in Coconut source)
         return {v: {u for u in there if u == v or v == root == u or v not in _without(g, root, u)} for v in there}  #251 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(dominators, None, {"G": lambda: G, "str": lambda: str, "int": lambda: int, "T": lambda: T})  #249 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(dominators, None, lambda: {"G": lambda: G, "str": lambda: str, "int": lambda: int, "T": lambda: T})  #249 (line in Coconut source)
 
 
     @_coconut_tco  #253 (line in Coconut source)
@@ -445,7 +445,7 @@ def test_dominators() -> None:  #248 (line in Coconut source)
             return []  #254 (line in Coconut source)
         return _coconut_tail_call_of(G.reachable)(root, G.delNode(u, g))  #254 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without, None, {"G": lambda: G, "str": lambda: str, "int": lambda: int, "T": lambda: T})  #253 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without, None, lambda: {"G": lambda: G, "str": lambda: str, "int": lambda: int, "T": lambda: T})  #253 (line in Coconut source)
 
 
     roots = [(g, v) for vs, _, g in _graphs for v in vs]  #257 (line in Coconut source)
@@ -534,7 +534,7 @@ def test_node_map_monad() -> None:  #314 (line in Coconut source)
         return pure((ns, edge))  #323 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(build, None, {"T": lambda: T})  #315 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(build, None, lambda: {"T": lambda: T})  #315 (line in Coconut source)
 
 
     result, (_, g) = NM.run(G.empty, build())  #325 (line in Coconut source)

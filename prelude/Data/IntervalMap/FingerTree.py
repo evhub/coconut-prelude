@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa95ac8cc
+# __coconut_hash__ = 0xf817c4be
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Data/IntervalMap/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ order of their intervals.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -729,7 +729,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(search)  #185 (line in Coconut 
 def _starts_after(x: T.Any) -> _coconut.typing.Callable[[_Span], bool]:  #193 (line in Coconut source)
     def _coconut_lambda_1(span: T.Any):  #193 (line in Coconut source)
         return span.last.low > x  #193 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"T": lambda: T})  #193 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"T": lambda: T})  #193 (line in Coconut source)
 
 
 
@@ -763,7 +763,7 @@ def _in_range(lo: T.Any, hi: T.Any, m: IntervalMap[T.Any, T.Any]) -> T.List[T.An
         return None  #202 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_next_match_0, None, {"F": lambda: F})  #199 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_next_match_0, None, lambda: {"F": lambda: F})  #199 (line in Coconut source)
 
 
     return [*unfold(_coconut_where_next_match_0, F.takeUntil(_starts_after(hi), m.entries)),]  #198 (line in Coconut source)

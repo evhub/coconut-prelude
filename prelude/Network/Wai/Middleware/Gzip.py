@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6dbcaf6
+# __coconut_hash__ = 0x6e7f3a75
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Gzip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ too short for it to be worth it. Files are left as they are, by default.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -776,14 +776,14 @@ def _compress_body(body: StreamingBody, write: _coconut.typing.Callable[[T.Any],
             return _coconut_tail_call_of(unIO)(write(data))  #209 (line in Coconut source)
         return ()  #209 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(send, None, {"bytes": lambda: bytes, "Unit": lambda: Unit})  #209 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(send, None, lambda: {"bytes": lambda: bytes, "Unit": lambda: Unit})  #209 (line in Coconut source)
 
 
     @_coconut_tco  #211 (line in Coconut source)
     def write_compressed(data: T.Any) -> IO[Unit]:  #211 (line in Coconut source)
         return _coconut_tail_call_of(IO)(lambda: send(compressor.compress(data if (isinstance)(data, bytes) else toLazyByteString(data))))  #212 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_compressed, None, {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #211 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_compressed, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #211 (line in Coconut source)
 
 
     flush_compressed = (bind)(IO(lambda: send(compressor.flush(_zlib.Z_SYNC_FLUSH))), (lambda _: flush))  #214 (line in Coconut source)

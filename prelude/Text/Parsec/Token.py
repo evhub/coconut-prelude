@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32621899
+# __coconut_hash__ = 0x2e77fcb1
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Text/Parsec/Token.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ or Right(a float).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -481,7 +481,7 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
     def lexeme(p: T.Any) -> Parsec:  #271 (line in Coconut source)
         return _coconut_tail_call_of(_keep)(p, white_space)  #271 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #271 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme, None, lambda: {"T": lambda: T, "Parsec": lambda: Parsec})  #271 (line in Coconut source)
 
 
     @_coconut_tco  #273 (line in Coconut source)
@@ -489,7 +489,7 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
         return _coconut_tail_call_of(lexeme)(string(name))  #273 (line in Coconut source)
 
 # identifiers and reserved words
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #273 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol, None, lambda: {"str": lambda: str, "Parsec": lambda: Parsec})  #273 (line in Coconut source)
 
 
     reserved_names = (  #276 (line in Coconut source)
@@ -498,7 +498,7 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
     def is_reserved_name(name: str) -> bool:  #280 (line in Coconut source)
         return (name if lang.caseSensitive else name.lower()) in reserved_names  #280 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_reserved_name, None, {"str": lambda: str, "bool": lambda: bool})  #280 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_reserved_name, None, lambda: {"str": lambda: str, "bool": lambda: bool})  #280 (line in Coconut source)
 
 
     ident_parser = label(_cons_str(lang.identStart, many(ident_letter)), "identifier")  #282 (line in Coconut source)
@@ -514,7 +514,7 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
             return _coconut_tail_call_of(string)(name)  #292 (line in Coconut source)
         return _coconut_tail_call_of(_caseless)(name)  #292 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(case_string, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #292 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(case_string, None, lambda: {"str": lambda: str, "Parsec": lambda: Parsec})  #292 (line in Coconut source)
 
 
     @_coconut_tco  #294 (line in Coconut source)
@@ -522,7 +522,7 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
         return _coconut_tail_call_of(lexeme)(try_(_then(case_string(name), label(notFollowedBy(ident_letter), "end of " + show(name)))))  #295 (line in Coconut source)
 
 # operators
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reserved, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #294 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reserved, None, lambda: {"str": lambda: str, "Parsec": lambda: Parsec})  #294 (line in Coconut source)
 
 
     oper = label(_cons_str(lang.opStart, many(op_letter)), "operator")  #298 (line in Coconut source)
@@ -537,7 +537,7 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
         return _coconut_tail_call_of(lexeme)(try_(_then(string(name), label(notFollowedBy(op_letter), "end of " + show(name)))))  #309 (line in Coconut source)
 
 # literals
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reservedOp, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #308 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reservedOp, None, lambda: {"str": lambda: str, "Parsec": lambda: Parsec})  #308 (line in Coconut source)
 
 
     char_literal = label(  #312 (line in Coconut source)
@@ -555,28 +555,28 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #238 (line in Coconut
     def parens(p: T.Any) -> Parsec:  #325 (line in Coconut source)
         return _coconut_tail_call_of(between)(symbol("("), symbol(")"), p)  #325 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #325 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens, None, lambda: {"T": lambda: T, "Parsec": lambda: Parsec})  #325 (line in Coconut source)
 
 
     @_coconut_tco  #327 (line in Coconut source)
     def braces(p: T.Any) -> Parsec:  #327 (line in Coconut source)
         return _coconut_tail_call_of(between)(symbol("{"), symbol("}"), p)  #327 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(braces, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #327 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(braces, None, lambda: {"T": lambda: T, "Parsec": lambda: Parsec})  #327 (line in Coconut source)
 
 
     @_coconut_tco  #329 (line in Coconut source)
     def angles(p: T.Any) -> Parsec:  #329 (line in Coconut source)
         return _coconut_tail_call_of(between)(symbol("<"), symbol(">"), p)  #329 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(angles, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #329 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(angles, None, lambda: {"T": lambda: T, "Parsec": lambda: Parsec})  #329 (line in Coconut source)
 
 
     @_coconut_tco  #331 (line in Coconut source)
     def brackets(p: T.Any) -> Parsec:  #331 (line in Coconut source)
         return _coconut_tail_call_of(between)(symbol("["), symbol("]"), p)  #331 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(brackets, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #331 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(brackets, None, lambda: {"T": lambda: T, "Parsec": lambda: Parsec})  #331 (line in Coconut source)
 
 
     semi = symbol(";")  #333 (line in Coconut source)

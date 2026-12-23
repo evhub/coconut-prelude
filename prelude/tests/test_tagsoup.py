@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfbbf4481
+# __coconut_hash__ = 0xc361dcb6
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_tagsoup.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -177,7 +177,7 @@ def test_positions() -> None:  #103 (line in Coconut source)
     def tags(page: str) -> T.List[Tag[str]]:  #104 (line in Coconut source)
         return _coconut_tail_call_of(parseTagsOptions)(ParseOptions(optTagPosition=True), page)  #104 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tags, None, {"str": lambda: str, "T": lambda: T, "Tag": lambda: Tag})  #104 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tags, None, lambda: {"str": lambda: str, "T": lambda: T, "Tag": lambda: Tag})  #104 (line in Coconut source)
 
 
     a = [TagPosition(1, 1), TagOpen("a", [])]  #106 (line in Coconut source)
@@ -225,7 +225,7 @@ def test_options() -> None:  #136 (line in Coconut source)
                 all((isTagPosition(tag) == (i % 2 == 0) for i, tag in enumerate(tags))) and len(tags) % 2 == 0  #153 (line in Coconut source)
                 if options.optTagPosition else not any(map(isTagPosition, tags))))  #154 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_right, None, {"ParseOptions": lambda: ParseOptions, "str": lambda: str, "bool": lambda: bool})  #144 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_right, None, lambda: {"ParseOptions": lambda: ParseOptions, "str": lambda: str, "bool": lambda: bool})  #144 (line in Coconut source)
 
 
     options = [  #158 (line in Coconut source)

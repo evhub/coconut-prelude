@@ -1,0 +1,335 @@
+"""
+Development.Shake.Internal.Rules.Files: rules that make several files at once.
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, error, maybe, nothing
+from prelude.Data.Maybe import isJust
+from prelude.Development.Shake.FilePath import normaliseEx, toStandard
+from prelude.Development.Shake.Internal.Action import getShakeOptions, producesUnchecked, putWhen
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    ChangedNothing,
+    ChangedRecomputeDiff,
+    ChangedRecomputeSame,
+    ChangedStore,
+    Rules,
+    RuleResult,
+    RunDependenciesSame,
+    RunMode,
+    RunResult,
+    UserRules,
+    ruleLocation,
+    addBuiltinRuleEx,
+    addTarget,
+    addUserRule,
+    apply1,
+    getShakeOptionsRules,
+    getUserRules,
+    priority,
+)
+from prelude.Development.Shake.Internal.Errors import errorNoHash
+from prelude.Development.Shake.Internal.FilePattern import (
+    FilePattern,
+    compatible,
+    extract,
+    simple,
+    substitute,
+    operator ?==,
+)
+from prelude.Development.Shake.Internal.History import withHistory
+from prelude.Development.Shake.Internal.Monad import Action, liftAction, throwAction
+from prelude.Development.Shake.Internal.Options import (
+    ChangeModtime,
+    ChangeModtimeAndDigestInput,
+    RebuildLater,
+    RebuildNow,
+    ShakeOptions,
+    Verbose,
+    shakeRebuildApply,
+)
+from prelude.Development.Shake.Internal.Rules.File import (
+    EqualCheap,
+    EqualCost,
+    EqualExpensive,
+    FileA,
+    FileQ,
+    NotEqual,
+    contentsOf,
+    fileEqualValue,
+    fileForward,
+    fileQ,
+    storedValue,
+    getFileA,
+    makeDirectories,
+    putFileA,
+    trackAllow,
+    operator %>,
+)
+from prelude.Development.Shake.Internal.Rules.Rerun import alwaysRerun
+
+operator &%>
+operator &?>
+
+
+data FilesA(files: T.Tuple[FileA, ...]):
+    """What several files are, or nothing if lint shouldn't check them."""
+
+
+data FilesQ(keys: T.Tuple[FileQ, ...]) from RuleResult[FilesA]:
+    """The key of several files that are made together."""
+    def __show__(self) -> str = " ".join(key.path for key in self.keys)
+
+
+data FilesRule(name: str, act: T.Tuple[str, ...] -> Maybe[Action[FilesA]])
+
+
+def _paths(key: FilesQ) -> T.Tuple[str, ...] = tuple(map(.path, key.keys))
+
+
+def _all_stored(opts: ShakeOptions, key: FilesQ) -> IO[Maybe[FilesA]] =
+    IO(() => [storedValue(opts, one) for one in key.keys]) |> fmap$(_all_files)
+
+
+def _all_files(found: T.List[Maybe[FileA]]) -> Maybe[FilesA] =
+    Just(FilesA(tuple(map(.x, T.cast(T.List[Just[FileA]], found))))) if all(map(isJust, found)) else nothing
+
+
+def _files_equal(opts: ShakeOptions, a: FilesA, b: FilesA) -> EqualCost =
+    (
+        NotEqual() if len(a.files) != len(b.files) or NotEqual() in costs
+        else EqualExpensive() if EqualExpensive() in costs
+        else EqualCheap()
+    ) where:
+        costs = list(map(fileEqualValue$(opts), a.files, b.files))
+
+
+def _put_files(version: int, value: FilesA) -> bytes = _struct.pack("<i", version) + b"".join(
+    map(putFileA, value.files)
+)
+
+
+def _get_files(data: bytes) -> (int; FilesA) =
+    (_struct.unpack_from("<i", data)[0], FilesA(tuple(unfold((rest => getFileA(rest) if rest else None), data[4:]))))
+
+
+def _lint(opts: ShakeOptions, key: FilesQ, value: FilesA) -> IO[Maybe[str]] =
+    (
+        _all_stored(opts, key) |> fmap$(maybe$(Just("<missing>"), now => (
+            nothing if _files_equal(opts, value, now) == EqualCheap() else Just(str(now))
+        ))) if value.files
+        else \pure(nothing)
+    )
+
+
+def _identity(opts: ShakeOptions, key: FilesQ, value: FilesA) -> Maybe[bytes]:
+    if opts.shakeChange == ChangeModtime():
+        raise errorNoHash
+    return Just(b"".join(map(contentsOf, value.files)))
+
+
+def _run_files(opts: ShakeOptions, key: FilesQ, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[FilesA]] =
+    getUserRules(FilesRule, key, .name, rule => rule.act(_paths(key))) `bind` (
+        rules => _check(opts, key, rules, old, mode, {shakeRebuildApply(opts, path) for path in _paths(key)})
+    )
+
+
+case def _check:
+    type(
+        opts: ShakeOptions, key: FilesQ, rules: UserRules[Action[FilesA]], old: Maybe[bytes], mode: RunMode, how: T.Any
+    ) -> Action[RunResult[FilesA]]
+    case(opts, key, rules, old, _, how if RebuildNow() in how) = _rebuild(opts, key, rules, old)
+    case(_, _, _, Just(old), _, how if RebuildLater() in how) = \pure(RunResult(ChangedNothing(), old, FilesA(())))
+    case(opts, key, rules, Nothing() as old, _, how if RebuildLater() in how) =
+        liftAction(_all_stored(opts, key)) `bind` maybe$(_rebuild(opts, key, rules, old), now => (
+            alwaysRerun `seqM` \pure(RunResult(ChangedStore(), _put_files(0, now), now))
+        ))
+    case(opts, key, rules, Just(old), RunDependenciesSame(), _ if rules.isVersion(_get_files(old)[0])) =
+        liftAction(_all_stored(opts, key)) `bind` maybe$(
+            _rebuild(opts, key, rules, Just(old)),
+            now => _compare(opts, key, rules, old, now, _files_equal(opts, _get_files(old)[1], now)),
+        )
+    case(opts, key, rules, old, _, _) = _rebuild(opts, key, rules, old)
+
+
+case def _compare:
+    type(
+        opts: ShakeOptions, key: FilesQ, rules: UserRules[Action[FilesA]], old: bytes, now: FilesA, cost: EqualCost
+    ) -> Action[RunResult[FilesA]]
+    case(opts, key, rules, old, _, NotEqual()) = _rebuild(opts, key, rules, Just(old))
+    case(_, _, _, old, _, EqualCheap()) = \pure(RunResult(ChangedNothing(), old, _get_files(old)[1]))
+    case(_, _, _, old, now, _) = \pure(RunResult(ChangedStore(), _put_files(_get_files(old)[0], now), now))
+
+
+def _rebuild(
+    opts: ShakeOptions, key: FilesQ, rules: UserRules[Action[FilesA]], old: Maybe[bytes]
+) -> Action[RunResult[FilesA]] =
+    putWhen(Verbose(), f"# {key.__show__()}") `bind` (_ => _rebuild_with(opts, key, old, rules.problem, rules.matches))
+
+
+case def _rebuild_with:
+    type(
+        opts: ShakeOptions,
+        key: FilesQ,
+        old: Maybe[bytes],
+        problem: BaseException,
+        matches: T.List[(int; Action[FilesA])],
+    ) -> Action[RunResult[FilesA]]
+    case(opts, key, old, _, [(version, act)]) = withHistory(version, act, _made("&%>", _paths(key))) |> fmap$(new => RunResult(
+        ChangedRecomputeSame() if old `isinstance` Just and _files_equal(opts, _get_files(old.x)[1], new) != NotEqual()
+        else ChangedRecomputeDiff(),
+        _put_files(version, new),
+        new,
+    ))
+    case(_, _, _, problem, _) = throwAction(problem)
+
+
+def _put_paths(key: FilesQ) -> bytes = "\0".join(_paths(key)).encode("utf-8", "surrogateescape")
+
+
+def _get_paths(data: bytes) -> FilesQ =
+    FilesQ(tuple(map(FileQ, data.decode("utf-8", "surrogateescape").split("\0"))))
+
+
+#: defaultRuleFiles :: Rules ()
+defaultRuleFiles: Rules[Unit] = getShakeOptionsRules `bind` (opts => addBuiltinRuleEx(
+    FilesQ, BinaryOp(_put_paths, _get_paths), _lint$(opts), _identity$(opts), _run_files$(opts)
+))
+
+
+def _made(name: str, paths: T.Tuple[str, ...]) -> Action[FilesA] =
+    getShakeOptions `bind` (opts => liftAction(IO(() => [
+        storedValue(
+            opts._replace(shakeChange=ChangeModtime()) if opts.shakeChange == ChangeModtimeAndDigestInput() else opts,
+            FileQ(path),
+        )
+        for path in paths
+    ])) |> fmap$(_check_made$(name, opts.shakeCreationCheck, paths)))
+
+
+def _check_made(name: str, check: bool, paths: T.Tuple[str, ...], found: T.List[Maybe[FileA]]) -> FilesA =
+    (
+        _all_files(found) |> maybe$(FilesA(()), ident) if not missing or not check
+        else error("\n".join([
+            f"Error, {name} rule failed to produce {missing} file{'' if missing == 1 else 's'} (out of {len(paths)})",
+            *(f"  {path}{' - MISSING' if file == nothing else ''}" for path, file in zip(paths, found)),
+        ]))
+    ) where:
+        missing = sum(file == nothing for file in found)
+
+
+def _one_of(paths: T.Tuple[str, ...], i: int) -> Action[Maybe[FileA]] =
+    apply1(FilesQ(tuple(map(fileQ, paths)))) |> fmap$(result => Just(result.files[i]) if result.files else nothing)
+
+
+def _checked(patterns: T.Tuple[str, ...]) -> T.Tuple[str, ...] =
+    (
+        patterns if compatible(patterns) else error("\n".join([
+            "All patterns to &%> must have the same number and position of ** and * wildcards",
+            *(f"* {p}{'' if compatible([p, patterns[0]]) else ' (incompatible)'}" for p in patterns),
+        ]))
+    )
+
+
+case def _files_rule:
+    type(patterns: T.Tuple[str, ...], act: T.List[str] -> Action[T.Any], name: str) -> Rules[Unit]
+    case((pattern,), act, _) = pattern %> (path => act([path]))
+    case(patterns, act, name) =
+        (
+            mapM_((def ((i, pattern)) => _simple_first([pattern], fileForward(name, _forward$(patterns, i)))), enumerate(patterns))
+            `seqM` _simple_first(patterns, mapM_(addTarget, patterns) `seqM` addUserRule(
+                FilesRule(name, paths => Just(_make(paths, act)) if len(paths) == len(patterns) and all(
+                    pattern ?== path for pattern, path in zip(patterns, paths)
+                ) else nothing)
+            ))
+        )
+
+
+def _forward(patterns: T.Tuple[str, ...], i: int, path: str) -> Maybe[Action[Maybe[FileA]]] =
+    (
+        Just(_one_of(tuple(substitute(extract(patterns[i], path), pattern) for pattern in patterns), i))
+        if patterns[i] ?== path else nothing
+    )
+
+
+def _simple_first(patterns: str[], rules: Rules[Unit]) -> Rules[Unit] =
+    rules if all(map(simple, patterns)) else priority(0.5, rules)
+
+
+def _make(paths: T.Tuple[str, ...], act: T.List[str] -> Action[T.Any]) -> Action[FilesA] =
+    (
+        liftAction(makeDirectories(paths))
+        `seqM` trackAllow(paths)
+        `bind` (_ => act(list(paths)))
+        `bind` (_ => _made("&%>", paths))
+        `bind` (made => producesUnchecked(paths) |> fmap$(_ => made))
+    )
+
+
+def (patterns: FilePattern[]) &%> (act: T.List[str] -> Action[T.Any]) -> Rules[Unit] =
+    """
+    (&%>) :: [FilePattern] -> ([FilePath] -> Action ()) -> Rules ()
+    -- how to make several files at once, whose patterns have the same
+    --  wildcards:
+    --  ["*.o", "*.hi"] &%> (def ([o, hi]) => cmd_("ghc -c", [o -<.> "hs"]))
+    """
+    _files_rule(_checked(tuple(patterns)), act, f"{list(patterns)} &%> at {ruleLocation()}")
+
+
+def (test: str -> Maybe[str[]]) &?> (act: T.List[str] -> Action[T.Any]) -> Rules[Unit] =
+    """
+    (&?>) :: (FilePath -> Maybe [FilePath]) -> ([FilePath] -> Action ()) -> Rules ()
+    -- (&%>), given a function that says which files are made along with one
+    --  (which has to give the same for each of them)
+    """
+    priority(0.5, fileForward(name, path => checked(path) |> fmap$(paths => _one_of(paths, paths.index(path)))) `seqM` addUserRule(
+        FilesRule(name, paths => checked(paths[0]) |> fmap$(_same_files$(paths, act)))
+    )) where:
+        name = f"&?> at {ruleLocation()}"
+        checked = _checked_test$(path => test(path) |> fmap$(paths => tuple(map(normaliseEx ..> toStandard, paths))))
+
+
+def _same_files(
+    paths: T.Tuple[str, ...], act: T.List[str] -> Action[T.Any], found: T.Tuple[str, ...]
+) -> Action[FilesA] =
+    (
+        _make(paths, act) if found == paths
+        else throwAction(ValueError(f"Error, &?> is incompatible with {list(paths)} vs {list(found)}"))
+    )
+
+
+def _checked_test(test: str -> Maybe[T.Tuple[str, ...]], path: str) -> Maybe[T.Tuple[str, ...]] =
+    test(path) |> fmap$(_check_test$(test, path))
+
+
+def _check_test(test: str -> Maybe[T.Tuple[str, ...]], path: str, paths: T.Tuple[str, ...]) -> T.Tuple[str, ...]:
+    if path not in paths:
+        return error("\n".join([
+            "Invariant broken in &?>, did not return the input (after normalisation).",
+            *_input_output("", path, paths),
+        ]))
+    different = [other for other in paths if test(other) != Just(paths)]
+    return paths if not different else error("\n".join([
+        "Invariant broken in &?>, not equalValue for all arguments (after normalisation).",
+        *_input_output("1", path, paths),
+        *_input_output("2", different[0], maybe(["Nothing"], list, test(different[0]))),
+    ]))
+
+
+def _input_output(suffix: str, path: str, paths: str$[]) -> T.List[str] =
+    [f"Input{suffix}:", f"  {path}", f"Output{suffix}:", *(f"  {out}" for out in paths)]
+
+
+__all__ = [
+    "FilesA",
+    "FilesQ",
+    "FilesRule",
+    "defaultRuleFiles",
+    (&%>).__name__,
+    (&?>).__name__,
+]

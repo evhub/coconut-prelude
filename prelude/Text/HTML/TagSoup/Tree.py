@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x69d07306
+# __coconut_hash__ = 0xbc9219cd
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ elements that both begin and end.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -310,7 +310,7 @@ def tagTree(tags: _coconut.typing.Iterable[Tag[_coconut_typevar_S_1]]) -> T.List
             else TagLeaf(tag)  #49 (line in Coconut source)
             for i in starts for tag in [given[i],]]  #50 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(trees, None, {"int": lambda: int, "T": lambda: T, "TagTree": lambda: TagTree, "_coconut_typevar_S_1": lambda: _coconut_typevar_S_1})  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(trees, None, lambda: {"int": lambda: int, "T": lambda: T, "TagTree": lambda: TagTree, "_coconut_typevar_S_1": lambda: _coconut_typevar_S_1})  #45 (line in Coconut source)
 
 
     return _coconut_tail_call_of(trees)(0, len(given))  #53 (line in Coconut source)
@@ -340,7 +340,7 @@ def _matching(tags: _coconut.typing.Sequence[Tag[_coconut_typevar_S_2]]) -> T.Di
                 ends[opened[begin]] = i  # NOQA (what this is all for)  #72 (line in Coconut source)
             del opened[max(0, begin):]  # NOQA (as above)  #73 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(place, None, {"int": lambda: int, "Tag": lambda: Tag, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #65 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(place, None, lambda: {"int": lambda: int, "Tag": lambda: Tag, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #65 (line in Coconut source)
 
 
     consume(starmap(place, enumerate(tags)))  #75 (line in Coconut source)

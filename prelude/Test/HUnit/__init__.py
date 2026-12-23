@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99744bb4
+# __coconut_hash__ = 0x3be14295
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Test/HUnit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ label: label("name", t) makes a Test out of t, as test does, and names it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1452,7 +1452,7 @@ def _perform(  #338 (line in Coconut source)
         return _coconut_tail_call_of(_reported)(result, _coconut_where_tried_0, _coconut_where_path_0, us2, reportError, reportFailure)  #351 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_report_0, None, {"T": lambda: T, "Result": lambda: Result, "IO": lambda: IO, "_coconut": lambda: _coconut, "Counts": lambda: Counts})  #350 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_report_0, None, lambda: {"T": lambda: T, "Result": lambda: Result, "IO": lambda: IO, "_coconut": lambda: _coconut, "Counts": lambda: Counts})  #350 (line in Coconut source)
 
 
     return _coconut_tail_call_of((bind))(reportStart(State(_coconut_where_path_0, _coconut_where_done_0), _coconut_where_us_0), (lambda us2: (bind)(performTestCase(_coconut_where_assertion_0), _coconut_partial(_coconut_where_report_0, us2))))  #345 (line in Coconut source)

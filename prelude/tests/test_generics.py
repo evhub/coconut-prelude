@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5c948907
+# __coconut_hash__ = 0xb5b95ddf
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_generics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -356,7 +356,7 @@ def test_company() -> None:  #83 (line in Coconut source)
 # raising everyone's salary except the strategists'
     def _coconut_lambda_0(d: Dept):  #92 (line in Coconut source)
         return d.name == "Strategy"  #92 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"Dept": lambda: Dept})  #92 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"Dept": lambda: Dept})  #92 (line in Coconut source)
 
 
 
@@ -365,7 +365,7 @@ def test_company() -> None:  #83 (line in Coconut source)
     assert everything((_coconut.operator.add), mkQ(0.0, bill), some) == 122000  #94 (line in Coconut source)
     def _coconut_lambda_1(p: Person) -> bool:  #95 (line in Coconut source)
         return p.address == "Amsterdam"  #95 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"Person": lambda: Person, "bool": lambda: bool})  #95 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Person": lambda: Person, "bool": lambda: bool})  #95 (line in Coconut source)
 
 
 
@@ -415,7 +415,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_children)  #116 (line in C
 def test_transformations() -> None:  #129 (line in Coconut source)
     def _coconut_lambda_2(n: int) -> int:  #130 (line in Coconut source)
         return n + 1  #130 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"int": lambda: int})  #130 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"int": lambda: int})  #130 (line in Coconut source)
 
 
 
@@ -426,7 +426,7 @@ def test_transformations() -> None:  #129 (line in Coconut source)
 # bottom up, a function sees what's already been transformed; top down, it's applied inside its result
     def _coconut_lambda_3(m: Maybe):  #135 (line in Coconut source)
         return m.x if (isinstance)(m, Just) and (isinstance)(m.x, (Just, Nothing)) else m  #135 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"Maybe": lambda: Maybe})  #135 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Maybe": lambda: Maybe})  #135 (line in Coconut source)
 
 
 
@@ -434,7 +434,7 @@ def test_transformations() -> None:  #129 (line in Coconut source)
     assert everywhere(unwrap, Just(Just(Just(1)))) == Just(1)  #136 (line in Coconut source)
     def _coconut_lambda_4(xs: list):  #137 (line in Coconut source)
         return xs[:1]  #137 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"list": lambda: list})  #137 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"list": lambda: list})  #137 (line in Coconut source)
 
 
 
@@ -442,7 +442,7 @@ def test_transformations() -> None:  #129 (line in Coconut source)
     @_coconut_tco  #138 (line in Coconut source)
     def _coconut_lambda_5(s: str):  #138 (line in Coconut source)
         return _coconut_tail_call_of(s.upper)()  #138 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"str": lambda: str})  #138 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"str": lambda: str})  #138 (line in Coconut source)
 
 
 
@@ -452,7 +452,7 @@ def test_transformations() -> None:  #129 (line in Coconut source)
     @_coconut_tco  # NOQA (recording the order of effects)  #141 (line in Coconut source)
     def _coconut_lambda_6(n: int):  # NOQA (recording the order of effects)  #141 (line in Coconut source)
         return _coconut_tail_call_of(IO)(lambda: (n * 10 if (__coconut_none_coalesce_0__ := seen.append(n)) is None else __coconut_none_coalesce_0__))  # NOQA (recording the order of effects)  #141 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"int": lambda: int})  # NOQA (recording the order of effects)  #141 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"int": lambda: int})  # NOQA (recording the order of effects)  #141 (line in Coconut source)
 
 
 
@@ -464,7 +464,7 @@ def test_transformations() -> None:  #129 (line in Coconut source)
         if n % 2 == 0:  #144 (line in Coconut source)
             return _coconut_tail_call_of(Just)(n // 2)  #144 (line in Coconut source)
         return nothing  #144 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, {"int": lambda: int})  #144 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"int": lambda: int})  #144 (line in Coconut source)
 
 
 
@@ -480,7 +480,7 @@ def test_queries() -> None:  #149 (line in Coconut source)
     tree = Node(1, [Node(2, []), Node(3, [Node(4, []),])])  #150 (line in Coconut source)
     def _coconut_lambda_8(n: int) -> bool:  #151 (line in Coconut source)
         return n > 1  #151 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, {"int": lambda: int, "bool": lambda: bool})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #151 (line in Coconut source)
 
 
 
@@ -489,7 +489,7 @@ def test_queries() -> None:  #149 (line in Coconut source)
     assert gdepth([[1,], 2]) == 3  #153 (line in Coconut source)
     def _coconut_lambda_9(n: int) -> bool:  #154 (line in Coconut source)
         return n % 2 == 0  #154 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, {"int": lambda: int, "bool": lambda: bool})  #154 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #154 (line in Coconut source)
 
 
 
@@ -499,7 +499,7 @@ def test_queries() -> None:  #149 (line in Coconut source)
         if n % 2 == 0:  #155 (line in Coconut source)
             return _coconut_tail_call_of(Just)(n)  #155 (line in Coconut source)
         return nothing  #155 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, {"int": lambda: int})  #155 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"int": lambda: int})  #155 (line in Coconut source)
 
 
 
@@ -509,13 +509,13 @@ def test_queries() -> None:  #149 (line in Coconut source)
 # stopping at tuples
     def _coconut_lambda_11(n: int):  #159 (line in Coconut source)
         return (n, False)  #159 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, {"int": lambda: int})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, lambda: {"int": lambda: int})  #159 (line in Coconut source)
 
 
 
     def _coconut_lambda_12(_: tuple):  #160 (line in Coconut source)
         return (0, True)  #160 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, {"tuple": lambda: tuple})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, lambda: {"tuple": lambda: tuple})  #159 (line in Coconut source)
 
 
 

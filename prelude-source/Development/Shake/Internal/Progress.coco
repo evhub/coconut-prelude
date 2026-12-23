@@ -1,0 +1,166 @@
+"""
+Development.Shake.Internal.Progress: how far along a build is, and when it
+will finish.
+"""
+
+import math as _math
+import sys as _sys
+import typing as T
+
+from prelude.base.classes import bind, \fmap, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit, maybe
+from prelude.Control.Applicative import liftA2, liftA3
+from prelude.Control.Exception import finally_
+from prelude.Data.Machine.Mealy import Mealy, unfoldMealy
+from prelude.Development.Shake.Internal.Options import Progress
+from prelude.System.Time.Extra import offsetTime, showDuration, sleep
+
+
+# What's predicted is a function of all of the measurements so far:
+
+
+type _Input = (float; Progress)
+
+
+def _of[A](func: _Input -> A) -> Mealy[_Input, A] = Mealy.__arr__(func)
+
+
+def _scanned(func: (T.Any, T.Any) -> T.Any, start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any] =
+    m.__andThen__(unfoldMealy((state, x) => _twice(func(state, x)), start))
+
+
+def _twice[A](x: A) -> (A; A) = (x, x)
+
+
+def _with_last(start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any] =
+    """m's values, each with the one before it."""
+    _scanned((def ((_, last), new) => (last, new)), (start, start), m)
+
+
+def _ratio(a: float, b: float) -> float = a / b if b else _math.nan if not a else _math.inf
+
+
+def _decay(factor: float, a: Mealy[_Input, float], b: Mealy[_Input, float]) -> Mealy[_Input, float] =
+    """a / b, with what's recent counting for more."""
+    _scanned(_decay_step$(factor), 0.0, liftA2((x, y) => (x, y), _with_last(0.0, a), _with_last(0.0, b)))
+
+
+case def _decay_step:
+    type(factor: float, rate: float, x: ((float; float); (float; float))) -> float
+    case(_, rate, ((_, a), (_, b)) if _math.isnan(rate)) = _ratio(a, b)
+    case(factor, rate, ((old_a, a), (old_b, b))) = _ratio(
+        rate * old_b + factor * (a - old_a), old_b + factor * (b - old_b)
+    )
+
+
+_seconds: Mealy[_Input, float] = _of(.[0])
+_progress: Mealy[_Input, Progress] = _of(.[1])
+_built: Mealy[_Input, float] = _of(def ((_, progress)) => progress.timeBuilt)
+
+
+# (seconds of rules done per second, which only changes when something has finished)
+_rate: Mealy[_Input, float] = _scanned(
+    (def (old, ((before, now), new)) => old if old is not None and before == now else new),
+    None,
+    liftA2((x, y) => (x, y), _with_last(0.0, _built), _decay(1.2, _built, _seconds)),
+) |> liftA2$((done, rate) => rate if done else 1.0, _built)
+
+
+def _average(progress: Progress, recent: float) -> float =
+    """How long a rule that has never run will take, from those that have."""
+    (progress.countBuilt * recent if progress.countBuilt else 0.0) + (
+        progress.timeTodo[0] if known else 0.0
+    ) |> total => total / (progress.countBuilt + known) if progress.countBuilt + known else 0.0 where:
+        known = progress.countTodo - progress.timeTodo[1]
+
+
+def _todo_time(progress: Progress, recent: float) -> float =
+    progress.timeTodo[0] + progress.timeTodo[1] * _average(progress, recent)
+
+
+_todo: Mealy[_Input, float] = liftA2(
+    _todo_time,
+    _progress,
+    _decay(10.0, _built, _of(def ((_, progress)) => float(progress.countBuilt))),
+)
+
+
+def _prediction(done: float, todo: float, rate: float) -> (float; float) =
+    (_ratio(todo, rate), 100 * _ratio(done, done + todo) if done else 0.0)
+
+
+#: how many seconds are left, and what percentage is done
+predicted: Mealy[_Input, (float; float)] = liftA3(_prediction, _built, _todo, _rate)
+
+
+def _minutes(seconds: int) -> str = f"{seconds // 60}m{seconds % 60:02}s" if seconds >= 60 else f"{seconds}s"
+
+
+def formatMessage(seconds: float, percent: float) -> str =
+    """
+    formatMessage :: Double -> Double -> String
+    """
+    f"{left} ({done}%)" where:
+        left = _minutes(_math.ceil(seconds)) if _math.isfinite(seconds) and seconds >= 0 else "??s"
+        done = _math.floor(percent) if 0 <= percent <= 100 else "??"
+
+
+def progressDisplay(period: float, display: str -> IO[Unit], progress: IO[Progress]) -> IO[Unit] =
+    """
+    progressDisplay :: Double -> (String -> IO ()) -> IO Progress -> IO ()
+    -- for shakeProgress: displays a message every period seconds, such as
+    --  "Running for 12s [40/90], predicted 15s (44%)"
+    """
+    display("Starting...") `seqM` offsetTime `bind` (time => (
+        _display_all(period, display, progress, time, predicted)
+        `finally_` (time `bind` (total => display(f"Finished in {showDuration(total)}")))
+    ))
+
+
+def _display_all(
+    period: float,
+    display: str -> IO[Unit],
+    progress: IO[Progress],
+    time: IO[float],
+    prediction: Mealy[_Input, (float; float)],
+) -> IO[Unit] =
+    sleep(period) `seqM` progress `bind` (now => time `bind` (seconds => _display_one(
+        display, now, seconds, prediction.runMealy((seconds, now))
+    ))) `bind` (rest => _display_all(period, display, progress, time, rest))
+
+
+def _display_one(
+    display: str -> IO[Unit], now: Progress, seconds: float, prediction: ((float; float); T.Any)
+) -> IO[T.Any] =
+    display(
+        f"Running for {_minutes(int(seconds))} [{done}/{total}], predicted {formatMessage(*prediction[0])}"
+        + maybe("", (", Failure! "+.), now.isFailure)
+    ) |> fmap$(_ => prediction[1]) where:
+        done = now.countSkipped + now.countBuilt
+        total = done + now.countUnknown + now.countTodo
+
+
+def progressTitlebar(title: str) -> IO[Unit] =
+    """
+    progressTitlebar :: String -> IO ()
+    -- sets the terminal's title, if there is one
+    """
+    IO(() => _sys.stdout.write(f"\x1b]0;{title}\x07") if _sys.stdout.isatty() else 0) |> fmap$(_ => ())
+
+
+def progressSimple(progress: IO[Progress]) -> IO[Unit] =
+    """
+    progressSimple :: IO Progress -> IO ()
+    -- for shakeProgress: shows the progress in the terminal's title
+    """
+    progressDisplay(5.0, progressTitlebar, progress)
+
+
+__all__ = [
+    "predicted",
+    "formatMessage",
+    "progressDisplay",
+    "progressTitlebar",
+    "progressSimple",
+]

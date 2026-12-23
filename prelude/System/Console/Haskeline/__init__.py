@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7ed1d03
+# __coconut_hash__ = 0xa5a762b0
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ preferences, such as vi's keys, come from ~/.haskeline (see Prefs).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -442,7 +442,7 @@ def _prompted(  #194 (line in Coconut source)
                 (lambda _: on_terminal(env, terminal, stringToGraphemes(last))))  #203 (line in Coconut source)
         return _coconut_tail_call_of(liftIO)(env.term.putStrOut(prompt).__bind__(lambda _: on_file(env.term.source)))  #205 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"Env": lambda: Env, "T": lambda: T})  #200 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #200 (line in Coconut source)
 
 
     return _coconut_tail_call_of(inputT)(run)  #207 (line in Coconut source)
@@ -462,7 +462,7 @@ def _editing(env: Env, terminal: Terminal, prefix: Graphemes, command: CmdM[T.An
         terminal.write(drawLineDiff(editor.size[0], ((), ()), shown))  #216 (line in Coconut source)
         return _coconut_tail_call_of(runCommand)(terminal, prefix, shown, command, editor)  #217 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, {"History": lambda: History, "T": lambda: T, "_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting})  #213 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"History": lambda: History, "T": lambda: T, "_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting})  #213 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #219 (line in Coconut source)
@@ -622,7 +622,7 @@ def _one_char(im: InsertMode) -> CmdM[Maybe[str]]:  #267 (line in Coconut source
         @_coconut_tco  #267 (line in Coconut source)
         def _coconut_lambda_0(im_: InsertMode):  #268 (line in Coconut source)
             return _coconut_tail_call_of(change(_coconut_partial(insertChar, c))(im_).__bind__)(lambda _: Result(Just(c)))  #268 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"InsertMode": lambda: InsertMode})  #267 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"InsertMode": lambda: InsertMode})  #267 (line in Coconut source)
 
 
 
@@ -630,7 +630,7 @@ def _one_char(im: InsertMode) -> CmdM[Maybe[str]]:  #267 (line in Coconut source
     @_coconut_tco  #273 (line in Coconut source)
     def _coconut_lambda_1(im_: InsertMode):  #273 (line in Coconut source)
         return _coconut_tail_call_of(clearScreenCmd(im_).__bind__)(_one_char)  #273 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"InsertMode": lambda: InsertMode})  #267 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"InsertMode": lambda: InsertMode})  #267 (line in Coconut source)
 
 
 
@@ -655,7 +655,7 @@ async def _file_char(source: T.Any) -> _IO[Maybe[str]]:  #276 (line in Coconut s
     @_coconut_tco  #283 (line in Coconut source)
     def _coconut_lambda_2(_: EOFError):  #283 (line in Coconut source)
         return _coconut_tail_call_of(_IO.__pure__)(False)  #283 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"EOFError": lambda: EOFError})  #283 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"EOFError": lambda: EOFError})  #283 (line in Coconut source)
 
 
 
@@ -760,7 +760,7 @@ def handleInterrupt(handler: T.Any, m: InputT[_coconut_typevar_M_0, _coconut_typ
     """  #357 (line in Coconut source)
     def _coconut_lambda_3(_: Interrupt):  #358 (line in Coconut source)
         return handler  #358 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"Interrupt": lambda: Interrupt})  #358 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Interrupt": lambda: Interrupt})  #358 (line in Coconut source)
 
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x496f4521
+# __coconut_hash__ = 0x1fb75901
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Data/Vector/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ create here run ST code on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -229,7 +229,7 @@ def constructN(n: int, func: _coconut.typing.Callable[[Vector[A]], A]) -> Vector
     """  #97 (line in Coconut source)
     def _coconut_lambda_0(v: Vector[A]):  #98 (line in Coconut source)
         return v + (func(v),)  #98 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"Vector": lambda: Vector, "A": lambda: A})  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"Vector": lambda: Vector, "A": lambda: A})  #98 (line in Coconut source)
 
 
 
@@ -1405,7 +1405,7 @@ def constructrN(n: int, func: _coconut.typing.Callable[[Vector[A]], A]) -> Vecto
     """  #719 (line in Coconut source)
     def _coconut_lambda_2(v: Vector[A]):  #720 (line in Coconut source)
         return (func(v),) + v  #720 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Vector": lambda: Vector, "A": lambda: A})  #720 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Vector": lambda: Vector, "A": lambda: A})  #720 (line in Coconut source)
 
 
 
@@ -1795,7 +1795,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold1M)  #933 (line in Coconut 
 def _void(m: T.Any) -> T.Any:  #940 (line in Coconut source)
     def _coconut_lambda_4(_) -> Unit:  #940 (line in Coconut source)
         return ()  #940 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"Unit": lambda: Unit})  #940 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"Unit": lambda: Unit})  #940 (line in Coconut source)
 
 
 

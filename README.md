@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, and a chat room over WebSockets.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, and a build program that makes a website out of notes.
 
 ## Modules
 
@@ -245,6 +245,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Test.Tasty.Bench` | Benchmarks (the tasty-bench package): `bench("tenth", nf(fibo, 10))`, `bgroup`, `bcompare`, `env`, and `--csv`, `--svg`, and `--baseline` |
 | `prelude.Test.Tasty.Golden` | Tests that compare output with files of the right output (the tasty-golden package): `goldenVsString("page", "tests/page.html", fmap(render, readFile("page.md")))`, `--accept` to update them, and any diff command to show what changed |
 | `prelude.Criterion` (`.Main`, `.Report`, …) | Benchmarks with statistics (the criterion package): `defaultMain([bench("sort", nf(sorted, xs)), ...])` fits a line to how long more and more iterations take, says how sure it is, and with `--output report.html` draws it all on a page |
+| `prelude.Development.Shake` (`.FilePath`, `.Command`, `.Config`, `.Database`, `.Rule`, `.Util`) | A build system (the shake package): `"*.o" %> compile` says how to make a file, and `need(["main.c"])` in the middle of a rule what it depends on, which is rebuilt only if that changed. Rules for several files (`&%>`), phony targets (`~>`), oracles, commands (`cmd(Stdout, "gcc -c", [src])`), directory listings, resources, `--lint`, a cache to share between machines (`--share`), progress, profiles, and your own kinds of rules |
 | `prelude.Test.Tasty` (`.HUnit`, `.QuickCheck`, `.Hedgehog`, `.Options`, `.Patterns`, `.Providers`, `.Ingredients`, `.Runners`) | Test suites made of a tree of tests of any kind (the tasty, tasty-hunit, tasty-quickcheck, and tasty-hedgehog packages): `testGroup`, `testCase`, `testProperty`, resources that tests share (`withResource`), tests that depend on others (`sequentialTestGroup`, `after`), timeouts, options for part of a tree (`localOption`), awk patterns to choose tests (`-p '$2 == "Unit"'`), and tasty's command line and output. New kinds of tests, options, and reporters can be added |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
@@ -417,6 +418,11 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.34.0
+
+- New: `Development.Shake` (the **shake** package): build systems whose rules find out what they depend on as they run. It has the whole command line (`shakeArgs`: `-j`, `--keep-going`, `--lint`, `--digest`, `--rebuild`, `--share`, `--profile`, `--help` with your own targets, …), and `Development.Shake.Database` for programs that build more than once. What needs other programs or a server isn't there: fsatrace (`AutoDeps`, `Development.Shake.Forward`) and the cloud. A profile is JSON, or a trace for a browser's tools, rather than a page.
+- New example: `prelude.examples.site`, a build program that makes a website.
 
 ## Changes in 0.33.0
 

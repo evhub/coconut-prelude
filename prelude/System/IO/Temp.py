@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe5e207a
+# __coconut_hash__ = 0xa01b62da
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/System/IO/Temp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ The functions named with... work in any MonadMask with IO, such as a StateT.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -153,7 +153,7 @@ def writeTempFile(directory: str, template: str, contents: str) -> IO[str]:  #45
             handle.write(contents)  #52 (line in Coconut source)
         return path  #53 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write, None, {"str": lambda: str, "T": lambda: T})  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write, None, lambda: {"str": lambda: str, "T": lambda: T})  #50 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #55 (line in Coconut source)

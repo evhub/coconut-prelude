@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c43725b
+# __coconut_hash__ = 0xc892910
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -269,7 +269,7 @@ def test_floats() -> None:  #131 (line in Coconut source)
     assert float(sci("0.1")) == 0.1 and toRational(sci("0.1")) == Fraction(1, 10)  #141 (line in Coconut source)
     def _coconut_lambda_0(x: float):  #142 (line in Coconut source)
         return toRealFloat(fromFloatDigits(x)) == x  #142 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"float": lambda: float})  #142 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"float": lambda: float})  #142 (line in Coconut source)
 
 
 
@@ -412,7 +412,7 @@ def test_repeating_decimals() -> None:  #160 (line in Coconut source)
 
         raise _coconut_MatchError('match fromRationalRepetend(Just(limit), x):', _coconut_case_match_to_0)  #172 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(restored, None, {"int": lambda: int, "Fraction": lambda: Fraction})  #171 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(restored, None, lambda: {"int": lambda: int, "Fraction": lambda: Fraction})  #171 (line in Coconut source)
 
 
     fractions = [Fraction(n, d) for n in (-7, 0, 1, 22, 100) for d in range(1, 60)]  #177 (line in Coconut source)

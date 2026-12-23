@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb783a07e
+# __coconut_hash__ = 0x973c7eb8
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Term.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ A dumb terminal, and any on Windows, is read as a file would be.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1056,7 +1056,7 @@ def runCommand(  #380 (line in Coconut source)
     def go_on(next_: CmdM[T.Any], now: LineChars, then: Editor, left: T.Tuple[Key, ...]) -> _coconut.typing.Union[Done, Waiting]:  #394 (line in Coconut source)
         return _coconut_tail_call_of(runCommand)(terminal, prefix, now, next_, then, left)  #395 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go_on, None, {"CmdM": lambda: CmdM, "T": lambda: T, "LineChars": lambda: LineChars, "Editor": lambda: Editor, "Key": lambda: Key, "_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting})  #394 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go_on, None, lambda: {"CmdM": lambda: CmdM, "T": lambda: T, "LineChars": lambda: LineChars, "Editor": lambda: Editor, "Key": lambda: Key, "_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting})  #394 (line in Coconut source)
 
 
     _coconut_case_match_to_1 = command  #397 (line in Coconut source)

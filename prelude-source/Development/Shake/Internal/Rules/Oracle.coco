@@ -1,0 +1,142 @@
+"""
+Development.Shake.Internal.Rules.Oracle: questions that rules can ask, and
+that they run again for if the answer changes.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.types import Just, Maybe, maybe
+from prelude.Data.Binary import decode, encode
+from prelude.Data.Hashable import \hash
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    ChangedNothing,
+    ChangedRecomputeDiff,
+    ChangedRecomputeSame,
+    Rules,
+    RuleResult,
+    RunDependenciesSame,
+    RunMode,
+    RunResult,
+    addBuiltinRuleAt,
+    ruleLocation,
+    \apply,
+    apply1,
+    getShakeOptionsRules,
+    noLint,
+)
+from prelude.Development.Shake.Internal.History import historyLoad, historySave
+from prelude.Development.Shake.Internal.Monad import Action
+from prelude.Development.Shake.Internal.Options import RebuildLater, shakeRebuildApply
+
+
+def _answer_type(tp: type) -> T.Any =
+    """The A of the RuleResult[A] that a type of questions is made from."""
+    next((
+        T.get_args(base)[0]
+        for cls in tp.__mro__ for base in getattr(cls, "__orig_bases__", ()) if T.get_origin(base) is RuleResult
+    ), T.Any)
+
+
+union _Flavor:
+    data _Norm()
+    data _Cache()
+    data _Hash()
+
+
+def _add[Q, A](flavor: _Flavor, tp: type[Q], act: Q -> Action[A]) -> Rules[Q -> Action[A]] =
+    getShakeOptionsRules `bind` (opts => addBuiltinRuleAt(
+        location,
+        tp,
+        BinaryOp(encode, decode$(tp)),
+        noLint,
+        (_, answer) => Just(encode(answer)),
+        _run$(flavor, _answer_type(tp), act, shakeRebuildApply(opts, "") == RebuildLater()),
+    )) `seqM` \pure(askOracle) where:
+        location = ruleLocation()
+
+
+case def _run:
+    type(
+        flavor: _Flavor,
+        tp: T.Any,
+        act: T.Any -> Action[T.Any],
+        later: bool,
+        question: T.Any,
+        old: Maybe[bytes],
+        mode: RunMode,
+    ) -> Action[RunResult[T.Any]]
+    case(flavor, tp, _, later, _, Just(old), mode if (
+        later and flavor != _Hash() or flavor == _Cache() and mode == RunDependenciesSame()
+    )) = \pure(RunResult(ChangedNothing(), old, decode(tp, old)))
+    case(_Cache(), tp, act, _, question, old, _) = historyLoad(0) `bind` maybe$(
+        act(question) `bind` (
+            answer => historySave(0, encode(answer)) |> fmap$(_ => _answered(old, encode(answer), answer))
+        ),
+        kept => \pure(_answered(old, kept, decode(tp, kept))),
+    )
+    case(flavor, _, act, _, question, old, _) = act(question) |> fmap$(answer => _answered(
+        old, _hashed(answer) if flavor == _Hash() else encode(answer), answer
+    ))
+
+
+def _hashed(answer: T.Any) -> bytes = encode(hash(answer))
+
+
+def _answered(old: Maybe[bytes], kept: bytes, answer: T.Any) -> RunResult[T.Any] =
+    RunResult(ChangedRecomputeSame() if old == Just(kept) else ChangedRecomputeDiff(), kept, answer)
+
+
+def addOracle[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.Any -> Action[A]] =
+    """
+    addOracle :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
+    -- a question for things that aren't files, such as a compiler's version:
+    --  tp is the type of question, whose base class says what the answers
+    --  are. It's asked again in every build that needs it, and rules that used
+    --  the answer only run again if it's different:
+    --  data GccVersion() from RuleResult[str]
+    --  addOracle(GccVersion, _ => cmd(Stdout, "gcc --version"))
+    --  -- and in a rule: askOracle(GccVersion())
+    """
+    _add(_Norm(), tp, act)
+
+
+def addOracleCache[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.Any -> Action[A]] =
+    """
+    addOracleCache :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
+    -- addOracle, for something that only has to be done again if what act
+    --  needed has changed
+    """
+    _add(_Cache(), tp, act)
+
+
+def addOracleHash[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.Any -> Action[A]] =
+    """
+    addOracleHash :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
+    -- addOracle, but only a hash of the answer is kept, for ones that are large
+    """
+    _add(_Hash(), tp, act)
+
+
+def askOracle[A](question: RuleResult[A]) -> Action[A] =
+    """
+    askOracle :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => q -> Action a
+    """
+    apply1(question)
+
+
+def askOracles[A](questions: RuleResult[A][]) -> Action[T.List[A]] =
+    """
+    askOracles :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => [q] -> Action [a]
+    """
+    \apply(questions)
+
+
+__all__ = [
+    "addOracle",
+    "addOracleCache",
+    "addOracleHash",
+    "askOracle",
+    "askOracles",
+]

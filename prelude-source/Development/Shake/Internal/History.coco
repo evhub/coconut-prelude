@@ -1,0 +1,388 @@
+"""
+Development.Shake.Internal.History: a directory of what rules have made, for
+other builds to use (see shakeShare).
+
+There's a directory for each key, with the files that were made for it, named
+after hashes of what's in them, and _key, which has a file for each result
+that says what it depended on.
+"""
+
+import hashlib as _hashlib
+import os as _os
+import shutil as _shutil
+import typing as T
+import uuid as _uuid
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Data.Binary import decode, encode
+from prelude.Data.IORef import readIORef
+from prelude.Development.Shake.Internal.Core import (
+    BuiltinRule,
+    Entry,
+    Env,
+    Local,
+    Result,
+    demandAll,
+    entryOf,
+    flattenDepends,
+    getEnv,
+    getLocal,
+    modifyLocal,
+    ruleFor,
+    showKey,
+    statusOf,
+    timed,
+    topKey,
+)
+from prelude.Development.Shake.Internal.Monad import Action, liftAction, withEnv
+from prelude.Development.Shake.Internal.Options import ShakeOptions
+
+
+type _Groups = T.Tuple[T.Tuple[(bytes; bytes), ...], ...]
+
+
+data Kept(
+    key: bytes,
+    # of all of the rules, of the kind of rule, and of the rule
+    versions: (str; int; int),
+    # the keys that the rule needed and what identified their values
+    depends: _Groups,
+    result: bytes,
+    files: T.Tuple[(str; str), ...],
+):
+    """What a rule gave when its dependencies were these."""
+
+
+def _hashed(data: bytes) -> str = _hashlib.sha256(data).hexdigest()[:32]
+
+
+def _hash_file(path: str) -> str:
+    with open(path, "rb") as file:
+        return _hashed(file.read())
+
+
+# Keys, which start with what kind they are, since numbers of kinds are different in each database:
+
+
+def kindName(tp: type, rule: BuiltinRule) -> str = f"{tp.__module__}.{tp.__qualname__}:{rule.version}"
+
+
+def _put_key(env: Env, key: T.Any) -> bytes =
+    kindName(type(key), rule).encode() + b"\0" + rule.binary.putOp(key) where:
+        rule = ruleFor(env.shared.rules, key)
+
+
+def _get_key(env: Env, data: bytes) -> Maybe[T.Any] =
+    next((
+        Just(rule.binary.getOp(encoded))
+        for tp, rule in env.shared.rules.builtinRules.items() if kindName(tp, rule).encode() == kind
+    ), nothing) where:
+        kind, _, encoded = data.partition(b"\0")
+
+
+# The directory:
+
+
+def _root(opts: ShakeOptions) -> Maybe[str] = opts.shakeShare |> fmap$(path => _os.path.join(path, ".shake.cache"))
+
+
+def _kept_in(directory: str) -> T.List[str]:
+    """The files of results in a key's directory, from the newest."""
+    keys = _os.path.join(directory, "_key")
+    return sorted(
+        (_os.path.join(keys, name) for name in _os.listdir(keys) if "." not in name),
+        key=_os.path.getmtime,
+        reverse=True
+    ) if _os.path.isdir(keys) else []
+
+
+def _load(path: str) -> Kept:
+    with open(path, "rb") as file:
+        return decode(Kept, file.read())
+
+
+def _linked(old: str, new: str) -> bool:
+    try:
+        _os.link(old, new)
+        return True
+    except OSError:
+        return False
+
+
+def _copy(old: str, new: str, link: bool) -> None:
+    """Copies or links old to new, whatever new was."""
+    _os.makedirs(_os.path.dirname(new) or ".", exist_ok=True)
+    if _os.path.lexists(new):
+        _os.remove(new)
+    if link and _linked(old, new):
+        # (since whoever changed one of them would change the other)
+        consume(_os.chmod(path, _os.stat(path).st_mode & ~0o222) for path in (old, new))
+    else:
+        _shutil.copy(old, new)
+
+
+def _write_whole(path: str, write: str -> None) -> None:
+    """Writes a file so that nobody else sees half of it."""
+    temporary = f"{path}.{_uuid.uuid4().hex}"
+    write(temporary)
+    _os.replace(temporary, path)
+
+
+def _write_bytes(data: bytes, path: str) -> None:
+    with open(path, "wb") as file:
+        file.write(data)
+
+
+def _save(directory: str, link: bool, kept: Kept) -> (;):
+    keys = _os.path.join(directory, "_key")
+    _os.makedirs(keys, exist_ok=True)
+    consume(
+        _write_whole(stored, to => _copy(path, to, link))
+        for path, name in kept.files for stored in [_os.path.join(directory, name)] if not _os.path.exists(stored)
+    )
+    data = encode(kept)
+    _write_whole(_os.path.join(keys, _hashed(data)), _write_bytes$(data))
+    return ()
+
+
+def _restore(directory: str, link: bool, kept: Kept) -> (;) =
+    consume(_copy(_os.path.join(directory, name), path, link) for path, name in kept.files) |> _ => ()
+
+
+# In a rule:
+
+
+#: historyDisable :: Action ()
+#: -- the result of this rule isn't kept in shakeShare
+historyDisable: Action[Unit] = modifyLocal(._replace(history=False))
+
+
+#: historyIsEnabled :: Action Bool
+#: -- whether there's a shakeShare, and this rule hasn't used historyDisable
+historyIsEnabled: Action[bool] = getEnv `bind` (
+    env => getLocal(local => local.history and env.shared.opts.shakeShare `isinstance` Just)
+)
+
+
+def _key_directory(root: str, key: bytes) -> str = _os.path.join(root, _hashed(key))
+
+
+def historySave(version: int, result: bytes) -> Action[Unit] =
+    """
+    historySave :: Int -> ByteString -> Action ()
+    -- keeps the result of a rule, for historyLoad in other builds. It has to
+    --  be the last thing that the rule does, after it has said which files it
+    --  made with produces.
+    """
+    historyIsEnabled `bind` (enabled => withEnv(_save_history$(version, result)) if enabled else \pure(()))
+
+
+def _save_history(version: int, result: bytes, env: Env) -> IO[Unit] = readIORef(env.local) `bind` (
+    local => _save_result(version, result, env, local, _identities(env, local))
+)
+
+
+case def _save_result:
+    type(version: int, result: bytes, env: Env, local: Local, depends: Maybe[_Groups]) -> IO[Unit]
+    case(_, _, env, _, Nothing()) = env.shared.diagnostic(() => f"Dependency with no identity for {_shown(env)}")
+    case(_, _, env, local, _ if not all(_os.path.isfile(path) for _, path in local.produces)) =
+        env.shared.diagnostic(() => f"Files that weren't made for {_shown(env)}")
+    case(version, result, env, local, Just(depends)) = IO(() => _save(
+        _key_directory(_root(opts).x, key),
+        opts.shakeSymlink,
+        Kept(
+            key,
+            (opts.shakeVersion, env.version, version),
+            depends,
+            result,
+            tuple((path, _hash_file(path)) for _, path in local.produces),
+        ),
+    )) `seqM` env.shared.diagnostic(() => f"History saved for {_shown(env)}") where:
+        opts = T.cast(T.Any, env.shared.opts)
+        key = _put_key(env, _own_key(env))
+
+
+def _own_key(env: Env) -> T.Any = T.cast(T.Any, topKey(env)).x
+
+
+def _shown(env: Env) -> str = showKey(_own_key(env))
+
+
+def _identity(env: Env, key: T.Any, result: Result) -> Maybe[bytes] =
+    ruleFor(env.shared.rules, key).identity(key, result.value)
+
+
+def _identities(env: Env, local: Local) -> Maybe[_Groups] =
+    (
+        nothing if any(found `isinstance` Nothing for group in groups for _, found in group)
+        else Just(tuple(tuple((key, T.cast(T.Any, found).x) for key, found in group) for group in groups))
+    ) where:
+        groups = [
+            [
+                (_put_key(env, entry.key), _identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result))
+                for entry in group
+            ]
+            for group in flattenDepends(local.depends)
+        ]
+
+
+def historyLoad(version: int) -> Action[Maybe[bytes]] =
+    """
+    historyLoad :: Int -> Action (Maybe ByteString)
+    -- what historySave kept in a build where everything that the rule needed
+    --  was the same as it is now, if there was one, once the files that it
+    --  made are put back
+    """
+    historyIsEnabled `bind` (enabled => _load_history(version) if enabled else \pure(nothing))
+
+
+def _load_history(version: int) -> Action[Maybe[bytes]] = getEnv `bind` (env => _look_in(
+    env,
+    version,
+    _put_key(env, _own_key(env)),
+    _key_directory(T.cast(T.Any, _root(env.shared.opts)).x, _put_key(env, _own_key(env)))
+))
+
+
+def _look_in(env: Env, version: int, key: bytes, directory: str) -> Action[Maybe[bytes]] =
+    liftAction(IO(() => [
+        kept for kept in map(_load, _kept_in(directory))
+        if kept.key == key and kept.versions == (env.shared.opts.shakeVersion, env.version, version)
+    ])) `bind` (found => timed(_first_same(env, iter(found)))) `bind` _restored$(env, directory)
+
+
+case def _restored:
+    type(env: Env, directory: str, found: Maybe[Kept]) -> Action[Maybe[bytes]]
+    case(_, _, Nothing()) = \pure(nothing)
+    case(env, directory, Just(kept)) =
+        liftAction(env.shared.diagnostic(() => f"History hit for {_shown(env)}") `seqM` IO(
+            () => _restore(directory, env.shared.opts.shakeSymlink, kept)
+        )) `seqM` modifyLocal(._replace(depends=reduce(
+            (rest, group) => (group, rest), T.cast(T.Any, _entries_of(env, kept)).x, ()
+        ))) `seqM` \pure(Just(kept.result))
+
+
+def _entries_of(env: Env, kept: Kept) -> Maybe[T.List[T.Tuple[Entry, ...]]] =
+    (
+        nothing if any(key `isinstance` Nothing for group in keys for key in group)
+        else Just([tuple(entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group) for group in keys])
+    ) where:
+        keys = [[_get_key(env, key) for key, _ in group] for group in kept.depends]
+
+
+def _first_same(env: Env, found: T.Iterator[Kept]) -> Action[Maybe[Kept]] =
+    (
+        \pure(nothing) if (kept := next(found, None)) is None
+        else maybe(\pure(False), groups => _all_same(env, zip(groups, kept.depends)), _entries_of(env, kept)) `bind` (
+            same => \pure(Just(kept)) if same else _first_same(env, found)
+        )
+    )
+
+
+def _all_same(env: Env, groups: T.Iterator[(T.Tuple[Entry, ...]; T.Tuple[(bytes; bytes), ...])]) -> Action[bool] =
+    (
+        # (what's needed later might depend on what's earlier, so this goes in order)
+        \pure(True) if (group := next(groups, None)) is None
+        else demandAll(group[0], _failed, False) `bind` (
+            failed => _all_same(env, groups) if failed == nothing and all(
+                _identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result) == Just(wanted)
+                for entry, (_, wanted) in zip(*group)
+            ) else \pure(False)
+        )
+    )
+
+
+def _failed(result: Either[BaseException, Result]) -> bool = result `isinstance` Left
+
+
+# Looking at a shared directory:
+
+
+def _directories(opts: ShakeOptions) -> T.List[str] =
+    [
+        _os.path.join(path, name) for path in ([root.x] if root `isinstance` Just and _os.path.isdir(root.x) else [])
+        for name in sorted(_os.listdir(path))
+    ] where:
+        root = _root(opts)
+
+
+def _describe(env: Env, kept: Kept) -> str = maybe("<unknown>", showKey, _get_key(env, kept.key))
+
+
+def _listed(env: Env, details: Kept -> (str -> str[])) -> Action[Unit] =
+    liftAction(IO(() => [
+        line for directory in _directories(env.shared.opts) for line in [
+            f"Directory: {directory}",
+            *(
+                line for kept in map(_load, _kept_in(directory))
+                for line in [f"  Key: {_describe(env, kept)}", *details(kept)(directory)]
+            ),
+        ]
+    ]) `bind` mapM_$(putStrLn))
+
+
+def _checked(directory: str, name: str) -> str =
+    (
+        "Error: cache file does not exist" if not _os.path.isfile(path)
+        else "Error: cache file hash does not match stored hash" if _hash_file(path) != name
+        else "OK"
+    ) where:
+        path = _os.path.join(directory, name)
+
+
+#: actionShareList :: Action ()
+#: -- prints what's in shakeShare
+actionShareList: Action[Unit] = getEnv `bind` (env => _listed(env, kept => (
+    _ => [f"    File: {path}" for path, _name in kept.files]
+)))
+
+
+#: actionShareSanity :: Action ()
+#: -- checks that the files in shakeShare are what they were
+actionShareSanity: Action[Unit] = getEnv `bind` (env => _listed(env, kept => (
+    directory => [f"    File: {path}\n      {_checked(directory, name)}" for path, name in kept.files]
+)))
+
+
+def actionShareRemove(parts: str[]) -> Action[Unit] =
+    """
+    actionShareRemove :: [String] -> Action ()
+    -- removes everything whose key contains one of parts from shakeShare
+    """
+    getEnv `bind` (env => liftAction(IO(() => _remove(env, parts)) `bind` (
+        removed => putStrLn(f"Deleted {removed} entries")
+    )))
+
+
+def _remove(env: Env, parts: str[]) -> int:
+    found = [
+        directory for directory in _directories(env.shared.opts)
+        if any(part in _describe(env, _load(path)) for path in _kept_in(directory) for part in parts)
+    ]
+    consume(map(_shutil.rmtree, found))
+    return len(found)
+
+
+def withHistory[A](version: int, act: Action[A], again: Action[A]) -> Action[A] =
+    """act, which makes files, or again if they were in shakeShare."""
+    historyLoad(version).__bind__(
+        found => again if found `isinstance` Just
+        else act.__bind__(x => historySave(version, b"") |> fmap$(_ => x))
+    )
+
+
+__all__ = [
+    "Kept",
+    "kindName",
+    "historyDisable",
+    "historyIsEnabled",
+    "historySave",
+    "historyLoad",
+    "actionShareList",
+    "actionShareSanity",
+    "actionShareRemove",
+    "withHistory",
+]

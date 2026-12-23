@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdbe6df1f
+# __coconut_hash__ = 0xe9dbd403
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/System/FilePath/Glob/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ with compDefault.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -2508,7 +2508,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
     def separators_from(at: int) -> int:  #421 (line in Coconut source)
         return next((i for i in range(at, size) if not isPathSeparator(path[i])), size)  #421 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(separators_from, None, {"int": lambda: int})  #421 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(separators_from, None, lambda: {"int": lambda: int})  #421 (line in Coconut source)
 
 
     @memoize(None)  #423 (line in Coconut source)
@@ -2653,13 +2653,13 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
                     _coconut.match_must_be_total(_coconut_case_match_to_1)  #429 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_1)  #429 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(rest, None, {"int": lambda: int, "bool": lambda: bool})  #423 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(rest, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #423 (line in Coconut source)
 
 
     def after_separators(i: int) -> int:  #454 (line in Coconut source)
         return next((k for k in range(i, len(tokens)) if tokens[k] != PathSeparator()), len(tokens))  #455 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(after_separators, None, {"int": lambda: int})  #454 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(after_separators, None, lambda: {"int": lambda: int})  #454 (line in Coconut source)
 
 
     @_coconut_tco  #457 (line in Coconut source)
@@ -2701,7 +2701,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
 
     _coconut_recursive_func_6 = at_start  #457 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(at_start, None, {"int": lambda: int, "bool": lambda: bool})  #457 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(at_start, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #457 (line in Coconut source)
 
 
     return _coconut_tail_call_of(at_start)(0, 0)  #473 (line in Coconut source)
@@ -3690,7 +3690,7 @@ def _glob_under(  #697 (line in Coconut source)
             at for at in _name_starts(opts.matchOptions.matchDotsImplicitly, found, before) if matches(found[at:]))  #709 (line in Coconut source)
             , None)  #710 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffix_at, None, {"str": lambda: str, "_coconut": lambda: _coconut, "int": lambda: int})  #706 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffix_at, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "int": lambda: int})  #706 (line in Coconut source)
 
 
     places = [(found, suffix_at(found)) for found in contents]  #712 (line in Coconut source)

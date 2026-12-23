@@ -1,0 +1,19 @@
+"""
+Development.Shake.Internal.Rules.Default: the rules that every build has.
+"""
+
+from prelude.base.classes import seqM
+from prelude.base.types import Unit
+from prelude.Development.Shake.Internal.Core import Rules
+from prelude.Development.Shake.Internal.Rules.Directory import defaultRuleDirectory
+from prelude.Development.Shake.Internal.Rules.File import defaultRuleFile
+from prelude.Development.Shake.Internal.Rules.Files import defaultRuleFiles
+from prelude.Development.Shake.Internal.Rules.Rerun import defaultRuleRerun
+
+#: defaultRules :: Rules ()
+defaultRules: Rules[Unit] = defaultRuleFile `seqM` defaultRuleFiles `seqM` defaultRuleDirectory `seqM` defaultRuleRerun
+
+
+__all__ = [
+    "defaultRules",
+]

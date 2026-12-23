@@ -1,0 +1,171 @@
+"""
+Development.Shake.Database: running builds more than once without loading what
+they know again, for something that keeps running.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Unit, Maybe, Just, nothing
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar, newMVar, swapMVar
+from prelude.Control.Exception import finally_, mask, throwIO
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Data.Traversable import mapM
+from prelude.Development.Shake.Internal.Core import Rules
+from prelude.Development.Shake.Internal.Errors import errorStructured
+from prelude.Development.Shake.Internal.Monad import Action, liftAction
+from prelude.Development.Shake.Internal.Options import ShakeOptions
+from prelude.Development.Shake.Internal.Run import (
+    RunState,
+    closeState,
+    errorsOf,
+    liveFiles,
+    openState,
+    profileState,
+    resetState,
+    runState,
+    shakeRunAfter,
+)
+
+
+union _Use:
+    data _Closed()
+    data _Using(what: str)
+    data _Open(one_shot: bool, used: bool)
+
+
+data ShakeDatabase(use: MVar[_Use], state: RunState):
+    """
+    data ShakeDatabase
+    -- an open database, and the rules for it, which only one thing can use at
+    --  a time
+    """
+    def __repr__(self) -> str = "<ShakeDatabase>"
+
+
+case def _start_using:
+    type(name: str, use: _Use) -> IO[(_Use; _Open)]
+    case(name, _Using(what)) =
+        throwIO(errorStructured(f"Error when calling {name}, currently running", [("Existing call", Just(what))], ""))
+    case(name, _Closed()) = throwIO(errorStructured(f"Error when calling {name}, already closed", [], ""))
+    case(name, use) = \pure((_Using(name), use))
+
+
+def _with_open[A](use: MVar[_Use], name: str, after: _Open -> _Open, act: _Open -> IO[A]) -> IO[A] =
+    mask(restore => modifyMVar(use, _start_using$(name)) `bind` (
+        opened => restore(act(opened)) `finally_` swapMVar(use, after(opened))
+    ))
+
+
+def shakeOpenDatabase(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[(IO[ShakeDatabase]; IO[Unit])] =
+    """
+    shakeOpenDatabase :: ShakeOptions -> Rules () -> IO (IO ShakeDatabase, IO ())
+    -- how to open a database, and how to close it (see shakeWithDatabase)
+    """
+    newMVar(_Open(False, False)) `bind` (use => newIORef(nothing) |> fmap$(state => (
+        _with_open(use, "shakeOpenDatabase", ident, _ => openState(opts, rules) `bind` (
+            opened => writeIORef(state, Just(opened)) |> fmap$(_ => ShakeDatabase(use, opened))
+        )),
+        modifyMVar(use, _close$(state)),
+    )))
+
+
+case def _close:
+    type(state: IORef[Maybe[RunState]], use: _Use) -> IO[(_Use; Unit)]
+    case(_, _Using(what)) = throwIO(errorStructured(
+        "Error when calling shakeOpenDatabase close function, currently running", [("Existing call", Just(what))], ""
+    ))
+    case(state, _) = readIORef(state) `bind` mapM_$(closeState) `seqM` writeIORef(state, nothing) |> fmap$(
+        done => (_Closed(), done)
+    )
+
+
+def shakeWithDatabase[A](opts: ShakeOptions, rules: Rules[T.Any], act: ShakeDatabase -> IO[A]) -> IO[A] =
+    """
+    shakeWithDatabase :: ShakeOptions -> Rules () -> (ShakeDatabase -> IO a) -> IO a
+    """
+    shakeOpenDatabase(opts, rules).__bind__(def ((opened, close)) => opened.__bind__(act) `finally_` close)
+
+
+def shakeOneShotDatabase(db: ShakeDatabase) -> IO[Unit] =
+    """
+    shakeOneShotDatabase :: ShakeDatabase -> IO ()
+    -- says that it will only run once more, which can use less memory
+    """
+    _with_open(db.use, "shakeOneShotDatabase", ._replace(one_shot=True), _ => \pure(()))
+
+
+def shakeRunDatabase[A](db: ShakeDatabase, actions: Action[A][]) -> IO[(T.List[A]; T.List[IO[T.Any]])] =
+    """
+    shakeRunDatabase :: ShakeDatabase -> [Action a] -> IO ([a], [IO ()])
+    -- runs the rules' actions and these, and gives their results and what's
+    --  left to do afterwards, with shakeRunAfter
+    """
+    _with_open(db.use, "shakeRunDatabase", ._replace(used=True), use => _reset_used(db.state, use) `seqM` mapM(
+        _ => newIORef(None), list(actions)
+    ) `bind` (refs => (
+        runState(db.state, use.one_shot, list(map(_keep_result, actions, refs)))
+        `bind` (after => mapM(readIORef, refs) |> fmap$(results => (results, after)))
+    )))
+
+
+def _keep_result(act: Action[T.Any], ref: IORef[T.Any]) -> Action[Unit] =
+    act `bind` (x => liftAction(writeIORef(ref, x)))
+
+
+case def _reset_used:
+    type(state: RunState, use: _Open) -> IO[Unit]
+    case(_, _Open(_, False)) = \pure(())
+    case(_, _Open(True, _)) = throwIO(errorStructured(
+        "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase", [], ""
+    ))
+    case(state, _) = resetState(state)
+
+
+def shakeLiveFilesDatabase(db: ShakeDatabase) -> IO[T.List[str]] =
+    """
+    shakeLiveFilesDatabase :: ShakeDatabase -> IO [FilePath]
+    -- every file that the last run needed
+    """
+    _with_open(db.use, "shakeLiveFilesDatabase", ident, _ => IO(() => liveFiles(db.state)))
+
+
+def shakeProfileDatabase(db: ShakeDatabase, path: str) -> IO[Unit] =
+    """
+    shakeProfileDatabase :: ShakeDatabase -> FilePath -> IO ()
+    -- writes a report (see shakeReport)
+    """
+    _with_open(db.use, "shakeProfileDatabase", ident, _ => profileState(db.state, path))
+
+
+def shakeErrorsDatabase(db: ShakeDatabase) -> IO[T.List[(str; BaseException)]] =
+    """
+    shakeErrorsDatabase :: ShakeDatabase -> IO [(String, SomeException)]
+    -- everything that failed in the last run, and why
+    """
+    _with_open(db.use, "shakeErrorsDatabase", ident, _ => IO(() => errorsOf(db.state)))
+
+
+def shake(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[Unit] =
+    """
+    shake :: ShakeOptions -> Rules () -> IO ()
+    -- runs a build: shake(shakeOptions, rules)
+    """
+    shakeWithDatabase(opts, rules, db => shakeOneShotDatabase(db) `seqM` shakeRunDatabase(db, [])) `bind` (
+        def ((_, after)) => shakeRunAfter(opts, after)
+    )
+
+
+__all__ = [
+    "ShakeDatabase",
+    "shakeOpenDatabase",
+    "shakeWithDatabase",
+    "shakeOneShotDatabase",
+    "shakeRunDatabase",
+    "shakeLiveFilesDatabase",
+    "shakeProfileDatabase",
+    "shakeErrorsDatabase",
+    "shake",
+]

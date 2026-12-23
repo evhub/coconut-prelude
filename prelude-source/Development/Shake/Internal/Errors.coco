@@ -1,0 +1,119 @@
+"""
+Development.Shake.Internal.Errors: ShakeException, and the errors in the rules
+or in how they're used.
+"""
+
+
+from prelude.base.types import ErrorCall, Maybe, Just
+from prelude.Data.Maybe import maybeToList
+
+
+class ShakeException(Exception):
+    """
+    data ShakeException
+    -- an exception in a rule, with what the rule was for
+    """
+    __match_args__ = ("shakeExceptionTarget", "shakeExceptionStack", "shakeExceptionInner")
+
+    def __init__(self, target: str, stack: str[], inner: BaseException) -> None:
+        super().__init__(target, stack, inner)
+        self.shakeExceptionTarget = target  # NOQA (initialization)
+        self.shakeExceptionStack = tuple(stack)  # NOQA (initialization)
+        self.shakeExceptionInner = inner  # NOQA (initialization)
+        self.__cause__ = inner  # NOQA (initialization)
+
+    def __str__(self) -> str = "\n".join([
+        "Error when running Shake build system:", *self.shakeExceptionStack, _described(self.shakeExceptionInner)
+    ])
+
+
+def _described(exc: BaseException) -> str =
+    # (the message of an ErrorCall or a user error says it all)
+    str(exc) if exc `isinstance` (ErrorCall, OSError) and str(exc) else f"{type(exc).__name__}: {exc}"
+
+
+def errorStructured(msg: str, args: (str; Maybe[str])$[], hint: str) -> ErrorCall =
+    """
+    errorStructured :: String -> [(String, Maybe String)] -> String -> SomeException
+    """
+    ErrorCall("\n".join([
+        msg + (":" if given else "."),
+        *(f"  {name + (':' if name else ''):<{width}} {value}" for name, value in given),
+        *([hint] if hint else []),
+    ])) where:
+        given = [(name, value) for name, m in args for value in maybeToList(m)]
+        width = max((len(name) + 2 for name, _ in given), default=0)
+
+
+def errorDirectoryNotFile(directory: str) -> ErrorCall = errorStructured(
+    "Build system error - expected a file, got a directory",
+    [("Directory", Just(directory))],
+    "Probably due to calling 'need' on a directory. Shake only permits 'need' on files.",
+)
+
+
+def errorNoRuleToBuildType(tp: str, key: str) -> ErrorCall = errorStructured(
+    "Build system error - no rule matches the key type",
+    [("Key type", Just(tp)), ("Key value", Just(key))],
+    "You are missing a call to addBuiltinRule (or addOracle), or your call to apply (or askOracle) has the wrong "
+    + "key type",
+)
+
+
+def errorRuleDefinedMultipleTimes(tp: str, locations: str[]) -> ErrorCall = errorStructured(
+    "Build system error - rule defined twice at one key type",
+    [("Key type", Just(tp)), *((f"Location {i}", Just(loc)) for i, loc in enumerate(locations, 1))],
+    "You have called addBuiltinRule (or addOracle) more than once on the same key type",
+)
+
+
+def errorMultipleRulesMatch(tp: str, key: str, names: Maybe[str][]) -> ErrorCall = errorStructured(
+    f"Build system error - key matches {'multiple' if names else 'no'} rules",
+    [
+        ("Key type", Just(tp)),
+        ("Key value", Just(key)),
+        ("Rules matched", Just(str(len(names)))),
+        *((f"Rule {i}", name) for i, name in enumerate(names, 1)),
+    ],
+    "Modify your rules so only one can produce the above key" if names
+    else "Either add a rule that produces the above key, or stop requiring the above key",
+)
+
+
+def errorRuleRecursion(tp: str, key: str) -> ErrorCall = errorStructured(
+    "Build system error - recursion detected",
+    [("Key type", Just(tp)), ("Key value", Just(key))],
+    "Rules may not be recursive",
+)
+
+
+def errorComplexRecursion(keys: str[]) -> ErrorCall = errorStructured(
+    "Build system error - indirect recursion detected",
+    [(f"Key value {i}", Just(key)) for i, key in enumerate(keys, 1)],
+    "Rules may not be recursive",
+)
+
+
+def errorNoApply(tp: str, key: Maybe[str], reason: str) -> ErrorCall = errorStructured(
+    "Build system error - cannot currently introduce a dependency (e.g. calling 'apply')",
+    [("Reason", Just(reason)), ("Key type", Just(tp)), ("Key value", key)],
+    "Move the call earlier/later",
+)
+
+
+#: errorNoHash :: SomeException
+errorNoHash: ErrorCall = errorStructured("Cannot use shakeChange=ChangeModtime with shakeShare", [], "")
+
+
+__all__ = [
+    "ShakeException",
+    "errorStructured",
+    "errorDirectoryNotFile",
+    "errorNoRuleToBuildType",
+    "errorRuleDefinedMultipleTimes",
+    "errorMultipleRulesMatch",
+    "errorRuleRecursion",
+    "errorComplexRecursion",
+    "errorNoApply",
+    "errorNoHash",
+]

@@ -1,0 +1,659 @@
+"""Running Development.Shake's builds: commands, threads, resources, and databases."""
+
+import json
+import os
+import sys
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude.base.classes import bind, \pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit, Just, Maybe, Right, nothing
+from prelude.Data.Binary import decode, encode
+from prelude.Development.Shake import (
+    Action,
+    AddEnv,
+    AddPath,
+    CmdLine,
+    CmdTime,
+    Cwd,
+    EchoStderr,
+    EchoStdout,
+    Env,
+    Exit,
+    FileStderr,
+    FileStdin,
+    FileStdout,
+    Process,
+    RemEnv,
+    RuleResult,
+    Shell,
+    Stderr,
+    Stdin,
+    StdinBS,
+    Stdout,
+    StdoutBS,
+    StdoutTrim,
+    Stdouterr,
+    Timeout,
+    UserCommand,
+    WithStderr,
+    WithStdout,
+    actionBracket,
+    actionCatch,
+    actionFinally,
+    actionOnException,
+    actionRetry,
+    addOracleCache,
+    askOracle,
+    batch,
+    cmd,
+    cmdIO,
+    cmdIO_,
+    cmd_,
+    command,
+    copyFile_,
+    forP,
+    historyDisable,
+    need,
+    newCache,
+    newResource,
+    newThrottle,
+    par,
+    parallel,
+    phony,
+    readFile_,
+    reschedule,
+    runAfter,
+    shakeOptions,
+    want,
+    withResource,
+    withTempDir,
+    withTempFile,
+    writeFile_,
+    operator %>,
+    operator &%>,
+)
+from prelude.Development.Shake.Config import getConfig, getConfigKeys, readConfigFileWithEnv, usingConfigFile
+from prelude.Development.Shake.Database import (
+    shakeErrorsDatabase,
+    shakeLiveFilesDatabase,
+    shakeOpenDatabase,
+    shakeProfileDatabase,
+    shakeRunAfter,
+    shakeRunDatabase,
+    shakeWithDatabase,
+)
+from prelude.Development.Shake.Rule import (
+    ChangedNothing,
+    ChangedRecomputeDiff,
+    RunDependenciesSame,
+    RunMode,
+    RunResult,
+    addBuiltinRule,
+    apply1,
+    noIdentity,
+    noLint,
+)
+from prelude.Development.Shake.Util import (
+    needMakefileDependencies,
+    parseMakefile,
+    shakeArgsAccumulate,
+    shakeArgsPrune,
+)
+from prelude.Data.Maybe import fromMaybe
+from prelude.System.Console.GetOpt import NoArg, Option, ReqArg
+from prelude.System.Environment import withArgs
+from prelude.System.Exit import ExitFailure, ExitSuccess
+from prelude.System.Timeout import timeout
+
+from prelude.tests.helpers import raised
+from prelude.tests.shake_helpers import all_of, append, build, crash, do_io, log, logged, read, write
+
+
+@pytest.fixture(autouse=True)
+def _directory(tmp_path: T.Any, monkeypatch: T.Any) -> None:
+    monkeypatch.chdir(tmp_path)
+
+
+# Commands. This one does what each of its arguments says, in order:
+
+
+_helper = [sys.executable, "-c", r"""
+import os, subprocess, sys, time
+for arg in sys.argv[1:]:
+    what, rest = arg[0], arg[1:]
+    if what == "o": print(rest)
+    if what == "e": print(rest, file=sys.stderr)
+    if what == "x": sys.exit(int(rest or 1))
+    if what == "c": print(os.path.basename(os.getcwd()))
+    if what == "v": print(os.environ.get(rest, "none"))
+    if what == "w": time.sleep(float(rest))
+    if what == "r": sys.stdout.write("x" * int(rest))
+    if what == "i": sys.stdout.write(sys.stdin.read())
+    if what == "s": subprocess.run([sys.executable, "-c", f"import time; time.sleep({rest})"])
+    sys.stdout.flush()
+    sys.stderr.flush()
+"""]
+
+
+def test_what_commands_print() -> None:
+    assert unIO(cmdIO((Stderr, Stdout), _helper, ["ostuff goes here", "eother stuff"])) == (
+        "other stuff\n", "stuff goes here\n"
+    )
+    assert unIO(cmdIO(Stdouterr, _helper, "o1 w0.1 e2 w0.1 o3")) == "1\n2\n3\n"
+    assert unIO(cmdIO((Exit, Stdout, Stderr), _helper, "oo ee x3")) == (ExitFailure(3), "o\n", "e\n")
+    assert unIO(cmdIO((Stdout, StdoutBS), _helper, "ofoo")) == ("foo\n", b"foo\n")
+    assert len(unIO(cmdIO(Stdout, _helper, "r3000000"))) == 3000000
+    line, seconds = unIO(cmdIO((CmdLine, CmdTime), "echo", ["a b", "c"], EchoStdout(False)))
+    assert (line, seconds < 10) == ("echo 'a b' c", True)
+
+
+def test_what_commands_are_given(monkeypatch: T.Any) -> None:
+    monkeypatch.setenv("SHAKE_TEST", "x")
+    os.makedirs("one/two")
+    write("file", " ")
+    assert [unIO(cmdIO(StdoutTrim, _helper, *args)) for args in [
+        ("c", Cwd("one"), Cwd("two")),
+        ("vSHAKE_TEST",),
+        ("vSHAKE_TEST", AddEnv("SHAKE_TEST", "y")),
+        ("vSHAKE_TEST", RemEnv("SHAKE_TEST")),
+        ("vSHAKE_TEST", Env([("SHAKE_TEST", "z")])),
+        ("i", Stdin("hello"), FileStdin("file"), StdinBS(b"world")),
+        ("i", FileStdin("file")),
+        ("i",),
+    ]] == ["two", "x", "y", "none", "z", "hello world", "", ""]
+
+
+def test_shells_and_paths() -> None:
+    write("bin/shake_helper", "#!/bin/sh\necho found\n")
+    os.chmod("bin/shake_helper", 0o755)
+    path = AddPath([os.path.abspath("bin")], [])
+    assert unIO(cmdIO(Stdout, path, "shake_helper")) == "found\n"
+    assert unIO(cmdIO(Stdout, path, Shell(), "shake_helper | tr f s")) == "sound\n"
+    assert unIO(cmdIO(Stdout, "echo", Just("maybe"), nothing)) == "maybe\n"
+
+
+def test_commands_that_fail(capfd: T.Any) -> None:
+    quiet = [EchoStdout(False), EchoStderr(False)]
+
+    def fails(*args: T.Any) -> str = str(raised(() => unIO(cmdIO_(*args))))
+
+    error = fails(_helper, "oGOOD eBAD x2", quiet, UserCommand("helper"))
+    assert error.endswith("Exit code: 2\nStderr:\nBAD\n")
+    assert "Original command line: helper" in error
+    more = fails(_helper, "oMORE eBAD x", WithStdout(True), WithStderr(False), quiet)
+    assert more.endswith("Stdout:\nMORE\n")
+    assert "not_a_process" in fails(Shell(), "not_a_process foo", EchoStderr(False))
+    assert raised(() => unIO(cmdIO_("not_a_process foo"))) `isinstance` FileNotFoundError
+    assert capfd.readouterr() == ("", "")
+
+
+def test_commands_write_to_files(capfd: T.Any) -> None:
+    unIO(cmdIO_(_helper, "ofoo w0.1 ebar w0.1 obaz", FileStdout("file"), FileStderr("file")))
+    assert read("file") == "foo\nbar\nbaz\n"
+    assert unIO(cmdIO(Stderr, _helper, "ofoo ebar", FileStdout("out"), FileStderr("err"))) == "bar\n"
+    assert (read("out"), read("err")) == ("foo\n", "bar\n")
+    assert capfd.readouterr() == ("", "")
+    unIO(cmdIO_(_helper, "oprinted"))
+    assert capfd.readouterr() == ("printed\n", "")
+
+
+def test_stopping_commands() -> None:
+    start = time.monotonic()
+    assert unIO(cmdIO((Exit, Stderr), Timeout(0.3), _helper, "w20"))[0] != ExitSuccess()
+    assert unIO(timeout(300000, cmdIO((Stdout, Stderr), _helper, "w20"))) == nothing
+    # (what the command started stops too)
+    assert unIO(timeout(500000, cmdIO((Stdout, Stderr), _helper, "s20"))) == nothing
+    assert time.monotonic() - start < 15
+
+
+def test_background_commands() -> None:
+    process = unIO(cmdIO(Process, _helper, "w0.3 ohello", FileStdout("file")))
+    assert process.popen.poll() is None
+    assert process.popen.wait() == 0
+    assert read("file") == "hello\n"
+
+
+def test_commands_in_rules() -> None:
+    rules = "out" %> (out => cmd(Stdout, "echo", ["a b"]) `bind` (text => writeFile_(out, text)))
+    messages = build(rules, "out", "--verbose")
+    assert read("out") == "a b\n" and "echo 'a b'" in messages
+    assert "# echo (for out)" in build(rules, "out", "--rebuild")
+    build(all_of(phony("x", cmd_("not_a_process")), want(["x"])), "--skip-commands")
+    assert "x\n" in crash(phony("x", command(Stdout, [], "not_a_process", ["x"])), "x") + "\n"
+
+
+# Threads:
+
+
+def test_parallel() -> None:
+    active = threading.Semaphore(5)
+    peaks: T.List[int] = []
+
+    def act() -> None:
+        with active:
+            peaks.append(T.cast(T.Any, active)._value)
+            time.sleep(0.05)
+
+    rules = all_of(
+        phony("parallel", parallel([do_io(act) for _ in range(8)])),
+        "nested" %> (out => forP(range(5), n => parallel([\pure(n * i) for i in range(5)])) `bind` (
+            xs => writeFile_(out, str(sum(map(sum, xs))))
+        )),
+        "pair" %> (out => readFile_("A") `par` readFile_("B") `bind` (def ((a, b)) => writeFile_(out, a + b))),
+        phony("fails", parallel([do_io(() => 1 // 0), *([log("x")] * 5)])),
+    )
+    write("A", "a")
+    write("B", "b")
+    build(rules, "parallel", "-j1")
+    one_by_one = min(peaks)
+    build(rules, "parallel", "-j5")
+    assert (one_by_one, min(peaks)) == (4, 0)
+    build(rules, "nested", "pair", "-j3")
+    assert (read("nested"), read("pair")) == ("100", "ab")
+    assert "ZeroDivisionError" in crash(rules, "fails", "-j1")
+
+
+def test_rules_run_at_the_same_time() -> None:
+    barrier = threading.Barrier(6, timeout=20)
+    rules = "*.x" %> (out => do_io(barrier.wait) `seqM` writeFile_(out, ""))
+    build(rules, *(f"{i}.x" for i in range(6)), "-j6")
+    assert barrier.broken is False
+
+
+def test_a_failure_stops_what_is_running() -> None:
+    rules = all_of(
+        phony("fast", do_io(() => time.sleep(0.1)) `seqM` do_io(() => 1 // 0)),
+        phony("slow", do_io(() => threading.Event().wait(0.1)) `seqM` parallel([])
+            `seqM` cmd_(_helper, "w20", Stdin(""))),
+    )
+    start = time.monotonic()
+    assert "ZeroDivisionError" in crash(rules, "fast", "slow", "-j2")
+    assert time.monotonic() - start < 15
+
+
+# Resources:
+
+
+def test_resources() -> None:
+    inside: T.List[int] = []
+    most: T.List[int] = []
+
+    @do
+    async def rules():
+        resource = await newResource("test", 2)
+        return all_of(
+            "c_*" %> (out => withResource(resource, 1, do_io(() => (
+                inside.append(1), most.append(len(inside)), time.sleep(0.03), inside.pop()
+            ))) `seqM` writeFile_(out, "")),
+            phony("needs", withResource(resource, 1, need(["c_other"]))),
+            phony("too many", withResource(resource, 3, \pure(()))),
+        )
+
+    build(rules(), *(f"c_{i}" for i in range(8)), "-j6")
+    assert (max(most), inside) == (2, [])
+    error = crash(rules(), "needs")
+    assert "cannot currently introduce a dependency" in error.lower() and "test" in error
+    assert "3" in crash(rules(), "too many")
+
+
+def test_other_rules_run_while_one_waits() -> None:
+    @do
+    async def rules():
+        lock = await newResource("lock", 1)
+        return all_of(
+            "lock*" %> (
+                out => withResource(lock, 1, do_io(() => time.sleep(0.2))) `seqM` log("L") `seqM` writeFile_(out, "")
+            ),
+            "free*" %> (out => log("f") `seqM` writeFile_(out, "")),
+        )
+
+    build(rules(), "lock1", "lock2", *(f"free{i}" for i in range(10)), "-j2")
+    assert logged() == "ffffffffffLL"
+
+
+def test_throttles() -> None:
+    @do
+    async def rules():
+        throttle = await newThrottle("throttle", 2, 0.2)
+        return "*.t" %> (out => withResource(throttle, 1, log("x")) `seqM` writeFile_(out, ""))
+
+    start = time.monotonic()
+    build(rules(), *(f"{i}.t" for i in range(6)), "-j4")
+    assert (time.monotonic() - start >= 0.4, logged()) == (True, "xxxxxx")
+
+
+def test_reschedule() -> None:
+    rules = "*.*" %> (
+        out => (reschedule(int(out[-1])) if out[-1] != "0" else \pure(())) `seqM` log(out[-1]) `seqM` writeFile_(
+            out, ""
+        )
+    )
+    build(rules, "foo.1", "bar.1", "baz.0", "qux.2")
+    assert logged() == "0211"
+
+
+def test_batches() -> None:
+    rules = all_of(
+        batch(3, (act => "*.out" %> act), (def (out: str) => need([out[:-3] + "in"]) `seqM` \pure(out)), outs => (
+            log(f"{len(outs)}") `seqM` do_io(() => [write(out, read(out[:-3] + "in")) for out in outs])
+        )),
+        want([f"{i}.out" for i in range(1, 7)]),
+    )
+    consume(write(f"{i}.in", str(i)) for i in range(1, 7))
+    build(rules, "-j2")
+    assert len(logged()) < 6
+    write("2.in", "22")
+    write("5.in", "55")
+    build(rules)
+    assert (logged(), read("2.out"), read("5.out"), read("6.out")) == ("2", "22", "55", "6")
+
+
+# Caches and temporary files:
+
+
+def test_caches() -> None:
+    @do
+    async def rules():
+        digits = await newCache(
+            (def (path: str) => readFile_(path) `bind` (text => log("1") `seqM` \pure(sum(map(str.isdigit, text)))))
+        )
+        started = await newCache(_ => writeFile_("compiler", "on") `seqM` runAfter(IO(() => write("compiler", "off"))))
+        return all_of(
+            "*.out*" %> (out => digits(out.split(".")[0] + ".txt") `bind` (n => writeFile_(out, str(n)))),
+            "*.lang" %> (out => started(()) `seqM` do_io(() => write(out, read("compiler")))),
+        )
+
+    def runs(*args: str) -> str:
+        build(rules(), *args)
+        return logged()
+
+    write("vowels.txt", "abc123a")
+    first = [runs("vowels.out1", "vowels.out2", "-j3"), runs("vowels.out2")]
+    write("vowels.txt", "12xyz34")
+    # (each of them depends on the file, even though only one of them read it)
+    assert first + [runs("vowels.out2"), runs("vowels.out1")] == ["1", "", "1", "1"]
+    build(rules(), "foo.lang", "bar.lang")
+    assert (read("foo.lang"), read("bar.lang"), read("compiler")) == ("on", "on", "off")
+
+
+def test_temporary_files() -> None:
+    paths: T.List[str] = []
+
+    def note(path: str) -> Action[T.Any] = do_io(() => paths.append(path) if os.path.exists(path) else None)
+
+    rules = all_of(
+        phony("file", withTempFile(note)),
+        phony("fails", withTempFile(path => note(path) `seqM` do_io(() => 1 // 0))),
+        phony("directory", withTempDir(path => note(path) `seqM` writeFile_(os.path.join(path, "x"), ""))),
+    )
+    build(rules, "file", "directory")
+    crash(rules, "fails")
+    assert (len(paths), any(map(os.path.exists, paths))) == (3, False)
+
+
+# Errors in rules:
+
+
+def test_catching_errors() -> None:
+    attempts = iter(count())
+    fail = do_io(() => 1 // 0)
+    rules = all_of(
+        phony("finally", actionFinally(log("a"), IO(() => append("log", "b")))),
+        phony("finally fails", actionFinally(fail, IO(() => append("log", "c")))),
+        phony("on exception", actionOnException(log("d"), IO(() => append("log", "?")))),
+        phony("exception", actionOnException(fail, IO(() => append("log", "e")))),
+        phony("bracket", actionBracket(IO(() => 5), n => IO(() => append("log", str(n))), n => log(str(n + 1)))),
+        phony("catch", actionCatch(fail, _ => log("f"))),
+        phony("need", actionCatch(need(["finally fails"]), _ => log("?"))),
+        phony("retry", actionRetry(4, do_io(() => 1 // max(0, next(attempts) - 2)))),
+        phony("give up", actionRetry(2, log("r") `seqM` fail)),
+    )
+    build(rules, "finally", "on exception", "bracket", "catch", "retry")
+    assert logged() == "abd65f"
+    assert "ZeroDivisionError" in crash(rules, "finally fails")
+    assert "ZeroDivisionError" in crash(rules, "give up")
+    # (what a rule needs has failed for good)
+    assert "ZeroDivisionError" in crash(rules, "need")
+    assert logged() == "crrc"
+
+
+# Sharing what was built:
+
+
+data Contents(path: str) from RuleResult[str]
+
+
+@pytest.mark.parametrize("how", ["--share-copy", "--share-symlink"])
+def test_sharing(how: str) -> None:
+    def rules(broken: bool) =
+        stop = do_io(() => 1 // 0) if broken else \pure(())
+        all_of(
+            phony("Phony", \pure(())),
+            "File" %> (out => stop `seqM` copyFile_("In", out)),
+            "Phony.txt" %> (out => need(["Phony"]) `seqM` copyFile_("In", out)),
+            addOracleCache(Contents, question => stop `seqM` readFile_(question.path)),
+            "Oracle" %> (
+                out => historyDisable `seqM` askOracle(Contents("In")) `bind` (text => writeFile_(out, text))
+            ),
+            ["Files1", "Files2"] &%> (outs => stop `seqM` copyFile_("In", outs[0]) `seqM` copyFile_("In", outs[1])),
+        )
+
+    outs = ["File", "Oracle", "Files1", "Files2", "Phony.txt"]
+
+    def runs(broken: bool, *args: str) -> T.Set[str]:
+        build(rules(broken), "--share=shared", how, *args, *outs)
+        return set(map(read, outs))
+
+    write("In", "1")
+    assert runs(False) == {"1"}
+    write("In", "2")
+    assert runs(False) == {"2"}
+    write("In", "1")
+    crash(rules(True), "File")
+    assert runs(True) == {"1"}
+    consume(map(os.remove, outs))
+    write("In", "2")
+    assert runs(True) == {"2"}
+    assert runs(True, "--metadata=elsewhere") == {"2"}
+    write("In", "3")
+    assert raised(() => runs(True)) is not None
+
+
+# Databases:
+
+
+def test_databases() -> None:
+    rules = all_of(
+        "*.out" %> (
+            out => log("x") `seqM` runAfter(IO(() => append("after", "!"))) `seqM` copyFile_(out[:-3] + "in", out)
+        ),
+        "*.err" %> (_ => do_io(() => 1 // 0)),
+    )
+    write("a.in", "a")
+    write("b.in", "b")
+    opts = shakeOptions._replace(shakeOutput=((_, _msg) => \pure(())))
+    opened, close = unIO(shakeOpenDatabase(opts, rules))
+    db = unIO(opened)
+    results, after = unIO(shakeRunDatabase(db, [need(["a.out"]) `seqM` \pure(12)]))
+    assert (results, logged()) == ([12], "x")
+    write("a.in", "A")
+    unIO(shakeRunDatabase(db, [need(["a.out", "b.out"])]))
+    assert (read("a.out"), logged()) == ("A", "xx")
+    again, _ = unIO(shakeRunDatabase(db, [need(["a.out"]) `seqM` \pure(13), \pure(14)]))
+    assert (again, logged()) == ([13, 14], "")
+    assert sorted(unIO(shakeLiveFilesDatabase(db))) == ["a.in", "a.out"]
+    unIO(shakeProfileDatabase(db, "report.json"))
+    assert "a.out" in json.dumps(json.loads(read("report.json")))
+    unIO(close)
+    assert "already closed" in str(raised(() => unIO(shakeRunDatabase(db, []))))
+    assert not os.path.exists("after")
+    unIO(shakeRunAfter(opts, after))
+    assert read("after") == "!"
+
+    errors: T.List[str] = []
+
+    @do
+    async def failing(database: T.Any) -> IO[Unit]:
+        await IO(
+            () => errors.append(str(raised(() => unIO(shakeRunDatabase(database, [need(["foo.err", "bar.err"])])))))
+        )
+        return shakeErrorsDatabase(database) `bind` (
+            found => IO(() => errors.extend(sorted(name for name, _ in found)) ?? ())
+        )
+
+    unIO(shakeWithDatabase(opts._replace(shakeStaunch=True), rules, failing))
+    assert ("ZeroDivisionError" in errors[0], errors[1:]) == (True, ["bar.err", "foo.err"])
+
+
+@pytest.mark.parametrize("cut", [1, 7, 30])
+def test_databases_that_were_cut_short(cut: int) -> None:
+    rules = "*.out" %> (out => log("x") `seqM` copyFile_(out[:-3] + "in", out))
+    write("a.in", "a")
+    write("b.in", "b")
+    build(rules, "a.out")
+    build(rules, "b.out")
+    logged()
+    path = max(
+        (
+            os.path.join(".shake", name)
+            for name in os.listdir(".shake")
+            if os.path.isfile(os.path.join(".shake", name))
+        ),
+        key=os.path.getsize,
+    )
+    os.truncate(path, os.path.getsize(path) - cut)
+    build(rules, "a.out", "b.out")
+    # (at most the last thing that was written is lost)
+    assert logged() in ("", "x")
+    build(rules, "a.out", "b.out")
+    assert logged() == ""
+
+
+# Other kinds of rules:
+
+
+data Package(name: str) from RuleResult[int]
+
+
+def _run_package(key: Package, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[int]] =
+    (
+        \pure(RunResult(ChangedNothing(), old.x, decode(int, old.x)))
+        if old `isinstance` Just and mode == RunDependenciesSame()
+        else readFile_(key.name) `bind` (text => log("p") `seqM` \pure(RunResult(
+            ChangedRecomputeDiff(), encode(len(text)), len(text)
+        )))
+    )
+
+
+def test_builtin_rules() -> None:
+    rules = all_of(
+        addBuiltinRule(Package, noLint, noIdentity, _run_package),
+        "out" %> (out => apply1(Package("in")) `bind` (n => log("!") `seqM` writeFile_(out, str(n)))),
+    )
+    write("in", "abc")
+    build(rules, "out")
+    build(rules, "out")
+    assert (read("out"), logged()) == ("3", "p!")
+    write("in", "abcd")
+    build(rules, "out")
+    assert (read("out"), logged()) == ("4", "p!")
+
+
+# Settings:
+
+
+def test_config_files() -> None:
+    rules = all_of(
+        usingConfigFile("config"),
+        "*.var" %> (
+            out => getConfig(out[:-4].upper()) `bind` (x => log(out[0]) `seqM` writeFile_(out, fromMaybe("", x)))
+        ),
+        "keys" %> (out => getConfigKeys `bind` (names => log("k") `seqM` writeFile_(out, " ".join(names)))),
+        want(["hsflags.var", "cflags.var", "none.var", "keys"]),
+    )
+    write("config", "# flags\nHEADERS_DIR = /path/to/dir\nCFLAGS = -O2 $\n    -I${HEADERS_DIR} -g\nHSFLAGS=-O2\n")
+    build(rules)
+    assert [read("cflags.var"), read("hsflags.var"), read("none.var"), read("keys")] == [
+        "-O2 -I/path/to/dir -g", "-O2", "", "CFLAGS HEADERS_DIR HSFLAGS"
+    ]
+    assert sorted(logged()) == ["c", "h", "k", "n"]
+    append("config", "CFLAGS = $CFLAGS -w\n")
+    build(rules)
+    assert (read("cflags.var"), logged()) == ("-O2 -I/path/to/dir -g -w", "c")
+    write("more", "A = ${SOURCE}/a\n")
+    write("config", "include more\nrule cc\n  command = gcc\n\nB = $$$A\n")
+    assert dict(unIO(readConfigFileWithEnv([("SOURCE", "/src")], "config"))) == {
+        "SOURCE": "/src", "A": "/src/a", "B": "$/src/a"
+    }
+    write("config", "nonsense\n")
+    assert "nonsense" in str(raised(() => unIO(readConfigFileWithEnv([], "config"))))
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("", []),
+    ("a:b c\ndef : ee", [("a", ["b", "c"]), ("def", ["ee"])]),
+    ("a: #comment\n#comment : b\nc : d", [("a", []), ("c", ["d"])]),
+    ("a \\\n\t:b", [("a", ["b"])]),
+    ("#comment\\    a : b", []),
+    ("a: b c \\\n    d e\n\nf:g", [("a", ["b", "c", "d", "e"]), ("f", ["g"])]),
+    ("foo/bar: \\\r\n c:/a1 \\\r\n x\r\n", [("foo/bar", ["c:/a1", "x"])]),
+    ("output.o: src/file/with\\ space.cpp", [("output.o", ["src/file/with space.cpp"])]),
+    ("a: b\\  c", [("a", ["b ", "c"])]),
+    ("a: b\\ c\\ d e", [("a", ["b c d", "e"])]),
+])
+def test_makefiles(text: str, expected: T.Any) -> None:
+    assert parseMakefile(text) == expected
+
+
+def test_needing_what_a_makefile_says() -> None:
+    rules = "out" %> (
+        out => do_io(() => write("out.m", "out: in1 in2")) `seqM` needMakefileDependencies("out.m")
+        `seqM` log("!") `seqM` writeFile_(out, "")
+    )
+    write("in1", "")
+    write("in2", "")
+    build(rules, "out")
+    build(rules, "out")
+    write("in2", "x")
+    build(rules, "out")
+    assert logged() == "!!"
+
+
+# Command lines:
+
+
+def test_more_flags() -> None:
+    flags = [
+        Option("", ["shout"], NoArg(Right(str.upper)), "Shouts"),
+        Option("s", ["say"], ReqArg((text => Right(old => old + text)), "TEXT"), "Says more"),
+    ]
+    rules = said => "*" %> (out => writeFile_(out, said))
+    unIO(withArgs(["--say=abc", "-s", "d", "--shout", "out"], shakeArgsAccumulate(
+        shakeOptions._replace(shakeOutput=((_, _msg) => \pure(()))),
+        flags,
+        ">",
+        (said, targets) => \pure(Just(all_of(rules(said), want(targets)))),
+    )))
+    assert read("out") == ">ABCD"
+
+
+def test_pruning() -> None:
+    rules = version => all_of("*.out" %> (out => writeFile_(out, "")), want([f"{i}.out" for i in range(version)]))
+    opts = shakeOptions._replace(shakeOutput=((_, _msg) => \pure(())))
+
+    def prune(live: T.List[str]) -> IO[T.Any] = IO(() => [
+        os.remove(name) for name in os.listdir(".") if name.endswith(".out") and name not in live
+    ])
+
+    unIO(withArgs([], shakeArgsPrune(opts, prune, rules(4))))
+    before = sorted(name for name in os.listdir(".") if name.endswith(".out"))
+    unIO(withArgs(["--prune"], shakeArgsPrune(opts, prune, rules(2))))
+    assert (before, sorted(name for name in os.listdir(".") if name.endswith(".out"))) == (
+        ["0.out", "1.out", "2.out", "3.out"], ["0.out", "1.out"]
+    )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x251ffd8e
+# __coconut_hash__ = 0xac43792e
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Golden/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -466,14 +466,14 @@ async def runGolden(test: Golden[_coconut_typevar_A_1], options: OptionSet) -> I
     def deleted_if(passed: bool, result: Result) -> IO[Result]:  #134 (line in Coconut source)
         return _coconut_tail_call_of((fmap))(const(result), when(delete == Always() or (passed and delete == OnPass()), test.delete))  #135 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleted_if, None, {"bool": lambda: bool, "Result": lambda: Result, "IO": lambda: IO})  #134 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleted_if, None, lambda: {"bool": lambda: bool, "Result": lambda: Result, "IO": lambda: IO})  #134 (line in Coconut source)
 
 
     @_coconut_tco  #137 (line in Coconut source)
     def updated(new: _coconut_typevar_A_1, message: str) -> IO[Result]:  #137 (line in Coconut source)
         return _coconut_tail_call_of((bind))(test.update(new), (lambda _: deleted_if(True, testPassed(message))))  #138 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(updated, None, {"_coconut_typevar_A_1": lambda: _coconut_typevar_A_1, "str": lambda: str, "IO": lambda: IO, "Result": lambda: Result})  #137 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(updated, None, lambda: {"_coconut_typevar_A_1": lambda: _coconut_typevar_A_1, "str": lambda: str, "IO": lambda: IO, "Result": lambda: Result})  #137 (line in Coconut source)
 
 
     _coconut_case_match_to_0 = await try_(test.tested)  #140 (line in Coconut source)

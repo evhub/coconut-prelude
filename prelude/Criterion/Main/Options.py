@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45520398
+# __coconut_hash__ = 0x55b27691
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Criterion/Main/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Criterion.Main.Options: what a program of benchmarks can be asked to do.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -393,7 +393,7 @@ def config(defaults: Config) -> Parser[Config]:  #78 (line in Coconut source)
     def _coconut_lambda_1(c: Config, changes: T.Any):  #90 (line in Coconut source)
         return _coconut_tail_call_of(c._replace)(**changes)  #90 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #82 (line in Coconut source)
-        {"Config": lambda: Config, "T": lambda: T})  #83 (line in Coconut source)
+        lambda: {"Config": lambda: Config, "T": lambda: T})  #83 (line in Coconut source)
 
 
 
@@ -485,7 +485,7 @@ def _between(low: T.Any, high: T.Any) -> ReadM[T.Any]:  #125 (line in Coconut so
             return _coconut_tail_call_of(Left)(f"{s!r} is not a number")  #135 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_read_0, None, {"str": lambda: str, "Either": lambda: Either, "T": lambda: T})  #128 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_read_0, None, lambda: {"str": lambda: str, "Either": lambda: Either, "T": lambda: T})  #128 (line in Coconut source)
 
 
     return _coconut_tail_call_of(eitherReader)(_coconut_where_read_0)  #127 (line in Coconut source)
@@ -546,7 +546,7 @@ def parseWith(defaults: Config) -> Parser[Mode]:  #161 (line in Coconut source)
     def _coconut_where_mode_0(c: Config, iters: Maybe[int], match_type: MatchType, names: T.List[str]) -> Mode:  #180 (line in Coconut source)
         return _coconut_tail_call_of(maybe)(Run(c, match_type, names), lambda n: RunIters(c, n, match_type, names), iters)  #181 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_mode_0, None, {"Config": lambda: Config, "Maybe": lambda: Maybe, "int": lambda: int, "MatchType": lambda: MatchType, "T": lambda: T, "str": lambda: str, "Mode": lambda: Mode})  #180 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_mode_0, None, lambda: {"Config": lambda: Config, "Maybe": lambda: Maybe, "int": lambda: int, "MatchType": lambda: MatchType, "T": lambda: T, "str": lambda: str, "Mode": lambda: Mode})  #180 (line in Coconut source)
 
 
     @_coconut_tco  #183 (line in Coconut source)
@@ -554,7 +554,7 @@ def parseWith(defaults: Config) -> Parser[Mode]:  #161 (line in Coconut source)
         return _coconut_tail_call_of(flag_)((), (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long(name), mod), help(description)))  #184 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_flag_true_0, None, {"str": lambda: str, "T": lambda: T, "Parser": lambda: Parser})  #183 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_flag_true_0, None, lambda: {"str": lambda: str, "T": lambda: T, "Parser": lambda: Parser})  #183 (line in Coconut source)
 
 
     return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(  #165 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57fe5227
+# __coconut_hash__ = 0x605bfb4b
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_deadlock.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -210,7 +210,7 @@ def test_exception_types() -> None:  #76 (line in Coconut source)
                 return 0  #83 (line in Coconut source)
         return -1  #84 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(half, None, {"int": lambda: int})  #77 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(half, None, lambda: {"int": lambda: int})  #77 (line in Coconut source)
 
 
     @_coconut_match_params('1 _coconut_match_arg_0')  #86 (line in Coconut source)
@@ -251,7 +251,7 @@ def test_mapException() -> None:  #99 (line in Coconut source)
     @_coconut_tco  #100 (line in Coconut source)
     def _coconut_lambda_0(e: ZeroDivisionError):  #100 (line in Coconut source)
         return _coconut_tail_call_of(ValueError)("wrapped: " + str(e))  #100 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"ZeroDivisionError": lambda: ZeroDivisionError})  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"ZeroDivisionError": lambda: ZeroDivisionError})  #100 (line in Coconut source)
 
 
 
@@ -276,7 +276,7 @@ def test_blocked_indefinitely_on_an_MVar() -> None:  #107 (line in Coconut sourc
     @_coconut_tco  #115 (line in Coconut source)
     def _coconut_lambda_1(_: BlockedIndefinitelyOnMVar):  #115 (line in Coconut source)
         return _coconut_tail_call_of(IO.__pure__)(0)  #115 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"BlockedIndefinitelyOnMVar": lambda: BlockedIndefinitelyOnMVar})  #115 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"BlockedIndefinitelyOnMVar": lambda: BlockedIndefinitelyOnMVar})  #115 (line in Coconut source)
 
 
 
@@ -305,7 +305,7 @@ def test_deadlock_between_threads() -> None:  #119 (line in Coconut source)
         return IO.__pure__(result)  #134 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lock_both, None, {"IO": lambda: IO, "T": lambda: T})  #122 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lock_both, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #122 (line in Coconut source)
 
 
     result = unIO(lock_both())  #136 (line in Coconut source)
@@ -324,7 +324,7 @@ def test_threads_that_can_be_woken_wait() -> None:  #141 (line in Coconut source
         return takeMVar(mvar)  #146 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(wait_for_sleeper, None, {"IO": lambda: IO, "int": lambda: int})  #142 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(wait_for_sleeper, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #142 (line in Coconut source)
 
 
     assert unIO(wait_for_sleeper()) == 5  #148 (line in Coconut source)
@@ -340,7 +340,7 @@ def test_threads_that_can_be_woken_wait() -> None:  #141 (line in Coconut source
         return takeMVar(mvar)  #158 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(wake_from_handler, None, {"IO": lambda: IO, "int": lambda: int})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(wake_from_handler, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #151 (line in Coconut source)
 
 
     assert [unIO(wake_from_handler()) for _ in range(10)] == [7,] * 10  #160 (line in Coconut source)
@@ -381,7 +381,7 @@ def test_allowInterrupt() -> None:  #179 (line in Coconut source)
         return IO.__pure__((before, (isinstance)(result, Left)))  #189 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(interrupted, None, {"IO": lambda: IO, "T": lambda: T})  #180 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(interrupted, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #180 (line in Coconut source)
 
 
     assert unIO(mask_(interrupted())) == ("still here", True)  #191 (line in Coconut source)
@@ -442,7 +442,7 @@ def test_Chan() -> None:  #218 (line in Coconut source)
         return IO.__pure__([list(_coconut_iter_getitem(ours, _coconut.slice(None, 4))), list(_coconut_iter_getitem(theirs, _coconut.slice(None, 3)))])  #228 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(broadcast, None, {"IO": lambda: IO, "T": lambda: T})  #219 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(broadcast, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #219 (line in Coconut source)
 
 
     assert unIO(broadcast()) == [[1, 2, 3, 4], [2, 3, 4]]  #230 (line in Coconut source)
@@ -459,7 +459,7 @@ def test_Chan() -> None:  #218 (line in Coconut source)
         return readChan(chan)  #241 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(killed_reader, None, {"IO": lambda: IO, "int": lambda: int})  #233 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(killed_reader, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #233 (line in Coconut source)
 
 
     assert unIO(killed_reader()) == 6  #243 (line in Coconut source)

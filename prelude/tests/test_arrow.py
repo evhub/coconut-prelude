@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb6cb54b
+# __coconut_hash__ = 0x594facd2
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -184,7 +184,7 @@ def test_Kleisli_apply_and_plus() -> None:  #79 (line in Coconut source)
     @_coconut_tco  #81 (line in Coconut source)
     def _coconut_lambda_0(n: int):  #81 (line in Coconut source)
         return _coconut_tail_call_of(Just)(n * 3 + 1)  #81 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"int": lambda: int})  #81 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #81 (line in Coconut source)
 
 
 
@@ -338,7 +338,7 @@ class Circuit(_coconut_data_fields_Circuit[_coconut_typevar_A_0, _coconut_typeva
             next_other, z = other.step(y)  #114 (line in Coconut source)
             return ((andThen)(next_self, next_other), z)  #115 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "_coconut": lambda: _coconut, "Circuit": lambda: Circuit})  #112 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "Circuit": lambda: Circuit})  #112 (line in Coconut source)
 
 
         return Circuit(step)  #117 (line in Coconut source)
@@ -349,7 +349,7 @@ class Circuit(_coconut_data_fields_Circuit[_coconut_typevar_A_0, _coconut_typeva
             next_self, y = self.step(pair[0])  #121 (line in Coconut source)
             return (first(next_self), (y, pair[1]))  #122 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"_coconut": lambda: _coconut, "T": lambda: T, "Circuit": lambda: Circuit})  #120 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "Circuit": lambda: Circuit})  #120 (line in Coconut source)
 
 
         return Circuit(step)  #124 (line in Coconut source)
@@ -454,25 +454,25 @@ def test_arrow_laws() -> None:  #152 (line in Coconut source)
     def same(k1: T.Any, k2: T.Any) -> T.Any:  #156 (line in Coconut source)
         def _coconut_lambda_4(n: int):  #156 (line in Coconut source)
             return k1.runKleisli(n) == k2.runKleisli(n)  #156 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"int": lambda: int})  #156 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"int": lambda: int})  #156 (line in Coconut source)
 
 
 
         return _coconut_lambda_4  #156 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, {"T": lambda: T})  #156 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, lambda: {"T": lambda: T})  #156 (line in Coconut source)
 
 
     def same_pair(k1: T.Any, k2: T.Any) -> T.Any:  #158 (line in Coconut source)
         def _coconut_lambda_5(p: (_coconut.typing.Tuple[int, int])):  #158 (line in Coconut source)
             return k1.runKleisli(p) == k2.runKleisli(p)  #158 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"_coconut": lambda: _coconut, "int": lambda: int})  #158 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #158 (line in Coconut source)
 
 
 
         return _coconut_lambda_5  #158 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same_pair, None, {"T": lambda: T})  #158 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same_pair, None, lambda: {"T": lambda: T})  #158 (line in Coconut source)
 
 
     laws = [  #160 (line in Coconut source)

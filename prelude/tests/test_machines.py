@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd5a0c3b
+# __coconut_hash__ = 0x8bc09c8e
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_machines.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -307,7 +307,7 @@ def test_plan_effects() -> None:  #168 (line in Coconut source)
             return yield_(n)  #177 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"PlanT": lambda: PlanT, "T": lambda: T, "Unit": lambda: Unit})  #173 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"PlanT": lambda: PlanT, "T": lambda: T, "Unit": lambda: Unit})  #173 (line in Coconut source)
 
 
         out = await runT((_coconut_op_U7e_U3e)(repeatedly(step()), taking(3)))  #179 (line in Coconut source)
@@ -316,7 +316,7 @@ def test_plan_effects() -> None:  #168 (line in Coconut source)
         return readIORef(ref)  #182 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counting, None, {"IO": lambda: IO, "int": lambda: int})  #169 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counting, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #169 (line in Coconut source)
 
 
     assert unIO(counting()) == 3  #184 (line in Coconut source)
@@ -422,7 +422,7 @@ def test_effects() -> None:  #253 (line in Coconut source)
         def note(x: T.Any) -> IO[T.Any]:  #257 (line in Coconut source)
             return _coconut_tail_call_of(fmap)(lambda _: x * 10, modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ()))))  #257 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, {"T": lambda: T, "IO": lambda: IO})  #257 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #257 (line in Coconut source)
 
 
         out = await runT((_coconut_op_U7e_U3e)((_coconut_op_U7e_U3e)(source([1, 2, 3]), autoM(note)), taking(2)))  #258 (line in Coconut source)
@@ -432,7 +432,7 @@ def test_effects() -> None:  #253 (line in Coconut source)
         return pure((out, more, sunk, await readIORef(seen)))  #262 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"IO": lambda: IO, "T": lambda: T})  #254 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #254 (line in Coconut source)
 
 
     assert unIO(program()) == ([10, 20], [50,], [-6, -7], [1, 2, 4, 5, 6, 7])  #264 (line in Coconut source)
@@ -512,7 +512,7 @@ def test_stack() -> None:  #316 (line in Coconut source)
         return yield_((x, y, z))  #323 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, {"PlanT": lambda: PlanT, "T": lambda: T, "Unit": lambda: Unit})  #317 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, lambda: {"PlanT": lambda: PlanT, "T": lambda: T, "Unit": lambda: Unit})  #317 (line in Coconut source)
 
 
     assert run(stack(source([1, 2]), repeatedly(twice()))) == [(1, 1, 1), (2, 2, 2)]  #325 (line in Coconut source)
@@ -568,7 +568,7 @@ def test_transformed_machines() -> None:  #361 (line in Coconut source)
         def note(x: T.Any) -> IO[T.Any]:  #365 (line in Coconut source)
             return _coconut_tail_call_of(fmap)(lambda _: x * 10, modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ()))))  #365 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, {"T": lambda: T, "IO": lambda: IO})  #365 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #365 (line in Coconut source)
 
 
         through: T.Any = lambda m, xs: runT((_coconut_op_U7e_U3e)(source(xs), autoT(m)))  #366 (line in Coconut source)
@@ -585,7 +585,7 @@ def test_transformed_machines() -> None:  #361 (line in Coconut source)
         return pure((noted, then, total, scanned, scanned_m, applied, states, firsts, seconds, await readIORef(seen)))  #377 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"IO": lambda: IO, "T": lambda: T})  #362 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #362 (line in Coconut source)
 
 
     assert unIO(program()) == (  #379 (line in Coconut source)
@@ -613,7 +613,7 @@ def test_pipe() -> None:  #391 (line in Coconut source)
         return server(y)  #396 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, {"int": lambda: int, "PlanT": lambda: PlanT, "T": lambda: T})  #392 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"int": lambda: int, "PlanT": lambda: PlanT, "T": lambda: T})  #392 (line in Coconut source)
 
 
     @do  #398 (line in Coconut source)
@@ -623,7 +623,7 @@ def test_pipe() -> None:  #391 (line in Coconut source)
         return stop if x > 10 else client(x + 1)  #402 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, {"int": lambda: int, "PlanT": lambda: PlanT, "T": lambda: T})  #398 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"int": lambda: int, "PlanT": lambda: PlanT, "T": lambda: T})  #398 (line in Coconut source)
 
 
     effect = Pipe.pullFrom(lambda n: construct(server(n)), construct(client(1)))  #404 (line in Coconut source)
@@ -681,7 +681,7 @@ def test_lift() -> None:  #445 (line in Coconut source)
         return yield_(n)  #451 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(adding, None, {"PlanT": lambda: PlanT, "T": lambda: T, "Unit": lambda: Unit})  #446 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(adding, None, lambda: {"PlanT": lambda: PlanT, "T": lambda: T, "Unit": lambda: Unit})  #446 (line in Coconut source)
 
 
     m = (_coconut_op_U7e_U3e)(source([1, 2, 3]), repeatedly(adding()))  #453 (line in Coconut source)

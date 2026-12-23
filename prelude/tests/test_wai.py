@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb44b77d
+# __coconut_hash__ = 0xffce3cc4
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_wai.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -613,7 +613,7 @@ def test_temp_files() -> None:  #331 (line in Coconut source)
 
         return _coconut_tail_call_of((bind))(parsed, (_coconut_lambda_0))  #334 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(use, None, {"T": lambda: T, "IO": lambda: IO, "_coconut": lambda: _coconut, "str": lambda: str, "bytes": lambda: bytes})  #332 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(use, None, lambda: {"T": lambda: T, "IO": lambda: IO, "_coconut": lambda: _coconut, "str": lambda: str, "bytes": lambda: bytes})  #332 (line in Coconut source)
 
 
     path, contents = unIO(runResourceT(withInternalState(use)))  #336 (line in Coconut source)
@@ -1105,7 +1105,7 @@ def test_warp_files(tmp_path: T.Any) -> None:  #749 (line in Coconut source)
         found, contents = get(extra)  #768 (line in Coconut source)
         return (found[9:12], contents)  #769 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(answer, None, {"bytes": lambda: bytes, "_coconut": lambda: _coconut})  #767 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(answer, None, lambda: {"bytes": lambda: bytes, "_coconut": lambda: _coconut})  #767 (line in Coconut source)
 
 
     assert [answer(extra) for extra in [  #771 (line in Coconut source)
@@ -1145,7 +1145,7 @@ def test_warp_expect_continue() -> None:  #797 (line in Coconut source)
             sock.sendall(b"abc")  #804 (line in Coconut source)
             return [first, b"".join(iter(lambda: sock.recv(65536), b""))]  #805 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, {"int": lambda: int, "T": lambda: T, "bytes": lambda: bytes})  #798 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"int": lambda: int, "T": lambda: T, "bytes": lambda: bytes})  #798 (line in Coconut source)
 
 
     first, rest = unIO(withApplication(IO.__pure__(app), lambda port: IO(lambda: talk(port))))  #807 (line in Coconut source)

@@ -1,0 +1,180 @@
+"""
+Development.Shake.Internal.Storage: the file of what was built, a log with a
+record for each result, so that what was finished is kept even if the build is
+interrupted. The last record of each key counts, and the file is written again
+when most of its records don't.
+"""
+
+import json as _json
+import os as _os
+import struct as _struct
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit, error
+
+
+data Record(
+    key: int,
+    kind: int,
+    encoded: bytes,
+    store: bytes,
+    built: int,
+    changed: int,
+    execution: float,
+    depends: T.Tuple[T.Tuple[int, ...], ...],
+    traces: T.Tuple[(str; float; float), ...],
+):
+    """What's kept of a result: numbers for its key and the kind of rule, and both of them as bytes."""
+
+
+# the key, the kind, when it was built and changed, how long it took, and the sizes of what follows:
+_fixed = _struct.Struct("<IIIIdIIII")
+_size = _struct.Struct("<I")
+
+
+def _encode(r: Record) -> bytes = _size.pack(len(body)) + body where:
+    counts = [n for group in r.depends for n in (len(group), *group)]
+    traces = _json.dumps(r.traces).encode("utf-8") if r.traces else b""
+    body = b"".join([
+        _fixed.pack(
+            r.key, r.kind, r.built, r.changed, r.execution, len(r.encoded), len(r.store), len(counts), len(traces)
+        ),
+        r.encoded,
+        r.store,
+        _struct.pack(f"<{len(counts)}I", *counts),
+        traces,
+    ])
+
+
+def _group(counts: T.Tuple[int, ...]) -> (T.Tuple[int, ...]; T.Tuple[int, ...])? =
+    # (the groups are one after another, with the size of each before it)
+    (counts[1 : counts[0] + 1], counts[counts[0] + 1 :]) if counts else None
+
+
+def _decode(body: bytes) -> Record =
+    Record(
+        key, kind, body[fixed:keys], body[keys:stores], built, changed, execution, tuple(unfold(_group, counts)), traces
+    ) where:
+        fixed = _fixed.size
+        key, kind, built, changed, execution, *sizes = _fixed.unpack_from(body)
+        keys = fixed + sizes[0]
+        stores = keys + sizes[1]
+        counts = _struct.unpack_from(f"<{sizes[2]}I", body, stores)
+        traces = tuple(map(tuple, _json.loads(body[stores + 4 * sizes[2] :]))) if sizes[3] else ()
+
+
+def _record(data: bytes, start: int) -> ((int; Record); int)?:
+    # (the record at start, and where it ends; one that was cut off is the last thing in the file)
+    body = start + _size.size
+    if body > len(data) or (end := body + _size.unpack_from(data, start)[0]) > len(data):
+        return None
+    return ((end, _decode(data[body:end])), end)
+
+
+data Storage(records: T.List[Record], kinds: T.List[str], file: T.BinaryIO, lock: T.BinaryIO?, note: str):
+    """The open file, with what was in it, the names of the kinds of rules, and anything to say about it."""
+
+
+def _header(version: str, kinds: str[]) -> bytes =
+    _json.dumps(["shake-1", version, list(kinds)]).encode("utf-8") + b"\n"
+
+
+def _parsed(data: bytes) -> (str; T.List[str]; int)?:
+    # (the version, the kinds of rules, and where the records start)
+    line, newline, _ = data.partition(b"\n")
+    if not newline or not line.startswith(b'["shake-1", '):
+        return None
+    _, version, kinds = _json.loads(line)
+    return (version, kinds, len(line) + 1)
+
+
+def _read(path: str) -> bytes:
+    if not _os.path.exists(path):
+        return b""
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def _lock(path: str) -> T.BinaryIO?:
+    if _os.name == "nt":
+        return None
+    import fcntl
+    file = open(path, "wb")
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return file
+    except OSError:
+        file.close()
+        return error(
+            f"Shake failed to acquire a file lock on {path}\nThis usually means that another build is using the "
+            + "same shakeFiles directory."
+        )
+
+
+def _open(directory: str, version: str?, kinds: str[]) -> Storage:
+    path = _os.path.join(directory, ".shake.database")
+    _os.makedirs(directory, exist_ok=True)
+    lock = _lock(_os.path.join(directory, ".shake.lock"))
+    data = _read(path)
+    parsed = _parsed(data)
+    note = (
+        "" if not data
+        else "The Shake database was made by something else. All rules will be rebuilt." if parsed is None
+        else (
+            "The version of the rules changed. All rules will be rebuilt.\n"
+            + f"  Old version: {parsed[0]}\n  New version: {version}"
+        ) if version is not None and parsed[0] != version
+        else ""
+    )
+    if parsed is None or note:
+        return Storage([], list(kinds), _rewritten(path, version or "", kinds, []), lock, note)
+    old_version, old_kinds, start = parsed
+    records = list(unfold(_record$(data), start))
+    # (the last record of each key, in the order that they were written)
+    latest = [records[i][1] for i in sorted({r.key: i for i, (_, r) in enumerate(records)}.values())]
+    # (new kinds go after the old ones, so that the numbers in the records stay right)
+    all_kinds = [*old_kinds, *(kind for kind in kinds if kind not in old_kinds)]
+    current = (
+        all_kinds == old_kinds
+        and len(records) <= 2 * len(latest) + 100
+        and (records[-1][0] if records else start) == len(data)
+    )
+    return Storage(
+        latest,
+        all_kinds,
+        open(path, "ab", buffering=0) if current else _rewritten(path, old_version, all_kinds, latest),
+        lock,
+        "",
+    )
+
+
+def _rewritten(path: str, version: str, kinds: str[], records: Record$[]) -> T.BinaryIO:
+    with open(path + ".new", "wb") as file:
+        file.write(_header(version, kinds))
+        file.writelines(map(_encode, records))
+    _os.replace(path + ".new", path)
+    return open(path, "ab", buffering=0)
+
+
+def openStorage(directory: str, version: str?, kinds: str[]) -> IO[Storage] =
+    """What was kept in directory, if its version is the same (or there's no version to check)."""
+    IO(() => _open(directory, version, kinds))
+
+
+def closeStorage(storage: Storage) -> IO[Unit] =
+    IO(() => (storage.file.close(), storage.lock.close() if storage.lock is not None else None) |> _ => ())
+
+
+def writeRecord(storage: Storage, r: Record) -> IO[Unit] =
+    # (a write of its own for each, so that threads can do it at once)
+    IO(() => storage.file.write(_encode(r)) |> _ => ())
+
+
+__all__ = [
+    "Record",
+    "Storage",
+    "openStorage",
+    "closeStorage",
+    "writeRecord",
+]

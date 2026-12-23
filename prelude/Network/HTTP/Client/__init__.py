@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ba3c56
+# __coconut_hash__ = 0x894313bc
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ Just(res.responseCookieJar).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -999,7 +999,7 @@ class Manager():  #469 (line in Coconut source)
                 self._idle = idle  # NOQA (the connections that aren't being used)  #489 (line in Coconut source)
                 return result  #490 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapped, None, {"T": lambda: T})  #486 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapped, None, lambda: {"T": lambda: T})  #486 (line in Coconut source)
 
 
         return _coconut_tail_call_of(_masked)(swapped)  #492 (line in Coconut source)
@@ -1014,7 +1014,7 @@ class Manager():  #469 (line in Coconut source)
 
             return ([item for item in idle if item is not _coconut_where_found_0], _coconut_where_found_0)  #498 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(pick, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #497 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(pick, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #497 (line in Coconut source)
 
 
         found = self._swap(pick)  #501 (line in Coconut source)
@@ -1041,7 +1041,7 @@ class Manager():  #469 (line in Coconut source)
 
             return (_coconut_where_kept_0, [item for item in _coconut_where_items_0 if item not in _coconut_where_kept_0])  #516 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #515 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #515 (line in Coconut source)
 
 
         consume((old.close() for _, _, old in self._swap(add)))  #523 (line in Coconut source)
@@ -1728,7 +1728,7 @@ def _body_reader(req: Request, pieces: T.Iterator[bytes], done: _coconut.typing.
             done(True)  #825 (line in Coconut source)
         return piece  #826 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read, None, {"bytes": lambda: bytes})  #818 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read, None, lambda: {"bytes": lambda: bytes})  #818 (line in Coconut source)
 
 
     return _coconut_tail_call_of(IO)(read)  #828 (line in Coconut source)

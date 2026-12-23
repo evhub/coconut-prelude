@@ -1,0 +1,130 @@
+"""
+Development.Shake.Config: settings for a build in a file, such as
+
+    # what to compile with
+    HEADERS_DIR = /path/to/dir
+    CFLAGS = -O2 -I${HEADERS_DIR} -g
+    include more.cfg
+
+which are what build.ninja's variables look like. Changing one of them only
+runs the rules that use it.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, error, nothing
+from prelude.Development.Shake.Internal.Action import newCache
+from prelude.Development.Shake.Internal.Core import Rules, RuleResult
+from prelude.Development.Shake.Internal.Monad import Action, liftAction
+from prelude.Development.Shake.Internal.Rules.File import need
+from prelude.Development.Shake.Internal.Rules.Oracle import addOracle, askOracle
+
+
+# (a dollar before the end of a line goes on to the next one)
+_line = _re.compile(r"(?:\$\r?\n *|\$.|[^\r\n$])*")
+_binding = _re.compile(r"([\w.-]+)(?: |\$\r?\n *)*=(?: |\$\r?\n *)*", _re.ASCII)
+_dollar = _re.compile(r"\$(?:([$ :])|\r?\n *|\{([\w.-]+)\}|([\w-]+))", _re.ASCII)
+
+
+def _expand(env: frozendict[str, str], text: str) -> str =
+    _dollar.sub(found => found[1] or env.get(found[2] or found[3] or "", ""), text)
+
+
+case def _define:
+    # (what's indented belongs to a rule or a build statement, which don't matter here)
+    type(env: frozendict[str, str], line: str) -> frozendict[str, str]
+    case(env, line if not line.strip() or line[0] in " #") = env
+    case(env, "include " + path) = _parse(env, _expand(env, path.lstrip()))
+    case(env, line if _re.match(r"(?:build|rule|default|pool|subninja) ", line)) = env
+    case(env, line) = _bind(env, _binding.match(line), line)
+
+
+case def _bind:
+    type(env: frozendict[str, str], found: T.Any, line: str) -> frozendict[str, str]
+    case(_, None, line) = error(f"Ninja parse failed when parsing binding, {line}")
+    case(env, found, line) = env | {found[1]: _expand(env, line[found.end() :])}
+
+
+def _parse(env: frozendict[str, str], path: str) -> frozendict[str, str]:
+    with open(path) as file:
+        return reduce(_define, _line.findall(file.read()), env)
+
+
+def readConfigFile(path: str) -> IO[frozendict[str, str]] =
+    """
+    readConfigFile :: FilePath -> IO (HashMap String String)
+    """
+    readConfigFileWithEnv([], path)
+
+
+def readConfigFileWithEnv(env: (str; str)[], path: str) -> IO[frozendict[str, str]] =
+    """
+    readConfigFileWithEnv :: [(String, String)] -> FilePath -> IO (HashMap String String)
+    -- readConfigFile, with variables that are already defined
+    """
+    IO(() => _parse(frozendict(env), path))
+
+
+data ConfigQ(name: str) from RuleResult[Maybe[str]]:
+    """The question of what a setting is."""
+
+
+data ConfigKeysQ() from RuleResult[T.List[str]]:
+    """The question of what settings there are."""
+
+
+def _using(get: () -> Action[frozendict[str, str]]) -> Rules[Unit] =
+    (
+        addOracle(ConfigQ, question => get() |> fmap$(config => _lookup(config, question.name)))
+        `seqM` addOracle(ConfigKeysQ, _ => get() |> fmap$(sorted))
+        `seqM` \pure(())
+    )
+
+
+def _lookup(config: frozendict[str, str], name: str) -> Maybe[str] =
+    Just(config[name]) if name in config else nothing
+
+
+def usingConfigFile(path: str) -> Rules[Unit] =
+    """
+    usingConfigFile :: FilePath -> Rules ()
+    -- where getConfig gets settings from
+    """
+    newCache(_ => need([path]) `seqM` liftAction(readConfigFile(path))) `bind` (
+        get => _using(() => get(()))
+    )
+
+
+def usingConfig(config: T.Mapping[str, str]) -> Rules[Unit] =
+    """
+    usingConfig :: HashMap String String -> Rules ()
+    """
+    _using(() => \pure(frozendict(config)))
+
+
+def getConfig(name: str) -> Action[Maybe[str]] =
+    """
+    getConfig :: String -> Action (Maybe String)
+    -- a setting; the rule runs again if it changes
+    """
+    askOracle(ConfigQ(name))
+
+
+#: getConfigKeys :: Action [String]
+#: -- the names of all of the settings, sorted
+getConfigKeys: Action[T.List[str]] = askOracle(ConfigKeysQ())
+
+
+__all__ = [
+    "readConfigFile",
+    "readConfigFileWithEnv",
+    "ConfigQ",
+    "ConfigKeysQ",
+    "usingConfigFile",
+    "usingConfig",
+    "getConfig",
+    "getConfigKeys",
+]

@@ -1,0 +1,24 @@
+"""
+Development.Shake.Internal.Rules.OrderOnly: needing files without depending on
+them.
+"""
+
+from prelude.base.types import Unit
+from prelude.Development.Shake.Internal.Action import orderOnlyAction
+from prelude.Development.Shake.Internal.Monad import Action
+from prelude.Development.Shake.Internal.Rules.File import need
+
+
+def orderOnly(paths: str[]) -> Action[Unit] =
+    """
+    orderOnly :: [FilePath] -> Action ()
+    -- builds files, but doesn't run the rule again if they change: for files
+    --  that the rule might use, but that it needs if it does (such as
+    --  generated header files, before the compiler says which it used)
+    """
+    orderOnlyAction(need(paths))
+
+
+__all__ = [
+    "orderOnly",
+]

@@ -1,0 +1,519 @@
+"""
+Development.Shake.Internal.Run: running a build.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, putStr, unIO, writeFile
+from prelude.base.show import show
+from prelude.base.types import Unit, Maybe, Just, nothing, either, maybe
+from prelude.Control.Monad import when
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Concurrent.MVar import newMVar, withMVar
+from prelude.Control.Exception import finally_, throwIO
+from prelude.Control.Monad.Trans.Resource import InternalState, closeInternalState, createInternalState
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.Development.Shake.Internal.Action import lintCurrentDirectory, lintTrackFinished, producesCheck
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    Database,
+    Entry,
+    Env,
+    Failed,
+    Global,
+    Loaded,
+    Local,
+    Missing,
+    Ready,
+    Result,
+    Rules,
+    Running,
+    SRules,
+    Status,
+    Trace,
+    _last_result,
+    flattenDepends,
+    mergeLocals,
+    runRules,
+    shakeException,
+    showKey,
+    statusOf,
+)
+from prelude.Development.Shake.Internal.Errors import ShakeException, errorComplexRecursion, errorStructured
+from prelude.Development.Shake.Internal.History import kindName
+from prelude.Development.Shake.Internal.Monad import Action, liftAction, runAction
+from prelude.Development.Shake.Internal.Options import (
+    Diagnostic,
+    Info,
+    Progress,
+    ShakeOptions,
+    Verbose,
+    Verbosity,
+    shakeAbbreviationsApply,
+)
+from prelude.Development.Shake.Internal.Pool import Pool, PoolStart, addPool, runPool
+from prelude.Development.Shake.Internal.Profile import writeProfile
+from prelude.Development.Shake.Internal.Rules.Default import defaultRules
+from prelude.Development.Shake.Internal.Rules.Directory import getDirectoryFilesIO
+from prelude.Development.Shake.Internal.Rules.File import FileQ
+from prelude.Development.Shake.Internal.Storage import Record, closeStorage, openStorage, writeRecord
+from prelude.GHC.Conc import getNumProcessors
+from prelude.System.Directory import getCurrentDirectory
+from prelude.System.Time.Extra import offsetTime, showDuration
+
+
+data RunState(opts: ShakeOptions, rules: SRules, database: Database, directory: str):
+    """An open database, and the rules for it."""
+
+
+# The records with these numbers aren't of rules: they say which build was the
+#  last, and what its actions needed.
+
+
+data _StepQ()
+
+
+data _RootQ():
+    def __show__(self) -> str = "Root"
+
+
+_step_number = 0
+_root_number = 1
+
+
+def openState(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[RunState] =
+    """
+    open :: Cleanup -> ShakeOptions -> Rules () -> IO RunState
+    """
+    _with_threads(opts) `bind` (set_opts => runRules(set_opts, rules `bind` (_ => defaultRules)) `bind` (
+        found => _open_database(set_opts, found) `bind` (
+            database => getCurrentDirectory |> fmap$(directory => RunState(set_opts, found, database, directory))
+        )
+    ))
+
+
+def _with_threads(opts: ShakeOptions) -> IO[ShakeOptions] =
+    (
+        \pure(opts) if opts.shakeThreads
+        else getNumProcessors |> fmap$(threads => opts._replace(shakeThreads=threads))
+    )
+
+
+def _open_database(opts: ShakeOptions, rules: SRules) -> IO[Database] =
+    openStorage(opts.shakeFiles, None if opts.shakeVersionIgnore else opts.shakeVersion, list(kinds)) `bind` (
+        storage => (
+            opts.shakeOutput(Info(), storage.note) if storage.note and opts.shakeVerbosity >= Info() else \pure(())
+        ) `seqM` _load(
+            {tp: storage.kinds.index(kind) for kind, (tp, _) in kinds.items()},
+            {storage.kinds.index(kind): binary for kind, (_, binary) in kinds.items()},
+            storage,
+        )
+    ) where:
+        kinds = {
+            "$step": (_StepQ, BinaryOp(_ => b"", _ => _StepQ())),
+            "$root": (_RootQ, BinaryOp(_ => b"", _ => _RootQ())),
+            **{kindName(tp, rule): (tp, rule.binary) for tp, rule in rules.builtinRules.items()},
+        }
+
+
+def _decoded(binaries: T.Dict[int, BinaryOp], record: Record) -> T.Any$[] =
+    # (nothing, for a kind of rule that isn't there any more, or whose keys were different)
+    match safe_call(binaries[record.kind].getOp, record.encoded) if record.kind in binaries else None:
+        case Expected(result=key, error=None) = [key]
+        case _ = []
+
+
+def _load(kinds: T.Dict[type, int], binaries: T.Dict[int, BinaryOp], storage: T.Any) -> IO[Database] =
+    IO(() => _load_database(kinds, binaries, storage))
+
+
+def _load_database(kinds: T.Dict[type, int], binaries: T.Dict[int, BinaryOp], storage: T.Any) -> Database:
+    keys = {r.key: key for r in storage.records for key in _decoded(binaries, r)}
+    # (if a key has been given two numbers, the later one counts)
+    number = {key: n for n, key in keys.items()}
+    entries = {key: Entry(n, key, unIO(newIORef(Missing()))) for key, n in number.items()}
+    known = {n: entries[key] for n, key in keys.items()}
+    consume(
+        unIO(writeIORef(known[r.key].status, Loaded(_loaded(r, known))))
+        for r in storage.records if r.key in known and all(n in known for group in r.depends for n in group)
+    )
+    return Database(entries, iter(count(max(keys, default=_root_number) + 1)), kinds, storage)
+
+
+def _loaded(r: Record, known: T.Dict[int, Entry]) -> Result = Result(
+    None,
+    r.store,
+    r.built,
+    r.changed,
+    tuple(tuple(known[n] for n in group) for group in r.depends),
+    r.execution,
+    tuple(Trace(*trace) for trace in r.traces),
+)
+
+
+def closeState(state: RunState) -> IO[Unit] = closeStorage(state.database.storage)
+
+
+def _entries(state: RunState) -> T.List[Entry] =
+    [entry for entry in list(state.database.entries.values()) if not entry.key `isinstance` (_StepQ, _RootQ)]
+
+
+case def _reset:
+    type(status: Status) -> Status
+    case(Ready(result)) = Loaded(result)
+    case(Failed(_, before) | Running(_, before)) = Missing() if before is None else Loaded(before)
+    case(status) = status
+
+
+def resetState(state: RunState) -> IO[Unit] =
+    """
+    reset :: RunState -> IO ()
+    -- goes on from what's in memory, rather than loading it again
+    """
+    IO(() => consume(
+        unIO(atomicModifyIORef(entry.status, status => (_reset(status), ()))) for entry in _entries(state)
+    ) |> _ => ())
+
+
+def _next_step(database: Database) -> IO[int] =
+    IO(() => (database.entries.get(_StepQ()) |> entry => 1 if entry is None else (
+        _last_result(statusOf(entry)) |> maybe$(1, result => result.built + 1)
+    ))) `bind` (step => _record_special(database, _StepQ(), _step_number, step, (), ()) |> fmap$(_ => step))
+
+
+def _record_special(
+    database: Database, key: T.Any, number: int, step: int, depends: T.Any, traces: T.Tuple[Trace, ...]
+) -> IO[Unit] =
+    newIORef(Ready(Result((), b"", step, step, depends, 0.0, traces))) `bind` (status => IO(
+        () => database.entries.update({key: Entry(number, key, status)})
+    )) `seqM` writeRecord(database.storage, Record(
+        number,
+        database.kinds[type(key)],
+        b"",
+        b"",
+        step,
+        step,
+        0.0,
+        tuple(tuple(map(.number, group)) for group in depends),
+        tuple((t.traceMessage, t.traceStart, t.traceEnd) for t in traces),
+    ))
+
+
+def progressOf(state: RunState, step: int, failure: Maybe[str]) -> Progress =
+    """
+    progress :: Database -> Step -> IO Progress
+    """
+    (
+        _entries(state)
+        |> map$(statusOf ..> _progress_of$(step))
+        |> reduce$(Progress.__mappend__, ?, Progress(failure))
+    )
+
+
+case def _progress_of:
+    type(step: int, status: Status) -> Progress
+    case(step, Ready(result) if result.built == step) = Progress(countBuilt=1, timeBuilt=result.execution)
+    case(_, Ready(result)) = Progress(countSkipped=1, timeSkipped=result.execution)
+    case(_, Loaded(result)) = Progress(countUnknown=1, timeUnknown=result.execution)
+    case(_, Running(_, None)) = Progress(countTodo=1, timeTodo=(0.0, 1))
+    case(_, Running(_, before)) = Progress(countTodo=1, timeTodo=(before.execution, 0))
+    case(_, _) = Progress()
+
+
+# Running:
+
+
+type _Output = (Verbosity, str) -> IO[Unit]
+
+
+def _locked_output(opts: ShakeOptions) -> IO[_Output] =
+    newMVar(()) |> fmap$(lock => (level, msg) => (
+        withMVar(lock, _ => opts.shakeOutput(level, shakeAbbreviationsApply(opts, msg)))
+    ))
+
+
+def _diagnostic(opts: ShakeOptions, output: _Output, msg: () -> str) -> IO[Unit] =
+    output(Diagnostic(), f"% {msg()}") if opts.shakeVerbosity >= Diagnostic() else \pure(())
+
+
+def runState(state: RunState, one_shot: bool, actions: T.List[Action[T.Any]]) -> IO[T.List[IO[T.Any]]] =
+    """
+    run :: RunState -> Bool -> [Action ()] -> IO [IO ()]
+    -- runs the rules' actions and these, and gives what's left to do once the
+    --  database is closed
+    """
+    _locked_output(state.opts) `bind` (
+        output => createInternalState `bind` (cleanup => (
+            _run(state, one_shot, actions, output, cleanup) `finally_` closeInternalState(cleanup)
+        ))
+    )
+
+
+@do
+async def _run(
+    state: RunState, one_shot: bool, actions: T.List[Action[T.Any]], output: _Output, cleanup: InternalState
+) -> IO[T.List[IO[T.Any]]]:
+    opts = state.opts
+    time = await offsetTime
+    failure: IORef[Maybe[(str; BaseException)]] = await newIORef(nothing)
+    after = await newIORef(())
+    absent = await newIORef(())
+    locals_ = await newIORef(())
+    step = await _next_step(state.database)
+    progress = readIORef(failure) |> fmap$(failed => progressOf(state, step, failed |> fmap$(.[0])))
+    await _in_directory(state, "When running")
+    watch = await _watch(opts.shakeLintWatch)
+    shared = (def (pool: Pool) => Global(
+        opts,
+        state.database,
+        pool,
+        state.rules,
+        output,
+        _diagnostic$(opts, output),
+        () => unIO(time),
+        _after_rule$(state, watch),
+        after,
+        absent,
+        cleanup,
+        progress,
+        step,
+        one_shot,
+    ))
+    roots = [*state.rules.actions, *actions]
+    await _timing(opts, output, "Running rules", withAsync(
+        opts.shakeProgress(progress),
+        _ => runPool(opts.shakeThreads, pool => _start_all(shared(pool), roots, failure, locals_)),
+    ))
+    await maybe(\pure(()), (def ((_, exc)) => throwIO(exc)), await readIORef(failure))
+    await _check_finished(state)
+    if not roots and opts.shakeVerbosity >= Info():
+        await output(Info(), "Warning: No want/action statements, nothing to do")
+    end = await time
+    done = mergeLocals(Local(), await readIORef(locals_))
+    await _record_special(
+        state.database, _RootQ(), _root_number, step, flattenDepends(done.depends), (*done.traces, Trace("", end, end))
+    )
+    if opts.shakeLint `isinstance` Just:
+        await _timing(opts, output, "Lint checking", _lint(state, await readIORef(absent)))
+        await when(opts.shakeVerbosity >= Verbose(), output(Verbose(), "Lint checking succeeded"))
+    await mapM_((path => (
+        (output(Info(), f"Writing report to {path}") `when_at` (Info(), opts)) `seqM` profileState(state, path)
+    )), opts.shakeReport)
+    await mapM_((path => (
+        (output(Info(), f"Writing live list to {path}") `when_at` (Info(), opts))
+        `seqM` _write_live(path, liveFiles(state))
+    )), opts.shakeLiveFiles)
+    return \pure(list(await readIORef(after)))
+
+
+case def when_at:
+    type(io: IO[Unit], at: (Verbosity; ShakeOptions)) -> IO[Unit]
+    case(io, (level, opts)) = when(opts.shakeVerbosity >= level, io)
+
+
+def _timing[A](opts: ShakeOptions, output: _Output, what: str, io: IO[A]) -> IO[A] =
+    (
+        offsetTime `bind` (time => io `bind` (
+            x => time `bind` (seconds => output(Info(), f"{what} took {showDuration(seconds)}") |> fmap$(_ => x))
+        )) if opts.shakeTimings and opts.shakeVerbosity >= Info()
+        else io
+    )
+
+
+def _in_directory(state: RunState, when_: str) -> IO[Unit] =
+    lintCurrentDirectory(state.directory, when_) if state.opts.shakeLint `isinstance` Just else \pure(())
+
+
+def _after_rule(state: RunState, watch: str -> IO[Unit], key: T.Any) -> Action[Unit] =
+    producesCheck `seqM` (
+        liftAction(_in_directory(state, showKey(key))) `seqM` lintTrackFinished
+        if state.opts.shakeLint `isinstance` Just
+        else \pure(())
+    ) `seqM` (liftAction(watch(showKey(key))) if state.opts.shakeLintWatch else \pure(()))
+
+
+def _start_all(
+    shared: Global, roots: T.List[Action[T.Any]], failure: IORef[T.Any], locals_: IORef[T.Tuple[Local, ...]]
+) -> IO[Unit] =
+    mapM_(root => newIORef(Local()) `bind` (local => addPool(PoolStart, shared.pool, runAction(
+        Env(shared, None, 0, shared.opts.shakeVerbosity, nothing, local), root, either$(
+            exc => shakeException(shared, None, exc) `bind` _fail$(shared.opts, failure),
+            _ => readIORef(local) `bind` (did => atomicModifyIORef(locals_, others => ((*others, did), ()))),
+        )
+    ))), roots) if roots else \pure(())
+
+
+def _fail(opts: ShakeOptions, failure: IORef[T.Any], exc: ShakeException) -> IO[Unit] =
+    (
+        atomicModifyIORef(failure, first => (first if first `isinstance` Just else Just((
+            shakeAbbreviationsApply(opts, exc.shakeExceptionTarget), exc
+        )), ())) if opts.shakeStaunch
+        else throwIO(exc)
+    )
+
+
+def _check_finished(state: RunState) -> IO[Unit] =
+    IO(() => [showKey(entry.key) for entry in _entries(state) if statusOf(entry) `isinstance` Running]) `bind` (
+        stuck => throwIO(errorComplexRecursion(stuck)) if stuck else \pure(())
+    )
+
+
+# Lint's checks at the end:
+
+
+def _file_times(patterns: str[]) -> T.Dict[str, int] =
+    {path: _os.stat(path).st_mtime_ns for path in unIO(getDirectoryFilesIO(".", patterns))}
+
+
+def _watch(patterns: str[]) -> IO[str -> IO[Unit]] =
+    (
+        IO(() => _file_times(patterns)) |> fmap$(before => key => IO(() => _file_times(patterns)) `bind` (
+            now => \pure(()) if now == before else throwIO(errorStructured(
+                "Lint checking error - watched files have changed",
+                [("When", Just(key)), *_file_changes(before, now)],
+                "",
+            ))
+        )) if patterns
+        else \pure(_ => \pure(()))
+    )
+
+
+def _file_changes(before: T.Dict[str, int], now: T.Dict[str, int]) -> (str; Maybe[str])$[] =
+    (
+        [("Created", Just(path)) for path in now if path not in before]
+        :: [("Deleted", Just(path)) for path in before if path not in now]
+        :: [("Changed", Just(path)) for path in now if path in before and before[path] != now[path]]
+    )
+
+
+def _lint(state: RunState, absent: T.Tuple[(T.Any; T.Any), ...]) -> IO[Unit] =
+    _in_directory(state, "After completion") `seqM` IO(
+        () => _check_values(state) `_and_then` _check_absent(state, absent)
+    )
+
+
+def _and_then(first: Unit, second: Unit) -> Unit = second
+
+
+def _check_values(state: RunState) -> (;):
+    """Checks that everything still has the value that rules used."""
+    changed = [
+        (entry.key, status.result.value, now.x)
+        for entry in _entries(state) for status in [statusOf(entry)] if status `isinstance` Ready
+        for now in [unIO(state.rules.builtinRules[type(entry.key)].lint(entry.key, status.result.value))]
+        if now `isinstance` Just
+    ]
+    if changed:
+        raise errorStructured(
+            "Lint checking error - "
+            + ("value has" if len(changed) == 1 else f"{len(changed)} values have")
+            + " changed since being depended upon",
+            [line for key, old, now in changed for line in (
+                ("Key", Just(showKey(key))), ("Old", Just(show(old))), ("New", Just(now))
+            )],
+            "",
+        )
+    return ()
+
+
+def _check_absent(state: RunState, absent: T.Tuple[(T.Any; T.Any), ...]) -> (;):
+    """Checks that nothing was written that has a rule, or that something needs."""
+    bad = [(by, key) for by, key in dict.fromkeys(absent) if key in state.database.entries]
+    if bad:
+        raise errorStructured(
+            "Lint checking error - "
+            + ("value did not have its" if len(bad) == 1 else f"{len(bad)} values did not have their")
+            + " creation tracked",
+            [line for by, key in bad for line in (("Rule", Just(showKey(by))), ("Created", Just(showKey(key))))],
+            "",
+        )
+    return ()
+
+
+# What can be found out about a build:
+
+
+def liveFiles(state: RunState) -> T.List[str] =
+    """
+    liveFiles :: Database -> IO [FilePath]
+    -- every file that was needed
+    """
+    [
+        entry.key.path
+        for entry in _entries(state)
+        if entry.key `isinstance` FileQ and statusOf(entry) `isinstance` Ready
+    ]
+
+
+def _write_live(path: str, files: T.List[str]) -> IO[Unit] =
+    (putStr if path == "-" else writeFile$(path))("".join(f"{file}\n" for file in files))
+
+
+def errorsOf(state: RunState) -> T.List[(str; BaseException)] =
+    """
+    errorsState :: RunState -> IO [(String, SomeException)]
+    """
+    [(showKey(entry.key), status.error) for entry in _entries(state) for status in [statusOf(entry)]
+     if status `isinstance` Failed]
+
+
+def profileState(state: RunState, path: str) -> IO[Unit] =
+    """
+    profileState :: RunState -> FilePath -> IO ()
+    """
+    IO(() => {
+        entry: result.x
+        for entry in list(state.database.entries.values()) if not entry.key `isinstance` _StepQ
+        for result in [_last_result(statusOf(entry))] if result `isinstance` Just
+    }) `bind` writeProfile$(path)
+
+
+# What it's all for:
+
+
+def shakeRunAfter(opts: ShakeOptions, after: T.List[IO[T.Any]]) -> IO[Unit] =
+    """
+    shakeRunAfter :: ShakeOptions -> [IO ()] -> IO ()
+    -- does what runAfter was given
+    """
+    _timing(
+        opts,
+        (_, msg) => opts.shakeOutput(Info(), msg),
+        f"Running {len(after)} after actions",
+        mapM_(ident, after[::-1])
+    ) if after else \pure(())
+
+
+def getTargets(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[T.List[(str; Maybe[str])]] =
+    """
+    getTargets :: ShakeOptions -> Rules () -> IO [(String, Maybe String)]
+    -- the names and patterns of rules, with what withTargetDocs said about them
+    """
+    runRules(opts, rules) |> fmap$(found => [tuple(target) for target in found.targets])
+
+
+def getHelpSuffix(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[T.List[str]] =
+    """
+    getHelpSuffix :: ShakeOptions -> Rules () -> IO [String]
+    """
+    runRules(opts, rules) |> fmap$(.helpSuffix ..> list)
+
+
+__all__ = [
+    "RunState",
+    "openState",
+    "closeState",
+    "resetState",
+    "progressOf",
+    "runState",
+    "liveFiles",
+    "errorsOf",
+    "profileState",
+    "shakeRunAfter",
+    "getTargets",
+    "getHelpSuffix",
+]

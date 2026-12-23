@@ -1,0 +1,97 @@
+r"""
+A website made from notes: a build program (Development.Shake) that turns each
+note in pages/ into a page of HTML, with a template (Text.Mustache) and an
+index of all of them. It only makes again what a change affects: a note's text
+only its own page, its title the index too, and the template everything.
+
+    python -m prelude.examples.site -j
+    python -m prelude.examples.site --lint --verbose public/index.html
+    python -m prelude.examples.site clean
+
+A note's first line is its title, and blank lines separate its paragraphs. A
+template has {{title}} and {{{body}}}.
+"""
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.do_notation import do
+from prelude.Development.Shake import (
+    Action,
+    RuleResult,
+    Rules,
+    addOracleCache,
+    askOracle,
+    askOracles,
+    copyFileChanged,
+    getDirectoryFiles,
+    need,
+    newCache,
+    readFile_,
+    removeFilesAfter,
+    shakeArgs,
+    shakeOptions,
+    want,
+    withTargetDocs,
+    writeFileChanged,
+    operator %>,
+    operator ~>,
+)
+from prelude.Development.Shake.FilePath import takeBaseName
+from prelude.Lucid import a_, href_, li_, p_, renderText, ul_
+from prelude.Text.Mustache import Template, compileTemplate, substitute
+
+
+# The question of what a note is called, which rules that need the answer
+# depend on, rather than on the whole note:
+data Title(path: str) from RuleResult[str]
+
+
+def title(question: Title) -> Action[str] =
+    readFile_(question.path) |> fmap$(text => text.partition("\n")[0].strip())
+
+
+def paragraphs(text: str) -> str =
+    """The HTML for a note, without its title."""
+    "".join(renderText(p_(block.strip())) for block in text.partition("\n")[2].split("\n\n") if block.strip())
+
+
+def compiled(path: str) -> Action[Template] =
+    readFile_(path) |> fmap$(text => compileTemplate(path, text) |> either$(err => error(str(err)), ident))
+
+
+@do
+async def rules() -> Rules[Unit]:
+    await want(["public/index.html", "public/style.css"])
+    await addOracleCache(Title, title)
+    # (which is read and compiled once in each build, however many pages use it)
+    template = await newCache(compiled)
+
+    @do
+    async def page(out: str) -> Action[Unit]:
+        note = f"pages/{takeBaseName(out)}.txt"
+        name = await askOracle(Title(note))
+        layout = await template("template.html")
+        text = await readFile_(note)
+        return writeFileChanged(out, substitute(layout, {"title": name, "body": paragraphs(text)}))
+
+    @do
+    async def index(out: str) -> Action[Unit]:
+        notes = await getDirectoryFiles("pages", ["*.txt"])
+        pages = [takeBaseName(note) + ".html" for note in notes]
+        await need(["public/" + page_ for page_ in pages])
+        titles = await askOracles([Title("pages/" + note) for note in notes])
+        layout = await template("template.html")
+        links = ul_(foldMap((def ((path, name)) => li_(a_([href_(path)], name))), list(zip(pages, titles))))
+        return writeFileChanged(out, substitute(layout, {"title": "Notes", "body": renderText(links)}))
+
+    # (a file's own rule goes before a pattern's)
+    await ("public/index.html" %> index)
+    await ("public/*.html" %> page)
+    await ("public/style.css" %> copyFileChanged$("style.css"))
+    return withTargetDocs("Removes the website", "clean" ~> removeFilesAfter("public", ["//*"]))
+
+
+main: IO[Unit] = shakeArgs(shakeOptions, rules())
+
+
+if __name__ == "__main__":
+    unIO(main)

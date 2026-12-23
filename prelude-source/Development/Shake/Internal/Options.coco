@@ -1,0 +1,237 @@
+"""
+Development.Shake.Internal.Options: ShakeOptions, which say how to build, and
+the types of what's in them.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import alt, pure
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit, Maybe, nothing
+from prelude.util import deriving
+from prelude.Development.Shake.Internal.FilePattern import operator ?==
+
+
+union Verbosity:
+    """
+    data Verbosity = Silent | Error | Warn | Info | Verbose | Diagnostic
+    -- which messages to show, each with everything before it
+    """
+    # nothing
+    data Silent()
+    # only errors
+    data Error()
+    data Warn()
+    # what traced actions (such as commands) are run, and for what
+    data Info()
+    # whole command lines
+    data Verbose()
+    # everything, for debugging
+    data Diagnostic()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(Verbosity)
+
+
+union Rebuild:
+    """
+    data Rebuild = RebuildNow | RebuildNormal | RebuildLater
+    -- for a file: always, if it's out of date, or not even then
+    """
+    data RebuildNow()
+    data RebuildNormal()
+    data RebuildLater()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(Rebuild)
+
+
+union Lint:
+    """
+    data Lint = LintBasic
+    -- checks that rules don't do what they shouldn't: change the current
+    --  directory, or anything that was already depended on, or use files that
+    --  they don't need (see trackRead)
+    """
+    data LintBasic()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(Lint)
+
+
+union Change:
+    """
+    data Change
+    -- how to tell whether a file has changed
+    """
+    # by when it was modified
+    data ChangeModtime()
+    # by what's in it
+    data ChangeDigest()
+    # by both, with the digest only computed if it was modified; or only for source files
+    data ChangeModtimeAndDigest()
+    data ChangeModtimeAndDigestInput()
+    # if either has changed
+    data ChangeModtimeOrDigest()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(Change)
+
+
+data Progress(
+    isFailure: Maybe[str] = nothing,
+    countSkipped: int = 0,
+    countBuilt: int = 0,
+    countUnknown: int = 0,
+    countTodo: int = 0,
+    timeSkipped: float = 0.0,
+    timeBuilt: float = 0.0,
+    timeUnknown: float = 0.0,
+    timeTodo: (float; int) = (0.0, 0),
+):
+    """
+    data Progress
+    -- how far along a build is: how many rules were up to date, have run,
+    --  were run before but aren't known to be needed, and are known to be
+    --  but haven't finished, and how long each took (the last time); for the
+    --  last, also how many have never run
+    """
+    @staticmethod
+    def __mempty__() -> Progress = Progress()
+
+    def __mappend__(self, other: Progress) -> Progress = Progress(
+        self.isFailure `alt` other.isFailure,
+        self.countSkipped + other.countSkipped,
+        self.countBuilt + other.countBuilt,
+        self.countUnknown + other.countUnknown,
+        self.countTodo + other.countTodo,
+        self.timeSkipped + other.timeSkipped,
+        self.timeBuilt + other.timeBuilt,
+        self.timeUnknown + other.timeUnknown,
+        (self.timeTodo[0] + other.timeTodo[0], self.timeTodo[1] + other.timeTodo[1]),
+    )
+
+
+def _print(_: Verbosity, msg: str) -> IO[Unit] = putStrLn(msg)
+
+
+data ShakeOptions(
+    shakeFiles: str = ".shake",
+    shakeThreads: int = 1,
+    shakeVersion: str = "1",
+    shakeVerbosity: Verbosity = Info(),
+    shakeStaunch: bool = False,
+    shakeReport: str[] = (),
+    shakeLint: Maybe[Lint] = nothing,
+    shakeLintIgnore: str[] = (),
+    shakeLintWatch: str[] = (),
+    shakeCommandOptions: T.Any[] = (),
+    shakeRebuild: (Rebuild; str)[] = (),
+    shakeAbbreviations: (str; str)[] = (),
+    shakeTimings: bool = False,
+    shakeRunCommands: bool = True,
+    shakeChange: Change = ChangeModtime(),
+    shakeCreationCheck: bool = True,
+    shakeLiveFiles: str[] = (),
+    shakeVersionIgnore: bool = False,
+    shakeColor: bool = False,
+    shakeShare: Maybe[str] = nothing,
+    shakeSymlink: bool = False,
+    shakeNeedDirectory: bool = False,
+    shakeAllowRedefineRules: bool = False,
+    shakeProgress: IO[Progress] -> IO[Unit] = (_ => pure(())),
+    shakeOutput: (Verbosity, str) -> IO[Unit] = _print,
+    shakeTrace: (str, str, bool) -> IO[Unit] = ((_, _key, _start) => pure(())),
+    shakeExtra: T.Any[] = (),
+):
+    """
+    data ShakeOptions
+    -- change some of shakeOptions' with shakeOptions._replace(...):
+    --  shakeFiles         the directory to keep what was built in
+    --  shakeThreads       how many rules to run at once (0 for one per processor)
+    --  shakeVersion       the version of the rules; everything is built again
+    --                      if it changes
+    --  shakeVerbosity     which messages to show
+    --  shakeStaunch       whether to go on after an error with what doesn't
+    --                      depend on what failed
+    --  shakeReport        files to write a profile of the build to (as .json,
+    --                      or as .trace, for a browser's chrome://tracing)
+    --  shakeLint          what to check while building
+    --  shakeLintIgnore    patterns of files that trackRead and trackWrite ignore
+    --  shakeLintWatch     patterns of files that no rule may change
+    --  shakeCommandOptions options for every command
+    --  shakeRebuild       which files to always or never rebuild
+    --  shakeAbbreviations what to replace in messages
+    --  shakeTimings       whether to say how long each phase took
+    --  shakeRunCommands   whether commands whose results aren't used do anything
+    --  shakeChange        how to tell whether a file has changed
+    --  shakeCreationCheck whether a rule has to make its file
+    --  shakeLiveFiles     files to write a list of every file that's needed to
+    --  shakeVersionIgnore whether to ignore shakeVersion
+    --  shakeColor         whether shakeArgs prints in color
+    --  shakeShare         a directory of what other builds have built, to use
+    --                      instead of building it again
+    --  shakeSymlink       whether to link to shared files rather than copy them
+    --  shakeNeedDirectory whether need works on directories
+    --  shakeAllowRedefineRules whether a kind of rule can be defined twice
+    --  shakeProgress      what to do with the progress while building
+    --  shakeOutput        how to show messages
+    --  shakeTrace         what to run before (True) and after each traced action,
+    --                      with what it's for and its name
+    --  shakeExtra         values that rules can use, one of each type (see
+    --                      addShakeExtra)
+    """
+
+
+#: shakeOptions :: ShakeOptions
+#: -- the defaults
+shakeOptions = ShakeOptions()
+
+
+def shakeRebuildApply(opts: ShakeOptions, path: str) -> Rebuild =
+    """
+    shakeRebuildApply :: ShakeOptions -> (FilePath -> Rebuild)
+    -- the last pattern that matches decides
+    """
+    next((rebuild for rebuild, pattern in reversed(opts.shakeRebuild) if pattern ?== path), RebuildNormal())
+
+
+def shakeAbbreviationsApply(opts: ShakeOptions, msg: str) -> str =
+    """
+    shakeAbbreviationsApply :: ShakeOptions -> String -> String
+    """
+    _abbreviate(sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg)
+
+
+def _abbreviate(abbreviations: (str; str)[], msg: str) -> str =
+    _re.sub("|".join(_re.escape(long) for long, _ in abbreviations), (found => short[found[0]]), msg) if short else msg where:
+        short = dict(abbreviations)
+
+
+__all__ = [
+    "Verbosity",
+    "Rebuild",
+    "Lint",
+    "Change",
+    "Progress",
+    "ShakeOptions",
+    "shakeOptions",
+    "shakeRebuildApply",
+    "shakeAbbreviationsApply",
+    "Silent",
+    "Error",
+    "Warn",
+    "Info",
+    "Verbose",
+    "Diagnostic",
+    "RebuildNow",
+    "RebuildNormal",
+    "RebuildLater",
+    "LintBasic",
+    "ChangeModtime",
+    "ChangeDigest",
+    "ChangeModtimeAndDigest",
+    "ChangeModtimeAndDigestInput",
+    "ChangeModtimeOrDigest",
+]

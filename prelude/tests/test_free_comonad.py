@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18aaec59
+# __coconut_hash__ = 0x6e6588b9
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_free_comonad.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -771,7 +771,7 @@ def test_makeFree() -> None:  #150 (line in Coconut source)
         return putLine(line=again)  #156 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(greet, None, {"FreeMonad": lambda: FreeMonad, "T": lambda: T})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(greet, None, lambda: {"FreeMonad": lambda: FreeMonad, "T": lambda: T})  #151 (line in Coconut source)
 
 
     program: T.Any = (bind)(foldFree(on_state, greet()), (lambda _: get))  #158 (line in Coconut source)
@@ -853,7 +853,7 @@ def test_free_ap() -> None:  #188 (line in Coconut source)
         return liftA2((_coconut.operator.add), fetch(key), fetch(other))  #200 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(later, None, {"FreeAp": lambda: FreeAp, "T": lambda: T})  #197 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(later, None, lambda: {"FreeAp": lambda: FreeAp, "T": lambda: T})  #197 (line in Coconut source)
 
 
     assert rounds(later()) == ([["a", "a"], ["b", "b"]], "cc")  #202 (line in Coconut source)
@@ -990,7 +990,7 @@ def test_wrapT() -> None:  #264 (line in Coconut source)
         return wrapT(PutLine("next", get))  #269 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"StateT": lambda: StateT, "int": lambda: int, "FreeMonad": lambda: FreeMonad})  #265 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "FreeMonad": lambda: FreeMonad})  #265 (line in Coconut source)
 
 
     assert (foldFree)(lambda fx: Just(fx.next), evalStateT(program(), 1)) == Just(2)  #271 (line in Coconut source)

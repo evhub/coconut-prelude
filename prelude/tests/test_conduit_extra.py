@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45e0ef63
+# __coconut_hash__ = 0x22b92e05
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_conduit_extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -183,7 +183,7 @@ def test_encodings() -> None:  #70 (line in Coconut source)
     def one_by_one(codec: T.Any) -> str:  #74 (line in Coconut source)
         return "".join(out((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(CT.encode(codec), chunksOfCE(1)), CT.decode(codec)), [text,]))  #74 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one_by_one, None, {"T": lambda: T, "str": lambda: str})  #74 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one_by_one, None, lambda: {"T": lambda: T, "str": lambda: str})  #74 (line in Coconut source)
 
 
     assert [one_by_one(codec) for codec in codecs] == [text,] * 5  #76 (line in Coconut source)
@@ -294,7 +294,7 @@ def test_checked_processes() -> None:  #140 (line in Coconut source)
         sink, close = stdin  #142 (line in Coconut source)
         return _coconut_tail_call_of((bind))((seqM)(runConduit((_coconut_op_U2e_U7c)(yield_(b"hi\n"), sink)), runConduit((_coconut_op_U2e_U7c)(stdout, headC))), (lambda x: close.__fmap__(const(x))))  #143 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, {"T": lambda: T})  #141 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"T": lambda: T})  #141 (line in Coconut source)
 
 
     assert unIO(withCheckedProcessCleanup(proc("cat", []), talk)) == Just(b"hi\n")  #145 (line in Coconut source)
@@ -310,7 +310,7 @@ def test_laws() -> None:  #150 (line in Coconut source)
         data = [bytes((x % 256 for x in chunk)) for chunk in chunks]  #152 (line in Coconut source)
         return b"".join(out((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(CZ.gzip, chunksOfCE(3)), CZ.ungzip), data)) == b"".join(data)  #153 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packing, None, {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packing, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #151 (line in Coconut source)
 
 
     assert isSuccess(unIO(quickCheckResult(packing)))  #155 (line in Coconut source)

@@ -1,0 +1,625 @@
+"""
+Development.Shake.Internal.Rules.File: rules that make files.
+"""
+
+import functools as _functools
+import hashlib as _hashlib
+import os as _os
+import stat as _stat
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, error, maybe, nothing
+from prelude.Data.List import partition
+from prelude.Data.Maybe import fromJust
+from prelude.Development.Shake.FilePath import normaliseEx, toStandard
+from prelude.Development.Shake.Internal.Action import (
+    getShakeOptions,
+    lintTrackAllow,
+    lintTrackRead,
+    lintTrackWrite,
+    producesChecked,
+    producesUnchecked,
+    putWhen,
+)
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    ChangedNothing,
+    ChangedRecomputeDiff,
+    ChangedRecomputeSame,
+    ChangedStore,
+    Rules,
+    RuleResult,
+    RunChanged,
+    RunDependenciesSame,
+    RunMode,
+    RunResult,
+    UserRules,
+    ruleLocation,
+    action,
+    addBuiltinRuleEx,
+    addTarget,
+    addUserRule,
+    \apply,
+    getDatabaseValue,
+    getEnv,
+    getShakeOptionsRules,
+    getUserRules,
+    priority,
+    topKey,
+)
+from prelude.Development.Shake.Internal.Errors import errorDirectoryNotFile, errorNoHash, errorStructured
+from prelude.Development.Shake.Internal.FilePattern import FilePattern, matchesAny, simple, operator ?==
+from prelude.Development.Shake.Internal.History import withHistory
+from prelude.Development.Shake.Internal.Monad import Action, liftAction, throwAction
+from prelude.Development.Shake.Internal.Options import (
+    Change,
+    ChangeDigest,
+    ChangeModtime,
+    ChangeModtimeAndDigestInput,
+    ChangeModtimeOrDigest,
+    RebuildLater,
+    RebuildNow,
+    ShakeOptions,
+    Verbose,
+    shakeRebuildApply,
+)
+from prelude.Development.Shake.Internal.Rules.Rerun import alwaysRerun
+
+operator %>
+operator |%>
+operator ?>
+operator ~>
+
+
+# What's known about a file:
+
+
+data FileA(modified: int, size: int, digest: (() -> bytes)?):
+    """
+    When a file was modified and its size, and, if that's used to tell whether
+    it has changed, a hash of its contents (computed when it's first needed).
+    """
+
+    def __show__(self) -> str = f"File {{mod={self.modified},size={self.size},digest={shown}}}" where:
+        shown = "NEQ" if self.digest is None else self.digest().hex()[:8]
+
+
+data FileR(answer: Maybe[FileA], useLint: bool):
+    """The result of a file's rule: the file, or Nothing for something phony."""
+
+
+data FileQ(path: str) from RuleResult[FileR]:
+    """The key of a file."""
+    def __show__(self) -> str = self.path
+
+
+@_functools.lru_cache(maxsize=65536)
+def fileQ(path: str) -> FileQ =
+    """The key of path, however it was written."""
+    FileQ(toStandard(normaliseEx(path)))
+
+
+def _hash_of(path: str) -> bytes:
+    with open(path, "rb") as file:
+        hashed = _hashlib.blake2b(digest_size=16)
+        consume(map(hashed.update, iter((() => file.read(1 << 20)), b"")))
+        return hashed.digest()
+
+
+def _hash_later(path: str) -> (() -> bytes) = _functools.lru_cache(maxsize=None)(() => _hash_of(path))
+
+
+def storedValue(opts: ShakeOptions, key: FileQ) -> Maybe[FileA]:
+    try:
+        info = _os.stat(key.path)
+    except (FileNotFoundError, NotADirectoryError):
+        return nothing
+    if _stat.S_ISDIR(info.st_mode) and not opts.shakeNeedDirectory:
+        raise errorDirectoryNotFile(key.path)
+    return Just(FileA(
+        info.st_mtime_ns, info.st_size, None if opts.shakeChange == ChangeModtime() else _hash_later(key.path)
+    ))
+
+
+def fileStoredValue(opts: ShakeOptions, key: FileQ) -> IO[Maybe[FileA]] =
+    """
+    fileStoredValue :: ShakeOptions -> FileQ -> IO (Maybe FileA)
+    """
+    IO(() => storedValue(opts, key))
+
+
+union EqualCost:
+    """
+    data EqualCost = EqualCheap | EqualExpensive | NotEqual
+    -- whether two values are the same, and whether that took reading the file
+    """
+    data EqualCheap()
+    data EqualExpensive()
+    data NotEqual()
+
+
+def _same_contents(a: FileA, b: FileA) -> bool =
+    a.size == b.size and a.digest is not None and b.digest is not None and a.digest() == b.digest()
+
+
+def fileEqualValue(opts: ShakeOptions, a: FileA, b: FileA) -> EqualCost =
+    """
+    fileEqualValue :: ShakeOptions -> FileA -> FileA -> EqualCost
+    """
+    _equal(opts.shakeChange, a, b)
+
+
+case def _equal:
+    type(change: Change, a: FileA, b: FileA) -> EqualCost
+    case(ChangeModtime(), a, b) = EqualCheap() if a.modified == b.modified else NotEqual()
+    case(ChangeDigest(), a, b) = EqualCheap() if _same_contents(a, b) else NotEqual()
+    case(ChangeModtimeOrDigest(), a, b) =
+        EqualCheap() if a.modified == b.modified and _same_contents(a, b) else NotEqual()
+    case(_, a, b if a.modified == b.modified) = EqualCheap()
+    case(_, a, b) = EqualExpensive() if _same_contents(a, b) else NotEqual()
+
+
+# How results are kept:
+
+
+union Answer:
+    data AnswerPhony()
+    data AnswerDirect(version: int, file: FileA)
+    data AnswerForward(version: int, file: FileA)
+
+
+_kept_file = _struct.Struct("<qqB")
+_kept_answer = _struct.Struct("<Bi")
+
+
+def putFileA(file: FileA) -> bytes = _kept_file.pack(file.modified, file.size, len(digest)) + digest where:
+    digest = b"" if file.digest is None else file.digest()
+
+
+def getFileA(data: bytes) -> (FileA; bytes) =
+    """A file's value, and what's after it."""
+    (FileA(modified, size, (() => digest) if length else None), data[end:]) where:
+        modified, size, length = _kept_file.unpack_from(data)
+        end = _kept_file.size + length
+        digest = data[_kept_file.size : end]
+
+
+case def _put_answer:
+    type(answer: Answer) -> bytes
+    case(AnswerPhony()) = b""
+    case(AnswerDirect(version, file)) = _kept_answer.pack(0, version) + putFileA(file)
+    case(AnswerForward(version, file)) = _kept_answer.pack(1, version) + putFileA(file)
+
+
+case def _get_answer:
+    type(data: bytes) -> Answer
+    case(b"") = AnswerPhony()
+    case(data) = [AnswerDirect, AnswerForward][kind](version, getFileA(data[_kept_answer.size :])[0]) where:
+        kind, version = _kept_answer.unpack_from(data)
+
+
+# The kind of rule:
+
+
+union Mode:
+    # something to do that isn't a file, something that makes the file, or
+    #  something that finds out about a file that another rule makes
+    data ModePhony(act: Action[T.Any])
+    data ModeDirect(act: Action[T.Any])
+    data ModeForward(act: Action[Maybe[FileA]])
+
+
+data FileRule(name: str, mode: str -> Maybe[Mode])
+
+
+def contentsOf(file: FileA) -> bytes:
+    """What says whether two files are the same, when they're compared with a digest."""
+    if file.digest is None:
+        raise errorNoHash
+    return _struct.pack("<q", file.size) + file.digest()
+
+
+def _lint(opts: ShakeOptions, key: FileQ, value: FileR) -> IO[Maybe[str]] =
+    (
+        fileStoredValue(opts, key) |> fmap$(maybe$(Just("<missing>"), _lint_changed$(opts, value.answer)))
+        if value.useLint
+        else \pure(nothing)
+    )
+
+
+case def _lint_changed:
+    type(opts: ShakeOptions, old: Maybe[FileA], now: FileA) -> Maybe[str]
+    case(opts, Just(old), now if fileEqualValue(opts, old, now) == EqualCheap()) = nothing
+    case(_, _, now) = Just(now.__show__())
+
+
+def _identity(opts: ShakeOptions, key: FileQ, value: FileR) -> Maybe[bytes]:
+    if opts.shakeChange == ChangeModtime():
+        raise errorNoHash
+    return value.answer |> fmap$(contentsOf)
+
+
+def _run_file(opts: ShakeOptions, key: FileQ, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[FileR]] =
+    getUserRules(FileRule, key, .name, rule => rule.mode(key.path)) `bind` (
+        rules => _check_file(opts, key, rules, old |> fmap$(_get_answer), mode, shakeRebuildApply(opts, key.path))
+    )
+
+
+case def _check_file:
+    type(
+        opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: Maybe[Answer], mode: RunMode, rebuild: T.Any
+    ) -> Action[RunResult[FileR]]
+    case(opts, key, rules, old, _, RebuildNow()) = _rebuild(opts, key, rules, old)
+    case(_, _, _, Just(old), _, RebuildLater()) = _answer(ChangedNothing(), old) |> fmap$(
+        result => result._replace(runValue=result.runValue._replace(useLint=False))
+    )
+    case(opts, key, rules, Nothing() as old, _, RebuildLater()) = liftAction(fileStoredValue(opts, key)) `bind` maybe$(
+        _rebuild(opts, key, rules, old), now => alwaysRerun `seqM` _answer(ChangedStore(), AnswerDirect(0, now))
+    )
+    case(
+        opts,
+        key,
+        rules,
+        Just(AnswerDirect(version, file) as old),
+        RunDependenciesSame(),
+        _ if rules.isVersion(version)
+    ) =
+        liftAction(fileStoredValue(opts, key)) `bind` maybe$(
+            _rebuild(opts, key, rules, Just(old)),
+            now => _compare(opts, key, rules, old, now, fileEqualValue(opts, file, now)),
+        )
+    case(_, _, rules, Just(AnswerForward(version, _) as old), RunDependenciesSame(), _ if rules.isVersion(version)) =
+        _answer(ChangedNothing(), old)
+    case(opts, key, rules, old, _, _) = _rebuild(opts, key, rules, old)
+
+
+case def _compare:
+    type(
+        opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: T.Any, now: FileA, equal: EqualCost
+    ) -> Action[RunResult[FileR]]
+    case(opts, key, rules, old, _, NotEqual()) = _rebuild(opts, key, rules, Just(old))
+    case(opts, _, _, old, now, EqualCheap() if (
+        old.file.digest is not None or now.digest is None or opts.shakeChange == ChangeModtimeAndDigestInput()
+    )) = _answer(ChangedNothing(), old)
+    case(_, _, _, old, now, _) = _answer(ChangedStore(), AnswerDirect(old.version, now))
+
+
+def _answer(changed: RunChanged, answer: Answer) -> Action[RunResult[FileR]] =
+    \pure(RunResult(changed, _put_answer(answer), _file_result(answer)))
+
+
+case def _file_result:
+    type(answer: Answer) -> FileR
+    case(AnswerPhony()) = FileR(nothing, False)
+    case(AnswerDirect(_, file)) = FileR(Just(file), True)
+    case(AnswerForward(_, file)) = FileR(Just(file), False)
+
+
+def _rebuild(opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: Maybe[Answer]) -> Action[RunResult[FileR]] =
+    putWhen(Verbose(), f"# {key.path}") `bind` (_ => _rebuild_with(opts, key, rules, old, rules.matches))
+
+
+def _new_answer(opts: ShakeOptions, old: Maybe[Answer], answer: Answer) -> Action[RunResult[FileR]] =
+    _answer(
+        ChangedRecomputeSame() if before `isinstance` Just and fileEqualValue(
+            opts, before.x, T.cast(T.Any, answer).file
+        ) != NotEqual() else ChangedRecomputeDiff(),
+        answer,
+    ) where:
+        before = old `bind` (kept => _file_result(kept).answer)
+
+
+case def _rebuild_with:
+    type(
+        opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: Maybe[Answer], matches: T.List[(int; Mode)]
+    ) -> Action[RunResult[FileR]]
+    case(opts, key, _, old, []) =
+        liftAction(_made(opts, True, "Error, file does not exist and no rule available:", key)) `bind` (
+            made => _new_answer(opts, old, AnswerDirect(0, fromJust(made)))
+        )
+    case(opts, _, _, old, [(version, ModeForward(act))]) = act `bind` maybe$(
+        _answer(ChangedRecomputeDiff(), AnswerPhony()),
+        file => _new_answer(opts, old, AnswerForward(version, file)),
+    )
+    case(opts, key, _, old, [(version, ModeDirect(act))]) =
+        withHistory(version, act `seqM` producesUnchecked([key.path]), \pure(())) `seqM` liftAction(_made(
+            opts, False, "Error, rule finished running but did not produce file:", key
+        )) `bind` maybe$(
+            _answer(ChangedRecomputeDiff(), AnswerPhony()),
+            file => _new_answer(opts, old, AnswerDirect(version, file)),
+        )
+    case(_, _, _, _, [(_, ModePhony(act))]) =
+        alwaysRerun `seqM` act `seqM` _answer(ChangedRecomputeDiff(), AnswerPhony())
+    case(_, _, rules, _, _) = throwAction(rules.problem)
+
+
+def _made(opts: ShakeOptions, is_input: bool, msg: str, key: FileQ) -> IO[Maybe[FileA]] =
+    fileStoredValue(
+        opts if is_input or opts.shakeChange != ChangeModtimeAndDigestInput()
+        else opts._replace(shakeChange=ChangeModtime()),
+        key,
+    ) |> fmap$(made => (
+        error(f"{msg}\n  {key.path}") if made == nothing and (is_input or opts.shakeCreationCheck) else made
+    ))
+
+
+def _put_path(key: FileQ) -> bytes = key.path.encode("utf-8", "surrogateescape")
+
+
+def _get_path(data: bytes) -> FileQ = FileQ(data.decode("utf-8", "surrogateescape"))
+
+
+#: defaultRuleFile :: Rules ()
+defaultRuleFile: Rules[Unit] = getShakeOptionsRules `bind` (opts => addBuiltinRuleEx(
+    FileQ, BinaryOp(_put_path, _get_path), _lint$(opts), _identity$(opts), _run_file$(opts)
+))
+
+
+# Needing files:
+
+
+def need(paths: str$[]) -> Action[Unit] =
+    """
+    need :: [FilePath] -> Action ()
+    -- builds files that the rule uses, if they're out of date, and builds
+    --  what the rule makes again if they change
+    """
+    \apply(map(fileQ, paths)) |> fmap$(_ => ())
+
+
+def needHasChanged(paths: str[]) -> Action[T.List[str]] =
+    """
+    needHasChanged :: [FilePath] -> Action [FilePath]
+    -- need, and which of them have changed since the rule was last run
+    """
+    need(paths) `bind` (_ => getEnv) `bind` (env => maybe(\pure(nothing), getDatabaseValue, topKey(env))) `bind` maybe$(
+        \pure(list(paths)),
+        own => T.cast(T.Any, _mapA(path => getDatabaseValue(fileQ(path)), paths)) |> fmap$(results => [
+            path for path, result in zip(paths, results)
+            if maybe(False, r => r.changed > own.built, result)
+        ]),
+    )
+
+
+def _mapA(func: str -> Action[T.Any], paths: str[]) -> Action[T.List[T.Any]] =
+    from prelude.base.foldable import mapM
+    mapM(func, list(paths)) if paths else \pure([])
+
+
+def needed(paths: str[]) -> Action[Unit] =
+    """
+    needed :: [FilePath] -> Action ()
+    -- need, for files that were already used: with lint, it's an error if
+    --  they were out of date
+    """
+    getShakeOptions `bind` (
+        opts => need(paths) if opts.shakeLint `isinstance` Nothing else _needed_check(
+            opts, [fileQ(path) for path in paths]
+        )
+    )
+
+
+def _needed_check(opts: ShakeOptions, keys: T.List[FileQ]) -> Action[Unit] =
+    liftAction(IO(() => [storedValue(opts, key) for key in keys])) `bind` (before => \apply(keys) `bind` (
+        after => maybe(\pure(()), throwAction, _first_change(opts, zip(keys, before, after)))
+    ))
+
+
+def _first_change(opts: ShakeOptions, files: (FileQ; Maybe[FileA]; FileR)$[]) -> Maybe[BaseException] =
+    next((
+        Just(errorStructured(
+            "Lint checking error - 'needed' file required rebuilding",
+            [("File", Just(key.path)), ("Error", Just("File change" if old `isinstance` Just else "File created"))],
+            "",
+        ))
+        for key, old, new in files
+        if new.answer `isinstance` Just
+        and (old `isinstance` Nothing or fileEqualValue(opts, old.x, new.answer.x) == NotEqual())
+    ), nothing)
+
+
+def want(paths: str[]) -> Rules[Unit] =
+    """
+    want :: [FilePath] -> Rules ()
+    -- what to build
+    """
+    action(need(paths)) if paths else \pure(())
+
+
+def resultHasChanged(path: str) -> Action[bool] =
+    """
+    resultHasChanged :: FilePath -> Action Bool
+    -- whether something else has changed a file since it was last built
+    """
+    getShakeOptions `bind` (opts => getDatabaseValue(fileQ(path)) `bind` (
+        result => liftAction(fileStoredValue(opts, fileQ(path))) |> fmap$(_differs$(opts, result `bind` _last_file))
+    ))
+
+
+def _last_file(result: T.Any) -> Maybe[FileA] = _file_result(_get_answer(result.store)).answer
+
+
+case def _differs:
+    type(opts: ShakeOptions, old: Maybe[FileA], new: Maybe[FileA]) -> bool
+    case(opts, Just(old), Just(new)) = fileEqualValue(opts, old, new) == NotEqual()
+    case(_, _, _) = True
+
+
+# For lint:
+
+
+def _track(tracker: T.List[FileQ] -> Action[Unit], paths: str[]) -> Action[Unit] =
+    getShakeOptions `bind` (
+        opts => tracker([fileQ(path) for path in paths if not matchesAny(opts.shakeLintIgnore, path)])
+    )
+
+
+def trackRead(paths: str[]) -> Action[Unit] =
+    """
+    trackRead :: [FilePath] -> Action ()
+    -- says that the rule has read files, so that lint can check that it
+    --  needs them
+    """
+    _track(lintTrackRead, paths)
+
+
+def trackWrite(paths: str[]) -> Action[Unit] =
+    """
+    trackWrite :: [FilePath] -> Action ()
+    -- says that the rule has written files, which lint doesn't let any
+    --  other rule use
+    """
+    _track(lintTrackWrite, paths)
+
+
+def trackAllow(patterns: FilePattern[]) -> Action[Unit] =
+    """
+    trackAllow :: [FilePattern] -> Action ()
+    -- lets the rule read and write files that match any of patterns
+    """
+    lintTrackAllow(key => key `isinstance` FileQ and matchesAny(patterns, key.path))
+
+
+def produces(paths: str[]) -> Action[Unit] =
+    """
+    produces :: [FilePath] -> Action ()
+    -- says that the rule makes files besides the one that it's for
+    """
+    producesChecked(paths) `seqM` trackWrite(paths)
+
+
+# Defining rules:
+
+
+def makeDirectories(paths: str$[]) -> IO[Unit] =
+    IO(() => consume(
+        _os.makedirs(directory, exist_ok=True) for directory in {_os.path.dirname(path) for path in paths} if directory
+    ) |> _ => ())
+
+
+def _file_rule(name: str, matches: str -> bool, act: str -> Action[T.Any]) -> Rules[Unit] =
+    addUserRule(FileRule(name, path => (
+        Just(ModeDirect(liftAction(makeDirectories([path])) `bind` (_ => act(path)))) if matches(path) else nothing
+    )))
+
+
+def fileForward(name: str, act: str -> Maybe[Action[Maybe[FileA]]]) -> Rules[Unit] =
+    """
+    fileForward :: String -> (FilePath -> Maybe (Action (Maybe FileA))) -> Rules ()
+    """
+    addUserRule(FileRule(name, act ..> fmap$(ModeForward)))
+
+
+def _phony_rule(name: str, act: str -> Maybe[Action[T.Any]]) -> Rules[Unit] =
+    addUserRule(FileRule(name, act ..> fmap$(ModePhony)))
+
+
+def _phony_named(name: str, shown: str, act: Action[T.Any]) -> Rules[Unit] =
+    addTarget(name) `seqM` _phony_rule(shown, path => Just(act) if path == toStandard(name) else nothing)
+
+
+def phony(name: str, act: Action[T.Any]) -> Rules[Unit] =
+    """
+    phony :: String -> Action () -> Rules ()
+    -- something to do that has a name, but doesn't make a file: it's done
+    --  once in every build that needs it
+    """
+    _phony_named(name, f"phony {name} at {ruleLocation()}", act)
+
+
+def (name: str) ~> (act: Action[T.Any]) -> Rules[Unit] =
+    """
+    (~>) :: String -> Action () -> Rules ()
+    -- phony
+    """
+    _phony_named(name, f"{name} ~> at {ruleLocation()}", act)
+
+
+def phonys(act: str -> Maybe[Action[T.Any]]) -> Rules[Unit] =
+    """
+    phonys :: (String -> Maybe (Action ())) -> Rules ()
+    -- phony, for any name for which act gives something to do
+    """
+    _phony_rule(f"phonys at {ruleLocation()}", act)
+
+
+def (pattern: FilePattern) %> (act: str -> Action[T.Any]) -> Rules[Unit] =
+    """
+    (%>) :: FilePattern -> (FilePath -> Action ()) -> Rules ()
+    -- how to make files that match pattern:
+    --  "*.o" %> (out => need([out -<.> "c"]) `seqM` cmd_("gcc -c -o", [out], [out -<.> "c"]))
+    """
+    rule if simple(pattern) else priority(0.5, rule) where:
+        rule = addTarget(pattern) `seqM` _file_rule(
+            f"{pattern} %> at {ruleLocation()}", (path => pattern ?== path), act
+        )
+
+
+def (patterns: FilePattern[]) |%> (act: str -> Action[T.Any]) -> Rules[Unit] =
+    """
+    (|%>) :: [FilePattern] -> (FilePath -> Action ()) -> Rules ()
+    -- how to make files that match any of patterns
+    """
+    mapM_(addTarget, patterns) `seqM` (
+        _file_rule(name, (. in names), act) if names else \pure(())
+    ) `seqM` (
+        priority(0.5, _file_rule(name, (path => matchesAny(others, path)), act)) if others else \pure(())
+    ) where:
+        simples, others = partition(simple, patterns)
+        names = frozenset(map(toStandard, simples))
+        name = f"{list(patterns)} |%> at {ruleLocation()}"
+
+
+def (test: str -> bool) ?> (act: str -> Action[T.Any]) -> Rules[Unit] =
+    """
+    (?>) :: (FilePath -> Bool) -> (FilePath -> Action ()) -> Rules ()
+    -- how to make files for which test is true
+    """
+    priority(0.5, _file_rule(f"?> at {ruleLocation()}", test, act))
+
+
+__all__ = [
+    "FileA",
+    "FileR",
+    "FileQ",
+    "fileQ",
+    "fileStoredValue",
+    "EqualCost",
+    "fileEqualValue",
+    "Answer",
+    "putFileA",
+    "getFileA",
+    "Mode",
+    "FileRule",
+    "defaultRuleFile",
+    "need",
+    "needHasChanged",
+    "needed",
+    "want",
+    "resultHasChanged",
+    "trackRead",
+    "trackWrite",
+    "trackAllow",
+    "produces",
+    "makeDirectories",
+    "fileForward",
+    "phony",
+    "phonys",
+    (~>).__name__,
+    (%>).__name__,
+    (|%>).__name__,
+    (?>).__name__,
+    "EqualCheap",
+    "EqualExpensive",
+    "NotEqual",
+    "AnswerPhony",
+    "AnswerDirect",
+    "AnswerForward",
+    "ModePhony",
+    "ModeDirect",
+    "ModeForward",
+]

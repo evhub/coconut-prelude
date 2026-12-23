@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc65066b4
+# __coconut_hash__ = 0x9eff8b04
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Text/Mustache/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Mustache.Parser: from the text of a mustache template to its syntax tree.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -361,7 +361,7 @@ def _set(**changes: T.Any) -> Parser[Unit]:  #108 (line in Coconut source)
     @_coconut_tco  #108 (line in Coconut source)
     def _coconut_lambda_0(s: MustacheState):  #108 (line in Coconut source)
         return _coconut_tail_call_of(s._replace)(**changes)  #108 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"MustacheState": lambda: MustacheState})  #108 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"MustacheState": lambda: MustacheState})  #108 (line in Coconut source)
 
 
 
@@ -376,7 +376,7 @@ def _push(text: str) -> Parser[Unit]:  #111 (line in Coconut source)
     @_coconut_tco  #111 (line in Coconut source)
     def _coconut_lambda_1(s: MustacheState):  #111 (line in Coconut source)
         return _coconut_tail_call_of(s._replace)(text=s.text + text)  #111 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"MustacheState": lambda: MustacheState})  #111 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"MustacheState": lambda: MustacheState})  #111 (line in Coconut source)
 
 
 
@@ -704,7 +704,7 @@ else:  #192 (line in Coconut source)
                 @_coconut_tco  #196 (line in Coconut source)
                 def _coconut_lambda_2(s: MustacheState):  #196 (line in Coconut source)
                     return _coconut_tail_call_of(_end_section)(name, s.section)  #196 (line in Coconut source)
-                if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"MustacheState": lambda: MustacheState})  #195 (line in Coconut source)
+                if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"MustacheState": lambda: MustacheState})  #195 (line in Coconut source)
 
 
 

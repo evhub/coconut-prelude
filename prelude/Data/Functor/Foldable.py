@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe89768a1
+# __coconut_hash__ = 0x27233578
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Data/Functor/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ A base functor's __fmap__ must call its function once on each child.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -638,7 +638,7 @@ def _unroll(  #143 (line in Coconut source)
         return _Hole(len(seeds) - 1)  #158 (line in Coconut source)
 
 # seeds grows as this runs, so it visits every seed
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole, None, {"T": lambda: T})  #154 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole, None, lambda: {"T": lambda: T})  #154 (line in Coconut source)
 
 
     layers = [fmap(hole, coalg(s)) for s in seeds]  #161 (line in Coconut source)
@@ -667,7 +667,7 @@ def _fold_table(layers: T.List[T.Any], combine: _coconut.typing.Callable[[int, T
     def fill(i: int) -> None:  #178 (line in Coconut source)
         results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)  #179 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill, None, {"int": lambda: int})  #178 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill, None, lambda: {"int": lambda: int})  #178 (line in Coconut source)
 
 
     (  #181 (line in Coconut source)

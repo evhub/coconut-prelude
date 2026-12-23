@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc962f87b
+# __coconut_hash__ = 0xd83aab33
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_stm_containers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -207,7 +207,7 @@ def test_focus_do() -> None:  #75 (line in Coconut source)
         return pure(found.x if (isinstance)(found, Just) else default)  #79 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pop_or, None, {"int": lambda: int, "F": lambda: F})  #76 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pop_or, None, lambda: {"int": lambda: int, "F": lambda: F})  #76 (line in Coconut source)
 
 
     assert [on(pop_or(0), x) for x in (Just(3), nothing)] == [(3, nothing), (0, nothing)]  #81 (line in Coconut source)
@@ -296,7 +296,7 @@ def test_list_t_do() -> None:  #144 (line in Coconut source)
         return pure((x, y))  #152 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairs, None, {"int": lambda: int, "ListT": lambda: ListT, "IO": lambda: IO, "_coconut": lambda: _coconut})  #147 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairs, None, lambda: {"int": lambda: int, "ListT": lambda: ListT, "IO": lambda: IO, "_coconut": lambda: _coconut})  #147 (line in Coconut source)
 
 
     assert listed(ListT.take(3, pairs(1000))) == [(1, 0), (2, 0), (2, 1)]  #154 (line in Coconut source)
@@ -397,14 +397,14 @@ def test_map_random(key: T.Any) -> None:  #219 (line in Coconut source)
         assert run(Map.lookup(key(k), m)) == Just(v)  #234 (line in Coconut source)
         return {**expected, k: v}  #235 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "int": lambda: int})  #223 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "int": lambda: int})  #223 (line in Coconut source)
 
 
     def check(expected: T.Any) -> bool:  #237 (line in Coconut source)
         assert dict(run(ListT.toList(Map.listT(m)))) == {key(k): v for k, v in expected.items()}  #238 (line in Coconut source)
         return True  #239 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"T": lambda: T, "bool": lambda: bool})  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #237 (line in Coconut source)
 
 
     assert all((check(expected) for expected in scan(step, range(600), {})))  #241 (line in Coconut source)
@@ -423,7 +423,7 @@ def test_waiting_for_a_key() -> None:  #244 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))(STM(lambda log: (unIO(modifyIORef(tries, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), log)), ((_coconut_op_U3e_U3e_U3e_U3d)(  #250 (line in Coconut source)
             Map.lookup("key", m), (lambda found: pure(found.x) if (isinstance)(found, Just) else retry))))  #251 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(waiting, None, {"T": lambda: T})  #249 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(waiting, None, lambda: {"T": lambda: T})  #249 (line in Coconut source)
 
 
     done = unIO(newEmptyMVar)  #254 (line in Coconut source)
@@ -513,7 +513,7 @@ def test_types() -> None:  #321 (line in Coconut source)
         return Map.size(accounts)  #326 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer, None, {"Map": lambda: Map, "str": lambda: str, "int": lambda: int, "STM": lambda: STM})  #322 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer, None, lambda: {"Map": lambda: Map, "str": lambda: str, "int": lambda: int, "STM": lambda: STM})  #322 (line in Coconut source)
 
 
     m = unIO(Map.newIO())  #328 (line in Coconut source)

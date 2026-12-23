@@ -1,0 +1,226 @@
+"""
+Development.Shake.Internal.Derived: helpers for rules.
+"""
+
+import filecmp as _filecmp
+import hashlib as _hashlib
+import os as _os
+import shutil as _shutil
+import tempfile as _tempfile
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit, Maybe, Just, nothing
+from prelude.Development.Shake.Internal.Action import actionBracket, getShakeOptions, putVerbose
+from prelude.Development.Shake.Internal.Core import Rules, getShakeOptionsRules
+from prelude.Development.Shake.Internal.Monad import Action, liftAction
+from prelude.Development.Shake.Internal.Options import ShakeOptions
+from prelude.Development.Shake.Internal.Rules.File import makeDirectories, need
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def _remove(path: str) -> None:
+    # (writing to a link would write to what it links to)
+    if _os.path.lexists(path):
+        _os.remove(path)
+
+
+def _write(path: str, text: str) -> (;):
+    _remove(path)
+    with open(path, "w", encoding="utf-8", newline="") as file:
+        file.write(text)
+    return ()
+
+
+def _copy(old: str, new: str) -> (;) = (_remove(new), _shutil.copy(old, new)) |> _ => ()
+
+
+def copyFile_(old: str, new: str) -> Action[Unit] =
+    """
+    copyFile' :: FilePath -> FilePath -> Action ()
+    -- needs old, and copies it to new
+    """
+    need([old]) `seqM` putVerbose(f"Copying from {old} to {new}") `seqM` liftAction(
+        makeDirectories([new]) `seqM` IO(() => _copy(old, new))
+    )
+
+
+def copyFileChanged(old: str, new: str) -> Action[Unit] =
+    """
+    copyFileChanged :: FilePath -> FilePath -> Action ()
+    -- copyFile', which leaves new alone if it's the same already
+    """
+    need([old]) `seqM` liftAction(IO(() => _os.path.isfile(new) and _filecmp.cmp(old, new, shallow=False))) `bind` (
+        same => \pure(()) if same else copyFile_(old, new)
+    )
+
+
+def readFile_(path: str) -> Action[str] =
+    """
+    readFile' :: FilePath -> Action String
+    -- needs a file, and reads it
+    """
+    need([path]).__bind__(_ => liftAction(IO(() => _read(path))))
+
+
+def readFileLines(path: str) -> Action[T.List[str]] =
+    """
+    readFileLines :: FilePath -> Action [String]
+    """
+    readFile_(path).__fmap__(.splitlines())
+
+
+def writeFile_(path: str, text: str) -> Action[Unit] =
+    """
+    writeFile' :: MonadIO m => FilePath -> String -> m ()
+    -- writes a file, whose directory is made if it isn't there
+    """
+    liftAction(makeDirectories([path]) `seqM` IO(() => _write(path, text)))
+
+
+def writeFileLines(path: str, lines_: str[]) -> Action[Unit] =
+    """
+    writeFileLines :: MonadIO m => FilePath -> [String] -> m ()
+    """
+    writeFile_(path, "".join(f"{line}\n" for line in lines_))
+
+
+def writeFileChangedIO(path: str, text: str) -> IO[Unit] =
+    """
+    writeFileChanged, in IO
+    """
+    makeDirectories([path]) `seqM` IO(
+        () => () if _os.path.isfile(path) and _read(path) == text else _write(path, text)
+    )
+
+
+def writeFileChanged(path: str, text: str) -> Action[Unit] =
+    """
+    writeFileChanged :: MonadIO m => FilePath -> String -> m ()
+    -- writeFile', which leaves the file alone if that's what is in it, so
+    --  that what depends on it doesn't have to be built again
+    """
+    liftAction(writeFileChangedIO(path, text))
+
+
+# Temporary files:
+
+
+def _temporary_file(directory: str?) -> str = _tempfile.mkstemp(prefix="extra-file-", dir=directory) |> (def ((handle, path)) => (
+    _os.close(handle), path
+)[1])
+
+
+def _temporary_directory(directory: str?) -> str = _tempfile.mkdtemp(prefix="extra-dir-", dir=directory)
+
+
+def _with_temporary[A](make: () -> str, remove: str -> None, act: str -> Action[A]) -> Action[A] =
+    actionBracket(IO(make), path => IO(() => remove(path)), act)
+
+
+_remove_directory: str -> None = _shutil.rmtree$(?, ignore_errors=True)
+
+
+def withTempFile[A](act: str -> Action[A]) -> Action[A] =
+    """
+    withTempFile :: (FilePath -> Action a) -> Action a
+    -- act, with a file that's removed afterwards
+    """
+    _with_temporary(() => _temporary_file(None), _remove, act)
+
+
+def withTempFileWithin[A](directory: str, act: str -> Action[A]) -> Action[A] =
+    """
+    withTempFileWithin :: FilePath -> (FilePath -> Action a) -> Action a
+    """
+    _with_temporary(() => _temporary_file(directory), _remove, act)
+
+
+def withTempDir[A](act: str -> Action[A]) -> Action[A] =
+    """
+    withTempDir :: (FilePath -> Action a) -> Action a
+    -- act, with a directory that's removed afterwards
+    """
+    _with_temporary(() => _temporary_directory(None), _remove_directory, act)
+
+
+def withTempDirWithin[A](directory: str, act: str -> Action[A]) -> Action[A] =
+    """
+    withTempDirWithin :: FilePath -> (FilePath -> Action a) -> Action a
+    """
+    _with_temporary(() => _temporary_directory(directory), _remove_directory, act)
+
+
+# Options:
+
+
+def _hash_files(paths: str[]) -> str:
+    hashed = _hashlib.blake2b(digest_size=16)
+    consume(map(path => hashed.update(_hash_file(path)), paths))
+    return f"hash-{hashed.hexdigest()}"
+
+
+def _hash_file(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return _hashlib.blake2b(file.read(), digest_size=16).digest()
+
+
+def getHashedShakeVersion(paths: str[]) -> IO[str] =
+    """
+    getHashedShakeVersion :: [FilePath] -> IO String
+    -- something to use as shakeVersion, so that everything is built again if
+    --  the files of the build system itself change
+    """
+    IO(() => _hash_files(paths))
+
+
+def _extra(tp: type, opts: ShakeOptions) -> Maybe[T.Any] =
+    next((Just(value) for value in opts.shakeExtra if type(value) is tp), nothing)
+
+
+def getShakeExtra[A](tp: type[A]) -> Action[Maybe[A]] =
+    """
+    getShakeExtra :: Typeable a => Action (Maybe a)
+    -- shakeExtra's value of type tp
+    """
+    getShakeOptions |> fmap$(_extra$(tp))
+
+
+def getShakeExtraRules[A](tp: type[A]) -> Rules[Maybe[A]] =
+    """
+    getShakeExtraRules :: Typeable a => Rules (Maybe a)
+    """
+    getShakeOptionsRules |> fmap$(_extra$(tp))
+
+
+def addShakeExtra(value: T.Any, extra: T.Any[]) -> T.Tuple[T.Any, ...] =
+    """
+    addShakeExtra :: Typeable a => a -> HashMap TypeRep Dynamic -> HashMap TypeRep Dynamic
+    -- extra, with value instead of any other value of its type
+    """
+    (*(other for other in extra if type(other) is not type(value)), value)
+
+
+__all__ = [
+    "copyFile_",
+    "copyFileChanged",
+    "readFile_",
+    "readFileLines",
+    "writeFile_",
+    "writeFileLines",
+    "writeFileChangedIO",
+    "writeFileChanged",
+    "withTempFile",
+    "withTempFileWithin",
+    "withTempDir",
+    "withTempDirWithin",
+    "getHashedShakeVersion",
+    "getShakeExtra",
+    "getShakeExtraRules",
+    "addShakeExtra",
+]

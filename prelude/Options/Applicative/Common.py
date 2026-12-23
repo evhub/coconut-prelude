@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbc30fc6d
+# __coconut_hash__ = 0xcdc15397
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Options/Applicative/Common.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the end evalParser reads the tree back, with defaults for what wasn't given.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -2195,7 +2195,7 @@ def _search_opt(env: Env, p: Parser, word: (_coconut.typing.Tuple[str, Maybe[str
             and ((isinstance)(o.optMain, OptionReader) or _coconut_where_val_0 == nothing or not _coconut_where_full_0.startswith("--")))  #321 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_accepts_0, None, {"Option": lambda: Option, "bool": lambda: bool})  #318 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_accepts_0, None, lambda: {"Option": lambda: Option, "bool": lambda: bool})  #318 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #325 (line in Coconut source)
@@ -2242,7 +2242,7 @@ def _search_arg(env: Env, p: Parser, arg: str) -> _Found:  #325 (line in Coconut
         return (isinstance)(o.optMain, ArgReader) or _coconut_where_name_1 in _command_names(o)  #332 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_accepts_1, None, {"Option": lambda: Option, "bool": lambda: bool})  #332 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_accepts_1, None, lambda: {"Option": lambda: Option, "bool": lambda: bool})  #332 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #335 (line in Coconut source)
@@ -2944,7 +2944,7 @@ def commandContext(parser_info: ParserInfo, name: str) -> T.Tuple[Context, ...]:
 
         return (Context(name, dict(_coconut_where_reader_0.commands)[name]),) if (isinstance)(_coconut_where_reader_0, CmdReader) else ()  #411 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_found_0, None, {"T": lambda: T, "Context": lambda: Context})  #410 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_found_0, None, lambda: {"T": lambda: T, "Context": lambda: Context})  #410 (line in Coconut source)
 
 
     return _coconut_tail_call_of((maybe))((), _coconut_where_found_0, _search_arg(_coconut_where_env_0, parser_info.infoParser, name))  #407 (line in Coconut source)

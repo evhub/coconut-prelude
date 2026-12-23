@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94a2d20f
+# __coconut_hash__ = 0x5f93eeb4
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -186,12 +186,12 @@ def or_builtin(builtin: _coconut_typevar_F_0) -> _coconut.typing.Callable[[T.Any
                 return _coconut_tail_call_of(func)(*args)  #78 (line in Coconut source)
             return _coconut_tail_call_of(T.cast(T.Any, builtin))(*args, **kwargs)  #78 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(dispatch, None, {"T": lambda: T})  #76 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(dispatch, None, lambda: {"T": lambda: T})  #76 (line in Coconut source)
 
 
         return dispatch  #80 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decorator, None, {"T": lambda: T})  #73 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decorator, None, lambda: {"T": lambda: T})  #73 (line in Coconut source)
 
 
     return _coconut_tail_call_of(T.cast)(T.Any, decorator)  #82 (line in Coconut source)
@@ -214,7 +214,7 @@ def with_arity(n: int) -> _coconut.typing.Callable[[_coconut_typevar_F_1], _coco
         func.__signature__ = _inspect.Signature(params)  # NOQA (only set once, when it's defined)  #93 (line in Coconut source)
         return func  #94 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decorator, None, {"T": lambda: T})  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decorator, None, lambda: {"T": lambda: T})  #91 (line in Coconut source)
 
 
     return _coconut_tail_call_of(T.cast)(T.Any, decorator)  #96 (line in Coconut source)
@@ -338,19 +338,19 @@ def _derive_ord(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.A
     def key(x: T.Any) -> (_coconut.typing.Tuple[int, T.Tuple[T.Any, ...]]):  #159 (line in Coconut source)
         return (index(type(x)), (tuple)(tuple.__iter__(x)))  #160 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(key, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(key, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int})  #159 (line in Coconut source)
 
 
     def same_family(x: T.Any, y: T.Any) -> bool:  #162 (line in Coconut source)
         return type(x) in constructors and type(y) in constructors  #163 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same_family, None, {"T": lambda: T, "bool": lambda: bool})  #162 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same_family, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #162 (line in Coconut source)
 
 
     def compare(op: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> _coconut.typing.Callable[[T.Any, T.Any], T.Any]:  #165 (line in Coconut source)
         return lambda x, y: op(key(x), key(y)) if same_family(x, y) else NotImplemented  #166 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare, None, {"_coconut": lambda: _coconut, "T": lambda: T, "bool": lambda: bool})  #165 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "bool": lambda: bool})  #165 (line in Coconut source)
 
 
     _set_attrs(constructors, __lt__=compare((_coconut.operator.lt)), __le__=compare((_coconut.operator.le)), __gt__=compare((_coconut.operator.gt)), __ge__=compare((_coconut.operator.ge)))  #168 (line in Coconut source)
@@ -369,7 +369,7 @@ def _derive_enum(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.
             raise ValueError("toEnum: bad argument " + repr(n) + " for " + repr(constructors))  #177 (line in Coconut source)
         return _coconut_tail_call_of(constructors[n])()  #178 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(to_enum, None, {"int": lambda: int, "T": lambda: T})  #175 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(to_enum, None, lambda: {"int": lambda: int, "T": lambda: T})  #175 (line in Coconut source)
 
 
     _set_attrs(  #180 (line in Coconut source)
@@ -487,7 +487,7 @@ def _derive_for_elements(name: str, method: str, base: _coconut.typing.Optional[
             from prelude.base.fields import shapes_of  #266 (line in Coconut source)
             return _coconut_tail_call_of(shapes_of)(con)  #267 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(shapes, None, {"T": lambda: T})  #265 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(shapes, None, lambda: {"T": lambda: T})  #265 (line in Coconut source)
 
 
         shapes_once = memoize(1)(shapes)  #269 (line in Coconut source)
@@ -497,12 +497,12 @@ def _derive_for_elements(name: str, method: str, base: _coconut.typing.Optional[
             from prelude.base.fields import derived  #272 (line in Coconut source)
             return _coconut_tail_call_of(derived(name, shapes_once))(self, *args)  #273 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(derived_method, None, {"T": lambda: T})  #271 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(derived_method, None, lambda: {"T": lambda: T})  #271 (line in Coconut source)
 
 
         _set_attr(con, method, derived_method)  #275 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive_one, None, {"T": lambda: T})  #264 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive_one, None, lambda: {"T": lambda: T})  #264 (line in Coconut source)
 
 
     consume(map(derive_one, constructors))  #277 (line in Coconut source)
@@ -564,7 +564,7 @@ def deriving(*classes: T.Any) -> _coconut.typing.Callable[..., None]:  #294 (lin
         base = types[0] if len(types) == 1 and not (hasattr)(types[0], "_fields") else None  #334 (line in Coconut source)
         consume((_derivers[name](base, constructors) for name in names))  #335 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, {"T": lambda: T})  #332 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, lambda: {"T": lambda: T})  #332 (line in Coconut source)
 
 
     return derive  #337 (line in Coconut source)

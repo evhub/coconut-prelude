@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2612d992
+# __coconut_hash__ = 0xaf863e63
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_transformers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -249,7 +249,7 @@ def test_transformer_do_notation() -> None:  #95 (line in Coconut source)
         return n  #103 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prog, None, {"T": lambda: T})  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prog, None, lambda: {"T": lambda: T})  #98 (line in Coconut source)
 
 
     assert unIO(runStateT(prog(), 1)) == (1, 11)  #105 (line in Coconut source)
@@ -283,7 +283,7 @@ def test_rws() -> None:  #109 (line in Coconut source)
         return s  #130 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_io, None, {"T": lambda: T})  #122 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_io, None, lambda: {"T": lambda: T})  #122 (line in Coconut source)
 
 
     assert unIO(runRWST(with_io(), 2, 5)) == (5, 7, "x20")  #132 (line in Coconut source)
@@ -317,7 +317,7 @@ def test_ContT() -> None:  #136 (line in Coconut source)
         return result  #159 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div, None, {"int": lambda: int, "T": lambda: T})  #156 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div, None, lambda: {"int": lambda: int, "T": lambda: T})  #156 (line in Coconut source)
 
 
     assert evalCont(safe_div(10, 2)) == 5  #161 (line in Coconut source)
@@ -329,7 +329,7 @@ def test_ContT() -> None:  #136 (line in Coconut source)
         return found  #167 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(find_first, None, {"T": lambda: T, "int": lambda: int})  #164 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(find_first, None, lambda: {"T": lambda: T, "int": lambda: int})  #164 (line in Coconut source)
 
 
     assert evalCont(find_first(lambda x: x > 2, [1, 2, 3, 4])) == Just(3)  #169 (line in Coconut source)
@@ -394,7 +394,7 @@ def test_MonadError() -> None:  #189 (line in Coconut source)
         return y * 2  #227 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, {"int": lambda: int, "T": lambda: T})  #224 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, lambda: {"int": lambda: int, "T": lambda: T})  #224 (line in Coconut source)
 
 
     assert runExcept(checked(2)) == Right(4)  #229 (line in Coconut source)
@@ -411,7 +411,7 @@ def test_MonadError() -> None:  #189 (line in Coconut source)
 
 # (the inner monad is only known once the result is resolved)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful, None, {"T": lambda: T})  #235 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful, None, lambda: {"T": lambda: T})  #235 (line in Coconut source)
 
 
     assert (asTypeOf)(runStateT(stateful(), 0), Right(0)) == Left("stop")  #242 (line in Coconut source)
@@ -443,7 +443,7 @@ def test_mtl_classes() -> None:  #247 (line in Coconut source)
 
 # the same code runs in State, StateT, and RWST
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counter, None, {"T": lambda: T})  #258 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counter, None, lambda: {"T": lambda: T})  #258 (line in Coconut source)
 
 
     assert St.runState(counter(), 1) == ("20", 20)  #267 (line in Coconut source)
@@ -460,7 +460,7 @@ def test_mtl_classes() -> None:  #247 (line in Coconut source)
         return n  #278 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(guarded, None, {"T": lambda: T})  #272 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(guarded, None, lambda: {"T": lambda: T})  #272 (line in Coconut source)
 
 
     assert St.runState(runExceptT(guarded()), 2) == (Right(2), 4)  #280 (line in Coconut source)
@@ -477,7 +477,7 @@ def test_mtl_classes() -> None:  #247 (line in Coconut source)
         return inner  #291 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(env_and_state, None, {"T": lambda: T})  #285 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(env_and_state, None, lambda: {"T": lambda: T})  #285 (line in Coconut source)
 
 
     assert Rd.runReader(runStateT(env_and_state(), 1), 5) == (210, 6)  #293 (line in Coconut source)
@@ -495,7 +495,7 @@ def test_mtl_classes() -> None:  #247 (line in Coconut source)
         return n  #305 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"T": lambda: T})  #300 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"T": lambda: T})  #300 (line in Coconut source)
 
 
     assert Wr.runWriter(runStateT(logged(), 1)) == ((1, 2), ["saw 1",])  #307 (line in Coconut source)
@@ -513,7 +513,7 @@ def test_mtl_classes() -> None:  #247 (line in Coconut source)
         return s  #319 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(rws_prog, None, {"T": lambda: T})  #313 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(rws_prog, None, lambda: {"T": lambda: T})  #313 (line in Coconut source)
 
 
     assert (asTypeOf)(RWST_.runRWST(rws_prog(), 3, 10), Id.Identity(None)) == Id.Identity((13, 13, [3,]))  #321 (line in Coconut source)
@@ -535,7 +535,7 @@ def test_do_blocks_that_start_with_plain_actions() -> None:  #324 (line in Cocon
         return pure(n)  #334 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counting, None, {"T": lambda: T})  #328 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counting, None, lambda: {"T": lambda: T})  #328 (line in Coconut source)
 
 
     @do  #336 (line in Coconut source)
@@ -546,7 +546,7 @@ def test_do_blocks_that_start_with_plain_actions() -> None:  #324 (line in Cocon
         return Reader.asks((_coconut_complex_partial(_coconut.operator.mul, {1: r}, 2, ())))  #341 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(asking, None, {"T": lambda: T})  #336 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(asking, None, lambda: {"T": lambda: T})  #336 (line in Coconut source)
 
 
     @do  #343 (line in Coconut source)
@@ -557,7 +557,7 @@ def test_do_blocks_that_start_with_plain_actions() -> None:  #324 (line in Cocon
         return pure(1)  #348 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(telling, None, {"T": lambda: T})  #343 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(telling, None, lambda: {"T": lambda: T})  #343 (line in Coconut source)
 
 
     assert unIO(runStateT(counting(), 1)) == (1, 20) and unIO(runReaderT(asking(), 3)) == 9  #350 (line in Coconut source)
@@ -573,7 +573,7 @@ def test_do_blocks_that_start_with_plain_actions() -> None:  #324 (line in Cocon
 
 # with the transformers either way around
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failing, None, {"int": lambda: int, "T": lambda: T})  #353 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failing, None, lambda: {"int": lambda: int, "T": lambda: T})  #353 (line in Coconut source)
 
 
     assert State.runState(runExceptT(failing(1)), 0) == (Left("too big"), 4)  #362 (line in Coconut source)
@@ -587,7 +587,7 @@ def test_do_blocks_that_start_with_plain_actions() -> None:  #324 (line in Cocon
         return State.get  #370 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(long, None, {"T": lambda: T})  #366 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(long, None, lambda: {"T": lambda: T})  #366 (line in Coconut source)
 
 
     assert unIO(runStateT(long(), 0))[0] == sum(range(5000))  #372 (line in Coconut source)

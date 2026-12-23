@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4175626
+# __coconut_hash__ = 0xb3bd7c66
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_quickcheck2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -139,7 +139,7 @@ def test_random_functions() -> None:  #28 (line in Coconut source)
     def prop_map(f: _coconut.typing.Callable[[int], int], g: _coconut.typing.Callable[[int], int], xs: list[int]) -> bool:  #29 (line in Coconut source)
         return [g(f(x)) for x in xs] == [g(y) for y in [f(x) for x in xs]]  #30 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_map, None, {"_coconut": lambda: _coconut, "int": lambda: int, "list": lambda: list, "bool": lambda: bool})  #29 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_map, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "list": lambda: list, "bool": lambda: bool})  #29 (line in Coconut source)
 
 
     assert Q.isSuccess(check(prop_map))  #32 (line in Coconut source)
@@ -147,7 +147,7 @@ def test_random_functions() -> None:  #28 (line in Coconut source)
     def prop_commute(f: Q.Fun[int, int], x: int) -> bool:  #34 (line in Coconut source)
         return f(x + 1) == f(x) + 1  #34 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_commute, None, {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #34 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_commute, None, lambda: {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #34 (line in Coconut source)
 
 
     failure = check(prop_commute)  #35 (line in Coconut source)
@@ -162,7 +162,7 @@ def test_random_functions_shrink() -> None:  #40 (line in Coconut source)
     def prop_constant(f: Q.Fun[str, int]) -> bool:  #41 (line in Coconut source)
         return f("banana") == f("monkey") or f("banana") == f("elephant")  #41 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_constant, None, {"Q": lambda: Q, "str": lambda: str, "int": lambda: int, "bool": lambda: bool})  #41 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_constant, None, lambda: {"Q": lambda: Q, "str": lambda: str, "int": lambda: int, "bool": lambda: bool})  #41 (line in Coconut source)
 
 
     failure = check(prop_constant)  #42 (line in Coconut source)
@@ -223,14 +223,14 @@ def test_modifiers() -> None:  #73 (line in Coconut source)
             return _coconut_tail_call_of(d.getASCIIString.isascii)()  #76 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_modifiers, None, {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #74 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_modifiers, None, lambda: {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #74 (line in Coconut source)
 
 
     assert Q.isSuccess(check(prop_modifiers))  #78 (line in Coconut source)
     def prop_blind(x: Q.Blind[int], y: Q.Fixed[int], z: Q.Large[int]) -> bool:  #79 (line in Coconut source)
         return False  #79 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_blind, None, {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #79 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_blind, None, lambda: {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #79 (line in Coconut source)
 
 
     assert check(prop_blind).failingTestCase[0] == "(*)"  #80 (line in Coconut source)
@@ -267,7 +267,7 @@ def test_expect_failure() -> None:  #101 (line in Coconut source)
     def prop_small(x: int) -> bool:  #102 (line in Coconut source)
         return x < 5  #102 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_small, None, {"int": lambda: int, "bool": lambda: bool})  #102 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_small, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #102 (line in Coconut source)
 
 
     assert Q.isSuccess(check(Q.expectFailure(prop_small)))  #103 (line in Coconut source)
@@ -282,7 +282,7 @@ def test_replay() -> None:  #108 (line in Coconut source)
     def prop_small(xs: list[int]) -> bool:  #109 (line in Coconut source)
         return sum(xs) < 100  #109 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_small, None, {"list": lambda: list, "int": lambda: int, "bool": lambda: bool})  #109 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_small, None, lambda: {"list": lambda: list, "int": lambda: int, "bool": lambda: bool})  #109 (line in Coconut source)
 
 
     failure = check(Q.noShrinking(prop_small))  #110 (line in Coconut source)
@@ -301,7 +301,7 @@ def test_discard_and_exceptions() -> None:  #117 (line in Coconut source)
             return _coconut_tail_call_of(Q.discard)()  #118 (line in Coconut source)
         return x >= 0  #118 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_discard, None, {"int": lambda: int, "bool": lambda: bool})  #118 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_discard, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #118 (line in Coconut source)
 
 
     assert Q.isSuccess(check(prop_discard))  #119 (line in Coconut source)
@@ -342,7 +342,7 @@ def test_tables() -> None:  #143 (line in Coconut source)
     def prop_table(xs: list[int]) -> Q.Property:  #144 (line in Coconut source)
         return _coconut_tail_call_of(Q.tabulate)("Signs", ["neg" if x < 0 else "pos" for x in xs], True)  #144 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_table, None, {"list": lambda: list, "int": lambda: int, "Q": lambda: Q})  #144 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_table, None, lambda: {"list": lambda: list, "int": lambda: int, "Q": lambda: Q})  #144 (line in Coconut source)
 
 
     result = check(prop_table)  #145 (line in Coconut source)
@@ -358,7 +358,7 @@ def test_coverage() -> None:  #150 (line in Coconut source)
     def prop_cover(x: int) -> Q.Property:  #151 (line in Coconut source)
         return _coconut_tail_call_of(Q.cover)(90, x > 0, "positive", True)  #151 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_cover, None, {"int": lambda: int, "Q": lambda: Q})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_cover, None, lambda: {"int": lambda: int, "Q": lambda: Q})  #151 (line in Coconut source)
 
 
     assert "% positive, but expected 90%" in check(prop_cover).output  #152 (line in Coconut source)
@@ -368,7 +368,7 @@ def test_coverage() -> None:  #150 (line in Coconut source)
     def prop_enough(x: int) -> Q.Property:  #155 (line in Coconut source)
         return _coconut_tail_call_of(Q.cover)(30, x > 0, "positive", True)  #155 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_enough, None, {"int": lambda: int, "Q": lambda: Q})  #155 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_enough, None, lambda: {"int": lambda: int, "Q": lambda: Q})  #155 (line in Coconut source)
 
 
     enough = check(Q.checkCoverage(prop_enough))  #156 (line in Coconut source)
@@ -378,7 +378,7 @@ def test_coverage() -> None:  #150 (line in Coconut source)
     def prop_coin(b: bool) -> Q.Property:  #159 (line in Coconut source)
         return _coconut_tail_call_of(Q.tabulate)("Coin", [str(b),], Q.coverTable("Coin", [("True", 40),], True))  #159 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_coin, None, {"bool": lambda: bool, "Q": lambda: Q})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_coin, None, lambda: {"bool": lambda: bool, "Q": lambda: Q})  #159 (line in Coconut source)
 
 
     assert Q.isSuccess(check(Q.checkCoverage(prop_coin)))  #160 (line in Coconut source)
@@ -402,7 +402,7 @@ def test_verbose_and_examples(capsys: T.Any) -> None:  #170 (line in Coconut sou
     def prop_size(xs: list[int]) -> Q.Property:  #171 (line in Coconut source)
         return _coconut_tail_call_of(Q.label)("long" if len(xs) > 2 else "short", True)  #171 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_size, None, {"list": lambda: list, "int": lambda: int, "Q": lambda: Q})  #171 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_size, None, lambda: {"list": lambda: list, "int": lambda: int, "Q": lambda: Q})  #171 (line in Coconut source)
 
 
     unIO(Q.verboseCheckWithResult(quiet, Q.once(prop_size)))  #172 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d33acfb
+# __coconut_hash__ = 0xd33f4f55
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Traced/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ placeholder with asTypeOf, rather than taking them apart directly.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -163,7 +163,7 @@ class Traced(_coconut_data_fields_Traced[_coconut_typevar_M_0, _coconut_typevar_
         @_coconut_tco  #34 (line in Coconut source)
         def _coconut_lambda_0(m2: _coconut_typevar_M_0):  #34 (line in Coconut source)
             return _coconut_tail_call_of(self.runTraced)(mappend(m, m2))  #34 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #34 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #34 (line in Coconut source)
 
 
 
@@ -174,7 +174,7 @@ class Traced(_coconut_data_fields_Traced[_coconut_typevar_M_0, _coconut_typevar_
         @_coconut_tco  #37 (line in Coconut source)
         def _coconut_lambda_1(m: _coconut_typevar_M_0):  #37 (line in Coconut source)
             return _coconut_tail_call_of(T.cast(T.Any, self.runTraced(m)))(other.runTraced(m))  #37 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #37 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #37 (line in Coconut source)
 
 
 
@@ -374,7 +374,7 @@ def listen(w: Traced[_coconut_typevar_M_4, _coconut_typevar_A_4]) -> Traced[_coc
     """  #106 (line in Coconut source)
     def _coconut_lambda_2(m: _coconut_typevar_M_4):  #107 (line in Coconut source)
         return (w.runTraced(m), m)  #107 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"_coconut_typevar_M_4": lambda: _coconut_typevar_M_4})  #107 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"_coconut_typevar_M_4": lambda: _coconut_typevar_M_4})  #107 (line in Coconut source)
 
 
 
@@ -394,7 +394,7 @@ def listens(func: _coconut.typing.Callable[[_coconut_typevar_M_5], _coconut_type
     """  #113 (line in Coconut source)
     def _coconut_lambda_3(m: _coconut_typevar_M_5):  #114 (line in Coconut source)
         return (w.runTraced(m), func(m))  #114 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"_coconut_typevar_M_5": lambda: _coconut_typevar_M_5})  #114 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"_coconut_typevar_M_5": lambda: _coconut_typevar_M_5})  #114 (line in Coconut source)
 
 
 

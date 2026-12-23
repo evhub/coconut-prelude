@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75beb0be
+# __coconut_hash__ = 0xb795ae98
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Control/Lens/Plated.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ __plate__(self, k). The functions ending in Of take any traversal instead.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -409,7 +409,7 @@ def transformOf(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], x: T.
         return _coconut_tail_call_of(_later)(lambda: (fmap)(func, applied(l, _coconut_where_go_0, y)))  #164 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"T": lambda: T})  #164 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"T": lambda: T})  #164 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_deeply)(_coconut_where_go_0, x)  #163 (line in Coconut source)
@@ -461,7 +461,7 @@ def rewriteOf(l: Setter, func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], 
     def _coconut_where_go_1(y: T.Any) -> T.Any:  #194 (line in Coconut source)
         return _coconut_tail_call_of((bind))(_later(lambda: applied(l, _coconut_where_go_1, y)), _coconut_where_again_0)  #195 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_1, None, {"T": lambda: T})  #195 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_1, None, lambda: {"T": lambda: T})  #195 (line in Coconut source)
 
 
     @_coconut_tco  #197 (line in Coconut source)
@@ -473,7 +473,7 @@ def rewriteOf(l: Setter, func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], 
             return _coconut_tail_call_of(_coconut_where_go_1)(_coconut_where_m_0.x)  #197 (line in Coconut source)
         return _coconut_tail_call_of(pure)(y)  #197 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_again_0, None, {"T": lambda: T})  #197 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_again_0, None, lambda: {"T": lambda: T})  #197 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_deeply)(_coconut_where_go_1, x)  #194 (line in Coconut source)
@@ -525,7 +525,7 @@ def paraOf(l: Fold, func: _coconut.typing.Callable[[T.Any, T.List[T.Any]], T.Any
         return _coconut_tail_call_of(_later)(lambda: (fmap)(_coconut_partial(func, y), traverse(_coconut_where_go_2, toListOf(l, y))))  #228 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_2, None, {"T": lambda: T})  #228 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_2, None, lambda: {"T": lambda: T})  #228 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_deeply)(_coconut_where_go_2, x)  #227 (line in Coconut source)

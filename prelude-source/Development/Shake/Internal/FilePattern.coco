@@ -1,0 +1,307 @@
+"""
+Development.Shake.Internal.FilePattern: patterns of file names, where * is any
+part of a name, and ** (or //) is any number of directories.
+
+    "*.c" ?== "main.c"
+    "src/**/*.c" ?== "src/a/b/main.c"
+    filePattern("**/*.c", "src/main.c") == Just(["src/", "main"])
+"""
+
+import functools as _functools
+import re as _re
+import typing as T
+
+from prelude.base.types import Maybe, Just, Nothing, nothing, error
+from prelude.Data.Either import partitionEithers
+from prelude.base.types import Either, Left, Right
+from prelude.Development.Shake.FilePath import isPathSeparator, toStandard, _on_windows
+
+
+operator ?==
+operator <//>
+
+
+#: type FilePattern = String
+type FilePattern = str
+
+
+union _Pat:
+    """What a part of a pattern, between separators, matches."""
+    # a part that's exactly this
+    data Lit(name: str)
+    # any part (*)
+    data Star()
+    # any number of parts (**), or at least one
+    data Skip()
+    data Skip1()
+    # a part with these before, between, and after things that can be anything
+    data Stars(before: str, between: T.Tuple[str, ...], after: str)
+
+
+def _parse_part(part: str) -> _Pat = match part.split("*"):
+    case [name] = Lit(name)
+    case ["", ""] = Star()
+    case [before, *between, after] = Stars(before, tuple(between), after)
+    case _ = Lit(part)
+
+
+case def _parse:
+    # after_part and after_slash are what came right before
+    type(after_part: bool, after_slash: bool, tokens: T.List[str]) -> T.Tuple[_Pat, ...]
+    case(_, after_slash, []) = (Lit(""),) if after_slash else ()
+    case(_, _, ["**"] + tokens) = (Skip(), *_parse(True, False, tokens))
+    case(False, _, ["//", "/"] + tokens) = (Skip1(), *_parse(False, True, tokens))
+    case(after_part, _, ["//"] + tokens) = (Skip(), *_parse(after_part, False, tokens))
+    case(True, _, ["/"] + tokens) = _parse(True, True, tokens)
+    case(False, _, ["/"] + tokens) = (Lit(""), *_parse(False, True, tokens))
+    case(_, _, [part] + tokens) = (_parse_part(part), *_parse(True, False, tokens))
+
+
+@_functools.lru_cache(maxsize=None)
+def _pattern(pattern: str) -> T.Tuple[_Pat, ...] = _parse(False, True, _re.findall("//|/|[^/]+", toStandard(pattern)))
+
+
+# Matching a pattern is up to a regular expression for a path with a separator
+#  after every part, which has a group for each thing that a pattern can extract:
+
+
+case def _part_regex:
+    type(pat: _Pat) -> str
+    case(Lit(".")) = "(?:\\./)?"
+    case(Lit(name)) = _re.escape(name) + "/"
+    case(Star()) = "([^/]*)/"
+    case(Skip()) = "((?:[^/]*/)*?)"
+    case(Skip1()) = "((?:[^/]*/)+?)"
+    case(Stars(before, between, after)) = "([^/]*?)".join(map(_re.escape, (before, *between, after))) + "/"
+
+
+@_functools.lru_cache(maxsize=None)
+def _regex(pattern: str) -> _re.Pattern[str] = (
+    _pattern(pattern)
+    |> map$(_part_regex)
+    |> "".join
+    |> _re.compile
+)
+
+
+def _is_relative_pattern(pattern: str) -> bool = pattern == "**" or toStandard(pattern[:3]) == "**/"
+
+
+def _is_relative(path: str) -> bool = not (path[:1] and isPathSeparator(path[0]) or _on_windows and path[1:2] == ":")
+
+
+def _match(pattern: str, path: str) -> _re.Match[str]? = (
+    None if _is_relative_pattern(pattern) and not _is_relative(path)
+    else _regex(pattern).fullmatch(toStandard(path) + "/")
+)
+
+
+def (pattern: str) ?== (path: str) -> bool =
+    """
+    (?==) :: FilePattern -> FilePath -> Bool
+    -- whether path matches pattern
+    """
+    _match(pattern, path) is not None
+
+
+def matchesAny(patterns: str$[], path: str) -> bool =
+    """
+    (?==*) :: [FilePattern] -> FilePath -> Bool
+    """
+    any(pattern ?== path for pattern in patterns)
+
+
+def filePattern(pattern: str, path: str) -> Maybe[T.List[str]] =
+    """
+    filePattern :: FilePattern -> FilePath -> Maybe [String]
+    -- what each * and ** in pattern stands for, if path matches
+    """
+    nothing if (found := _match(pattern, path)) is None else Just(list(found.groups()))
+
+
+def (a: str) <//> (b: str) -> str =
+    """
+    (<//>) :: FilePattern -> FilePattern -> FilePattern
+    -- b any number of directories under a
+    """
+    a.rstrip("/\\" if _on_windows else "/") + "//" + b.lstrip("/\\" if _on_windows else "/")
+
+
+case def _specials:
+    type(pat: _Pat) -> T.Tuple[_Pat, ...]
+    case(Lit(_)) = ()
+    case(Star()) = (Star(),)
+    case(Stars(_, between, _)) = (Star(),) * (len(between) + 1)
+    case(_) = (Skip(),)
+
+
+def _all_specials(pattern: str) -> T.Tuple[_Pat, ...] = (
+    _pattern(pattern)
+    |> map$(_specials)
+    |> flatten
+    |> tuple
+)
+
+
+def simple(pattern: str) -> bool =
+    """
+    simple :: FilePattern -> Bool
+    -- whether pattern is just the name of a file
+    """
+    "*" not in pattern and "//" not in toStandard(pattern)
+
+
+def compatible(patterns: str[]) -> bool =
+    """
+    compatible :: [FilePattern] -> Bool
+    -- whether all of patterns have the same *s and **s, in the same order
+    """
+    len(set(map(_all_specials, patterns))) <= 1
+
+
+def extract(pattern: str, path: str) -> T.List[str] =
+    """
+    extract :: FilePattern -> FilePath -> [String]
+    -- filePattern, for a path that has to match
+    """
+    filePattern(pattern, path) `orError` f"Pattern {pattern} does not match {path}"
+
+
+def orError[A](m: Maybe[A], msg: str) -> A = match m:
+    case Just(x) = x
+    case Nothing() = error(msg)
+
+
+case def _substitute:
+    # (what's left to put in, and the parts so far)
+    type(state: (T.List[str]; T.List[str]), pat: _Pat) -> (T.List[str]; T.List[str])
+    case((left, parts), Lit(name)) = (left, parts + [name])
+    case(([part] + left, parts), Star()) = (left, parts + [part])
+    case((names, parts), Stars(before, between, after) if len(names) > len(between)) =
+        (names[len(between) + 1 :], parts + [before + "".join(map((+), names, (*between, after)))])
+    case(([names] + left, parts), Skip()) = (left, parts + names.split("/")[:-1])
+    case(([names] + left, parts), Skip1()) = (left, parts + names.split("/")[:-1])
+    case(_, _) = error("Substitution failed: a pattern has more *s than there were matches")
+
+
+def substitute(names: T.List[str], pattern: str) -> str =
+    """
+    substitute :: [String] -> FilePattern -> FilePath
+    -- the opposite of extract
+    """
+    "/".join(parts) where:
+        _, parts = _pattern(pattern) |> reduce$(_substitute, ?, (names, []))
+
+
+# Finding all of the files that match some patterns, without looking in a
+#  directory that couldn't have any:
+
+
+data Walk(matching: T.List[str] -> (T.List[str]; T.List[(str; Walk)]), names: T.List[str]?):
+    """
+    data Walk
+    -- matching gives which of a directory's names are of files that match,
+    --  and where to go on; names has the only names it could give, if they're
+    --  known without looking at the directory
+    """
+
+
+case def _optimise:
+    type(pats: T.Tuple[_Pat, ...]) -> T.Tuple[_Pat, ...]
+    case((Skip(), Skip(), *pats)) = _optimise((Skip(), *pats))
+    case((Skip(), Star(), *pats)) = _optimise((Skip1(), *pats))
+    case((Star(), Skip(), *pats)) = _optimise((Skip1(), *pats))
+    case((pat, *pats)) = (pat, *_optimise(tuple(pats)))
+    case(()) = ()
+
+
+def _all_skips(pats: T.Tuple[_Pat, ...]) -> bool = all(pat == Skip() for pat in pats)
+
+
+case def _next_parts:
+    # (for a directory to go into: what its name is, and then what's under it)
+    type(pats: T.Tuple[_Pat, ...]) -> T.List[(_Pat; T.Tuple[_Pat, ...])]
+    case((Skip1(), *pats)) = [(Star(), (Skip(), *pats))]
+    case((Skip(), *pats)) = [(Star(), (Skip(), *pats))] + _next_parts(tuple(pats))
+    case((pat, *pats) if pats) = [(pat, tuple(pats))]
+    case(_) = []
+
+
+case def _last_part:
+    # (for a file: what its name is, if anything would do)
+    type(pats: T.Tuple[_Pat, ...]) -> T.List[_Pat]
+    case((Skip(), *pats) if not _all_skips(tuple(pats))) = _last_part(tuple(pats))
+    case((Skip() | Skip1(), *pats)) = [Star()] if _all_skips(tuple(pats)) else []
+    case((pat, *pats)) = [pat] if _all_skips(tuple(pats)) else []
+    case(()) = []
+
+
+case def _literal:
+    type(pat: _Pat) -> Either[_Pat, str]
+    case(Lit(name)) = Right(name)
+    case(pat) = Left(pat)
+
+
+@_functools.lru_cache(maxsize=None)
+def _matches_one(pat: _Pat, name: str) -> bool = _re.fullmatch(_part_regex(pat), name + "/") is not None
+
+
+def _walk(pats: T.Tuple[T.Tuple[_Pat, ...], ...]) -> Walk =
+    Walk(matching, None if patterns or next_patterns else names + [name for name in next_names if name not in names]) where:
+        last = (
+            pats
+            |> map$(_last_part)
+            |> flatten
+            |> dict.fromkeys
+            |> list
+        )
+        following = (
+            pats
+            |> map$(_next_parts)
+            |> flatten
+            |> list
+        )
+        patterns, names = partitionEithers(map(_literal, last))
+        next_patterns, next_names = partitionEithers(_literal(pat) for pat, _ in following)
+
+        def under(name: str) -> T.Tuple[T.Tuple[_Pat, ...], ...] =
+            dict.fromkeys(pats for pat, pats in following if _matches_one(pat, name)) |> tuple
+
+        def matching(present: T.List[str]) -> (T.List[str]; T.List[(str; Walk)]) = (
+            [name for name in present if any(_matches_one(pat, name) for pat in last)],
+            [(name, _walk(inside)) for name in present for inside in [under(name)] if inside],
+        )
+
+
+def walk(patterns: str$[]) -> (bool; Walk) =
+    """
+    walk :: [FilePattern] -> (Bool, Walk)
+    -- how to find the files that match any of patterns, and whether the
+    --  directory itself does
+    """
+    (any("" == pattern or pattern ?== "" for pattern in patterns), _walk(pats)) where:
+        pats = (
+            patterns
+            |> map$(pattern => tuple(pat for pat in _optimise(_pattern(pattern)) if pat != Lit(".")))
+            |> tuple
+        )
+
+
+__all__ = [
+    "matchesAny",
+    "filePattern",
+    "simple",
+    "compatible",
+    "extract",
+    "substitute",
+    "Walk",
+    "walk",
+    (?==).__name__,
+    (<//>).__name__,
+    "FilePattern",
+    "Lit",
+    "Star",
+    "Skip",
+    "Skip1",
+    "Stars",
+]

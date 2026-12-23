@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc6bf8690
+# __coconut_hash__ = 0xc3fadf07
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_unliftio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -258,7 +258,7 @@ def test_catching_only_sync():  #88 (line in Coconut source)
     @_coconut_tco  #92 (line in Coconut source)
     def _coconut_lambda_0(e: Exception1):  #92 (line in Coconut source)
         return _coconut_tail_call_of(pure)(e)  #92 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"Exception1": lambda: Exception1})  #92 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"Exception1": lambda: Exception1})  #92 (line in Coconut source)
 
 
 
@@ -267,7 +267,7 @@ def test_catching_only_sync():  #88 (line in Coconut source)
         @_coconut_tco  #93 (line in Coconut source)
         def _coconut_lambda_1(_: Exception2):  #93 (line in Coconut source)
             return _coconut_tail_call_of(pure)(1)  #93 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"Exception2": lambda: Exception2})  #93 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Exception2": lambda: Exception2})  #93 (line in Coconut source)
 
 
 
@@ -284,7 +284,7 @@ def test_catching_only_sync():  #88 (line in Coconut source)
             return _coconut_tail_call_of(Just)(e.args[0])  #99 (line in Coconut source)
         return nothing  #99 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first_arg, None, {"Exception1": lambda: Exception1})  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first_arg, None, lambda: {"Exception1": lambda: Exception1})  #99 (line in Coconut source)
 
 
     assert unIO(Safe.catchJust(first_arg, Safe.throwIO(Exception1("arg")), pure)) == "arg"  #100 (line in Coconut source)
@@ -293,14 +293,14 @@ def test_catching_only_sync():  #88 (line in Coconut source)
     @_coconut_tco  #103 (line in Coconut source)
     def _coconut_lambda_2(_: Exception1):  #103 (line in Coconut source)
         return _coconut_tail_call_of(pure)(1)  #103 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Exception1": lambda: Exception1})  #103 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Exception1": lambda: Exception1})  #103 (line in Coconut source)
 
 
 
     @_coconut_tco  #104 (line in Coconut source)
     def _coconut_lambda_3(_: Exception2):  #104 (line in Coconut source)
         return _coconut_tail_call_of(pure)(2)  #104 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"Exception2": lambda: Exception2})  #103 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Exception2": lambda: Exception2})  #103 (line in Coconut source)
 
 
 
@@ -463,7 +463,7 @@ def test_forking_in_a_reader():  #192 (line in Coconut source)
             (lambda xs: pure((first, second, inherited, both, winner, mapped, waited, unmasked, timed_out, xs, done))))  #211 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(forked, None, {"ReaderT": lambda: ReaderT, "int": lambda: int, "IO": lambda: IO, "object": lambda: object})  #193 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(forked, None, lambda: {"ReaderT": lambda: ReaderT, "int": lambda: int, "IO": lambda: IO, "object": lambda: object})  #193 (line in Coconut source)
 
 
     assert run_reader(forked()) == (11, 10, 10, (10, 20), Left(10), {"a": 11, "b": 12}, 10, 10, nothing, [1, 2], 13)  #214 (line in Coconut source)
@@ -570,7 +570,7 @@ def test_catching_async():  #302 (line in Coconut source)
         @_coconut_tco  #303 (line in Coconut source)
         def _coconut_lambda_5(e: BaseException):  #303 (line in Coconut source)
             return _coconut_tail_call_of(pure)(e)  #303 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"BaseException": lambda: BaseException})  #303 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"BaseException": lambda: BaseException})  #303 (line in Coconut source)
 
 
 
@@ -588,7 +588,7 @@ def test_catching_async():  #302 (line in Coconut source)
 def test_exception_functions():  #312 (line in Coconut source)
     def _coconut_lambda_6(_: Exception1):  #313 (line in Coconut source)
         return Exception2("converted")  #313 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"Exception1": lambda: Exception1})  #313 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"Exception1": lambda: Exception1})  #313 (line in Coconut source)
 
 
 

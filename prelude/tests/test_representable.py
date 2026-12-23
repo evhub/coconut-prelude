@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b1591d
+# __coconut_hash__ = 0xd02edef8
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_representable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -311,7 +311,7 @@ def test_streams() -> None:  #158 (line in Coconut source)
     def numbered(n: int) -> Cofree:  #160 (line in Coconut source)
         return _coconut_tail_call_of(Cofree.lazy)(n, lambda: V2(numbered(2 * n), numbered(2 * n + 1)))  #160 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered, None, {"int": lambda: int, "Cofree": lambda: Cofree})  #160 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered, None, lambda: {"int": lambda: int, "Cofree": lambda: Cofree})  #160 (line in Coconut source)
 
 
     tree = numbered(1)  #161 (line in Coconut source)
@@ -385,7 +385,7 @@ def test_co() -> None:  #208 (line in Coconut source)
         return pure((x, y))  #216 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(diagonal, None, {"Co": lambda: Co})  #212 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(diagonal, None, lambda: {"Co": lambda: Co})  #212 (line in Coconut source)
 
 
     assert diagonal() == Co(V2((1, 1), (2, 20)))  #218 (line in Coconut source)
@@ -426,7 +426,7 @@ def test_codensity() -> None:  #243 (line in Coconut source)
     def note(x: str) -> IO[Unit]:  #246 (line in Coconut source)
         return _coconut_tail_call_of(modifyIORef)(log, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))  #246 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, {"str": lambda: str, "IO": lambda: IO, "Unit": lambda: Unit})  #246 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, lambda: {"str": lambda: str, "IO": lambda: IO, "Unit": lambda: Unit})  #246 (line in Coconut source)
 
 
     @_coconut_tco  #248 (line in Coconut source)
@@ -434,7 +434,7 @@ def test_codensity() -> None:  #243 (line in Coconut source)
         return _coconut_tail_call_of(Codensity)(  #248 (line in Coconut source)
             lambda k: (after)((seq)(note("open " + name), k(name)), note("close " + name)))  #249 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(using, None, {"str": lambda: str, "Codensity": lambda: Codensity})  #248 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(using, None, lambda: {"str": lambda: str, "Codensity": lambda: Codensity})  #248 (line in Coconut source)
 
 
     @do  #252 (line in Coconut source)
@@ -444,7 +444,7 @@ def test_codensity() -> None:  #243 (line in Coconut source)
         return pure(a + b)  #256 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, {"Codensity": lambda: Codensity})  #252 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Codensity": lambda: Codensity})  #252 (line in Coconut source)
 
 
     assert unIO(lowerCodensity(both())) == "ab"  #258 (line in Coconut source)
@@ -479,7 +479,7 @@ def test_codensity_control() -> None:  #270 (line in Coconut source)
         return pure(x * 10)  #274 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(doubled, None, {"Codensity": lambda: Codensity})  #271 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(doubled, None, lambda: {"Codensity": lambda: Codensity})  #271 (line in Coconut source)
 
 
     assert ((asTypeOf)(lowerCodensity(reset(doubled())), [])) == [10, 20]  #276 (line in Coconut source)
@@ -525,7 +525,7 @@ def test_improve() -> None:  #285 (line in Coconut source)
     def say(text: str) -> Codensity:  #286 (line in Coconut source)
         return _coconut_tail_call_of(Codensity)(lambda k: liftF(Say(text, ())).__bind__(k))  #286 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(say, None, {"str": lambda: str, "Codensity": lambda: Codensity})  #286 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(say, None, lambda: {"str": lambda: str, "Codensity": lambda: Codensity})  #286 (line in Coconut source)
 
 
     many = reduce(lambda m, n: m.__bind__(lambda _: say(str(n))), range(50), say("start"))  #288 (line in Coconut source)
@@ -592,7 +592,7 @@ def test_free_coyoneda() -> None:  #331 (line in Coconut source)
     def answer(m: Coyoneda) -> Maybe:  #338 (line in Coconut source)
         return _coconut_tail_call_of(Just)(m.func(21))  #338 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(answer, None, {"Coyoneda": lambda: Coyoneda, "Maybe": lambda: Maybe})  #338 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(answer, None, lambda: {"Coyoneda": lambda: Coyoneda, "Maybe": lambda: Maybe})  #338 (line in Coconut source)
 
 
     assert foldFree(answer, twice()) == Just(42)  #340 (line in Coconut source)

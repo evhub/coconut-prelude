@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b25fb2f
+# __coconut_hash__ = 0xde776baa
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/ConsoleReporter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ terminal, as they come in.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -932,7 +932,7 @@ def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: 
     def styled(style: ConsoleFormat, text: str) -> IO[Unit]:  #265 (line in Coconut source)
         return _coconut_tail_call_of(withConsoleFormat)(colors, style, _write(text))  #265 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(styled, None, {"ConsoleFormat": lambda: ConsoleFormat, "str": lambda: str, "IO": lambda: IO, "Unit": lambda: Unit})  #265 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(styled, None, lambda: {"ConsoleFormat": lambda: ConsoleFormat, "str": lambda: str, "IO": lambda: IO, "Unit": lambda: Unit})  #265 (line in Coconut source)
 
 
     @_coconut_tco  #267 (line in Coconut source)
@@ -941,7 +941,7 @@ def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: 
             return _coconut_tail_call_of((seqM))((seqM)(_write(restart), styled(infoOkFormat, _progress_text(progress))), _flush)  #268 (line in Coconut source)
         return _coconut_tail_call_of(pure)(())  #270 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(print_progress, None, {"Progress": lambda: Progress, "IO": lambda: IO, "Unit": lambda: Unit})  #267 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(print_progress, None, lambda: {"Progress": lambda: Progress, "IO": lambda: IO, "Unit": lambda: Unit})  #267 (line in Coconut source)
 
 
     @do  #272 (line in Coconut source)
@@ -956,7 +956,7 @@ def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: 
         return _flush  #282 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(print_result, None, {"Result": lambda: Result, "IO": lambda: IO, "Unit": lambda: Unit})  #272 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(print_result, None, lambda: {"Result": lambda: Result, "IO": lambda: IO, "Unit": lambda: Unit})  #272 (line in Coconut source)
 
 
     return PrintTest(name, (seqM)(_write(title), _flush), print_progress, print_result)  #284 (line in Coconut source)
@@ -1553,7 +1553,7 @@ async def _report(  #479 (line in Coconut source)
         return pure(stats.statFailures == 0)  #491 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(finish, None, {"Time": lambda: Time, "IO": lambda: IO, "bool": lambda: bool})  #487 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(finish, None, lambda: {"Time": lambda: Time, "IO": lambda: IO, "bool": lambda: bool})  #487 (line in Coconut source)
 
 
     quiet = lookupOption(Quiet, options).isQuiet  #493 (line in Coconut source)

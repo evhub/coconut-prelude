@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xffecee0f
+# __coconut_hash__ = 0x42ebccf9
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -332,7 +332,7 @@ def test_scanning() -> None:  #148 (line in Coconut source)
             return nothing  #150 (line in Coconut source)
         return _coconut_tail_call_of(Just)(n + {"(": 1, ")": -1}.get(c, 0))  #150 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(depth, None, {"int": lambda: int, "str": lambda: str, "T": lambda: T})  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(depth, None, lambda: {"int": lambda: int, "str": lambda: str, "T": lambda: T})  #150 (line in Coconut source)
 
 
     assert ok((_coconut_op_U2a_U3e)(char("("), runScanner(1, depth)), "((a)b)c") == (("(a)b)", 0), "c")  #152 (line in Coconut source)
@@ -416,7 +416,7 @@ def test_word8s() -> None:  #215 (line in Coconut source)
         return W.take(size).__fmap__(lambda payload: (kind, payload))  #220 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packet, None, {"W": lambda: W, "_coconut": lambda: _coconut, "int": lambda: int, "bytes": lambda: bytes})  #216 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packet, None, lambda: {"W": lambda: W, "_coconut": lambda: _coconut, "int": lambda: int, "bytes": lambda: bytes})  #216 (line in Coconut source)
 
 
     assert W.parseOnly(packet(), b"\x01\x03abcd") == Right((1, b"abc"))  #222 (line in Coconut source)
@@ -452,7 +452,7 @@ def test_char8() -> None:  #245 (line in Coconut source)
         return C.endOfLine.__fmap__(const((name, value)))  #252 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(header, None, {"C": lambda: C, "_coconut": lambda: _coconut, "bytes": lambda: bytes})  #246 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(header, None, lambda: {"C": lambda: C, "_coconut": lambda: _coconut, "bytes": lambda: bytes})  #246 (line in Coconut source)
 
 
     headers = (_coconut_op_U3c_U2a)(C.many_(header()), C.endOfLine)  #254 (line in Coconut source)
@@ -538,7 +538,7 @@ def test_pieces_make_no_difference() -> None:  #307 (line in Coconut source)
 
         return _coconut_tail_call_of(all)((in_pieces(p, _coconut_where_s_0, abs(size) + 1) == feed(parse(p, _coconut_where_s_0), "") for p in parsers))  #325 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #324 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #324 (line in Coconut source)
 
 
     assert isSuccess(unIO(quickCheckResult(same)))  #328 (line in Coconut source)

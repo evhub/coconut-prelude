@@ -1,0 +1,1026 @@
+"""
+Development.Shake.Internal.Core: rules, and how a build decides which to run.
+
+Everything that can be built has a key, whose type says what kind of rule is
+for it (a FileQ for a file, an OracleQ for a question). Its result is kept
+with the keys that its rule needed, and when it changed. In the next build,
+it's enough to check those: if none has changed since, the result is still
+right.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO, unsafePerformIO
+from prelude.base.show import show
+from prelude.base.trampoline import Bind
+from prelude.base.types import Unit, Bool, Either, Left, Right, Maybe, Just, Nothing, nothing, either, maybe, error
+from prelude.GHC.Stack import _called_from, prettySrcLoc
+from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
+from prelude.Control.Monad.Trans.Resource import InternalState
+from prelude.Data.IORef import IORef, atomicModifyIORef, modifyIORef, newIORef, readIORef
+from prelude.Data.Maybe import fromMaybe, maybeToList
+from prelude.Development.Shake.Internal.Errors import (
+    ShakeException,
+    errorMultipleRulesMatch,
+    errorNoApply,
+    errorNoRuleToBuildType,
+    errorRuleDefinedMultipleTimes,
+    errorRuleRecursion,
+)
+from prelude.Development.Shake.Internal.Monad import (
+    Action,
+    capture,
+    runAction,
+    throwAction,
+    tryAction,
+    withEnv,
+    within,
+)
+from prelude.Development.Shake.Internal.Options import Error, ShakeOptions, Verbosity
+from prelude.Development.Shake.Internal.Pool import Pool, PoolException, PoolResume, PoolStart, addPool
+from prelude.Development.Shake.Internal.Storage import Record, Storage, writeRecord
+
+
+# Results:
+
+
+class RuleResult[A]:
+    """
+    type family RuleResult key
+    -- a base class of keys, and of oracles' questions, whose type parameter is
+    --  the type of the result: data GhcVersion() from RuleResult[str]
+    """
+
+
+union RunMode:
+    """
+    data RunMode = RunDependenciesSame | RunDependenciesChanged
+    -- whether anything that a rule needed the last time has changed since
+    """
+    data RunDependenciesSame()
+    data RunDependenciesChanged()
+
+
+union RunChanged:
+    """
+    data RunChanged
+    -- what a rule did: nothing, only changed what's kept, or ran again, with
+    --  the same result or another one
+    """
+    data ChangedNothing()
+    data ChangedStore()
+    data ChangedRecomputeSame()
+    data ChangedRecomputeDiff()
+
+
+data RunResult[A](runChanged: RunChanged, runStore: bytes, runValue: A):
+    """
+    data RunResult value
+    -- runStore is kept for the next build
+    """
+    def __fmap__[B](self, func: A -> B) -> RunResult[B] = RunResult(
+        self.runChanged, self.runStore, func(self.runValue)
+    )
+
+
+data Trace(traceMessage: str, traceStart: float, traceEnd: float):
+    """
+    data Trace
+    -- something that a rule did, from and until when (in seconds since the
+    --  build started)
+    """
+
+
+data Entry(number: int, key: T.Any, status: IORef[Status]):
+    """A key that has been needed. There's one for each key."""
+    def __eq__(self, other: T.Any) -> bool = self is other
+
+    def __hash__(self) -> int = id(self)
+
+
+data Result(
+    value: T.Any,
+    store: bytes,
+    built: int,
+    changed: int,
+    depends: T.Tuple[T.Tuple[Entry, ...], ...],
+    execution: float,
+    traces: T.Tuple[Trace, ...],
+):
+    """
+    What a rule gave: in which build it ran, in which one the value was last
+    different, and what it needed, as groups that were needed together.
+    """
+
+
+type Waiting = T.Tuple[Either[BaseException, Result] -> IO[Unit], ...]
+
+
+union Status:
+    """What's known about a key in this build."""
+    # it has never been built, or it was in an earlier build (so there's no value yet)
+    data Missing()
+    data Loaded(old: Result)
+    # it's being built or checked, and this is what goes on when it's done
+    data Running(waiting: Waiting, before: Result?)
+    data Ready(result: Result)
+    data Failed(error: BaseException, before: Result?)
+
+
+data BinaryOp(putOp: T.Any -> bytes, getOp: bytes -> T.Any):
+    """How keys are kept."""
+
+
+data BuiltinRule(
+    lint: (T.Any, T.Any) -> IO[Maybe[str]],
+    identity: (T.Any, T.Any) -> Maybe[bytes],
+    run: (T.Any, Maybe[bytes], RunMode) -> Action[RunResult[T.Any]],
+    binary: BinaryOp,
+    version: int,
+    location: str,
+):
+    """
+    data BuiltinRule
+    -- a kind of rule: what to do for a key, given what was kept of its last
+    --  result, whether a value is still right, and a value's identity (for
+    --  sharing results)
+    """
+
+
+# Defining rules:
+
+
+union UserRule:
+    """
+    data UserRule a
+    -- the rules of a type that were added, and how to choose among them
+    """
+    data One(rule: T.Any)
+    data Unordered(rules: T.Tuple[UserRule, ...])
+    data Priority(level: float, inside: UserRule)
+    data Alternative(inside: UserRule)
+    data Versioned(version: int, inside: UserRule)
+
+
+data Target(name: str, documentation: Maybe[str] = nothing)
+
+
+data SRules(
+    actions: T.Tuple[Action[T.Any], ...] = (),
+    builtinRules: frozendict[type, BuiltinRule] = frozendict(),
+    userRules: frozendict[type, T.Tuple[UserRule, ...]] = frozendict(),
+    targets: T.Tuple[Target, ...] = (),
+    helpSuffix: T.Tuple[str, ...] = (),
+):
+    """All of the rules."""
+
+
+data RulesEnv(opts: ShakeOptions, rules: IORef[SRules])
+
+
+#: type Rules a
+#: -- defines rules
+type Rules[A] = ReaderT[RulesEnv, IO, A]
+
+
+def _add_builtin(allow: bool, old: frozendict[type, BuiltinRule], new: frozendict[type, BuiltinRule]) -> frozendict:
+    twice = [] if allow else [tp for tp in new if tp in old]
+    if twice:
+        tp = twice[0]
+        raise errorRuleDefinedMultipleTimes(tp.__name__, [old[tp].location, new[tp].location])
+    return old | new
+
+
+def _joined(opts: ShakeOptions, a: SRules, b: SRules) -> SRules = SRules(
+    a.actions + b.actions,
+    _add_builtin(opts.shakeAllowRedefineRules, a.builtinRules, b.builtinRules) if b.builtinRules else a.builtinRules,
+    a.userRules | {tp: a.userRules.get(tp, ()) + rules for tp, rules in b.userRules.items()},
+    a.targets + b.targets,
+    a.helpSuffix + b.helpSuffix,
+)
+
+
+def newRules(rules: SRules) -> Rules[Unit] =
+    ReaderT(env => modifyIORef(env.rules, old => _joined(env.opts, old, rules)))
+
+
+def modifyRulesScoped[A](func: SRules -> SRules, rules: Rules[A]) -> Rules[A] =
+    """rules, with everything that they add changed by func."""
+    ReaderT(env => newIORef(SRules()) `bind` (added => rules.__local__(e => e._replace(rules=added)).action(env) `bind` (
+        x => readIORef(added) `bind` (
+            new => modifyIORef(env.rules, old => _joined(env.opts, old, func(new)))
+        ) `seqM` pure(x)
+    )))
+
+
+def runRules(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[SRules] =
+    """
+    runRules :: ShakeOptions -> Rules () -> IO (SRules [])
+    """
+    newIORef(SRules()) `bind` (ref => runReaderT(rules, RulesEnv(opts, ref)) `seqM` readIORef(ref))
+
+
+#: getShakeOptionsRules :: Rules ShakeOptions
+getShakeOptionsRules: Rules[ShakeOptions] = asks(.opts)
+
+
+def ruleLocation() -> str = maybe("<unknown>", prettySrcLoc, _called_from("prelude.Development.Shake"))
+
+
+def addBuiltinRuleEx(
+    tp: type,
+    binary: BinaryOp,
+    lint: (T.Any, T.Any) -> IO[Maybe[str]],
+    identity: (T.Any, T.Any) -> Maybe[bytes],
+    run: (T.Any, Maybe[bytes], RunMode) -> Action[RunResult[T.Any]],
+) -> Rules[Unit] =
+    """
+    addBuiltinRuleEx :: (RuleResult key ~ value, ...) => BuiltinLint key value -> BuiltinIdentity key value -> BuiltinRun key value -> Rules ()
+    -- addBuiltinRule, given how to keep keys of type tp
+    """
+    addBuiltinRuleAt(ruleLocation(), tp, binary, lint, identity, run)
+
+
+def addBuiltinRuleAt(
+    location: str,
+    tp: type,
+    binary: BinaryOp,
+    lint: (T.Any, T.Any) -> IO[Maybe[str]],
+    identity: (T.Any, T.Any) -> Maybe[bytes],
+    run: (T.Any, Maybe[bytes], RunMode) -> Action[RunResult[T.Any]],
+) -> Rules[Unit] =
+    """addBuiltinRuleEx, for a rule that something else defines."""
+    newRules(SRules(builtinRules=frozendict({tp: BuiltinRule(lint, identity, run, binary, 0, location)})))
+
+
+def noLint(key: T.Any, value: T.Any) -> IO[Maybe[str]] =
+    """
+    noLint :: BuiltinLint key value
+    """
+    pure(nothing)
+
+
+def noIdentity(key: T.Any, value: T.Any) -> Maybe[bytes] =
+    """
+    noIdentity :: BuiltinIdentity key value
+    """
+    nothing
+
+
+def addUserRule(rule: T.Any) -> Rules[Unit] =
+    """
+    addUserRule :: Typeable a => a -> Rules ()
+    """
+    newRules(SRules(userRules=frozendict({type(rule): (One(rule),)})))
+
+
+def _wrapping(wrap: UserRule -> UserRule, rules: SRules) -> SRules = rules._replace(
+    userRules=frozendict({tp: (wrap(Unordered(inside)),) for tp, inside in rules.userRules.items()})
+)
+
+
+def priority[A](level: float, rules: Rules[A]) -> Rules[A] =
+    """
+    priority :: Double -> Rules a -> Rules a
+    -- when more than one rule matches, the ones with the greatest priority
+    --  count. It's 1 by default, and 0.5 for patterns that aren't just names.
+    """
+    modifyRulesScoped(_wrapping$(Priority$(level)), rules)
+
+
+def alternatives[A](rules: Rules[A]) -> Rules[A] =
+    """
+    alternatives :: Rules a -> Rules a
+    -- when more than one of rules matches, the first counts
+    """
+    modifyRulesScoped(_wrapping$(Alternative), rules)
+
+
+def versioned[A](version: int, rules: Rules[A]) -> Rules[A] =
+    """
+    versioned :: Int -> Rules a -> Rules a
+    -- changing the version is a way to run rules again after changing what
+    --  they do
+    """
+    modifyRulesScoped((new => _wrapping(Versioned$(version), new)._replace(builtinRules=frozendict({
+        tp: rule._replace(version=version) for tp, rule in new.builtinRules.items()
+    }))), rules)
+
+
+def action(act: Action[T.Any]) -> Rules[Unit] =
+    """
+    action :: Action a -> Rules ()
+    -- something to do in every build
+    """
+    newRules(SRules(actions=(act,)))
+
+
+def withoutActions[A](rules: Rules[A]) -> Rules[A] =
+    """
+    withoutActions :: Rules a -> Rules a
+    -- rules without what they want (or any other action)
+    """
+    modifyRulesScoped(._replace(actions=()), rules)
+
+
+def addTarget(name: str) -> Rules[Unit] =
+    """
+    addTarget :: String -> Rules ()
+    -- adds a name to the targets that --help lists
+    """
+    newRules(SRules(targets=(Target(name),)))
+
+
+def withTargetDocs(docs: str, rules: Rules[Unit]) -> Rules[Unit] =
+    """
+    withTargetDocs :: String -> Rules () -> Rules ()
+    -- says what the targets in rules are, for --help
+    """
+    modifyRulesScoped(new => new._replace(targets=tuple(
+        Target(target.name, Just(maybe(docs, ident, target.documentation))) for target in new.targets
+    )), rules)
+
+
+def withoutTargets[A](rules: Rules[A]) -> Rules[A] =
+    """
+    withoutTargets :: Rules a -> Rules a
+    """
+    modifyRulesScoped(._replace(targets=()), rules)
+
+
+def addHelpSuffix(text: str) -> Rules[Unit] =
+    """
+    addHelpSuffix :: String -> Rules ()
+    -- a line for the end of --help
+    """
+    newRules(SRules(helpSuffix=(text,)))
+
+
+case def _matches:
+    # (each match with its priority and its version, and the rule itself)
+    type(test: T.Any -> Maybe[T.Any], version: int, level: Maybe[float], rule: UserRule) -> T.List[T.Any]
+    case(test, version, level, One(rule)) =
+        [(fromMaybe(1.0, level), version, rule, x) for x in maybeToList(test(rule))]
+    case(test, version, level, Unordered(rules)) =
+        [found for rule in rules for found in _matches(test, version, level, rule)]
+    case(test, version, level, Priority(own, inside)) = _matches(test, version, Just(fromMaybe(own, level)), inside)
+    case(test, version, level, Alternative(inside)) = _matches(test, version, level, inside)[:1]
+    case(test, _, level, Versioned(version, inside)) = _matches(test, version, level, inside)
+
+
+case def _is_versioned:
+    type(rule: UserRule) -> bool
+    case(Versioned(version, inside)) = version != 0 or _is_versioned(inside)
+    case(Unordered(rules)) = any(map(_is_versioned, rules))
+    case(Priority(_, inside) | Alternative(inside)) = _is_versioned(inside)
+    case(One(_)) = False
+
+
+data UserRules[A](matches: T.List[(int; A)], versioned: bool, problem: BaseException):
+    """What the rules that match a key give, with their versions, and an exception for if that isn't just one."""
+
+    def isVersion(self, version: int) -> bool =
+        """Whether something that was made by a rule with this version is still right."""
+        (version == 0 and not (self.versioned and self.matches)) or [version] == [v for v, _ in self.matches]
+
+
+def getUserRules[A](tp: type, key: T.Any, name: T.Any -> str, test: T.Any -> Maybe[A]) -> Action[UserRules[A]] =
+    """
+    getUserRuleInternal :: (ShakeValue key, Typeable a) => key -> (a -> Maybe String) -> (a -> Maybe b) -> Action (Maybe Ver, [(Int, b)], SomeException)
+    -- the rules of type tp with the greatest priority for which test gives
+    --  something
+    """
+    getEnv `bind` (env => \pure(_best_rules(env.shared.rules.userRules.get(tp, ()), key, name, test)))
+
+
+def _best_rules(
+    rules: T.Tuple[UserRule, ...], key: T.Any, name: T.Any -> str, test: T.Any -> Maybe[T.Any]
+) -> UserRules =
+    UserRules(
+        [(version, x) for _, version, _, x in best],
+        any(map(_is_versioned, rules)),
+        errorMultipleRulesMatch(type(key).__name__, showKey(key), [Just(name(rule)) for _, _, rule, _ in best]),
+    ) where:
+        found = _matches(test, 0, nothing, Unordered(rules))
+        level = max((found_level for found_level, _, _, _ in found), default=1.0)
+        best = [match_ for match_ in found if match_[0] == level]
+
+
+def getUserRuleList[A](tp: type, test: T.Any -> Maybe[A]) -> Action[T.List[(int; A)]] =
+    """
+    getUserRuleList :: Typeable a => (a -> Maybe b) -> Action [(Int, b)]
+    -- what the rules of type tp give, with their versions
+    """
+    getUserRules(tp, (), (_ => ""), test) |> fmap$(.matches)
+
+
+def getUserRuleMaybe[A](tp: type, key: T.Any, name: T.Any -> str, test: T.Any -> Maybe[A]) -> Action[Maybe[(int; A)]] =
+    """
+    getUserRuleMaybe :: (ShakeValue key, Typeable a) => key -> (a -> Maybe String) -> (a -> Maybe b) -> Action (Maybe (Int, b))
+    -- the one that matches, if any does; it's an error if more do
+    """
+    getUserRules(tp, key, name, test) `bind` (rules => _at_most_one(rules.problem, rules.matches))
+
+
+case def _at_most_one:
+    type(problem: BaseException, matches: T.List[(int; T.Any)]) -> Action[Maybe[(int; T.Any)]]
+    case(_, []) = \pure(nothing)
+    case(_, [found]) = \pure(Just(found))
+    case(problem, _) = throwAction(problem)
+
+
+def getUserRuleOne[A](tp: type, key: T.Any, name: T.Any -> str, test: T.Any -> Maybe[A]) -> Action[(int; A)] =
+    """
+    getUserRuleOne :: (ShakeValue key, Typeable a) => key -> (a -> Maybe String) -> (a -> Maybe b) -> Action (Int, b)
+    -- the one that matches; it's an error if none or more do
+    """
+    getUserRules(tp, key, name, test) `bind` (
+        rules => \pure(rules.matches[0]) if len(rules.matches) == 1 else throwAction(rules.problem)
+    )
+
+
+# The environment of an action:
+
+
+data Local(
+    # what has been needed so far, as a list whose first is the last
+    depends: T.Any = (),
+    # how long was spent on other rules
+    discount: float = 0.0,
+    traces: T.Tuple[Trace, ...] = (),
+    # for lint: what may be used, and what was
+    allows: T.Tuple[T.Any -> bool, ...] = (),
+    reads: T.Tuple[T.Any, ...] = (),
+    writes: T.Tuple[T.Any, ...] = (),
+    # the files that a rule says it makes besides its own, and whether to check
+    produces: T.Tuple[(bool; str), ...] = (),
+    # whether the result can be shared
+    history: bool = True,
+):
+    """What an action has done."""
+
+
+data Stack(entry: Entry, parent: Stack?):
+    """What's being built, and what for."""
+
+
+data Database(entries: T.Dict[T.Any, Entry], numbers: T.Iterator[int], kinds: T.Dict[type, int], storage: Storage):
+    """Every key that was ever needed."""
+
+
+data Global(
+    opts: ShakeOptions,
+    database: Database,
+    pool: Pool,
+    rules: SRules,
+    output: (Verbosity, str) -> IO[Unit],
+    diagnostic: (() -> str) -> IO[Unit],
+    # seconds since the start
+    time: () -> float,
+    # what to do after each rule, what to do when everything is done, and
+    #  what to do even if something fails
+    finished: T.Any -> Action[Unit],
+    after: IORef[T.Tuple[IO[T.Any], ...]],
+    absent: IORef[T.Tuple[(T.Any; T.Any), ...]],
+    cleanup: InternalState,
+    progress: IO[T.Any],
+    # the number of this build
+    step: int,
+    oneShot: bool,
+):
+    """What all of the actions in a build share."""
+
+
+data Env(
+    shared: Global,
+    stack: Stack?,
+    # of the kind of rule that's running
+    version: int,
+    verbosity: Verbosity,
+    # why nothing can be needed now, if so
+    blocked: Maybe[str],
+    local: IORef[Local],
+):
+    """The environment of an action."""
+
+
+#: getEnv :: Action Env
+getEnv: Action[Env] = withEnv(\pure)
+
+
+def getLocal[A](func: Local -> A) -> Action[A] = withEnv(env => readIORef(env.local) |> fmap$(func))
+
+
+def modifyLocal(func: Local -> Local) -> Action[Unit] = withEnv(env => modifyIORef(env.local, func))
+
+
+def addDiscount(seconds: float) -> Action[Unit] =
+    modifyLocal(local => local._replace(discount=local.discount + seconds))
+
+
+def newLocal(env: Env) -> Env =
+    # (every action has its own, so nothing else can see it being made)
+    env._replace(local=unsafePerformIO(newIORef(Local())))
+
+
+def mergeLocals(root: Local, others: Local[]) -> Local =
+    """root, after what others did, all at the same time."""
+    root._replace(
+        depends=reduce((rest, group) => (group, rest), groups, root.depends),
+        discount=root.discount + sum(map(.discount, others)),
+        traces=root.traces + tuple(flatten(map(.traces, others))),
+        allows=root.allows + tuple(flatten(map(.allows, others))),
+        reads=root.reads + tuple(flatten(map(.reads, others))),
+        writes=root.writes + tuple(flatten(map(.writes, others))),
+        produces=root.produces + tuple(flatten(map(.produces, others))),
+        history=root.history and all(map(.history, others)),
+    ) where:
+        # (the first things that each of them needed were needed together, and so on)
+        groups = zip_longest(*map(.depends ..> _in_order, others), fillvalue=()) |> map$(flatten ..> tuple)
+
+
+def flattenDepends(depends: T.Any) -> T.Tuple[T.Tuple[Entry, ...], ...] =
+    """The groups in order, without anything that was in an earlier one."""
+    tuple(group for group in map(_unseen$(set()), _in_order(depends)) if group)
+
+
+def _in_order(depends: T.Any) -> T.List[T.Tuple[Entry, ...]] =
+    (
+        unfold((rest => (rest[0], rest[1]) if rest else None), depends)
+        |> list
+        |> .[::-1]
+    )
+
+
+def _unseen(seen: T.Set[Entry], group: T.Tuple[Entry, ...]) -> T.Tuple[Entry, ...] =
+    tuple(entry for entry in group if entry not in seen and seen.add(entry) is None)
+
+
+# Errors:
+
+
+def showKey(key: T.Any) -> str = show(key)
+
+
+def _above(stack: Stack?) -> Entry$[] = unfold((s => (s.entry, s.parent) if s is not None else None), stack)
+
+
+def topKey(env: Env) -> Maybe[T.Any] =
+    """The key that's being built, unless it's an action of the rules themselves."""
+    nothing if env.stack is None else Just(env.stack.entry.key)
+
+
+def exceptionStack(stack: Stack?, exc: BaseException) -> ShakeException =
+    """
+    exceptionStack :: Stack -> SomeException -> ShakeException
+    """
+    exc if exc `isinstance` ShakeException else ShakeException(
+        keys[-1] if keys else "<unknown>",
+        [f"* Depends on: {key}" for key in keys] + (["* Raised the exception:"] if keys else []),
+        exc,
+    ) where:
+        keys = [showKey(entry.key) for entry in _above(stack)][::-1]
+
+
+# Building. Whatever first needs a key builds it, on the pool's thread that it's
+#  on, and anything else that needs it then goes on when it's done:
+
+
+def entryOf(database: Database, key: T.Any) -> Entry =
+    # (if two threads get here at once, setdefault gives both of them the same one)
+    database.entries.get(key) or database.entries.setdefault(
+        key, Entry(next(database.numbers), key, unsafePerformIO(newIORef(Missing())))
+    )
+
+
+def statusOf(entry: Entry) -> Status = unsafePerformIO(readIORef(entry.status))
+
+
+case def _claim:
+    # (anything that's waiting for the result adds itself with _wait)
+    type(status: Status) -> (Status; Status)
+    case(Loaded(old) as s) = (Running((), old), s)
+    case(Missing() as s) = (Running((), None), s)
+    case(s) = (s, s)
+
+
+def _demand(entry: Entry) -> Action[Either[BaseException, Result]] =
+    """The result of entry's key, which this builds or checks if nothing has yet."""
+    withEnv(_ => atomicModifyIORef(entry.status, _claim)) `bind` _claimed$(entry)
+
+
+case def _claimed:
+    type(entry: Entry, before: Status) -> Action[Either[BaseException, Result]]
+    case(_, Ready(result)) = \pure(Right(result))
+    case(_, Failed(exc, _)) = \pure(Left(exc))
+    case(entry, Loaded(old)) = _build(entry, old)
+    case(entry, Missing()) = _build(entry, None)
+    case(entry, Running(_, _)) = getEnv `bind` (env =>
+        \pure(Left(_recursion(env, entry))) if any(above is entry for above in _above(env.stack))
+        else capture(_wait$(entry))
+    )
+
+
+def _recursion(env: Env, entry: Entry) -> BaseException =
+    exceptionStack(Stack(entry, env.stack), errorRuleRecursion(type(entry.key).__name__, showKey(entry.key)))
+
+
+def _wait(entry: Entry, env: Env, resume: Either[BaseException, T.Any] -> IO[Unit]) -> IO[Unit] =
+    atomicModifyIORef(entry.status, _waiting$(
+        result => addPool(PoolResume if result else PoolException, env.shared.pool, resume(Right(result)))
+    )) `bind` ident
+
+
+case def _waiting:
+    type(go_on: Either[BaseException, Result] -> IO[Unit], status: Status) -> (Status; IO[Unit])
+    case(go_on, Running(waiting, before)) = (Running((*waiting, go_on), before), \pure(()))
+    # (it has been finished since)
+    case(go_on, Ready(result) as s) = (s, go_on(Right(result)))
+    case(go_on, Failed(exc, _) as s) = (s, go_on(Left(exc)))
+    case(_, s) = error(f"Internal error: waiting for something that nothing is building ({s})")
+
+
+def _build(entry: Entry, old: Result?) -> Action[Either[BaseException, Result]] =
+    tryAction(within(
+        (env => newLocal(env)._replace(
+            stack=Stack(entry, env.stack), verbosity=env.shared.opts.shakeVerbosity, blocked=nothing
+        )),
+        _mode(old) `bind` _run_rule$(entry, old),
+    )) `bind` (outcome => withEnv(_finish$(entry, old, outcome)))
+
+
+def shakeException(shared: Global, stack: Stack?, exc: BaseException) -> IO[ShakeException] =
+    """
+    shakeException :: Global -> Stack -> SomeException -> IO ShakeException
+    -- says what went wrong now if the build goes on
+    """
+    (
+        shared.output(Error(), f"{wrapped}\nContinuing due to staunch mode")
+        if shared.opts.shakeStaunch and shared.opts.shakeVerbosity >= Error() and wrapped is not exc else \pure(())
+    ) |> fmap$(_ => wrapped) where:
+        wrapped = exceptionStack(stack, exc)
+
+
+def _finish(entry: Entry, old: Result?, outcome: Either[BaseException, Result], env: Env) -> IO[Either] =
+    either((exc => shakeException(env.shared, Stack(entry, env.stack), exc) |> fmap$(Left)), Right ..> \pure, outcome) `bind` (
+        result => env.shared.diagnostic(() => _described_result(env.shared, entry, result)) `seqM` _settle(
+            entry, result, either(Failed$(?, None if env.shared.oneShot else old), Ready, result)
+        )
+    )
+
+
+def _settle(entry: Entry, result: Either[BaseException, Result], done: Status) -> IO[Either] =
+    atomicModifyIORef(entry.status, status => (done, T.cast(T.Any, status).waiting)) `bind` (
+        waiting => mapM_((go_on => go_on(result)), waiting)
+    ) `seqM` \pure(result)
+
+
+case def _described_result:
+    type(shared: Global, entry: Entry, result: Either[BaseException, Result]) -> str
+    case(_, entry, Left(_)) = f"Running -> Failed, {showKey(entry.key)}"
+    case(shared, entry, Right(result)) = f"Running -> Ready, {showKey(entry.key)}\n    = {show(result.value)} {how}" where:
+        how = (
+            "(changed)" if result.changed == shared.step
+            else "(unchanged)" if result.built == shared.step
+            else "(didn't run)"
+        )
+
+
+def _mode(old: Result?) -> Action[RunMode] =
+    (
+        \pure(RunDependenciesChanged()) if old is None
+        else _any_changed(old.built, iter(old.depends)) |> fmap$(
+            changed => RunDependenciesChanged() if changed else RunDependenciesSame()
+        )
+    )
+
+
+def _any_changed(since: int, groups: T.Iterator[T.Tuple[Entry, ...]]) -> Action[Bool] =
+    (
+        # (whatever the rule needed later might depend on what it got earlier, so this goes in order)
+        \pure(False) if (group := next(groups, None)) is None
+        else demandAll(group, _is_newer$(since), False) `bind` (
+            found => \pure(True) if found `isinstance` Just else _any_changed(since, groups)
+        )
+    )
+
+
+case def _is_newer:
+    type(since: int, result: Either[BaseException, Result]) -> bool
+    case(since, Right(result)) = result.changed > since
+    case(_, Left(_)) = True
+
+
+def ruleFor(rules: SRules, key: T.Any) -> BuiltinRule:
+    if (rule := rules.builtinRules.get(type(key))) is None:
+        raise errorNoRuleToBuildType(type(key).__name__, showKey(key))
+    return rule
+
+
+def _run_rule(entry: Entry, old: Result?, mode: RunMode) -> Action[Result] = getEnv `bind` (
+    env => _running(entry, old, mode, ruleFor(env.shared.rules, entry.key), env.shared.time())
+)
+
+
+def _running(entry: Entry, old: Result?, mode: RunMode, rule: BuiltinRule, start: float) -> Action[Result] = within(
+    ._replace(version=rule.version),
+    rule.run(entry.key, nothing if old is None else Just(old.store), mode) `bind` (
+        result => _after_rule(entry.key, result.runChanged) `seqM` withEnv(_record$(entry, old, rule, start, result))
+    ),
+)
+
+
+case def _after_rule:
+    type(key: T.Any, changed: RunChanged) -> Action[Unit]
+    case(key, ChangedRecomputeSame() | ChangedRecomputeDiff()) = getEnv `bind` (env => env.shared.finished(key))
+    case(_, _) = \pure(())
+
+
+def _record(
+    entry: Entry, old: Result?, rule: BuiltinRule, start: float, run: RunResult[T.Any], env: Env
+) -> IO[Result] =
+    readIORef(env.local) |> fmap$(_result$(old, start, run, env)) |> fmap$(
+        result => ident(result, side_effect=_keep$(env.shared.database, entry, rule))
+        if run.runChanged != ChangedNothing()
+        else result
+    )
+
+
+def _result(old: Result?, start: float, run: RunResult[T.Any], env: Env, local: Local) -> Result =
+    (
+        old._replace(value=run.runValue, store=run.runStore)
+        if old is not None and run.runChanged `isinstance` (ChangedNothing, ChangedStore) else Result(
+            run.runValue,
+            run.runStore,
+            env.shared.step,
+            old.changed if old is not None and run.runChanged == ChangedRecomputeSame() else env.shared.step,
+            flattenDepends(local.depends),
+            env.shared.time() - start - local.discount,
+            local.traces,
+        )
+    )
+
+
+def _keep(database: Database, entry: Entry, rule: BuiltinRule, result: Result) -> Unit =
+    unIO(writeRecord(database.storage, Record(
+        entry.number,
+        database.kinds[type(entry.key)],
+        rule.binary.putOp(entry.key),
+        result.store,
+        result.built,
+        result.changed,
+        result.execution,
+        tuple(tuple(map(.number, group)) for group in result.depends),
+        tuple((t.traceMessage, t.traceStart, t.traceEnd) for t in result.traces),
+    )))
+
+
+# Building many things at once. Whatever thread is free takes the next one:
+
+
+data _Group(left: int, found: Maybe[T.Any], resume: Maybe[T.Any] -> IO[Unit]):
+    """How many haven't finished, and the first result that was looked for."""
+
+
+def demandAll(
+    entries: T.Tuple[Entry, ...], wanted: Either[BaseException, Result] -> bool, on_and_on: bool
+) -> Action[Maybe[Either[BaseException, Result]]] =
+    """
+    Builds all of entries, and gives the first result that's wanted (such as an
+    exception), if there is one; then, what hasn't been started is only built
+    if it should go on.
+    """
+    getEnv `bind` (
+        env => _demand_all(
+            env, [entry for entry in entries if not _settled(wanted, statusOf(entry))], wanted, on_and_on
+        )
+    )
+
+
+def _settled(wanted: Either[BaseException, Result] -> bool, status: Status) -> bool =
+    status `isinstance` Ready and not wanted(Right(status.result))
+
+
+case def _demand_all:
+    type(
+        env: Env, entries: T.List[Entry], wanted: Either[BaseException, Result] -> bool, on_and_on: bool
+    ) -> Action[Maybe[Either[BaseException, Result]]]
+    case(_, [], _, _) = \pure(nothing)
+    case(env, entries, wanted, on_and_on if len(entries) == 1) =
+        _one_by_one(iter(entries), wanted, on_and_on, nothing)
+    case(_, entries, wanted, on_and_on) = capture((env, resume) => newIORef(_Group(len(entries), nothing, (
+        found => addPool(
+            PoolException if found `isinstance` Just else PoolResume, env.shared.pool, resume(Right(found))
+        )
+    ))) `bind` (group => _share(env, _Shared(entries, _itertools.count(), wanted, on_and_on, group))))
+
+
+def _one_by_one(
+    entries: T.Iterator[Entry], wanted: Either[BaseException, Result] -> bool, on_and_on: bool, found: Maybe[T.Any]
+) -> Action[Maybe[T.Any]] =
+    (
+        \pure(found) if (found != nothing and not on_and_on) or (entry := next(entries, None)) is None
+        else _demand(entry) `bind` (
+            result => _one_by_one(
+                entries, wanted, on_and_on, Just(result) if found `isinstance` Nothing and wanted(result) else found
+            )
+        )
+    )
+
+
+data _Shared(
+    entries: T.List[Entry],
+    numbers: T.Iterator[int],
+    wanted: Either[BaseException, Result] -> bool,
+    on_and_on: bool,
+    group: IORef[_Group],
+):
+    """What the jobs that build a group take the next one from."""
+
+
+def _share(env: Env, shared: _Shared) -> IO[Unit] =
+    # (whichever thread takes this job adds it again, for any other that's free)
+    addPool(PoolStart, env.shared.pool, IO(() => next(shared.numbers)) `bind` (
+        i => \pure(()) if i >= len(shared.entries)
+        else (_share(env, shared) if i + 1 < len(shared.entries) else \pure(()))
+        `seqM` runAction(env, _build_next(shared, i), const(\pure(())))
+    ))
+
+
+def _build_next(shared: _Shared, i: int) -> Action[Unit] =
+    (
+        \pure(()) if i >= len(shared.entries)
+        else _demand(shared.entries[i]) `bind` (result => withEnv(
+            _ => atomicModifyIORef(shared.group, _found$(shared.wanted, result)) `bind` ident `seqM` readIORef(
+                shared.group
+            )
+        )) `bind` (
+            group => \pure(()) if group.found `isinstance` Just and not shared.on_and_on
+            else _build_next(shared, next(shared.numbers))
+        )
+    )
+
+
+case def _found:
+    type(wanted: Either[BaseException, Result] -> bool, result: Either[BaseException, Result], g: _Group) -> (_Group; IO[Unit])
+    case(_, _, _Group(left, Just(_), _) as g) = (g._replace(left=left - 1), \pure(()))
+    case(wanted, result, g if wanted(result)) = (
+        g._replace(left=g.left - 1, found=Just(result)), g.resume(Just(result))
+    )
+    case(_, _, g) = (g._replace(left=g.left - 1), g.resume(nothing) if g.left == 1 else \pure(()))
+
+
+# What rules use to need things:
+
+
+def timed[A](m: Action[A]) -> Action[A] =
+    """m, whose time doesn't count towards the rule that's running."""
+    getEnv.__bind__(env => _timed(m, env.shared.time, env.shared.time()))
+
+
+def _timed[A](m: Action[A], time: () -> float, start: float) -> Action[A] = Action(
+    Bind(m, x => addDiscount(time() - start) |> fmap$(_ => x))
+)
+
+
+def \apply(keys: T.Any$[]) -> Action[T.List[T.Any]] =
+    """
+    apply :: (RuleResult key ~ value, ShakeValue key, Typeable value) => [key] -> Action [value]
+    -- the results of keys, which are built at the same time if there are
+    --  enough threads
+    """
+    _apply(tuple(keys))
+
+
+case def _apply:
+    type(keys: T.Tuple[T.Any, ...]) -> Action[T.List[T.Any]]
+    case(()) = \pure([])
+    case(keys) = getEnv `bind` (env => _need_all(env, _entries(env, keys)))
+
+
+def _need_all(env: Env, entries: T.Tuple[Entry, ...]) -> Action[T.List[T.Any]] =
+    (
+        timed(demandAll(entries, (result => not result), env.shared.opts.shakeStaunch))
+        `bind` maybe$(\pure(()), either$(throwAction, _ => \pure(())))
+        `seqM` modifyLocal(local => local._replace(depends=(entries, local.depends)))
+        `seqM` withEnv(_ => IO(() => [T.cast(T.Any, statusOf(entry)).result.value for entry in entries]))
+    )
+
+
+def _entries(env: Env, keys: T.Tuple[T.Any, ...]) -> T.Tuple[Entry, ...]:
+    match Just(reason) in env.blocked:
+        raise errorNoApply(type(keys[0]).__name__, Just(showKey(keys[0])), reason)
+    return tuple(map(entryOf$(env.shared.database), keys))
+
+
+def apply1[A](key: RuleResult[A]) -> Action[A] =
+    """
+    apply1 :: (RuleResult key ~ value, ShakeValue key, Typeable value) => key -> Action value
+    """
+    \apply([key]) |> fmap$(.[0])
+
+
+def getDatabaseValue(key: T.Any) -> Action[Maybe[Result]] =
+    """
+    getDatabaseValue :: (RuleResult key ~ value, ShakeValue key, Typeable value) => key -> Action (Maybe (Result (Either ByteString value)))
+    -- the last result for key, without building it (its value is None if it's
+    --  from an earlier build)
+    """
+    withEnv(env => IO(
+        () => nothing if (entry := env.shared.database.entries.get(key)) is None else _last_result(statusOf(entry))
+    ))
+
+
+case def _last_result:
+    type(status: Status) -> Maybe[Result]
+    case(Ready(result)) = Just(result)
+    case(Loaded(old)) = Just(old)
+    case(Running(_, before) if before is not None) = Just(before)
+    case(_) = nothing
+
+
+__all__ = [
+    "RuleResult",
+    "RunMode",
+    "RunChanged",
+    "RunResult",
+    "Trace",
+    "Entry",
+    "Result",
+    "Status",
+    "BinaryOp",
+    "BuiltinRule",
+    "UserRule",
+    "Target",
+    "SRules",
+    "RulesEnv",
+    "newRules",
+    "modifyRulesScoped",
+    "runRules",
+    "getShakeOptionsRules",
+    "addBuiltinRuleEx",
+    "addBuiltinRuleAt",
+    "ruleLocation",
+    "noLint",
+    "noIdentity",
+    "addUserRule",
+    "priority",
+    "alternatives",
+    "versioned",
+    "action",
+    "withoutActions",
+    "addTarget",
+    "withTargetDocs",
+    "withoutTargets",
+    "addHelpSuffix",
+    "UserRules",
+    "getUserRules",
+    "getUserRuleList",
+    "getUserRuleMaybe",
+    "getUserRuleOne",
+    "Local",
+    "Stack",
+    "Database",
+    "Global",
+    "Env",
+    "getEnv",
+    "getLocal",
+    "modifyLocal",
+    "addDiscount",
+    "newLocal",
+    "mergeLocals",
+    "flattenDepends",
+    "showKey",
+    "topKey",
+    "exceptionStack",
+    "entryOf",
+    "statusOf",
+    "shakeException",
+    "ruleFor",
+    "demandAll",
+    "timed",
+    "apply",
+    "apply1",
+    "getDatabaseValue",
+    "Waiting",
+    "Rules",
+    "RunDependenciesSame",
+    "RunDependenciesChanged",
+    "ChangedNothing",
+    "ChangedStore",
+    "ChangedRecomputeSame",
+    "ChangedRecomputeDiff",
+    "Missing",
+    "Loaded",
+    "Running",
+    "Ready",
+    "Failed",
+    "One",
+    "Unordered",
+    "Priority",
+    "Alternative",
+    "Versioned",
+]

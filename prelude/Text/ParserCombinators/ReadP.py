@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x15fdf1c7
+# __coconut_hash__ = 0xd61d7a1a
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ shares its name with Control.Arrow's; import whichever you need.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -402,7 +402,7 @@ def leftChoice(p: ReadP, q: ReadP) -> ReadP:  #141 (line in Coconut source)
             return results  #149 (line in Coconut source)
         return _coconut_tail_call_of(q.run)(s, i)  #149 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"str": lambda: str, "int": lambda: int, "Results": lambda: Results})  #147 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"str": lambda: str, "int": lambda: int, "Results": lambda: Results})  #147 (line in Coconut source)
 
 
     return ReadP(run)  #151 (line in Coconut source)
@@ -544,7 +544,7 @@ def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: _coconut.typing.Un
 
     _coconut_recursive_func_0 = step  #236 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Results": lambda: Results})  #236 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Results": lambda: Results})  #236 (line in Coconut source)
 
 
     return _coconut_tail_call_of(step)([((), i),], 0, [])  #249 (line in Coconut source)
@@ -740,12 +740,12 @@ def manyTill(p: ReadP[_coconut_typevar_A_14], end: ReadP[T.Any]) -> ReadP[T.List
 
         _coconut_recursive_func_1 = step  #349 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Results": lambda: Results})  #349 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Results": lambda: Results})  #349 (line in Coconut source)
 
 
         return _coconut_tail_call_of(step)([((), i),], [])  #356 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"str": lambda: str, "int": lambda: int, "Results": lambda: Results})  #348 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"str": lambda: str, "int": lambda: int, "Results": lambda: Results})  #348 (line in Coconut source)
 
 
     return ReadP(run)  #358 (line in Coconut source)
@@ -789,7 +789,7 @@ def chainr1(p: ReadP[_coconut_typevar_A_16], op: ReadP[_coconut.typing.Callable[
             zip(reversed(funcs), reversed(values[:-1])),  #384 (line in Coconut source)
             values[-1])  #385 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(combine, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #377 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(combine, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #377 (line in Coconut source)
 
 
     return _coconut_tail_call_of(p.__bind__)(lambda x: rest.__fmap__(_coconut_partial(combine, x)))  #388 (line in Coconut source)

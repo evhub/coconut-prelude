@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52465292
+# __coconut_hash__ = 0x3367cfd9
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Emacs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -206,14 +206,14 @@ def rotatePaste(im: InsertMode) -> CmdM[InsertMode]:  #101 (line in Coconut sour
         def _coconut_lambda_0(_: InsertMode):  #109 (line in Coconut source)
             return _coconut_tail_call_of(loop)((*ring[1:], ring[0]))  #109 (line in Coconut source)
         if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #108 (line in Coconut source)
-            {"InsertMode": lambda: InsertMode})  #109 (line in Coconut source)
+            lambda: {"InsertMode": lambda: InsertMode})  #109 (line in Coconut source)
 
 
 
         return _coconut_tail_call_of(setState(insertGraphemes(ring[0], im)).__bind__)(try_(keyMap({  #108 (line in Coconut source)
             metaChar("y"): (_coconut_lambda_0)})))  #109 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, {"T": lambda: T, "Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM, "InsertMode": lambda: InsertMode})  #107 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"T": lambda: T, "Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM, "InsertMode": lambda: InsertMode})  #107 (line in Coconut source)
 
 
     return _coconut_tail_call_of(gets(((lambda _coconut_obj: _coconut_obj.killRing) if TYPE_CHECKING else _coconut.operator.attrgetter("killRing"))).__bind__)(lambda ring: loop(ring) if ring else Result(im))  #112 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89da147c
+# __coconut_hash__ = 0x29d2c20f
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -218,7 +218,7 @@ def test_recovering() -> None:  #80 (line in Coconut source)
         @_coconut_tco  #81 (line in Coconut source)
         def _coconut_lambda_0(_: ValueError):  #81 (line in Coconut source)
             return _coconut_tail_call_of(pure)(True)  #81 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"ValueError": lambda: ValueError})  #81 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"ValueError": lambda: ValueError})  #81 (line in Coconut source)
 
 
 
@@ -252,7 +252,7 @@ def test_a_thread_that_retries_forever_can_be_killed() -> None:  #94 (line in Co
         return takeMVar(done)  #107 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"IO": lambda: IO, "str": lambda: str})  #95 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "str": lambda: str})  #95 (line in Coconut source)
 
 
     assert unIO(go()) == "killed"  #109 (line in Coconut source)
@@ -286,7 +286,7 @@ def test_stepping() -> None:  #126 (line in Coconut source)
         @_coconut_tco  #127 (line in Coconut source)
         def _coconut_lambda_1(_: Exception):  #127 (line in Coconut source)
             return _coconut_tail_call_of(pure)(True)  #127 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"Exception": lambda: Exception})  #127 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Exception": lambda: Exception})  #127 (line in Coconut source)
 
 
 
@@ -304,7 +304,7 @@ def test_stepping() -> None:  #126 (line in Coconut source)
             (fine, failed, later, R.stepping(limitRetries(1), on_any, schedule, lambda _: throwIO(KeyError()), later)))  #137 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"IO": lambda: IO, "T": lambda: T})  #129 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #129 (line in Coconut source)
 
 
     fine, failed, later, last = unIO(go())  #140 (line in Coconut source)
@@ -326,7 +326,7 @@ def test_reports(capsys: T.Any) -> None:  #145 (line in Coconut source)
         @_coconut_tco  #154 (line in Coconut source)
         def _coconut_lambda_2(e: ValueError):  #154 (line in Coconut source)
             return _coconut_tail_call_of(pure)(str(e) != "bad")  #154 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"ValueError": lambda: ValueError})  #154 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"ValueError": lambda: ValueError})  #154 (line in Coconut source)
 
 
 
@@ -337,7 +337,7 @@ def test_reports(capsys: T.Any) -> None:  #145 (line in Coconut source)
         return readIORef(log)  #159 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #151 (line in Coconut source)
 
 
     assert unIO(go()) == ["[retry:0] Encountered oops. Retrying.", "[retry:1] Encountered bad. Crashing."]  #161 (line in Coconut source)

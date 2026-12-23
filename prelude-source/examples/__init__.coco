@@ -13,4 +13,5 @@ Complete programs that use the prelude:
 - todo: a to-do list, whose server and client are made from one API (Servant)
 - checks: a runner of checks (Tasty and others)
 - chat: a chat room (WebSockets, STM)
+- site: a build program that makes a website out of notes (Shake, Mustache)
 """

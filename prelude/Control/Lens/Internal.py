@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f568cdf
+# __coconut_hash__ = 0x5f3d701a
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../../prelude-source/Control/Lens/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes the focus's index too, and the ones that isos and prisms use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1169,7 +1169,7 @@ def onFoci(optic: Optic, choose: _coconut.typing.Callable[[_coconut.typing.Calla
             return _coconut_tail_call_of(pure)(s)  #281 (line in Coconut source)
         return _coconut_tail_call_of((fmap))(_coconut_partial(refill, optic, s), results)  #282 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"_coconut": lambda: _coconut, "T": lambda: T})  #277 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #277 (line in Coconut source)
 
 
     if (isinstance)(k, Indexed):  #285 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x14e3b9cc
+# __coconut_hash__ = 0xce4571e7
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_ad.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Numeric.AD, and the prelude's functions of numbers that it works through.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -286,7 +286,7 @@ def test_every_mode_agrees_with_differences(name: str, func: _coconut.typing.Cal
             and close(_coconut_where_nested_0, _coconut_where_curve_0, 1e-4) and close(_coconut_where_mixed_0, _coconut_where_curve_0, 1e-4) and close(_coconut_where_ddy_0, _coconut_where_nested_0) and  #135 (line in Coconut source)
             _coconut_where_value_0 == func(x) and _coconut_where_y_0 == func(x))  #136 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(right, None, {"float": lambda: float, "bool": lambda: bool})  #132 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(right, None, lambda: {"float": lambda: float, "bool": lambda: bool})  #132 (line in Coconut source)
 
 
     assert [x for x in places if not right(x)] == []  #146 (line in Coconut source)
@@ -753,7 +753,7 @@ def test_second_derivatives() -> None:  #194 (line in Coconut source)
     def func(xs: T.List[T.Any]) -> T.Any:  #195 (line in Coconut source)
         return xs[0] * xs[1]**2  #195 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(func, None, {"T": lambda: T})  #195 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(func, None, lambda: {"T": lambda: T})  #195 (line in Coconut source)
 
 
     assert hessian(func, [3, 2]) == [[0, 4], [4, 6]]  #196 (line in Coconut source)
@@ -770,7 +770,7 @@ def test_all_orders() -> None:  #203 (line in Coconut source)
     def func(xs: T.List[T.Any]) -> T.Any:  #204 (line in Coconut source)
         return xs[0]**3 * xs[1]  #204 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(func, None, {"T": lambda: T})  #204 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(func, None, lambda: {"T": lambda: T})  #204 (line in Coconut source)
 
 
     orders = grads(func, [2, 5])  #205 (line in Coconut source)
@@ -941,20 +941,20 @@ def test_descent() -> None:  #241 (line in Coconut source)
     def bowl(xs: T.List[T.Any]) -> T.Any:  #242 (line in Coconut source)
         return (xs[0] - 1)**2 + 2 * (xs[1] + 3)**2  #242 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(bowl, None, {"T": lambda: T})  #242 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(bowl, None, lambda: {"T": lambda: T})  #242 (line in Coconut source)
 
 
     def valley(xs: T.List[T.Any]) -> T.Any:  #243 (line in Coconut source)
         return (1 - xs[0])**2 + 100 * (xs[1] - xs[0]**2)**2  #243 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(valley, None, {"T": lambda: T})  #243 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(valley, None, lambda: {"T": lambda: T})  #243 (line in Coconut source)
 
 
     def near(xs: T.Any, ys: T.List[float], tolerance: float) -> bool:  #244 (line in Coconut source)
         return all(  #244 (line in Coconut source)
             map(lambda x, y: abs(x - y) < tolerance, xs, ys))  #245 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(near, None, {"T": lambda: T, "float": lambda: float, "bool": lambda: bool})  #244 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(near, None, lambda: {"T": lambda: T, "float": lambda: float, "bool": lambda: bool})  #244 (line in Coconut source)
 
 
     assert near(last(_coconut_iter_getitem(gradientDescent(bowl, [0.0, 0.0]), _coconut.slice(None, 200))), [1, -3], 1e-6)  #247 (line in Coconut source)
@@ -1013,7 +1013,7 @@ def test_constrained_descent() -> None:  #257 (line in Coconut source)
     def func(xs: T.List[T.Any]) -> T.Any:  #258 (line in Coconut source)
         return (xs[0] - 3)**2 + (xs[1] - 3)**2  #258 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(func, None, {"T": lambda: T})  #258 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(func, None, lambda: {"T": lambda: T})  #258 (line in Coconut source)
 
 
     @_coconut_match_params('1 _coconut_match_arg_0')  #259 (line in Coconut source)

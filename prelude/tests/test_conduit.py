@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf2e50f92
+# __coconut_hash__ = 0x13f75905
 
-# Compiled with Coconut version 3.4.0-post_dev25
+# Compiled with Coconut version 3.4.0-post_dev27
 # This file was compiled from ../../prelude-source/tests/test_conduit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_header_info = ('3.4.0-post_dev27', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -291,7 +291,7 @@ def test_resuming() -> None:  #133 (line in Coconut source)
         return pure((x, y, z))  #140 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, {"IO": lambda: IO, "T": lambda: T})  #134 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #134 (line in Coconut source)
 
 
     assert unIO(body()) == ([1, 2], Just(3), [0, 3, 4])  #142 (line in Coconut source)
@@ -310,7 +310,7 @@ def test_resuming() -> None:  #133 (line in Coconut source)
         return pure((x, y)) if False else ((_coconut_op_U3d_U24_U24_U2b_U2d)(rest2, sinkList)).__fmap__(lambda z: (x, y, z))  #156 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(within, None, {"ConduitT": lambda: ConduitT})  #152 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(within, None, lambda: {"ConduitT": lambda: ConduitT})  #152 (line in Coconut source)
 
 
     assert runConduitPure((_coconut_op_U2e_U7c)(yieldMany([1, 2, 3, 4]), within())) == (Just(2), Just(4), [6, 8])  #158 (line in Coconut source)
@@ -379,7 +379,7 @@ def test_exceptions() -> None:  #202 (line in Coconut source)
     @_coconut_tco  #205 (line in Coconut source)
     def _coconut_lambda_1(e: KeyError):  #205 (line in Coconut source)
         return _coconut_tail_call_of(yield_)("no")  #205 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"KeyError": lambda: KeyError})  #205 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"KeyError": lambda: KeyError})  #205 (line in Coconut source)
 
 
 
@@ -416,7 +416,7 @@ def test_transformers() -> None:  #224 (line in Coconut source)
         return yield_(s)  #229 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, {"Conduit": lambda: Conduit, "T": lambda: T})  #225 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"Conduit": lambda: Conduit, "T": lambda: T})  #225 (line in Coconut source)
 
 
     assert runConduitPure(fuseBoth(runStateC(5, (_coconut_op_U2a_U3e)(body(), body())), sinkList)) == (((), 7), [5, 6])  #231 (line in Coconut source)
@@ -462,7 +462,7 @@ def test_folds() -> None:  #265 (line in Coconut source)
         if x < 3:  #266 (line in Coconut source)
             return _coconut_tail_call_of(Right)(s + x)  #266 (line in Coconut source)
         return _coconut_tail_call_of(Left)(s)  #266 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"int": lambda: int})  #266 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"int": lambda: int})  #266 (line in Coconut source)
 
 
 
@@ -646,7 +646,7 @@ def test_files(tmp_path: T.Any, capsys: T.Any) -> None:  #418 (line in Coconut s
         return runConduit((_coconut_op_U2e_U7c)(sourceFile(name), sinkList)).__fmap__(lambda x: (name, x))  #440 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(temporary, None, {"ResourceT": lambda: ResourceT})  #437 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(temporary, None, lambda: {"ResourceT": lambda: ResourceT})  #437 (line in Coconut source)
 
 
     name, contents = unIO(runResourceT(temporary()))  #442 (line in Coconut source)
@@ -724,7 +724,7 @@ def test_chunking_laws() -> None:  #503 (line in Coconut source)
                 whole[i:i + abs(n) + 1] for i in range(0, len(whole), abs(n) + 1)]  #511 (line in Coconut source)
             and "".join(res(dropCE(n), text)[1]) == whole[max(n, 0):])  #513 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, {"T": lambda: T, "bool": lambda: bool, "int": lambda: int})  #504 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, lambda: {"T": lambda: T, "bool": lambda: bool, "int": lambda: int})  #504 (line in Coconut source)
 
 
     assert isSuccess(unIO(quickCheckResult(same)))  #516 (line in Coconut source)
