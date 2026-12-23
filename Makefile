@@ -1,6 +1,9 @@
 # target, --strict, and --pure come from [tool.coconut] in pyproject.toml
 COCONUT = coconut "prelude-source" prelude --jobs sys
 
+# Pyright needs more memory for all of the modules than Node's default limit
+export NODE_OPTIONS := --max-old-space-size=8192 $(NODE_OPTIONS)
+
 .PHONY: all
 all: test docs
 
