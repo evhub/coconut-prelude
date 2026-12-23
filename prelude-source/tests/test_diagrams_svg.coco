@@ -1,0 +1,169 @@
+"""
+Tests for Diagrams.Backend.SVG, and its programs.
+"""
+
+import typing as T
+
+import os
+import re as _re
+import sys
+
+import pytest
+
+from prelude import \fmap, Just, Left, nothing, operator <>
+from prelude.Data.Active import ui
+from prelude.Data.Either import fromRight
+from prelude.Diagrams.Backend.CmdLine import readHexColor
+from prelude.Diagrams.Backend.SVG import *  # NOQA
+from prelude.Diagrams.Backend.SVG.CmdLine import mainWith
+from prelude.Diagrams.Prelude import *  # NOQA
+from prelude.Diagrams.Prelude import operator |||
+from prelude.Diagrams.TwoD.Image import loadImageEmbBS
+from prelude.System.IO.Unsafe import unsafePerformIO
+
+
+def drawn(d: QDiagram, size: SizeSpec = mkWidth(100)) -> str =
+    str(renderDia(SVG(), SVGOptions(size, doctype=False), d))
+
+
+def inside_svg(d: QDiagram, size: SizeSpec = mkWidth(100)) -> str =
+    found("^<svg[^>]*>(.*)</svg>$", drawn(d, size))
+
+
+def found(pattern: str, s: str) -> str =
+    """The group in what matches a pattern."""
+    _re.findall(pattern, s, _re.DOTALL)[0]
+
+
+def test_document() -> None:
+    svg = drawn(square(2))
+    assert svg.startswith('<svg width="100" height="100"') and 'viewBox="0 0 100 100"' in svg
+    assert inside_svg(square(2) |> lwO$(1)) == (
+        '<path d="M 100,100 v -100 h -100 v 100 Z" fill="none" stroke-width="1"/>'
+    )
+    assert 'width="50" height="25"' in drawn(rect(4, 2), mkWidth(50)) and "<path" not in drawn(strutX(1))
+
+
+def test_styles() -> None:
+    assert 'fill="rgb(255,0,0)"' in drawn(circle(1) |> fc$(red)) and 'stroke="rgb(0,0,255)"' in drawn(
+        circle(1) |> lc$(blue)
+    )
+    # what's inside has its own colour
+    assert 'fill="rgb(255,0,0)"' in drawn(circle(1) |> fc$(red) |> fc$(blue)) and "0,0,255" not in drawn(
+        circle(1) |> fc$(red) |> fc$(blue)
+    )
+    assert 'stroke="none"' in drawn(circle(1) |> lw$(none))
+    assert 'opacity="0.5"' in drawn(circle(1) |> opacity$(0.5)) and 'fill-opacity="0.5"' in drawn(
+        circle(1) |> fcA$(red `withOpacity` 0.5)
+    )
+    assert 'stroke-dasharray="2,1"' in drawn(circle(1) |> dashingO$([2, 1], 0))
+    assert (
+        'stroke-linecap="round"' in drawn(circle(1) |> lineCap$(LineCapRound()))
+        and 'stroke-linejoin="bevel"' in drawn(square(1) |> lineJoin$(LineJoinBevel()))
+    )
+    assert 'fill-rule="evenodd"' in drawn(square(1) |> fc$(red) |> fillRule$(EvenOdd()))
+
+
+def test_line_widths() -> None:
+    # local widths grow with the picture, and the others don't
+    local_ = [found('stroke-width="([^"]*)"', drawn(circle(1) |> lwL$(0.1), mkWidth(w))) for w in (100, 200)]
+    output_ = [found('stroke-width="([^"]*)"', drawn(circle(1) |> lwO$(3), mkWidth(w))) for w in (100, 200)]
+    assert local_ == ["5", "10"] and output_ == ["3", "3"]
+
+
+def test_gradients() -> None:
+    stops = mkStops([(red, 0, 1), (yellow, 1, 0.5)])
+    linear = drawn(square(1) |> fillTexture$(mkLinearGradient(stops, p2(-0.5, 0), p2(0.5, 0), GradPad())))
+    assert "<linearGradient" in linear and linear.count("<stop") == 2 and 'stop-opacity="0.5"' in linear
+    name = found('<linearGradient[^>]* id="([^"]*)"', linear)
+    assert f'fill="url(#{name})"' in linear
+    radial = drawn(circle(1) |> fillTexture$(mkRadialGradient(stops, origin, 0, origin, 1, GradReflect())))
+    assert "<radialGradient" in radial and 'spreadMethod="reflect"' in radial
+
+
+def test_clipping_and_text() -> None:
+    clip = drawn(square(2) |> clipBy$(circle(1)))
+    assert "<clipPath" in clip and "clip-path=" in clip
+    words = drawn(square(2) <> (text("a < b") |> bold |> italic |> font$("Serif") |> fontSizeO$(12)))
+    assert "a &lt; b</text>" in words and 'font-weight="bold"' in words and 'font-style="italic"' in words
+    assert 'font-family="Serif"' in words and 'font-size="12' in words
+
+
+def test_annotations() -> None:
+    d = drawn(
+        circle(1)
+        |> svgId$("it")
+        |> svgClass$("round")
+        |> svgTitle$("A circle")
+        |> href$("https://example.com/")
+    )
+    assert (
+        'id="it"' in d
+        and 'class="round"' in d
+        and "A circle</title>" in d
+        and 'xlink:href="https://example.com/"' in d
+    )
+
+
+def test_images() -> None:
+    picture = raster((x, y) => red if x == y else blue, 4, 3)
+    assert (picture.width, picture.height) == (4, 3) and (width(image(picture)), height(image(picture))) == (4, 3)
+    svg = drawn(image(picture))
+    assert "<image" in svg and "data:image/png;base64," in svg
+    contents = T.cast(T.Any, picture.image).contents
+    loaded = fromRight(picture, loadImageEmbBS(contents))
+    assert (loaded.width, loaded.height) == (4, 3)
+    assert loadImageEmbBS(b"nonsense") `isinstance` Left
+    assert 'xlink:href="cat.jpg"' in drawn(image(uncheckedImageRef("cat.jpg", 10, 10)))
+
+
+def test_files(tmp_path: T.Any) -> None:
+    path = tmp_path / "d.svg"
+    unsafePerformIO(renderSVG(str(path), mkWidth(50), circle(1)))
+    contents = path.read_text()
+    assert contents.startswith("<?xml") and contents.endswith("</svg>")
+    unsafePerformIO(renderPretty(str(path), mkWidth(50), circle(1) ||| circle(2)))
+    assert len(path.read_text().splitlines()) > len(contents.splitlines())
+
+
+def test_colours_from_text() -> None:
+    assert [\fmap(colorToSRGBA, readHexColor(s)) for s in ("#f00", "0xff0000ff", "ff0000")] == [Just((1, 0, 0, 1))] * 3
+    assert \fmap(.alpha, readHexColor("#0000")) == Just(0) and readHexColor("#12") == nothing == readHexColor("#12345")
+    assert readHexColor("red") == nothing
+
+
+def squares(n: int, colour: Colour = red, label: str = "") -> QDiagram = hcat([square(1)] * n) |> fc$(colour)
+
+
+def turning(side: float) -> Animation = \fmap(t => square(side) |> rotateBy$(t), ui)
+
+
+@pytest.fixture
+def program(monkeypatch: T.Any, capsys: T.Any, tmp_path: T.Any) -> (T.Any, str) -> str:
+    """Runs a program with arguments, in a directory of its own."""
+
+    def run(d: T.Any, args: str) -> str:
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(sys, "argv", ["draw", *args.split()])
+        unsafePerformIO(mainWith(d))
+        return capsys.readouterr().out
+
+    return run
+
+
+def test_programs(program: T.Any) -> None:
+    assert program(circle(1), "") == "No output file given.\n" and "png" in program(circle(1), "-o c.png")
+    program(circle(1), "-o c.svg -w 30 -h 40")
+    assert '<svg width="30" height="40"' in open("c.svg").read()
+    program(squares, "-o s.svg 2 blue")
+    assert open("s.svg").read().count("rgb(0,0,255)") == 2
+    program(turning, "-o t.svg -f 10 2.5")
+    assert sorted(name for name in os.listdir() if name[0] == "t") == [f"t{i:02}.svg" for i in range(1, 12)]
+
+
+def test_several_diagrams(program: T.Any) -> None:
+    ds = {"one": circle(1), "two": square(1)}
+    assert program(ds, "--list") == "Available diagrams:\n  one two\n"
+    assert program(ds, "").startswith("No diagram selected.") and program(ds, "-S three") == "Unknown diagram: three\n"
+    program(list(ds.items()), "-S two -o two.svg")
+    assert "Z" in open("two.svg").read()

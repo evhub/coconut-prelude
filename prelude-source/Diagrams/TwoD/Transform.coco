@@ -1,0 +1,305 @@
+"""
+Diagrams.TwoD.Transform (the diagrams-lib package): turning, scaling,
+moving, reflecting, and shearing things in the plane.
+
+    square(1) |> scaleX$(2) |> rotate$(45 @@ deg) |> translateY$(3)
+"""
+
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Type import Iso
+from prelude.Diagrams.Angle import Angle, _get_theta, rotate, rotation  # NOQA (re-exported)
+from prelude.Diagrams.Core.Envelope import diameter
+from prelude.Diagrams.Core.Transform import (  # NOQA (re-exported)
+    Transformation,
+    Vector,
+    inv,
+    scale,
+    scaling,
+    transform,
+    translate,
+    translation,
+)
+from prelude.Diagrams.Direction import Direction
+from prelude.Diagrams.TwoD.Types import T2
+from prelude.Diagrams.TwoD.Vector import unitX, unitY
+from prelude.Linear.Affine import Point
+from prelude.Linear.V2 import V2
+
+
+def rotateBy[A](turns: float, x: A) -> A =
+    """
+    rotateBy :: Transformable t => n -> t -> t
+    -- by some part of a turn
+    """
+    rotate(Angle(turns * 6.283185307179586), x)
+
+
+def rotated(a: Angle) -> Iso =
+    """
+    rotated :: Angle n -> Iso a b a b
+    -- to work on something as if it were turned
+    """
+    iso(rotate$(a), rotate$(-a))
+
+
+def _around(p: Point, t: T2) -> T2 =
+    """What t does if p is the origin."""
+    translation(p.unP).__mappend__(t).__mappend__(translation(V2(-p.unP.x, -p.unP.y)))
+
+
+def rotationAround(p: Point, a: Angle) -> T2 =
+    """
+    rotationAround :: P2 n -> Angle n -> T2 n
+    """
+    _around(p, rotation(a))
+
+
+def rotateAround[A](p: Point, a: Angle, x: A) -> A =
+    """
+    rotateAround :: Transformable t => P2 n -> Angle n -> t -> t
+    """
+    transform(rotationAround(p, a), x)
+
+
+def rotationTo(d: Direction) -> T2 =
+    """
+    rotationTo :: Direction V2 n -> T2 n
+    -- which turns the x axis to be in that direction
+    """
+    rotation(_get_theta(d))
+
+
+def rotateTo[A](d: Direction, x: A) -> A =
+    """
+    rotateTo :: Transformable t => Direction V2 n -> t -> t
+    """
+    transform(rotationTo(d), x)
+
+
+def _nonzero(name: str, s: float) -> float:
+    if s == 0:
+        raise ValueError(f"{name}: can't scale by zero")
+    return s
+
+
+def scalingX(s: float) -> Transformation =
+    """
+    scalingX :: n -> Transformation v n
+    """
+    Transformation(_nonzero("scalingX", s), 0, 0, 1, 0, 0)
+
+
+def scaleX[A](s: float, x: A) -> A =
+    """
+    scaleX :: Transformable t => n -> t -> t
+    """
+    transform(scalingX(s), x)
+
+
+def scalingY(s: float) -> Transformation =
+    """
+    scalingY :: n -> Transformation v n
+    """
+    Transformation(1, 0, 0, _nonzero("scalingY", s), 0, 0)
+
+
+def scaleY[A](s: float, x: A) -> A =
+    """
+    scaleY :: Transformable t => n -> t -> t
+    """
+    transform(scalingY(s), x)
+
+
+def scaleToX[A](width: float, x: A) -> A =
+    """
+    scaleToX :: (Enveloped t, Transformable t) => n -> t -> t
+    -- makes something as wide as that, without changing how high it is
+    """
+    scaleX(width / diameter(unitX, x), x)
+
+
+def scaleToY[A](height: float, x: A) -> A =
+    """
+    scaleToY :: (Enveloped t, Transformable t) => n -> t -> t
+    """
+    scaleY(height / diameter(unitY, x), x)
+
+
+def scaleUToX[A](width: float, x: A) -> A =
+    """
+    scaleUToX :: (Enveloped t, Transformable t) => n -> t -> t
+    -- makes something as wide as that, and higher by as much
+    """
+    scale(width / diameter(unitX, x), x)
+
+
+def scaleUToY[A](height: float, x: A) -> A =
+    """
+    scaleUToY :: (Enveloped t, Transformable t) => n -> t -> t
+    """
+    scale(height / diameter(unitY, x), x)
+
+
+def translationX(d: float) -> Transformation =
+    """
+    translationX :: n -> Transformation v n
+    """
+    translation(V2(d, 0))
+
+
+def translateX[A](d: float, x: A) -> A =
+    """
+    translateX :: Transformable t => n -> t -> t
+    """
+    transform(translationX(d), x)
+
+
+def translationY(d: float) -> Transformation =
+    """
+    translationY :: n -> Transformation v n
+    """
+    translation(V2(0, d))
+
+
+def translateY[A](d: float, x: A) -> A =
+    """
+    translateY :: Transformable t => n -> t -> t
+    """
+    transform(translationY(d), x)
+
+
+def scalingRotationTo(v: Vector) -> T2 =
+    """
+    scalingRotationTo :: V2 n -> T2 n
+    -- which takes unitX to v
+    """
+    Transformation(v.x, -v.y, v.y, v.x, 0, 0)
+
+
+def scaleRotateTo[A](v: Vector, x: A) -> A =
+    """
+    scaleRotateTo :: Transformable t => V2 n -> t -> t
+    """
+    transform(scalingRotationTo(v), x)
+
+
+#: reflectionX :: Transformation v n
+#: -- which swaps left and right
+reflectionX = Transformation(-1, 0, 0, 1, 0, 0)
+
+#: reflectionY :: Transformation v n
+#: -- which swaps up and down
+reflectionY = Transformation(1, 0, 0, -1, 0, 0)
+
+#: reflectionXY :: Transformation v n
+#: -- which swaps x and y
+reflectionXY = Transformation(0, 1, 1, 0, 0, 0)
+
+
+def reflectX[A](x: A) -> A =
+    """
+    reflectX :: Transformable t => t -> t
+    """
+    transform(reflectionX, x)
+
+
+def reflectY[A](x: A) -> A =
+    """
+    reflectY :: Transformable t => t -> t
+    """
+    transform(reflectionY, x)
+
+
+def reflectXY[A](x: A) -> A =
+    """
+    reflectXY :: Transformable t => t -> t
+    """
+    transform(reflectionXY, x)
+
+
+def reflectionAbout(p: Point, d: Direction) -> T2:
+    """
+    reflectionAbout :: P2 n -> Direction V2 n -> T2 n
+    -- in the line through p in that direction
+    """
+    turned = rotationTo(d)
+    return _around(p, turned.__mappend__(reflectionY).__mappend__(inv(turned)))
+
+
+def reflectAbout[A](p: Point, d: Direction, x: A) -> A =
+    """
+    reflectAbout :: Transformable t => P2 n -> Direction V2 n -> t -> t
+    """
+    transform(reflectionAbout(p, d), x)
+
+
+def shearingX(d: float) -> T2 =
+    """
+    shearingX :: n -> T2 n
+    -- which moves things to the right by d times how far up they are
+    """
+    Transformation(1, d, 0, 1, 0, 0)
+
+
+def shearX[A](d: float, x: A) -> A =
+    """
+    shearX :: Transformable t => n -> t -> t
+    """
+    transform(shearingX(d), x)
+
+
+def shearingY(d: float) -> T2 =
+    """
+    shearingY :: n -> T2 n
+    """
+    Transformation(1, 0, d, 1, 0, 0)
+
+
+def shearY[A](d: float, x: A) -> A =
+    """
+    shearY :: Transformable t => n -> t -> t
+    """
+    transform(shearingY(d), x)
+
+
+__all__ = [
+    "T2",
+    "rotation",
+    "rotate",
+    "rotateBy",
+    "rotated",
+    "rotationAround",
+    "rotateAround",
+    "rotationTo",
+    "rotateTo",
+    "scalingX",
+    "scaleX",
+    "scalingY",
+    "scaleY",
+    "scaling",
+    "scale",
+    "scaleToX",
+    "scaleToY",
+    "scaleUToX",
+    "scaleUToY",
+    "translationX",
+    "translateX",
+    "translationY",
+    "translateY",
+    "translation",
+    "translate",
+    "scalingRotationTo",
+    "scaleRotateTo",
+    "reflectionX",
+    "reflectX",
+    "reflectionY",
+    "reflectY",
+    "reflectionXY",
+    "reflectXY",
+    "reflectionAbout",
+    "reflectAbout",
+    "shearingX",
+    "shearX",
+    "shearingY",
+    "shearY",
+]

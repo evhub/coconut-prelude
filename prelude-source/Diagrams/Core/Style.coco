@@ -1,0 +1,214 @@
+"""
+Diagrams.Core.Style (the diagrams-core package): what things look like, as a
+collection of attributes, which has at most one of each type.
+
+    data Wobbly(howMuch: float):
+        def __mappend__(self, other) = other
+
+    applyAttr(Wobbly(2), circle(1))
+
+An attribute's type should be a Semigroup, whose x <> y joins one that's been
+applied to a whole diagram, x, with one from inside of it, y.
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple, mappend, rebuild
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Diagrams.Core.Measure import Measured, fromMeasured, scaleLocal
+from prelude.Diagrams.Core.Transform import Transformation, avgScale, transform
+
+
+union Attribute_:
+    """
+    data Attribute v n
+    -- a value that stays the same, one that depends on how large the diagram
+    --  is (with its type), or one that's transformed along with the diagram
+    """
+    data Attribute(value: T.Any)
+    data MAttribute(kind: type, value: Measured[T.Any])
+    data TAttribute(value: T.Any)
+    with:
+        case def __mappend__:
+            type(self, other: Attribute_) -> Attribute_
+            case(Attribute(x), Attribute(y)) = Attribute(mappend(x, y))
+            case(MAttribute(kind, x), MAttribute(_, y)) = MAttribute(kind, mappend(x, y))
+            case(TAttribute(x), TAttribute(y)) = TAttribute(mappend(x, y))
+            case(_, other) = other
+
+        case def __transform__:
+            type(self, t: Transformation) -> Attribute_
+            case(class Attribute() as self, _) = self
+            case(MAttribute(kind, x), t) = MAttribute(kind, scaleLocal(avgScale(t), x))
+            case(TAttribute(x), t) = TAttribute(transform(t, x))
+
+
+case def attributeType:
+    """
+    attributeType :: Attribute v n -> TypeRep
+    """
+    type(attribute: Attribute_) -> type
+    case(Attribute(x)) = x.__class__
+    case(MAttribute(kind, _)) = kind
+    case(TAttribute(x)) = x.__class__
+
+
+case def unmeasureAttribute:
+    """
+    unmeasureAttribute :: Num n => n -> n -> Attribute v n -> Attribute v n
+    -- from the sizes of a global and a normalized unit
+    """
+    type(globalUnit: float, normalUnit: float, attribute: Attribute_) -> Attribute_
+    case(g, n, MAttribute(_, x)) = Attribute(fromMeasured(g, n, x))
+    case(_, _, attribute) = attribute
+
+
+case def unwrapAttribute:
+    """
+    unwrapAttribute :: AttributeClass a => Attribute v n -> Maybe a
+    -- unless it's still measured
+    """
+    type(attribute: Attribute_) -> Maybe[T.Any]
+    case(Attribute(x)) = Just(x)
+    case(MAttribute(_, _)) = nothing
+    case(TAttribute(x)) = Just(x)
+
+
+data Style(attributes: T.Mapping[type, Attribute_] = frozendict()):
+    """
+    newtype Style v n
+    """
+
+    case def __mappend__:
+        type(self, other: Style) -> Style
+        case(self, Style(ys) if not ys) = self
+        case(Style(xs), other if not xs) = other
+        case(Style(xs), Style(ys)) = Style(frozendict({
+            **xs, **{k: xs[k].__mappend__(y) if k in xs else y for k, y in ys.items()},
+        }))
+
+    @staticmethod
+    def __mempty__() -> Style = Style()
+
+    def __transform__(self, t: Transformation) -> Style =
+        Style(frozendict({k: x.__transform__(t) for k, x in self.attributes.items()})) if self.attributes else self
+
+    def __applyStyle__(self, style: Style) -> Style = style.__mappend__(self)
+
+
+def attributeToStyle(attribute: Attribute_) -> Style =
+    """
+    attributeToStyle :: Attribute v n -> Style v n
+    """
+    Style(frozendict({attributeType(attribute): attribute}))
+
+
+def getAttr[A](kind: type[A], style: Style) -> Maybe[A] =
+    """
+    getAttr :: AttributeClass a => Style v n -> Maybe a
+    -- the attribute with that type, which is passed first
+    """
+    unwrapAttribute(style.attributes[kind]) if kind in style.attributes else nothing
+
+
+def unmeasureAttrs(globalUnit: float, normalUnit: float, style: Style) -> Style =
+    """
+    unmeasureAttrs :: Num n => n -> n -> Style v n -> Style v n
+    """
+    Style(frozendict({k: unmeasureAttribute(globalUnit, normalUnit, x) for k, x in style.attributes.items()}))
+
+
+def _at(kind: type, unwrapped: Attribute_ -> Maybe[T.Any], wrapped: T.Any -> Attribute_) -> Lens:
+    case def put:
+        type(style: Style, x: Maybe[T.Any]) -> Style
+        case(Style(attributes), Nothing()) = Style(frozendict({k: a for k, a in attributes.items() if k is not kind}))
+        case(Style(attributes), Just(x)) = Style(frozendict({**attributes, kind: wrapped(x)}))
+
+    return lens(style => unwrapped(style.attributes[kind]) if kind in style.attributes else nothing, put)
+
+
+def atAttr(kind: type) -> Lens =
+    """
+    atAttr :: AttributeClass a => Lens' (Style v n) (Maybe a)
+    -- to the attribute with that type
+    """
+    _at(kind, unwrapAttribute, Attribute)
+
+
+def atMAttr(kind: type) -> Lens =
+    """
+    atMAttr :: (AttributeClass a, Typeable n) => Lens' (Style v n) (Maybe (Measured n a))
+    """
+    _at(kind, x => Just(x.value) if x `isinstance` MAttribute else nothing, MAttribute$(kind))
+
+
+def atTAttr(kind: type) -> Lens =
+    """
+    atTAttr :: (AttributeClass a, Transformable a) => Lens' (Style v n) (Maybe a)
+    """
+    _at(kind, unwrapAttribute, TAttribute)
+
+
+case def applyStyle[A]:
+    """
+    applyStyle :: HasStyle a => Style (V a) (N a) -> a -> a
+    -- which only changes attributes that aren't already set. A type of your
+    --  own that has a style defines __applyStyle__.
+    """
+    type(style: Style, x: A) -> A
+    case(style, x `defines` "__applyStyle__") = method(x, "__applyStyle__")(style)
+    case(style, m `isinstance` Measured) = T.cast(T.Any, m.__fmap__(applyStyle$(style)))
+    case(style, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (applyStyle(style, x) for x in xs))
+    case(style, xs `_is_plain_tuple`) = T.cast(T.Any, tuple(applyStyle(style, x) for x in xs))
+    case(style, xs `isinstance` T.Mapping) = T.cast(
+        T.Any, rebuild(xs, ((k, applyStyle(style, x)) for k, x in xs.items()))
+    )
+    case(style, func if callable(func)) = T.cast(T.Any, x => applyStyle(style, func(x)))
+    case(_, x) = noInstance("HasStyle", x)
+
+
+def applyAttr[A](attribute: T.Any, x: A) -> A =
+    """
+    applyAttr :: (AttributeClass a, HasStyle d) => a -> d -> d
+    """
+    applyStyle(attributeToStyle(Attribute(attribute)), x)
+
+
+def applyMAttr[A](kind: type, attribute: Measured[T.Any], x: A) -> A =
+    """
+    applyMAttr :: (AttributeClass a, HasStyle d) => Measured n a -> d -> d
+    -- with the type that the attribute will have
+    """
+    applyStyle(attributeToStyle(MAttribute(kind, attribute)), x)
+
+
+def applyTAttr[A](attribute: T.Any, x: A) -> A =
+    """
+    applyTAttr :: (AttributeClass a, Transformable a, HasStyle d) => a -> d -> d
+    """
+    applyStyle(attributeToStyle(TAttribute(attribute)), x)
+
+
+__all__ = [
+    "Attribute_",
+    "Attribute",
+    "MAttribute",
+    "TAttribute",
+    "attributeType",
+    "unmeasureAttribute",
+    "unwrapAttribute",
+    "Style",
+    "attributeToStyle",
+    "getAttr",
+    "unmeasureAttrs",
+    "atAttr",
+    "atMAttr",
+    "atTAttr",
+    "applyStyle",
+    "applyAttr",
+    "applyMAttr",
+    "applyTAttr",
+]

@@ -1,0 +1,641 @@
+"""
+Diagrams.Backend.SVG (the diagrams-svg package): drawing diagrams as SVG.
+
+    unsafePerformIO(renderSVG("circle.svg", mkWidth(400), circle(1) |> fc$(blue)))
+    str(renderDia(SVG(), SVGOptions(mkWidth(400)), circle(1)))
+"""
+
+import base64 as _base64
+import typing as T
+
+from prelude.base.classes import mempty, noInstance
+from prelude.base.foldable import mapAccumL
+from prelude.base.instances import defines, instance, method
+from prelude.base.io import IO
+from prelude.base.operators import operator <>
+from prelude.base.types import Either, Just, Left, Right, Unit
+from prelude.base.io import ioError, userError
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.ByteString import writeFile
+from prelude.Diagrams.Attributes import (
+    Dashing,
+    FillOpacity,
+    LineCap,
+    LineCapButt,
+    LineCapRound,
+    LineCapSquare,
+    LineJoin,
+    LineJoinBevel,
+    LineJoinMiter,
+    LineJoinRound,
+    LineMiterLimit,
+    LineWidth,
+    Opacity,
+    StrokeOpacity,
+    _lineCap,
+    _lineJoin,
+    colorToSRGBA,
+)
+from prelude.Diagrams.Core.Compile import renderDia
+from prelude.Diagrams.Core.Envelope import emptyEnvelope
+from prelude.Diagrams.Core.Style import Style, getAttr
+from prelude.Diagrams.Core.Transform import Transformation, inv
+from prelude.Diagrams.Core.Types import (
+    Backend,
+    Href,
+    KeyVal,
+    OpacityGroup,
+    QDiagram,
+    RAnnot,
+    RPrim,
+    RStyle,
+    RTree,
+    keyVal,
+    mkQD,
+)
+from prelude.Diagrams.Located import Located
+from prelude.Diagrams.Path import Path
+from prelude.Diagrams.Segment import Cubic, Linear, OpenLinear, Segment
+from prelude.Diagrams.Size import SizeSpec, absolute, specToSize
+from prelude.Diagrams.Trail import Line, Loop, Trail, cutTrail, isLoop
+from prelude.Diagrams.TwoD.Adjust import adjustDia2D
+from prelude.Diagrams.TwoD.Attributes import (
+    LG,
+    RG,
+    SC,
+    AnyColour,
+    FillTexture,
+    GradientStop,
+    GradPad,
+    GradReflect,
+    GradRepeat,
+    LGradient,
+    LineTexture,
+    RGradient,
+    SpreadMethod,
+    Texture,
+    getFillTexture,
+)
+from prelude.Diagrams.TwoD.Image import DImage, ImageData, ImageNative, ImageRaster, ImageRef, image, loadImageEmb
+from prelude.Diagrams.TwoD.Path import Clip, EvenOdd, _fillRule
+from prelude.Diagrams.TwoD.Text import (
+    BaselineText,
+    BoxAlignedText,
+    Font,
+    FontSize,
+    FontSlantItalic,
+    FontSlantOblique,
+    FontWeight,
+    FontWeightBold,
+    FontWeightBolder,
+    FontWeightHeavy,
+    FontWeightLight,
+    FontWeightLighter,
+    FontWeightMedium,
+    FontWeightNormal,
+    FontWeightSemiBold,
+    FontWeightThin,
+    FontWeightUltraBold,
+    FontWeightUltraLight,
+    Text,
+    _fontSlant,
+    _fontWeight,
+    getFontSize,
+)
+from prelude.Diagrams.TwoD.Transform import reflectionY
+from prelude.Graphics.Svg.Attributes import (
+    AttrTag,
+    Clip_path_,
+    Cx_,
+    Cy_,
+    D_,
+    Dominant_baseline_,
+    Fill_,
+    Fill_opacity_,
+    Fill_rule_,
+    Font_family_,
+    Font_size_,
+    Font_style_,
+    Font_weight_,
+    Fx_,
+    Fy_,
+    GradientTransform_,
+    GradientUnits_,
+    Height_,
+    Id_,
+    Offset_,
+    Opacity_,
+    R_,
+    SpreadMethod_,
+    Stop_color_,
+    Stop_opacity_,
+    Stroke_,
+    Stroke_dasharray_,
+    Stroke_dashoffset_,
+    Stroke_linecap_,
+    Stroke_linejoin_,
+    Stroke_miterlimit_,
+    Stroke_opacity_,
+    Stroke_width_,
+    Text_anchor_,
+    Transform_,
+    ViewBox_,
+    Width_,
+    X1_,
+    X2_,
+    XlinkHref_,
+    Y1_,
+    Y2_,
+)
+from prelude.Graphics.Svg.Attributes import operator <<-
+from prelude.Graphics.Svg import prettyText
+from prelude.Graphics.Svg.Core import Attribute, Element, makeAttribute, renderBS, toElement, with_
+from prelude.Graphics.Svg.Elements import (
+    a_,
+    clipPath_,
+    defs_,
+    doctype,
+    g_,
+    image_,
+    linearGradient_,
+    path_,
+    radialGradient_,
+    stop_,
+    svg11_,
+    text_,
+    title_,
+)
+from prelude.Linear.Affine import P
+from prelude.Linear.V2 import V2
+from prelude.System.FilePath import takeBaseName
+
+
+data SVGOptions(
+    size: SizeSpec = absolute,
+    definitions: Element | None = None,
+    idPrefix: str = "",
+    attributes: Attribute[] = (),
+    doctype: bool = True,
+):
+    """
+    data Options SVG V2 n = SVGOptions
+        { _size            :: SizeSpec V2 n
+        , _svgDefinitions  :: Maybe Element
+        , _idPrefix        :: Text
+        , _svgAttributes   :: [Attribute]
+        , _generateDoctype :: Bool
+        }
+    -- how large the picture is, elements to put in its defs, what the ids in
+    --  it start with (which matters if there are more pictures on a page),
+    --  attributes for the svg element, and if there's a doctype before it
+    """
+
+
+sizeSpec = lens(.size, (opts, x) => opts._replace(size=x))
+svgDefinitions = lens(.definitions, (opts, x) => opts._replace(definitions=x))
+idPrefix = lens(.idPrefix, (opts, x) => opts._replace(idPrefix=x))
+svgAttributes = lens(.attributes, (opts, x) => opts._replace(attributes=x))
+generateDoctype = lens(.doctype, (opts, x) => opts._replace(doctype=x))
+
+
+# text for attributes:
+
+
+def _number(x: float) -> str:
+    """With up to four digits after the point."""
+    s = f"{x:.4f}".rstrip("0").rstrip(".")
+    return "0" if s == "-0" else s
+
+
+def _numbers(xs: float$[]) -> str = ",".join(map(_number, xs))
+
+
+def _matrix(t: Transformation) -> str = f"matrix({_numbers((t.xx, t.yx, t.xy, t.yy, t.dx, t.dy))})"
+
+
+def _rgb(c: AnyColour) -> (str; float):
+    red, green, blue, alpha = colorToSRGBA(c)
+    return (f"rgb({','.join(str(round(255 * x)) for x in (red, green, blue))})", alpha)
+
+
+case def _segment_text:
+    type(segment: Segment) -> str
+    case(Linear(V2(x, y)) if _number(y) == "0") = f"h {_number(x)} "
+    case(Linear(V2(x, y)) if _number(x) == "0") = f"v {_number(y)} "
+    case(Linear(v)) = f"l {_numbers(v)} "
+    case(Cubic(c1, c2, v)) = f"c {_numbers(c1)} {_numbers(c2)} {_numbers(v)} "
+
+
+case def _trail_text:
+    type(trail: Trail) -> str
+    case(Line(segments)) = "".join(map(_segment_text, segments))
+    # what closes a loop is drawn by the z, if it's straight
+    case(Loop(segments, OpenLinear())) = "".join(map(_segment_text, segments)) + "Z"
+    case(loop) = _trail_text(cutTrail(loop)) + "Z"
+
+
+case def _placed_text:
+    type(trail: Located[Trail]) -> str
+    case(Located(P(p), trail)) = f"M {_numbers(p)} {_trail_text(trail)}"
+
+
+def _path_text(path: Path) -> str = "".join(map(_placed_text, path.trails)).strip()
+
+
+# attributes, from styles:
+
+
+case def _spread:
+    type(spread: SpreadMethod) -> str
+    case(GradPad()) = "pad"
+    case(GradReflect()) = "reflect"
+    case(GradRepeat()) = "repeat"
+
+
+def _stop(stop: GradientStop) -> Element:
+    colour, alpha = _rgb(stop.color)
+    return stop_([Stop_color_ <<- colour, Offset_ <<- _number(stop.fraction), Stop_opacity_ <<- _number(alpha)])
+
+
+case def _gradient:
+    """The definition of a gradient, if a texture has one."""
+    type(key: str, texture: Texture) -> Element
+    case(key, LG(LGradient(stops, P(start), P(end), t, spread))) = linearGradient_([
+        Id_ <<- key,
+        X1_ <<- _number(start.x),
+        Y1_ <<- _number(start.y),
+        X2_ <<- _number(end.x),
+        Y2_ <<- _number(end.y),
+        GradientTransform_ <<- _matrix(t),
+        GradientUnits_ <<- "userSpaceOnUse",
+        SpreadMethod_ <<- _spread(spread),
+    ], *map(_stop, stops))
+    case(key, RG(RGradient(stops, P(c0), r0, P(c1), r1, t, spread))) = radialGradient_([
+        Id_ <<- key,
+        R_ <<- _number(r1),
+        Cx_ <<- _number(c1.x),
+        Cy_ <<- _number(c1.y),
+        Fx_ <<- _number(c0.x),
+        Fy_ <<- _number(c0.y),
+        GradientTransform_ <<- _matrix(t),
+        GradientUnits_ <<- "userSpaceOnUse",
+        SpreadMethod_ <<- _spread(spread),
+        # an SVG gradient starts in the middle of the inner circle, which gets the first colour
+    ], *map(_stop, [
+        *(stop._replace(fraction=r0 / r1) for stop in stops[:1]),
+        *(stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1) for stop in stops),
+    ]))
+    case(_, _) = mempty
+
+
+case def _paint:
+    """What's in an attribute like fill, and how opaque that is."""
+    type(key: str, texture: Texture) -> (str; float)
+    case(_, SC(colour)) = _rgb(colour) if colour.alpha else ("none", 1)
+    case(key, _) = (f"url(#{key})", 1)
+
+
+def _part(style: Style, kind: type, func: T.Any -> T.Any, default: T.Any) -> T.Any:
+    match getAttr(kind, style):
+        case Just(x):
+            return func(x)
+        case _:
+            return default
+
+
+def _faded(opacity: float, tag: AttrTag) -> T.List[Attribute] = [tag <<- _number(opacity)] if opacity != 1 else []
+
+
+def _fill_attributes(key: str, style: Style, texture: Texture) -> T.List[Attribute]:
+    paint, alpha = _paint(key, texture)
+    return [Fill_ <<- paint, *_faded(alpha * _part(style, FillOpacity, .getFillOpacity, 1), Fill_opacity_)]
+
+
+case def _cap:
+    type(cap: LineCap) -> T.List[Attribute]
+    case(LineCapButt()) = []
+    case(LineCapRound()) = [Stroke_linecap_ <<- "round"]
+    case(LineCapSquare()) = [Stroke_linecap_ <<- "square"]
+
+
+case def _join:
+    type(join: LineJoin) -> T.List[Attribute]
+    case(LineJoinMiter()) = []
+    case(LineJoinRound()) = [Stroke_linejoin_ <<- "round"]
+    case(LineJoinBevel()) = [Stroke_linejoin_ <<- "bevel"]
+
+
+def _line_attributes(key: str, style: Style) -> T.List[Attribute]:
+    width = _part(style, LineWidth, .getLineWidth, 0)
+    if not width:
+        return [Stroke_ <<- "none"]
+    paint, alpha = _part(style, LineTexture, x => _paint(key, x.getLineTexture), ("rgb(0,0,0)", 1))
+    lengths, offset = _part(style, Dashing, x => (x.lengths, x.offset), ((), 0))
+    return [
+        *([Stroke_ <<- paint] if paint != "rgb(0,0,0)" else []),
+        *_faded(alpha * _part(style, StrokeOpacity, .getStrokeOpacity, 1), Stroke_opacity_),
+        Stroke_width_ <<- _number(width),
+        *_cap(style |> view$(_lineCap)),
+        *_join(style |> view$(_lineJoin)),
+        *_part(style, LineMiterLimit, x => (
+            [Stroke_miterlimit_ <<- _number(x.getLineMiterLimit)] if x.getLineMiterLimit != 10 else []
+        ), []),
+        *([Stroke_dasharray_ <<- _numbers(lengths), Stroke_dashoffset_ <<- _number(offset)] if lengths else []),
+    ]
+
+
+case def _weight:
+    type(weight: FontWeight) -> str
+    case(FontWeightNormal()) = "normal"
+    case(FontWeightBold()) = "bold"
+    case(FontWeightBolder()) = "bolder"
+    case(FontWeightLighter()) = "lighter"
+    case(FontWeightThin()) = "100"
+    case(FontWeightUltraLight()) = "200"
+    case(FontWeightLight()) = "300"
+    case(FontWeightMedium()) = "400"
+    case(FontWeightSemiBold()) = "600"
+    case(FontWeightUltraBold()) = "800"
+    case(FontWeightHeavy()) = "900"
+
+
+def _font_attributes(style: Style) -> T.List[Attribute]:
+    slant, weight = style |> view$(_fontSlant), style |> view$(_fontWeight)
+    return [
+        Font_size_ <<- _part(style, FontSize, getFontSize ..> _number, "1") + "px",
+        *([Font_style_ <<- "italic"] if slant `isinstance` FontSlantItalic else []),
+        *([Font_style_ <<- "oblique"] if slant `isinstance` FontSlantOblique else []),
+        *([] if weight `isinstance` FontWeightNormal else [Font_weight_ <<- _weight(weight)]),
+        *_part(style, Font, x => [Font_family_ <<- x.getFont], []),
+    ]
+
+
+# what's drawn, with ids that nothing else has:
+
+
+type _Rendered = (int; Element)
+
+
+def _clipped(prefix: str, style: Style, used: int, element: Element) -> _Rendered:
+    def clip(state: _Rendered, path: Path) -> _Rendered:
+        count_, x = state
+        key = f"{prefix}myClip{count_ + 1}"
+        return (count_ + 1, (
+            defs_([], clipPath_([Id_ <<- key], path_([D_ <<- _path_text(path)])))
+            <> g_([Clip_path_ <<- f"url(#{key})"], x)
+        ))
+
+    return reduce(clip, reversed(_part(style, Clip, .paths, ())), (used, element))
+
+
+def _defined(*gradients: Element) -> Element:
+    there = [x for x in gradients if x is not mempty]
+    return defs_([], *there) if there else toElement("")
+
+
+case def _drawn_prim:
+    type(prefix: str, style: Style, used: int, prim: T.Any) -> _Rendered
+    case(_, _, used, Path(())) = (used, toElement(""))
+    case(prefix, style, used, class Path() as path):
+        fill_id, line_id = f"{prefix}gradient{used + 1}", f"{prefix}gradient{used + 2}"
+        # only loops have an inside
+        fill = _part(style, FillTexture, getFillTexture, None) if all(map(isLoop, path.trails)) else None
+        line = _part(style, LineTexture, .getLineTexture, None)
+        element = path_([
+            D_ <<- _path_text(path),
+            *([Fill_ <<- "none"] if fill is None else _fill_attributes(fill_id, style, fill)),
+            *([Fill_rule_ <<- "evenodd"] if style |> view$(_fillRule) |> (. `isinstance` EvenOdd) else []),
+            *_line_attributes(line_id, style),
+            *_faded(_part(style, Opacity, .getOpacity, 1), Opacity_),
+        ])
+        after, clipped_element = _clipped(prefix, style, used + 2, element)
+        return (after, _defined(_gradient(fill_id, fill), _gradient(line_id, line)) <> clipped_element)
+    case(prefix, style, used, Text(t, alignment, s)):
+        fill_id = f"{prefix}gradient{used + 1}"
+        upright = t.__mappend__(reflectionY)
+        fill = _part(style, FillTexture, getFillTexture ..> .__transform__(inv(upright)), None)
+        across, down = _text_alignment(alignment)
+        element = text_([
+            Transform_ <<- _matrix(upright),
+            *([Dominant_baseline_ <<- down] if down != "alphabetic" else []),
+            *([Text_anchor_ <<- across] if across != "start" else []),
+            Stroke_ <<- "none",
+            *([] if fill is None else _fill_attributes(fill_id, style, fill)),
+            *_font_attributes(style),
+            *_faded(_part(style, Opacity, .getOpacity, 1), Opacity_),
+        ], s)
+        after, clipped_element = _clipped(prefix, style, used + 1, element)
+        return (after, _defined(_gradient(fill_id, fill)) <> clipped_element)
+    case(prefix, style, used, DImage(contents, w, h, t)) = _clipped(prefix, style, used, image_([
+        Transform_ <<- _matrix(t.__mappend__(reflectionY).__mappend__(Transformation(1, 0, 0, 1, -w / 2, -h / 2))),
+        Width_ <<- w,
+        Height_ <<- h,
+        XlinkHref_ <<- _image_link(contents),
+        *_faded(_part(style, Opacity, .getOpacity, 1), Opacity_),
+    ]))
+    case(prefix, style, used, element `isinstance` Element) = _clipped(prefix, style, used, element)
+    case(prefix, style, used, x if x `defines` "__render__") =
+        _drawn_prim(prefix, style, used, method(x, "__render__")(SVG()))
+    case(_, _, _, x) = noInstance("Renderable", x, "__render__")
+
+
+case def _text_alignment:
+    """The attributes for where text is around its origin, which only have three choices."""
+    type(alignment: T.Any) -> (str; str)
+    case(BaselineText()) = ("start", "alphabetic")
+    case(BoxAlignedText(x, y)) = (
+        "start" if x <= 0.25 else "end" if x >= 0.75 else "middle",
+        "text-after-edge" if y <= 0.25 else "text-before-edge" if y >= 0.75 else "middle",
+    )
+
+
+case def _image_link:
+    type(contents: ImageData) -> str
+    case(ImageRaster(contents, mime)) = dataUri(mime, contents)
+    case(ImageRef(path)) = path
+    case(ImageNative(x)) = str(x)
+
+
+def dataUri(mime: str, contents: bytes) -> str =
+    """
+    dataUri :: String -> ByteString -> AttributeValue
+    """
+    f"data:{mime};base64,{_base64.b64encode(contents).decode()}"
+
+
+def _drawn(prefix: str, style: Style, used: int, tree: RTree) -> _Rendered:
+    def below(inner: Style) -> _Rendered:
+        after, elements = mapAccumL((n, t) => _drawn(prefix, inner, n, t), used, tree.subForest)
+        return (after, reduce((<>), elements, toElement("")))
+
+    def around(func: Element -> Element) -> _Rendered:
+        after, element = below(style)
+        return (after, func(element))
+
+    match tree.rootLabel:
+        case RPrim(prim):
+            return _drawn_prim(prefix, style, used, prim)
+        case RStyle(inner):
+            return below(style.__mappend__(inner))
+        case RAnnot(OpacityGroup(o)):
+            return around(x => g_([Opacity_ <<- _number(o)], x))
+        case RAnnot(Href(uri)):
+            return around(x => a_([XlinkHref_ <<- uri], x))
+        case RAnnot(KeyVal("title", value)):
+            return around(x => g_([], title_([], value), x))
+        case RAnnot(KeyVal(key, value)):
+            return around(x => with_(x, [makeAttribute(key, value)]))
+        case _:
+            return below(style)
+
+
+class SVG(Backend):
+    """
+    data SVG = SVG
+    -- which gives an Element, from SVGOptions
+    """
+
+    def __adjustDia__(self, options: SVGOptions, d: QDiagram) -> (SVGOptions; Transformation; QDiagram):
+        size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))
+        return (options._replace(size=size), t.__mappend__(reflectionY), adjusted)
+
+    def __renderRTree__(self, options: SVGOptions, tree: RTree) -> Element:
+        w, h = specToSize(100, options.size)
+        _, drawn = _drawn(options.idPrefix, Style(), 0, tree)
+        page = with_(
+            svg11_(*([defs_([], options.definitions)] if options.definitions is not None else []), drawn),
+            [
+                Width_ <<- _number(w),
+                Height_ <<- _number(h),
+                Font_size_ <<- "1",
+                ViewBox_ <<- f"0 0 {_number(w)} {_number(h)}",
+                Stroke_ <<- "rgb(0,0,0)",
+                Stroke_miterlimit_ <<- "10",
+                *options.attributes,
+            ],
+        )
+        return doctype <> page if options.doctype else page
+
+
+#: type B = SVG
+B = SVG
+
+
+# files:
+
+
+def renderSVG(path: str, size: SizeSpec, d: QDiagram) -> IO[Unit] =
+    """
+    renderSVG :: FilePath -> SizeSpec V2 n -> QDiagram SVG V2 n Any -> IO ()
+    """
+    renderSVG_(path, SVGOptions(size, idPrefix=_prefix(path)), d)
+
+
+def _prefix(path: str) -> str = "".join(filter(str.isalpha, takeBaseName(path)))
+
+
+def renderSVG_(path: str, options: SVGOptions, d: QDiagram) -> IO[Unit] =
+    """
+    renderSVG' :: FilePath -> Options SVG V2 n -> QDiagram SVG V2 n Any -> IO ()
+    """
+    writeFile(path, renderBS(renderDia(SVG(), options, d)))
+
+
+def renderPretty(path: str, size: SizeSpec, d: QDiagram) -> IO[Unit] =
+    """
+    renderPretty :: FilePath -> SizeSpec V2 n -> QDiagram SVG V2 n Any -> IO ()
+    -- with every element on a line of its own
+    """
+    renderPretty_(path, SVGOptions(size, idPrefix=_prefix(path)), d)
+
+
+def renderPretty_(path: str, options: SVGOptions, d: QDiagram) -> IO[Unit] =
+    """
+    renderPretty' :: FilePath -> Options SVG V2 n -> QDiagram SVG V2 n Any -> IO ()
+    """
+    writeFile(path, prettyText(renderDia(SVG(), options, d)).encode("utf-8"))
+
+
+def loadImageSVG(path: str) -> IO[QDiagram] =
+    """
+    loadImageSVG :: FilePath -> IO (QDiagram SVG V2 n Any)
+    -- which fails if it isn't an image
+    """
+    loadImageEmb(path).__bind__(_loaded$(path))
+
+
+case def _loaded:
+    type(path: str, img: Either[str, DImage]) -> IO[QDiagram]
+    case(_, Right(img)) = IO.__pure__(image(img))
+    case(path, Left(e)) = ioError(userError(f"loadImageSVG: {path}: {e}"))
+
+
+# SVG's own things:
+
+
+@instance(Element)
+class _TransformableElement:
+    def __transform__(self, t: Transformation) -> Element =
+        with_(T.cast(Element, self), [Transform_ <<- _matrix(t)])
+
+
+def elementToDiagram(element: Element) -> QDiagram =
+    """
+    elementToDiagram :: Element -> Diagram B
+    -- any SVG as a diagram, which doesn't take up room. Inside of it, y goes
+    --  down, as it does in SVG (in Haskell, it would be upside down).
+    """
+    mkQD(with_(g_([], element), [Transform_ <<- "scale(1,-1)"]), emptyEnvelope)
+
+
+def svgAttr(name: str, value: str, d: QDiagram) -> QDiagram =
+    """
+    svgAttr :: String -> String -> QDiagram SVG V2 n Any -> QDiagram SVG V2 n Any
+    """
+    keyVal((name, value), d)
+
+
+def svgId(name: str, d: QDiagram) -> QDiagram =
+    """
+    svgId :: String -> QDiagram SVG V2 n Any -> QDiagram SVG V2 n Any
+    """
+    svgAttr("id", name, d)
+
+
+def svgClass(name: str, d: QDiagram) -> QDiagram =
+    """
+    svgClass :: String -> QDiagram SVG V2 n Any -> QDiagram SVG V2 n Any
+    """
+    svgAttr("class", name, d)
+
+
+def svgTitle(title: str, d: QDiagram) -> QDiagram =
+    """
+    svgTitle :: String -> QDiagram SVG V2 n Any -> QDiagram SVG V2 n Any
+    -- which is shown when the mouse is on it
+    """
+    svgAttr("title", title, d)
+
+
+__all__ = [
+    "B",
+    "SVG",
+    "SVGOptions",
+    "sizeSpec",
+    "svgDefinitions",
+    "idPrefix",
+    "svgAttributes",
+    "generateDoctype",
+    "renderSVG",
+    "renderSVG_",
+    "renderPretty",
+    "renderPretty_",
+    "loadImageSVG",
+    "elementToDiagram",
+    "dataUri",
+    "svgAttr",
+    "svgId",
+    "svgClass",
+    "svgTitle",
+]

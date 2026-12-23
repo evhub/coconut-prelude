@@ -1,0 +1,78 @@
+"""
+Data.Monoid.Action (the monoid-extras package): monoids whose values do
+something to those of another type.
+
+    act(Endo((+)$(1)), 2) == 3
+    act([Endo((.*2)), Endo((.+1))], 5) == 12
+    act(3, Sum(4)) == Sum(7)
+
+A type of actions defines __act__, which takes what's acted on. It should
+respect the monoid: act(m <> n, x) is act(m, act(n, x)), and act(mempty, x)
+is x. If there's a way to act for any value of some type instead, that type
+defines __actedOnBy__.
+"""
+
+import typing as T
+
+from numbers import Number
+
+from prelude.base.classes import Mempty, mappend
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Groupoid import inv
+from prelude.Data.Monoid import Endo, First, Product, Sum
+import prelude.Data.Semigroup as _Semigroup
+
+
+case def act[S]:
+    """
+    act :: Action m s => m -> s -> s
+    """
+    type(m: T.Any, s: S) -> S
+    case(m `defines` "__act__", s) = method(m, "__act__")(s)
+    case(m, s if s `defines` "__actedOnBy__") = method(s, "__actedOnBy__")(m)
+    case(Mempty() | Nothing() | () | None, s) = s
+    case(Just(m) | Identity(m), s) = act(m, s)
+    case(Endo(func), s) = func(s)
+    case(First(m), s) = fromMaybe(s, m)
+    case(_Semigroup.First(x), _) = x
+    case(ms `isinstance` (list, tuple), s) = reduce((s, m) => act(m, s), reversed(ms), s)
+    case(n `isinstance` Number, Sum(x)) = Sum(n + x)
+    case(n `isinstance` Number, Product(x)) = Product(n * x)
+    case(_, ()) = T.cast(T.Any, ())
+    case(m, _) = noInstance("Action", m)
+
+
+data Regular[M](getRegular: M) from Wrapper:
+    """
+    newtype Regular m = Regular {getRegular :: m}
+    -- what's acted on by joining to the left of it
+    """
+
+    def __actedOnBy__(self, m: M) -> Regular[M] = Regular(mappend(m, self.getRegular))
+
+    def __difference__(self, other: Regular[M]) -> M = mappend(self.getRegular, T.cast(T.Any, inv(other.getRegular)))
+
+
+data Conjugate[M](getConjugate: M) from Wrapper:
+    """
+    newtype Conjugate m = Conjugate {getConjugate :: m}
+    -- what's acted on by joining to both sides, with the inverse on the right
+    """
+
+    def __actedOnBy__(self, m: M) -> Conjugate[M] =
+        Conjugate(mappend(mappend(m, self.getConjugate), T.cast(T.Any, inv(m))))
+
+
+def difference(x: T.Any, y: T.Any) -> T.Any =
+    """
+    difference :: Torsor m s => s -> s -> m
+    -- what takes y to x: act(difference(x, y), y) == x
+    """
+    method(x, "__difference__")(y)
+
+
+__all__ = ["act", "Regular", "Conjugate", "difference"]

@@ -1,0 +1,292 @@
+"""
+Diagrams.TwoD.Path (the diagrams-lib package): drawing paths, which is what
+makes diagrams of them, and what's inside of them.
+
+    stroke(toPath(circle(2)) <> toPath(circle(1)) |> reversePath) |> fc$(blue)
+
+A diagram of a path is only made explicitly when a path has been changed
+itself, or for a ring like that one: circle(1) and the rest are already
+diagrams.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Iso import iso, mapping, non
+from prelude.Data.Monoid import Any
+from prelude.Diagrams.Core.Envelope import getEnvelope, mkEnvelope
+from prelude.Diagrams.Core.Query import Query
+from prelude.Diagrams.Core.Style import applyAttr, applyTAttr, atAttr, atTAttr
+from prelude.Diagrams.Core.Trace import getTrace, mkTrace
+from prelude.Diagrams.Core.Transform import Transformation, Vector
+from prelude.Diagrams.Core.Types import QDiagram, fromNames, mkQD, query, setEnvelope, setTrace, subPoint
+from prelude.Diagrams.Located import Located
+from prelude.Diagrams.Path import Path, fixPath, partitionPath, pathTrails, pathVertices, toPath
+from prelude.Diagrams.Segment import FCubic, FixedSegment, FLinear
+from prelude.Diagrams.Solve.Polynomial import cubForm
+from prelude.Diagrams.Trail import Trail, fixTrail, isLoop
+from prelude.Diagrams.TwoD.Segment import intersectPointsS_
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+union FillRule:
+    """
+    data FillRule
+    -- what's inside of a path: where its loops go around more times one way
+    --  than the other, or where they go around an odd number of times
+    """
+    data Winding()
+    data EvenOdd()
+
+
+data _Rule(rule: FillRule):
+    def __mappend__(self, other: _Rule) -> _Rule = other
+
+
+def fillRule[A](rule: FillRule, x: A) -> A =
+    """
+    fillRule :: HasStyle a => FillRule -> a -> a
+    """
+    applyAttr(_Rule(rule), x)
+
+
+#: _fillRule :: Lens' (Style V2 n) FillRule
+_fillRule = atAttr(_Rule) .. mapping(iso(.rule, _Rule)) .. non(Winding())
+
+
+# how many times loops go around a point:
+
+
+type _Crosses = (float, float) -> int
+
+
+case def _crosses:
+    """How often a segment crosses the line to the right of a point upwards, less how often it does downwards."""
+    type(segment: FixedSegment) -> _Crosses
+    case(FLinear(P(V2(ax, ay)), P(V2(bx, by)))) = (x, y) => (
+        0 if (ay <= y) == (by <= y)
+        else 1 if ay <= y and (bx - ax) * (y - ay) - (x - ax) * (by - ay) > 0
+        else -1 if ay > y and (bx - ax) * (y - ay) - (x - ax) * (by - ay) < 0
+        else 0
+    )
+    case(FCubic(P(V2(x0, y0)), P(V2(x1, y1)), P(V2(x2, y2)), P(V2(x3, y3)))):
+        a, b, c = y3 - 3 * y2 + 3 * y1 - y0, 3 * y0 - 6 * y1 + 3 * y2, 3 * (y1 - y0)
+        low, high, right = min(y0, y1, y2, y3), max(y0, y1, y2, y3), max(x0, x1, x2, x3)
+
+        def direction(x: float, t: float) -> int:
+            s = 1 - t
+            slope = (3 * a * t + 2 * b) * t + c
+            if s * s * s * x0 + 3 * s * s * t * x1 + 3 * s * t * t * x2 + t * t * t * x3 <= x:
+                return 0
+            return 1 if slope > 0 and t < 1 else -1 if slope < 0 and t > 0 else 0
+
+        return (x, y) => (
+            sum(direction(x, t) for t in cubForm(a, b, c, y0 - y) if 0 <= t <= 1)
+            if low <= y <= high and x <= right else 0
+        )
+
+
+def _windings(trails: Located[Trail][]) -> Point -> int:
+    counts = [_crosses(segment) for t in trails if isLoop(t) for segment in fixTrail(t)]
+    return p => sum(crosses(p.unP.x, p.unP.y) for crosses in counts)
+
+
+def isInsideWinding(path: T.Any, p: Point) -> bool =
+    """
+    isInsideWinding :: HasQuery t Crossings => t -> Point (V t) (N t) -> Bool
+    """
+    _inside(Winding(), path)(p)
+
+
+def isInsideEvenOdd(path: T.Any, p: Point) -> bool =
+    """
+    isInsideEvenOdd :: HasQuery t Crossings => t -> Point (V t) (N t) -> Bool
+    """
+    _inside(EvenOdd(), path)(p)
+
+
+case def _inside:
+    type(rule: FillRule, path: T.Any) -> Point -> bool
+    case(Winding(), path) = _windings(pathTrails(path)) ..> (!=)$(0)
+    case(EvenOdd(), path) = _windings(pathTrails(path)) ..> (times) => times % 2 == 1
+
+
+# drawing them:
+
+
+def stroke(path: T.Any) -> QDiagram =
+    """
+    stroke :: ToPath t => t -> QDiagram b V2 n Any
+    """
+    stroke_(path)
+
+
+def stroke_(path: T.Any, vertexNames: T.Any[][] = (), queryFillRule: FillRule = Winding()) -> QDiagram:
+    """
+    stroke' :: ToPath t => StrokeOpts a -> t -> QDiagram b V2 n Any
+    -- with names for the vertices of each trail, and a rule for which points
+    --  are inside of the diagram (but it's drawn with fillRule's)
+    """
+    # what's a diagram already stays one, unless it's to be drawn otherwise
+    if path `isinstance` QDiagram and not vertexNames and queryFillRule `isinstance` Winding:
+        return path
+    lines, loops = partitionPath(t => not isLoop(t), path)
+    drawn = _drawn$(vertexNames, queryFillRule)
+    return (
+        drawn(loops) if not lines.trails
+        else drawn(lines) if not loops.trails
+        else drawn(lines).__mappend__(drawn(loops))
+    )
+
+
+def _drawn(vertexNames: T.Any[][], rule: FillRule, path: Path) -> QDiagram:
+    named = [
+        (name, subPoint(p))
+        for names, ps in zip(vertexNames, pathVertices(path) if vertexNames else ())
+        for name, p in zip(names, ps)
+    ]
+    return mkQD(path, getEnvelope(path), getTrace(path), fromNames(named), Query(_inside(rule, path) ..> Any))
+
+
+strokeP = stroke
+strokeP_ = stroke_
+strokePath = stroke
+strokeTrail = stroke
+strokeT = stroke
+strokeLine = stroke
+strokeLoop = stroke
+strokeLocTrail = stroke
+strokeLocT = stroke
+strokeLocLine = stroke
+strokeLocLoop = stroke
+
+
+# clipping:
+
+
+data Clip(paths: T.Tuple[Path, ...]):
+    """
+    newtype Clip n = Clip [Path V2 n]
+    -- only what's inside of all of these is drawn
+    """
+
+    def __mappend__(self, other: Clip) -> Clip = Clip(self.paths + other.paths)
+
+    def __transform__(self, t: Transformation) -> Clip = Clip(tuple(p.__transform__(t) for p in self.paths))
+
+
+#: _clip :: Lens' (Style V2 n) [Path V2 n]
+_clip = atTAttr(Clip) .. mapping(iso(.paths ..> list, ps => Clip(tuple(ps)))) .. non([])
+
+
+def clipBy[A](path: T.Any, x: A) -> A =
+    """
+    clipBy :: HasStyle a => Path V2 n -> a -> a
+    -- without changing the envelope or trace
+    """
+    applyTAttr(Clip((toPath(path),)), x)
+
+
+def clipTo(path: T.Any, d: QDiagram) -> QDiagram:
+    """
+    clipTo :: Path V2 n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- with the envelope and trace of what's still drawn (an envelope that
+    --  might be larger, since it's what's in both of theirs)
+    """
+    p = toPath(path)
+    e1, e2 = getEnvelope(p), getEnvelope(d)
+    t1, t2 = getTrace(p), getTrace(d)
+    in_path, in_diagram = _inside(Winding(), p), query(d)
+
+    def hits(start: Point, v: Vector) -> T.List[float]:
+        along = s => P(V2(start.unP.x + s * v.x, start.unP.y + s * v.y))
+        px, py, vx, vy = *start.unP, *v
+        return [
+            *(s for s in t2._all_hits(px, py, vx, vy) if in_path(along(s))),
+            *(s for s in t1._all_hits(px, py, vx, vy) if in_diagram.runQuery(along(s)) == Any(True)),
+        ]
+
+    clipped_d = clipBy(p, d)
+    enveloped = setEnvelope(
+        mkEnvelope((v) => min(e1._reach(v.x, v.y), e2._reach(v.x, v.y))), clipped_d
+    ) if e1.reaches and e2.reaches else clipped_d
+    return setTrace(mkTrace(hits), enveloped)
+
+
+def clipped(path: T.Any, d: QDiagram) -> QDiagram:
+    """
+    clipped :: Path V2 n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- with the envelope and trace of the path
+    """
+    p = toPath(path)
+    return (
+        clipBy(p, d)
+        |> setEnvelope$(getEnvelope(p))
+        |> setTrace$(getTrace(p))
+    )
+
+
+# where they cross:
+
+
+def intersectPoints(x: T.Any, y: T.Any) -> T.List[Point] =
+    """
+    intersectPoints :: (ToPath t, ToPath s) => t -> s -> [P2 n]
+    -- where paths (or trails, or diagrams) cross
+    """
+    intersectPoints_(1e-8, x, y)
+
+
+def intersectPoints_(eps: float, x: T.Any, y: T.Any) -> T.List[Point] =
+    """
+    intersectPoints' :: (ToPath t, ToPath s) => n -> t -> s -> [P2 n]
+    """
+    [
+        p
+        for xs in fixPath(x)
+        for ys in fixPath(y)
+        for a in xs
+        for b in ys
+        for p in intersectPointsS_(eps, a, b)
+    ]
+
+
+intersectPointsP = intersectPoints
+intersectPointsP_ = intersectPoints_
+intersectPointsT = intersectPoints
+intersectPointsT_ = intersectPoints_
+
+
+__all__ = [
+    "FillRule",
+    "Winding",
+    "EvenOdd",
+    "fillRule",
+    "_fillRule",
+    "isInsideWinding",
+    "isInsideEvenOdd",
+    "stroke",
+    "stroke_",
+    "strokeP",
+    "strokeP_",
+    "strokePath",
+    "strokeTrail",
+    "strokeT",
+    "strokeLine",
+    "strokeLoop",
+    "strokeLocTrail",
+    "strokeLocT",
+    "strokeLocLine",
+    "strokeLocLoop",
+    "Clip",
+    "_clip",
+    "clipBy",
+    "clipTo",
+    "clipped",
+    "intersectPoints",
+    "intersectPoints_",
+    "intersectPointsP",
+    "intersectPointsP_",
+    "intersectPointsT",
+    "intersectPointsT_",
+]

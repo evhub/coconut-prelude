@@ -1,0 +1,42 @@
+"""
+Data.Monoid.Recommend (the monoid-extras package): values that are only a
+default, which any that aren't take the place of.
+
+    getRecommend(Recommend([1]) <> Commit([2]) <> Recommend([3]) <> Commit([4])) == [2, 4]
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.util import deriving
+
+
+union Recommend_[A]:
+    """
+    data Recommend a = Recommend a | Commit a
+    """
+    data Recommend(getRecommend: A)
+    data Commit(getRecommend: A)
+    with:
+        case def __mappend__:
+            type(self, other: Recommend_[A]) -> Recommend_[A]
+            case(Recommend(x), Recommend(y)) = Recommend(mappend(x, y))
+            case(Commit(x), Commit(y)) = Commit(mappend(x, y))
+            case(Recommend(_), other) = other
+            case(self, _) = self
+
+        @staticmethod
+        def __mempty__() -> Recommend_[T.Any] = Recommend(mempty)
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Recommend_)
+
+
+def getRecommend[A](x: Recommend_[A]) -> A =
+    """
+    getRecommend :: Recommend a -> a
+    """
+    x.getRecommend
+
+
+__all__ = ["Recommend_", "Recommend", "Commit", "getRecommend"]

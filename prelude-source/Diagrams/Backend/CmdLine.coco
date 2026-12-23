@@ -1,0 +1,283 @@
+"""
+Diagrams.Backend.CmdLine (the diagrams-lib package): programs that draw
+diagrams, with options for where and how large. A backend's own CmdLine has the
+mainWith to use, which is made here from what draws a diagram.
+
+A program can also be a function to a diagram, whose arguments are then read
+from the command line, as their types say:
+
+    def fractal(depth: int, colour: Colour = blue) -> QDiagram: ...
+
+The types are int, float, bool, str, Colour, and AlphaColour; an argument with
+a default can be left out, and one with no type is a str. If the function makes
+an Animation, or a list of diagrams with names, its type has to say so.
+"""
+
+import typing as T
+
+import inspect as _inspect
+import re as _re
+
+from prelude.base.classes import alt, asTypeOf, \fmap, liftA2, liftA3
+from prelude.base.io import IO, putStrLn
+from prelude.base.foldable import forM_, sequenceA
+from prelude.base.operators import operator <*>, operator <>
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Control.Lens import set as setL, view
+from prelude.Control.Lens.Lens import Lens, lens
+from prelude.Data.Active import Active, simulate
+from prelude.Data.Colour import AlphaColour, Colour, opaque, withOpacity
+from prelude.Diagrams.Attributes import alphaToColour
+from prelude.Data.Colour.Names import readColourName
+from prelude.Data.Colour.SRGB import sRGB24
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Options.Applicative import (
+    Parser,
+    ReadM,
+    ShowHelpText,
+    abortOption,
+    argument,
+    auto,
+    execParser,
+    fullDesc,
+    header,
+    idm,
+    help as help_,
+    info,
+    long,
+    maybeReader,
+    metavar,
+    option,
+    optional,
+    progDesc,
+    short,
+    str_,
+    strOption,
+    switch,
+    value,
+)
+from prelude.System.Environment import getProgName
+from prelude.System.FilePath import addExtension, splitExtension
+from prelude.util import unalias
+
+
+data DiagramOpts(width: Maybe[int], height: Maybe[int], output: str):
+    """
+    data DiagramOpts = DiagramOpts { _width, _height :: Maybe Int, _output :: FilePath }
+    """
+
+
+data DiagramMultiOpts(selection: Maybe[str], list_: bool):
+    """
+    data DiagramMultiOpts = DiagramMultiOpts { _selection :: Maybe String, _list :: Bool }
+    """
+
+
+data DiagramAnimOpts(fpu: float):
+    """
+    data DiagramAnimOpts = DiagramAnimOpts { _fpu :: Double }
+    """
+
+
+def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+
+
+#: width, height :: Lens' DiagramOpts (Maybe Int)
+width = _field("width")
+height = _field("height")
+
+#: output :: Lens' DiagramOpts FilePath
+output = _field("output")
+
+#: selection :: Lens' DiagramMultiOpts (Maybe String)
+selection = _field("selection")
+
+#: list :: Lens' DiagramMultiOpts Bool
+list_ = _field("list_")
+
+#: fpu :: Lens' DiagramAnimOpts Double
+fpu = _field("fpu")
+
+
+#: diagramOpts :: Parser DiagramOpts
+diagramOpts: Parser[DiagramOpts] = liftA3(
+    DiagramOpts,
+    optional(option(
+        auto, long("width") <> short("w") <> metavar("WIDTH") <> help_("Desired WIDTH of the output image")
+    )),
+    optional(option(
+        auto, long("height") <> short("h") <> metavar("HEIGHT") <> help_("Desired HEIGHT of the output image")
+    )),
+    strOption(long("output") <> short("o") <> value("") <> metavar("OUTPUT") <> help_("OUTPUT file")),
+)
+
+#: diagramMultiOpts :: Parser DiagramMultiOpts
+diagramMultiOpts: Parser[DiagramMultiOpts] = liftA2(
+    DiagramMultiOpts,
+    optional(strOption(
+        long("selection") <> short("S") <> metavar("NAME") <> help_("NAME of the diagram to render")
+    )),
+    switch(long("list") <> short("L") <> help_("List all available diagrams")),
+)
+
+#: diagramAnimOpts :: Parser DiagramAnimOpts
+diagramAnimOpts: Parser[DiagramAnimOpts] = \fmap(DiagramAnimOpts, option(
+    auto, long("fpu") <> short("f") <> value(30.0) <> help_("Frames per unit time (for animations)")
+))
+
+
+# arguments:
+
+
+def readHexColor(s: str) -> Maybe[AlphaColour]:
+    """
+    readHexColor :: (Applicative m, MonadFail m) => String -> m (AlphaColour Double)
+    -- "#rgb", "#rgba", "#rrggbb", or "#rrggbbaa", or with 0x or nothing in front
+    """
+    match _re.fullmatch("(?:0x|#)?([0-9a-f]{3,8})", s):
+        case None:
+            return nothing
+        case found:
+            digits = found[1]
+            pairs = [d * 2 for d in digits] if len(digits) <= 4 else list(map("".join, groupsof(2, digits)))
+            red, green, blue, *alpha = [int(pair, 16) for pair in pairs]
+            return (
+                Just(withOpacity(sRGB24(red, green, blue), (alpha[0] if alpha else 255) / 255))
+                if len(digits) not in (5, 7) else nothing
+            )
+
+
+def _alpha_colour(s: str) -> Maybe[AlphaColour] = alt(\fmap(opaque, readColourName(s)), readHexColor(s))
+
+
+case def _reader:
+    """What reads an argument of a type."""
+    type(tp: T.Any) -> ReadM[T.Any]
+    case(tp if tp is AlphaColour) = maybeReader(_alpha_colour)
+    case(tp if tp is Colour) = maybeReader(s => \fmap(alphaToColour, _alpha_colour(s)))
+    case(tp if tp in (int, float, bool)) = auto
+    case(_) = str_
+
+
+def parser(func: (...) -> T.Any) -> Parser[T.List[T.Any]]:
+    """
+    parser :: Parseable a => Parser a
+    -- (here from the arguments of a function, which are what's parsed)
+    """
+    hints = T.get_type_hints(func)
+    return sequenceA([
+        argument(
+            _reader(unalias(hints.get(p.name, str))),
+            metavar(p.name.upper()) <> (idm if p.default is _inspect.Parameter.empty else value(p.default)),
+        )
+        for p in _inspect.signature(func).parameters.values()
+    ]) `asTypeOf` diagramOpts
+
+
+def _options[A](options: Parser[A]) -> IO[A] =
+    """From the command line, where -h is for the height."""
+    getProgName.__bind__(name => execParser(info(
+        abortOption(ShowHelpText(nothing), long("help") <> short("?") <> help_("Show this help text")) <*> options,
+        fullDesc <> progDesc("Command-line diagram generation.") <> header(name),
+    )))
+
+
+# drawing:
+
+
+def defaultMultiMainRender(
+    render: QDiagram -> IO[Unit], opts: DiagramMultiOpts, ds: T.Mapping[str, QDiagram] | (str; QDiagram)$[]
+) -> IO[Unit]:
+    """
+    defaultMultiMainRender :: Mainable d => (MainOpts d, DiagramMultiOpts) -> [(String, d)] -> IO ()
+    """
+    named = dict(ds)
+    shown = putStrLn("Available diagrams:\n  " + " ".join(named))
+    if opts.list_:
+        return shown
+    match opts.selection:
+        case Nothing():
+            return putStrLn("No diagram selected.").__bind__(const(shown))
+        case Just(name):
+            return render(named[name]) if name in named else putStrLn(f"Unknown diagram: {name}")
+
+
+def defaultAnimMainRender[O](
+    render: (O, QDiagram) -> IO[Unit], out: Lens, opts: O, animOpts: DiagramAnimOpts, animation: Active[QDiagram]
+) -> IO[Unit]:
+    """
+    defaultAnimMainRender
+        :: (opts -> QDiagram b v n Any -> IO ()) -> Lens' opts FilePath -> (opts, DiagramAnimOpts)
+        -> Animation b v n -> IO ()
+    -- each frame in a file of its own: out01.svg, out02.svg, ...
+    """
+    frames = simulate(animOpts.fpu, animation)
+    base, extension = splitExtension(view(out, opts))
+    digits = len(str(len(frames)))
+    return forM_(
+        enumerate(frames, 1),
+        (def ((i, d),) => render(setL(out, addExtension(f"{base}{i:0{digits}}", extension), opts), d)),
+    )
+
+
+case def _extra:
+    """The options that a kind of diagram adds, given one, or its type."""
+    type(d: T.Any) -> Parser[T.Any]
+    case(d if d `isinstance` Active or T.get_origin(d) is Active) = diagramAnimOpts
+    case(class QDiagram()) = Parser.__pure__(None)
+    case(
+        d
+        if d `isinstance` (T.Mapping, list, tuple)
+        or T.get_origin(d) `isinstance` type
+        and issubclass(T.get_origin(d), T.Iterable)
+    ) =
+        diagramMultiOpts
+    case(d if T.get_origin(d) is IO) = _extra(unalias(T.get_args(d)[0]))
+    case(_) = Parser.__pure__(None)
+
+
+case def _draw[O]:
+    type(render: (O, QDiagram) -> IO[Unit], out: Lens, opts: O, extra: T.Any, d: T.Any) -> IO[Unit]
+    case(render, out, opts, extra, m `isinstance` IO) = m.__bind__(_draw$(render, out, opts, extra))
+    case(render, _, opts, class DiagramMultiOpts() as extra, ds) = defaultMultiMainRender(render$(opts), extra, ds)
+    case(render, out, opts, class DiagramAnimOpts() as extra, a) = defaultAnimMainRender(render, out, opts, extra, a)
+    case(render, _, opts, _, d) = render(opts, d)
+
+
+case def mainWithRender[O]:
+    """
+    -- (Haskell's Mainable, whose instances are each backend's) a program from
+    --  the backend's options, where the name of the file is in them, and what
+    --  draws a diagram
+    """
+    type(options: Parser[O], out: Lens, render: (O, QDiagram) -> IO[Unit], d: T.Any) -> IO[Unit]
+    case(options, out, render, m `isinstance` IO) = m.__bind__(mainWithRender$(options, out, render))
+    case(options, out, render, func if _inspect.isfunction(func)):
+        result = unalias(T.get_type_hints(func).get("return"))
+        return _options(liftA3((,), options, _extra(result), parser(func))).__bind__(
+            (def ((opts, extra, args),) => _draw(render, out, opts, extra, func(*args)))
+        )
+    case(options, out, render, d) = _options(liftA2((,), options, _extra(d))).__bind__(
+        (def ((opts, extra),) => _draw(render, out, opts, extra, d))
+    )
+
+
+__all__ = [
+    "DiagramOpts",
+    "diagramOpts",
+    "width",
+    "height",
+    "output",
+    "DiagramMultiOpts",
+    "diagramMultiOpts",
+    "selection",
+    "list_",
+    "DiagramAnimOpts",
+    "diagramAnimOpts",
+    "fpu",
+    "parser",
+    "readHexColor",
+    "mainWithRender",
+    "defaultAnimMainRender",
+    "defaultMultiMainRender",
+]

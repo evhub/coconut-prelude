@@ -1,0 +1,55 @@
+"""
+Diagrams.Animation (the diagrams-lib package): diagrams that change over
+time, as Data.Active's values.
+
+    fmap(t => circle(1 + t), stretch(2, ui)) ||| pure(square(1))
+"""
+
+
+from prelude.Diagrams.Animation.Active import _ActiveDiagram  # NOQA (its instances)
+# (after that, since the module would hide the type otherwise)
+from prelude.Data.Active import Active, simulate
+from prelude.Diagrams.BoundingBox import boundingBox, boxFit
+from prelude.Diagrams.Combinators import withEnvelope
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Shapes import rect
+
+
+type QAnimation = Active[QDiagram]
+type Animation = Active[QDiagram]
+
+
+def animEnvelope(a: Animation) -> Animation =
+    """
+    animEnvelope :: QAnimation b v n m -> QAnimation b v n m
+    -- gives every moment the same envelope, which has room for all of them
+    """
+    animEnvelope_(30, a)
+
+
+def animEnvelope_(rate: float, a: Animation) -> Animation:
+    """
+    animEnvelope' :: Rational -> QAnimation b v n m -> QAnimation b v n m
+    -- by looking at that many of them in each unit of time
+    """
+    frames = simulate(rate, a)
+    return a.__fmap__(withEnvelope$(frames))
+
+
+def animRect(a: Animation) -> QDiagram =
+    """
+    animRect :: QAnimation b V2 n m -> t
+    -- a rectangle around all of an animation
+    """
+    animRect_(30, a)
+
+
+def animRect_(rate: float, a: Animation) -> QDiagram:
+    """
+    animRect' :: Rational -> QAnimation b V2 n m -> t
+    """
+    frames = simulate(rate, a)
+    return boxFit(boundingBox(frames), rect(1, 1)) if frames else rect(1, 1)
+
+
+__all__ = ["QAnimation", "Animation", "animEnvelope", "animEnvelope_", "animRect", "animRect_"]

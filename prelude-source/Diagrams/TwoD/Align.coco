@@ -1,0 +1,187 @@
+"""
+Diagrams.TwoD.Align (the diagrams-lib package): putting the origin at the
+left, right, top, or bottom of something, or in the middle.
+"""
+
+from prelude.Diagrams.Align import align, alignBy, snug, snugBy
+from prelude.Diagrams.TwoD.Vector import unit_X, unit_Y, unitX, unitY
+
+
+def alignL[A](x: A) -> A =
+    """
+    alignL :: (HasOrigin a, Alignable a) => a -> a
+    """
+    align(unit_X, x)
+
+
+def alignR[A](x: A) -> A =
+    """
+    alignR :: (HasOrigin a, Alignable a) => a -> a
+    """
+    align(unitX, x)
+
+
+def alignT[A](x: A) -> A =
+    """
+    alignT :: (HasOrigin a, Alignable a) => a -> a
+    """
+    align(unitY, x)
+
+
+def alignB[A](x: A) -> A =
+    """
+    alignB :: (HasOrigin a, Alignable a) => a -> a
+    """
+    align(unit_Y, x)
+
+
+def alignTL[A](x: A) -> A =
+    """
+    alignTL :: (HasOrigin a, Alignable a) => a -> a
+    """
+    alignT(alignL(x))
+
+
+def alignTR[A](x: A) -> A =
+    """
+    alignTR :: (HasOrigin a, Alignable a) => a -> a
+    """
+    alignT(alignR(x))
+
+
+def alignBL[A](x: A) -> A =
+    """
+    alignBL :: (HasOrigin a, Alignable a) => a -> a
+    """
+    alignB(alignL(x))
+
+
+def alignBR[A](x: A) -> A =
+    """
+    alignBR :: (HasOrigin a, Alignable a) => a -> a
+    """
+    alignB(alignR(x))
+
+
+def snugL[A](x: A) -> A =
+    """
+    snugL :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snug(unit_X, x)
+
+
+def snugR[A](x: A) -> A =
+    """
+    snugR :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snug(unitX, x)
+
+
+def snugT[A](x: A) -> A =
+    """
+    snugT :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snug(unitY, x)
+
+
+def snugB[A](x: A) -> A =
+    """
+    snugB :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snug(unit_Y, x)
+
+
+def alignX[A](d: float, x: A) -> A =
+    """
+    alignX :: (HasOrigin a, Alignable a) => n -> a -> a
+    """
+    alignBy(unitX, d, x)
+
+
+def snugX[A](d: float, x: A) -> A =
+    """
+    snugX :: (HasOrigin a, Alignable a, Traced a) => n -> a -> a
+    """
+    snugBy(unitX, d, x)
+
+
+def alignY[A](d: float, x: A) -> A =
+    """
+    alignY :: (HasOrigin a, Alignable a) => n -> a -> a
+    """
+    alignBy(unitY, d, x)
+
+
+def snugY[A](d: float, x: A) -> A =
+    """
+    snugY :: (HasOrigin a, Alignable a, Traced a) => n -> a -> a
+    """
+    snugBy(unitY, d, x)
+
+
+def centerX[A](x: A) -> A =
+    """
+    centerX :: (HasOrigin a, Alignable a) => a -> a
+    """
+    alignBy(unitX, 0, x)
+
+
+def centerY[A](x: A) -> A =
+    """
+    centerY :: (HasOrigin a, Alignable a) => a -> a
+    """
+    alignBy(unitY, 0, x)
+
+
+def centerXY[A](x: A) -> A =
+    """
+    centerXY :: (HasOrigin a, Alignable a) => a -> a
+    """
+    centerX(centerY(x))
+
+
+def snugCenterX[A](x: A) -> A =
+    """
+    snugCenterX :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snugBy(unitX, 0, x)
+
+
+def snugCenterY[A](x: A) -> A =
+    """
+    snugCenterY :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snugBy(unitY, 0, x)
+
+
+def snugCenterXY[A](x: A) -> A =
+    """
+    snugCenterXY :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    snugCenterX(snugCenterY(x))
+
+
+__all__ = [
+    "alignL",
+    "alignR",
+    "alignT",
+    "alignB",
+    "alignTL",
+    "alignTR",
+    "alignBL",
+    "alignBR",
+    "snugL",
+    "snugR",
+    "snugT",
+    "snugB",
+    "alignX",
+    "snugX",
+    "alignY",
+    "snugY",
+    "centerX",
+    "centerY",
+    "centerXY",
+    "snugCenterX",
+    "snugCenterY",
+    "snugCenterXY",
+]

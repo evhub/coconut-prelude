@@ -1,0 +1,84 @@
+"""
+Diagrams.TwoD.Vector (the diagrams-lib package): vectors and directions
+along the axes, and others from angles.
+"""
+
+import math as _math
+
+from prelude.Diagrams.Angle import Angle
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Direction import Direction
+from prelude.Linear.V2 import V2, perp  # NOQA (re-exported)
+
+
+#: unitX, unitY, unit_X, unit_Y :: V2 n
+unitX: Vector = V2(1, 0)
+unitY: Vector = V2(0, 1)
+unit_X: Vector = V2(-1, 0)
+unit_Y: Vector = V2(0, -1)
+
+#: xDir, yDir :: Direction v n
+xDir = Direction(unitX)
+yDir = Direction(unitY)
+
+
+def angleV(a: Angle) -> Vector =
+    """
+    angleV :: Angle n -> V2 n
+    -- the vector of length 1 at an angle from the x axis
+    """
+    V2(_math.cos(a.radians), _math.sin(a.radians))
+
+
+def angleDir(a: Angle) -> Direction =
+    """
+    angleDir :: Angle n -> Direction V2 n
+    """
+    Direction(angleV(a))
+
+
+def signedAngleBetween(u: Vector, v: Vector) -> Angle =
+    """
+    signedAngleBetween :: V2 n -> V2 n -> Angle n
+    -- how far to turn v, anticlockwise, to get the direction of u
+    """
+    Angle(_math.atan2(u.y, u.x) - _math.atan2(v.y, v.x))
+
+
+def signedAngleBetweenDirs(u: Direction, v: Direction) -> Angle =
+    """
+    signedAngleBetweenDirs :: Direction V2 n -> Direction V2 n -> Angle n
+    """
+    signedAngleBetween(u.vector, v.vector)
+
+
+def cross2(u: Vector, v: Vector) -> float =
+    """
+    cross2 :: V2 n -> V2 n -> n
+    """
+    u.x * v.y - u.y * v.x
+
+
+def leftTurn(u: Vector, v: Vector) -> bool =
+    """
+    leftTurn :: V2 n -> V2 n -> Bool
+    -- if v is to the left of u, by less than halfTurn
+    """
+    cross2(u, v) > 0
+
+
+__all__ = [
+    "unitX",
+    "unitY",
+    "unit_X",
+    "unit_Y",
+    "xDir",
+    "yDir",
+    "angleV",
+    "angleDir",
+    "signedAngleBetween",
+    "signedAngleBetweenDirs",
+    "perp",
+    "leftTurn",
+    "cross2",
+]

@@ -1,0 +1,75 @@
+"""
+Tests for Data.Active.
+"""
+
+import typing as T
+
+from prelude import \fmap, Just, liftA2, nothing, operator <*>, operator <>, pure
+from prelude.Data.Active import (
+    activeEnd,
+    activeEra,
+    activeStart,
+    after,
+    atTime,
+    backwards,
+    clamp,
+    discrete,
+    during,
+    Era,
+    interval,
+    isConstant,
+    isDynamic,
+    mkActive,
+    movie,
+    runActive,
+    setEra,
+    shift,
+    simulate,
+    snapshot,
+    stretch,
+    stretchTo,
+    trim,
+    ui,
+)
+from prelude.Data.Active import operator ->>, operator |>>
+
+
+def constant(x: T.Any) -> T.Any = ui.__pure__(x)
+
+
+def test_values_over_time() -> None:
+    squares = \fmap(t => t * t, stretch(2, ui))
+    assert simulate(2, squares) == [0, 0.0625, 0.25, 0.5625, 1]
+    assert runActive(squares, 1) == 0.25 and activeStart(squares) == 0 and activeEnd(squares) == 1
+    assert activeEra(squares) == Just(Era(0, 2)) and activeEra(constant(1)) == nothing
+    assert isDynamic(ui) and isConstant(constant(1)) and simulate(30, constant(1)) == [1] and simulate(0, ui) == []
+    assert len(simulate(30, ui)) == 31 and simulate(3, ui) == [0, 1 / 3, 2 / 3, 1]
+
+
+def test_eras() -> None:
+    assert activeEra(shift(2, ui)) == Just(Era(2, 3)) and runActive(shift(2, ui), 2.5) == 0.5
+    assert activeEra(atTime(5, interval(1, 3))) == Just(Era(5, 7))
+    assert activeEra(stretchTo(5, interval(1, 3))) == Just(Era(1, 6)) and stretchTo(0, ui) == ui
+    assert activeEra(ui `during` interval(3, 7)) == Just(Era(3, 7)) and runActive(ui `during` interval(3, 7), 5) == 0.5
+    assert activeEra(ui `after` interval(3, 7)) == Just(Era(7, 8)) and ui `after` constant(1) == ui
+    assert activeEra(setEra(Era(1, 2), constant("x"))) == Just(Era(1, 2))
+    assert simulate(2, backwards(interval(1, 2))) == [2, 1.5, 1]
+    assert isConstant(snapshot(0.3, ui)) and runActive(snapshot(0.3, ui), 9) == 0.3
+
+
+def test_ends() -> None:
+    assert [runActive(clamp(interval(1, 2)), t) for t in (0, 1.5, 3)] == [1, 1.5, 2]
+    words = mkActive(1, 2, const("x"))
+    assert [runActive(trim(words) <> constant("y"), t) for t in (0, 1.5, 3)] == ["y", "xy", "y"]
+
+
+def test_together() -> None:
+    assert simulate(1, liftA2((+), interval(0, 1), interval(2, 3))) == [0, 2, 4, 6]
+    assert simulate(1, pure(10*.) <*> interval(0, 2)) == [0, 10, 20]
+    a, b = mkActive(0, 1, t => f"a{t}"), mkActive(5, 6, t => f"b{t}")
+    assert simulate(1, a ->> b) == ["a0b4", "a1b5", "a2b6"]
+    assert simulate(1, trim(a) ->> trim(b)) == ["a0", "a1b5", "b6"]
+    assert simulate(2, a |>> b) == ["a0", "a0.5", "a1", "b5.5", "b6"]
+    assert simulate(1, movie([a, b, a])) == ["a0", "a1", "b6", "a1"]
+    assert simulate(1, a |>> constant("c")) == ["a0", "a1"] and runActive(a |>> constant("c"), 2) == "c"
+    assert simulate(4, discrete("abcd")) == ["a", "b", "c", "d", "d"]

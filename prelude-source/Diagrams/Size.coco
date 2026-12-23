@@ -1,0 +1,117 @@
+"""
+Diagrams.Size (the diagrams-lib package): how large something should be, in
+some directions or in all of them.
+
+    sized(mkWidth(2), square(1))
+    sized(dims2D(3, 2), circle(5))   # as large as fits in there
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Diagrams.BoundingBox import BoundingBox, boxCenter, boxExtents
+from prelude.Diagrams.Core.Envelope import size  # NOQA (re-exported)
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import Transformation, Vector, scaling, transform, translation
+from prelude.Linear.V2 import V2
+
+
+data SizeSpec(vector: Vector):
+    """
+    newtype SizeSpec v n = SizeSpec (v n)
+    -- in which 0 means that any size will do
+    """
+
+
+def dims(v: Vector) -> SizeSpec =
+    """
+    dims :: v n -> SizeSpec v n
+    """
+    SizeSpec(v)
+
+
+def mkSizeSpec(v: V2[Maybe[float]]) -> SizeSpec =
+    """
+    mkSizeSpec :: v (Maybe n) -> SizeSpec v n
+    """
+    SizeSpec(V2(fromMaybe(0, v.x), fromMaybe(0, v.y)))
+
+
+#: absolute :: SizeSpec v n
+#: -- the size that something already is
+absolute = SizeSpec(V2(0, 0))
+
+
+def getSpec(spec: SizeSpec) -> V2[Maybe[float]] =
+    """
+    getSpec :: SizeSpec v n -> v (Maybe n)
+    """
+    V2(*(Just(x) if x > 0 else nothing for x in spec.vector))
+
+
+def specToSize(default: float, spec: SizeSpec) -> Vector:
+    """
+    specToSize :: n -> SizeSpec v n -> v n
+    -- the least of the sizes that there are where there isn't one, or default
+    """
+    smallest = min((x for x in spec.vector if x > 0), default=default)
+    return V2(*(x if x > 0 else smallest for x in spec.vector))
+
+
+def requiredScale(spec: SizeSpec, v: Vector) -> float =
+    """
+    requiredScale :: SizeSpec v n -> v n -> n
+    -- how much to scale something of size v by, so that it fits
+    """
+    min((wanted / there for wanted, there in zip(spec.vector, v) if wanted > 0 and there > 0), default=1)
+
+
+def requiredScaling(spec: SizeSpec, v: Vector) -> Transformation =
+    """
+    requiredScaling :: SizeSpec v n -> v n -> Transformation v n
+    """
+    scaling(requiredScale(spec, v))
+
+
+def sized[A](spec: SizeSpec, x: A) -> A =
+    """
+    sized :: (Transformable a, Enveloped a) => SizeSpec v n -> a -> a
+    """
+    transform(requiredScaling(spec, size(x)), x)
+
+
+def sizedAs[A](other: T.Any, x: A) -> A =
+    """
+    sizedAs :: (Transformable a, Enveloped a, Enveloped b) => b -> a -> a
+    """
+    sized(dims(size(other)), x)
+
+
+def sizeAdjustment(spec: SizeSpec, box: BoundingBox) -> (Vector; Transformation):
+    """
+    sizeAdjustment :: SizeSpec v n -> BoundingBox v n -> (v n, Transformation v n)
+    -- the size of a page, and what puts something in the middle of it, with
+    --  a corner of the page at the origin
+    """
+    there = boxExtents(box)
+    s = requiredScale(spec, there)
+    page = spec.vector if all(x > 0 for x in spec.vector) else V2(s * there.x, s * there.y)
+    middle = fromMaybe(origin, boxCenter(box)).unP
+    return (page, translation(page * 0.5 - middle * s).__mappend__(scaling(s)))
+
+
+__all__ = [
+    "SizeSpec",
+    "size",
+    "dims",
+    "mkSizeSpec",
+    "absolute",
+    "getSpec",
+    "specToSize",
+    "requiredScale",
+    "requiredScaling",
+    "sized",
+    "sizedAs",
+    "sizeAdjustment",
+]

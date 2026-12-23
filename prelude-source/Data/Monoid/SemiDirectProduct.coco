@@ -1,0 +1,72 @@
+"""
+Data.Monoid.SemiDirectProduct (the monoid-extras package): a value and an
+action together, whose action is done to the values that come after it.
+
+    shift = Endo((.+[0]))
+    inject([1]) <> embed(shift) <> inject([2])
+        # is [1, 2, 0], and still acts on whatever is next
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.Data.Monoid.Action import act
+
+
+data Semi[S, M](value: S, action: M):
+    """
+    newtype Semi s m
+    """
+
+    def __mappend__(self, other: Semi[S, M]) -> Semi[S, M] =
+        Semi(mappend(self.value, act(self.action, other.value)), mappend(self.action, other.action))
+
+    @staticmethod
+    def __mempty__() -> Semi[T.Any, T.Any] = Semi(mempty, mempty)
+
+
+def unSemi[S, M](x: Semi[S, M]) -> (S; M) =
+    """
+    unSemi :: Semi s m -> (s, m)
+    """
+    (x.value, x.action)
+
+
+def tag[S, M](value: S, action: M) -> Semi[S, M] =
+    """
+    tag :: s -> m -> Semi s m
+    """
+    Semi(value, action)
+
+
+def untag[S](x: Semi[S, T.Any]) -> S =
+    """
+    untag :: Semi s m -> s
+    """
+    x.value
+
+
+def quotient[M](x: Semi[T.Any, M]) -> M =
+    """
+    quotient :: Semi s m -> m
+    """
+    x.action
+
+
+def inject[S](value: S) -> Semi[S, T.Any] =
+    """
+    inject :: Monoid m => s -> Semi s m
+    -- a value, with nothing done to those after it
+    """
+    Semi(value, mempty)
+
+
+def embed[M](action: M) -> Semi[T.Any, M] =
+    """
+    embed :: Monoid s => m -> Semi s m
+    -- only an action
+    """
+    Semi(mempty, action)
+
+
+__all__ = ["Semi", "unSemi", "tag", "untag", "quotient", "inject", "embed"]

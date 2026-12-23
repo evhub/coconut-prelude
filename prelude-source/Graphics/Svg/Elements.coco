@@ -1,0 +1,672 @@
+"""
+Graphics.Svg.Elements (the svg-builder package): a function for each of SVG's
+elements, which takes a list of attributes, and then what's inside.
+"""
+
+from prelude.Graphics.Svg.Core import Attribute, Element, makeAttribute, makeElementDoctype, term
+
+
+#: doctype :: Element
+#: -- which goes before the svg element
+doctype = makeElementDoctype(
+    '?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n'
+    + '    "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"'
+)
+
+
+def svg11_(*inside: str | Element) -> Element =
+    """
+    svg11_ :: Element -> Element
+    -- an svg element, with the attributes that a document has to have
+    """
+    svg_([
+        makeAttribute("xmlns", "http://www.w3.org/2000/svg"),
+        makeAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink"),
+        makeAttribute("version", "1.1"),
+    ], *inside)
+
+
+def a_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    a_ :: Term result => [Attribute] -> result
+    """
+    term("a", attributes, *inside)
+
+
+def altGlyph_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    altGlyph_ :: Term result => [Attribute] -> result
+    """
+    term("altGlyph", attributes, *inside)
+
+
+def altGlyphDef_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    altGlyphDef_ :: Term result => [Attribute] -> result
+    """
+    term("altGlyphDef", attributes, *inside)
+
+
+def altGlyphItem_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    altGlyphItem_ :: Term result => [Attribute] -> result
+    """
+    term("altGlyphItem", attributes, *inside)
+
+
+def animate_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    animate_ :: Term result => [Attribute] -> result
+    """
+    term("animate", attributes, *inside)
+
+
+def animateColor_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    animateColor_ :: Term result => [Attribute] -> result
+    """
+    term("animateColor", attributes, *inside)
+
+
+def animateMotion_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    animateMotion_ :: Term result => [Attribute] -> result
+    """
+    term("animateMotion", attributes, *inside)
+
+
+def animateTransform_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    animateTransform_ :: Term result => [Attribute] -> result
+    """
+    term("animateTransform", attributes, *inside)
+
+
+def circle_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    circle_ :: Term result => [Attribute] -> result
+    """
+    term("circle", attributes, *inside)
+
+
+def clipPath_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    clipPath_ :: Term result => [Attribute] -> result
+    """
+    term("clipPath", attributes, *inside)
+
+
+def colorProfile_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    colorProfile_ :: Term result => [Attribute] -> result
+    """
+    term("color-profile", attributes, *inside)
+
+
+def cursor_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    cursor_ :: Term result => [Attribute] -> result
+    """
+    term("cursor", attributes, *inside)
+
+
+def defs_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    defs_ :: Term result => [Attribute] -> result
+    """
+    term("defs", attributes, *inside)
+
+
+def desc_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    desc_ :: Term result => [Attribute] -> result
+    """
+    term("desc", attributes, *inside)
+
+
+def ellipse_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    ellipse_ :: Term result => [Attribute] -> result
+    """
+    term("ellipse", attributes, *inside)
+
+
+def feBlend_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feBlend_ :: Term result => [Attribute] -> result
+    """
+    term("feBlend", attributes, *inside)
+
+
+def feColorMatrix_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feColorMatrix_ :: Term result => [Attribute] -> result
+    """
+    term("feColorMatrix", attributes, *inside)
+
+
+def feComponentTransfer_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feComponentTransfer_ :: Term result => [Attribute] -> result
+    """
+    term("feComponentTransfer", attributes, *inside)
+
+
+def feComposite_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feComposite_ :: Term result => [Attribute] -> result
+    """
+    term("feComposite", attributes, *inside)
+
+
+def feConvolveMatrix_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feConvolveMatrix_ :: Term result => [Attribute] -> result
+    """
+    term("feConvolveMatrix", attributes, *inside)
+
+
+def feDiffuseLighting_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feDiffuseLighting_ :: Term result => [Attribute] -> result
+    """
+    term("feDiffuseLighting", attributes, *inside)
+
+
+def feDisplacementMap_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feDisplacementMap_ :: Term result => [Attribute] -> result
+    """
+    term("feDisplacementMap", attributes, *inside)
+
+
+def feDistantLight_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feDistantLight_ :: Term result => [Attribute] -> result
+    """
+    term("feDistantLight", attributes, *inside)
+
+
+def feFlood_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feFlood_ :: Term result => [Attribute] -> result
+    """
+    term("feFlood", attributes, *inside)
+
+
+def feFuncA_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feFuncA_ :: Term result => [Attribute] -> result
+    """
+    term("feFuncA", attributes, *inside)
+
+
+def feFuncB_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feFuncB_ :: Term result => [Attribute] -> result
+    """
+    term("feFuncB", attributes, *inside)
+
+
+def feFuncG_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feFuncG_ :: Term result => [Attribute] -> result
+    """
+    term("feFuncG", attributes, *inside)
+
+
+def feFuncR_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feFuncR_ :: Term result => [Attribute] -> result
+    """
+    term("feFuncR", attributes, *inside)
+
+
+def feGaussianBlur_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feGaussianBlur_ :: Term result => [Attribute] -> result
+    """
+    term("feGaussianBlur", attributes, *inside)
+
+
+def feImage_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feImage_ :: Term result => [Attribute] -> result
+    """
+    term("feImage", attributes, *inside)
+
+
+def feMerge_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feMerge_ :: Term result => [Attribute] -> result
+    """
+    term("feMerge", attributes, *inside)
+
+
+def feMergeNode_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feMergeNode_ :: Term result => [Attribute] -> result
+    """
+    term("feMergeNode", attributes, *inside)
+
+
+def feMorphology_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feMorphology_ :: Term result => [Attribute] -> result
+    """
+    term("feMorphology", attributes, *inside)
+
+
+def feOffset_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feOffset_ :: Term result => [Attribute] -> result
+    """
+    term("feOffset", attributes, *inside)
+
+
+def fePointLight_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    fePointLight_ :: Term result => [Attribute] -> result
+    """
+    term("fePointLight", attributes, *inside)
+
+
+def feSpecularLighting_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feSpecularLighting_ :: Term result => [Attribute] -> result
+    """
+    term("feSpecularLighting", attributes, *inside)
+
+
+def feSpotLight_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feSpotLight_ :: Term result => [Attribute] -> result
+    """
+    term("feSpotLight", attributes, *inside)
+
+
+def feTile_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feTile_ :: Term result => [Attribute] -> result
+    """
+    term("feTile", attributes, *inside)
+
+
+def feTurbulence_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    feTurbulence_ :: Term result => [Attribute] -> result
+    """
+    term("feTurbulence", attributes, *inside)
+
+
+def filter_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    filter_ :: Term result => [Attribute] -> result
+    """
+    term("filter", attributes, *inside)
+
+
+def font_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    font_ :: Term result => [Attribute] -> result
+    """
+    term("font", attributes, *inside)
+
+
+def fontFace_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    fontFace_ :: Term result => [Attribute] -> result
+    """
+    term("font-face", attributes, *inside)
+
+
+def fontFaceFormat_(attributes: Attribute$[] = ()) -> Element =
+    """
+    fontFaceFormat_ :: [Attribute] -> Element
+    """
+    term("font-face-format", attributes)
+
+
+def fontFaceName_(attributes: Attribute$[] = ()) -> Element =
+    """
+    fontFaceName_ :: [Attribute] -> Element
+    """
+    term("font-face-name", attributes)
+
+
+def fontFaceSrc_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    fontFaceSrc_ :: Term result => [Attribute] -> result
+    """
+    term("font-face-src", attributes, *inside)
+
+
+def fontFaceUri_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    fontFaceUri_ :: Term result => [Attribute] -> result
+    """
+    term("font-face-uri", attributes, *inside)
+
+
+def foreignObject_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    foreignObject_ :: Term result => [Attribute] -> result
+    """
+    term("foreignObject", attributes, *inside)
+
+
+def g_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    g_ :: Term result => [Attribute] -> result
+    """
+    term("g", attributes, *inside)
+
+
+def glyph_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    glyph_ :: Term result => [Attribute] -> result
+    """
+    term("glyph", attributes, *inside)
+
+
+def glyphRef_(attributes: Attribute$[] = ()) -> Element =
+    """
+    glyphRef_ :: [Attribute] -> Element
+    """
+    term("glyphRef", attributes)
+
+
+def hkern_(attributes: Attribute$[] = ()) -> Element =
+    """
+    hkern_ :: [Attribute] -> Element
+    """
+    term("hkern", attributes)
+
+
+def image_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    image_ :: Term result => [Attribute] -> result
+    """
+    term("image", attributes, *inside)
+
+
+def line_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    line_ :: Term result => [Attribute] -> result
+    """
+    term("line", attributes, *inside)
+
+
+def linearGradient_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    linearGradient_ :: Term result => [Attribute] -> result
+    """
+    term("linearGradient", attributes, *inside)
+
+
+def marker_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    marker_ :: Term result => [Attribute] -> result
+    """
+    term("marker", attributes, *inside)
+
+
+def mask_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    mask_ :: Term result => [Attribute] -> result
+    """
+    term("mask", attributes, *inside)
+
+
+def metadata_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    metadata_ :: Term result => [Attribute] -> result
+    """
+    term("metadata", attributes, *inside)
+
+
+def missingGlyph_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    missingGlyph_ :: Term result => [Attribute] -> result
+    """
+    term("missing-glyph", attributes, *inside)
+
+
+def mpath_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    mpath_ :: Term result => [Attribute] -> result
+    """
+    term("mpath", attributes, *inside)
+
+
+def path_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    path_ :: Term result => [Attribute] -> result
+    """
+    term("path", attributes, *inside)
+
+
+def pattern_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    pattern_ :: Term result => [Attribute] -> result
+    """
+    term("pattern", attributes, *inside)
+
+
+def polygon_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    polygon_ :: Term result => [Attribute] -> result
+    """
+    term("polygon", attributes, *inside)
+
+
+def polyline_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    polyline_ :: Term result => [Attribute] -> result
+    """
+    term("polyline", attributes, *inside)
+
+
+def radialGradient_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    radialGradient_ :: Term result => [Attribute] -> result
+    """
+    term("radialGradient", attributes, *inside)
+
+
+def rect_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    rect_ :: Term result => [Attribute] -> result
+    """
+    term("rect", attributes, *inside)
+
+
+def script_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    script_ :: Term result => [Attribute] -> result
+    """
+    term("script", attributes, *inside)
+
+
+def set_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    set_ :: Term result => [Attribute] -> result
+    """
+    term("set", attributes, *inside)
+
+
+def stop_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    stop_ :: Term result => [Attribute] -> result
+    """
+    term("stop", attributes, *inside)
+
+
+def style_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    style_ :: Term result => [Attribute] -> result
+    """
+    term("style", attributes, *inside)
+
+
+def svg_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    svg_ :: Term result => [Attribute] -> result
+    """
+    term("svg", attributes, *inside)
+
+
+def switch_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    switch_ :: Term result => [Attribute] -> result
+    """
+    term("switch", attributes, *inside)
+
+
+def symbol_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    symbol_ :: Term result => [Attribute] -> result
+    """
+    term("symbol", attributes, *inside)
+
+
+def text_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    text_ :: Term result => [Attribute] -> result
+    """
+    term("text", attributes, *inside)
+
+
+def textPath_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    textPath_ :: Term result => [Attribute] -> result
+    """
+    term("textPath", attributes, *inside)
+
+
+def title_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    title_ :: Term result => [Attribute] -> result
+    """
+    term("title", attributes, *inside)
+
+
+def tref_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    tref_ :: Term result => [Attribute] -> result
+    """
+    term("tref", attributes, *inside)
+
+
+def tspan_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    tspan_ :: Term result => [Attribute] -> result
+    """
+    term("tspan", attributes, *inside)
+
+
+def use_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    use_ :: Term result => [Attribute] -> result
+    """
+    term("use", attributes, *inside)
+
+
+def view_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    view_ :: Term result => [Attribute] -> result
+    """
+    term("view", attributes, *inside)
+
+
+def vkern_(attributes: Attribute$[] = ()) -> Element =
+    """
+    vkern_ :: [Attribute] -> Element
+    """
+    term("vkern", attributes)
+
+
+__all__ = [
+    "doctype",
+    "svg11_",
+    "a_",
+    "altGlyph_",
+    "altGlyphDef_",
+    "altGlyphItem_",
+    "animate_",
+    "animateColor_",
+    "animateMotion_",
+    "animateTransform_",
+    "circle_",
+    "clipPath_",
+    "colorProfile_",
+    "cursor_",
+    "defs_",
+    "desc_",
+    "ellipse_",
+    "feBlend_",
+    "feColorMatrix_",
+    "feComponentTransfer_",
+    "feComposite_",
+    "feConvolveMatrix_",
+    "feDiffuseLighting_",
+    "feDisplacementMap_",
+    "feDistantLight_",
+    "feFlood_",
+    "feFuncA_",
+    "feFuncB_",
+    "feFuncG_",
+    "feFuncR_",
+    "feGaussianBlur_",
+    "feImage_",
+    "feMerge_",
+    "feMergeNode_",
+    "feMorphology_",
+    "feOffset_",
+    "fePointLight_",
+    "feSpecularLighting_",
+    "feSpotLight_",
+    "feTile_",
+    "feTurbulence_",
+    "filter_",
+    "font_",
+    "fontFace_",
+    "fontFaceFormat_",
+    "fontFaceName_",
+    "fontFaceSrc_",
+    "fontFaceUri_",
+    "foreignObject_",
+    "g_",
+    "glyph_",
+    "glyphRef_",
+    "hkern_",
+    "image_",
+    "line_",
+    "linearGradient_",
+    "marker_",
+    "mask_",
+    "metadata_",
+    "missingGlyph_",
+    "mpath_",
+    "path_",
+    "pattern_",
+    "polygon_",
+    "polyline_",
+    "radialGradient_",
+    "rect_",
+    "script_",
+    "set_",
+    "stop_",
+    "style_",
+    "svg_",
+    "switch_",
+    "symbol_",
+    "text_",
+    "textPath_",
+    "title_",
+    "tref_",
+    "tspan_",
+    "use_",
+    "view_",
+    "vkern_",
+]

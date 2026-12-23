@@ -1,0 +1,107 @@
+"""
+Diagrams.Transform (the diagrams-lib package): affine transformations, and
+moving things' origins.
+
+    d |> translate$(V2(1, 0)) |> scale$(2)
+    underT(alignL, rotation(quarterTurn))(d)
+"""
+
+
+from prelude.Control.Lens.Iso import Iso, iso
+from prelude.Linear.Affine import P, Point
+from prelude.Diagrams.Core.Transform import (
+    Vector,
+    Transformation,
+    identity,
+    fromLinear,
+    determinant,
+    inv,
+    transp,
+    transl,
+    dropTransl,
+    apply,
+    papply,
+    onBasis,
+    matrixHomRep,
+    isReflection,
+    avgScale,
+    transform,
+    TransInv,
+    translation,
+    translate,
+    scaling,
+    scale,
+    conjugate,
+    underT,
+)  # NOQA (re-exported)
+from prelude.Diagrams.Core.HasOrigin import (
+    moveOriginTo,
+    moveOriginBy,
+    moveTo,
+    place,
+)  # NOQA (re-exported)
+
+
+def transformed(t: Transformation) -> Iso =
+    """
+    transformed :: Transformation v n -> Iso a b a b
+    -- over(transformed(t), f, x) is f, as if x were transformed by the inverse of t
+    """
+    iso(transform$(inv(t)), transform$(t))
+
+
+def translated(v: Vector) -> Iso =
+    """
+    translated :: v n -> Iso a b a b
+    """
+    transformed(translation(v))
+
+
+def movedTo(p: Point) -> Iso =
+    """
+    movedTo :: Point v n -> Iso a b a b
+    -- by moving p to the origin, and back
+    """
+    iso(moveTo$(P(-p.unP)), moveTo$(p))
+
+
+def movedFrom(p: Point) -> Iso =
+    """
+    movedFrom :: Point v n -> Iso a b a b
+    """
+    movedTo(P(-p.unP))
+
+
+__all__ = [
+    "transformed",
+    "translated",
+    "movedTo",
+    "movedFrom",
+    "Vector",
+    "Transformation",
+    "identity",
+    "fromLinear",
+    "determinant",
+    "inv",
+    "transp",
+    "transl",
+    "dropTransl",
+    "apply",
+    "papply",
+    "onBasis",
+    "matrixHomRep",
+    "isReflection",
+    "avgScale",
+    "transform",
+    "TransInv",
+    "translation",
+    "translate",
+    "scaling",
+    "scale",
+    "conjugate",
+    "underT",
+    "moveOriginTo",
+    "moveOriginBy",
+    "moveTo",
+    "place",
+]

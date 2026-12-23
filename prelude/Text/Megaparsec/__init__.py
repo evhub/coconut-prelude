@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa710d1f9
+# __coconut_hash__ = 0xf38449ff
 
-# Compiled with Coconut version 3.4.0-post_dev32
+# Compiled with Coconut version 3.4.0-post_dev34
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -69,7 +69,7 @@ Names with a prime in Haskell end in an underscore (runParser_).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev32', '39', True)
+_coconut_header_info = ('3.4.0-post_dev34', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -104,7 +104,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -931,21 +931,22 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                 if TYPE_CHECKING:  #193 (line in Coconut source)
                     _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #193 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_sentinel  #193 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_sentinel  #193 (line in Coconut source)
                     rest = _coconut_sentinel  #193 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #193 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #193 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #193 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #193 (line in Coconut source)
                 if _coconut_case_match_check_0:  #193 (line in Coconut source)
                     _coconut_case_match_check_0 = False  #193 (line in Coconut source)
                     if not _coconut_case_match_check_0:  #193 (line in Coconut source)
-                        _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #193 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_0, _Prim):  #193 (line in Coconut source)
                             _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, _Prim, '_Prim', 1)  #193 (line in Coconut source)
                             if _coconut_match_temp_1 is not None:  #193 (line in Coconut source)
                                 _coconut_case_match_check_0 = True  #193 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #193 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_case_match_to_0[0]  #193 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0  #193 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_2, _Pure):  #193 (line in Coconut source)
                             _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_2, _Pure, '_Pure', 1)  #193 (line in Coconut source)
                             if _coconut_match_temp_3 is not None:  #193 (line in Coconut source)
@@ -1054,16 +1055,17 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                 if TYPE_CHECKING:  #201 (line in Coconut source)
                     _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #201 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_sentinel  #201 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_sentinel  #201 (line in Coconut source)
                     _coconut_match_set_name_p = _coconut_sentinel  #201 (line in Coconut source)
                     rest = _coconut_sentinel  #201 (line in Coconut source)
                     p = _coconut_sentinel  #201 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #201 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #201 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #201 (line in Coconut source)
                 if _coconut_case_match_check_0:  #201 (line in Coconut source)
                     _coconut_case_match_check_0 = False  #201 (line in Coconut source)
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_10 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_10, _Many):  #201 (line in Coconut source)
                             _coconut_match_temp_11 = _coconut_match_data_fields(_coconut_match_temp_10, _Many, '_Many', 1)  #201 (line in Coconut source)
                             if _coconut_match_temp_11 is not None:  #201 (line in Coconut source)
@@ -1073,7 +1075,7 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                             p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_temp_10  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_12, _Try):  #201 (line in Coconut source)
                             _coconut_match_temp_13 = _coconut_match_data_fields(_coconut_match_temp_12, _Try, '_Try', 1)  #201 (line in Coconut source)
                             if _coconut_match_temp_13 is not None:  #201 (line in Coconut source)
@@ -1083,7 +1085,7 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                             p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_temp_10  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_14, _Label):  #201 (line in Coconut source)
                             _coconut_match_temp_15 = _coconut_match_data_fields(_coconut_match_temp_14, _Label, '_Label', 2)  #201 (line in Coconut source)
                             if _coconut_match_temp_15 is not None:  #201 (line in Coconut source)
@@ -1093,7 +1095,7 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                             p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
+                        _coconut_match_temp_16 = _coconut_match_temp_10  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_16, _LookAhead):  #201 (line in Coconut source)
                             _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, _LookAhead, '_LookAhead', 1)  #201 (line in Coconut source)
                             if _coconut_match_temp_17 is not None:  #201 (line in Coconut source)
@@ -1103,7 +1105,7 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                             p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_18 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
+                        _coconut_match_temp_18 = _coconut_match_temp_10  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_18, _NotFollowedBy):  #201 (line in Coconut source)
                             _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, _NotFollowedBy, '_NotFollowedBy', 1)  #201 (line in Coconut source)
                             if _coconut_match_temp_19 is not None:  #201 (line in Coconut source)
@@ -1113,7 +1115,7 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                             p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_20 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
+                        _coconut_match_temp_20 = _coconut_match_temp_10  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_20, _Observe):  #201 (line in Coconut source)
                             _coconut_match_temp_21 = _coconut_match_data_fields(_coconut_match_temp_20, _Observe, '_Observe', 1)  #201 (line in Coconut source)
                             if _coconut_match_temp_21 is not None:  #201 (line in Coconut source)
@@ -1123,7 +1125,7 @@ def _is_open(nodes: T.Any) -> bool:  #188 (line in Coconut source)
                             p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
                     if not _coconut_case_match_check_0:  #201 (line in Coconut source)
-                        _coconut_match_temp_22 = _coconut_case_match_to_0[0]  #201 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_temp_10  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_22, _Watch):  #201 (line in Coconut source)
                             _coconut_match_temp_23 = _coconut_match_data_fields(_coconut_match_temp_22, _Watch, '_Watch', 2)  #201 (line in Coconut source)
                             if _coconut_match_temp_23 is not None:  #201 (line in Coconut source)
@@ -1447,7 +1449,7 @@ else:  #234 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #234 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def lazy[A, M]:', _coconut_match_args)  #234 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def lazy[A, M]:', _coconut_match_args, _coconut_match_kwargs)  #234 (line in Coconut source)
 
 
 
@@ -2947,8 +2949,8 @@ def _combine(start: int, e1: ParseError, e2: ParseError) -> ParseError:  #456 (l
         _coconut_match_temp_79 = _coconut_case_match_to_5[0]  #463 (line in Coconut source)
         _coconut_match_temp_80 = _coconut_case_match_to_5[1]  #463 (line in Coconut source)
         if (_coconut.isinstance(_coconut_match_temp_79, TrivialError)) and (_coconut.isinstance(_coconut_match_temp_80, TrivialError)):  #463 (line in Coconut source)
-            _coconut_match_temp_81 = _coconut_match_fields(_coconut_match_temp_79, TrivialError, 'TrivialError', 3)  # type: _coconut.matched_fields  #463 (line in Coconut source)
-            _coconut_match_temp_82 = _coconut_match_fields(_coconut_match_temp_80, TrivialError, 'TrivialError', 3)  # type: _coconut.matched_fields  #463 (line in Coconut source)
+            _coconut_match_temp_81 = _coconut_match_fields(_coconut_match_temp_79, TrivialError, 'TrivialError', 3)  # type: _coconut_matched_fields  #463 (line in Coconut source)
+            _coconut_match_temp_82 = _coconut_match_fields(_coconut_match_temp_80, TrivialError, 'TrivialError', 3)  # type: _coconut_matched_fields  #463 (line in Coconut source)
             if (_coconut_match_temp_81 is not None) and (_coconut_match_temp_82 is not None):  #463 (line in Coconut source)
                 _coconut_match_set_name_o1 = _coconut_match_temp_81[0]  #463 (line in Coconut source)
                 _coconut_match_set_name_o2 = _coconut_match_temp_82[0]  #463 (line in Coconut source)
@@ -2975,8 +2977,8 @@ def _combine(start: int, e1: ParseError, e2: ParseError) -> ParseError:  #456 (l
             _coconut_match_temp_83 = _coconut_case_match_to_5[0]  #465 (line in Coconut source)
             _coconut_match_temp_84 = _coconut_case_match_to_5[1]  #465 (line in Coconut source)
             if (_coconut.isinstance(_coconut_match_temp_83, TrivialError)) and (_coconut.isinstance(_coconut_match_temp_84, TrivialError)):  #465 (line in Coconut source)
-                _coconut_match_temp_85 = _coconut_match_fields(_coconut_match_temp_83, TrivialError, 'TrivialError', 3)  # type: _coconut.matched_fields  #465 (line in Coconut source)
-                _coconut_match_temp_86 = _coconut_match_fields(_coconut_match_temp_84, TrivialError, 'TrivialError', 3)  # type: _coconut.matched_fields  #465 (line in Coconut source)
+                _coconut_match_temp_85 = _coconut_match_fields(_coconut_match_temp_83, TrivialError, 'TrivialError', 3)  # type: _coconut_matched_fields  #465 (line in Coconut source)
+                _coconut_match_temp_86 = _coconut_match_fields(_coconut_match_temp_84, TrivialError, 'TrivialError', 3)  # type: _coconut_matched_fields  #465 (line in Coconut source)
                 if (_coconut_match_temp_85 is not None) and (_coconut_match_temp_86 is not None):  #465 (line in Coconut source)
                     _coconut_match_set_name_o1 = _coconut_match_temp_85[0]  #465 (line in Coconut source)
                     _coconut_match_set_name_o2 = _coconut_match_temp_86[0]  #465 (line in Coconut source)
@@ -3134,7 +3136,7 @@ else:  #496 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #496 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _result:', _coconut_match_args)  #496 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _result:', _coconut_match_args, _coconut_match_kwargs)  #496 (line in Coconut source)
 
 
 
@@ -3162,7 +3164,7 @@ def parseMaybe(p: Parsec[_coconut_typevar_A_5], inp: T.Any) -> Maybe[_coconut_ty
         _coconut_match_set_name_x = _coconut_sentinel  #513 (line in Coconut source)
         x = _coconut_sentinel  #513 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_6, Right):  #513 (line in Coconut source)
-        _coconut_match_temp_95 = _coconut_match_fields(_coconut_case_match_to_6, Right, 'Right', 1)  # type: _coconut.matched_fields  #513 (line in Coconut source)
+        _coconut_match_temp_95 = _coconut_match_fields(_coconut_case_match_to_6, Right, 'Right', 1)  # type: _coconut_matched_fields  #513 (line in Coconut source)
         if _coconut_match_temp_95 is not None:  #513 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_95[0]  #513 (line in Coconut source)
             _coconut_case_match_check_6 = True  #513 (line in Coconut source)
@@ -3174,7 +3176,7 @@ def parseMaybe(p: Parsec[_coconut_typevar_A_5], inp: T.Any) -> Maybe[_coconut_ty
         if TYPE_CHECKING:  #514 (line in Coconut source)
             _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #514 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_6, Left):  #514 (line in Coconut source)
-            _coconut_match_temp_96 = _coconut_match_fields(_coconut_case_match_to_6, Left, 'Left', 1)  # type: _coconut.matched_fields  #514 (line in Coconut source)
+            _coconut_match_temp_96 = _coconut_match_fields(_coconut_case_match_to_6, Left, 'Left', 1)  # type: _coconut_matched_fields  #514 (line in Coconut source)
             if _coconut_match_temp_96 is not None:  #514 (line in Coconut source)
                 _coconut_case_match_check_6 = True  #514 (line in Coconut source)
         if _coconut_case_match_check_6 is True:  #514 (line in Coconut source)
@@ -3208,7 +3210,7 @@ def parseTest(p: Parsec[T.Any], inp: T.Any) -> IO[Unit]:  #517 (line in Coconut 
         _coconut_match_set_name_x = _coconut_sentinel  #523 (line in Coconut source)
         x = _coconut_sentinel  #523 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_7, Right):  #523 (line in Coconut source)
-        _coconut_match_temp_97 = _coconut_match_fields(_coconut_case_match_to_7, Right, 'Right', 1)  # type: _coconut.matched_fields  #523 (line in Coconut source)
+        _coconut_match_temp_97 = _coconut_match_fields(_coconut_case_match_to_7, Right, 'Right', 1)  # type: _coconut_matched_fields  #523 (line in Coconut source)
         if _coconut_match_temp_97 is not None:  #523 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_97[0]  #523 (line in Coconut source)
             _coconut_case_match_check_7 = True  #523 (line in Coconut source)
@@ -3222,7 +3224,7 @@ def parseTest(p: Parsec[T.Any], inp: T.Any) -> IO[Unit]:  #517 (line in Coconut 
             _coconut_match_set_name_bundle = _coconut_sentinel  #524 (line in Coconut source)
             bundle = _coconut_sentinel  #524 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_7, Left):  #524 (line in Coconut source)
-            _coconut_match_temp_98 = _coconut_match_fields(_coconut_case_match_to_7, Left, 'Left', 1)  # type: _coconut.matched_fields  #524 (line in Coconut source)
+            _coconut_match_temp_98 = _coconut_match_fields(_coconut_case_match_to_7, Left, 'Left', 1)  # type: _coconut_matched_fields  #524 (line in Coconut source)
             if _coconut_match_temp_98 is not None:  #524 (line in Coconut source)
                 _coconut_match_set_name_bundle = _coconut_match_temp_98[0]  #524 (line in Coconut source)
                 _coconut_case_match_check_7 = True  #524 (line in Coconut source)
@@ -3370,7 +3372,7 @@ else:  #568 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #568 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def region[A, M]:', _coconut_match_args)  #568 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def region[A, M]:', _coconut_match_args, _coconut_match_kwargs)  #568 (line in Coconut source)
 
 
 
@@ -3407,7 +3409,7 @@ else:  #583 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_args[0]  #585 (line in Coconut source)
                 _coconut_match_temp_101 = _coconut_match_args[1]  #585 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_101, Left):  #585 (line in Coconut source)
-                    _coconut_match_temp_102 = _coconut_match_fields(_coconut_match_temp_101, Left, 'Left', 1)  # type: _coconut.matched_fields  #585 (line in Coconut source)
+                    _coconut_match_temp_102 = _coconut_match_fields(_coconut_match_temp_101, Left, 'Left', 1)  # type: _coconut_matched_fields  #585 (line in Coconut source)
                     if _coconut_match_temp_102 is not None:  #585 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_102[0]  #585 (line in Coconut source)
                         if not _coconut_match_kwargs:  #585 (line in Coconut source)
@@ -3426,7 +3428,7 @@ else:  #583 (line in Coconut source)
             if _coconut_match_args_len == 2:  #586 (line in Coconut source)
                 _coconut_match_temp_103 = _coconut_match_args[1]  #586 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_103, Right):  #586 (line in Coconut source)
-                    _coconut_match_temp_104 = _coconut_match_fields(_coconut_match_temp_103, Right, 'Right', 1)  # type: _coconut.matched_fields  #586 (line in Coconut source)
+                    _coconut_match_temp_104 = _coconut_match_fields(_coconut_match_temp_103, Right, 'Right', 1)  # type: _coconut_matched_fields  #586 (line in Coconut source)
                     if _coconut_match_temp_104 is not None:  #586 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_104[0]  #586 (line in Coconut source)
                         if not _coconut_match_kwargs:  #586 (line in Coconut source)
@@ -3439,7 +3441,7 @@ else:  #583 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #583 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _region_result:', _coconut_match_args)  #583 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _region_result:', _coconut_match_args, _coconut_match_kwargs)  #583 (line in Coconut source)
 
 
 
@@ -3548,7 +3550,7 @@ else:  #615 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #615 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def label[A, M]:', _coconut_match_args)  #615 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def label[A, M]:', _coconut_match_args, _coconut_match_kwargs)  #615 (line in Coconut source)
 
 
 
@@ -3623,7 +3625,7 @@ else:  #635 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #635 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def hidden[A, M]:', _coconut_match_args)  #635 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def hidden[A, M]:', _coconut_match_args, _coconut_match_kwargs)  #635 (line in Coconut source)
 
 
 
@@ -3687,7 +3689,7 @@ else:  #645 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #645 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def try_[A, M]:', _coconut_match_args)  #645 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def try_[A, M]:', _coconut_match_args, _coconut_match_kwargs)  #645 (line in Coconut source)
 
 
 
@@ -3755,7 +3757,7 @@ else:  #655 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #655 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def lookAhead[A, M]:', _coconut_match_args)  #655 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def lookAhead[A, M]:', _coconut_match_args, _coconut_match_kwargs)  #655 (line in Coconut source)
 
 
 
@@ -3817,7 +3819,7 @@ else:  #666 (line in Coconut source)
 
 
         if _coconut_match_check_8 is False:  #666 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def notFollowedBy:', _coconut_match_args)  #666 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def notFollowedBy:', _coconut_match_args, _coconut_match_kwargs)  #666 (line in Coconut source)
 
 
 
@@ -3894,7 +3896,7 @@ else:  #676 (line in Coconut source)
 
 
         if _coconut_match_check_9 is False:  #676 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def withRecovery[A, B]:', _coconut_match_args)  #676 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def withRecovery[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #676 (line in Coconut source)
 
 
 
@@ -3960,7 +3962,7 @@ else:  #688 (line in Coconut source)
 
 
         if _coconut_match_check_10 is False:  #688 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def observing[A]:', _coconut_match_args)  #688 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def observing[A]:', _coconut_match_args, _coconut_match_kwargs)  #688 (line in Coconut source)
 
 
 
@@ -4063,7 +4065,7 @@ else:  #711 (line in Coconut source)
 #: -- succeeds only at the end of the input
 
         if _coconut_match_check_11 is False:  #711 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _token_like:', _coconut_match_args)  #711 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _token_like:', _coconut_match_args, _coconut_match_kwargs)  #711 (line in Coconut source)
 
 
 
@@ -4096,7 +4098,7 @@ def _token(test: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], expected: _Hin
         _coconut_match_set_name_x = _coconut_sentinel  #737 (line in Coconut source)
         x = _coconut_sentinel  #737 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_8, Just):  #737 (line in Coconut source)
-        _coconut_match_temp_117 = _coconut_match_fields(_coconut_case_match_to_8, Just, 'Just', 1)  # type: _coconut.matched_fields  #737 (line in Coconut source)
+        _coconut_match_temp_117 = _coconut_match_fields(_coconut_case_match_to_8, Just, 'Just', 1)  # type: _coconut_matched_fields  #737 (line in Coconut source)
         if _coconut_match_temp_117 is not None:  #737 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_117[0]  #737 (line in Coconut source)
             _coconut_case_match_check_8 = True  #737 (line in Coconut source)
@@ -4108,7 +4110,7 @@ def _token(test: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], expected: _Hin
         if TYPE_CHECKING:  #738 (line in Coconut source)
             _coconut_case_match_to_8 = _coconut_case_match_to_8_orig  #738 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_8, Nothing):  #738 (line in Coconut source)
-            _coconut_match_temp_118 = _coconut_match_fields(_coconut_case_match_to_8, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #738 (line in Coconut source)
+            _coconut_match_temp_118 = _coconut_match_fields(_coconut_case_match_to_8, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #738 (line in Coconut source)
             if _coconut_match_temp_118 is not None:  #738 (line in Coconut source)
                 _coconut_case_match_check_8 = True  #738 (line in Coconut source)
         if _coconut_case_match_check_8 is True:  #738 (line in Coconut source)
@@ -4301,7 +4303,7 @@ else:  #854 (line in Coconut source)
             if _coconut_match_args_len == 1:  #856 (line in Coconut source)
                 _coconut_match_temp_119 = _coconut_match_args[0]  #856 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_119, Just):  #856 (line in Coconut source)
-                    _coconut_match_temp_120 = _coconut_match_fields(_coconut_match_temp_119, Just, 'Just', 1)  # type: _coconut.matched_fields  #856 (line in Coconut source)
+                    _coconut_match_temp_120 = _coconut_match_fields(_coconut_match_temp_119, Just, 'Just', 1)  # type: _coconut_matched_fields  #856 (line in Coconut source)
                     if _coconut_match_temp_120 is not None:  #856 (line in Coconut source)
                         _coconut_match_set_name_name = _coconut_match_temp_120[0]  #856 (line in Coconut source)
                         if not _coconut_match_kwargs:  #856 (line in Coconut source)
@@ -4329,7 +4331,7 @@ else:  #854 (line in Coconut source)
 #: -- the rest of the input
 
         if _coconut_match_check_12 is False:  #854 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _named:', _coconut_match_args)  #854 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _named:', _coconut_match_args, _coconut_match_kwargs)  #854 (line in Coconut source)
 
 
 
@@ -4529,7 +4531,7 @@ else:  #937 (line in Coconut source)
                         if _coconut_match_check_14 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_122, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_122, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_122, _coconut.str_like_types)):  #947 (line in Coconut source)
                             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #947 (line in Coconut source)
                         if _coconut_match_check_14 is False:  #947 (line in Coconut source)
-                            raise _coconut_FunctionMatchError('case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (', _coconut_match_args)  #947 (line in Coconut source)
+                            raise _coconut_FunctionMatchError('case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (', _coconut_match_args, _coconut_match_kwargs)  #947 (line in Coconut source)
                         return _coconut_tail_call_of((bind))(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x))))  #947 (line in Coconut source)
 
                 return _coconut_tail_call_of(_query(lambda st, idx: (st.inp, idx, idx + st.shift)).__bind__)(  #944 (line in Coconut source)
@@ -4542,7 +4544,7 @@ else:  #937 (line in Coconut source)
 
 
         if _coconut_match_check_13 is False:  #937 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def match_[A]:', _coconut_match_args)  #937 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def match_[A]:', _coconut_match_args, _coconut_match_kwargs)  #937 (line in Coconut source)
 
 
 
@@ -4609,7 +4611,7 @@ else:  #952 (line in Coconut source)
 
 
         if _coconut_match_check_15 is False:  #952 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def many[A]:', _coconut_match_args)  #952 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def many[A]:', _coconut_match_args, _coconut_match_kwargs)  #952 (line in Coconut source)
 
 
 
@@ -4676,7 +4678,7 @@ else:  #963 (line in Coconut source)
 
 
         if _coconut_match_check_16 is False:  #963 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def some[A]:', _coconut_match_args)  #963 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def some[A]:', _coconut_match_args, _coconut_match_kwargs)  #963 (line in Coconut source)
 
 
 
@@ -4735,7 +4737,7 @@ else:  #976 (line in Coconut source)
 
 
         if _coconut_match_check_17 is False:  #976 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\optional[A]:', _coconut_match_args)  #976 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\optional[A]:', _coconut_match_args, _coconut_match_kwargs)  #976 (line in Coconut source)
 
 
 
@@ -4804,7 +4806,7 @@ else:  #985 (line in Coconut source)
 
 
         if _coconut_match_check_18 is False:  #985 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def option[A, B]:', _coconut_match_args)  #985 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def option[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #985 (line in Coconut source)
 
 
 
@@ -4863,7 +4865,7 @@ else:  #995 (line in Coconut source)
 
 
         if _coconut_match_check_19 is False:  #995 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def choice[A]:', _coconut_match_args)  #995 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def choice[A]:', _coconut_match_args, _coconut_match_kwargs)  #995 (line in Coconut source)
 
 
 
@@ -4932,7 +4934,7 @@ else:  #1004 (line in Coconut source)
 
 
         if _coconut_match_check_20 is False:  #1004 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def between[A]:', _coconut_match_args)  #1004 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def between[A]:', _coconut_match_args, _coconut_match_kwargs)  #1004 (line in Coconut source)
 
 
 
@@ -4997,7 +4999,7 @@ else:  #1013 (line in Coconut source)
 
 
         if _coconut_match_check_21 is False:  #1013 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def eitherP[A, B]:', _coconut_match_args)  #1013 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def eitherP[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1013 (line in Coconut source)
 
 
 
@@ -5065,7 +5067,7 @@ else:  #1022 (line in Coconut source)
 
 
         if _coconut_match_check_22 is False:  #1022 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\count[A]:', _coconut_match_args)  #1022 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\count[A]:', _coconut_match_args, _coconut_match_kwargs)  #1022 (line in Coconut source)
 
 
 
@@ -5138,7 +5140,7 @@ else:  #1032 (line in Coconut source)
 
 
         if _coconut_match_check_23 is False:  #1032 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def count_[A]:', _coconut_match_args)  #1032 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def count_[A]:', _coconut_match_args, _coconut_match_kwargs)  #1032 (line in Coconut source)
 
 
 
@@ -5202,7 +5204,7 @@ else:  #1042 (line in Coconut source)
 
 
         if _coconut_match_check_24 is False:  #1042 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepBy[A]:', _coconut_match_args)  #1042 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1042 (line in Coconut source)
 
 
 
@@ -5266,7 +5268,7 @@ else:  #1051 (line in Coconut source)
 
 
         if _coconut_match_check_25 is False:  #1051 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepBy1[A]:', _coconut_match_args)  #1051 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1051 (line in Coconut source)
 
 
 
@@ -5330,7 +5332,7 @@ else:  #1060 (line in Coconut source)
 
 
         if _coconut_match_check_26 is False:  #1060 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def endBy[A]:', _coconut_match_args)  #1060 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def endBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1060 (line in Coconut source)
 
 
 
@@ -5394,7 +5396,7 @@ else:  #1069 (line in Coconut source)
 
 
         if _coconut_match_check_27 is False:  #1069 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def endBy1[A]:', _coconut_match_args)  #1069 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def endBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1069 (line in Coconut source)
 
 
 
@@ -5462,7 +5464,7 @@ else:  #1078 (line in Coconut source)
 
 
         if _coconut_match_check_28 is False:  #1078 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepEndBy[A]:', _coconut_match_args)  #1078 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepEndBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1078 (line in Coconut source)
 
 
 
@@ -5526,7 +5528,7 @@ else:  #1088 (line in Coconut source)
 
 
         if _coconut_match_check_29 is False:  #1088 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepEndBy1[A]:', _coconut_match_args)  #1088 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepEndBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1088 (line in Coconut source)
 
 
 
@@ -5594,7 +5596,7 @@ else:  #1097 (line in Coconut source)
 
 
         if _coconut_match_check_30 is False:  #1097 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def manyTill[A]:', _coconut_match_args)  #1097 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def manyTill[A]:', _coconut_match_args, _coconut_match_kwargs)  #1097 (line in Coconut source)
 
 
 
@@ -5659,7 +5661,7 @@ else:  #1107 (line in Coconut source)
 
 
         if _coconut_match_check_31 is False:  #1107 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def manyTill_[A, B]:', _coconut_match_args)  #1107 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def manyTill_[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1107 (line in Coconut source)
 
 
 
@@ -5723,7 +5725,7 @@ else:  #1116 (line in Coconut source)
 
 
         if _coconut_match_check_32 is False:  #1116 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def someTill[A]:', _coconut_match_args)  #1116 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def someTill[A]:', _coconut_match_args, _coconut_match_kwargs)  #1116 (line in Coconut source)
 
 
 
@@ -5788,7 +5790,7 @@ else:  #1125 (line in Coconut source)
 
 
         if _coconut_match_check_33 is False:  #1125 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def someTill_[A, B]:', _coconut_match_args)  #1125 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def someTill_[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1125 (line in Coconut source)
 
 
 
@@ -5846,7 +5848,7 @@ else:  #1134 (line in Coconut source)
 
 
         if _coconut_match_check_34 is False:  #1134 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipMany:', _coconut_match_args)  #1134 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipMany:', _coconut_match_args, _coconut_match_kwargs)  #1134 (line in Coconut source)
 
 
 
@@ -5904,7 +5906,7 @@ else:  #1143 (line in Coconut source)
 
 
         if _coconut_match_check_35 is False:  #1143 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipSome:', _coconut_match_args)  #1143 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipSome:', _coconut_match_args, _coconut_match_kwargs)  #1143 (line in Coconut source)
 
 
 
@@ -5967,7 +5969,7 @@ else:  #1152 (line in Coconut source)
 
 
         if _coconut_match_check_36 is False:  #1152 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipCount:', _coconut_match_args)  #1152 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipCount:', _coconut_match_args, _coconut_match_kwargs)  #1152 (line in Coconut source)
 
 
 
@@ -6035,7 +6037,7 @@ else:  #1161 (line in Coconut source)
 
 
         if _coconut_match_check_37 is False:  #1161 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipManyTill[B]:', _coconut_match_args)  #1161 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipManyTill[B]:', _coconut_match_args, _coconut_match_kwargs)  #1161 (line in Coconut source)
 
 
 
@@ -6099,7 +6101,7 @@ else:  #1171 (line in Coconut source)
 
 
         if _coconut_match_check_38 is False:  #1171 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipSomeTill[B]:', _coconut_match_args)  #1171 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipSomeTill[B]:', _coconut_match_args, _coconut_match_kwargs)  #1171 (line in Coconut source)
 
 
 

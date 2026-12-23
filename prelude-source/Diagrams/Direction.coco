@@ -1,0 +1,70 @@
+"""
+Diagrams.Direction (the diagrams-lib package): vectors whose lengths don't
+matter.
+"""
+
+
+import math as _math
+
+from prelude.Control.Lens.Iso import iso
+from prelude.Diagrams.Angle import Angle, _get_theta, _set_theta, angleBetween
+from prelude.Diagrams.Core.Transform import Transformation, Vector, apply
+from prelude.Linear.Affine import Point
+from prelude.Linear.V2 import V2
+
+
+data Direction(vector: Vector):
+    """
+    newtype Direction v n
+    """
+
+    def __transform__(self, t: Transformation) -> Direction = Direction(apply(t, self.vector))
+
+    def __theta__(self) -> Angle = _get_theta(self.vector)
+
+    def __withTheta__(self, a: Angle) -> Direction = Direction(_set_theta(self.vector, a))
+
+
+#: _Dir :: Iso' (Direction v n) (v n)
+_Dir = iso(.vector, Direction)
+
+
+def direction(v: Vector) -> Direction =
+    """
+    direction :: v n -> Direction v n
+    """
+    Direction(v)
+
+
+\dir = direction
+
+
+def fromDirection(d: Direction) -> Vector:
+    """
+    fromDirection :: Direction v n -> v n
+    -- with a length of 1
+    """
+    x, y = d.vector
+    length = _math.hypot(x, y)
+    return V2(x / length, y / length)
+
+
+fromDir = fromDirection
+
+
+def angleBetweenDirs(d1: Direction, d2: Direction) -> Angle =
+    """
+    angleBetweenDirs :: Direction v n -> Direction v n -> Angle n
+    """
+    angleBetween(d1.vector, d2.vector)
+
+
+def dirBetween(p: Point, q: Point) -> Direction =
+    """
+    dirBetween :: Point v n -> Point v n -> Direction v n
+    -- from p to q
+    """
+    Direction(q.unP - p.unP)
+
+
+__all__ = ["Direction", "_Dir", "direction", "dir", "fromDirection", "fromDir", "angleBetweenDirs", "dirBetween"]

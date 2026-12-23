@@ -1,0 +1,39 @@
+"""
+Data.UnionFind.ST (the union-find package): Data.UnionFind.IO, in the ST
+monad, so that the result of an algorithm that uses it can be pure:
+
+    def components(size: int, edges: (int; int)[]) -> int[]:
+        @do
+        async def joined() -> ST[int[]]:
+            points = await mapM(fresh, range(size))
+            await mapM_(((x, y)) => union(points[x], points[y]), edges)
+            return await mapM(descriptor, points)
+        return runST(joined())
+"""
+
+from prelude.Data.UnionFind.IO import (
+    Point,
+    fresh,
+    \repr,
+    union,
+    union_,
+    equivalent,
+    redundant,
+    descriptor,
+    setDescriptor,
+    modifyDescriptor,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Point",
+    "fresh",
+    "repr",
+    "union",
+    "union_",
+    "equivalent",
+    "redundant",
+    "descriptor",
+    "setDescriptor",
+    "modifyDescriptor",
+]

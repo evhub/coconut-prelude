@@ -1,0 +1,559 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x79aa050
+
+# Compiled with Coconut version 3.4.0-post_dev34
+# This file was compiled from ../../../prelude-source/Diagrams/Core/Envelope.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Diagrams.Core.Envelope (the diagrams-core package): how far things reach in
+each direction, which is what puts them next to each other.
+
+An envelope takes a vector, and gives how many times that vector it takes to
+get from the origin to the line, at a right angle to the vector, that just
+touches the far side:
+
+    diameter(unitX, circle(2)) == 4
+    envelopeV(unitX, square(2)) == V2(1, 0)
+
+For a type of your own, define __getEnvelope__.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev34', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #15 (line in Coconut source)
+    import typing as T  #15 (line in Coconut source)
+else:  #15 (line in Coconut source)
+    try:  #15 (line in Coconut source)
+        T = _coconut.typing  #15 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #15 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #15 (line in Coconut source)
+
+import math as _math  #17 (line in Coconut source)
+
+from prelude.base.classes import fmap  #19 (line in Coconut source)
+from prelude.base.classes import _is_plain_tuple  #19 (line in Coconut source)
+from prelude.base.instances import defines  #20 (line in Coconut source)
+from prelude.base.instances import method  #20 (line in Coconut source)
+from prelude.base.instances import noInstance  #20 (line in Coconut source)
+from prelude.base.types import Just  #21 (line in Coconut source)
+from prelude.base.types import Maybe  #21 (line in Coconut source)
+from prelude.base.types import nothing  #21 (line in Coconut source)
+from prelude.Data.Maybe import fromMaybe  #22 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import TransInv  #23 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import Transformation  #23 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import Vector  #23 (line in Coconut source)
+from prelude.Linear.Affine import P  #24 (line in Coconut source)
+from prelude.Linear.Affine import Point  #24 (line in Coconut source)
+from prelude.Linear.V2 import V2  #25 (line in Coconut source)
+
+
+#: the greatest dot product of V2(x, y) with a vector to something that's inside, for each of x and y
+if TYPE_CHECKING:  #29 (line in Coconut source)
+    _Reach = _coconut.TypeAliasType("_Reach", '_coconut.typing.Callable[[float, float], float]')  # type: _coconut.typing.TypeAlias  #29 (line in Coconut source)
+else:  #29 (line in Coconut source)
+    _Reach = _coconut_type_alias('_Reach', '_coconut.typing.Callable[[float, float], float]', _coconut.globals())  #29 (line in Coconut source)
+
+
+
+class Envelope(_coconut.typing.NamedTuple("Envelope", [("reaches", 'T.Tuple[_Reach, ...]')])):  #32 (line in Coconut source)
+    """
+    newtype Envelope v n = Envelope (Maybe (v n -> Max n))
+    -- of everything that's in any of its parts, which there are none of in the
+    --  empty envelope
+    """  #37 (line in Coconut source)
+
+    __slots__ = ()  #32 (line in Coconut source)
+    _coconut_is_data = True  #32 (line in Coconut source)
+    __match_args__ = ('reaches',)  #32 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
+    def __eq__(self, other):  #32 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+    def __hash__(self):  #32 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
+    if not TYPE_CHECKING:  #32 (line in Coconut source)
+        reaches: T.Tuple[_Reach, ...]  #32 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (reaches,) = _coconut.data_field_getters(1)  #32 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
+
+    def __mappend__(self, other: Envelope) -> Envelope:  #39 (line in Coconut source)
+        return Envelope(self.reaches + other.reaches)  #39 (line in Coconut source)
+
+
+    @staticmethod  #41 (line in Coconut source)
+    def __mempty__() -> Envelope:  #42 (line in Coconut source)
+        return emptyEnvelope  #42 (line in Coconut source)
+
+
+    def _changed(self, func: _coconut.typing.Callable[[_Reach], _Reach]) -> Envelope:  #44 (line in Coconut source)
+        return Envelope((func(self._reach),)) if self.reaches else self  #44 (line in Coconut source)
+
+
+    def _reach(self, x: float, y: float) -> float:  #46 (line in Coconut source)
+        return max((reach(x, y) for reach in self.reaches))  #46 (line in Coconut source)
+
+
+    @_coconut_tco  #48 (line in Coconut source)
+    def __moveOriginTo__(self, p: Point) -> Envelope:  #48 (line in Coconut source)
+        dx, dy = p.unP  #49 (line in Coconut source)
+        return _coconut_tail_call_of(self._changed)(lambda reach: lambda x, y: reach(x, y) - (x * dx + y * dy))  #50 (line in Coconut source)
+
+
+    @_coconut_tco  #52 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> Envelope:  #52 (line in Coconut source)
+        return _coconut_tail_call_of(self._changed)(  #53 (line in Coconut source)
+            lambda reach: lambda x, y: reach(t.xx * x + t.yx * y, t.xy * x + t.yy * y) + x * t.dx + y * t.dy)  #54 (line in Coconut source)
+
+
+    def __getEnvelope__(self) -> Envelope:  #57 (line in Coconut source)
+        return self  #57 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #59 (line in Coconut source)
+        return "<envelope>"  #59 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('reaches',))  #59 (line in Coconut source)
+
+emptyEnvelope = Envelope(())  #62 (line in Coconut source)
+
+
+@_coconut_tco  #65 (line in Coconut source)
+def appEnvelope(e: Envelope) -> Maybe[_coconut.typing.Callable[[Vector], float]]:  #65 (line in Coconut source)
+    """
+    appEnvelope :: Envelope v n -> Maybe (v n -> n)
+    """  #68 (line in Coconut source)
+    if e.reaches:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(lambda v: e._reach(v.x, v.y) / (v.x * v.x + v.y * v.y))  #69 (line in Coconut source)
+    return nothing  #69 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(appEnvelope)  #65 (line in Coconut source)
+
+
+def mkEnvelope(func: _coconut.typing.Callable[[Vector], float]) -> Envelope:  #72 (line in Coconut source)
+    """
+    mkEnvelope :: (v n -> n) -> Envelope v n
+    -- from a function that's only given vectors with a length of 1
+    """  #76 (line in Coconut source)
+
+    def reach(x: float, y: float) -> float:  #78 (line in Coconut source)
+        length = _math.hypot(x, y)  #79 (line in Coconut source)
+        return length * func(V2(x / length, y / length))  #80 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reach, None, lambda: {"float": lambda: float})  #78 (line in Coconut source)
+
+
+    return Envelope((reach,))  #82 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkEnvelope)  #72 (line in Coconut source)
+
+
+@_coconut_tco  #85 (line in Coconut source)
+def onEnvelope(func: _coconut.typing.Callable[[_coconut.typing.Callable[[Vector], float]], _coconut.typing.Callable[[Vector], float]], e: Envelope) -> Envelope:  #85 (line in Coconut source)
+    """
+    onEnvelope :: ((v n -> n) -> v n -> n) -> Envelope v n -> Envelope v n
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(e._changed)(lambda reach: mkEnvelope(func(lambda v: reach(v.x, v.y))).reaches[0])  #89 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onEnvelope)  #85 (line in Coconut source)
+
+
+def pointEnvelope(p: Point) -> Envelope:  #92 (line in Coconut source)
+    """
+    pointEnvelope :: Point v n -> Envelope v n
+    """  #95 (line in Coconut source)
+    px, py = p.unP  #96 (line in Coconut source)
+    return Envelope((lambda x, y: x * px + y * py,))  #97 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointEnvelope)  #92 (line in Coconut source)
+
+
+def pointsEnvelope(ps: _coconut.typing.Iterable[Point]) -> Envelope:  #100 (line in Coconut source)
+    """
+    -- of everything between some points (an addition of the prelude)
+    """  #103 (line in Coconut source)
+    at = [(p.unP.x, p.unP.y) for p in ps]  #104 (line in Coconut source)
+    return Envelope((lambda x, y: max((x * px + y * py for px, py in at)),)) if at else emptyEnvelope  #105 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointsEnvelope)  #100 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #108 (line in Coconut source)
+    @_coconut_tco  #108 (line in Coconut source)
+    def getEnvelope(x: T.Any) -> Envelope:  #108 (line in Coconut source)
+        """
+    getEnvelope :: Enveloped a => a -> Envelope (V a) (N a)
+    """  #108 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #108 (line in Coconut source)
+else:  #108 (line in Coconut source)
+    @_coconut_tco  #108 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Envelope'})  #111 (line in Coconut source)
+    def getEnvelope(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #108 (line in Coconut source)
+        """
+    getEnvelope :: Enveloped a => a -> Envelope (V a) (N a)
+    """  #108 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #108 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #108 (line in Coconut source)
+        while True:  #108 (line in Coconut source)
+
+            _coconut_match_check_0 = False  # type: _coconut.bool  #108 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #108 (line in Coconut source)
+
+            if TYPE_CHECKING:  #108 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #108 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #108 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #108 (line in Coconut source)
+            if not _coconut_match_check_0:  #113 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #113 (line in Coconut source)
+                if TYPE_CHECKING:  #113 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #113 (line in Coconut source)
+                    x = _coconut_sentinel  #113 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #113 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #113 (line in Coconut source)
+                    if (defines)(_coconut_match_temp_0, "__getEnvelope__"):  #113 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_0  #113 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #113 (line in Coconut source)
+                            _coconut_match_check_0 = True  #113 (line in Coconut source)
+                if _coconut_match_check_0:  #113 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #113 (line in Coconut source)
+
+                    return _coconut_tail_call_of(method(x, "__getEnvelope__"))()  #113 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #114 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #114 (line in Coconut source)
+                if TYPE_CHECKING:  #114 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #114 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_sentinel  #114 (line in Coconut source)
+                    p = _coconut_sentinel  #114 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #114 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #114 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_1, Point):  #114 (line in Coconut source)
+                        _coconut_match_set_name_p = _coconut_match_temp_1  #114 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #114 (line in Coconut source)
+                            _coconut_match_check_0 = True  #114 (line in Coconut source)
+                if _coconut_match_check_0:  #114 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #114 (line in Coconut source)
+
+                    return _coconut_tail_call_of(pointEnvelope)(p)  #114 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #115 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #115 (line in Coconut source)
+                if TYPE_CHECKING:  #115 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #115 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #115 (line in Coconut source)
+                    x = _coconut_sentinel  #115 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #115 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #115 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, TransInv):  #115 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
+                        if _coconut_match_temp_3 is not None:  #115 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_3[0]  #115 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #115 (line in Coconut source)
+                                _coconut_match_check_0 = True  #115 (line in Coconut source)
+                if _coconut_match_check_0:  #115 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #115 (line in Coconut source)
+
+                    try:  #115 (line in Coconut source)
+                        _coconut_tre_check_0 = getEnvelope is _coconut_recursive_func_0  #115 (line in Coconut source)
+                    except _coconut.NameError:  #115 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #115 (line in Coconut source)
+                    if _coconut_tre_check_0:  #115 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #115 (line in Coconut source)
+                        continue  #115 (line in Coconut source)
+                    else:  #115 (line in Coconut source)
+                        return _coconut_tail_call_of(getEnvelope)(x)  #115 (line in Coconut source)
+
+
+            if not _coconut_match_check_0:  #116 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #116 (line in Coconut source)
+                if TYPE_CHECKING:  #116 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #116 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_sentinel  #116 (line in Coconut source)
+                    xs = _coconut_sentinel  #116 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #116 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #116 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_4, T.Mapping):  #116 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_4  #116 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                            _coconut_match_check_0 = True  #116 (line in Coconut source)
+                if _coconut_match_check_0:  #116 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #116 (line in Coconut source)
+
+                    try:  #116 (line in Coconut source)
+                        _coconut_tre_check_0 = getEnvelope is _coconut_recursive_func_0  #116 (line in Coconut source)
+                    except _coconut.NameError:  #116 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #116 (line in Coconut source)
+                    if _coconut_tre_check_0:  #116 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0([*xs.values(),])  #116 (line in Coconut source)
+                        continue  #116 (line in Coconut source)
+                    else:  #116 (line in Coconut source)
+                        return _coconut_tail_call_of(getEnvelope)([*xs.values(),])  #116 (line in Coconut source)
+
+
+            if not _coconut_match_check_0:  #117 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #117 (line in Coconut source)
+                if TYPE_CHECKING:  #117 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #117 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_sentinel  #117 (line in Coconut source)
+                    xs = _coconut_sentinel  #117 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #117 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #117 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_5  #117 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #117 (line in Coconut source)
+                        _coconut_match_check_0 = True  #117 (line in Coconut source)
+                if _coconut_match_check_0:  #117 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #117 (line in Coconut source)
+                    if (isinstance)(xs, (list, set, frozenset)) or _is_plain_tuple(xs):  #117 (line in Coconut source)
+
+                        return reduce(lambda x, y: x.__mappend__(y), map(getEnvelope, xs), emptyEnvelope)  #118 (line in Coconut source)
+                    else:  #117 (line in Coconut source)
+                        _coconut_match_check_0 = False  #117 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #119 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #119 (line in Coconut source)
+                if TYPE_CHECKING:  #119 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #119 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #119 (line in Coconut source)
+                    x = _coconut_sentinel  #119 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #119 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #119 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_6  #119 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                        _coconut_match_check_0 = True  #119 (line in Coconut source)
+                if _coconut_match_check_0:  #119 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #119 (line in Coconut source)
+
+                    return _coconut_tail_call_of(noInstance)("Enveloped", x)  #119 (line in Coconut source)
+
+
+
+            if _coconut_match_check_0 is False:  #108 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def getEnvelope:', _coconut_match_args, _coconut_match_kwargs)  #108 (line in Coconut source)
+            return None  #108 (line in Coconut source)
+
+    _coconut_recursive_func_0 = getEnvelope  #108 (line in Coconut source)
+
+
+
+@_coconut_tco  #122 (line in Coconut source)
+def envelopeVMay(v: Vector, x: T.Any) -> Maybe[Vector]:  #122 (line in Coconut source)
+    """
+    envelopeVMay :: Enveloped a => v n -> a -> Maybe (v n)
+    -- the vector in the direction of v to the edge of the envelope
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda func: v * func(v),  #127 (line in Coconut source)
+        (appEnvelope)(  #129 (line in Coconut source)
+        getEnvelope(x)))  #128 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(envelopeVMay)  #122 (line in Coconut source)
+
+
+@_coconut_tco  #134 (line in Coconut source)
+def envelopeV(v: Vector, x: T.Any) -> Vector:  #134 (line in Coconut source)
+    """
+    envelopeV :: Enveloped a => v n -> a -> v n
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(fromMaybe)(V2(0, 0), envelopeVMay(v, x))  #138 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(envelopeV)  #134 (line in Coconut source)
+
+
+@_coconut_tco  #141 (line in Coconut source)
+def envelopePMay(v: Vector, x: T.Any) -> Maybe[Point]:  #141 (line in Coconut source)
+    """
+    envelopePMay :: Enveloped a => v n -> a -> Maybe (Point v n)
+    """  #144 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(P, envelopeVMay(v, x))  #145 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(envelopePMay)  #141 (line in Coconut source)
+
+
+@_coconut_tco  #148 (line in Coconut source)
+def envelopeP(v: Vector, x: T.Any) -> Point:  #148 (line in Coconut source)
+    """
+    envelopeP :: Enveloped a => v n -> a -> Point v n
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(P)(envelopeV(v, x))  #152 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(envelopeP)  #148 (line in Coconut source)
+
+
+@_coconut_tco  #155 (line in Coconut source)
+def envelopeSMay(v: Vector, x: T.Any) -> Maybe[float]:  #155 (line in Coconut source)
+    """
+    envelopeSMay :: Enveloped a => v n -> a -> Maybe n
+    -- how far it is to the edge of the envelope
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda func: func(v) * _math.hypot(v.x, v.y),  #160 (line in Coconut source)
+        (appEnvelope)(  #162 (line in Coconut source)
+        getEnvelope(x)))  #161 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(envelopeSMay)  #155 (line in Coconut source)
+
+
+@_coconut_tco  #167 (line in Coconut source)
+def envelopeS(v: Vector, x: T.Any) -> float:  #167 (line in Coconut source)
+    """
+    envelopeS :: Enveloped a => v n -> a -> n
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(fromMaybe)(0, envelopeSMay(v, x))  #171 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(envelopeS)  #167 (line in Coconut source)
+
+
+@_coconut_tco  #174 (line in Coconut source)
+def extent(v: Vector, x: T.Any) -> Maybe[(_coconut.typing.Tuple[float, float])]:  #174 (line in Coconut source)
+    """
+    extent :: Enveloped a => v n -> a -> Maybe (n, n)
+    -- how many times v it is to the near side, and to the far side
+    """  #178 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda func: (-func(-v), func(v)),  #179 (line in Coconut source)
+        (appEnvelope)(  #181 (line in Coconut source)
+        getEnvelope(x)))  #180 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extent)  #174 (line in Coconut source)
+
+
+def diameter(v: Vector, x: T.Any) -> float:  #186 (line in Coconut source)
+    """
+    diameter :: Enveloped a => v n -> a -> n
+    -- how large something is in the direction of v
+    """  #190 (line in Coconut source)
+    lo, hi = fromMaybe((0, 0), extent(v, x))  #191 (line in Coconut source)
+    return (hi - lo) * _math.hypot(v.x, v.y)  #192 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diameter)  #186 (line in Coconut source)
+
+
+def radius(v: Vector, x: T.Any) -> float:  #195 (line in Coconut source)
+    """
+    radius :: Enveloped a => v n -> a -> n
+    """  #198 (line in Coconut source)
+    return diameter(v, x) / 2  #199 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(radius)  #195 (line in Coconut source)
+
+
+@_coconut_tco  #202 (line in Coconut source)
+def size(x: T.Any) -> Vector:  #202 (line in Coconut source)
+    """
+    size :: Enveloped a => a -> v n
+    -- how wide and how high something is
+    """  #206 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(diameter(V2(1, 0), x), diameter(V2(0, 1), x))  #207 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #202 (line in Coconut source)
+
+
+__all__ = [  #210 (line in Coconut source)
+    "Envelope",  #211 (line in Coconut source)
+    "emptyEnvelope",  #212 (line in Coconut source)
+    "appEnvelope",  #213 (line in Coconut source)
+    "mkEnvelope",  #214 (line in Coconut source)
+    "onEnvelope",  #215 (line in Coconut source)
+    "pointEnvelope",  #216 (line in Coconut source)
+    "pointsEnvelope",  #217 (line in Coconut source)
+    "getEnvelope",  #218 (line in Coconut source)
+    "envelopeVMay",  #219 (line in Coconut source)
+    "envelopeV",  #220 (line in Coconut source)
+    "envelopePMay",  #221 (line in Coconut source)
+    "envelopeP",  #222 (line in Coconut source)
+    "envelopeSMay",  #223 (line in Coconut source)
+    "envelopeS",  #224 (line in Coconut source)
+    "extent",  #225 (line in Coconut source)
+    "diameter",  #226 (line in Coconut source)
+    "radius",  #227 (line in Coconut source)
+    "size"]  #228 (line in Coconut source)

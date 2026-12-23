@@ -1,0 +1,148 @@
+"""
+Data.Monoid.Coproduct (the monoid-extras package): values of two monoids, in
+the order that they were joined.
+
+    both = inL("a") <> inR([1]) <> inR([2]) <> inL("b")
+    toAltList(both) == [Left("a"), Right([1, 2]), Left("b")]
+    killR(both) == "ab"
+    killL(both) == [1, 2]
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mappend, mconcat, mempty, sconcat
+from prelude.base.types import Either, Left, Right, either
+from prelude.Data.List import groupBy
+from prelude.Data.Monoid.Action import act
+from prelude.Data.Monoid.SemiDirectProduct import Semi, embed, inject
+
+
+@derive_data_methods
+data Coproduct[M, N](parts: T.Tuple[Either[M, N], ...]):
+    """
+    newtype m :+: n
+    """
+
+    def __mappend__(self, other: Coproduct[M, N]) -> Coproduct[M, N] = Coproduct(self.parts + other.parts)
+
+    @staticmethod
+    def __mempty__() -> Coproduct[T.Any, T.Any] = Coproduct(())
+
+    def __eq__(self, other: object) -> bool =
+        """If they're the same once the values next to each other are joined, and any mempty is left out."""
+        other `isinstance` Coproduct and toReducedAltList(self) == toReducedAltList(other)
+
+    def __hash__(self) -> int = hash(tuple(toReducedAltList(self)))
+
+    def __act__(self, x: T.Any) -> T.Any = reduce((x, m) => act(either(ident, ident, m), x), reversed(self.parts), x)
+
+
+def inL[M](x: M) -> Coproduct[M, T.Any] =
+    """
+    inL :: m -> m :+: n
+    """
+    Coproduct((Left(x),))
+
+
+def inR[N](y: N) -> Coproduct[T.Any, N] =
+    """
+    inR :: n -> m :+: n
+    """
+    Coproduct((Right(y),))
+
+
+def mappendL[M, N](x: M, both: Coproduct[M, N]) -> Coproduct[M, N] =
+    """
+    mappendL :: m -> m :+: n -> m :+: n
+    """
+    mappend(inL(x), both)
+
+
+def mappendR[M, N](y: N, both: Coproduct[M, N]) -> Coproduct[M, N] =
+    """
+    mappendR :: n -> m :+: n -> m :+: n
+    """
+    mappend(inR(y), both)
+
+
+def cop[M, N](f: M -> T.Any, g: N -> T.Any, both: Coproduct[M, N]) -> T.Any =
+    """
+    cop :: Monoid k => (m -> k) -> (n -> k) -> m :+: n -> k
+    """
+    mconcat(either(f, g, part) for part in both.parts)
+
+
+def killR(both: Coproduct[T.Any, T.Any]) -> T.Any =
+    """
+    killR :: Monoid m => m :+: n -> m
+    """
+    cop(ident, const(mempty), both)
+
+
+def killL(both: Coproduct[T.Any, T.Any]) -> T.Any =
+    """
+    killL :: Monoid n => m :+: n -> n
+    """
+    cop(const(mempty), ident, both)
+
+
+def toAltList[M, N](both: Coproduct[M, N]) -> T.List[Either[M, N]] =
+    """
+    toAltList :: (Semigroup m, Semigroup n) => (m :+: n) -> [Either m n]
+    -- with the values that are next to each other joined, so that each is from
+    --  the other monoid than the last
+    """
+    _joined(both.parts)
+
+
+def _joined(parts: T.Any$[]) -> T.List[T.Any] = [
+    type(run[0])(sconcat(either(ident, ident, part) for part in run)) for run in groupBy(_same_side, parts)
+]
+
+
+def _same_side(x: T.Any, y: T.Any) -> bool = type(x) is type(y)
+
+
+def toReducedAltList[M, N](both: Coproduct[M, N]) -> T.List[Either[M, N]] =
+    """
+    toReducedAltList :: (Eq m, Eq n, Monoid m, Monoid n) => (m :+: n) -> [Either m n]
+    -- toAltList, without any that are mempty
+    """
+    _reduced(_joined(both.parts))
+
+
+def _reduced(parts: T.List[T.Any]) -> T.List[T.Any]:
+    kept = [part for part in parts if part != type(part)(mempty `asTypeOf` either(ident, ident, part))]
+    return parts if len(kept) == len(parts) else _reduced(_joined(kept))
+
+
+def untangleSemi(both: Coproduct[T.Any, T.Any]) -> Semi[T.Any, T.Any] =
+    """
+    untangleSemi :: (Action m n, Monoid m, Monoid n) => m :+: n -> Semi n m
+    """
+    cop(embed, inject, both)
+
+
+def untangle(both: Coproduct[T.Any, T.Any]) -> (T.Any; T.Any):
+    """
+    untangle :: (Action m n, Monoid m, Monoid n) => m :+: n -> (m, n)
+    -- moving every m to the left, by having it act on each n that it passes
+    """
+    semi = untangleSemi(both)
+    return (semi.action, semi.value)
+
+
+__all__ = [
+    "Coproduct",
+    "inL",
+    "inR",
+    "mappendL",
+    "mappendR",
+    "cop",
+    "killL",
+    "killR",
+    "toAltList",
+    "toReducedAltList",
+    "untangle",
+    "untangleSemi",
+]

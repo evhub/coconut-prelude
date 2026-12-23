@@ -1,0 +1,74 @@
+"""
+Diagrams.TwoD.Size (the diagrams-lib package): how wide and high things are,
+and should be.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Diagrams.Core.Envelope import diameter, extent
+from prelude.Diagrams.Size import SizeSpec, dims, mkSizeSpec
+from prelude.Diagrams.TwoD.Vector import unitX, unitY
+from prelude.Linear.V2 import V2
+
+
+def width(x: T.Any) -> float =
+    """
+    width :: Enveloped a => a -> n
+    """
+    diameter(unitX, x)
+
+
+def height(x: T.Any) -> float =
+    """
+    height :: Enveloped a => a -> n
+    """
+    diameter(unitY, x)
+
+
+def extentX(x: T.Any) -> Maybe[(float; float)] =
+    """
+    extentX :: Enveloped a => a -> Maybe (n, n)
+    -- the least and the greatest x in it
+    """
+    extent(unitX, x)
+
+
+def extentY(x: T.Any) -> Maybe[(float; float)] =
+    """
+    extentY :: Enveloped a => a -> Maybe (n, n)
+    """
+    extent(unitY, x)
+
+
+def mkSizeSpec2D(w: Maybe[float], h: Maybe[float]) -> SizeSpec =
+    """
+    mkSizeSpec2D :: Maybe n -> Maybe n -> SizeSpec V2 n
+    """
+    mkSizeSpec(V2(w, h))
+
+
+def dims2D(w: float, h: float) -> SizeSpec =
+    """
+    dims2D :: n -> n -> SizeSpec V2 n
+    """
+    dims(V2(w, h))
+
+
+def mkWidth(w: float) -> SizeSpec =
+    """
+    mkWidth :: n -> SizeSpec V2 n
+    -- as high as it has to be
+    """
+    dims(V2(w, 0))
+
+
+def mkHeight(h: float) -> SizeSpec =
+    """
+    mkHeight :: n -> SizeSpec V2 n
+    -- as wide as it has to be
+    """
+    dims(V2(0, h))
+
+
+__all__ = ["width", "height", "extentX", "extentY", "mkSizeSpec2D", "dims2D", "mkWidth", "mkHeight"]

@@ -1,0 +1,325 @@
+"""
+Diagrams.TwoD.Attributes (the diagrams-lib package): what lines and the
+insides of loops are drawn with: a colour, or a gradient.
+
+    circle(1) |> fc$(orange) |> lc$(blue)
+    square(1) |> fillTexture$(mkLinearGradient(
+        mkStops([(red, 0, 1), (yellow, 1, 1)]), p2(-0.5, 0), p2(0.5, 0), GradPad()
+    ))
+
+Lines are black, and loops aren't filled, if nothing's said about them.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Iso import anon, iso, mapping, non
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Prism import prism_
+from prelude.Data.Colour import AlphaColour, Colour, black, transparent, withOpacity
+from prelude.Data.Monoid.Recommend import Commit, Recommend, Recommend_, getRecommend
+from prelude.base.types import Just, nothing
+from prelude.Diagrams.Attributes import Innermost, toAlphaColour
+from prelude.Diagrams.Core.Style import applyTAttr, atTAttr
+from prelude.Diagrams.Core.Transform import Transformation, identity
+from prelude.Diagrams.TwoD.Types import p2
+from prelude.Linear.Affine import Point
+
+
+type AnyColour = Colour | AlphaColour
+
+
+data GradientStop(color: AlphaColour, fraction: float):
+    """
+    data GradientStop d = GradientStop {_stopColor :: SomeColor, _stopFraction :: d}
+    -- a colour, and how far along a gradient it is, from 0 to 1
+    """
+
+
+stopColor = lens(.color, (stop, c) => stop._replace(color=toAlphaColour(c)))
+stopFraction = lens(.fraction, (stop, t) => stop._replace(fraction=t))
+
+
+def mkStops(stops: (Colour; float; float)$[]) -> T.List[GradientStop] =
+    """
+    mkStops :: [(Colour Double, d, Double)] -> [GradientStop d]
+    -- from colours, where they are, and how opaque they are there
+    """
+    [GradientStop(c `withOpacity` alpha, t) for c, t, alpha in stops]
+
+
+union SpreadMethod:
+    """
+    data SpreadMethod
+    -- what's after the end of a gradient: the last colour, the gradient
+    --  again but backwards, or the gradient again
+    """
+    data GradPad()
+    data GradReflect()
+    data GradRepeat()
+
+
+data LGradient(
+    stops: T.List[GradientStop],
+    start: Point = p2(-0.5, 0),
+    end: Point = p2(0.5, 0),
+    trans: Transformation = identity,
+    spreadMethod: SpreadMethod = GradPad(),
+):
+    """
+    data LGradient n = LGradient {_lGradStops, _lGradStart, _lGradEnd, _lGradTrans, _lGradSpreadMethod}
+    -- along a line
+    """
+
+    def __transform__(self, t: Transformation) -> LGradient = self._replace(trans=t.__mappend__(self.trans))
+
+
+data RGradient(
+    stops: T.List[GradientStop],
+    center0: Point = p2(0, 0),
+    radius0: float = 0,
+    center1: Point = p2(0, 0),
+    radius1: float = 0.5,
+    trans: Transformation = identity,
+    spreadMethod: SpreadMethod = GradPad(),
+):
+    """
+    data RGradient n
+        = RGradient {_rGradStops, _rGradCenter0, _rGradRadius0, _rGradCenter1, _rGradRadius1, _rGradTrans, _rGradSpreadMethod}
+    -- from one circle to another
+    """
+
+    def __transform__(self, t: Transformation) -> RGradient = self._replace(trans=t.__mappend__(self.trans))
+
+
+def _field(name: str) -> T.Any = lens(x => getattr(x, name), (x, value) => x._replace(**{name: value}))
+
+
+lGradStops = _field("stops")
+lGradStart = _field("start")
+lGradEnd = _field("end")
+lGradTrans = _field("trans")
+lGradSpreadMethod = _field("spreadMethod")
+
+rGradStops = _field("stops")
+rGradCenter0 = _field("center0")
+rGradRadius0 = _field("radius0")
+rGradCenter1 = _field("center1")
+rGradRadius1 = _field("radius1")
+rGradTrans = _field("trans")
+rGradSpreadMethod = _field("spreadMethod")
+
+
+union Texture:
+    """
+    data Texture n = SC SomeColor | LG (LGradient n) | RG (RGradient n)
+    """
+    data SC(color: AlphaColour)
+    data LG(gradient: LGradient)
+    data RG(gradient: RGradient)
+    with:
+        case def __transform__:
+            type(self, t: Transformation) -> Texture
+            case(class SC() as self, _) = self
+            case(LG(g), t) = LG(g.__transform__(t))
+            case(RG(g), t) = RG(g.__transform__(t))
+
+
+#: _SC :: Prism' (Texture n) (AlphaColour Double)
+#: _LG :: Prism' (Texture n) (LGradient n)
+#: _RG :: Prism' (Texture n) (RGradient n)
+_SC = prism_((c) => solid(c), x => Just(x.color) if x `isinstance` SC else nothing)
+_LG = prism_(LG, x => Just(x.gradient) if x `isinstance` LG else nothing)
+_RG = prism_(RG, x => Just(x.gradient) if x `isinstance` RG else nothing)
+
+
+def solid(c: AnyColour) -> Texture =
+    """
+    solid :: Color a => a -> Texture n
+    """
+    SC(toAlphaColour(c))
+
+
+#: defaultLG, defaultRG :: Texture n
+#: -- without any stops
+defaultLG: Texture = LG(LGradient([]))
+defaultRG: Texture = RG(RGradient([]))
+
+
+def mkLinearGradient(stops: T.List[GradientStop], start: Point, end: Point, spread: SpreadMethod) -> Texture =
+    """
+    mkLinearGradient :: [GradientStop n] -> Point V2 n -> Point V2 n -> SpreadMethod -> Texture n
+    """
+    LG(LGradient(stops, start, end, identity, spread))
+
+
+def mkRadialGradient(
+    stops: T.List[GradientStop], c0: Point, r0: float, c1: Point, r1: float, spread: SpreadMethod
+) -> Texture =
+    """
+    mkRadialGradient :: [GradientStop n] -> Point V2 n -> n -> Point V2 n -> n -> SpreadMethod -> Texture n
+    """
+    RG(RGradient(stops, c0, r0, c1, r1, identity, spread))
+
+
+# lines:
+
+
+data LineTexture(getLineTexture: Texture) from Innermost:
+    """
+    newtype LineTexture n = LineTexture (Last (Texture n))
+    """
+
+    def __transform__(self, t: Transformation) -> LineTexture = LineTexture(self.getLineTexture.__transform__(t))
+
+
+def lineTexture[A](texture: Texture, x: A) -> A =
+    """
+    lineTexture :: HasStyle a => Texture n -> a -> a
+    """
+    applyTAttr(LineTexture(texture), x)
+
+
+#: _lineTexture :: Lens' (Style V2 n) (Texture n)
+_lineTexture = atTAttr(LineTexture) .. mapping(iso(.getLineTexture, LineTexture)) .. non(solid(black))
+
+
+def lineColor[A](c: AnyColour, x: A) -> A =
+    """
+    lineColor :: (Color c, HasStyle a) => c -> a -> a
+    """
+    lineTexture(solid(c), x)
+
+
+lc = lineColor
+lcA = lineColor
+
+
+def lineLGradient[A](gradient: LGradient, x: A) -> A =
+    """
+    lineLGradient :: HasStyle a => LGradient n -> a -> a
+    """
+    lineTexture(LG(gradient), x)
+
+
+def lineRGradient[A](gradient: RGradient, x: A) -> A =
+    """
+    lineRGradient :: HasStyle a => RGradient n -> a -> a
+    """
+    lineTexture(RG(gradient), x)
+
+
+# the insides of loops:
+
+
+data FillTexture(texture: Recommend_[Texture]):
+    """
+    newtype FillTexture n = FillTexture (Recommend (Last (Texture n)))
+    """
+
+    def __mappend__(self, other: FillTexture) -> FillTexture =
+        self if self.texture `isinstance` Commit and other.texture `isinstance` Recommend else other
+
+    case def __transform__:
+        type(self, t: Transformation) -> FillTexture
+        case(FillTexture(Recommend(x)), t) = FillTexture(Recommend(x.__transform__(t)))
+        case(FillTexture(Commit(x)), t) = FillTexture(Commit(x.__transform__(t)))
+
+
+def getFillTexture(texture: FillTexture) -> Texture =
+    """
+    getFillTexture :: FillTexture n -> Texture n
+    """
+    getRecommend(texture.texture)
+
+
+def fillTexture[A](texture: Texture, x: A) -> A =
+    """
+    fillTexture :: HasStyle a => Texture n -> a -> a
+    """
+    applyTAttr(FillTexture(Commit(texture)), x)
+
+
+_clear = solid(transparent)
+
+#: _fillTextureR :: Lens' (Style V2 n) (Recommend (Texture n))
+_fillTextureR = atTAttr(FillTexture) .. mapping(iso(.texture, FillTexture)) .. anon(
+    Commit(_clear), x => x == Recommend(_clear)
+)
+
+#: _fillTexture :: Lens' (Style V2 n) (Texture n)
+_fillTexture = _fillTextureR .. iso(getRecommend, Commit)
+
+
+def fillColor[A](c: AnyColour, x: A) -> A =
+    """
+    fillColor :: (Color c, HasStyle a) => c -> a -> a
+    """
+    fillTexture(solid(c), x)
+
+
+fc = fillColor
+fcA = fillColor
+
+
+def recommendFillColor[A](c: AnyColour, x: A) -> A =
+    """
+    recommendFillColor :: (Color c, HasStyle a) => c -> a -> a
+    -- which any other colour takes the place of
+    """
+    applyTAttr(FillTexture(Recommend(solid(c))), x)
+
+
+__all__ = [
+    "AnyColour",
+    "GradientStop",
+    "stopColor",
+    "stopFraction",
+    "mkStops",
+    "SpreadMethod",
+    "GradPad",
+    "GradReflect",
+    "GradRepeat",
+    "LGradient",
+    "lGradStops",
+    "lGradStart",
+    "lGradEnd",
+    "lGradTrans",
+    "lGradSpreadMethod",
+    "RGradient",
+    "rGradStops",
+    "rGradCenter0",
+    "rGradRadius0",
+    "rGradCenter1",
+    "rGradRadius1",
+    "rGradTrans",
+    "rGradSpreadMethod",
+    "Texture",
+    "SC",
+    "LG",
+    "RG",
+    "_SC",
+    "_LG",
+    "_RG",
+    "solid",
+    "defaultLG",
+    "defaultRG",
+    "mkLinearGradient",
+    "mkRadialGradient",
+    "LineTexture",
+    "lineTexture",
+    "_lineTexture",
+    "lineColor",
+    "lc",
+    "lcA",
+    "lineLGradient",
+    "lineRGradient",
+    "FillTexture",
+    "getFillTexture",
+    "fillTexture",
+    "_fillTexture",
+    "_fillTextureR",
+    "fillColor",
+    "fc",
+    "fcA",
+    "recommendFillColor",
+]

@@ -1,0 +1,186 @@
+"""
+Diagrams.Core.Trace (the diagrams-core package): where a line from a point
+goes through the edges of things.
+
+    traceP(origin, unitX, circle(2)) == Just(P(V2(-2, 0)))
+    rayTraceP(origin, unitX, circle(2)) == Just(P(V2(2, 0)))
+
+For a type of your own, define __getTrace__.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, _is_plain_tuple
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Maybe
+from prelude.Data.Maybe import listToMaybe
+from prelude.Diagrams.Core.Transform import TransInv, Transformation, Vector, inv
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.Affine import operator .+^
+from prelude.Linear.V2 import V2
+
+
+#: how many times V2(vx, vy) from P(V2(px, py)) each edge is, for each of px, py, vx, and vy
+type _Hits = (float, float, float, float) -> T.List[float]
+
+
+data Trace(hits: T.Tuple[_Hits, ...]):
+    """
+    newtype Trace v n
+    -- of everything that's in any of its parts
+    """
+
+    def __mappend__(self, other: Trace) -> Trace = Trace(self.hits + other.hits)
+
+    @staticmethod
+    def __mempty__() -> Trace = emptyTrace
+
+    def _changed(self, func: _Hits -> _Hits) -> Trace = Trace((func(self._all_hits),)) if self.hits else self
+
+    def _all_hits(self, px: float, py: float, vx: float, vy: float) -> T.List[float] =
+        [s for hits in self.hits for s in hits(px, py, vx, vy)]
+
+    def __moveOriginTo__(self, p: Point) -> Trace:
+        dx, dy = p.unP
+        return self._changed(hits => (px, py, vx, vy) => hits(px + dx, py + dy, vx, vy))
+
+    def __transform__(self, t: Transformation) -> Trace:
+        i = inv(t)
+        return self._changed(
+            hits => (px, py, vx, vy) => hits(
+                i.xx * px + i.xy * py + i.dx,
+                i.yx * px + i.yy * py + i.dy,
+                i.xx * vx + i.xy * vy,
+                i.yx * vx + i.yy * vy,
+            )
+        )
+
+    def __getTrace__(self) -> Trace = self
+
+    def __repr__(self) -> str = "<trace>"
+
+
+emptyTrace = Trace(())
+
+
+def appTrace(trace: Trace, p: Point, v: Vector) -> T.List[float] =
+    """
+    appTrace :: Trace v n -> Point v n -> v n -> SortedList n
+    -- how many times v from p each edge is, in order
+    """
+    sorted(trace._all_hits(p.unP.x, p.unP.y, v.x, v.y))
+
+
+def mkTrace(func: (Point, Vector) -> float$[]) -> Trace =
+    """
+    mkTrace :: (Point v n -> v n -> SortedList n) -> Trace v n
+    """
+    Trace(((px, py, vx, vy) => list(func(P(V2(px, py)), V2(vx, vy))),))
+
+
+case def getTrace:
+    """
+    getTrace :: Traced a => a -> Trace (V a) (N a)
+    """
+    type(x: T.Any) -> Trace
+    case(x `defines` "__getTrace__") = method(x, "__getTrace__")()
+    case(class Point()) = emptyTrace
+    case(TransInv(x)) = getTrace(x)
+    case(xs `isinstance` T.Mapping) = getTrace([*xs.values()])
+    case(xs if xs `isinstance` (list, set, frozenset) or _is_plain_tuple(xs)) =
+        reduce((x, y) => x.__mappend__(y), map(getTrace, xs), emptyTrace)
+    case(x) = noInstance("Traced", x)
+
+
+def getRayTrace(x: T.Any) -> Trace =
+    """
+    getRayTrace :: Traced a => a -> Trace (V a) (N a)
+    -- without what's behind the point
+    """
+    getTrace(x)._changed(hits => (px, py, vx, vy) => [s for s in hits(px, py, vx, vy) if s >= 0])
+
+
+def traceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector] =
+    """
+    traceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
+    -- the vector from p to the first edge on the line, which can be behind it
+    """
+    (
+        appTrace(getTrace(x), p, v)
+        |> listToMaybe
+        |> \fmap$(s => v * s)
+    )
+
+
+def traceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point] =
+    """
+    traceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
+    """
+    traceV(p, v, x) |> \fmap$((u) => p .+^ u)
+
+
+def maxTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector] =
+    """
+    maxTraceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
+    -- the vector from p to the last edge on the line
+    """
+    traceV(p, -v, x)
+
+
+def maxTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point] =
+    """
+    maxTraceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
+    """
+    traceP(p, -v, x)
+
+
+def rayTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector] =
+    """
+    rayTraceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
+    -- to the first edge that's in the direction of v
+    """
+    traceV(p, v, getRayTrace(x))
+
+
+def rayTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point] =
+    """
+    rayTraceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
+    """
+    traceP(p, v, getRayTrace(x))
+
+
+def maxRayTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector] =
+    """
+    maxRayTraceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
+    -- to the last edge that's in the direction of v
+    """
+    (
+        appTrace(getRayTrace(x), p, v)[::-1]
+        |> listToMaybe
+        |> \fmap$(s => v * s)
+    )
+
+
+def maxRayTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point] =
+    """
+    maxRayTraceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
+    """
+    maxRayTraceV(p, v, x) |> \fmap$((u) => p .+^ u)
+
+
+__all__ = [
+    "Trace",
+    "emptyTrace",
+    "appTrace",
+    "mkTrace",
+    "getTrace",
+    "getRayTrace",
+    "traceV",
+    "traceP",
+    "maxTraceV",
+    "maxTraceP",
+    "rayTraceV",
+    "rayTraceP",
+    "maxRayTraceV",
+    "maxRayTraceP",
+]

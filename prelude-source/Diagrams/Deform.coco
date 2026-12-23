@@ -1,0 +1,85 @@
+"""
+Diagrams.Deform (the diagrams-lib package): changing paths by functions that
+aren't linear, such as projections.
+
+    stroke(deform(Deformation(p => p2(p.unP.x, p.unP.y + sin(p.unP.x))), hrule(10)))
+"""
+
+import typing as T
+
+from prelude.base.types import dot
+from prelude.Diagrams.Core.Transform import Transformation, papply
+from prelude.Diagrams.Located import Located
+from prelude.Diagrams.Parametric import atParam, splitAtParam
+from prelude.Diagrams.Path import Path, toPath
+from prelude.Diagrams.Segment import FCubic, FixedSegment, FLinear
+from prelude.Diagrams.Trail import Trail, fixTrail, glueTrail, isLoop, trailVertices, unfixTrail
+from prelude.Linear.Affine import Point
+from prelude.Linear.Metric import distance
+
+
+data Deformation(func: Point -> Point):
+    """
+    newtype Deformation v u n = Deformation (Point v n -> Point u n)
+    -- a Monoid, in which the second one of a <> b comes first
+    """
+
+    def __mappend__(self, other: Deformation) -> Deformation = Deformation(self.func `dot` other.func)
+
+    @staticmethod
+    def __mempty__() -> Deformation = Deformation(ident)
+
+
+def asDeformation(t: Transformation) -> Deformation =
+    """
+    asDeformation :: Transformation v n -> Deformation v v n
+    """
+    Deformation(papply$(t))
+
+
+def deform(d: Deformation, x: T.Any) -> T.Any =
+    """
+    deform :: Deformable a b => Deformation (V a) (V b) (N a) -> a -> b
+    -- a point, a Located trail, or anything that's a path; each curve is
+    --  split up until it's close enough to what it should be, which is a
+    --  hundredth of the size of its trail
+    """
+    _deformed(None, d, x)
+
+
+def deform_(eps: float, d: Deformation, x: T.Any) -> T.Any =
+    """
+    deform' :: Deformable a b => N a -> Deformation (V a) (V b) (N a) -> a -> b
+    -- where eps is what's close enough
+    """
+    _deformed(eps, d, x)
+
+
+case def _deformed:
+    type(eps: float?, d: Deformation, x: T.Any) -> T.Any
+    case(_, Deformation(func), class Point() as p) = func(p)
+    case(None, d, Located(start, class Trail() as trail) as x) =
+        _deformed(0.01 * max(distance(p.unP, start.unP) for p in trailVertices(x)), d, x)
+    case(eps, d, Located(_, class Trail() as trail) as x):
+        line = unfixTrail([piece for segment in fixTrail(x) for piece in _pieces(eps, d.func, 100, segment)])
+        return line._replace(unLoc=glueTrail(line.unLoc)) if isLoop(trail) else line
+    case(eps, d, x) = Path(tuple(_deformed(eps, d, trail) for trail in toPath(x).trails))
+
+
+def _pieces(eps: float, func: Point -> Point, tries: int, segment: FixedSegment) -> T.List[FixedSegment]:
+    changed = _changed(func, segment)
+    if not tries or all(
+        distance(func(atParam(segment, t)).unP, atParam(changed, t).unP) < eps for t in (0.25, 0.5, 0.75)
+    ):
+        return [changed]
+    before, after = splitAtParam(segment, 0.5)
+    return _pieces(eps, func, tries - 1, before) + _pieces(eps, func, tries - 1, after)
+
+
+case def _changed:
+    type(func: Point -> Point, segment: FixedSegment) -> FixedSegment
+    case(func, FLinear(p, q)) = FLinear(func(p), func(q))
+    case(func, FCubic(p, c1, c2, q)) = FCubic(func(p), func(c1), func(c2), func(q))
+
+
+__all__ = ["Deformation", "deform", "deform_", "asDeformation"]

@@ -1,0 +1,76 @@
+"""
+Pictures, as SVG files: a tree, whose branches are arrows, and a snowflake.
+
+    python -m prelude.examples.drawing -o tree.svg -w 400 -S tree
+    python -m prelude.examples.drawing -o snowflake.svg -w 400 -S snowflake
+"""
+
+from prelude import *  # NOQA
+from prelude import operator <>
+from prelude.Data.Tree import Tree, foldTree, unfoldTree
+from prelude.Diagrams.Backend.SVG.CmdLine import mainWith
+from prelude.Diagrams.Prelude import *  # NOQA
+from prelude.Diagrams.Prelude import operator .>, operator .>>
+
+
+def label(name: str) -> QDiagram =
+    """A name in a rounded box, which arrows can point to."""
+    (
+        (text(name) |> fontSizeL$(0.5))
+        <> (roundedRect(0.5 + 0.28 * len(name), 0.9, 0.2) |> fc$(lavender) |> lw$(thin))
+    ) |> named$("root")
+
+
+def drawn_tree(tree: Tree[str]) -> QDiagram =
+    """Each node over its children, with an arrow to each of them."""
+    tree |> foldTree$((name, children) => with_children(label(name), children))
+
+
+def with_children(parent: QDiagram, children: QDiagram[]) -> QDiagram:
+    if not children:
+        return parent
+    # (what's named in each child goes under its number, so that names stay different)
+    row = (
+        [i .>> alignT(child) for i, child in enumerate(children)]
+        |> hsep$(0.4)
+        |> centerX
+    )
+    arrows = [connectOutside$("root", i .> "root") for i in range(len(children))]
+    return applyAll(arrows, vsep(0.7, [parent, row]))
+
+
+def halves(numbers: int[]) -> (str; int[][]):
+    """What a merge sort does with some numbers: a node for them, and one for each half."""
+    middle = len(numbers) // 2
+    return (" ".join(map(str, numbers)), [numbers[:middle], numbers[middle:]] if middle else [])
+
+
+def merge_sort(numbers: int[]) -> QDiagram =
+    """How a merge sort divides some numbers."""
+    (
+        unfoldTree(halves, numbers)
+        |> drawn_tree
+        |> frame$(0.2)
+    )
+
+
+def bumped(line: Trail) -> Trail:
+    """A line, in place of whose middle there's a smaller triangle's other two sides."""
+    third = line |> scale$(1 / 3)
+    return mconcat([third, third |> rotateBy$(1 / 6), third |> rotateBy$(-1 / 6), third])
+
+
+def snowflake(depth: int) -> QDiagram:
+    """Koch's snowflake: a triangle whose sides are bumped again and again."""
+    side = iterateN(depth + 1, bumped, toTrail(fromOffsets([unitX])))[-1]
+    return (
+        [side |> rotateBy$(-i / 3) for i in range(3)]
+        |> mconcat |> glueTrail |> strokeTrail
+        |> fc$(steelblue) |> lw$(none) |> centerXY |> frame$(0.05)
+    )
+
+
+main = mainWith({"tree": merge_sort([5, 2, 8, 1, 9, 3]), "snowflake": snowflake(4)})
+
+if __name__ == "__main__":
+    unIO(main)

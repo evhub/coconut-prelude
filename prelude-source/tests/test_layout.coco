@@ -31,9 +31,9 @@ def test_all_names_exist() -> None:
     missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]
     assert missing == [] and len(modules) > 500
     # importing X.Y sets the attribute Y of X, so X can't have something else with that name (apart
-    #  from Control.Lens's types, which only annotations use, and Hedgehog's modules)
+    #  from Hedgehog's modules, unless it imports X.Y before that)
     hidden = [f"{m.__name__}.{x}" for m in modules for x in getattr(m, "__all__", ()) if ismodule(getattr(m, x))]
-    assert [name for name in hidden if not name.startswith(("prelude.Control.Lens.", "prelude.Hedgehog."))] == []
+    assert hidden == ["prelude.Hedgehog.Gen", "prelude.Hedgehog.Range"]
 
 
 # imports each module in a process of its own, with only the Prelude already loaded

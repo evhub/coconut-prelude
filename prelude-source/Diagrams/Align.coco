@@ -1,0 +1,124 @@
+"""
+Diagrams.Align (the diagrams-lib package): moving things so that their origin
+is at some edge of them, or in the middle.
+
+alignBy goes by the envelope, and snugBy by the trace: where the edge itself
+is, on a line through the origin.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.Diagrams.Core.Envelope import envelopeP
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Trace import Trace, maxTraceP
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.TwoD.Vector import unitX, unitY
+from prelude.Linear.Affine import Point
+from prelude.Linear.Vector import lerp
+
+
+def envelopeBoundary(v: Vector, x: T.Any) -> Point =
+    """
+    envelopeBoundary :: Enveloped a => v n -> a -> Point v n
+    """
+    envelopeP(v, x)
+
+
+def traceBoundary(v: Vector, x: T.Any) -> Point =
+    """
+    traceBoundary :: Traced a => v n -> a -> Point v n
+    """
+    fromMaybe(origin, maxTraceP(origin, v, x))
+
+
+case def alignBy_[A]:
+    """
+    alignBy' :: (HasOrigin a, Alignable a) => (v n -> a -> Point v n) -> v n -> n -> a -> a
+    -- with a function that finds the edge in some direction
+    """
+    type(boundary: (Vector, A) -> Point, v: Vector, d: float, x: A) -> A
+    case(boundary, v, d, func if callable(func)) = T.cast(T.Any, y => alignBy_(boundary, v, d, func(y)))
+    case(boundary, v, d, x) = moveOriginTo(lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)
+
+
+def alignBy[A](v: Vector, d: float, x: A) -> A =
+    """
+    alignBy :: (HasOrigin a, Alignable a) => v n -> n -> a -> a
+    -- with the origin at the edge in the direction of v if d is 1, at the
+    --  opposite one if it's -1, and between them for a number between those
+    """
+    alignBy_(traceBoundary if x `isinstance` Trace else envelopeBoundary, v, d, x)
+
+
+def align[A](v: Vector, x: A) -> A =
+    """
+    align :: (HasOrigin a, Alignable a) => v n -> a -> a
+    """
+    alignBy(v, 1, x)
+
+
+def snugBy[A](v: Vector, d: float, x: A) -> A =
+    """
+    snugBy :: (HasOrigin a, Alignable a, Traced a) => v n -> n -> a -> a
+    """
+    alignBy_(traceBoundary, v, d, x)
+
+
+def snug[A](v: Vector, x: A) -> A =
+    """
+    snug :: (HasOrigin a, Alignable a, Traced a) => v n -> a -> a
+    """
+    snugBy(v, 1, x)
+
+
+def centerV[A](v: Vector, x: A) -> A =
+    """
+    centerV :: (HasOrigin a, Alignable a) => v n -> a -> a
+    """
+    alignBy(v, 0, x)
+
+
+def center[A](x: A) -> A =
+    """
+    center :: (HasOrigin a, Alignable a) => a -> a
+    """
+    (
+        x
+        |> centerV$(unitY)
+        |> centerV$(unitX)
+    )
+
+
+def snugCenterV[A](v: Vector, x: A) -> A =
+    """
+    snugCenterV :: (HasOrigin a, Alignable a, Traced a) => v n -> a -> a
+    """
+    snugBy(v, 0, x)
+
+
+def snugCenter[A](x: A) -> A =
+    """
+    snugCenter :: (HasOrigin a, Alignable a, Traced a) => a -> a
+    """
+    (
+        x
+        |> snugCenterV$(unitY)
+        |> snugCenterV$(unitX)
+    )
+
+
+__all__ = [
+    "envelopeBoundary",
+    "traceBoundary",
+    "alignBy_",
+    "alignBy",
+    "align",
+    "snugBy",
+    "snug",
+    "centerV",
+    "center",
+    "snugCenterV",
+    "snugCenter",
+]

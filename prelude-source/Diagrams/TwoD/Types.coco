@@ -1,0 +1,128 @@
+"""
+Diagrams.TwoD.Types (the diagrams-lib package): vectors and points in the
+plane, from numbers and to them.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Lens import lens
+from prelude.Diagrams.Angle import Angle, _get_theta, _theta  # NOQA (re-exported)
+from prelude.Diagrams.Core.Transform import Transformation, Vector
+from prelude.Linear.Affine import P, Point  # NOQA (re-exported)
+from prelude.Linear.V2 import V2, _x, _xy, _y  # NOQA (re-exported)
+
+
+type T2 = Transformation
+
+type P2 = Point
+
+
+case def r2:
+    """
+    r2 :: (n, n) -> V2 n
+    mkR2 :: n -> n -> V2 n
+    -- a vector, from a pair or two numbers
+    """
+    type(xy: (float; float)) -> Vector
+    type(x: float, y: float) -> Vector
+    case((x, y)) = V2(x, y)
+    case(x, y) = V2(x, y)
+
+
+mkR2 = r2
+
+
+def unr2(v: Vector) -> (float; float) =
+    """
+    unr2 :: V2 n -> (n, n)
+    """
+    (v.x, v.y)
+
+
+case def p2:
+    """
+    p2 :: (n, n) -> P2 n
+    mkP2 :: n -> n -> P2 n
+    -- a point, from a pair or two numbers
+    """
+    type(xy: (float; float)) -> Point
+    type(x: float, y: float) -> Point
+    case((x, y)) = P(V2(x, y))
+    case(x, y) = P(V2(x, y))
+
+
+mkP2 = p2
+
+
+def unp2(p: Point) -> (float; float) =
+    """
+    unp2 :: P2 n -> (n, n)
+    """
+    (p.unP.x, p.unP.y)
+
+
+#: r2Iso :: Iso' (V2 n) (n, n)
+r2Iso = iso(unr2, r2)
+
+#: p2Iso :: Iso' (P2 n) (n, n)
+p2Iso = iso(unp2, p2)
+
+
+case def _get_r:
+    type(x: T.Any) -> float
+    case(V2(x, y)) = _math.hypot(x, y)
+    case(P(v)) = _get_r(v)
+    case(x `defines` "__norm__") = method(x, "__norm__")()
+    case(x) = noInstance("HasR", x)
+
+
+case def _set_r[A]:
+    type(x: A, r: float) -> A
+    case(V2(0, 0), r) = T.cast(T.Any, V2(r, 0))
+    case(V2(x, y), r):
+        s = r / _math.hypot(x, y)
+        return T.cast(T.Any, V2(s * x, s * y))
+    case(P(v), r) = T.cast(T.Any, P(_set_r(v, r)))
+    case(x, _) = noInstance("HasR", x)
+
+
+#: _r :: (HasR t, RealFloat n) => Lens' (t n) n
+#: -- how long a vector is, or how far a point is from the origin
+_r = lens(_get_r, _set_r)
+
+
+def mkPolar(r: float, a: Angle) -> Vector =
+    """
+    mkPolar :: n -> Angle n -> V2 n
+    """
+    V2(r * _math.cos(a.radians), r * _math.sin(a.radians))
+
+
+#: r2PolarIso :: Iso' (V2 n) (n, Angle n)
+r2PolarIso = iso(v => (_get_r(v), _get_theta(v)), def ((r, a)) => mkPolar(r, a))
+
+
+__all__ = [
+    "V2",
+    "T2",
+    "P2",
+    "r2",
+    "mkR2",
+    "unr2",
+    "p2",
+    "mkP2",
+    "unp2",
+    "r2Iso",
+    "p2Iso",
+    "_x",
+    "_y",
+    "_xy",
+    "_r",
+    "_theta",
+    "mkPolar",
+    "r2PolarIso",
+]

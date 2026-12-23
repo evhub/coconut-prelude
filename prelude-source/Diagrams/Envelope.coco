@@ -1,0 +1,47 @@
+"""
+Diagrams.Envelope (the diagrams-lib package): how far things go in each
+direction, which decides where what's next to them goes.
+"""
+
+from prelude.Diagrams.Core.Envelope import (
+    Envelope,
+    emptyEnvelope,
+    appEnvelope,
+    mkEnvelope,
+    onEnvelope,
+    pointEnvelope,
+    pointsEnvelope,
+    getEnvelope,
+    envelopeVMay,
+    envelopeV,
+    envelopePMay,
+    envelopeP,
+    envelopeSMay,
+    envelopeS,
+    extent,
+    diameter,
+    radius,
+    size,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Envelope",
+    "emptyEnvelope",
+    "appEnvelope",
+    "mkEnvelope",
+    "onEnvelope",
+    "pointEnvelope",
+    "pointsEnvelope",
+    "getEnvelope",
+    "envelopeVMay",
+    "envelopeV",
+    "envelopePMay",
+    "envelopeP",
+    "envelopeSMay",
+    "envelopeS",
+    "extent",
+    "diameter",
+    "radius",
+    "size",
+]

@@ -1,0 +1,404 @@
+"""
+Diagrams.TwoD.Text (the diagrams-lib package): text, whose size is a Measure,
+like the width of a line.
+
+    text("Hello") |> fontSizeL$(2) |> font$("serif") |> bold
+
+Text takes up no room, since how large it is depends on the font that it's
+shown with; if it should, put it on something that does:
+text("Hello") <> rect(8, 1).
+"""
+
+
+from prelude.Control.Lens.Iso import anon, iso, mapping, non
+from prelude.Data.Colour import black
+from prelude.Data.Monoid.Recommend import Commit, Recommend, Recommend_, getRecommend
+from prelude.Diagrams.Attributes import Innermost
+from prelude.Diagrams.Core.Envelope import pointEnvelope
+from prelude.Diagrams.Core.Measure import Measure, Measured, globalM, local, normalized, output
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Style import applyAttr, applyMAttr, atAttr, atMAttr
+from prelude.Diagrams.Core.Transform import Transformation, avgScale, identity, scaling
+from prelude.Diagrams.Core.Types import QDiagram, mkQD
+from prelude.Diagrams.TwoD.Attributes import recommendFillColor
+
+
+union TextAlignment:
+    """
+    data TextAlignment n
+    -- if the origin is at the start of its baseline, or somewhere in the box
+    --  around it, from 0 for the left or the bottom to 1
+    """
+    data BaselineText()
+    data BoxAlignedText(x: float, y: float)
+
+
+data Text(transformation: Transformation, alignment: TextAlignment, content: str):
+    """
+    data Text n = Text (T2 n) (TextAlignment n) String
+    """
+
+    def __transform__(self, t: Transformation) -> Text = self._replace(
+        # its size is only in its style
+        transformation=t.__mappend__(self.transformation).__mappend__(scaling(1 / avgScale(t)))
+    )
+
+
+def mkText(alignment: TextAlignment, s: str) -> QDiagram =
+    """
+    mkText :: TextAlignment n -> String -> QDiagram b V2 n Any
+    """
+    (
+        mkText_(alignment, s)
+        |> recommendFontSize$(local(1))
+        |> recommendFillColor$(black)
+    )
+
+
+def mkText_(alignment: TextAlignment, s: str) -> QDiagram =
+    """
+    mkText' :: TextAlignment n -> String -> QDiagram b V2 n Any
+    -- without a size or a colour
+    """
+    mkQD(Text(identity, alignment, s), pointEnvelope(origin))
+
+
+def text(s: str) -> QDiagram =
+    """
+    text :: String -> QDiagram b V2 n Any
+    -- with the origin in its middle, 1 high unless there's a fontSize
+    """
+    alignedText(0.5, 0.5, s)
+
+
+def topLeftText(s: str) -> QDiagram =
+    """
+    topLeftText :: String -> QDiagram b V2 n Any
+    """
+    alignedText(0, 1, s)
+
+
+def alignedText(w: float, h: float, s: str) -> QDiagram =
+    """
+    alignedText :: n -> n -> String -> QDiagram b V2 n Any
+    -- with the origin somewhere from 0 for the left or the bottom to 1
+    """
+    mkText(BoxAlignedText(w, h), s)
+
+
+def baselineText(s: str) -> QDiagram =
+    """
+    baselineText :: String -> QDiagram b V2 n Any
+    """
+    mkText(BaselineText(), s)
+
+
+# fonts:
+
+
+data Font(getFont: str) from Innermost:
+    """
+    newtype Font = Font (Last String)
+    """
+
+
+#: _Font :: Iso' Font String
+_Font = iso(.getFont, Font)
+
+
+def font[A](name: str, x: A) -> A =
+    """
+    font :: HasStyle a => String -> a -> a
+    """
+    applyAttr(Font(name), x)
+
+
+#: _font :: Lens' (Style v n) (Maybe String)
+_font = atAttr(Font) .. mapping(_Font)
+
+
+# sizes:
+
+
+data FontSize(size: Recommend_[float]):
+    """
+    newtype FontSize n = FontSize (Recommend (Last n))
+    """
+
+    def __mappend__(self, other: FontSize) -> FontSize =
+        self if self.size `isinstance` Commit and other.size `isinstance` Recommend else other
+
+
+#: _FontSize :: Iso' (FontSize n) (Recommend n)
+_FontSize = iso(.size, FontSize)
+
+
+def getFontSize(size: FontSize) -> float =
+    """
+    getFontSize :: FontSize n -> n
+    """
+    getRecommend(size.size)
+
+
+def fontSize[A](size: Measure, x: A) -> A =
+    """
+    fontSize :: HasStyle a => Measure n -> a -> a
+    """
+    applyMAttr(FontSize, size.__fmap__(n => FontSize(Commit(n))), x)
+
+
+def recommendFontSize[A](size: Measure, x: A) -> A =
+    """
+    recommendFontSize :: HasStyle a => Measure n -> a -> a
+    -- which any other size takes the place of
+    """
+    applyMAttr(FontSize, size.__fmap__(n => FontSize(Recommend(n))), x)
+
+
+def fontSizeG[A](size: float, x: A) -> A =
+    """
+    fontSizeG :: HasStyle a => n -> a -> a
+    """
+    fontSize(globalM(size), x)
+
+
+def fontSizeN[A](size: float, x: A) -> A =
+    """
+    fontSizeN :: HasStyle a => n -> a -> a
+    """
+    fontSize(normalized(size), x)
+
+
+def fontSizeO[A](size: float, x: A) -> A =
+    """
+    fontSizeO :: HasStyle a => n -> a -> a
+    """
+    fontSize(output(size), x)
+
+
+def fontSizeL[A](size: float, x: A) -> A =
+    """
+    fontSizeL :: HasStyle a => n -> a -> a
+    """
+    fontSize(local(size), x)
+
+
+def fontSizeM[A](size: Measured[FontSize], x: A) -> A =
+    """
+    fontSizeM :: HasStyle a => FontSizeM n -> a -> a
+    """
+    applyMAttr(FontSize, size, x)
+
+
+#: _fontSizeR :: Lens' (Style v n) (Measured n (Recommend n))
+_fontSizeR = atMAttr(FontSize) .. mapping(mapping(_FontSize)) .. anon(local(1).__fmap__(Recommend), _ => False)
+
+#: _fontSize :: Lens' (Style v n) (Measure n)
+_fontSize = _fontSizeR .. mapping(iso(getRecommend, Commit))
+
+#: _fontSizeU :: Lens' (Style v n) (Maybe n)
+_fontSizeU = atAttr(FontSize) .. mapping(_FontSize) .. mapping(iso(getRecommend, Commit))
+
+
+# slants and weights:
+
+
+union FontSlant:
+    """
+    data FontSlant
+    """
+    data FontSlantNormal()
+    data FontSlantItalic()
+    data FontSlantOblique()
+
+
+data _Slant(slant: FontSlant) from Innermost
+
+
+def fontSlant[A](slant: FontSlant, x: A) -> A =
+    """
+    fontSlant :: HasStyle a => FontSlant -> a -> a
+    """
+    applyAttr(_Slant(slant), x)
+
+
+#: _fontSlant :: Lens' (Style v n) FontSlant
+_fontSlant = atAttr(_Slant) .. mapping(iso(.slant, _Slant)) .. non(FontSlantNormal())
+
+
+def italic[A](x: A) -> A =
+    """
+    italic :: HasStyle a => a -> a
+    """
+    fontSlant(FontSlantItalic(), x)
+
+
+def oblique[A](x: A) -> A =
+    """
+    oblique :: HasStyle a => a -> a
+    """
+    fontSlant(FontSlantOblique(), x)
+
+
+union FontWeight:
+    """
+    data FontWeight
+    """
+    data FontWeightNormal()
+    data FontWeightBold()
+    data FontWeightBolder()
+    data FontWeightLighter()
+    data FontWeightThin()
+    data FontWeightUltraLight()
+    data FontWeightLight()
+    data FontWeightMedium()
+    data FontWeightSemiBold()
+    data FontWeightUltraBold()
+    data FontWeightHeavy()
+
+
+data _Weight(weight: FontWeight) from Innermost
+
+
+def fontWeight[A](weight: FontWeight, x: A) -> A =
+    """
+    fontWeight :: HasStyle a => FontWeight -> a -> a
+    """
+    applyAttr(_Weight(weight), x)
+
+
+#: _fontWeight :: Lens' (Style v n) FontWeight
+_fontWeight = atAttr(_Weight) .. mapping(iso(.weight, _Weight)) .. non(FontWeightNormal())
+
+
+def bold[A](x: A) -> A =
+    """
+    bold :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightBold(), x)
+
+
+def bolder[A](x: A) -> A =
+    """
+    bolder :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightBolder(), x)
+
+
+def lighter[A](x: A) -> A =
+    """
+    lighter :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightLighter(), x)
+
+
+def thinWeight[A](x: A) -> A =
+    """
+    thinWeight :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightThin(), x)
+
+
+def ultraLight[A](x: A) -> A =
+    """
+    ultraLight :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightUltraLight(), x)
+
+
+def light[A](x: A) -> A =
+    """
+    light :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightLight(), x)
+
+
+def mediumWeight[A](x: A) -> A =
+    """
+    mediumWeight :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightMedium(), x)
+
+
+def semiBold[A](x: A) -> A =
+    """
+    semiBold :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightSemiBold(), x)
+
+
+def ultraBold[A](x: A) -> A =
+    """
+    ultraBold :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightUltraBold(), x)
+
+
+def heavy[A](x: A) -> A =
+    """
+    heavy :: HasStyle a => a -> a
+    """
+    fontWeight(FontWeightHeavy(), x)
+
+
+__all__ = [
+    "Text",
+    "TextAlignment",
+    "BaselineText",
+    "BoxAlignedText",
+    "text",
+    "topLeftText",
+    "alignedText",
+    "baselineText",
+    "mkText",
+    "mkText_",
+    "Font",
+    "_Font",
+    "font",
+    "_font",
+    "FontSize",
+    "_FontSize",
+    "getFontSize",
+    "fontSize",
+    "recommendFontSize",
+    "fontSizeG",
+    "fontSizeN",
+    "fontSizeO",
+    "fontSizeL",
+    "fontSizeM",
+    "_fontSizeR",
+    "_fontSize",
+    "_fontSizeU",
+    "FontSlant",
+    "FontSlantNormal",
+    "FontSlantItalic",
+    "FontSlantOblique",
+    "fontSlant",
+    "_fontSlant",
+    "italic",
+    "oblique",
+    "FontWeight",
+    "FontWeightNormal",
+    "FontWeightBold",
+    "FontWeightBolder",
+    "FontWeightLighter",
+    "FontWeightThin",
+    "FontWeightUltraLight",
+    "FontWeightLight",
+    "FontWeightMedium",
+    "FontWeightSemiBold",
+    "FontWeightUltraBold",
+    "FontWeightHeavy",
+    "fontWeight",
+    "_fontWeight",
+    "bold",
+    "bolder",
+    "lighter",
+    "thinWeight",
+    "ultraLight",
+    "light",
+    "mediumWeight",
+    "semiBold",
+    "ultraBold",
+    "heavy",
+]

@@ -1,0 +1,32 @@
+"""
+Diagrams.TwoD.Points (the diagrams-lib package): the convex hull of points.
+"""
+
+import typing as T
+
+from prelude.Diagrams.Trail import toPoints
+from prelude.Diagrams.TwoD.Vector import cross2
+from prelude.Linear.Affine import Point
+
+
+def _chain(points: Point$[]) -> T.List[Point] =
+    """The points that a string would touch, if it were pulled tight on their left."""
+    reduce(_pulled, points, [])
+
+
+def _pulled(chain: T.List[Point], p: Point) -> T.List[Point]:
+    straight = len(chain) < 2 or cross2(chain[-1].unP - chain[-2].unP, p.unP - chain[-1].unP) < 0
+    return [*chain, p] if straight else _pulled(chain[:-1], p)
+
+
+def convexHull2D(points: T.Any) -> T.List[Point]:
+    """
+    convexHull2D :: OrderedField n => [P2 n] -> [P2 n]
+    -- the corners of the smallest convex shape around some points (or a
+    --  trail's vertices), clockwise from the leftmost one
+    """
+    ps = sorted(set(toPoints(points)), key=p => (p.unP.x, p.unP.y))
+    return ps if len(ps) < 3 else _chain(ps)[:-1] + _chain(reversed(ps))[:-1]
+
+
+__all__ = ["convexHull2D"]

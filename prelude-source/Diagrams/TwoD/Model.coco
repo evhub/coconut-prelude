@@ -1,0 +1,164 @@
+"""
+Diagrams.TwoD.Model (the diagrams-lib package): showing what's invisible about
+a diagram, to find out why it isn't where it should be.
+
+    showOrigin(d)
+    showEnvelope(d)
+"""
+
+import typing as T
+
+from prelude.base.operators import operator <>
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.Names import red
+from prelude.Data.Maybe import catMaybes
+from prelude.Diagrams.Attributes import lwO, lw, medium
+from prelude.Diagrams.Combinators import atPoints
+from prelude.Diagrams.Core.Envelope import envelopePMay, size
+from prelude.Diagrams.Core.HasOrigin import moveTo
+from prelude.Diagrams.Core.Measure import Measure
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Trace import appTrace, getTrace
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Core.Types import QDiagram, names
+from prelude.Diagrams.CubicSpline import cubicSpline
+from prelude.Diagrams.TwoD.Attributes import fc, lc
+from prelude.Diagrams.TwoD.Ellipse import circle
+from prelude.Diagrams.TwoD.Text import text
+from prelude.Diagrams.TwoD.Transform import rotateBy
+from prelude.Diagrams.TwoD.Vector import unitX
+from prelude.Linear.Affine import P
+
+
+def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+
+
+data OriginOpts(oColor: Colour = red, oScale: float = 1 / 50, oMinSize: float = 0.001):
+    """
+    data OriginOpts n = OriginOpts { _oColor :: Colour Double, _oScale, _oMinSize :: n }
+    -- how large its dot is, in terms of the diagram, and at least
+    """
+
+
+data EnvelopeOpts(eColor: Colour = red, eLineWidth: Measure = medium, ePoints: int = 32):
+    """
+    data EnvelopeOpts n = EnvelopeOpts { _eColor :: Colour Double, _eLineWidth :: Measure n, _ePoints :: Int }
+    """
+
+
+data TraceOpts(tColor: Colour = red, tScale: float = 1 / 100, tMinSize: float = 0.001, tPoints: int = 64):
+    """
+    data TraceOpts n = TraceOpts { _tColor :: Colour Double, _tScale, _tMinSize :: n, _tPoints :: Int }
+    """
+
+
+oColor = _field("oColor")
+oScale = _field("oScale")
+oMinSize = _field("oMinSize")
+eColor = _field("eColor")
+eLineWidth = _field("eLineWidth")
+ePoints = _field("ePoints")
+tColor = _field("tColor")
+tScale = _field("tScale")
+tMinSize = _field("tMinSize")
+tPoints = _field("tPoints")
+
+
+def _around(n: int) -> T.List[Vector] = [rotateBy(i / n, unitX) for i in range(n)]
+
+
+def _dot(colour: Colour, scale: float, least: float, d: QDiagram) -> QDiagram:
+    whole = size(d)
+    return (
+        circle(max(whole.x * scale, whole.y * scale, least))
+        |> fc$(colour)
+        |> lwO$(0)
+    )
+
+
+def showOrigin(d: QDiagram) -> QDiagram =
+    """
+    showOrigin :: QDiagram b V2 n m -> QDiagram b V2 n m
+    -- with a red dot
+    """
+    showOrigin_(OriginOpts(), d)
+
+
+def showOrigin_(opts: OriginOpts, d: QDiagram) -> QDiagram =
+    """
+    showOrigin' :: OriginOpts n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    """
+    _dot(*opts, d) <> d
+
+
+def showEnvelope(d: QDiagram) -> QDiagram =
+    """
+    showEnvelope :: QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- how far it goes in every direction (which, unless it's a circle, is
+    --  outside of it)
+    """
+    showEnvelope_(EnvelopeOpts(), d)
+
+
+def showEnvelope_(opts: EnvelopeOpts, d: QDiagram) -> QDiagram =
+    """
+    showEnvelope' :: EnvelopeOpts n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    """
+    (
+        cubicSpline(True, catMaybes(envelopePMay(v, d) for v in _around(opts.ePoints)))
+        |> lc$(opts.eColor)
+        |> lw$(opts.eLineWidth)
+    ) <> d
+
+
+def showTrace(d: QDiagram) -> QDiagram =
+    """
+    showTrace :: QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- where rays from the origin hit something
+    """
+    showTrace_(TraceOpts(), d)
+
+
+def showTrace_(opts: TraceOpts, d: QDiagram) -> QDiagram:
+    """
+    showTrace' :: TraceOpts n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    """
+    hits = [P(v * s) for v in _around(opts.tPoints) for s in appTrace(getTrace(d), origin, v)]
+    return atPoints(hits, [_dot(opts.tColor, opts.tScale, opts.tMinSize, d)] * len(hits)) <> d
+
+
+def showLabels(d: QDiagram) -> QDiagram =
+    """
+    showLabels :: QDiagram b V2 n m -> QDiagram b V2 n Any
+    -- the names of its parts, where their origins are
+    """
+    reduce(
+        (<>),
+        [moveTo(p, text(" .> ".join(map(repr, name.parts)))) for name, places in names(d) for p in places],
+        QDiagram.__mempty__(),
+    ) <> d
+
+
+__all__ = [
+    "showOrigin",
+    "showOrigin_",
+    "OriginOpts",
+    "oColor",
+    "oScale",
+    "oMinSize",
+    "showEnvelope",
+    "showEnvelope_",
+    "EnvelopeOpts",
+    "eColor",
+    "eLineWidth",
+    "ePoints",
+    "showTrace",
+    "showTrace_",
+    "TraceOpts",
+    "tColor",
+    "tScale",
+    "tMinSize",
+    "tPoints",
+    "showLabels",
+]

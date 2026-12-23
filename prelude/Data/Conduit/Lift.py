@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xacae407
+# __coconut_hash__ = 0x20d235e9
 
-# Compiled with Coconut version 3.4.0-post_dev32
+# Compiled with Coconut version 3.4.0-post_dev34
 # This file was compiled from ../../../prelude-source/Data/Conduit/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ functions for the lazy transformers (stateLC, runStateLC, ...) are the same.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev32', '39', True)
+_coconut_header_info = ('3.4.0-post_dev34', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -63,7 +63,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -188,7 +188,7 @@ def runStateC(s: T.Any, p: _C) -> _C:  #48 (line in Coconut source)
             if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #52 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((stepped, s2)) => proceed(r => (r, s2), runStateC$(s2), stepped)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #52 (line in Coconut source)
             if _coconut_match_check_0 is False:  #52 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((stepped, s2)) => proceed(r => (r, s2), runStateC$(s2), stepped)),', _coconut_match_args)  #52 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((stepped, s2)) => proceed(r => (r, s2), runStateC$(s2), stepped)),', _coconut_match_args, _coconut_match_kwargs)  #52 (line in Coconut source)
             return _coconut_tail_call_of(proceed)(lambda r: (r, s2), _coconut_partial(runStateC, s2), stepped)  #54 (line in Coconut source)
 
     return _coconut_tail_call_of(through)(_coconut_complex_partial(  #52 (line in Coconut source)
@@ -259,7 +259,7 @@ def stateC(func: _coconut.typing.Callable[[T.Any], _C]) -> _C:  #73 (line in Coc
             if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #78 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #78 (line in Coconut source)
             if _coconut_match_check_1 is False:  #78 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))', _coconut_match_args)  #78 (line in Coconut source)
+                raise _coconut_FunctionMatchError('_lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
             return _coconut_tail_call_of((bind))(_Action(put(s2)), const(_Return(r)))  #79 (line in Coconut source)
 
         return _coconut_lambda_1  #78 (line in Coconut source)
@@ -328,7 +328,7 @@ def _run_writer(told: T.Any, p: _C) -> _C:  #103 (line in Coconut source)
             if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #104 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #104 (line in Coconut source)
             if _coconut_match_check_2 is False:  #104 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),', _coconut_match_args)  #104 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),', _coconut_match_args, _coconut_match_kwargs)  #104 (line in Coconut source)
             return _coconut_tail_call_of(proceed)(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)  #106 (line in Coconut source)
 
     return _coconut_tail_call_of(through)(  #104 (line in Coconut source)
@@ -392,7 +392,7 @@ def writerC(p: _C) -> _C:  #125 (line in Coconut source)
         if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #129 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_lifted(p) `bind` (def ((r, w)) => _Action(tell(w)) `bind` const(_Return(r)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #129 (line in Coconut source)
         if _coconut_match_check_3 is False:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('_lifted(p) `bind` (def ((r, w)) => _Action(tell(w)) `bind` const(_Return(r)))', _coconut_match_args)  #129 (line in Coconut source)
+            raise _coconut_FunctionMatchError('_lifted(p) `bind` (def ((r, w)) => _Action(tell(w)) `bind` const(_Return(r)))', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
         return _coconut_tail_call_of((bind))(_Action(tell(w)), const(_Return(r)))  #129 (line in Coconut source)
 
     return _coconut_tail_call_of((bind))(_lifted(p), (_coconut_lambda_3))  #129 (line in Coconut source)
@@ -439,7 +439,7 @@ def _run_rws(env: T.Any, s: T.Any, told: T.Any, p: _C) -> _C:  #135 (line in Coc
             if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #136 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((stepped, s2, w)) =>\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #136 (line in Coconut source)
             if _coconut_match_check_4 is False:  #136 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((stepped, s2, w)) =>', _coconut_match_args)  #136 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((stepped, s2, w)) =>', _coconut_match_args, _coconut_match_kwargs)  #136 (line in Coconut source)
             return _coconut_tail_call_of(proceed)(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)  #140 (line in Coconut source)
 
     return _coconut_tail_call_of(through)(_coconut_complex_partial(  #136 (line in Coconut source)
@@ -495,7 +495,7 @@ def evalRWSC(env: T.Any, s: T.Any, p: _C) -> _C:  #153 (line in Coconut source)
             if _coconut_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #157 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'runRWSC(env, s, p) |> fmap$(def ((r, _, w)) => (r, w))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #157 (line in Coconut source)
             if _coconut_match_check_5 is False:  #157 (line in Coconut source)
-                raise _coconut_FunctionMatchError('runRWSC(env, s, p) |> fmap$(def ((r, _, w)) => (r, w))', _coconut_match_args)  #157 (line in Coconut source)
+                raise _coconut_FunctionMatchError('runRWSC(env, s, p) |> fmap$(def ((r, _, w)) => (r, w))', _coconut_match_args, _coconut_match_kwargs)  #157 (line in Coconut source)
             return (r, w)  #157 (line in Coconut source)
 
     return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((r, w)) for [r, _coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_5), runRWSC(env, s, p))  #157 (line in Coconut source)
@@ -536,7 +536,7 @@ def execRWSC(env: T.Any, s: T.Any, p: _C) -> _C:  #160 (line in Coconut source)
             if _coconut_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #164 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'runRWSC(env, s, p) |> fmap$(def ((_, s2, w)) => (s2, w))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #164 (line in Coconut source)
             if _coconut_match_check_6 is False:  #164 (line in Coconut source)
-                raise _coconut_FunctionMatchError('runRWSC(env, s, p) |> fmap$(def ((_, s2, w)) => (s2, w))', _coconut_match_args)  #164 (line in Coconut source)
+                raise _coconut_FunctionMatchError('runRWSC(env, s, p) |> fmap$(def ((_, s2, w)) => (s2, w))', _coconut_match_args, _coconut_match_kwargs)  #164 (line in Coconut source)
             return (s2, w)  #164 (line in Coconut source)
 
     return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s2, w)) for [_coconut_wildcard, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_6), runRWSC(env, s, p))  #164 (line in Coconut source)
@@ -587,7 +587,7 @@ def rwsC(func: _coconut.typing.Callable[[T.Any, T.Any], _C]) -> _C:  #167 (line 
             if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #171 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_lifted(func(env, s)) `bind` (def ((r, s2, w)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #171 (line in Coconut source)
             if _coconut_match_check_7 is False:  #171 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_lifted(func(env, s)) `bind` (def ((r, s2, w)) => (', _coconut_match_args)  #171 (line in Coconut source)
+                raise _coconut_FunctionMatchError('_lifted(func(env, s)) `bind` (def ((r, s2, w)) => (', _coconut_match_args, _coconut_match_kwargs)  #171 (line in Coconut source)
             return _coconut_tail_call_of((bind))(_Action(put(s2)), (lambda _: (bind)(_Action(tell(w)), const(_Return(r)))))  #173 (line in Coconut source)
 
         return _coconut_lambda_7  #171 (line in Coconut source)
@@ -627,7 +627,7 @@ else:  #181 (line in Coconut source)
             if _coconut_match_args_len == 1:  #183 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[0]  #183 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, Nothing):  #183 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #183 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #183 (line in Coconut source)
                     if _coconut_match_temp_9 is not None:  #183 (line in Coconut source)
                         if not _coconut_match_kwargs:  #183 (line in Coconut source)
                             _coconut_match_check_8 = True  #183 (line in Coconut source)
@@ -643,7 +643,7 @@ else:  #181 (line in Coconut source)
             if _coconut_match_args_len == 1:  #184 (line in Coconut source)
                 _coconut_match_temp_10 = _coconut_match_args[0]  #184 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_10, Just):  #184 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Just, 'Just', 1)  # type: _coconut.matched_fields  #184 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Just, 'Just', 1)  # type: _coconut_matched_fields  #184 (line in Coconut source)
                     if _coconut_match_temp_11 is not None:  #184 (line in Coconut source)
                         _coconut_match_set_name_stepped = _coconut_match_temp_11[0]  #184 (line in Coconut source)
                         if not _coconut_match_kwargs:  #184 (line in Coconut source)
@@ -656,7 +656,7 @@ else:  #181 (line in Coconut source)
 
 
         if _coconut_match_check_8 is False:  #181 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _after_maybe:', _coconut_match_args)  #181 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _after_maybe:', _coconut_match_args, _coconut_match_kwargs)  #181 (line in Coconut source)
 
 
 
@@ -712,7 +712,7 @@ else:  #201 (line in Coconut source)
             if _coconut_match_args_len == 1:  #203 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_args[0]  #203 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_12, Left):  #203 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Left, 'Left', 1)  # type: _coconut.matched_fields  #203 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Left, 'Left', 1)  # type: _coconut_matched_fields  #203 (line in Coconut source)
                     if _coconut_match_temp_13 is not None:  #203 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_13[0]  #203 (line in Coconut source)
                         if not _coconut_match_kwargs:  #203 (line in Coconut source)
@@ -730,7 +730,7 @@ else:  #201 (line in Coconut source)
             if _coconut_match_args_len == 1:  #204 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[0]  #204 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_14, Right):  #204 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, Right, 'Right', 1)  # type: _coconut.matched_fields  #204 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, Right, 'Right', 1)  # type: _coconut_matched_fields  #204 (line in Coconut source)
                     if _coconut_match_temp_15 is not None:  #204 (line in Coconut source)
                         _coconut_match_set_name_stepped = _coconut_match_temp_15[0]  #204 (line in Coconut source)
                         if not _coconut_match_kwargs:  #204 (line in Coconut source)
@@ -743,7 +743,7 @@ else:  #201 (line in Coconut source)
 
 
         if _coconut_match_check_9 is False:  #201 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _after_except:', _coconut_match_args)  #201 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _after_except:', _coconut_match_args, _coconut_match_kwargs)  #201 (line in Coconut source)
 
 
 

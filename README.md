@@ -111,6 +111,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
 | `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
 | `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
+| `prelude.Data.Monoid.Action`, `.Inf`, `.Cut`, `.Split`, `.Deletable`, `.Recommend`, `.SemiDirectProduct`, `.Coproduct`, `.Endomorphism` | More monoids, and monoids that act on other types (the monoid-extras package) |
 | `prelude.Data.Semiring` (`.Tropical`, `.Directed`), `prelude.Data.Star`, `.Euclidean`, `.Field`, `.Ring.Ordered` | Semirings, rings, and fields (the semirings package): `plus`, `times`, `zero`, `one`, `power`, `Tropical` for shortest paths, `star`, `gcdExt`, … |
 | `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`, `.Product`, `.Sum`) | Functor utilities and the standard functors |
 | `prelude.Data.Functor.Contravariant` | `contramap`, `>$<`, `Predicate`, `Comparison`, `Equivalence`, `Op` |
@@ -133,6 +134,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `.Strict` and `.Lazy` modules | `Data.Map.Strict`, `Data.IntMap.Strict`, `Control.Monad.State.Strict`, `Control.Monad.Trans.Writer.Strict`, `Data.Text.Lazy`, `Data.ByteString.Lazy`, … (and the `.Lazy` ones) re-export their base modules, since Python is strict |
 | `prelude.Data.Sequence` | `Seq`, a data type with a starred field (`Seq(x, *rest)` matches it), with `viewl`/`viewr`, `index`, `adjust`, `insertAt`, `chunksOf`, … |
 | `prelude.Data.Tree` | Rose trees (`Node`) with Functor/Foldable/Traversable/Monad instances, `foldTree`, `unfoldTree`, `levels`, `drawTree` (all stack-safe) |
+| `prelude.Data.Tree.DUAL` | Trees with monoidal annotations that go up, and ones that go down (the dual-tree package) |
+| `prelude.Data.UnionFind` (`.IO`, `.ST`, `.IntMap`) | Which things are the same as which (the union-find package): `fresh(x)`, `union(p, q)`, `equivalent(p, q)` |
 | `prelude.Data.Array` (`.IArray`) | Immutable arrays indexed by any `Ix` type: `listArray`, `accumArray`, `index` (`!`), `update` (`//`), `ixmap`, `genArray`, `foldlArray`, … |
 | `prelude.Data.Array.MArray`, `.ST`, `.IO`, `.Unboxed` | Mutable arrays in `ST` or `IO` (`newArray`, `readArray`, `writeArray`, `freeze`, `thaw`, `runSTArray`); `UArray` |
 | `prelude.Data.Vector` (`.Mutable`) | The vector package on tuples (import it qualified): `generate`, `index`/`!?`, `update` (`//`), `slice`, `imap`, `ifoldl`, `izipWith`, `backpermute`, `accum`, `uniq`, `prescanl`/`postscanl`, …; mutable vectors in ST/IO (`read`, `write`, `swap`, `nextPermutation`, slices that share storage) with `create`, `modify`, `thaw`, and `freeze`; the monadic, indexed, and right-to-left variants (`generateM`, `ifoldM`, `iscanr`, …), and `.Unboxed`, `.Strict`, `.Storable`, and `.Generic` under their own names |
@@ -152,6 +155,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.IO.Utf8`, `.Read`, `.Encoding`, `.Encoding.Error`, `.Lazy.Builder`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_`, `decodeUtf8With` (`lenientDecode`, `ignore`, …), and `streamDecodeUtf8` for input in pieces; a `Builder` with a constant-time `<>` (with `.Int` and `.RealFloat`) |
+| `prelude.Data.Text.Metrics` | How different two texts are (the text-metrics package): `levenshtein`, `damerauLevenshtein`, `hamming`, `jaro`, `jaroWinkler`, `overlap`, `jaccard` |
 | `prelude.Data.ByteString` (`.Char8`, `.Lazy`, `.Short`, `.Builder`) | The bytestring API on `bytes` (import it qualified): Word8 elements as ints, or as one-character strs in `Char8` (`pack`/`unpack`, `split`, `breakSubstring`, `spanEnd`, `unfoldrN`, `readInt`, `words`/`lines`, binary file and handle I/O, …); `Builder` puts a long ByteString together in linear time, with encodings for every size of number (`word16BE`, `doubleLE`, `intDec`, `wordHex`, …) |
 | `prelude.Data.Hashable` | `hash`, `hashWithSalt`, and `Hashed`: hashes that are the same every time a program runs |
 | `prelude.Data.UUID` (`.V1`, `.V3`, `.V4`, `.V5`, `.Util`) | The uuid package: `UUID`, `nextRandom`, `generateNamed`, `fromString`, `toByteString`, `version`, …; `UUID`s are `Read`, `Random`, `Binary`, and JSON values and keys |
@@ -304,6 +308,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Console.Haskeline` (`.Completion`, `.History`, `.IO`) | Reading lines that can be edited (the haskeline package): `getInputLine("> ")`, with a history, completion, and keys as in Emacs or vi, set in `~/.haskeline`; `getPassword`, `withInterrupt` for control-C, and `getExternalPrint` for output from other threads |
 | `prelude.Brick` (`.Main`, `.Widgets.*`, `.Forms`, `.Keybindings`, `.Themes`, `.Focus`, `.Animation`, …) | Whole-screen applications for the terminal (the brick package): an `App` says how to draw a state, as `Widget`s that go beside (`<+>`) and under (`<=>`) each other, and what each event does to it. Lists, editors, dialogs, menus, tables, forms, file browsers, scrolling, borders that join, the mouse, and keys and colors that can be changed in a file |
 | `prelude.Graphics.Vty` (`.Image`, `.Attributes`, `.Input`, `.Inline`, `.CrossPlatform`, …) | What Brick is made from (the vty packages): images made of text, which are drawn by writing only the lines that have changed, and events for keys, the mouse, pasting, and resizing |
+| `prelude.Diagrams` (`.Prelude`, `.Backend.SVG`, `.TwoD.*`, `.Trail`, `.Animation`, …) | Pictures, made by putting smaller ones together (the diagrams packages, in two dimensions): `circle(1) \|\|\| square(2)`, `\|> fc$(red) \|> rotateBy$(1/8)`, with paths, arrows between named parts, splines, offsets, gradients, clipping, text, and images, saved as SVG by `renderSVG`, or by a program that `mainWith` makes from a diagram or a function (`import *` from `.Diagrams.Prelude`) |
+| `prelude.Graphics.Svg` (`.Core`, `.Path`, `.Elements`, `.Attributes`) | SVG documents, written like Lucid's HTML (the svg-builder package) |
+| `prelude.Data.Active` | Values that change over time, with a start and an end (the active package): `ui`, `stretch(2, a)`, `a ->> b`, and `simulate`, which animations are made of |
 | `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
 | `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
 | `prelude.Database.Persist` (`.Sqlite`, `.Sql`) | A database whose tables are data types (the persistent and persistent-sqlite packages): `insert(Person("Ann", 30))`, `selectList(Person, [P.age >=. 18], [Desc(P.age)])`, `updateWhere`, `getBy`, and migrations that make the tables fit the types |
@@ -447,7 +454,18 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.40.0
+
+- New: `Diagrams` (**diagrams-core**, **diagrams-lib**, **diagrams-svg**): pictures as values that are put together, for SVG files, with paths, arrows, text, gradients, animations, and programs that draw. Three dimensions aren't in it.
+- New: `Graphics.Svg` (**svg-builder**), `Data.Active` (**active**), `Data.Tree.DUAL` (**dual-tree**), more of `Data.Monoid` (**monoid-extras**), `Data.UnionFind` (**union-find**), and `Data.Text.Metrics` (**text-metrics**).
+- A new example, `examples/drawing.coco`: how a merge sort divides numbers, as a tree, and a snowflake.
+- Compiled with coconut-develop 3.4.0.post0.dev34. It works around a bug in Python 3.12, which can call the wrong function, and crash, once many functions' annotations have been replaced, as Coconut does to evaluate them lazily. Tuple types also work in `type` expressions now: `decode(type (int; str)[], s)`.
+- `Linear`'s `lerp` goes the way that Haskell's does since linear 1.23: `lerp(0, a, b)` is `a`. It was the other way around. It works on points too.
+- `Control.Lens`'s names `Lens`, `Iso`, `Prism`, `Traversal`, and so on are always the types, rather than the modules `Control.Lens.Lens`, ….
+
 ## Changes in 0.39.0
+
+(0.39.0 isn't on PyPI, because of the bug in Python 3.12 that's described above: it's all in 0.40.0.)
 
 - New: `Database.Persist` (**persistent**, **persistent-sqlite**): databases whose tables are data types, with typed filters, updates, unique keys, foreign keys, and migrations. `Database.Esqueleto` (**esqueleto**) writes any query over them as a `do` block.
 - New: `Data.Generics.Uniplate` (**uniplate**): `universe`, `transform`, and so on, for any type. `Control.Lens.Plated` works without writing an instance too.
@@ -461,7 +479,7 @@ make watch    # recompile on changes
 
 ## Changes in 0.38.0
 
-(0.38.0 isn't on PyPI: pyright reported an error in one of the examples while it was being released, which it doesn't anywhere else. It's all in 0.39.0.)
+(0.38.0 isn't on PyPI: pyright reported an error in one of the examples while it was being released, which it doesn't anywhere else. It's all in 0.40.0.)
 
 
 - New: `RIO` (**rio**): a program's configuration, logging, processes, and resources, put together in one way. It has the logger's formats, `RIO.Process`, `RIO.Deque`, and unboxed references. `UnliftIO.IO.File` writes files atomically.
@@ -473,7 +491,7 @@ make watch    # recompile on changes
 
 ## Changes in 0.37.0
 
-(0.37.0 isn't on PyPI, since that version of Coconut came out while it was being tested: it's all in 0.39.0.)
+(0.37.0 isn't on PyPI, since that version of Coconut came out while it was being tested: it's all in 0.40.0.)
 
 - New: `Turtle` (**turtle**): shell scripts, with commands whose output is read as it's made, and stopped when it's no longer needed. `Control.Monad.Managed` (**managed**) is what it uses for resources.
 - New: `Path` (**path**) and `Path.IO` (**path-io**): paths whose types say if they're absolute, and if they're of files or directories.

@@ -1,0 +1,618 @@
+"""
+Diagrams.Trail (the diagrams-lib package): segments joined end to end, which
+are either a Line, or a Loop that ends where it starts.
+
+    trailFromOffsets([unitX, unitY]) <> trailFromOffsets([unitX])
+    closeTrail(trailFromVertices([p2(0, 0), p2(1, 0), p2(1, 1)]))
+
+A trail doesn't have a place: that's a Located trail. (Haskell's lines and
+loops have types of their own, from which wrapTrail makes trails. Here,
+they're both Trails already.)
+
+The functions on trails also take anything that toTrail or toLocTrail does,
+such as a diagram of only one.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Diagrams.Core.Envelope import Envelope, emptyEnvelope
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Trace import Trace
+from prelude.Diagrams.Core.Transform import Transformation, Vector
+from prelude.Diagrams.Located import Located, at, mapLoc
+from prelude.Diagrams.Segment import (
+    Cubic,
+    FCubic,
+    FixedSegment,
+    Linear,
+    OpenCubic,
+    OpenLinear,
+    OpenSegment,
+    Segment,
+    _mid,
+    _reach,
+    fromFixedSeg,
+    mkFixedSeg,
+    openLinear,
+)
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+type _Segments = T.Tuple[Segment, ...]
+
+
+def _plus(u: Vector, v: Vector) -> Vector = V2(u.x + v.x, u.y + v.y)
+
+
+def _starts(segments: _Segments) -> T.List[Vector] =
+    """Where each segment starts, and then where the last one ends."""
+    scan((u, segment) => _plus(u, segment.offset), segments, V2(0, 0)) |> list
+
+
+union Trail:
+    """
+    data Trail v n
+    -- a <> of trails goes along one and then the other, as a line, unless
+    --  one of them is empty
+    """
+    data Line(segments: _Segments)
+    data Loop(segments: _Segments, closing: OpenSegment)
+    with:
+        case def __mappend__:
+            type(self, other: Trail) -> Trail
+            case(Line(xs), other if not xs) = other
+            case(self, Line(ys) if not ys) = self
+            case(self, other) = Line(_segments(self) + _segments(other))
+
+        @staticmethod
+        def __mempty__() -> Trail = emptyTrail
+
+        case def __transform__:
+            type(self, t: Transformation) -> Trail
+            case(Line(xs), t) = Line(tuple(x.__transform__(t) for x in xs))
+            case(Loop(xs, closing), t) = Loop(tuple(x.__transform__(t) for x in xs), closing.__transform__(t))
+
+        def __getEnvelope__(self) -> Envelope = _envelope(fixTrail(at(self, origin)))
+
+        def __getTrace__(self) -> Trace =
+            Trace(tuple(hits for x in fixTrail(at(self, origin)) for hits in x.__getTrace__().hits))
+
+        def __atParam__(self, t: float) -> Vector:
+            match _along(self, t):
+                case None:
+                    return V2(0, 0)
+                case (_, start, segment, u):
+                    return _plus(start, segment.__atParam__(u))
+
+        def __atStart__(self) -> Vector = V2(0, 0)
+
+        def __atEnd__(self) -> Vector = trailOffset(self)
+
+        def __tangentAtParam__(self, t: float) -> Vector:
+            match _along(self, t):
+                case None:
+                    return V2(0, 0)
+                case (_, _, segment, u):
+                    return segment.__tangentAtParam__(u)
+
+        def __tangentAtStart__(self) -> Vector:
+            segments = _segments(self)
+            return segments[0].__tangentAtStart__() if segments else V2(0, 0)
+
+        def __tangentAtEnd__(self) -> Vector:
+            segments = _segments(self)
+            return segments[-1].__tangentAtEnd__() if segments else V2(0, 0)
+
+        def __splitAtParam__(self, t: float) -> (Trail; Trail):
+            before, after, _ = _split(_segments(self), t)
+            return (Line(before), Line(after))
+
+        def __section__(self, t1: float, t2: float) -> Trail = Line(_section(_segments(self), t1, t2))
+
+        def __reverseDomain__(self) -> Trail = reverseTrail(self)
+
+        def __arcLengthBounded__(self, eps: float) -> (float; float) = _length(_segments(self), eps)
+
+        def __arcLengthToParam__(self, eps: float, length: float) -> float = _param_at(eps, _segments(self), length)
+
+        def __toTrail__(self) -> Trail = self
+
+
+# places along some segments, each of which gets the same share of the numbers from 0 to 1:
+
+
+def _place(total: int, t: float) -> (int; float):
+    """Which segment that is, and how far along it."""
+    if t < 0:
+        return (0, t * total)
+    if t >= 1:
+        return (total - 1, 1 + (t - 1) * total)
+    whole = _math.floor(t * total)
+    return (whole, t * total - whole)
+
+
+def _along(trail: Trail, t: float) -> ((int; Vector; Segment; float))?:
+    """The segment at some place, with its index, where it starts, and how far along it the place is."""
+    segments = _segments(trail)
+    if not segments:
+        return None
+    index, u = _place(len(segments), t % 1 if trail `isinstance` Loop else t)
+    return (index, _starts(segments[:index])[-1], segments[index], u)
+
+
+def _split(segments: _Segments, t: float) -> (_Segments; _Segments; float -> float):
+    """What's before a place and after it, and how to turn a place in all of it into one in what's before."""
+    if not segments:
+        return ((), (), ident)
+    total = len(segments)
+    index, u = _place(total, t)
+    first, second = ((), segments[index : index + 1]) if u == 0 else (segments[index : index + 1], ()) if u == 1 else (
+        (x,) for x in segments[index].__splitAtParam__(u)
+    )
+    before, after = (*segments[:index], *first), (*second, *segments[index + 1 :])
+
+    last, share = (index - 1, 1) if u == 0 else (index, u)
+
+    def rescaled(t1: float) -> float:
+        at_index, at_share = _place(total, t1)
+        return (at_index + at_share / share) / (last + 1) if at_index == last else t1 * total / (last + 1)
+
+    return (before, after, rescaled)
+
+
+def _reversed(segments: _Segments) -> _Segments = tuple(x.__reverseDomain__() for x in reversed(segments))
+
+
+case def _section:
+    type(segments: _Segments, t1: float, t2: float) -> _Segments
+    case(segments, t1, t2 if t2 == 0) = _reversed(_split(segments, t1)[0])
+    case(segments, t1, t2 if t1 <= t2):
+        before, _, rescaled = _split(segments, t2)
+        return _split(before, rescaled(t1))[1]
+    case(segments, t1, t2) = _reversed(_section(segments, t2, t1))
+
+
+def _length(segments: _Segments, eps: float) -> (float; float):
+    bounds = [x.__arcLengthBounded__(eps / len(segments)) for x in segments]
+    return (sum(lo for lo, _ in bounds), sum(hi for _, hi in bounds))
+
+
+def _param_at(eps: float, segments: _Segments, length: float) -> float:
+    if not segments:
+        return 0
+    total = len(segments)
+    sums = scan((+), (_mid(x.__arcLengthBounded__(eps / (2 * total))) for x in segments), 0.0) |> list
+    index = min(total - 1, len([x for x in sums[1:] if x <= length]))
+    return (index + segments[index].__arcLengthToParam__(eps / 2, length - sums[index])) / total
+
+
+def _envelope(segments: FixedSegment[]) -> Envelope:
+    """Of many segments, which is faster than joining theirs."""
+    if not segments:
+        return emptyEnvelope
+    ends = [segments[0].p0.unP, *(x.p1.unP for x in segments)]
+    curves = [
+        (x.p0.unP, x.c1.unP, x.c2.unP, x.p1.unP) for x in segments if x `isinstance` FCubic
+    ]
+
+    def reach(x: float, y: float) -> float:
+        dot = v => x * v.x + y * v.y
+        return max([
+            *map(dot, ends), *(_reach(dot(u), dot(c1), dot(c2), dot(v)) for u, c1, c2, v in curves),
+        ])
+
+    return Envelope((reach,))
+
+
+# making them:
+
+
+#: emptyLine, emptyTrail :: Trail v n
+emptyLine: Trail = Line(())
+emptyTrail = emptyLine
+
+
+def trailFromSegments(segments: Segment$[]) -> Trail =
+    """
+    trailFromSegments :: [Segment Closed v n] -> Trail v n
+    """
+    Line(tuple(segments))
+
+
+lineFromSegments = trailFromSegments
+
+
+def loopFromSegments(segments: Segment$[], closing: OpenSegment) -> Trail =
+    """
+    loopFromSegments :: [Segment Closed v n] -> Segment Open v n -> Trail' Loop v n
+    -- with another segment that goes back to the start
+    """
+    Loop(tuple(segments), closing)
+
+
+def trailFromOffsets(offsets: Vector$[]) -> Trail =
+    """
+    trailFromOffsets :: [v n] -> Trail v n
+    -- of straight lines
+    """
+    Line(tuple(map(Linear, offsets)))
+
+
+lineFromOffsets = trailFromOffsets
+
+
+def trailFromVertices(points: Point$[]) -> Trail =
+    """
+    trailFromVertices :: [Point v n] -> Trail v n
+    -- of straight lines between points, but not located where they are:
+    --  that's fromVertices
+    """
+    trailFromOffsets(q.unP - p.unP for p, q in windowsof(2, points))
+
+
+lineFromVertices = trailFromVertices
+
+
+# from other things:
+
+
+def toLocTrail(x: T.Any) -> Located[Trail] =
+    """
+    -- (an addition of the prelude) the trail that something is, such as a
+    --  diagram, or a path, of only one
+    """
+    (
+        x if x `isinstance` Located and x.unLoc `isinstance` (Line, Loop)
+        else mapLoc(toTrail, x) if x `isinstance` Located
+        else method(x, "__toLocTrail__")() if x `defines` "__toLocTrail__"
+        else at(toTrail(x), origin)
+    )
+
+
+def toTrail(x: T.Any) -> Trail =
+    """
+    -- (an addition of the prelude) the trail that something is, without where
+    """
+    (
+        method(x, "__toTrail__")() if x `defines` "__toTrail__"
+        else method(x, "__toLocTrail__")().unLoc if x `defines` "__toLocTrail__"
+        else x.unLoc |> toTrail if x `isinstance` Located
+        else noInstance("ToPath", x)
+    )
+
+
+# changing them:
+
+
+case def glueTrail:
+    """
+    glueTrail :: Trail v n -> Trail v n
+    -- a loop from a line that already ends where it starts, or should
+    """
+    type(trail: T.Any) -> Trail
+    case(Line(())) = Loop((), openLinear)
+    case(Line((*xs, Linear(_)))) = Loop(tuple(xs), openLinear)
+    case(Line((*xs, Cubic(c1, c2, _)))) = Loop(tuple(xs), OpenCubic(c1, c2))
+    case(class Loop() as trail) = trail
+    case(x) = glueTrail(toTrail(x))
+
+
+glueLine = glueTrail
+
+
+case def closeTrail:
+    """
+    closeTrail :: Trail v n -> Trail v n
+    -- a loop from a line, with a straight line from its end to its start
+    """
+    type(trail: T.Any) -> Trail
+    case(Line(xs)) = Loop(xs, openLinear)
+    case(class Loop() as trail) = trail
+    case(x) = closeTrail(toTrail(x))
+
+
+closeLine = closeTrail
+
+
+def cutTrail(trail: T.Any) -> Trail =
+    """
+    cutTrail :: Trail v n -> Trail v n
+    -- a line from a loop
+    """
+    Line(_segments(toTrail(trail)))
+
+
+cutLoop = cutTrail
+
+
+case def _segments:
+    """The segments of a trail, with the last one of a loop."""
+    type(trail: Trail) -> _Segments
+    case(Line(xs)) = xs
+    case(Loop((), OpenLinear())) = ()
+    case(Loop(xs, closing)):
+        last = -_starts(xs)[-1]
+        return (*xs, Cubic(closing.c1, closing.c2, last) if closing `isinstance` OpenCubic else Linear(last))
+
+
+def withTrail[A](line: Trail -> A, loop: Trail -> A, trail: T.Any) -> A:
+    """
+    withTrail :: (Trail' Line v n -> r) -> (Trail' Loop v n -> r) -> Trail v n -> r
+    """
+    t = toTrail(trail)
+    return loop(t) if t `isinstance` Loop else line(t)
+
+
+onTrail = withTrail
+
+
+def withLine[A](func: Trail -> A, trail: T.Any) -> A =
+    """
+    withLine :: (Trail' Line v n -> r) -> Trail v n -> r
+    -- with a loop cut
+    """
+    func(cutTrail(trail))
+
+
+def onLine(func: Trail -> Trail, trail: T.Any) -> Trail =
+    """
+    onLine :: (Trail' Line v n -> Trail' Line v n) -> Trail v n -> Trail v n
+    -- with a loop cut, and glued again afterwards
+    """
+    withTrail(func, loop => glueTrail(func(cutTrail(loop))), trail)
+
+
+def onLineSegments(func: Segment[] -> Segment$[], trail: T.Any) -> Trail =
+    """
+    onLineSegments :: ([Segment Closed v n] -> [Segment Closed v n]) -> Trail' Line v n -> Trail' Line v n
+    """
+    onLine(line => trailFromSegments(func(trailSegments(line))), trail)
+
+
+case def reverseTrail:
+    """
+    reverseTrail :: Trail v n -> Trail v n
+    """
+    type(trail: T.Any) -> Trail
+    case(Line(xs)) = Line(_reversed(xs))
+    case(class Loop() as trail) = glueTrail(reverseTrail(cutTrail(trail)))
+    case(x) = reverseTrail(toTrail(x))
+
+
+reverseLine = reverseTrail
+reverseLoop = reverseTrail
+
+
+def reverseLocTrail(trail: T.Any) -> Located[Trail] =
+    """
+    reverseLocTrail :: Located (Trail v n) -> Located (Trail v n)
+    """
+    toLocTrail(trail).__reverseDomain__()
+
+
+reverseLocLine = reverseLocTrail
+reverseLocLoop = reverseLocTrail
+
+
+# looking at them:
+
+
+def isLoop(trail: T.Any) -> bool =
+    """
+    isLoop :: Trail v n -> Bool
+    """
+    toTrail(trail) `isinstance` Loop
+
+
+def isLine(trail: T.Any) -> bool =
+    """
+    isLine :: Trail v n -> Bool
+    """
+    not isLoop(trail)
+
+
+def isTrailEmpty(trail: T.Any) -> bool =
+    """
+    isTrailEmpty :: Trail v n -> Bool
+    """
+    toTrail(trail) == emptyTrail
+
+
+isLineEmpty = isTrailEmpty
+
+
+def trailSegments(trail: T.Any) -> T.List[Segment] =
+    """
+    trailSegments :: Trail v n -> [Segment Closed v n]
+    """
+    list(_segments(toTrail(trail)))
+
+
+lineSegments = trailSegments
+
+
+case def loopSegments:
+    """
+    loopSegments :: Trail' Loop v n -> ([Segment Closed v n], Segment Open v n)
+    -- with the last one, whose end isn't known, on its own
+    """
+    type(trail: T.Any) -> (T.List[Segment]; OpenSegment)
+    case(Loop(xs, closing)) = (list(xs), closing)
+    case(x) = loopSegments(glueTrail(x))
+
+
+def trailOffsets(trail: T.Any) -> T.List[Vector] =
+    """
+    trailOffsets :: Trail v n -> [v n]
+    -- that of each segment
+    """
+    [x.offset for x in trailSegments(trail)]
+
+
+lineOffsets = trailOffsets
+loopOffsets = trailOffsets
+
+
+def trailOffset(trail: T.Any) -> Vector =
+    """
+    trailOffset :: Trail v n -> v n
+    -- from its start to its end
+    """
+    withTrail(line => _starts(_segments(line))[-1], _ => V2(0, 0), trail)
+
+
+lineOffset = trailOffset
+
+
+def trailPoints(trail: T.Any) -> T.List[Point] =
+    """
+    trailPoints :: Located (Trail v n) -> [Point v n]
+    -- where its segments meet, and the ends of a line
+    """
+    [P(_plus(start.unP, v)) for v in _starts(toTrail(t).segments)] where:
+        start, t = toLocTrail(trail)
+
+
+linePoints = trailPoints
+loopPoints = trailPoints
+
+
+def trailVertices_(tolerance: float, trail: T.Any) -> T.List[Point]:
+    """
+    trailVertices' :: n -> Located (Trail v n) -> [Point v n]
+    -- where a trail turns by enough that the difference between vectors with
+    --  a length of 1, along both of its sides, is larger than tolerance
+    """
+    start, t = toLocTrail(trail)
+    segments = _segments(t)
+    if not segments:
+        return trailPoints(at(t, start))
+    points = [P(_plus(start.unP, v)) for v in _starts(segments)]
+    ends = [(_unit(x.__tangentAtStart__()), _unit(x.__tangentAtEnd__())) for x in segments]
+    turns = [_distance(into, out) > tolerance for (_, into), (out, _) in windowsof(2, ends)]
+    if t `isinstance` Loop:
+        around = [_distance(ends[-1][1], ends[0][0]) > tolerance, *turns]
+        return [p for p, turned in zip(points, around) if turned]
+    return [points[0], *(p for p, turned in zip(points[1:], turns) if turned), points[-1]]
+
+
+def _unit(v: Vector) -> Vector:
+    length = _math.hypot(v.x, v.y)
+    return V2(v.x / length, v.y / length) if length else v
+
+
+def _distance(u: Vector, v: Vector) -> float = _math.hypot(u.x - v.x, u.y - v.y)
+
+
+def trailVertices(trail: T.Any) -> T.List[Point] =
+    """
+    trailVertices :: Located (Trail v n) -> [Point v n]
+    -- its corners, and the ends of a line
+    """
+    trailVertices_(1e-14, trail)
+
+
+lineVertices_ = trailVertices_
+loopVertices_ = trailVertices_
+lineVertices = trailVertices
+loopVertices = trailVertices
+
+
+case def toPoints:
+    """
+    -- (an addition of the prelude) points as they are, or the vertices of
+    --  anything that's a trail: a list of points is TrailLike in Haskell,
+    --  which is why its regPoly(5, 1) can be either
+    """
+    type(points: T.Any) -> Point$[]
+    case(x `defines` "__toLocTrail__") = trailVertices(x)
+    case(points) = points
+
+
+def trailLocSegments(trail: T.Any) -> T.List[Located[Segment]]:
+    """
+    trailLocSegments :: Located (Trail v n) -> [Located (Segment Closed v n)]
+    """
+    start, t = toLocTrail(trail)
+    segments = _segments(t)
+    return [at(x, P(_plus(start.unP, v))) for v, x in zip(_starts(segments), segments)]
+
+
+def fixTrail(trail: T.Any) -> T.List[FixedSegment] =
+    """
+    fixTrail :: Located (Trail v n) -> [FixedSegment v n]
+    """
+    map(mkFixedSeg, trailLocSegments(trail)) |> list
+
+
+def unfixTrail(segments: FixedSegment[]) -> Located[Trail]:
+    """
+    unfixTrail :: [FixedSegment v n] -> Located (Trail v n)
+    -- which only looks at where the first one starts
+    """
+    located = map(fromFixedSeg, segments) |> list
+    return at(trailFromSegments(x.unLoc for x in located), located[0].loc if located else origin)
+
+
+__all__ = [
+    "Trail",
+    "Line",
+    "Loop",
+    "emptyLine",
+    "emptyTrail",
+    "trailFromSegments",
+    "lineFromSegments",
+    "loopFromSegments",
+    "trailFromOffsets",
+    "lineFromOffsets",
+    "trailFromVertices",
+    "lineFromVertices",
+    "toLocTrail",
+    "toTrail",
+    "glueTrail",
+    "glueLine",
+    "closeTrail",
+    "closeLine",
+    "cutTrail",
+    "cutLoop",
+    "withTrail",
+    "onTrail",
+    "withLine",
+    "onLine",
+    "onLineSegments",
+    "reverseTrail",
+    "reverseLine",
+    "reverseLoop",
+    "reverseLocTrail",
+    "reverseLocLine",
+    "reverseLocLoop",
+    "isLoop",
+    "isLine",
+    "isTrailEmpty",
+    "isLineEmpty",
+    "trailSegments",
+    "lineSegments",
+    "loopSegments",
+    "trailOffsets",
+    "lineOffsets",
+    "loopOffsets",
+    "trailOffset",
+    "lineOffset",
+    "trailPoints",
+    "linePoints",
+    "loopPoints",
+    "trailVertices_",
+    "lineVertices_",
+    "loopVertices_",
+    "trailVertices",
+    "toPoints",
+    "lineVertices",
+    "loopVertices",
+    "trailLocSegments",
+    "fixTrail",
+    "unfixTrail",
+]

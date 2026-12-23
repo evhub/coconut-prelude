@@ -1,0 +1,69 @@
+"""
+Diagrams.Tangent (the diagrams-lib package): which way things go at a place
+along them, as vectors, and at a right angle to that.
+
+A type of your own defines __tangentAtParam__, and perhaps __tangentAtStart__
+and __tangentAtEnd__.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Parametric import domainLower, domainUpper
+from prelude.Linear.Metric import signorm
+from prelude.Linear.V2 import V2
+
+
+def tangentAtParam(x: T.Any, t: float) -> Vector =
+    """
+    tangentAtParam :: Parametric (Tangent t) => t -> N t -> Vn t
+    """
+    method(x, "__tangentAtParam__")(t) if x `defines` "__tangentAtParam__" else noInstance("Parametric (Tangent t)", x)
+
+
+def tangentAtStart(x: T.Any) -> Vector =
+    """
+    tangentAtStart :: EndValues (Tangent t) => t -> Vn t
+    """
+    (
+        method(x, "__tangentAtStart__")() if x `defines` "__tangentAtStart__"
+        else tangentAtParam(x, domainLower(x))
+    )
+
+
+def tangentAtEnd(x: T.Any) -> Vector =
+    """
+    tangentAtEnd :: EndValues (Tangent t) => t -> Vn t
+    """
+    method(x, "__tangentAtEnd__")() if x `defines` "__tangentAtEnd__" else tangentAtParam(x, domainUpper(x))
+
+
+def _normal(v: Vector) -> Vector:
+    unit = signorm(v)
+    return V2(unit.y, -unit.x)
+
+
+def normalAtParam(x: T.Any, t: float) -> Vector =
+    """
+    normalAtParam :: Parametric (Tangent t) => t -> n -> V2 n
+    -- to the right, with a length of 1
+    """
+    _normal(tangentAtParam(x, t))
+
+
+def normalAtStart(x: T.Any) -> Vector =
+    """
+    normalAtStart :: EndValues (Tangent t) => t -> V2 n
+    """
+    _normal(tangentAtStart(x))
+
+
+def normalAtEnd(x: T.Any) -> Vector =
+    """
+    normalAtEnd :: EndValues (Tangent t) => t -> V2 n
+    """
+    _normal(tangentAtEnd(x))
+
+
+__all__ = ["tangentAtParam", "tangentAtStart", "tangentAtEnd", "normalAtParam", "normalAtStart", "normalAtEnd"]

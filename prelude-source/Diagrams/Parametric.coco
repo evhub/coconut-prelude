@@ -1,0 +1,148 @@
+"""
+Diagrams.Parametric (the diagrams-lib package): things that are functions of
+a number from 0 to 1, such as the points along a trail.
+
+A type of your own defines __atParam__, and perhaps __domainLower__,
+__domainUpper__, __atStart__, __atEnd__, __splitAtParam__, __section__,
+__reverseDomain__, __arcLengthBounded__, and __arcLengthToParam__.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+
+
+#: stdTolerance :: Fractional a => a
+#: -- how close lengths are when nothing else is asked for
+stdTolerance = 1e-6
+
+
+def atParam(x: T.Any, t: float) -> T.Any =
+    """
+    atParam :: Parametric p => p -> N p -> Codomain p (N p)
+    """
+    method(x, "__atParam__")(t) if x `defines` "__atParam__" else noInstance("Parametric", x)
+
+
+def domainLower(x: T.Any) -> float =
+    """
+    domainLower :: DomainBounds p => p -> N p
+    """
+    method(x, "__domainLower__")() if x `defines` "__domainLower__" else 0
+
+
+def domainUpper(x: T.Any) -> float =
+    """
+    domainUpper :: DomainBounds p => p -> N p
+    """
+    method(x, "__domainUpper__")() if x `defines` "__domainUpper__" else 1
+
+
+def domainBounds(x: T.Any) -> (float; float) =
+    """
+    domainBounds :: DomainBounds p => p -> (N p, N p)
+    """
+    (domainLower(x), domainUpper(x))
+
+
+def atStart(x: T.Any) -> T.Any =
+    """
+    atStart :: EndValues p => p -> Codomain p (N p)
+    """
+    method(x, "__atStart__")() if x `defines` "__atStart__" else atParam(x, domainLower(x))
+
+
+def atEnd(x: T.Any) -> T.Any =
+    """
+    atEnd :: EndValues p => p -> Codomain p (N p)
+    """
+    method(x, "__atEnd__")() if x `defines` "__atEnd__" else atParam(x, domainUpper(x))
+
+
+case def splitAtParam[P]:
+    """
+    splitAtParam :: Sectionable p => p -> N p -> (p, p)
+    -- what's before some place, and what's after it
+    """
+    type(x: P, t: float) -> (P; P)
+    case(x `defines` "__splitAtParam__", t) = method(x, "__splitAtParam__")(t)
+    case(x `defines` "__section__", t) = (section(x, domainLower(x), t), section(x, t, domainUpper(x)))
+    case(x, _) = noInstance("Sectionable", x)
+
+
+case def section[P]:
+    """
+    section :: Sectionable p => p -> N p -> N p -> p
+    -- what's between two places
+    """
+    type(x: P, t1: float, t2: float) -> P
+    case(x `defines` "__section__", t1, t2) = method(x, "__section__")(t1, t2)
+    case(x, t1, t2 if t2 == 0) = reverseDomain(splitAtParam(x, t1)[0])
+    case(x, t1, t2) = splitAtParam(splitAtParam(x, t2)[0], t1 / t2)[1]
+
+
+def reverseDomain[P](x: P) -> P =
+    """
+    reverseDomain :: Sectionable p => p -> p
+    """
+    method(x, "__reverseDomain__")() if x `defines` "__reverseDomain__" else noInstance("Sectionable", x)
+
+
+def arcLengthBounded(eps: float, x: T.Any) -> (float; float) =
+    """
+    arcLengthBounded :: HasArcLength p => N p -> p -> Interval (N p)
+    -- two lengths, less than eps apart, that the length of x is between
+    """
+    method(x, "__arcLengthBounded__")(eps) if x `defines` "__arcLengthBounded__" else noInstance("HasArcLength", x)
+
+
+def arcLength(eps: float, x: T.Any) -> float:
+    """
+    arcLength :: HasArcLength p => N p -> p -> N p
+    """
+    lo, hi = arcLengthBounded(eps, x)
+    return (lo + hi) / 2
+
+
+def stdArcLength(x: T.Any) -> float =
+    """
+    stdArcLength :: HasArcLength p => p -> N p
+    """
+    arcLength(stdTolerance, x)
+
+
+def arcLengthToParam(eps: float, x: T.Any, length: float) -> float =
+    """
+    arcLengthToParam :: HasArcLength p => N p -> p -> N p -> N p
+    -- the place that's as far along x as length
+    """
+    (
+        method(x, "__arcLengthToParam__")(eps, length) if x `defines` "__arcLengthToParam__"
+        else noInstance("HasArcLength", x)
+    )
+
+
+def stdArcLengthToParam(x: T.Any, length: float) -> float =
+    """
+    stdArcLengthToParam :: HasArcLength p => p -> N p -> N p
+    """
+    arcLengthToParam(stdTolerance, x, length)
+
+
+__all__ = [
+    "stdTolerance",
+    "atParam",
+    "domainLower",
+    "domainUpper",
+    "domainBounds",
+    "atStart",
+    "atEnd",
+    "splitAtParam",
+    "section",
+    "reverseDomain",
+    "arcLengthBounded",
+    "arcLength",
+    "stdArcLength",
+    "arcLengthToParam",
+    "stdArcLengthToParam",
+]

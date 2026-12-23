@@ -1,0 +1,27 @@
+"""
+Diagrams.TwoD.Deform (the diagrams-lib package): projections onto lines, and
+views in perspective.
+"""
+
+from prelude.Diagrams.Deform import Deformation
+from prelude.Linear.Affine import P
+from prelude.Linear.V2 import V2
+
+
+#: parallelX0, parallelY0 :: Deformation v v n
+#: -- onto the lines x = 0 and y = 0
+parallelX0 = Deformation(p => P(V2(0, p.unP.y)))
+parallelY0 = Deformation(p => P(V2(p.unP.x, 0)))
+
+#: perspectiveX1, perspectiveY1 :: Deformation v v n
+#: -- onto the lines x = 1 and y = 1, along lines through the origin
+perspectiveX1 = Deformation(p => P(V2(1, p.unP.y / p.unP.x)))
+perspectiveY1 = Deformation(p => P(V2(p.unP.x / p.unP.y, 1)))
+
+#: facingX, facingY :: Deformation v v n
+#: -- as seen from the origin, but still as far away
+facingX = Deformation(p => P(V2(p.unP.x, p.unP.y / p.unP.x)))
+facingY = Deformation(p => P(V2(p.unP.x / p.unP.y, p.unP.y)))
+
+
+__all__ = ["parallelX0", "perspectiveX1", "parallelY0", "perspectiveY1", "facingX", "facingY"]

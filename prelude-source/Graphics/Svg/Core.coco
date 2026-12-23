@@ -1,0 +1,174 @@
+"""
+Graphics.Svg.Core (the svg-builder package): what elements are, and how to
+turn them into text.
+"""
+
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.ByteString import writeFile
+from prelude.Graphics.Svg.Path import toText
+
+
+data Attribute(name: str, value: str):
+    """
+    data Attribute = Attribute !Text !Text
+    """
+
+
+data _Node(name: str, attributes: T.Tuple[Attribute, ...], end: str, children: Element | None):
+    """An element: end is what its first tag ends with."""
+
+    def _opening(self) -> str =
+        """Attributes that are given more than once are joined."""
+        "".join((
+            "<",
+            self.name,
+            *(
+                f' {name}="{_escaped("".join(values))}"' if any(values) else f" {name}"
+                for name, values in collectby(.name, self.attributes, value_func=.value).items()
+            ),
+            self.end,
+        ))
+
+
+class Element(Rope):
+    """
+    newtype Element = Element (HashMap Text Text -> Builder)
+    -- a Monoid; str of it is the SVG
+    """
+    _empty = ""
+
+    def build(self) -> str = "".join(_collected([self]))
+
+    def __str__(self) -> str = self.build()
+
+
+def _collected(elements: Element[]) -> str$[]:
+    """The text of elements, which a stack of what's left keeps from being nested too deep."""
+
+    case def step:
+        type(todo: T.Any) -> T.Any
+        case(None) = None
+        case((class _Node() as node, rest)) = (
+            node._opening(),
+            rest if node.children is None else _pushed(node.children, (f"</{node.name}>", rest)),
+        )
+        case(todo) = todo
+
+    return unfold(step, reduce((todo, element) => _pushed(element, todo), reversed(elements), None))
+
+
+def _pushed(element: Element, todo: T.Any) -> T.Any =
+    reduce((rest, piece) => (piece, rest), reversed(tuple(element.chunks())), todo)
+
+
+_escapes = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})
+
+
+def _escaped(text: str) -> str = text.translate(_escapes)
+
+
+case def toElement:
+    """
+    toElement :: ToElement a => a -> Element
+    -- text, escaped, or an element as it is
+    """
+    type(x: str | Element) -> Element
+    case(x `isinstance` str) = Element(_escaped(x))
+    case(x) = x
+
+
+def makeAttribute(name: str, value: str | float) -> Attribute =
+    """
+    makeAttribute :: Text -> Text -> Attribute
+    """
+    Attribute(name, value if value `isinstance` str else str(value) if value `isinstance` int else toText(value))
+
+
+def makeElement(name: str, *inside: str | Element) -> Element =
+    """
+    makeElement :: Text -> Element -> Element
+    -- with a tag at its end too
+    """
+    Element(_Node(name, (), ">", reduce((x, y) => x.__mappend__(y), map(toElement, inside), Element(""))))
+
+
+def makeElementNoEnd(name: str) -> Element =
+    """
+    makeElementNoEnd :: Text -> Element
+    -- with only one tag
+    """
+    Element(_Node(name, (), "/>", None))
+
+
+def makeElementDoctype(name: str) -> Element =
+    """
+    makeElementDoctype :: Text -> Element
+    """
+    Element(_Node(name, (), ">", None))
+
+
+def with_(element: Element, attributes: Attribute$[]) -> Element:
+    """
+    with :: Element -> [Attribute] -> Element
+    -- adds attributes to an element, or to each of several
+    """
+    more = tuple(attributes)
+    return reduce(
+        (x, y) => x.__mappend__(y),
+        (
+            Element(chunk._replace(attributes=more + chunk.attributes) if chunk `isinstance` _Node else chunk)
+            for chunk in element.chunks()
+        ),
+        Element(""),
+    )
+
+
+def term(name: str, attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+    """
+    term :: Term result => Text -> [Attribute] -> result
+    -- an element, which has one tag if there's nothing inside
+    """
+    Element(_Node(name, tuple(attributes), ">", reduce(
+        (x, y) => x.__mappend__(y), map(toElement, inside)
+    )) if inside else _Node(name, tuple(attributes), "/>", None))
+
+
+def renderText(element: Element) -> str =
+    """
+    renderText :: Element -> Text
+    """
+    element.build()
+
+
+def renderBS(element: Element) -> bytes =
+    """
+    renderBS :: Element -> ByteString
+    """
+    element.build().encode("utf-8")
+
+
+def renderToFile(path: str, element: Element) -> IO[Unit] =
+    """
+    renderToFile :: FilePath -> Element -> IO ()
+    """
+    writeFile(path, renderBS(element))
+
+
+__all__ = [
+    "Attribute",
+    "Element",
+    "toElement",
+    "term",
+    "makeAttribute",
+    "makeElement",
+    "makeElementNoEnd",
+    "makeElementDoctype",
+    "with_",
+    "renderBS",
+    "renderToFile",
+    "renderText",
+]

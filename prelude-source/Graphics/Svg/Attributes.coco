@@ -1,0 +1,577 @@
+"""
+Graphics.Svg.Attributes (the svg-builder package): SVG's attributes, which are
+given their values by <<- (or ->>, the other way around).
+
+    circle_([R_ <<- 10, "red" ->> Fill_])
+"""
+
+from prelude.Graphics.Svg.Core import Attribute, makeAttribute
+
+
+data AttrTag(name: str):
+    """
+    data AttrTag
+    -- an attribute's name
+    """
+
+
+def bindAttr(tag: AttrTag, value: str | float) -> Attribute =
+    """
+    bindAttr :: AttrTag -> Text -> Attribute
+    """
+    makeAttribute(tag.name, value)
+
+
+operator <<-
+operator ->>
+
+
+def (tag: AttrTag) <<- (value: str | float) -> Attribute =
+    """
+    (<<-) :: AttrTag -> Text -> Attribute
+    """
+    makeAttribute(tag.name, value)
+
+
+def (value: str | float) ->> (tag: AttrTag) -> Attribute =
+    """
+    (->>) :: Text -> AttrTag -> Attribute
+    """
+    makeAttribute(tag.name, value)
+
+
+Accent_height_ = AttrTag("accent-height")
+Accumulate_ = AttrTag("accumulate")
+Additive_ = AttrTag("additive")
+Alignment_baseline_ = AttrTag("alignment-baseline")
+Alphabetic_ = AttrTag("alphabetic")
+Amplitude_ = AttrTag("amplitude")
+Arabic_form_ = AttrTag("arabic-form")
+Ascent_ = AttrTag("ascent")
+AttributeName_ = AttrTag("attributeName")
+AttributeType_ = AttrTag("attributeType")
+Azimuth_ = AttrTag("azimuth")
+BaseFrequency_ = AttrTag("baseFrequency")
+Baseprofile_ = AttrTag("baseprofile")
+Baseline_shift_ = AttrTag("baseline-shift")
+Bbox_ = AttrTag("bbox")
+Begin_ = AttrTag("begin")
+Bias_ = AttrTag("bias")
+By_ = AttrTag("by")
+CalcMode_ = AttrTag("calcMode")
+Cap_height_ = AttrTag("cap-height")
+Class_ = AttrTag("class")
+Clip_ = AttrTag("clip")
+Clip_path_ = AttrTag("clip-path")
+Clip_rule_ = AttrTag("clip-rule")
+ClipPathUnits_ = AttrTag("clipPathUnits")
+Color_ = AttrTag("color")
+Color_interpolation_ = AttrTag("color-interpolation")
+Color_interpolation_filters_ = AttrTag("color-interpolation-filters")
+Color_profile_ = AttrTag("color-profile")
+Color_rendering_ = AttrTag("color-rendering")
+ContentScriptType_ = AttrTag("contentScriptType")
+ContentStyleType_ = AttrTag("contentStyleType")
+Cursor_ = AttrTag("cursor")
+Cx_ = AttrTag("cx")
+Cy_ = AttrTag("cy")
+D_ = AttrTag("d")
+Descent_ = AttrTag("descent")
+DiffuseConstant_ = AttrTag("diffuseConstant")
+Direction_ = AttrTag("direction")
+Display_ = AttrTag("display")
+Divisor_ = AttrTag("divisor")
+Dominant_baseline_ = AttrTag("dominant-baseline")
+Dur_ = AttrTag("dur")
+Dx_ = AttrTag("dx")
+Dy_ = AttrTag("dy")
+EdgeMode_ = AttrTag("edgeMode")
+Elevation_ = AttrTag("elevation")
+Enable_background_ = AttrTag("enable-background")
+End_ = AttrTag("end")
+Exponent_ = AttrTag("exponent")
+ExternalResourcesRequired_ = AttrTag("externalResourcesRequired")
+Fill_ = AttrTag("fill")
+Fill_opacity_ = AttrTag("fill-opacity")
+Fill_rule_ = AttrTag("fill-rule")
+Filter_ = AttrTag("filter")
+FilterRes_ = AttrTag("filterRes")
+FilterUnits_ = AttrTag("filterUnits")
+Flood_color_ = AttrTag("flood-color")
+Flood_opacity_ = AttrTag("flood-opacity")
+Font_family_ = AttrTag("font-family")
+Font_size_ = AttrTag("font-size")
+Font_size_adjust_ = AttrTag("font-size-adjust")
+Font_stretch_ = AttrTag("font-stretch")
+Font_style_ = AttrTag("font-style")
+Font_variant_ = AttrTag("font-variant")
+Font_weight_ = AttrTag("font-weight")
+Format_ = AttrTag("format")
+From_ = AttrTag("from")
+Fx_ = AttrTag("fx")
+Fy_ = AttrTag("fy")
+G1_ = AttrTag("g1")
+G2_ = AttrTag("g2")
+Glyph_name_ = AttrTag("glyph-name")
+Glyph_orientation_horizontal_ = AttrTag("glyph-orientation-horizontal")
+Glyph_orientation_vertical_ = AttrTag("glyph-orientation-vertical")
+GradientTransform_ = AttrTag("gradientTransform")
+GradientUnits_ = AttrTag("gradientUnits")
+Hanging_ = AttrTag("hanging")
+Height_ = AttrTag("height")
+Horiz_adv_x_ = AttrTag("horiz-adv-x")
+Horiz_origin_x_ = AttrTag("horiz-origin-x")
+Horiz_origin_y_ = AttrTag("horiz-origin-y")
+Id_ = AttrTag("id")
+Ideographic_ = AttrTag("ideographic")
+Image_rendering_ = AttrTag("image-rendering")
+In_ = AttrTag("in")
+In2_ = AttrTag("in2")
+Intercept_ = AttrTag("intercept")
+K_ = AttrTag("k")
+K1_ = AttrTag("k1")
+K2_ = AttrTag("k2")
+K3_ = AttrTag("k3")
+K4_ = AttrTag("k4")
+KernelMatrix_ = AttrTag("kernelMatrix")
+KernelUnitLength_ = AttrTag("kernelUnitLength")
+Kerning_ = AttrTag("kerning")
+KeyPoints_ = AttrTag("keyPoints")
+KeySplines_ = AttrTag("keySplines")
+KeyTimes_ = AttrTag("keyTimes")
+Lang_ = AttrTag("lang")
+LengthAdjust_ = AttrTag("lengthAdjust")
+Letter_spacing_ = AttrTag("letter-spacing")
+Lighting_color_ = AttrTag("lighting-color")
+LimitingConeAngle_ = AttrTag("limitingConeAngle")
+Local_ = AttrTag("local")
+Marker_end_ = AttrTag("marker-end")
+Marker_mid_ = AttrTag("marker-mid")
+Marker_start_ = AttrTag("marker-start")
+MarkerHeight_ = AttrTag("markerHeight")
+MarkerUnits_ = AttrTag("markerUnits")
+MarkerWidth_ = AttrTag("markerWidth")
+MaskContentUnits_ = AttrTag("maskContentUnits")
+MaskUnits_ = AttrTag("maskUnits")
+Mathematical_ = AttrTag("mathematical")
+Max_ = AttrTag("max")
+Media_ = AttrTag("media")
+Method_ = AttrTag("method")
+Min_ = AttrTag("min")
+Mode_ = AttrTag("mode")
+Name_ = AttrTag("name")
+NumOctaves_ = AttrTag("numOctaves")
+Offset_ = AttrTag("offset")
+Onabort_ = AttrTag("onabort")
+Onactivate_ = AttrTag("onactivate")
+Onbegin_ = AttrTag("onbegin")
+Onclick_ = AttrTag("onclick")
+Onend_ = AttrTag("onend")
+Onerror_ = AttrTag("onerror")
+Onfocusin_ = AttrTag("onfocusin")
+Onfocusout_ = AttrTag("onfocusout")
+Onload_ = AttrTag("onload")
+Onmousedown_ = AttrTag("onmousedown")
+Onmousemove_ = AttrTag("onmousemove")
+Onmouseout_ = AttrTag("onmouseout")
+Onmouseover_ = AttrTag("onmouseover")
+Onmouseup_ = AttrTag("onmouseup")
+Onrepeat_ = AttrTag("onrepeat")
+Onresize_ = AttrTag("onresize")
+Onscroll_ = AttrTag("onscroll")
+Onunload_ = AttrTag("onunload")
+Onzoom_ = AttrTag("onzoom")
+Opacity_ = AttrTag("opacity")
+Operator_ = AttrTag("operator")
+Order_ = AttrTag("order")
+Orient_ = AttrTag("orient")
+Orientation_ = AttrTag("orientation")
+Origin_ = AttrTag("origin")
+Overflow_ = AttrTag("overflow")
+Overline_position_ = AttrTag("overline-position")
+Overline_thickness_ = AttrTag("overline-thickness")
+Panose_1_ = AttrTag("panose-1")
+Paint_order_ = AttrTag("paint-order")
+Path_ = AttrTag("path")
+PathLength_ = AttrTag("pathLength")
+PatternContentUnits_ = AttrTag("patternContentUnits")
+PatternTransform_ = AttrTag("patternTransform")
+PatternUnits_ = AttrTag("patternUnits")
+Pointer_events_ = AttrTag("pointer-events")
+Points_ = AttrTag("points")
+PointsAtX_ = AttrTag("pointsAtX")
+PointsAtY_ = AttrTag("pointsAtY")
+PointsAtZ_ = AttrTag("pointsAtZ")
+PreserveAlpha_ = AttrTag("preserveAlpha")
+PreserveAspectRatio_ = AttrTag("preserveAspectRatio")
+PrimitiveUnits_ = AttrTag("primitiveUnits")
+R_ = AttrTag("r")
+Radius_ = AttrTag("radius")
+RefX_ = AttrTag("refX")
+RefY_ = AttrTag("refY")
+Rendering_intent_ = AttrTag("rendering-intent")
+RepeatCount_ = AttrTag("repeatCount")
+RepeatDur_ = AttrTag("repeatDur")
+RequiredExtensions_ = AttrTag("requiredExtensions")
+RequiredFeatures_ = AttrTag("requiredFeatures")
+Restart_ = AttrTag("restart")
+Result_ = AttrTag("result")
+Rotate_ = AttrTag("rotate")
+Rx_ = AttrTag("rx")
+Ry_ = AttrTag("ry")
+Scale_ = AttrTag("scale")
+Seed_ = AttrTag("seed")
+Shape_rendering_ = AttrTag("shape-rendering")
+Slope_ = AttrTag("slope")
+Spacing_ = AttrTag("spacing")
+SpecularConstant_ = AttrTag("specularConstant")
+SpecularExponent_ = AttrTag("specularExponent")
+SpreadMethod_ = AttrTag("spreadMethod")
+StartOffset_ = AttrTag("startOffset")
+StdDeviation_ = AttrTag("stdDeviation")
+Stemh_ = AttrTag("stemh")
+Stemv_ = AttrTag("stemv")
+StitchTiles_ = AttrTag("stitchTiles")
+Stop_color_ = AttrTag("stop-color")
+Stop_opacity_ = AttrTag("stop-opacity")
+Strikethrough_position_ = AttrTag("strikethrough-position")
+Strikethrough_thickness_ = AttrTag("strikethrough-thickness")
+String_ = AttrTag("string")
+Stroke_ = AttrTag("stroke")
+Stroke_dasharray_ = AttrTag("stroke-dasharray")
+Stroke_dashoffset_ = AttrTag("stroke-dashoffset")
+Stroke_linecap_ = AttrTag("stroke-linecap")
+Stroke_linejoin_ = AttrTag("stroke-linejoin")
+Stroke_miterlimit_ = AttrTag("stroke-miterlimit")
+Stroke_opacity_ = AttrTag("stroke-opacity")
+Stroke_width_ = AttrTag("stroke-width")
+Style_ = AttrTag("style")
+SurfaceScale_ = AttrTag("surfaceScale")
+SystemLanguage_ = AttrTag("systemLanguage")
+TableValues_ = AttrTag("tableValues")
+Target_ = AttrTag("target")
+TargetX_ = AttrTag("targetX")
+TargetY_ = AttrTag("targetY")
+Text_anchor_ = AttrTag("text-anchor")
+Text_decoration_ = AttrTag("text-decoration")
+Text_rendering_ = AttrTag("text-rendering")
+TextLength_ = AttrTag("textLength")
+To_ = AttrTag("to")
+Transform_ = AttrTag("transform")
+Type_ = AttrTag("type")
+U1_ = AttrTag("u1")
+U2_ = AttrTag("u2")
+Underline_position_ = AttrTag("underline-position")
+Underline_thickness_ = AttrTag("underline-thickness")
+Unicode_ = AttrTag("unicode")
+Unicode_bidi_ = AttrTag("unicode-bidi")
+Unicode_range_ = AttrTag("unicode-range")
+Units_per_em_ = AttrTag("units-per-em")
+V_alphabetic_ = AttrTag("v-alphabetic")
+V_hanging_ = AttrTag("v-hanging")
+V_ideographic_ = AttrTag("v-ideographic")
+V_mathematical_ = AttrTag("v-mathematical")
+Values_ = AttrTag("values")
+Version_ = AttrTag("version")
+Vert_adv_y_ = AttrTag("vert-adv-y")
+Vert_origin_x_ = AttrTag("vert-origin-x")
+Vert_origin_y_ = AttrTag("vert-origin-y")
+ViewBox_ = AttrTag("viewBox")
+ViewTarget_ = AttrTag("viewTarget")
+Visibility_ = AttrTag("visibility")
+Width_ = AttrTag("width")
+Widths_ = AttrTag("widths")
+Word_spacing_ = AttrTag("word-spacing")
+Writing_mode_ = AttrTag("writing-mode")
+X_ = AttrTag("x")
+X_height_ = AttrTag("x-height")
+X1_ = AttrTag("x1")
+X2_ = AttrTag("x2")
+XChannelSelector_ = AttrTag("xChannelSelector")
+XlinkActuate_ = AttrTag("xlink:actuate")
+XlinkArcrole_ = AttrTag("xlink:arcrole")
+XlinkHref_ = AttrTag("xlink:href")
+XlinkRole_ = AttrTag("xlink:role")
+XlinkShow_ = AttrTag("xlink:show")
+XlinkTitle_ = AttrTag("xlink:title")
+XlinkType_ = AttrTag("xlink:type")
+XmlBase_ = AttrTag("xml:base")
+XmlLang_ = AttrTag("xml:lang")
+XmlSpace_ = AttrTag("xml:space")
+Y_ = AttrTag("y")
+Y1_ = AttrTag("y1")
+Y2_ = AttrTag("y2")
+YChannelselector_ = AttrTag("yChannelSelector")
+Z_ = AttrTag("z")
+ZoomAndPan_ = AttrTag("zoomAndPan")
+
+__all__ = [
+    "AttrTag",
+    "bindAttr",
+    (<<-).__name__,
+    (->>).__name__,
+    "Accent_height_",
+    "Accumulate_",
+    "Additive_",
+    "Alignment_baseline_",
+    "Alphabetic_",
+    "Amplitude_",
+    "Arabic_form_",
+    "Ascent_",
+    "AttributeName_",
+    "AttributeType_",
+    "Azimuth_",
+    "BaseFrequency_",
+    "Baseprofile_",
+    "Baseline_shift_",
+    "Bbox_",
+    "Begin_",
+    "Bias_",
+    "By_",
+    "CalcMode_",
+    "Cap_height_",
+    "Class_",
+    "Clip_",
+    "Clip_path_",
+    "Clip_rule_",
+    "ClipPathUnits_",
+    "Color_",
+    "Color_interpolation_",
+    "Color_interpolation_filters_",
+    "Color_profile_",
+    "Color_rendering_",
+    "ContentScriptType_",
+    "ContentStyleType_",
+    "Cursor_",
+    "Cx_",
+    "Cy_",
+    "D_",
+    "Descent_",
+    "DiffuseConstant_",
+    "Direction_",
+    "Display_",
+    "Divisor_",
+    "Dominant_baseline_",
+    "Dur_",
+    "Dx_",
+    "Dy_",
+    "EdgeMode_",
+    "Elevation_",
+    "Enable_background_",
+    "End_",
+    "Exponent_",
+    "ExternalResourcesRequired_",
+    "Fill_",
+    "Fill_opacity_",
+    "Fill_rule_",
+    "Filter_",
+    "FilterRes_",
+    "FilterUnits_",
+    "Flood_color_",
+    "Flood_opacity_",
+    "Font_family_",
+    "Font_size_",
+    "Font_size_adjust_",
+    "Font_stretch_",
+    "Font_style_",
+    "Font_variant_",
+    "Font_weight_",
+    "Format_",
+    "From_",
+    "Fx_",
+    "Fy_",
+    "G1_",
+    "G2_",
+    "Glyph_name_",
+    "Glyph_orientation_horizontal_",
+    "Glyph_orientation_vertical_",
+    "GradientTransform_",
+    "GradientUnits_",
+    "Hanging_",
+    "Height_",
+    "Horiz_adv_x_",
+    "Horiz_origin_x_",
+    "Horiz_origin_y_",
+    "Id_",
+    "Ideographic_",
+    "Image_rendering_",
+    "In_",
+    "In2_",
+    "Intercept_",
+    "K_",
+    "K1_",
+    "K2_",
+    "K3_",
+    "K4_",
+    "KernelMatrix_",
+    "KernelUnitLength_",
+    "Kerning_",
+    "KeyPoints_",
+    "KeySplines_",
+    "KeyTimes_",
+    "Lang_",
+    "LengthAdjust_",
+    "Letter_spacing_",
+    "Lighting_color_",
+    "LimitingConeAngle_",
+    "Local_",
+    "Marker_end_",
+    "Marker_mid_",
+    "Marker_start_",
+    "MarkerHeight_",
+    "MarkerUnits_",
+    "MarkerWidth_",
+    "MaskContentUnits_",
+    "MaskUnits_",
+    "Mathematical_",
+    "Max_",
+    "Media_",
+    "Method_",
+    "Min_",
+    "Mode_",
+    "Name_",
+    "NumOctaves_",
+    "Offset_",
+    "Onabort_",
+    "Onactivate_",
+    "Onbegin_",
+    "Onclick_",
+    "Onend_",
+    "Onerror_",
+    "Onfocusin_",
+    "Onfocusout_",
+    "Onload_",
+    "Onmousedown_",
+    "Onmousemove_",
+    "Onmouseout_",
+    "Onmouseover_",
+    "Onmouseup_",
+    "Onrepeat_",
+    "Onresize_",
+    "Onscroll_",
+    "Onunload_",
+    "Onzoom_",
+    "Opacity_",
+    "Operator_",
+    "Order_",
+    "Orient_",
+    "Orientation_",
+    "Origin_",
+    "Overflow_",
+    "Overline_position_",
+    "Overline_thickness_",
+    "Panose_1_",
+    "Paint_order_",
+    "Path_",
+    "PathLength_",
+    "PatternContentUnits_",
+    "PatternTransform_",
+    "PatternUnits_",
+    "Pointer_events_",
+    "Points_",
+    "PointsAtX_",
+    "PointsAtY_",
+    "PointsAtZ_",
+    "PreserveAlpha_",
+    "PreserveAspectRatio_",
+    "PrimitiveUnits_",
+    "R_",
+    "Radius_",
+    "RefX_",
+    "RefY_",
+    "Rendering_intent_",
+    "RepeatCount_",
+    "RepeatDur_",
+    "RequiredExtensions_",
+    "RequiredFeatures_",
+    "Restart_",
+    "Result_",
+    "Rotate_",
+    "Rx_",
+    "Ry_",
+    "Scale_",
+    "Seed_",
+    "Shape_rendering_",
+    "Slope_",
+    "Spacing_",
+    "SpecularConstant_",
+    "SpecularExponent_",
+    "SpreadMethod_",
+    "StartOffset_",
+    "StdDeviation_",
+    "Stemh_",
+    "Stemv_",
+    "StitchTiles_",
+    "Stop_color_",
+    "Stop_opacity_",
+    "Strikethrough_position_",
+    "Strikethrough_thickness_",
+    "String_",
+    "Stroke_",
+    "Stroke_dasharray_",
+    "Stroke_dashoffset_",
+    "Stroke_linecap_",
+    "Stroke_linejoin_",
+    "Stroke_miterlimit_",
+    "Stroke_opacity_",
+    "Stroke_width_",
+    "Style_",
+    "SurfaceScale_",
+    "SystemLanguage_",
+    "TableValues_",
+    "Target_",
+    "TargetX_",
+    "TargetY_",
+    "Text_anchor_",
+    "Text_decoration_",
+    "Text_rendering_",
+    "TextLength_",
+    "To_",
+    "Transform_",
+    "Type_",
+    "U1_",
+    "U2_",
+    "Underline_position_",
+    "Underline_thickness_",
+    "Unicode_",
+    "Unicode_bidi_",
+    "Unicode_range_",
+    "Units_per_em_",
+    "V_alphabetic_",
+    "V_hanging_",
+    "V_ideographic_",
+    "V_mathematical_",
+    "Values_",
+    "Version_",
+    "Vert_adv_y_",
+    "Vert_origin_x_",
+    "Vert_origin_y_",
+    "ViewBox_",
+    "ViewTarget_",
+    "Visibility_",
+    "Width_",
+    "Widths_",
+    "Word_spacing_",
+    "Writing_mode_",
+    "X_",
+    "X_height_",
+    "X1_",
+    "X2_",
+    "XChannelSelector_",
+    "XlinkActuate_",
+    "XlinkArcrole_",
+    "XlinkHref_",
+    "XlinkRole_",
+    "XlinkShow_",
+    "XlinkTitle_",
+    "XlinkType_",
+    "XmlBase_",
+    "XmlLang_",
+    "XmlSpace_",
+    "Y_",
+    "Y1_",
+    "Y2_",
+    "YChannelselector_",
+    "Z_",
+    "ZoomAndPan_",
+]

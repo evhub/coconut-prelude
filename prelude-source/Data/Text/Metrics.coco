@@ -1,0 +1,350 @@
+"""
+Data.Text.Metrics (the text-metrics package): how alike two texts are.
+
+    levenshtein("kitten", "sitting") == 3
+    levenshteinNorm("kitten", "sitting") == Fraction(4, 7)
+    jaroWinkler("martha", "marhta") == Fraction(173, 180)
+
+The distances count the least number of edits that turn one text into the
+other. Each differs in what an edit is:
+
+    levenshtein                      inserting, deleting, or replacing a character
+    damerauLevenshtein               also swapping two adjacent characters, which can't be edited again
+    unrestrictedDamerauLevenshtein   also swapping two adjacent characters
+    indel                            only inserting or deleting a character
+    hamming                          only replacing a character
+
+The others are similarities, from 0 to 1, as are the distances whose names
+end in Norm. They're all exact, as Fractions.
+"""
+
+import typing as T
+
+from fractions import Fraction
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+# Distances. Each goes along the first text, making a row out of the ones before it: how far what's been read of that text is
+#  from each beginning of the second one.
+
+
+type _Row = T.List[int]
+
+
+def _start(b: str) -> _Row = [*range(len(b) + 1)]
+
+
+def _last(rows: _Row$[]) -> int = reduce((_, row) => row, rows)[-1]
+
+
+def _within(limit: int, a: str, b: str, rows: _Row$[]) -> Maybe[int]:
+    """The distance, if it isn't over the limit, stopping at a row that's all over it, since the next can't have less."""
+    if abs(len(a) - len(b)) > limit:
+        return nothing
+    kept = takewhile((row) => min(row) <= limit, rows) |> list
+    return Just(kept[-1][-1]) if len(kept) == len(a) + 1 and kept[-1][-1] <= limit else nothing
+
+
+def _levenshtein_rows(a: str, b: str) -> _Row$[] =
+    scan((row, x) => _levenshtein_row(row, x, b), a, _start(b))
+
+
+def _levenshtein_row(row: _Row, x: str, b: str) -> _Row =
+    scan(
+        (def (left, (y, corner, above)) => corner if x == y else 1 + min(left, above, corner)),
+        zip(b, row, row[1:]),
+        row[0] + 1,
+    ) |> list
+
+
+def levenshtein(a: str, b: str) -> int =
+    """
+    levenshtein :: Text -> Text -> Int
+    """
+    _last(_levenshtein_rows(a, b))
+
+
+def levenshteinNorm(a: str, b: str) -> Fraction =
+    """
+    levenshteinNorm :: Text -> Text -> Ratio Int
+    """
+    _norm(levenshtein(a, b), max(len(a), len(b)))
+
+
+def levenshteinWithin(limit: int, a: str, b: str) -> Maybe[int] =
+    """
+    levenshteinWithin :: Int -> Text -> Text -> Maybe Int
+    -- nothing if it's more than the limit, which is often found out early
+    """
+    _within(limit, a, b, _levenshtein_rows(a, b))
+
+
+def _indel_rows(a: str, b: str) -> _Row$[] =
+    scan((row, x) => _indel_row(row, x, b), a, _start(b))
+
+
+def _indel_row(row: _Row, x: str, b: str) -> _Row =
+    scan(
+        (def (left, (y, corner, above)) => corner if x == y else 1 + min(left, above)),
+        zip(b, row, row[1:]),
+        row[0] + 1,
+    ) |> list
+
+
+def indel(a: str, b: str) -> int =
+    """
+    indel :: Text -> Text -> Int
+    """
+    _last(_indel_rows(a, b))
+
+
+def indelNorm(a: str, b: str) -> Fraction =
+    """
+    indelNorm :: Text -> Text -> Ratio Int
+    """
+    _norm(indel(a, b), len(a) + len(b))
+
+
+def indelWithin(limit: int, a: str, b: str) -> Maybe[int] =
+    """
+    indelWithin :: Int -> Text -> Text -> Maybe Int
+    """
+    _within(limit, a, b, _indel_rows(a, b))
+
+
+def _damerau_rows(a: str, b: str) -> _Row$[]:
+    # with the row before each, for swapping the last two characters
+    rows = scan(
+        (def ((before, row), (last, x)) => (row, _damerau_row(before, row, last, x, b))), zip([None] :: a, a), ([], _start(b))
+    )
+    return map(.[1], rows)
+
+
+def _damerau_row(before: _Row, row: _Row, last: str?, x: str, b: str) -> _Row =
+    """The row for x, after last."""
+    scan(
+        (def (left, (y, last_y, corner, above, swapped)) => min(
+            left + 1,
+            above + 1,
+            corner + (x != y),
+            swapped + 1 if x == last_y and last == y else left + 1,
+        )),
+        zip(b, [None] :: b, row, row[1:], ([0] :: before) if before else cycle([0])),
+        row[0] + 1,
+    ) |> list
+
+
+def damerauLevenshtein(a: str, b: str) -> int =
+    """
+    damerauLevenshtein :: Text -> Text -> Int
+    """
+    _last(_damerau_rows(a, b))
+
+
+def damerauLevenshteinNorm(a: str, b: str) -> Fraction =
+    """
+    damerauLevenshteinNorm :: Text -> Text -> Ratio Int
+    """
+    _norm(damerauLevenshtein(a, b), max(len(a), len(b)))
+
+
+def damerauLevenshteinWithin(limit: int, a: str, b: str) -> Maybe[int] =
+    """
+    damerauLevenshteinWithin :: Int -> Text -> Text -> Maybe Int
+    """
+    _within(limit, a, b, _damerau_rows(a, b))
+
+
+data _Read(rows: T.List[_Row], seen: T.Dict[str, int]):
+    """All of the rows so far, and which one was for the last of each character."""
+
+
+def _unrestricted_rows(a: str, b: str) -> _Row$[] =
+    scan((so_far, x) => _unrestricted_row(so_far, x, b), a, _Read([_start(b)], {})) |> map$(.rows[-1])
+
+
+def _unrestricted_row(so_far: _Read, x: str, b: str) -> _Read:
+    i = len(so_far.rows)
+    row = so_far.rows[-1]
+    # where x was last in b, before each place
+    last_places = scan((def (l, (j, y)) => j if x == y else l), enumerate(b, 1), 0)
+
+    def swapped(j: int, k: int, l: int) -> int$[] =
+        """The distance if the kth of a and the lth of b swap with these ones, and everything between them is edited."""
+        [so_far.rows[k - 1][l - 1] + (i - k - 1) + 1 + (j - l - 1)] if k and l else []
+
+    new = scan(
+        (def (left, (j, y, corner, above, l)) => min(
+            left + 1, above + 1, corner + (x != y), *swapped(j, so_far.seen.get(y, 0), l)
+        )),
+        zip(count(1), b, row, row[1:], last_places),
+        i,
+    )
+    return _Read([*so_far.rows, list(new)], {**so_far.seen, x: i})
+
+
+def unrestrictedDamerauLevenshtein(a: str, b: str) -> int =
+    """
+    unrestrictedDamerauLevenshtein :: Text -> Text -> Int
+    """
+    _last(_unrestricted_rows(a, b))
+
+
+def unrestrictedDamerauLevenshteinNorm(a: str, b: str) -> Fraction =
+    """
+    unrestrictedDamerauLevenshteinNorm :: Text -> Text -> Ratio Int
+    """
+    _norm(unrestrictedDamerauLevenshtein(a, b), max(len(a), len(b)))
+
+
+def unrestrictedDamerauLevenshteinWithin(limit: int, a: str, b: str) -> Maybe[int] =
+    """
+    unrestrictedDamerauLevenshteinWithin :: Int -> Text -> Text -> Maybe Int
+    """
+    _within(limit, a, b, _unrestricted_rows(a, b))
+
+
+def hamming(a: str, b: str) -> Maybe[int] =
+    """
+    hamming :: Text -> Text -> Maybe Int
+    -- nothing, unless they're as long as each other
+    """
+    Just(sum(x != y for x, y in zip(a, b))) if len(a) == len(b) else nothing
+
+
+def _norm(distance: int, longest: int) -> Fraction = 1 - _ratio(distance, longest, 0)
+
+
+def _ratio(n: int, d: int, default: int = 1) -> Fraction = Fraction(n, d) if d else Fraction(default)
+
+
+# Similarities of the multisets of the characters in both, or of their q-grams: every q characters in a row, once there are
+#  q - 1 markers before the first and after the last, so that each character is in q of them.
+
+
+def _grams(q: int, a: str) -> multiset[T.Any] =
+    multiset(windowsof(max(1, q), [None] * (q - 1) :: a :: [None] * (q - 1)) if a else ())
+
+
+def _overlap(xs: multiset[T.Any], ys: multiset[T.Any]) -> Fraction =
+    _ratio((xs & ys).total(), min(xs.total(), ys.total()))
+
+
+def _jaccard(xs: multiset[T.Any], ys: multiset[T.Any]) -> Fraction =
+    _ratio((xs & ys).total(), (xs | ys).total())
+
+
+def _dice(xs: multiset[T.Any], ys: multiset[T.Any]) -> Fraction =
+    _ratio(2 * (xs & ys).total(), xs.total() + ys.total())
+
+
+def overlap(a: str, b: str) -> Fraction =
+    """
+    overlap :: Text -> Text -> Ratio Int
+    -- how many characters are in both, out of how many the shorter one has
+    """
+    _overlap(multiset(a), multiset(b))
+
+
+def jaccard(a: str, b: str) -> Fraction =
+    """
+    jaccard :: Text -> Text -> Ratio Int
+    -- how many characters are in both, out of how many are in either
+    """
+    _jaccard(multiset(a), multiset(b))
+
+
+def sorensenDice(a: str, b: str) -> Fraction =
+    """
+    sorensenDice :: Text -> Text -> Ratio Int
+    -- twice how many characters are in both, out of the sum of their lengths
+    """
+    _dice(multiset(a), multiset(b))
+
+
+def overlapGrams(q: int, a: str, b: str) -> Fraction =
+    """
+    overlapGrams :: Int -> Text -> Text -> Ratio Int
+    -- overlap, of every q characters in a row, which their order matters to
+    """
+    _overlap(_grams(q, a), _grams(q, b))
+
+
+def jaccardGrams(q: int, a: str, b: str) -> Fraction =
+    """
+    jaccardGrams :: Int -> Text -> Text -> Ratio Int
+    """
+    _jaccard(_grams(q, a), _grams(q, b))
+
+
+def sorensenDiceGrams(q: int, a: str, b: str) -> Fraction =
+    """
+    sorensenDiceGrams :: Int -> Text -> Text -> Ratio Int
+    """
+    _dice(_grams(q, a), _grams(q, b))
+
+
+# Similarities for short texts, such as names:
+
+
+def jaro(a: str, b: str) -> Fraction:
+    """
+    jaro :: Text -> Text -> Ratio Int
+    -- by how many characters are in both, in about the same place, and in
+    --  the same order. jaro(a, b) can differ from jaro(b, a).
+    """
+    if not a or not b:
+        return Fraction(a == b)
+    reach = max(0, max(len(a), len(b)) // 2 - 1)
+
+    def match_one(places, (i, x)) =
+        """With the first place in b that's near enough for x, the ith of a, if one is left."""
+        [
+            *places,
+            next(
+                (j for j in range(max(0, i - reach), min(len(b), i + reach + 1)) if b[j] == x and j not in places),
+                None,
+            ),
+        ]
+
+    places = reduce(match_one, enumerate(a), [])
+    matched = [x for x, j in zip(a, places) if j is not None]
+    m = len(matched)
+    out_of_order = sum(x != b[j] for x, j in zip(matched, sorted(j for j in places if j is not None)))
+    return Fraction(0) if m == 0 else (_ratio(m, len(a)) + _ratio(m, len(b)) + _ratio(m - out_of_order // 2, m)) / 3
+
+
+def jaroWinkler(a: str, b: str) -> Fraction:
+    """
+    jaroWinkler :: Text -> Text -> Ratio Int
+    -- jaro, but higher the more of their first four characters are the same
+    """
+    similarity = jaro(a, b)
+    in_common = takewhile((def ((x, y)) => x == y), zip(a[:4], b[:4])) |> list |> len
+    return similarity + Fraction(1, 10) * in_common * (1 - similarity)
+
+
+__all__ = [
+    "levenshtein",
+    "levenshteinNorm",
+    "damerauLevenshtein",
+    "damerauLevenshteinNorm",
+    "unrestrictedDamerauLevenshtein",
+    "unrestrictedDamerauLevenshteinNorm",
+    "indel",
+    "indelNorm",
+    "levenshteinWithin",
+    "damerauLevenshteinWithin",
+    "unrestrictedDamerauLevenshteinWithin",
+    "indelWithin",
+    "overlap",
+    "jaccard",
+    "sorensenDice",
+    "overlapGrams",
+    "jaccardGrams",
+    "sorensenDiceGrams",
+    "hamming",
+    "jaro",
+    "jaroWinkler",
+]

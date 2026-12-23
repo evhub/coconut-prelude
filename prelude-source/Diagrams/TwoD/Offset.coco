@@ -1,0 +1,273 @@
+"""
+Diagrams.TwoD.Offset (the diagrams-lib package): curves at a distance from
+others, and outlines of what a pen would draw along them.
+
+    stroke(offsetTrail(0.2, trail))
+    stroke(expandPath_(ExpandOpts(expandCap=LineCapRound()), 0.2, hrule(2)))
+
+A positive distance is to the right of a trail. Where it turns away from that
+side there's a gap, which a LineJoin fills; on the other side, the parts are
+only connected by lines.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Monoid.Inf import PosFinite, PosInf
+from prelude.Diagrams.Angle import _get_theta, normalizeAngle
+from prelude.Diagrams.Attributes import LineCap, LineCapButt, LineCapRound, LineJoin, LineJoinMiter, LineJoinRound
+from prelude.Diagrams.Core.Transform import Vector, scale
+from prelude.Diagrams.Direction import dirBetween
+from prelude.Diagrams.Located import Located, at
+from prelude.Diagrams.Parametric import atEnd, atParam, atStart, reverseDomain, splitAtParam
+from prelude.Diagrams.Path import Path, toPath
+from prelude.Diagrams.Segment import Cubic, Linear, Segment, bezier3, straight
+from prelude.Diagrams.Trail import Trail, glueTrail, isLoop, toLocTrail, trailFromSegments, trailLocSegments
+from prelude.Diagrams.TwoD.Arc import arcT
+from prelude.Diagrams.TwoD.Curvature import radiusOfCurvature
+from prelude.Diagrams.TwoD.Vector import cross2
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.Metric import distance, norm, signorm
+from prelude.Linear.V2 import V2, perp
+
+
+data OffsetOpts(offsetJoin: LineJoin = LineJoinMiter(), offsetMiterLimit: float = 10, offsetEpsilon: float = 0.01):
+    """
+    data OffsetOpts d = OffsetOpts { _offsetJoin :: LineJoin, _offsetMiterLimit, _offsetEpsilon :: d }
+    -- a curve's offset may be wrong by epsilon times the distance
+    """
+
+
+data ExpandOpts(
+    expandJoin: LineJoin = LineJoinMiter(),
+    expandMiterLimit: float = 10,
+    expandCap: LineCap = LineCapButt(),
+    expandEpsilon: float = 0.01,
+):
+    """
+    data ExpandOpts d = ExpandOpts
+        { _expandJoin :: LineJoin, _expandMiterLimit :: d, _expandCap :: LineCap, _expandEpsilon :: d }
+    """
+
+
+def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+
+
+offsetJoin = _field("offsetJoin")
+offsetMiterLimit = _field("offsetMiterLimit")
+offsetEpsilon = _field("offsetEpsilon")
+expandJoin = _field("expandJoin")
+expandMiterLimit = _field("expandMiterLimit")
+expandCap = _field("expandCap")
+expandEpsilon = _field("expandEpsilon")
+
+
+# segments:
+
+
+def _right(*vs: Vector) -> Vector:
+    """What's to the right of the first of some vectors that has a direction."""
+    v = next((v for v in vs if norm(v) > 1e-12), V2(0, 0))
+    return -signorm(perp(v))
+
+
+def offsetSegment(epsilon: float, r: float, segment: Segment) -> Located[Trail]:
+    """
+    offsetSegment :: RealFloat n => n -> n -> Segment Closed V2 n -> Located (Trail V2 n)
+    -- how far off it may be (in terms of the distance), the distance, and
+    --  what starts at the origin
+    """
+    start, pieces = _offset(epsilon, r, 24, segment)
+    return at(trailFromSegments(pieces), P(start))
+
+
+case def _offset:
+    type(epsilon: float, r: float, tries: int, segment: Segment) -> (Vector; T.List[Segment])
+    case(_, r, _, Linear(v) as segment) = (_right(v) * r, [segment])
+    case(epsilon, r, tries, Cubic(a, b, c) as segment):
+        start, end = _right(a, b, c) * r, _right(c - b, c - a, c) * r
+        halves = splitAtParam(segment, 0.5)
+        offset = c + end - start
+        single = _factor(r, radiusOfCurvature(segment, 0.5)) |> f => bezier3(a * f, (b - c) * f + offset, offset)
+
+        def far(t: float) -> float:
+            _, after = splitAtParam(segment, t)
+            wanted = atParam(segment, t) + _right(*after) * r
+            return distance(atParam(single, t) + start, wanted)
+
+        if not tries or all(far(t) < epsilon * abs(r) for t in (0.25, 0.5, 0.75)):
+            return (start, [single])
+        return (start, [piece for half in halves for piece in _offset(epsilon, r, tries - 1, half)[1]])
+
+
+case def _factor:
+    """How much longer a curve is at a distance from it."""
+    type(r: float, radius: PosInf[float]) -> float
+    case(r, PosFinite(radius) if radius) = 1 + r / radius
+    case(_, _) = 1
+
+
+# trails:
+
+
+def _joined(join: LineJoin, limit: float, r: float, corner: Point, p: Point, q: Point) -> T.List[Segment]:
+    """From p to q, which are both at a distance of r from the corner."""
+    before, after = p.unP - corner.unP, q.unP - corner.unP
+    # (when it goes straight back, both sides are outside)
+    outside = cross2(before, after) / r > -1e-9 * abs(r)
+    match join:
+        case LineJoinRound() if outside:
+            return _arc(r, corner, p, q)
+        case LineJoinMiter() if outside:
+            # the lines through p and q, which are perpendicular to those from the corner, meet there
+            middle = before + after
+            tip = corner.unP + middle * (2 * r * r / (middle.x * middle.x + middle.y * middle.y or 1))
+            return (
+                [straight(tip - p.unP), straight(q.unP - tip)]
+                if norm(middle) > 1e-9 * abs(r) and distance(tip, q.unP) <= abs(limit * r)
+                else [straight(q.unP - p.unP)]
+            )
+        case _:
+            return [straight(q.unP - p.unP)]
+
+
+def _arc(r: float, center: Point, p: Point, q: Point) -> T.List[Segment]:
+    """Around a point, counterclockwise if r is positive."""
+    start, end = dirBetween(center, p), dirBetween(center, q)
+    sweep = (
+        normalizeAngle(_get_theta(end) - _get_theta(start))
+        if r > 0
+        else -normalizeAngle(_get_theta(start) - _get_theta(end))
+    )
+    return list(scale(abs(r), arcT(start, sweep)).segments)
+
+
+def _offset_trail(join: LineJoin, limit: float, epsilon: float, r: float, trail: Located[Trail]) -> Located[Trail]:
+    segments = trailLocSegments(trail)
+    if not segments:
+        return trail
+    loop = isLoop(trail)
+    parts = [
+        (x.loc, x.loc.unP + start, pieces) for x in segments for start, pieces in [_offset(epsilon, r, 24, x.unLoc)]
+    ]
+    _, first, _ = parts[0]
+
+    def connected(part: (Point; Vector; T.List[Segment]), after: (Point; Vector; T.List[Segment])) -> T.List[Segment]:
+        _, start, pieces = part
+        corner, target, _ = after
+        end = start + sum((atEnd(piece) for piece in pieces), V2(0, 0))
+        return pieces + (
+            _joined(join, limit, r, corner, P(end), P(target)) if distance(end, target) > epsilon * 1e-3 else []
+        )
+
+    followers = [*parts[1:], parts[0]] if loop else parts[1:]
+    line = trailFromSegments(flatten([
+        *starmap(connected, zip(parts, followers)), *([] if loop else [parts[-1][2]])
+    ]))
+    return at(glueTrail(line) if loop else line, P(first))
+
+
+def offsetTrail(r: float, trail: T.Any) -> Located[Trail] =
+    """
+    offsetTrail :: RealFloat n => n -> Located (Trail V2 n) -> Located (Trail V2 n)
+    """
+    offsetTrail_(OffsetOpts(), r, trail)
+
+
+def offsetTrail_(opts: OffsetOpts, r: float, trail: T.Any) -> Located[Trail] =
+    """
+    offsetTrail' :: RealFloat n => OffsetOpts n -> n -> Located (Trail V2 n) -> Located (Trail V2 n)
+    """
+    _offset_trail(*opts, r, toLocTrail(trail))
+
+
+def offsetPath(r: float, path: T.Any) -> Path =
+    """
+    offsetPath :: RealFloat n => n -> Path V2 n -> Path V2 n
+    """
+    offsetPath_(OffsetOpts(), r, path)
+
+
+def offsetPath_(opts: OffsetOpts, r: float, path: T.Any) -> Path =
+    """
+    offsetPath' :: RealFloat n => OffsetOpts n -> n -> Path V2 n -> Path V2 n
+    """
+    Path(tuple(offsetTrail_(opts, r, trail) for trail in toPath(path).trails))
+
+
+# outlines:
+
+
+case def _cap:
+    """From p to q, around the end of a line."""
+    type(cap: LineCap, r: float, end: Point, p: Point, q: Point) -> T.List[Segment]
+    case(LineCapButt(), _, _, p, q) = [straight(q.unP - p.unP)]
+    case(LineCapRound(), r, end, p, q) = _arc(r, end, p, q)
+    case(_, _, end, p, q):
+        beyond = perp(p.unP - end.unP)
+        return [straight(beyond), straight(q.unP - p.unP), straight(-beyond)]
+
+
+def expandTrail(r: float, trail: T.Any) -> Path =
+    """
+    expandTrail :: RealFloat n => n -> Located (Trail V2 n) -> Path V2 n
+    -- everything that's as close as that, if it's filled with Winding
+    """
+    expandTrail_(ExpandOpts(), r, trail)
+
+
+def expandTrail_(opts: ExpandOpts, r: float, trail: T.Any) -> Path:
+    """
+    expandTrail' :: RealFloat n => ExpandOpts n -> n -> Located (Trail V2 n) -> Path V2 n
+    """
+    assert r >= 0, "expandTrail_: a negative distance"
+    located = toLocTrail(trail)
+    sides = [
+        _offset_trail(opts.expandJoin, opts.expandMiterLimit, opts.expandEpsilon, side, located) for side in (r, -r)
+    ]
+    right, left = sides
+    if isLoop(located):
+        return Path((right, reverseDomain(left)))
+    outline = [
+        *_cap(opts.expandCap, r, atStart(located), atStart(left), atStart(right)),
+        *right.unLoc.segments,
+        *_cap(opts.expandCap, r, atEnd(located), atEnd(right), atEnd(left)),
+        *reverseDomain(left).unLoc.segments,
+    ]
+    return toPath(at(glueTrail(trailFromSegments(outline)), atStart(left)))
+
+
+def expandPath(r: float, path: T.Any) -> Path =
+    """
+    expandPath :: RealFloat n => n -> Path V2 n -> Path V2 n
+    """
+    expandPath_(ExpandOpts(), r, path)
+
+
+def expandPath_(opts: ExpandOpts, r: float, path: T.Any) -> Path =
+    """
+    expandPath' :: RealFloat n => ExpandOpts n -> n -> Path V2 n -> Path V2 n
+    """
+    Path(tuple(x for trail in toPath(path).trails for x in expandTrail_(opts, r, trail).trails))
+
+
+__all__ = [
+    "offsetSegment",
+    "OffsetOpts",
+    "offsetJoin",
+    "offsetMiterLimit",
+    "offsetEpsilon",
+    "offsetTrail",
+    "offsetTrail_",
+    "offsetPath",
+    "offsetPath_",
+    "ExpandOpts",
+    "expandJoin",
+    "expandMiterLimit",
+    "expandCap",
+    "expandEpsilon",
+    "expandTrail",
+    "expandTrail_",
+    "expandPath",
+    "expandPath_",
+]

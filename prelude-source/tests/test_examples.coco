@@ -2,6 +2,7 @@
 
 import io
 import os
+import re
 import typing as T
 
 import pytest
@@ -12,7 +13,7 @@ from prelude.base.do_notation import do
 from prelude.base.io import unIO
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.examples import bank, board, chat, checks, jobs, language, library, links, site, todo
+from prelude.examples import bank, board, chat, checks, drawing, jobs, language, library, links, site, todo
 from prelude.examples.report import main as report_main
 from prelude.Data.Time import fromGregorian
 from prelude.Database.Persist.Sqlite import runSqlite
@@ -255,3 +256,16 @@ def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert said("books")[1] == "Emma (Jane Austen), lent 1 times"
     long_ago = unIO(runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31))))
     assert (long_ago, said("late")) == (Right(()), ["Bob: Emma, due 2020-01-31"])
+
+
+def test_drawing(tmp_path: T.Any) -> None:
+    def drawn(name: str) -> str:
+        path = tmp_path / f"{name}.svg"
+        unIO(withArgs(["-o", str(path), "-w", "300", "-S", name], drawing.main))
+        return path.read_text()
+
+    # 11 nodes, each of which but the first has an arrow to it (a shaft, a head, and their joint)
+    tree = drawn("tree")
+    assert tree.count("<text") == 11 and tree.count("<path") == 11 + 10 * 3 and ">5 2 8 1 9 3<" in tree
+    # 3 sides, whose lines are divided into 4, 4 times
+    assert len(re.findall(" [lhv] ", drawn("snowflake"))) + 1 == 3 * 4**4

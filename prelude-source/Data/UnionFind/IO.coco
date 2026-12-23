@@ -1,0 +1,141 @@
+"""
+Data.UnionFind.IO (the union-find package): Tarjan's sets of points, which
+can be joined, and asked if they've been joined. Each set has a descriptor.
+
+    @do
+    async def example() -> IO[bool]:
+        a = await fresh("a")
+        b = await fresh("b")
+        await union(a, b)
+        return await equivalent(a, b)       # True
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+
+
+union _Link:
+    """What a point is: one with a descriptor, for its whole set, or another way to refer to one."""
+    data _Info(weight: int, descriptor: T.Any)
+    data _Joined(to: T.Any)
+
+
+data Point[A](link: IORef[T.Any]):
+    """
+    data Point a
+    -- an element of a set whose descriptor is an a
+    """
+
+    def __repr__(self) -> str = "<Point>"
+
+
+def fresh[A](x: A) -> IO[Point[A]] =
+    """
+    fresh :: a -> IO (Point a)
+    -- a new point, in a set of its own
+    """
+    newIORef(_Info(1, x)) |> fmap$(Point)
+
+
+@do
+async def \repr[A](point: Point[A]) -> IO[Point[A]]:
+    """
+    repr :: Point a -> IO (Point a)
+    -- the same point for everything that's in the set. Points on the way to it
+    --  are changed to go there directly.
+    """
+    link = await readIORef(point.link)
+    match link:
+        case _Joined(to):
+            found = await \repr(to)
+            await writeIORef(point.link, _Joined(found))
+            return pure(found)
+        case _:
+            return pure(point)
+
+
+@do
+async def descriptor[A](point: Point[A]) -> IO[A]:
+    """
+    descriptor :: Point a -> IO a
+    -- of the set that the point is in
+    """
+    return pure((await readIORef((await \repr(point)).link)).descriptor)
+
+
+def setDescriptor[A](point: Point[A], x: A) -> IO[Unit] =
+    """
+    setDescriptor :: Point a -> a -> IO ()
+    """
+    modifyDescriptor(point, const(x))
+
+
+@do
+async def modifyDescriptor[A](point: Point[A], func: A -> A) -> IO[Unit]:
+    """
+    modifyDescriptor :: Point a -> (a -> a) -> IO ()
+    """
+    link = (await \repr(point)).link
+    return modifyIORef(link, info => _Info(info.weight, func(info.descriptor)))
+
+
+def union[A](p1: Point[A], p2: Point[A]) -> IO[Unit] =
+    """
+    union :: Point a -> Point a -> IO ()
+    -- joins the sets that two points are in, with the second one's descriptor
+    """
+    union_(p1, p2, (_, x) => IO.__pure__(x))
+
+
+@do
+async def union_[A](p1: Point[A], p2: Point[A], func: (A, A) -> IO[A]) -> IO[Unit]:
+    """
+    union' :: Point a -> Point a -> (a -> a -> IO a) -> IO ()
+    -- with a function that makes the new descriptor, if they were apart
+    """
+    a = await \repr(p1)
+    b = await \repr(p2)
+    if a == b:
+        return pure(())
+    else:
+        x = await readIORef(a.link)
+        y = await readIORef(b.link)
+        info = _Info(x.weight + y.weight, await func(x.descriptor, y.descriptor))
+        larger, smaller = (a, b) if x.weight >= y.weight else (b, a)
+        await writeIORef(smaller.link, _Joined(larger))
+        return writeIORef(larger.link, info)
+
+
+def equivalent(p1: Point[T.Any], p2: Point[T.Any]) -> IO[bool] =
+    """
+    equivalent :: Point a -> Point a -> IO Bool
+    -- if they're in the same set
+    """
+    liftA2((==), \repr(p1), \repr(p2))
+
+
+def redundant(point: Point[T.Any]) -> IO[bool] =
+    """
+    redundant :: Point a -> IO Bool
+    -- if another point is the one that represents its set
+    """
+    readIORef(point.link) |> fmap$(link => link `isinstance` _Joined)
+
+
+__all__ = [
+    "Point",
+    "fresh",
+    "repr",
+    "union",
+    "union_",
+    "equivalent",
+    "redundant",
+    "descriptor",
+    "setDescriptor",
+    "modifyDescriptor",
+]

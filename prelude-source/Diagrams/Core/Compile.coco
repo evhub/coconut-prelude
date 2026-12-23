@@ -1,0 +1,84 @@
+"""
+Diagrams.Core.Compile (the diagrams-core package): from a diagram to a tree
+of what's to be drawn, for backends.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Tree import Node
+from prelude.Data.Tree.DUAL import _folded
+from prelude.Diagrams.Core.Envelope import size
+from prelude.Diagrams.Core.Style import unmeasureAttrs
+from prelude.Diagrams.Core.Transform import Transformation, avgScale, transform
+from prelude.Diagrams.Core.Types import (
+    Backend,
+    DelayedLeaf,
+    DownAnnots,
+    QDiagram,
+    RAnnot,
+    REmpty,
+    RPrim,
+    RStyle,
+    RTree,
+    _down,
+)
+
+
+_nothing_there: RTree = Node(REmpty(), [])
+
+
+def _drawn(globalUnit: float, normalUnit: float, d: QDiagram) -> RTree:
+    """The primitives of a diagram, transformed, and with styles only in units of the output."""
+
+    case def drawn_leaf:
+        type(done: DownAnnots, x: T.Any) -> RTree
+        case(done, DelayedLeaf(make)) = Node(
+            REmpty(), [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit))]
+        )
+        case(done, prim) = Node(RPrim(transform(_down(done).transformation, prim)), [])
+
+    def styled(above: DownAnnots, own: DownAnnots, tree: RTree) -> RTree:
+        if not own.style.attributes:
+            return tree
+        style = own.style.__transform__(_down(above).transformation)
+        return Node(RStyle(unmeasureAttrs(globalUnit, normalUnit, style)), [tree])
+
+    return fromMaybe(_nothing_there, _folded(
+        drawn_leaf,
+        _nothing_there,
+        trees => Node(REmpty(), list(trees)),
+        styled,
+        (_, annotation, tree) => Node(RAnnot(annotation), [tree]),
+        d.tree,
+    ))
+
+
+def toRTree(globalToOutput: Transformation, d: QDiagram) -> RTree =
+    """
+    toRTree :: Transformation v n -> QDiagram b v n m -> RTree b v n Annotation
+    -- where d has already been transformed from its own units to the output's
+    """
+    _drawn(avgScale(globalToOutput), _math.sqrt(dims.x * dims.y), d) where:
+        dims = size(d)
+
+
+def renderDiaT(backend: Backend, options: T.Any, d: QDiagram) -> (Transformation; T.Any):
+    """
+    renderDiaT :: Backend b v n => b -> Options b v n -> QDiagram b v n m -> (Transformation v n, Result b v n)
+    -- along with how it was transformed, to find what's at some place in the output
+    """
+    adjusted, t, d2 = backend.__adjustDia__(options, d)
+    return (t, backend.__renderRTree__(adjusted, toRTree(t, d2)))
+
+
+def renderDia(backend: Backend, options: T.Any, d: QDiagram) -> T.Any =
+    """
+    renderDia :: Backend b v n => b -> Options b v n -> QDiagram b v n m -> Result b v n
+    """
+    renderDiaT(backend, options, d)[1]
+
+
+__all__ = ["toRTree", "renderDiaT", "renderDia"]

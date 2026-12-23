@@ -1,0 +1,106 @@
+"""
+Diagrams.CubicSpline (the diagrams-lib package): smooth curves through
+points, or close to them.
+
+    cubicSpline(True, regPoly(5, 1))
+"""
+
+import typing as T
+
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Segment import FCubic, FixedSegment, bezier3
+from prelude.Diagrams.Solve.Tridiagonal import solveCyclicTriDiagonal, solveTriDiagonal
+from prelude.Diagrams.Trail import glueTrail, toPoints, trailFromSegments, unfixTrail
+from prelude.Diagrams.TrailLike import trailLike
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+type BSpline = Point[]
+
+
+def cubicSpline(closed: bool, points: T.Any) -> QDiagram:
+    """
+    cubicSpline :: TrailLike t => Bool -> [Point v n] -> t
+    -- a curve through all of the points (or a trail's vertices), whose
+    --  curvature doesn't jump
+    """
+    ps = [p.unP for p in toPoints(points)]
+    slopes = (
+        zip(*(_slopes(closed, xs) for xs in zip(*ps)))
+        |> starmap$(V2)
+        |> list
+    )
+    around = (xs) => [*xs, *xs[:1]] if closed else xs
+    line = trailFromSegments(
+        bezier3(d0 * (1 / 3), p1 - p0 - d1 * (1 / 3), p1 - p0)
+        for (p0, d0), (p1, d1) in windowsof(2, zip(around(ps), around(slopes)))
+    )
+    return trailLike(at(glueTrail(line) if closed else line, P(ps[0]) if ps else origin))
+
+
+case def _slopes:
+    """How fast one coordinate changes at each point."""
+    type(closed: bool, xs: T.Tuple[float, ...]) -> float[]
+    # (with two points, there's no direction that a closed curve could go in)
+    case(closed, xs if len(xs) < 2 or closed and len(xs) == 2) = [0.0] * len(xs)
+    case(True, xs) = solveCyclicTriDiagonal(
+        [1] * (len(xs) - 1),
+        [4] * len(xs),
+        [1] * (len(xs) - 1),
+        [3 * (after - before) for after, before in zip((*xs[1:], xs[0]), (xs[-1], *xs[:-1]))],
+        1,
+        1,
+    )
+    case(_, xs) = solveTriDiagonal(
+        [1] * (len(xs) - 1),
+        [2, *[4] * (len(xs) - 2), 2],
+        [1] * (len(xs) - 1),
+        [3 * (after - before) for after, before in zip((*xs[1:], xs[-1]), (xs[0], *xs[:-1]))],
+    )
+
+
+# B-splines, with the algorithm of Boehm:
+
+
+type _Blossom = (Point; float[])
+
+
+def _combined(k: int, before: _Blossom, after: _Blossom) -> _Blossom:
+    """
+    The value of a cubic's blossom (a function of three knots) where one of
+    the knots is changed, from its values for a, b, c and for b, c, d.
+    """
+    p1, knots1 = before
+    p2, knots2 = after
+    knot = knots2[k]
+    share = (knot - knots1[0]) / (knots2[-1] - knots1[0])
+    return (P(p1.unP * (1 - share) + p2.unP * share), sorted((knot, *knots1[1:])))
+
+
+def bsplineToBeziers(controls: BSpline) -> T.List[FixedSegment]:
+    """
+    bsplineToBeziers :: BSpline v n -> [FixedSegment v n]
+    """
+    extended = (xs) => [*xs[:1], *xs[:1], *xs, *xs[-1:], *xs[-1:]]
+    knots = [i / (len(controls) + 1) for i in range(len(controls) + 2)]
+    placed = zip(extended(controls), windowsof(3, extended(knots)))
+    inner = [(_combined(0, p, q), _combined(1, p, q)) for p, q in windowsof(2, placed)]
+    ends = [_combined(0, before[1], after[0]) for before, after in windowsof(2, inner)]
+    return [
+        FCubic(start[0], first[0], second[0], end[0])
+        for (first, second), (start, end) in zip(inner[1:], windowsof(2, ends))
+    ]
+
+
+def bspline(controls: BSpline) -> QDiagram =
+    """
+    bspline :: TrailLike t => BSpline v n -> t
+    -- a curve from the first point to the last one, which the others pull at
+    """
+    trailLike(unfixTrail(bsplineToBeziers(controls)))
+
+
+__all__ = ["cubicSpline", "BSpline", "bsplineToBeziers", "bspline"]

@@ -1,0 +1,115 @@
+"""
+Data.UnionFind.IntMap (the union-find package): sets of points that can be
+joined, without mutation. Each change gives another PointSupply:
+
+    supply, (a, b, c) = freshes(newPointSupply(), "abc")
+    joined = union(supply, a, b)
+    equivalent(joined, a, b)            # True
+    equivalent(supply, a, b)            # False
+"""
+
+import typing as T
+
+import prelude.base.inttree as _inttree
+
+
+union _Link:
+    data _Info(rank: int, descriptor: T.Any)
+    data _Joined(to: int)
+
+
+data Point[A](number: int):
+    """
+    newtype Point a
+    """
+
+
+data PointSupply[A](next: int, links: T.Any):
+    """
+    data PointSupply a
+    -- some points, and which of them have been joined
+    """
+
+    def __repr__(self) -> str = f"<PointSupply of {self.next}>"
+
+
+def newPointSupply() -> PointSupply[T.Any] =
+    """
+    newPointSupply :: PointSupply a
+    """
+    PointSupply(0, None)
+
+
+def fresh[A](supply: PointSupply[A], x: A) -> (PointSupply[A]; Point[A]) =
+    """
+    fresh :: PointSupply a -> a -> (PointSupply a, Point a)
+    -- with another point, which has a descriptor
+    """
+    (
+        PointSupply(supply.next + 1, _inttree.insert(supply.next, _Info(0, x), supply.links)),
+        Point(supply.next),
+    )
+
+
+def freshes[A](supply: PointSupply[A], xs: A$[]) -> (PointSupply[A]; T.List[Point[A]]):
+    """
+    -- with a point for each of these (an addition of the prelude)
+    """
+    supplies = scan((so_far, x) => fresh(so_far, x)[0], xs, supply) |> list
+    return (supplies[-1], [Point(before.next) for before in supplies[:-1]])
+
+
+def _find(supply: PointSupply[T.Any], number: int) -> (int; _Info) =
+    match _inttree.lookup(number, supply.links):
+        case _Joined(to) = _find(supply, to)
+        case info = (number, info)
+
+
+def \repr[A](supply: PointSupply[A], point: Point[A]) -> Point[A] =
+    """
+    repr :: PointSupply a -> Point a -> Point a
+    -- the same point for everything that's in the set
+    """
+    Point(_find(supply, point.number)[0])
+
+
+def descriptor[A](supply: PointSupply[A], point: Point[A]) -> A =
+    """
+    descriptor :: PointSupply a -> Point a -> a
+    """
+    _find(supply, point.number)[1].descriptor
+
+
+def equivalent[A](supply: PointSupply[A], p1: Point[A], p2: Point[A]) -> bool =
+    """
+    equivalent :: PointSupply a -> Point a -> Point a -> Bool
+    """
+    \repr(supply, p1) == \repr(supply, p2)
+
+
+def union[A](supply: PointSupply[A], p1: Point[A], p2: Point[A]) -> PointSupply[A]:
+    """
+    union :: PointSupply a -> Point a -> Point a -> PointSupply a
+    -- with their sets joined, and the second one's descriptor
+    """
+    a, x = _find(supply, p1.number)
+    b, y = _find(supply, p2.number)
+    if a == b:
+        return supply
+    smaller, larger = (b, a) if x.rank > y.rank else (a, b)
+    info = _Info(max(x.rank, y.rank) + (x.rank == y.rank), y.descriptor)
+    links = _inttree.insert(larger, info, _inttree.insert(smaller, _Joined(larger), supply.links))
+    return PointSupply(supply.next, links)
+
+
+__all__ = [
+    "PointSupply",
+    "Point",
+    "newPointSupply",
+    "fresh",
+    "freshes",
+    "repr",
+    "descriptor",
+    "union",
+    "equivalent",
+]

@@ -1,0 +1,47 @@
+"""
+Diagrams.Solve.Tridiagonal (the diagrams-solve package): equations whose
+matrix has numbers only on its diagonal and next to it, solved in linear time.
+"""
+
+
+def solveTriDiagonal(below: float[], diagonal: float[], above: float[], right: float[]) -> float[]:
+    """
+    solveTriDiagonal :: (Fractional a, Ord a) => [a] -> [a] -> [a] -> [a] -> [a]
+    -- below and above have one number less than the others
+    """
+    if not diagonal:
+        return []
+
+    def eliminated(row: (float; float), rest: (float; float; float; float)) -> (float; float):
+        c, d = row
+        lower, middle, upper, target = rest
+        pivot = middle - lower * c
+        return (upper / pivot, (target - lower * d) / pivot)
+
+    first = (above[0] / diagonal[0] if above else 0.0, right[0] / diagonal[0])
+    rows = zip(below, diagonal[1:], [*above[1:], 0.0], right[1:])
+    (*before, (_, last)) = scan(eliminated, rows, first)
+    return (
+        scan((x, row) => row[1] - row[0] * x, reversed(before), last)
+        |> list
+        |> .[::-1]
+    )
+
+
+def solveCyclicTriDiagonal(
+    below: float[], diagonal: float[], above: float[], right: float[], bottomLeft: float, topRight: float
+) -> float[]:
+    """
+    solveCyclicTriDiagonal :: (Fractional a, Ord a) => [a] -> [a] -> [a] -> [a] -> a -> a -> [a]
+    -- which also has numbers in the matrix's other two corners. There have to
+    --  be at least three equations.
+    """
+    gamma = -diagonal[0]
+    changed = [diagonal[0] - gamma, *diagonal[1:-1], diagonal[-1] - bottomLeft * topRight / gamma]
+    xs = solveTriDiagonal(below, changed, above, right)
+    zs = solveTriDiagonal(below, changed, above, [gamma, *[0.0] * (len(diagonal) - 2), bottomLeft])
+    factor = (xs[0] + topRight * xs[-1] / gamma) / (1 + zs[0] + topRight * zs[-1] / gamma)
+    return [x - factor * z for x, z in zip(xs, zs)]
+
+
+__all__ = ["solveTriDiagonal", "solveCyclicTriDiagonal"]

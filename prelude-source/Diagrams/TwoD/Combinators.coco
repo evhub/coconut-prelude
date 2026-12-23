@@ -1,0 +1,248 @@
+"""
+Diagrams.TwoD.Combinators (the diagrams-lib package): diagrams in rows and
+columns.
+
+    circle(1) ||| square(2) === triangle(1)
+    vsep(0.5, [hsep(0.1, map(circle, [1, 2])), square(3)]) |> bgFrame$(1, lightblue)
+
+As with all of Coconut's custom operators, ||| and === go from left to right,
+so rows inside of columns need parentheses.
+"""
+
+from prelude.base.classes import mempty
+from prelude.Data.Colour import AlphaColour, Colour
+from prelude.Diagrams.Attributes import lwO
+from prelude.Diagrams.BoundingBox import boundingBox, boxFit
+from prelude.Diagrams.Combinators import (
+    CatOpts,
+    beside,
+    cat_,
+    extrudeEnvelope,
+    frame,
+    intrudeEnvelope,
+    phantom,
+    strut,
+    withEnvelope,
+)
+from prelude.Diagrams.Core.Envelope import getEnvelope
+from prelude.Diagrams.Core.Transform import Vector, translate
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Query import value
+from prelude.Diagrams.Segment import FLinear
+from prelude.Diagrams.TwoD.Attributes import fc
+from prelude.Diagrams.TwoD.Shapes import rect
+from prelude.Diagrams.TwoD.Transform import scaleX, scaleY
+from prelude.Diagrams.TwoD.Vector import unit_Y, unitX
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+import typing as T
+
+
+operator |||
+operator ===
+
+
+def (x: T.Any) ||| (y: T.Any) -> T.Any =
+    """
+    (|||) :: (Juxtaposable a, Semigroup a) => a -> a -> a
+    -- y to the right of x
+    """
+    beside(unitX, x, y)
+
+
+def (x: T.Any) === (y: T.Any) -> T.Any =
+    """
+    (===) :: (Juxtaposable a, Semigroup a) => a -> a -> a
+    -- y below x
+    """
+    beside(unit_Y, x, y)
+
+
+def hcat[A](xs: A$[]) -> A =
+    """
+    hcat :: (HasOrigin a, Juxtaposable a, Monoid a) => [a] -> a
+    -- in a row, from left to right
+    """
+    cat_(unitX, CatOpts(), xs)
+
+
+def hcat_[A](opts: CatOpts, xs: A$[]) -> A =
+    """
+    hcat' :: (HasOrigin a, Juxtaposable a, Monoid a) => CatOpts n -> [a] -> a
+    """
+    cat_(unitX, opts, xs)
+
+
+def hsep[A](s: float, xs: A$[]) -> A =
+    """
+    hsep :: (HasOrigin a, Juxtaposable a, Monoid a) => n -> [a] -> a
+    -- with s between them
+    """
+    cat_(unitX, CatOpts(sep=s), xs)
+
+
+def vcat[A](xs: A$[]) -> A =
+    """
+    vcat :: (HasOrigin a, Juxtaposable a, Monoid a) => [a] -> a
+    -- in a column, from top to bottom
+    """
+    cat_(unit_Y, CatOpts(), xs)
+
+
+def vcat_[A](opts: CatOpts, xs: A$[]) -> A =
+    """
+    vcat' :: (HasOrigin a, Juxtaposable a, Monoid a) => CatOpts n -> [a] -> a
+    """
+    cat_(unit_Y, opts, xs)
+
+
+def vsep[A](s: float, xs: A$[]) -> A =
+    """
+    vsep :: (HasOrigin a, Juxtaposable a, Monoid a) => n -> [a] -> a
+    """
+    cat_(unit_Y, CatOpts(sep=s), xs)
+
+
+def strutR2(v: Vector) -> QDiagram =
+    """
+    strutR2 :: V2 n -> QDiagram b V2 n m
+    -- a strut that also has a trace
+    """
+    phantom(FLinear(P(v * 0.5), P(v * -0.5)))
+
+
+def strutX(d: float) -> QDiagram =
+    """
+    strutX :: n -> QDiagram b v n m
+    -- an empty diagram that's d wide
+    """
+    strut(V2(d, 0))
+
+
+def strutY(d: float) -> QDiagram =
+    """
+    strutY :: n -> QDiagram b v n m
+    -- an empty diagram that's d high
+    """
+    strut(V2(0, d))
+
+
+def padX(s: float, d: QDiagram) -> QDiagram =
+    """
+    padX :: n -> QDiagram b v n m -> QDiagram b v n m
+    """
+    withEnvelope(scaleX(s, getEnvelope(d)), d)
+
+
+def padY(s: float, d: QDiagram) -> QDiagram =
+    """
+    padY :: n -> QDiagram b v n m -> QDiagram b v n m
+    """
+    withEnvelope(scaleY(s, getEnvelope(d)), d)
+
+
+def _extruded(v: Vector, s: float, d: QDiagram) -> QDiagram =
+    extrudeEnvelope(v * s, d) if s >= 0 else intrudeEnvelope(v * -s, d)
+
+
+def extrudeLeft(s: float, d: QDiagram) -> QDiagram =
+    """
+    extrudeLeft :: n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    -- makes a diagram take up s more room to its left, or less
+    """
+    _extruded(V2(-1, 0), s, d)
+
+
+def extrudeRight(s: float, d: QDiagram) -> QDiagram =
+    """
+    extrudeRight :: n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    """
+    _extruded(V2(1, 0), s, d)
+
+
+def extrudeBottom(s: float, d: QDiagram) -> QDiagram =
+    """
+    extrudeBottom :: n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    """
+    _extruded(V2(0, -1), s, d)
+
+
+def extrudeTop(s: float, d: QDiagram) -> QDiagram =
+    """
+    extrudeTop :: n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    """
+    _extruded(V2(0, 1), s, d)
+
+
+def rectEnvelope(p: Point, v: Vector, d: QDiagram) -> QDiagram =
+    """
+    rectEnvelope :: Point V2 n -> V2 n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    -- with a rectangle for an envelope: its lower left corner, and its size
+    """
+    withEnvelope(translate(p.unP + v * 0.5, getEnvelope(rect(v.x, v.y))), d)
+
+
+#: crop :: Point V2 n -> V2 n -> QDiagram b V2 n m -> QDiagram b V2 n m
+#: -- when it's for a whole picture, what's outside isn't seen
+crop = rectEnvelope
+
+
+def boundingRect(x: T.Any) -> QDiagram =
+    """
+    boundingRect :: (Enveloped a, TrailLike t) => a -> t
+    -- a rectangle around something
+    """
+    boxFit(boundingBox(x), rect(1, 1))
+
+
+def bg(c: Colour | AlphaColour, d: QDiagram) -> QDiagram =
+    """
+    bg :: Colour Double -> QDiagram b V2 n q -> QDiagram b V2 n q
+    -- a diagram on a background
+    """
+    d.__mappend__(
+        boundingRect(d)
+        |> lwO$(0)
+        |> fc$(c)
+        |> value$(mempty)
+    )
+
+
+def bgFrame(s: float, c: Colour | AlphaColour, d: QDiagram) -> QDiagram =
+    """
+    bgFrame :: n -> Colour Double -> QDiagram b V2 n q -> QDiagram b V2 n q
+    -- on a background that's s larger on every side
+    """
+    d.__mappend__(
+        boundingRect(frame(s, d))
+        |> lwO$(0)
+        |> fc$(c)
+        |> value$(mempty)
+    )
+
+
+__all__ = [
+    (|||).__name__,
+    (===).__name__,
+    "hcat",
+    "hcat_",
+    "hsep",
+    "vcat",
+    "vcat_",
+    "vsep",
+    "strutR2",
+    "strutX",
+    "strutY",
+    "padX",
+    "padY",
+    "extrudeLeft",
+    "extrudeRight",
+    "extrudeBottom",
+    "extrudeTop",
+    "rectEnvelope",
+    "crop",
+    "boundingRect",
+    "bg",
+    "bgFrame",
+]

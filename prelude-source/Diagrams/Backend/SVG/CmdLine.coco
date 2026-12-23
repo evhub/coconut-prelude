@@ -1,0 +1,76 @@
+"""
+Diagrams.Backend.SVG.CmdLine (the diagrams-svg package): programs that write
+diagrams as SVG files.
+
+    if __name__ == "__main__":
+        circle(1) |> mainWith |> unsafePerformIO
+
+is then run with "-o circle.svg -w 400". See Diagrams.Backend.CmdLine for
+programs with arguments.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.io import IO, putStrLn
+from prelude.base.operators import operator <>
+from prelude.base.types import Unit
+from prelude.Control.Lens.Tuple import _1
+from prelude.Data.Active import Active
+from prelude.Diagrams.Backend.CmdLine import DiagramOpts, diagramOpts, mainWithRender, output
+from prelude.Diagrams.Backend.SVG import B, SVG, renderPretty, renderSVG
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Size import mkSizeSpec2D
+from prelude.Options.Applicative import help as help_, long, short, switch
+from prelude.System.FilePath import takeExtension
+
+
+def _render(opts: (DiagramOpts; bool), d: QDiagram) -> IO[Unit]:
+    options, pretty = opts
+    path = options.output
+    if not path:
+        return putStrLn("No output file given.")
+    if takeExtension(path) != ".svg":
+        return putStrLn(f"Unknown file type: {takeExtension(path)[1:]}")
+    draw = renderPretty if pretty else renderSVG
+    return draw(path, mkSizeSpec2D(options.width, options.height), d)
+
+
+def mainWith(d: T.Any) -> IO[Unit] =
+    """
+    mainWith :: (Mainable d, Parseable (MainOpts d)) => d -> IO ()
+    -- for a diagram, several of them with names, an animation, an IO action
+    --  that makes one of these, or a function to one
+    """
+    mainWithRender(
+        liftA2((,), diagramOpts, switch(long("pretty") <> short("p") <> help_("Pretty print the SVG output"))),
+        _1 .. output,
+        _render,
+        d,
+    )
+
+
+def defaultMain(d: QDiagram) -> IO[Unit] =
+    """
+    defaultMain :: QDiagram SVG V2 n Any -> IO ()
+    """
+    mainWith(d)
+
+
+def multiMain(ds: T.Mapping[str, QDiagram] | (str; QDiagram)[]) -> IO[Unit] =
+    """
+    multiMain :: [(String, QDiagram SVG V2 n Any)] -> IO ()
+    -- with -S for the name of the one to draw, and -L to list them
+    """
+    mainWith(ds)
+
+
+def animMain(animation: Active[QDiagram]) -> IO[Unit] =
+    """
+    animMain :: Animation SVG V2 n -> IO ()
+    -- a file for each frame. (Haskell only has this for other backends.)
+    """
+    mainWith(animation)
+
+
+__all__ = ["mainWith", "defaultMain", "multiMain", "animMain", "SVG", "B"]

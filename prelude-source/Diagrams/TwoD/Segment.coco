@@ -1,0 +1,244 @@
+"""
+Diagrams.TwoD.Segment (the diagrams-lib package): where segments cross, and
+which of their points is closest to another one.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Located import Located, at
+from prelude.Diagrams.Segment import FCubic, FixedSegment, FLinear
+from prelude.Diagrams.Solve.Polynomial import cubForm
+from prelude.Diagrams.TwoD.Vector import cross2
+from prelude.Linear.Affine import P, Point
+
+
+_eps = 1e-8
+
+
+def _in_range(t: float) -> bool = -_eps < t < 1 + _eps
+
+
+def intersectPointsS(s1: FixedSegment, s2: FixedSegment) -> T.List[Point] =
+    """
+    intersectPointsS :: FixedSegment V2 n -> FixedSegment V2 n -> [P2 n]
+    """
+    intersectPointsS_(_eps, s1, s2)
+
+
+def intersectPointsS_(eps: float, s1: FixedSegment, s2: FixedSegment) -> T.List[Point] =
+    """
+    intersectPointsS' :: n -> FixedSegment V2 n -> FixedSegment V2 n -> [P2 n]
+    -- to within eps
+    """
+    [p for _, _, p in segmentSegment(eps, s1, s2)]
+
+
+case def segmentSegment:
+    """
+    segmentSegment :: n -> FixedSegment V2 n -> FixedSegment V2 n -> [(n, n, P2 n)]
+    -- where on each segment they cross, and that point; if they're on top of
+    --  each other, there's nothing
+    """
+    type(eps: float, s1: FixedSegment, s2: FixedSegment) -> T.List[(float; float; Point)]
+    case(eps, FLinear(p0, p1), s2) =
+        [(t, u, p) for t, u, p in lineSegment(eps, at(p1.unP - p0.unP, p0), s2) if _in_range(t)]
+    case(eps, s1, FLinear(p0, p1)) =
+        [(t, u, p) for u, t, p in lineSegment(eps, at(p1.unP - p0.unP, p0), s1) if _in_range(u)]
+    case(eps, s1, s2):
+        # those found from more than one pair of pieces are only wanted once
+        found = [hit for hit in map(_refined$(eps, s1, s2), _guesses(s1, s2, (0, 1), (0, 1))) if hit is not None]
+        return reduce(
+            (hits, hit) => hits if any(_apart(hit[2], p) < 10 * eps for _, _, p in hits) else [*hits, hit], found, []
+        )
+
+
+def _apart(p: Point, q: Point) -> float = _math.hypot(p.unP.x - q.unP.x, p.unP.y - q.unP.y)
+
+
+def _box(segment: FixedSegment) -> (float; float; float; float):
+    xs, ys = [p.unP.x for p in segment], [p.unP.y for p in segment]
+    return (min(xs), max(xs), min(ys), max(ys))
+
+
+case def _flat:
+    """If a segment is close to a straight line, along which it goes about evenly."""
+    type(segment: FixedSegment) -> bool
+    case(FCubic(P(a), P(b), P(c), P(d))) = (
+        max(
+            abs(a.x - 2 * b.x + c.x), abs(a.y - 2 * b.y + c.y), abs(b.x - 2 * c.x + d.x), abs(b.y - 2 * c.y + d.y)
+        ) <= 0.01 * _math.hypot(d.x - a.x, d.y - a.y) + 1e-12
+    )
+    case(_) = True
+
+
+def _guesses(
+    s1: FixedSegment, s2: FixedSegment, range1: (float; float), range2: (float; float)
+) -> T.List[(float; float)]:
+    """Places on two segments where pieces of them that are about straight might cross."""
+    left1, right1, bottom1, top1 = _box(s1)
+    left2, right2, bottom2, top2 = _box(s2)
+    if left1 > right2 or left2 > right1 or bottom1 > top2 or bottom2 > top1:
+        return []
+    mid1, mid2 = sum(range1) / 2, sum(range2) / 2
+    if not _flat(s1):
+        before, after = s1.__splitAtParam__(0.5)
+        return _guesses(before, s2, (range1[0], mid1), range2) + _guesses(after, s2, (mid1, range1[1]), range2)
+    if not _flat(s2):
+        before2, after2 = s2.__splitAtParam__(0.5)
+        return _guesses(s1, before2, range1, (range2[0], mid2)) + _guesses(s1, after2, range1, (mid2, range2[1]))
+    return [(mid1, mid2)]
+
+
+def _refined(
+    eps: float, s1: FixedSegment, s2: FixedSegment, guess: (float; float)
+) -> ((float; float; Point))? =
+    """Where two segments cross, found by Newton's method from a guess, if they do near there."""
+    (
+        (t, u, p) if _apart(p, s2.__atParam__(u)) <= eps and _in_range(t) and _in_range(u) else None
+    ) where:
+        t, u = _newton(eps, s1, s2, guess, 40)
+        p = s1.__atParam__(t)
+
+
+case def _newton:
+    type(eps: float, s1: FixedSegment, s2: FixedSegment, guess: (float; float), tries: int) -> (float; float)
+    case(_, _, _, guess, tries if tries == 0) = guess
+    case(eps, s1, s2, (t, u), tries):
+        off = s2.__atParam__(u).unP - s1.__atParam__(t).unP
+        along1, along2 = s1.__tangentAtParam__(t), s2.__tangentAtParam__(u)
+        det = cross2(along1, along2)
+        if det == 0 or max(abs(off.x), abs(off.y)) <= eps / 100:
+            return (t, u)
+        closer = (t + cross2(off, along2) / det, u + cross2(off, along1) / det)
+        return _newton(eps, s1, s2, closer, tries - 1) if all(-1 < x < 2 for x in closer) else (t, u)
+
+
+case def lineSegment:
+    """
+    lineSegment :: n -> Located (V2 n) -> FixedSegment V2 n -> [(n, n, P2 n)]
+    -- where a line crosses a segment: how many times its vector that is
+    --  along the line, where it is on the segment, and the point
+    """
+    type(eps: float, line: Located[Vector], segment: FixedSegment) -> T.List[(float; float; Point)]
+    case(_, Located(P(p), v), FLinear(P(q0), P(q1)) as segment):
+        w, off = q1 - q0, q0 - p
+        det = cross2(v, w)
+        if det == 0:
+            return []
+        t, u = cross2(off, w) / det, cross2(off, v) / det
+        return [(t, u, segment.__atParam__(u))] if _in_range(u) else []
+    case(_, Located(P(p), v), segment):
+        across = [cross2(v, q.unP - p) for q in segment]
+        a, b, c, d = across
+        square = v.x * v.x + v.y * v.y
+        places = [u for u in cubForm(d - 3 * c + 3 * b - a, 3 * a - 6 * b + 3 * c, 3 * (b - a), a) if _in_range(u)]
+        return [
+            (((q.unP.x - p.x) * v.x + (q.unP.y - p.y) * v.y) / square, u, q)
+            for u, q in ((u, segment.__atParam__(u)) for u in places)
+        ]
+
+
+# the closest points:
+
+
+def closestParam(segment: FixedSegment, p: Point) -> T.List[float] =
+    """
+    closestParam :: FixedSegment V2 n -> P2 n -> [n]
+    -- the places on a segment, other than the ends of a curve, that are
+    --  closer to p than those next to them, or further away
+    """
+    closestParam_(_eps, segment, p)
+
+
+case def closestParam_:
+    """
+    closestParam' :: n -> FixedSegment V2 n -> P2 n -> [n]
+    """
+    type(eps: float, segment: FixedSegment, p: Point) -> T.List[float]
+    case(_, FLinear(P(a), P(b)), P(p)):
+        v, w = b - a, p - a
+        return [max(0, min(1, (v.x * w.x + v.y * w.y) / (v.x * v.x + v.y * v.y)))]
+    case(eps, FCubic(P(p0), P(p1), P(p2), P(p3)), P(p)):
+        # the derivative of the square of the distance, whose coefficients start with the constant
+        curves = [
+            [a - o, 3 * (b - a), 3 * a - 6 * b + 3 * c, d - 3 * c + 3 * b - a]
+            for a, b, c, d, o in zip(p0, p1, p2, p3, p)
+        ]
+        products = [_times(curve, _derivative(curve)) for curve in curves]
+        return _roots(eps, [x + y for x, y in zip(*products)], 0, 1)
+
+
+def _derivative(poly: float[]) -> T.List[float] = [i * a for i, a in enumerate(poly)][1:]
+
+
+def _times(xs: float[], ys: float[]) -> T.List[float] = [
+    sum(xs[i] * ys[k - i] for i in range(len(xs)) if 0 <= k - i < len(ys)) for k in range(len(xs) + len(ys) - 1)
+]
+
+
+def _value(poly: float[], x: float) -> float = reduce((total, a) => total * x + a, reversed(poly), 0)
+
+
+def _roots(eps: float, poly: float[], lo: float, hi: float) -> T.List[float]:
+    """The roots of a polynomial that are between two numbers, and between those of its derivative."""
+    if len(poly) < 2:
+        return []
+    turns = [lo, *_roots(eps, _derivative(poly), lo, hi), hi]
+    return [
+        _bisected(eps, poly, a, b) for a, b in windowsof(2, turns)
+        if (_value(poly, a) < 0) != (_value(poly, b) < 0)
+    ]
+
+
+case def _bisected:
+    type(eps: float, poly: float[], a: float, b: float) -> float
+    case(eps, _, a, b if b - a < eps) = (a + b) / 2
+    case(eps, poly, a, b):
+        mid = (a + b) / 2
+        same = (_value(poly, a) < 0) == (_value(poly, mid) < 0)
+        return _bisected(eps, poly, mid, b) if same else _bisected(eps, poly, a, mid)
+
+
+def closestPoint(segment: FixedSegment, p: Point) -> T.List[Point] =
+    """
+    closestPoint :: FixedSegment V2 n -> P2 n -> [P2 n]
+    """
+    closestPoint_(_eps, segment, p)
+
+
+def closestPoint_(eps: float, segment: FixedSegment, p: Point) -> T.List[Point] =
+    """
+    closestPoint' :: n -> FixedSegment V2 n -> P2 n -> [P2 n]
+    """
+    map(segment.__atParam__, closestParam_(eps, segment, p)) |> list
+
+
+def closestDistance(segment: FixedSegment, p: Point) -> T.List[float] =
+    """
+    closestDistance :: FixedSegment V2 n -> P2 n -> [n]
+    """
+    closestDistance_(_eps, segment, p)
+
+
+def closestDistance_(eps: float, segment: FixedSegment, p: Point) -> T.List[float] =
+    """
+    closestDistance' :: n -> FixedSegment V2 n -> P2 n -> [n]
+    """
+    map(_apart$(p), closestPoint_(eps, segment, p)) |> list
+
+
+__all__ = [
+    "intersectPointsS",
+    "intersectPointsS_",
+    "segmentSegment",
+    "lineSegment",
+    "closestParam",
+    "closestParam_",
+    "closestPoint",
+    "closestPoint_",
+    "closestDistance",
+    "closestDistance_",
+]

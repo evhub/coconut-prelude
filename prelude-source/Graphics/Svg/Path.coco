@@ -1,0 +1,239 @@
+"""
+Graphics.Svg.Path (the svg-builder package): the text of paths, which is for
+the D_ attribute, and of transformations, which is for Transform_.
+
+    mA(0, 0) + lR(10, 10) + z
+
+A capital A is for places, and a capital R for distances from where the pen is.
+"""
+
+
+def toText(x: float) -> str =
+    """
+    toText :: RealFloat a => a -> Text
+    -- with four digits after the point
+    """
+    f"{x:.4f}"
+
+
+def mA(x: float, y: float) -> str =
+    """
+    mA :: RealFloat a => a -> a -> Text
+    -- moves the pen to a place
+    """
+    f"M {toText(x)},{toText(y)} "
+
+
+def mR(dx: float, dy: float) -> str =
+    """
+    mR :: RealFloat a => a -> a -> Text
+    -- moves the pen
+    """
+    f"m {toText(dx)},{toText(dy)} "
+
+
+def lA(x: float, y: float) -> str =
+    """
+    lA :: RealFloat a => a -> a -> Text
+    -- draws a line
+    """
+    f"L {toText(x)},{toText(y)} "
+
+
+def lR(dx: float, dy: float) -> str =
+    """
+    lR :: RealFloat a => a -> a -> Text
+    """
+    f"l {toText(dx)},{toText(dy)} "
+
+
+def hA(x: float) -> str =
+    """
+    hA :: RealFloat a => a -> Text
+    -- draws a horizontal line
+    """
+    f"H {toText(x)} "
+
+
+def hR(dx: float) -> str =
+    """
+    hR :: RealFloat a => a -> Text
+    """
+    f"h {toText(dx)} "
+
+
+def vA(y: float) -> str =
+    """
+    vA :: RealFloat a => a -> Text
+    -- draws a vertical line
+    """
+    f"V {toText(y)} "
+
+
+def vR(dy: float) -> str =
+    """
+    vR :: RealFloat a => a -> Text
+    """
+    f"v {toText(dy)} "
+
+
+def cA(c1x: float, c1y: float, c2x: float, c2y: float, x: float, y: float) -> str =
+    """
+    cA :: RealFloat a => a -> a -> a -> a -> a -> a -> Text
+    -- draws a cubic Bézier curve
+    """
+    f"C {toText(c1x)},{toText(c1y)} {toText(c2x)},{toText(c2y)} {toText(x)} {toText(y)}"
+
+
+def cR(dc1x: float, dc1y: float, dc2x: float, dc2y: float, dx: float, dy: float) -> str =
+    """
+    cR :: RealFloat a => a -> a -> a -> a -> a -> a -> Text
+    """
+    f"c {toText(dc1x)},{toText(dc1y)} {toText(dc2x)},{toText(dc2y)} {toText(dx)} {toText(dy)}"
+
+
+def sA(c2x: float, c2y: float, x: float, y: float) -> str =
+    """
+    sA :: RealFloat a => a -> a -> a -> a -> Text
+    -- draws one that goes smoothly on from the last one
+    """
+    f"S {toText(c2x)},{toText(c2y)} {toText(x)},{toText(y)} "
+
+
+def sR(dc2x: float, dc2y: float, dx: float, dy: float) -> str =
+    """
+    sR :: RealFloat a => a -> a -> a -> a -> Text
+    """
+    f"s {toText(dc2x)},{toText(dc2y)} {toText(dx)},{toText(dy)} "
+
+
+def qA(cx: float, cy: float, x: float, y: float) -> str =
+    """
+    qA :: RealFloat a => a -> a -> a -> a -> Text
+    -- draws a quadratic Bézier curve
+    """
+    f"Q {toText(cx)},{toText(cy)} {toText(x)},{toText(y)} "
+
+
+def qR(dcx: float, dcy: float, dx: float, dy: float) -> str =
+    """
+    qR :: RealFloat a => a -> a -> a -> a -> Text
+    """
+    f"q {toText(dcx)},{toText(dcy)} {toText(dx)},{toText(dy)} "
+
+
+def tA(x: float, y: float) -> str =
+    """
+    tA :: RealFloat a => a -> a -> Text
+    -- draws one that goes smoothly on from the last one
+    """
+    f"T  {toText(x)},{toText(y)} "
+
+
+def tR(dx: float, dy: float) -> str =
+    """
+    tR :: RealFloat a => a -> a -> Text
+    """
+    f"t {toText(dx)},{toText(dy)} "
+
+
+def aA(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, x: float, y: float) -> str =
+    """
+    aA :: RealFloat a => a -> a -> a -> a -> a -> a -> a -> Text
+    -- draws an arc of an ellipse
+    """
+    f"A {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(x)} {toText(y)} "
+
+
+def aR(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, dx: float, dy: float) -> str =
+    """
+    aR :: RealFloat a => a -> a -> a -> a -> a -> a -> a -> Text
+    """
+    f"a {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(dx)} {toText(dy)} "
+
+
+#: z :: Text
+#: -- goes back to where a path started
+z = "Z"
+
+
+def translate(x: float, y: float) -> str =
+    """
+    translate :: RealFloat a => a -> a -> Text
+    """
+    f"translate({toText(x)} {toText(y)})"
+
+
+def scale(x: float, y: float) -> str =
+    """
+    scale :: RealFloat a => a -> a -> Text
+    """
+    f"scale({toText(x)} {toText(y)})"
+
+
+def rotate(angle: float) -> str =
+    """
+    rotate :: RealFloat a => a -> Text
+    -- by degrees
+    """
+    f"rotate({toText(angle)})"
+
+
+def rotateAround(angle: float, rx: float, ry: float) -> str =
+    """
+    rotateAround :: RealFloat a => a -> a -> a -> Text
+    -- by degrees, around a point
+    """
+    f"rotate({toText(angle)},{toText(rx)},{toText(ry)})"
+
+
+def skewX(angle: float) -> str =
+    """
+    skewX :: RealFloat a => a -> Text
+    """
+    f"skewX({toText(angle)})"
+
+
+def skewY(angle: float) -> str =
+    """
+    skewY :: RealFloat a => a -> Text
+    """
+    f"skewY({toText(angle)})"
+
+
+def matrix(a: float, b: float, c: float, d: float, e: float, f: float) -> str =
+    """
+    matrix :: RealFloat a => a -> a -> a -> a -> a -> a -> Text
+    """
+    f"matrix({toText(a)},{toText(b)},{toText(c)},{toText(d)},{toText(e)},{toText(f)})"
+
+
+__all__ = [
+    "toText",
+    "mA",
+    "mR",
+    "lA",
+    "lR",
+    "hA",
+    "hR",
+    "vA",
+    "vR",
+    "cA",
+    "cR",
+    "sA",
+    "sR",
+    "qA",
+    "qR",
+    "tA",
+    "tR",
+    "aA",
+    "aR",
+    "z",
+    "translate",
+    "scale",
+    "rotate",
+    "rotateAround",
+    "skewX",
+    "skewY",
+    "matrix",
+]

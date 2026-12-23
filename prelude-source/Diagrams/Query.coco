@@ -1,0 +1,57 @@
+"""
+Diagrams.Query (the diagrams-lib package): what a diagram has at each point,
+which is Any(True) inside of its paths unless it's changed by value.
+
+    inquire(circle(1), p2(0.5, 0.5))
+    sample(circle(1) |> value$(["circle"]), origin) == ["circle"]
+"""
+
+import typing as T
+
+from prelude.base.classes import Mempty, mempty
+from prelude.Data.Monoid import Any
+from prelude.Diagrams.Core.Query import Query  # NOQA (re-exported)
+from prelude.Diagrams.Core.Types import QDiagram, query
+from prelude.Linear.Affine import Point
+
+
+def sample(d: QDiagram, p: Point) -> T.Any =
+    """
+    sample :: Monoid m => QDiagram b v n m -> Point v n -> m
+    """
+    query(d).runQuery(p)
+
+
+def inquire(d: QDiagram, p: Point) -> bool =
+    """
+    inquire :: QDiagram b v n Any -> Point v n -> Bool
+    -- if a point is inside of a diagram
+    """
+    sample(d, p) == Any(True)
+
+
+def value(x: T.Any, d: QDiagram) -> QDiagram =
+    """
+    value :: Monoid m => m -> QDiagram b v n Any -> QDiagram b v n m
+    -- which has x wherever it was Any(True)
+    """
+    d.__fmap__(there => x if there == Any(True) else mempty)
+
+
+def resetValue(d: QDiagram) -> QDiagram =
+    """
+    resetValue :: (Eq m, Monoid m) => QDiagram b v n m -> QDiagram b v n Any
+    -- Any(True) wherever it isn't mempty
+    """
+    d.__fmap__(x => Any(not (x `isinstance` Mempty or x == mempty)))
+
+
+def clearValue(d: QDiagram) -> QDiagram =
+    """
+    clearValue :: QDiagram b v n m -> QDiagram b v n Any
+    -- Any(False) everywhere
+    """
+    d.__fmap__(_ => Any(False))
+
+
+__all__ = ["Query", "query", "sample", "inquire", "value", "resetValue", "clearValue"]

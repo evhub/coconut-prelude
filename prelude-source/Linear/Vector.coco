@@ -153,9 +153,9 @@ def negated(v: T.Any) -> T.Any =
 def lerp(alpha: T.Any, u: T.Any, v: T.Any) -> T.Any =
     """
     lerp :: (Additive f, Num a) => a -> f a -> f a -> f a
-    -- part of the way between two vectors: v for an alpha of 0, and u for 1
+    -- part of the way between two vectors: u for an alpha of 0, and v for 1
     """
-    (alpha *^ u) ^+^ ((1 - alpha) *^ v)
+    ((1 - alpha) *^ u) ^+^ (alpha *^ v)
 
 
 def sumV(vs: T.Any) -> T.Any =

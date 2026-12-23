@@ -1,0 +1,403 @@
+"""
+Diagrams.Attributes (the diagrams-lib package): what lines look like, and how
+transparent things are.
+
+    circle(1) |> lw$(thick) |> dashingG$([0.2, 0.05], 0) |> opacity$(0.5)
+
+If an attribute is applied to something that already has it, inside or out,
+the one that was applied first stays, except that opacities are multiplied.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Iso import iso, mapping, non
+from prelude.Data.Colour import AlphaColour, Colour, black, darken, opaque
+from prelude.Data.Colour.SRGB import toSRGB
+from prelude.Diagrams.Core.Measure import Measure, Measured, atLeast, globalM, local, normalized, output
+from prelude.Diagrams.Core.Style import applyAttr, applyMAttr, atAttr, atMAttr
+
+
+class Innermost:
+    """
+    An attribute whose <> is the second one, as with Haskell's Last (an
+    addition of the prelude).
+    """
+    __slots__ = ()
+
+    def __mappend__(self, other: T.Any) -> T.Any = other
+
+
+# line widths:
+
+
+#: none, ultraThin, veryThin, thin, medium, thick, veryThick, ultraThick :: Measure n
+none: Measure = output(0)
+ultraThin: Measure = normalized(0.0005) `atLeast` output(0.5)
+veryThin: Measure = normalized(0.001) `atLeast` output(0.5)
+thin: Measure = normalized(0.002) `atLeast` output(0.5)
+medium: Measure = normalized(0.004) `atLeast` output(0.5)
+thick: Measure = normalized(0.0075) `atLeast` output(0.5)
+veryThick: Measure = normalized(0.01) `atLeast` output(0.5)
+ultraThick: Measure = normalized(0.02) `atLeast` output(0.5)
+
+#: tiny, verySmall, small, normal, large, veryLarge, huge :: Measure n
+#: -- for the size of text, or the heads of arrows
+tiny: Measure = normalized(0.01)
+verySmall: Measure = normalized(0.015)
+small: Measure = normalized(0.023)
+normal: Measure = normalized(0.035)
+large: Measure = normalized(0.05)
+veryLarge: Measure = normalized(0.07)
+huge: Measure = normalized(0.1)
+
+
+data LineWidth(getLineWidth: float) from Innermost:
+    """
+    newtype LineWidth n = LineWidth (Last n)
+    """
+
+
+def getLineWidth(width: LineWidth) -> float =
+    """
+    getLineWidth :: LineWidth n -> n
+    """
+    width.getLineWidth
+
+
+def lineWidth[A](width: Measure, x: A) -> A =
+    """
+    lineWidth :: HasStyle a => Measure n -> a -> a
+    """
+    applyMAttr(LineWidth, width.__fmap__(LineWidth), x)
+
+
+lw = lineWidth
+
+
+def lwG[A](width: float, x: A) -> A =
+    """
+    lwG :: HasStyle a => n -> a -> a
+    -- in units of the whole diagram
+    """
+    lineWidth(globalM(width), x)
+
+
+def lwN[A](width: float, x: A) -> A =
+    """
+    lwN :: HasStyle a => n -> a -> a
+    -- as a share of the size of the whole diagram
+    """
+    lineWidth(normalized(width), x)
+
+
+def lwO[A](width: float, x: A) -> A =
+    """
+    lwO :: HasStyle a => n -> a -> a
+    -- in units of the output, such as pixels
+    """
+    lineWidth(output(width), x)
+
+
+def lwL[A](width: float, x: A) -> A =
+    """
+    lwL :: HasStyle a => n -> a -> a
+    -- in units that are scaled with what it's applied to
+    """
+    lineWidth(local(width), x)
+
+
+#: _lineWidth, _lw :: Lens' (Style v n) (Measure n)
+_lineWidth = atMAttr(LineWidth) .. non(medium.__fmap__(LineWidth)) .. iso(
+    (m) => m.__fmap__(.getLineWidth), (m) => m.__fmap__(LineWidth)
+)
+_lw = _lineWidth
+
+#: _lineWidthU :: Lens' (Style v n) (Maybe n)
+_lineWidthU = atAttr(LineWidth) .. mapping(iso(.getLineWidth, LineWidth))
+
+
+# dashes:
+
+
+data Dashing(lengths: T.Tuple[float, ...], offset: float) from Innermost:
+    """
+    data Dashing n = Dashing [n] n
+    """
+
+
+def dashing[A](lengths: Measure$[], offset: Measure, x: A) -> A:
+    """
+    dashing :: HasStyle a => [Measure n] -> Measure n -> a -> a
+    -- with the lengths of lines and gaps by turns, and how far into them to start
+    """
+    ms = list(lengths)
+    return applyMAttr(Dashing, Measured((l, g, n) => Dashing(
+        tuple(m.unmeasure(l, g, n) for m in ms), offset.unmeasure(l, g, n)
+    )), x)
+
+
+def dashingG[A](lengths: float$[], offset: float, x: A) -> A =
+    """
+    dashingG :: HasStyle a => [n] -> n -> a -> a
+    """
+    dashing(map(globalM, lengths), globalM(offset), x)
+
+
+def dashingN[A](lengths: float$[], offset: float, x: A) -> A =
+    """
+    dashingN :: HasStyle a => [n] -> n -> a -> a
+    """
+    dashing(map(normalized, lengths), normalized(offset), x)
+
+
+def dashingO[A](lengths: float$[], offset: float, x: A) -> A =
+    """
+    dashingO :: HasStyle a => [n] -> n -> a -> a
+    """
+    dashing(map(output, lengths), output(offset), x)
+
+
+def dashingL[A](lengths: float$[], offset: float, x: A) -> A =
+    """
+    dashingL :: HasStyle a => [n] -> n -> a -> a
+    """
+    dashing(map(local, lengths), local(offset), x)
+
+
+#: _dashing :: Lens' (Style v n) (Maybe (Measured n (Dashing n)))
+_dashing = atMAttr(Dashing)
+
+#: _dashingU :: Lens' (Style v n) (Maybe (Dashing n))
+_dashingU = atAttr(Dashing)
+
+
+# colours:
+
+
+case def toAlphaColour:
+    """
+    toAlphaColour :: Color c => c -> AlphaColour Double
+    """
+    type(c: Colour | AlphaColour) -> AlphaColour
+    case(c `isinstance` Colour) = opaque(c)
+    case(c) = c
+
+
+def alphaToColour(c: AlphaColour) -> Colour =
+    """
+    alphaToColour :: AlphaColour a -> Colour a
+    -- without what makes it transparent
+    """
+    darken(1 / c.alpha, c.premultiplied) if c.alpha else black
+
+
+def colorToSRGBA(c: Colour | AlphaColour) -> (float; float; float; float):
+    """
+    colorToSRGBA, colorToRGBA :: Color c => c -> (Double, Double, Double, Double)
+    -- red, green, blue, and how opaque it is, from 0 to 1
+    """
+    colour = toAlphaColour(c)
+    red, green, blue = toSRGB(alphaToColour(colour))
+    return (red, green, blue, colour.alpha)
+
+
+colorToRGBA = colorToSRGBA
+
+
+# opacity:
+
+
+data Opacity(getOpacity: float):
+    """
+    newtype Opacity = Opacity (Product Double)
+    """
+
+    def __mappend__(self, other: Opacity) -> Opacity = Opacity(self.getOpacity * other.getOpacity)
+
+
+data FillOpacity(getFillOpacity: float):
+    """
+    newtype FillOpacity = FillOpacity (Product Double)
+    """
+
+    def __mappend__(self, other: FillOpacity) -> FillOpacity = FillOpacity(self.getFillOpacity * other.getFillOpacity)
+
+
+data StrokeOpacity(getStrokeOpacity: float):
+    """
+    newtype StrokeOpacity = StrokeOpacity (Product Double)
+    """
+
+    def __mappend__(self, other: StrokeOpacity) -> StrokeOpacity =
+        StrokeOpacity(self.getStrokeOpacity * other.getStrokeOpacity)
+
+
+def opacity[A](x: float, a: A) -> A =
+    """
+    opacity :: HasStyle a => Double -> a -> a
+    -- of each thing on its own, from 0 for one that's invisible to 1; see
+    --  opacityGroup for a diagram as a whole
+    """
+    applyAttr(Opacity(x), a)
+
+
+def fillOpacity[A](x: float, a: A) -> A =
+    """
+    fillOpacity :: HasStyle a => Double -> a -> a
+    """
+    applyAttr(FillOpacity(x), a)
+
+
+def strokeOpacity[A](x: float, a: A) -> A =
+    """
+    strokeOpacity :: HasStyle a => Double -> a -> a
+    """
+    applyAttr(StrokeOpacity(x), a)
+
+
+#: _opacity, _fillOpacity, _strokeOpacity :: Lens' (Style v n) Double
+_opacity = atAttr(Opacity) .. mapping(iso(.getOpacity, Opacity)) .. non(1)
+_fillOpacity = atAttr(FillOpacity) .. mapping(iso(.getFillOpacity, FillOpacity)) .. non(1)
+_strokeOpacity = atAttr(StrokeOpacity) .. mapping(iso(.getStrokeOpacity, StrokeOpacity)) .. non(1)
+
+
+# the ends and corners of lines:
+
+
+union LineCap:
+    """
+    data LineCap
+    -- lines stop at their ends, or half of their width after them, with
+    --  something round or straight
+    """
+    data LineCapButt()
+    data LineCapRound()
+    data LineCapSquare()
+    with:
+        def __mappend__(self, other: LineCap) -> LineCap = other
+
+
+union LineJoin:
+    """
+    data LineJoin
+    -- corners are sharp, round, or cut off
+    """
+    data LineJoinMiter()
+    data LineJoinRound()
+    data LineJoinBevel()
+    with:
+        def __mappend__(self, other: LineJoin) -> LineJoin = other
+
+
+data LineMiterLimit(getLineMiterLimit: float) from Innermost:
+    """
+    newtype LineMiterLimit = LineMiterLimit (Last Double)
+    """
+
+
+# an attribute's type is where it is in a style, but these are of several
+
+
+data _Cap(cap: LineCap) from Innermost
+
+
+data _Join(join: LineJoin) from Innermost
+
+
+def lineCap[A](cap: LineCap, x: A) -> A =
+    """
+    lineCap :: HasStyle a => LineCap -> a -> a
+    """
+    applyAttr(_Cap(cap), x)
+
+
+def lineJoin[A](join: LineJoin, x: A) -> A =
+    """
+    lineJoin :: HasStyle a => LineJoin -> a -> a
+    """
+    applyAttr(_Join(join), x)
+
+
+def lineMiterLimit[A](limit: float, x: A) -> A =
+    """
+    lineMiterLimit :: HasStyle a => Double -> a -> a
+    -- how many times its width a corner can be long, before it's cut off
+    """
+    applyAttr(LineMiterLimit(limit), x)
+
+
+#: _lineCap :: Lens' (Style v n) LineCap
+_lineCap = atAttr(_Cap) .. mapping(iso(.cap, _Cap)) .. non(LineCapButt())
+
+#: _lineJoin :: Lens' (Style v n) LineJoin
+_lineJoin = atAttr(_Join) .. mapping(iso(.join, _Join)) .. non(LineJoinMiter())
+
+#: _lineMiterLimit :: Lens' (Style v n) Double
+_lineMiterLimit = atAttr(LineMiterLimit) .. mapping(iso(.getLineMiterLimit, LineMiterLimit)) .. non(10)
+
+
+__all__ = [
+    "Innermost",
+    "none",
+    "ultraThin",
+    "veryThin",
+    "thin",
+    "medium",
+    "thick",
+    "veryThick",
+    "ultraThick",
+    "tiny",
+    "verySmall",
+    "small",
+    "normal",
+    "large",
+    "veryLarge",
+    "huge",
+    "LineWidth",
+    "getLineWidth",
+    "lineWidth",
+    "lw",
+    "lwG",
+    "lwN",
+    "lwO",
+    "lwL",
+    "_lineWidth",
+    "_lw",
+    "_lineWidthU",
+    "Dashing",
+    "dashing",
+    "dashingG",
+    "dashingN",
+    "dashingO",
+    "dashingL",
+    "_dashing",
+    "_dashingU",
+    "toAlphaColour",
+    "alphaToColour",
+    "colorToSRGBA",
+    "colorToRGBA",
+    "Opacity",
+    "opacity",
+    "_opacity",
+    "FillOpacity",
+    "fillOpacity",
+    "_fillOpacity",
+    "StrokeOpacity",
+    "strokeOpacity",
+    "_strokeOpacity",
+    "LineCap",
+    "LineCapButt",
+    "LineCapRound",
+    "LineCapSquare",
+    "lineCap",
+    "_lineCap",
+    "LineJoin",
+    "LineJoinMiter",
+    "LineJoinRound",
+    "LineJoinBevel",
+    "lineJoin",
+    "_lineJoin",
+    "LineMiterLimit",
+    "lineMiterLimit",
+    "_lineMiterLimit",
+]

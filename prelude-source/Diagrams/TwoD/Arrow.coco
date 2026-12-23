@@ -1,0 +1,381 @@
+"""
+Diagrams.TwoD.Arrow (the diagrams-lib package): arrows, on their own or
+between parts of a diagram that have names.
+
+    arrowBetween(p2(0, 0), p2(3, 1))
+    arrowAt_(ArrowOpts(arrowHead=tri, arrowShaft=arcT(xDir, quarterTurn)), origin, V2(2, 0))
+    d |> connectOutside$("a", "b")
+
+Their heads and tails are as large as they'd be if the whole diagram were a
+certain size, and stay in proportion if an arrow is scaled.
+"""
+
+import typing as T
+
+
+from prelude.base.operators import operator <>
+from prelude.Control.Applicative import liftA2
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Internal import plain
+from prelude.Control.Lens.Traversal import Traversal
+from prelude.base.types import Just
+from prelude.Data.Colour import black
+from prelude.Data.Maybe import fromMaybe
+from prelude.Diagrams.Angle import Angle, _get_theta, rotate
+from prelude.Diagrams.Attributes import LineWidth, Opacity, lwO, medium, none, normal, opacity
+from prelude.Diagrams.Core.Envelope import getEnvelope
+from prelude.Diagrams.Core.HasOrigin import moveOriginBy, moveTo
+from prelude.Diagrams.Core.Measure import Measure, fromMeasured, scaleLocal
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Style import Style, applyStyle, getAttr, unmeasureAttrs
+from prelude.Diagrams.Core.Trace import maxTraceP, traceP, traceV
+from prelude.Diagrams.Core.Transform import Vector, avgScale, isReflection, papply, scale, transform
+from prelude.Diagrams.Core.Types import DelayedLeaf, DownAnnots, QDiagram, atop, location, mkQD, withName
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Parametric import atEnd, atStart
+from prelude.Diagrams.Path import Path
+from prelude.Diagrams.Solve.Polynomial import quadForm
+from prelude.Diagrams.Tangent import tangentAtEnd, tangentAtStart
+from prelude.Diagrams.Trail import Trail, toLocTrail, toTrail, trailFromOffsets, trailOffset
+from prelude.Diagrams.TwoD.Arrowheads import ArrowHT, dart, noTail
+from prelude.Diagrams.TwoD.Attributes import LineTexture, _fillTexture, _lineTexture, fc, fillTexture
+from prelude.Diagrams.TwoD.Path import stroke
+from prelude.Diagrams.TwoD.Transform import reflectY
+from prelude.Diagrams.TwoD.Vector import angleV, unit_X, unitX
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.Metric import norm, signorm
+from prelude.Linear.V2 import V2
+
+
+#: straightShaft :: Trail V2 n
+straightShaft = trailFromOffsets([unitX])
+
+
+data ArrowOpts(
+    arrowHead: ArrowHT = dart,
+    arrowTail: ArrowHT = noTail,
+    arrowShaft: Trail | QDiagram = straightShaft,
+    headGap: Measure = none,
+    tailGap: Measure = none,
+    headStyle: Style = Style(),
+    headLength: Measure = normal,
+    tailStyle: Style = Style(),
+    tailLength: Measure = normal,
+    shaftStyle: Style = Style(),
+):
+    """
+    data ArrowOpts n = ArrowOpts
+        { _arrowHead, _arrowTail, _arrowShaft, _headGap, _tailGap, _headStyle
+        , _headLength, _tailStyle, _tailLength, _shaftStyle }
+    -- the shaft is scaled and turned to go from one end to the other, so that
+    --  only its shape matters
+    """
+
+
+def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+
+
+arrowHead = _field("arrowHead")
+arrowTail = _field("arrowTail")
+arrowShaft = _field("arrowShaft")
+headGap = _field("headGap")
+tailGap = _field("tailGap")
+headStyle = _field("headStyle")
+headLength = _field("headLength")
+tailStyle = _field("tailStyle")
+tailLength = _field("tailLength")
+shaftStyle = _field("shaftStyle")
+
+
+def _pair(head: str, tail: str) -> Traversal = plain$((k, opts) => liftA2(
+    (x, y) => opts._replace(**{head: x, tail: y}), k(getattr(opts, head)), k(getattr(opts, tail))
+))
+
+
+#: gaps, gap, lengths :: Traversal' (ArrowOpts n) (Measure n)
+gaps = _pair("headGap", "tailGap")
+gap = gaps
+lengths = _pair("headLength", "tailLength")
+
+#: headTexture, tailTexture, shaftTexture :: Lens' (ArrowOpts n) (Texture n)
+headTexture = headStyle .. _fillTexture
+tailTexture = tailStyle .. _fillTexture
+shaftTexture = shaftStyle .. _lineTexture
+
+
+def _width(path: Path) -> float =
+    """How far a path goes to both sides of the origin."""
+    sum(fromMaybe(V2(0, 0), traceV(origin, v, path)) |> norm for v in (unitX, unit_X))
+
+
+def _joint_style(shaft: Style) -> Style:
+    """The shaft's colour, for what's filled."""
+    line = getAttr(LineTexture, shaft)
+    filled = fillTexture(line.x.getLineTexture, Style()) if line `isinstance` Just else fc(black, Style())
+    match getAttr(Opacity, shaft):
+        case Just(Opacity(o)):
+            return opacity(o, filled)
+        case _:
+            return filled
+
+
+def _end(
+    make: ArrowHT, length: float, width: float, outwards: Vector, style: Style, shaft: Style, mirrored: bool
+) -> (QDiagram; float):
+    """A head or a tail, whose joint starts at the origin, and how much of the arrow it takes up."""
+    end, joint = make(length, width)
+    joint_width = _width(joint)
+    drawn = applyStyle(_joint_style(shaft), stroke(joint)) <> applyStyle(fc(black, style), stroke(end))
+    return (
+        (reflectY(drawn) if mirrored else drawn) |> moveOriginBy$(outwards * joint_width) |> lwO$(0),
+        _width(end) + joint_width,
+    )
+
+
+def _spine(shaft: Trail, tailWidth: float, headWidth: float, size: float) -> Vector =
+    """From one end of an arrow to the other, for a shaft that's scaled by size."""
+    (
+        signorm(tangentAtStart(shaft)) * tailWidth
+        + trailOffset(shaft) * size
+        + signorm(tangentAtEnd(shaft)) * headWidth
+    )
+
+
+def _scale_factor(shaft: Trail, tailWidth: float, headWidth: float, length: float) -> float:
+    """How much to scale the shaft by, so that all of the arrow has a length."""
+    ends = signorm(tangentAtStart(shaft)) * tailWidth + signorm(tangentAtEnd(shaft)) * headWidth
+    v = trailOffset(shaft)
+    return max(quadForm(
+        v.x * v.x + v.y * v.y, 2 * (v.x * ends.x + v.y * ends.y), ends.x * ends.x + ends.y * ends.y - length * length
+    ), default=1)
+
+
+def arrow(length: float) -> QDiagram =
+    """
+    arrow :: n -> QDiagram b V2 n Any
+    -- from the origin to the right
+    """
+    arrow_(ArrowOpts(), length)
+
+
+def arrow_(opts: ArrowOpts, length: float) -> QDiagram:
+    """
+    arrow' :: ArrowOpts n -> n -> QDiagram b V2 n Any
+    """
+    shaft = toTrail(opts.arrowShaft)
+    along = trailOffset(shaft)
+    level = rotate(-_get_theta(along), shaft)
+    # (its head and tail aren't part of the envelope, since it's not known yet how large they are)
+    return mkQD(
+        DelayedLeaf(_drawn_arrow$(opts, level, length)), getEnvelope(at(scale(length / norm(along), level), origin))
+    )
+
+
+def _drawn_arrow(
+    opts: ArrowOpts, level: Trail, length: float, done: DownAnnots, globalUnit: float, normalUnit: float
+) -> QDiagram:
+    t, style = done.transformation, done.style
+    start, end = papply(t, origin), papply(t, P(V2(length, 0)))
+    from_measure = (m) => fromMeasured(globalUnit, normalUnit, scaleLocal(avgScale(t), m))
+    shaft_style = opts.shaftStyle.__transform__(t) |> applyStyle$(style)
+    line = getAttr(LineTexture, style)
+    coloured = (own) => fillTexture(line.x.getLineTexture, own) if line `isinstance` Just else own
+    width = (
+        getAttr(LineWidth, unmeasureAttrs(globalUnit, normalUnit, shaft_style)).__fmap__(.getLineWidth)
+        |> fromMaybe$(fromMeasured(globalUnit, normalUnit, medium))
+    )
+    shaft = transform(t, level)
+    mirrored = isReflection(t)
+    head, head_width = _end(
+        opts.arrowHead, from_measure(opts.headLength), width, unit_X, coloured(opts.headStyle), shaft_style, mirrored
+    )
+    tail, tail_width = _end(
+        opts.arrowTail, from_measure(opts.tailLength), width, unitX, coloured(opts.tailStyle), shaft_style, mirrored
+    )
+    before, after = tail_width + from_measure(opts.tailGap), head_width + from_measure(opts.headGap)
+    size = _scale_factor(shaft, before, after, norm(end.unP - start.unP))
+    scaled = scale(size, shaft)
+    start_angle, end_angle = _get_theta(tangentAtStart(shaft)), _get_theta(tangentAtEnd(shaft))
+    return (
+        (head |> rotate$(end_angle) |> moveTo$(P(trailOffset(scaled))))
+        <> rotate(start_angle, tail)
+        <> applyStyle(shaft_style, stroke(at(scaled, origin)))
+        |> moveOriginBy$(angleV(start_angle) * -before)
+        |> rotate$(_get_theta(end.unP - start.unP) - _get_theta(_spine(shaft, before, after, size)))
+        |> moveTo$(start)
+    )
+
+
+# between places:
+
+
+def arrowBetween(start: Point, end: Point) -> QDiagram =
+    """
+    arrowBetween :: Point V2 n -> Point V2 n -> QDiagram b V2 n Any
+    """
+    arrowBetween_(ArrowOpts(), start, end)
+
+
+def arrowBetween_(opts: ArrowOpts, start: Point, end: Point) -> QDiagram =
+    """
+    arrowBetween' :: ArrowOpts n -> Point V2 n -> Point V2 n -> QDiagram b V2 n Any
+    """
+    arrowAt_(opts, start, end.unP - start.unP)
+
+
+def arrowAt(start: Point, v: Vector) -> QDiagram =
+    """
+    arrowAt :: Point V2 n -> V2 n -> QDiagram b V2 n Any
+    """
+    arrowAt_(ArrowOpts(), start, v)
+
+
+def arrowAt_(opts: ArrowOpts, start: Point, v: Vector) -> QDiagram =
+    """
+    arrowAt' :: ArrowOpts n -> Point V2 n -> V2 n -> QDiagram b V2 n Any
+    """
+    (
+        arrow_(opts, norm(v))
+        |> rotate$(_get_theta(v))
+        |> moveTo$(start)
+    )
+
+
+def arrowV(v: Vector) -> QDiagram =
+    """
+    arrowV :: V2 n -> QDiagram b V2 n Any
+    -- from the origin
+    """
+    arrowAt(origin, v)
+
+
+def arrowV_(opts: ArrowOpts, v: Vector) -> QDiagram =
+    """
+    arrowV' :: ArrowOpts n -> V2 n -> QDiagram b V2 n Any
+    """
+    arrowAt_(opts, origin, v)
+
+
+def arrowFromLocatedTrail(trail: T.Any) -> QDiagram =
+    """
+    arrowFromLocatedTrail :: Located (Trail V2 n) -> QDiagram b V2 n Any
+    -- along a trail
+    """
+    arrowFromLocatedTrail_(ArrowOpts(), trail)
+
+
+def arrowFromLocatedTrail_(opts: ArrowOpts, trail: T.Any) -> QDiagram:
+    """
+    arrowFromLocatedTrail' :: ArrowOpts n -> Located (Trail V2 n) -> QDiagram b V2 n Any
+    """
+    located = toLocTrail(trail)
+    return arrowBetween_(opts._replace(arrowShaft=located.unLoc), atStart(located), atEnd(located))
+
+
+# between names:
+
+
+def _connected(
+    opts: ArrowOpts,
+    ends: (T.Any, T.Any) -> (Point; Point),
+    n1: T.Any,
+    n2: T.Any,
+    d: QDiagram,
+) -> QDiagram =
+    withName(n1, (sub1, d1) => withName(n2, (sub2, d2) => atop(arrowBetween_(opts, *ends(sub1, sub2)), d2), d1), d)
+
+
+def connect(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram =
+    """
+    connect :: (IsName n1, IsName n2) => n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- from the origin of what has one name to the origin of another
+    """
+    connect_(ArrowOpts(), n1, n2, d)
+
+
+def connect_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram =
+    """
+    connect'
+        :: (IsName n1, IsName n2) => ArrowOpts n -> n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    """
+    _connected(opts, (x, y) => (location(x), location(y)), n1, n2, d)
+
+
+def connectPerim(n1: T.Any, n2: T.Any, a1: Angle, a2: Angle, d: QDiagram) -> QDiagram =
+    """
+    connectPerim
+        :: (IsName n1, IsName n2) => n1 -> n2 -> Angle n -> Angle n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- from the edge of one, at an angle from its origin, to the edge of another
+    """
+    connectPerim_(ArrowOpts(), n1, n2, a1, a2, d)
+
+
+def connectPerim_(opts: ArrowOpts, n1: T.Any, n2: T.Any, a1: Angle, a2: Angle, d: QDiagram) -> QDiagram:
+    """
+    connectPerim'
+        :: (IsName n1, IsName n2)
+        => ArrowOpts n -> n1 -> n2 -> Angle n -> Angle n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    """
+    edge = (sub, a) => fromMaybe(location(sub), maxTraceP(location(sub), angleV(a), sub))
+    return _connected(opts, (x, y) => (edge(x, a1), edge(y, a2)), n1, n2, d)
+
+
+def connectOutside(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram =
+    """
+    connectOutside :: (IsName n1, IsName n2) => n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- on the line between their origins, but only from edge to edge
+    """
+    connectOutside_(ArrowOpts(), n1, n2, d)
+
+
+def connectOutside_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:
+    """
+    connectOutside'
+        :: (IsName n1, IsName n2) => ArrowOpts n -> n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    """
+
+    def ends(x: T.Any, y: T.Any) -> (Point; Point):
+        start, end = location(x), location(y)
+        v = end.unP - start.unP
+        middle = P(start.unP + v * 0.5)
+        return (fromMaybe(start, traceP(middle, -v, x)), fromMaybe(end, traceP(middle, v, y)))
+
+    return _connected(opts, ends, n1, n2, d)
+
+
+__all__ = [
+    "arrow",
+    "arrow_",
+    "arrowAt",
+    "arrowAt_",
+    "arrowBetween",
+    "arrowBetween_",
+    "arrowV",
+    "arrowV_",
+    "arrowFromLocatedTrail",
+    "arrowFromLocatedTrail_",
+    "connect",
+    "connect_",
+    "connectPerim",
+    "connectPerim_",
+    "connectOutside",
+    "connectOutside_",
+    "ArrowOpts",
+    "arrowHead",
+    "arrowTail",
+    "arrowShaft",
+    "headGap",
+    "tailGap",
+    "gaps",
+    "gap",
+    "headTexture",
+    "headStyle",
+    "headLength",
+    "tailTexture",
+    "tailStyle",
+    "tailLength",
+    "lengths",
+    "shaftTexture",
+    "shaftStyle",
+    "straightShaft",
+]

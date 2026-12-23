@@ -1,0 +1,52 @@
+"""
+Data.Monoid.Split (the monoid-extras package): a monoid with a place that
+splits it, and stays where it is as more is joined to either side.
+
+    M("ab") <> split <> M("cd") == Splits("ab", "cd")
+    unsplit(M("ab") <> split <> M("cd")) == "abcd"
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.Data.Monoid.Action import act
+from prelude.util import deriving
+
+
+union Split[A]:
+    """
+    data Split m = M m | m :| m
+    -- Splits is :|, what's before the place and after it
+    """
+    data M(value: A)
+    data Splits(before: A, after: A)
+    with:
+        case def __mappend__:
+            type(self, other: Split[A]) -> Split[A]
+            case(M(x), M(y)) = M(mappend(x, y))
+            case(M(x), Splits(before, after)) = Splits(mappend(x, before), after)
+            case(Splits(before, after), M(y)) = Splits(before, mappend(after, y))
+            case(Splits(x, y), Splits(before, after)) = Splits(mappend(mappend(x, y), before), after)
+
+        @staticmethod
+        def __mempty__() -> Split = M(mempty)
+
+        def __act__(self, x: T.Any) -> T.Any = act(unsplit(self), x)
+
+
+deriving("Read", "Functor", "Foldable", "Traversable")(Split)
+
+#: split :: Monoid m => Split m
+split = Splits(mempty, mempty)
+
+
+case def unsplit[A]:
+    """
+    unsplit :: Semigroup m => Split m -> m
+    """
+    type(x: Split[A]) -> A
+    case(M(x)) = x
+    case(Splits(before, after)) = mappend(before, after)
+
+
+__all__ = ["Split", "M", "Splits", "split", "unsplit"]

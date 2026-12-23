@@ -1,0 +1,40 @@
+"""
+Diagrams.Core.Juxtapose (the diagrams-core package): moving things until they
+are next to each other.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.instances import defines, method
+from prelude.base.types import Just
+from prelude.Diagrams.Core.Envelope import envelopeVMay
+from prelude.Diagrams.Core.HasOrigin import moveOriginBy
+from prelude.Diagrams.Core.Measure import Measured
+from prelude.Diagrams.Core.Transform import Vector
+
+
+case def juxtapose[A]:
+    """
+    juxtapose :: Juxtaposable a => v n -> a -> a -> a
+    -- moves the second thing in the direction of v from the first one, so that
+    --  their envelopes touch. (For something other than that, a type defines
+    --  __juxtapose__.)
+    """
+    type(v: Vector, x: T.Any, y: A) -> A
+    case(v, x `defines` "__juxtapose__", y) = method(x, "__juxtapose__")(v, y)
+    case(v, x `isinstance` Measured, y) = T.cast(T.Any, liftA2(juxtapose$(v), x, y))
+    case(v, f, g if callable(f) and callable(g)) = T.cast(T.Any, x => juxtapose(v, f(x), g(x)))
+    case(v, x, y) = juxtaposeDefault(v, x, y)
+
+
+def juxtaposeDefault[A](v: Vector, x: T.Any, y: A) -> A =
+    """
+    juxtaposeDefault :: (Enveloped a, HasOrigin a) => v n -> a -> a -> a
+    """
+    match (envelopeVMay(v, x), envelopeVMay(-v, y)):
+        case (Just(v1), Just(v2)) = moveOriginBy(v2 - v1, y)
+        case _ = y
+
+
+__all__ = ["juxtapose", "juxtaposeDefault"]

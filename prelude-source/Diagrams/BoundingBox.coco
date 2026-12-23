@@ -1,0 +1,303 @@
+"""
+Diagrams.BoundingBox (the diagrams-lib package): rectangles around things.
+
+A box is a Monoid, whose <> is around both, and mempty is around nothing.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Monoid import Any
+from prelude.Diagrams.Core.Envelope import Envelope, appEnvelope, getEnvelope, pointsEnvelope
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Query import Query
+from prelude.Diagrams.Core.Trace import Trace, emptyTrace
+from prelude.Diagrams.Core.Transform import Transformation, Vector, transform
+from prelude.Diagrams.Segment import FLinear
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+data BoundingBox(corners: ((Point; Point))?):
+    """
+    newtype BoundingBox v n
+    -- from its lower left corner to its upper right one
+    """
+
+    case def __mappend__:
+        type(self, other: BoundingBox) -> BoundingBox
+        case(BoundingBox(None), other) = other
+        case(self, BoundingBox(None)) = self
+        case(BoundingBox((P(l1), P(u1))), BoundingBox((P(l2), P(u2)))) = BoundingBox((
+            P(V2(min(l1.x, l2.x), min(l1.y, l2.y))), P(V2(max(u1.x, u2.x), max(u1.y, u2.y))),
+        ))
+
+    @staticmethod
+    def __mempty__() -> BoundingBox = emptyBox
+
+    def __moveOriginTo__(self, o: Point) -> BoundingBox =
+        BoundingBox(moveOriginTo(o, self.corners)) if self.corners is not None else self
+
+    def __getEnvelope__(self) -> Envelope = pointsEnvelope(getAllCorners(self))
+
+    def __getTrace__(self) -> Trace:
+        if self.corners is None:
+            return emptyTrace
+        a, b, c, d = getAllCorners(self)
+        return Trace(tuple(
+            hits for p, q in ((a, b), (b, d), (d, c), (c, a)) for hits in FLinear(p, q).__getTrace__().hits
+        ))
+
+    def __repr__(self) -> str =
+        "emptyBox" if self.corners is None else f"fromCorners({self.corners[0]!r}, {self.corners[1]!r})"
+
+
+#: emptyBox :: BoundingBox v n
+emptyBox = BoundingBox(None)
+
+
+def fromCorners(lower: Point, upper: Point) -> BoundingBox =
+    """
+    fromCorners :: Point v n -> Point v n -> BoundingBox v n
+    -- which is empty unless they are the lower left one and the upper right one
+    """
+    BoundingBox((lower, upper)) if lower.unP.x <= upper.unP.x and lower.unP.y <= upper.unP.y else emptyBox
+
+
+def fromPoint(p: Point) -> BoundingBox =
+    """
+    fromPoint :: Point v n -> BoundingBox v n
+    """
+    BoundingBox((p, p))
+
+
+def fromPoints(ps: Point$[]) -> BoundingBox =
+    """
+    fromPoints :: [Point v n] -> BoundingBox v n
+    """
+    reduce((x, y) => x.__mappend__(y), map(fromPoint, ps), emptyBox)
+
+
+def boundingBox(x: T.Any) -> BoundingBox:
+    """
+    boundingBox :: Enveloped a => a -> BoundingBox v n
+    -- of anything that has an envelope
+    """
+    match appEnvelope(getEnvelope(x)):
+        case Nothing():
+            return emptyBox
+        case Just(func):
+            return BoundingBox((
+                P(V2(-func(V2(-1, 0)), -func(V2(0, -1)))), P(V2(func(V2(1, 0)), func(V2(0, 1)))),
+            ))
+
+
+def isEmptyBox(box: BoundingBox) -> bool =
+    """
+    isEmptyBox :: BoundingBox v n -> Bool
+    """
+    box.corners is None
+
+
+def getCorners(box: BoundingBox) -> Maybe[(Point; Point)] =
+    """
+    getCorners :: BoundingBox v n -> Maybe (Point v n, Point v n)
+    """
+    nothing if box.corners is None else Just(box.corners)
+
+
+def getAllCorners(box: BoundingBox) -> T.List[Point]:
+    """
+    getAllCorners :: BoundingBox v n -> [Point v n]
+    """
+    if box.corners is None:
+        return []
+    (x0, y0), (x1, y1) = box.corners[0].unP, box.corners[1].unP
+    return [P(V2(x, y)) for x in (x0, x1) for y in (y0, y1)]
+
+
+def boxExtents(box: BoundingBox) -> Vector =
+    """
+    boxExtents :: BoundingBox v n -> v n
+    -- how wide and high it is
+    """
+    V2(0, 0) if box.corners is None else box.corners[1].unP - box.corners[0].unP
+
+
+def boxCenter(box: BoundingBox) -> Maybe[Point] =
+    """
+    boxCenter :: BoundingBox v n -> Maybe (Point v n)
+    """
+    getCorners(box) |> \fmap$(def ((l, u)) => P((l.unP + u.unP) * 0.5))
+
+
+def mCenterPoint(x: T.Any) -> Maybe[Point] =
+    """
+    mCenterPoint :: Enveloped a => a -> Maybe (Point v n)
+    -- the middle of something's box
+    """
+    boxCenter(boundingBox(x))
+
+
+def centerPoint(x: T.Any) -> Point =
+    """
+    centerPoint :: Enveloped a => a -> Point v n
+    """
+    fromMaybe(origin, mCenterPoint(x))
+
+
+def boxTransform(u: BoundingBox, v: BoundingBox) -> Maybe[Transformation]:
+    """
+    boxTransform :: BoundingBox v n -> BoundingBox v n -> Maybe (Transformation v n)
+    -- what takes the first one to the second one
+    """
+    if u.corners is None or v.corners is None:
+        return nothing
+    from_size, to_size = boxExtents(u), boxExtents(v)
+    sx, sy = to_size.x / from_size.x, to_size.y / from_size.y
+    from_corner, to_corner = u.corners[0].unP, v.corners[0].unP
+    return Just(Transformation(sx, 0, 0, sy, to_corner.x - sx * from_corner.x, to_corner.y - sy * from_corner.y))
+
+
+def boxFit[A](box: BoundingBox, x: A) -> A:
+    """
+    boxFit :: (Enveloped a, Transformable a, Monoid a) => BoundingBox v n -> a -> a
+    -- makes something just as large as the box, and puts it there
+    """
+    match boxTransform(boundingBox(x), box):
+        case Just(t):
+            return transform(t, x)
+        case Nothing():
+            return T.cast(T.Any, x).__mempty__()
+
+
+def _each(func: (float, float) -> bool, p: Point, q: Point) -> bool =
+    func(p.unP.x, q.unP.x) and func(p.unP.y, q.unP.y)
+
+
+case def contains:
+    """
+    contains :: BoundingBox v n -> Point v n -> Bool
+    """
+    type(box: BoundingBox, p: Point) -> bool
+    case(BoundingBox(None), _) = False
+    case(BoundingBox((l, u)), p) = _each((<=), l, p) and _each((<=), p, u)
+
+
+case def contains_:
+    """
+    contains' :: BoundingBox v n -> Point v n -> Bool
+    -- which doesn't count its edges
+    """
+    type(box: BoundingBox, p: Point) -> bool
+    case(BoundingBox(None), _) = False
+    case(BoundingBox((l, u)), p) = _each((<), l, p) and _each((<), p, u)
+
+
+case def inside:
+    """
+    inside :: BoundingBox v n -> BoundingBox v n -> Bool
+    -- if the first one is inside of the second one
+    """
+    type(x: BoundingBox, y: BoundingBox) -> bool
+    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = _each((<=), l2, l1) and _each((<=), u1, u2)
+    case(_, _) = False
+
+
+case def inside_:
+    """
+    inside' :: BoundingBox v n -> BoundingBox v n -> Bool
+    -- without touching its edges
+    """
+    type(x: BoundingBox, y: BoundingBox) -> bool
+    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = _each((<), l2, l1) and _each((<), u1, u2)
+    case(_, _) = False
+
+
+case def outside:
+    """
+    outside :: BoundingBox v n -> BoundingBox v n -> Bool
+    -- if they have nothing in common, except perhaps their edges
+    """
+    type(x: BoundingBox, y: BoundingBox) -> bool
+    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = not (_each((>), u1, l2) and _each((<), l1, u2))
+    case(_, _) = True
+
+
+case def outside_:
+    """
+    outside' :: BoundingBox v n -> BoundingBox v n -> Bool
+    -- without touching, either
+    """
+    type(x: BoundingBox, y: BoundingBox) -> bool
+    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = not (_each((>=), u1, l2) and _each((<=), l1, u2))
+    case(_, _) = True
+
+
+case def intersection:
+    """
+    intersection :: BoundingBox v n -> BoundingBox v n -> BoundingBox v n
+    """
+    type(x: BoundingBox, y: BoundingBox) -> BoundingBox
+    case(BoundingBox((P(l1), P(u1))), BoundingBox((P(l2), P(u2)))) = fromCorners(
+        P(V2(max(l1.x, l2.x), max(l1.y, l2.y))), P(V2(min(u1.x, u2.x), min(u1.y, u2.y))),
+    )
+    case(_, _) = emptyBox
+
+
+def \union(x: BoundingBox, y: BoundingBox) -> BoundingBox =
+    """
+    union :: BoundingBox v n -> BoundingBox v n -> BoundingBox v n
+    """
+    x.__mappend__(y)
+
+
+def boxGrid(f: float, box: BoundingBox) -> T.List[Point]:
+    """
+    boxGrid :: n -> BoundingBox v n -> [Point v n]
+    -- points that are apart by f of its width and height
+    """
+    if box.corners is None:
+        return []
+    (x0, y0), (x1, y1) = box.corners[0].unP, box.corners[1].unP
+    steps = [i * f for i in range(int(1 / f + 0.5) + 1)]
+    return [P(V2(x0 + s * (x1 - x0), y0 + t * (y1 - y0))) for s in steps for t in steps]
+
+
+def boxQuery(box: BoundingBox) -> Query[Any] =
+    """
+    -- which points are inside (Haskell's getQuery)
+    """
+    Query(contains$(box) ..> Any)
+
+
+__all__ = [
+    "BoundingBox",
+    "emptyBox",
+    "fromCorners",
+    "fromPoint",
+    "fromPoints",
+    "boundingBox",
+    "isEmptyBox",
+    "getCorners",
+    "getAllCorners",
+    "boxExtents",
+    "boxCenter",
+    "mCenterPoint",
+    "centerPoint",
+    "boxTransform",
+    "boxFit",
+    "contains",
+    "contains_",
+    "inside",
+    "inside_",
+    "outside",
+    "outside_",
+    "intersection",
+    "union",
+    "boxGrid",
+    "boxQuery",
+]

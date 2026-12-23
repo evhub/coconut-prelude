@@ -1,0 +1,113 @@
+"""
+Diagrams.Located (the diagrams-lib package): things that don't have a place
+of their own, such as trails, put somewhere.
+
+    trailFromOffsets([unitX, unitY]) `at` p2(1, 2)
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Diagrams.Core.Envelope import Envelope, getEnvelope
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo, moveTo
+from prelude.Diagrams.Core.Names import Name, _qualify
+from prelude.Diagrams.Core.Trace import Trace, getTrace
+from prelude.Diagrams.Core.Transform import Transformation, dropTransl, papply, transform
+from prelude.Diagrams.Parametric import (
+    arcLengthBounded,
+    arcLengthToParam,
+    atEnd,
+    atParam,
+    atStart,
+    domainLower,
+    domainUpper,
+    reverseDomain,
+    section,
+    splitAtParam,
+)
+from prelude.Diagrams.Tangent import tangentAtEnd, tangentAtParam, tangentAtStart
+from prelude.Linear.Affine import P, Point
+
+
+data Located[A](loc: Point, unLoc: A):
+    """
+    data Located a = Loc {loc :: Point (V a) (N a), unLoc :: a}
+    -- which is parametric, enveloped, and so on, if what's in it is
+    """
+
+    def __moveOriginTo__(self, o: Point) -> Located[A] = Located(moveOriginTo(o, self.loc), self.unLoc)
+
+    def __transform__(self, t: Transformation) -> Located[A] =
+        Located(papply(t, self.loc), transform(dropTransl(t), self.unLoc))
+
+    def __getEnvelope__(self) -> Envelope = moveTo(self.loc, getEnvelope(self.unLoc))
+
+    def __getTrace__(self) -> Trace = moveTo(self.loc, getTrace(self.unLoc))
+
+    def __qualify__(self, name: Name) -> Located[A] = Located(self.loc, _qualify(name, self.unLoc))
+
+    def _moved(self, v: T.Any) -> Point = P(self.loc.unP + v)
+
+    def __atParam__(self, t: float) -> Point = self._moved(atParam(self.unLoc, t))
+
+    def __domainLower__(self) -> float = domainLower(self.unLoc)
+
+    def __domainUpper__(self) -> float = domainUpper(self.unLoc)
+
+    def __atStart__(self) -> Point = self._moved(atStart(self.unLoc))
+
+    def __atEnd__(self) -> Point = self._moved(atEnd(self.unLoc))
+
+    def __splitAtParam__(self, t: float) -> (Located[A]; Located[A]):
+        before, after = splitAtParam(self.unLoc, t)
+        return (Located(self.loc, before), Located(self.__atParam__(t), after))
+
+    def __section__(self, t1: float, t2: float) -> Located[A] =
+        Located(self.__atParam__(t1), section(self.unLoc, t1, t2))
+
+    def __reverseDomain__(self) -> Located[A] = Located(self.__atEnd__(), reverseDomain(self.unLoc))
+
+    def __arcLengthBounded__(self, eps: float) -> (float; float) = arcLengthBounded(eps, self.unLoc)
+
+    def __arcLengthToParam__(self, eps: float, length: float) -> float = arcLengthToParam(eps, self.unLoc, length)
+
+    def __tangentAtParam__(self, t: float) -> T.Any = tangentAtParam(self.unLoc, t)
+
+    def __tangentAtStart__(self) -> T.Any = tangentAtStart(self.unLoc)
+
+    def __tangentAtEnd__(self) -> T.Any = tangentAtEnd(self.unLoc)
+
+
+Loc = Located
+
+
+def at[A](x: A, p: Point) -> Located[A] =
+    """
+    at :: a -> Point (V a) (N a) -> Located a
+    """
+    Located(p, x)
+
+
+def viewLoc[A](x: Located[A]) -> (Point; A) =
+    """
+    viewLoc :: Located a -> (Point (V a) (N a), a)
+    """
+    (x.loc, x.unLoc)
+
+
+def mapLoc[A, B](func: A -> B, x: Located[A]) -> Located[B] =
+    """
+    mapLoc :: (a -> b) -> Located a -> Located b
+    """
+    Located(x.loc, func(x.unLoc))
+
+
+#: located :: Lens (Located a) (Located b) a b
+located = lens(.unLoc, (x, y) => Located(x.loc, y))
+
+
+#: _loc :: Lens' (Located a) (Point (V a) (N a))
+_loc = lens(.loc, (x, p) => Located(p, x.unLoc))
+
+
+__all__ = ["Located", "Loc", "at", "viewLoc", "mapLoc", "located", "_loc"]

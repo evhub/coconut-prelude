@@ -1,0 +1,246 @@
+"""
+Diagrams.TwoD.Polygons (the diagrams-lib package): polygons, from their
+angles and the lengths of their sides, or from where their vertices are around
+the middle, and stars, which join up the vertices of a polygon.
+
+    polygon(PolygonOpts(PolySides([20 @@ deg, 90 @@ deg, 40 @@ deg], [1, 3, 2, 1])))
+    star(StarSkip(2), trailVertices(regPoly(5, 1))) |> stroke
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Diagrams.Angle import Angle, fullTurn
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import Transformation, Vector, identity
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import Located, at
+from prelude.Diagrams.Path import Path
+from prelude.Diagrams.Points import centroid
+from prelude.Diagrams.Trail import (
+    Trail,
+    closeTrail,
+    emptyTrail,
+    trailFromOffsets,
+    toPoints, trailFromVertices,
+    trailVertices,
+)
+from prelude.Diagrams.TrailLike import trailLike
+from prelude.Diagrams.TwoD.Transform import rotation
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+union PolyType:
+    """
+    data PolyType n
+    -- the angles between vertices around the middle, and how far each one is
+    --  from there; the angles that each vertex turns by, and the lengths of
+    --  the sides; or how many sides a regular one has, and its radius
+    """
+    data PolyPolar(angles: Angle$[], radii: float$[])
+    data PolySides(angles: Angle$[], sides: float$[])
+    data PolyRegular(sides: int, radius: float)
+
+
+union PolyOrientation:
+    """
+    data PolyOrientation n
+    -- how it's turned: not at all, with its lowest side horizontal, with the
+    --  rightmost one vertical, or with a side at a right angle to a vector,
+    --  on the side that it points to
+    """
+    data NoOrient()
+    data OrientH()
+    data OrientV()
+    data OrientTo(vector: Vector)
+
+
+data PolygonOpts(
+    polyType: PolyType = PolyRegular(5, 1), polyOrient: PolyOrientation = OrientH(), polyCenter: Point = origin
+):
+    """
+    data PolygonOpts n = PolygonOpts {_polyType, _polyOrient, _polyCenter}
+    """
+
+
+#: polyType :: Lens' (PolygonOpts n) (PolyType n)
+polyType = lens(.polyType, (opts, x) => opts._replace(polyType=x))
+
+#: polyOrient :: Lens' (PolygonOpts n) (PolyOrientation n)
+polyOrient = lens(.polyOrient, (opts, x) => opts._replace(polyOrient=x))
+
+#: polyCenter :: Lens' (PolygonOpts n) (Point V2 n)
+#: -- (which nothing uses, in Haskell either)
+polyCenter = lens(.polyCenter, (opts, x) => opts._replace(polyCenter=x))
+
+
+case def _poly_trail:
+    type(kind: PolyType) -> Located[Trail]
+    case(PolyPolar(angles, radii)):
+        turns = scan((+), (a.radians for a in angles), 0.0)
+        points = [P(V2(r * _math.cos(a), r * _math.sin(a))) for a, r in zip(turns, radii)]
+        return at(closeTrail(trailFromVertices(points)), points[0]) if points else at(emptyTrail, origin)
+    case(PolySides(angles, sides)):
+        turns = scan((+), (a.radians for a in angles), 0.0)
+        offsets = [V2(-s * _math.sin(a), s * _math.cos(a)) for a, s in zip(turns, sides)]
+        trail = closeTrail(trailFromOffsets(offsets))
+        middle = centroid(P(v) for v in scan((+), offsets, V2(0, 0))).unP
+        return at(trail, P(-middle))
+    case(PolyRegular(n, r)) = _poly_trail(PolyPolar([fullTurn / n] * (n - 1), [r] * n))
+
+
+case def _toward:
+    type(orientation: PolyOrientation) -> ((float; float))?
+    case(NoOrient()) = None
+    case(OrientH()) = (0, -1)
+    case(OrientV()) = (1, 0)
+    case(OrientTo(v)) = (v.x, v.y)
+
+
+def polyTrail(opts: PolygonOpts) -> Located[Trail]:
+    """
+    polyTrail :: PolygonOpts n -> Located (Trail V2 n)
+    """
+    trail = _poly_trail(opts.polyType)
+    toward = _toward(opts.polyOrient)
+    return trail if toward is None else trail.__transform__(orient(V2(*toward), trail))
+
+
+def polygon(opts: PolygonOpts) -> QDiagram =
+    """
+    polygon :: TrailLike t => PolygonOpts n -> t
+    """
+    trailLike(polyTrail(opts))
+
+
+def orient(v: Vector, trail: T.Any) -> Transformation:
+    """
+    orient :: V2 n -> Located (Trail V2 n) -> Transformation V2 n
+    -- the least that a polygon can be turned for the side that's furthest in
+    --  the direction of v to be at a right angle to it
+    """
+    points = [p.unP for p in trailVertices(trail)]
+    if len(points) < 2:
+        return identity
+    along = p => p.x * v.x + p.y * v.y
+    index = max(range(len(points)), key=(i) => along(points[i]))
+    there, toward = points[index], _math.atan2(v.y, v.x)
+
+    def turned(other: Vector) -> float:
+        # how far this side is from being at a right angle to v, either way
+        side = _math.atan2(other.y - there.y, other.x - there.x)
+        away = (toward - side + _math.pi) % _math.tau - _math.pi
+        return away - _math.copysign(_math.pi / 2, away)
+
+    return rotation(Angle(min((turned(points[index - 1]), turned(points[(index + 1) % len(points)])), key=abs)))
+
+
+# stars:
+
+
+union GraphPart[A]:
+    """
+    data GraphPart a = Cycle [a] | Hair [a]
+    -- of the graph of a function: values that lead back to the first one, or
+    --  into another part
+    """
+    data Cycle(items: T.List[A])
+    data Hair(items: T.List[A])
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> GraphPart[B]
+            case(Cycle(xs), func) = Cycle(list(map(func, xs)))
+            case(Hair(xs), func) = Hair(list(map(func, xs)))
+
+
+def orbits(func: int -> int, n: int) -> T.List[GraphPart[int]]:
+    """
+    orbits :: (Int -> Int) -> Int -> [GraphPart Int]
+    -- the parts of the graph of a function on the numbers below n
+    """
+    step = i => func(i) % n
+
+    case def walk:
+        """What comes after i that hasn't been seen, with everything that has."""
+        type(seen: frozenset[int], i: int, walked: T.Tuple[int, ...]) -> T.Tuple[int, ...]
+        case(seen, i, walked if i in seen or i in walked) = walked
+        case(seen, i, walked) = walk(seen, step(i), (*walked, i))
+
+    def visit(state: T.Any, i: int) -> T.Any:
+        seen, parts = state
+        walked = walk(seen, i, ())
+        return (seen | frozenset(walked), parts + _split_parts(step, list(walked)))
+
+    return reduce(visit, range(n), (frozenset(), []))[1]
+
+
+def _split_parts(step: int -> int, walked: T.List[int]) -> T.List[GraphPart[int]]:
+    if not walked:
+        return []
+    next_one = step(walked[-1])
+    start = walked.index(next_one) if next_one in walked else len(walked)
+    return [
+        *([Hair([*walked[:start], next_one])] if start else []),
+        *([Cycle(walked[start:])] if start < len(walked) else []),
+    ]
+
+
+def mkGraph[A](func: int -> int, xs: A[]) -> T.List[GraphPart[A]] =
+    """
+    mkGraph :: (Int -> Int) -> [a] -> [GraphPart a]
+    -- with other values for the numbers
+    """
+    [part.__fmap__(i => xs[i]) for part in orbits(func, len(xs))]
+
+
+union StarOpts:
+    """
+    data StarOpts
+    -- which vertex comes after each one, or how many further on it is
+    """
+    data StarFun(func: int -> int)
+    data StarSkip(skip: int)
+
+
+def star(opts: StarOpts, points: T.Any) -> Path:
+    """
+    star :: StarOpts -> [Point V2 n] -> Path V2 n
+    -- the points may also be a polygon
+    """
+    func = opts.func if opts `isinstance` StarFun else i => i + opts.skip
+    return Path(tuple(
+        at(closeTrail(trail) if part `isinstance` Cycle else trail, part.items[0])
+        for part, trail in ((part, trailFromVertices(part.items)) for part in mkGraph(func, list(toPoints(points))))
+    ))
+
+
+__all__ = [
+    "PolyType",
+    "PolyPolar",
+    "PolySides",
+    "PolyRegular",
+    "PolyOrientation",
+    "NoOrient",
+    "OrientH",
+    "OrientV",
+    "OrientTo",
+    "PolygonOpts",
+    "polyType",
+    "polyOrient",
+    "polyCenter",
+    "polyTrail",
+    "polygon",
+    "orient",
+    "GraphPart",
+    "Cycle",
+    "Hair",
+    "orbits",
+    "mkGraph",
+    "StarOpts",
+    "StarFun",
+    "StarSkip",
+    "star",
+]

@@ -1,0 +1,357 @@
+"""
+Diagrams.Segment (the diagrams-lib package): straight lines and cubic Bézier
+curves, which are what trails are made of.
+
+A segment doesn't have a place: straight(v) goes by v from wherever it
+starts, and bezier3(c1, c2, v) does too, with control points that are c1 and
+c2 from there. Those that do are FixedSegments.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.Control.Lens.Iso import iso
+from prelude.Diagrams.Core.Envelope import Envelope
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo
+from prelude.Diagrams.Core.Trace import Trace
+from prelude.Diagrams.Core.Transform import Transformation, Vector, apply, papply
+from prelude.Diagrams.Located import Located, at
+from prelude.Diagrams.Solve.Polynomial import cubForm, quadForm
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+def _between(t: float, u: Vector, v: Vector) -> Vector = V2(u.x + t * (v.x - u.x), u.y + t * (v.y - u.y))
+
+
+# the length of a curve, with control points in order: the first two numbers
+# of each are where it starts
+
+
+def _length_bounds(
+    eps: float, x0: float, y0: float, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float
+) -> (float; float):
+    upper = _math.hypot(x1 - x0, y1 - y0) + _math.hypot(x2 - x1, y2 - y1) + _math.hypot(x3 - x2, y3 - y2)
+    lower = _math.hypot(x3 - x0, y3 - y0)
+    if upper - lower < eps:
+        return (lower, upper)
+    ax, ay, px, py, dx, dy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 + x2) / 2, (y1 + y2) / 2, (x2 + x3) / 2, (y2 + y3) / 2
+    bx, by, cx, cy = (ax + px) / 2, (ay + py) / 2, (px + dx) / 2, (py + dy) / 2
+    ex, ey = (bx + cx) / 2, (by + cy) / 2
+    lo1, hi1 = _length_bounds(eps / 2, x0, y0, ax, ay, bx, by, ex, ey)
+    lo2, hi2 = _length_bounds(eps / 2, ex, ey, cx, cy, dx, dy, x3, y3)
+    return (lo1 + lo2, hi1 + hi2)
+
+
+union Segment:
+    """
+    data Segment c v n = Linear (Offset c v n) | Cubic (v n) (v n) (Offset c v n)
+    -- (Haskell's Segment Closed)
+    """
+    data Linear(offset: Vector)
+    data Cubic(c1: Vector, c2: Vector, offset: Vector)
+    with:
+        case def __transform__:
+            type(self, t: Transformation) -> Segment
+            case(Linear(v), t) = Linear(apply(t, v))
+            case(Cubic(c1, c2, v), t) = Cubic(apply(t, c1), apply(t, c2), apply(t, v))
+
+        case def __atParam__:
+            type(self, t: float) -> Vector
+            case(Linear(v), t) = V2(t * v.x, t * v.y)
+            case(Cubic(c1, c2, v), t):
+                s = 1 - t
+                a, b, c = 3 * s * s * t, 3 * s * t * t, t * t * t
+                return V2(a * c1.x + b * c2.x + c * v.x, a * c1.y + b * c2.y + c * v.y)
+
+        def __atStart__(self) -> Vector = V2(0, 0)
+
+        def __atEnd__(self) -> Vector = self.offset
+
+        case def __tangentAtParam__:
+            type(self, t: float) -> Vector
+            case(Linear(v), _) = v
+            case(Cubic(c1, c2, v), t):
+                a, b, c = 3 * (3 * t * t - 4 * t + 1), 3 * (2 - 3 * t) * t, 3 * t * t
+                return V2(a * c1.x + b * c2.x + c * v.x, a * c1.y + b * c2.y + c * v.y)
+
+        case def __tangentAtStart__:
+            type(self) -> Vector
+            case(Linear(v)) = v
+            case(Cubic(c1, _, _)) = c1
+
+        case def __tangentAtEnd__:
+            type(self) -> Vector
+            case(Linear(v)) = v
+            case(Cubic(_, c2, v)) = V2(v.x - c2.x, v.y - c2.y)
+
+        case def __splitAtParam__:
+            type(self, t: float) -> (Segment; Segment)
+            case(Linear(v), t):
+                p = V2(t * v.x, t * v.y)
+                return (Linear(p), Linear(v - p))
+            case(Cubic(c1, c2, v), t):
+                p = _between(t, c1, c2)
+                a = V2(t * c1.x, t * c1.y)
+                b = _between(t, a, p)
+                d = _between(t, c2, v)
+                c = _between(t, p, d)
+                e = _between(t, b, c)
+                return (Cubic(a, b, e), Cubic(c - e, d - e, v - e))
+
+        case def __reverseDomain__:
+            type(self) -> Segment
+            case(Linear(v)) = Linear(-v)
+            case(Cubic(c1, c2, v)) = Cubic(c2 - v, c1 - v, -v)
+
+        case def __arcLengthBounded__:
+            type(self, eps: float) -> (float; float)
+            case(Linear(v), _):
+                length = _math.hypot(v.x, v.y)
+                return (length, length)
+            case(Cubic(c1, c2, v), eps) = _length_bounds(eps, 0, 0, c1.x, c1.y, c2.x, c2.y, v.x, v.y)
+
+        def __arcLengthToParam__(self, eps: float, length: float) -> float = _param_at(eps, self, length)
+
+        def __getEnvelope__(self) -> Envelope = mkFixedSeg(at(self, P(V2(0, 0)))).__getEnvelope__()
+
+        def __getTrace__(self) -> Trace = mkFixedSeg(at(self, P(V2(0, 0)))).__getTrace__()
+
+
+def _mid(bounds: (float; float)) -> float = (bounds[0] + bounds[1]) / 2
+
+
+case def _param_at:
+    """How far along a segment there's a length from its start, which can be outside of it."""
+    type(eps: float, segment: Segment, length: float) -> float
+    case(eps, s, _ if _mid(s.__arcLengthBounded__(eps)) == 0) = 0.5
+    case(eps, Linear(v), length) = length / _math.hypot(v.x, v.y)
+    case(eps, _, length if abs(length) <= eps / 2) = 0
+    case(eps, s, length if length < 0) = -_param_at(eps, s.__splitAtParam__(-1)[0], -length)
+    case(eps, s, length):
+        lo, hi = s.__arcLengthBounded__(eps)
+        if lo <= length <= hi:
+            return 1
+        if length > hi:
+            return 2 * _param_at(eps, s.__splitAtParam__(2)[0], length)
+        before, after = s.__splitAtParam__(0.5)
+        first = before.__arcLengthBounded__(eps / 10)
+        return (
+            _param_at(eps, before, length) / 2 if length < first[1]
+            else 0.5 + _param_at(9 * eps / 10, after, length - _mid(first)) / 2
+        )
+
+
+union OpenSegment:
+    """
+    data Segment Open v n
+    -- one that ends wherever it has to, to close a loop
+    """
+    data OpenLinear()
+    data OpenCubic(c1: Vector, c2: Vector)
+    with:
+        case def __transform__:
+            type(self, t: Transformation) -> OpenSegment
+            case(OpenLinear(), _) = OpenLinear()
+            case(OpenCubic(c1, c2), t) = OpenCubic(apply(t, c1), apply(t, c2))
+
+
+def straight(v: Vector) -> Segment =
+    """
+    straight :: v n -> Segment Closed v n
+    """
+    Linear(v)
+
+
+def bezier3(c1: Vector, c2: Vector, v: Vector) -> Segment =
+    """
+    bezier3 :: v n -> v n -> v n -> Segment Closed v n
+    """
+    Cubic(c1, c2, v)
+
+
+bézier3 = bezier3
+
+#: openLinear :: Segment Open v n
+openLinear: OpenSegment = OpenLinear()
+
+
+def openCubic(c1: Vector, c2: Vector) -> OpenSegment =
+    """
+    openCubic :: v n -> v n -> Segment Open v n
+    """
+    OpenCubic(c1, c2)
+
+
+def segOffset(segment: Segment) -> Vector =
+    """
+    segOffset :: Segment Closed v n -> v n
+    -- from its start to its end
+    """
+    segment.offset
+
+
+def reverseSegment(segment: Segment) -> Segment =
+    """
+    reverseSegment :: Segment Closed v n -> Segment Closed v n
+    """
+    segment.__reverseDomain__()
+
+
+case def mapSegmentVectors:
+    """
+    mapSegmentVectors :: (v n -> v' n') -> Segment c v n -> Segment c v' n'
+    """
+    type(func: Vector -> Vector, segment: Segment) -> Segment
+    case(func, Linear(v)) = Linear(func(v))
+    case(func, Cubic(c1, c2, v)) = Cubic(func(c1), func(c2), func(v))
+
+
+# with places:
+
+
+union FixedSegment:
+    """
+    data FixedSegment v n
+        = FLinear (Point v n) (Point v n)
+        | FCubic (Point v n) (Point v n) (Point v n) (Point v n)
+    """
+    data FLinear(p0: Point, p1: Point)
+    data FCubic(p0: Point, c1: Point, c2: Point, p1: Point)
+    with:
+        def _each(self, func: Point -> Point) -> FixedSegment = self.__class__(*map(func, self))  # type: ignore[arg-type]
+
+        def __transform__(self, t: Transformation) -> FixedSegment = self._each(papply$(t))
+
+        def __moveOriginTo__(self, o: Point) -> FixedSegment = self._each(moveOriginTo$(o))
+
+        case def __atParam__:
+            type(self, t: float) -> Point
+            case(FLinear(P(u), P(v)), t) = P(_between(t, u, v))
+            case(FCubic(P(u), P(c1), P(c2), P(v)), t):
+                s = 1 - t
+                w, a, b, c = s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t
+                return P(V2(w * u.x + a * c1.x + b * c2.x + c * v.x, w * u.y + a * c1.y + b * c2.y + c * v.y))
+
+        def __atStart__(self) -> Point = self.p0
+
+        def __atEnd__(self) -> Point = self.p1
+
+        def __tangentAtParam__(self, t: float) -> Vector = fromFixedSeg(self).unLoc.__tangentAtParam__(t)
+
+        def __tangentAtStart__(self) -> Vector = fromFixedSeg(self).unLoc.__tangentAtStart__()
+
+        def __tangentAtEnd__(self) -> Vector = fromFixedSeg(self).unLoc.__tangentAtEnd__()
+
+        def __splitAtParam__(self, t: float) -> (FixedSegment; FixedSegment):
+            before, after = fromFixedSeg(self).__splitAtParam__(t)
+            return (mkFixedSeg(before), mkFixedSeg(after))
+
+        def __reverseDomain__(self) -> FixedSegment = self.__class__(*reversed(self))  # type: ignore[arg-type]
+
+        def __arcLengthBounded__(self, eps: float) -> (float; float) =
+            fromFixedSeg(self).unLoc.__arcLengthBounded__(eps)
+
+        def __arcLengthToParam__(self, eps: float, length: float) -> float =
+            fromFixedSeg(self).unLoc.__arcLengthToParam__(eps, length)
+
+        case def __getEnvelope__:
+            type(self) -> Envelope
+            case(FLinear(P(V2(x0, y0)), P(V2(x1, y1)))) =
+                Envelope(((x, y) => max(x * x0 + y * y0, x * x1 + y * y1),))
+            case(FCubic(P(V2(x0, y0)), P(V2(x1, y1)), P(V2(x2, y2)), P(V2(x3, y3)))) =
+                Envelope(((x, y) => _reach(x * x0 + y * y0, x * x1 + y * y1, x * x2 + y * y2, x * x3 + y * y3),))
+
+        case def __getTrace__:
+            type(self) -> Trace
+            case(FLinear(P(V2(x0, y0)), P(V2(x1, y1)))) = Trace(((px, py, vx, vy) => _hits_line(
+                x0 - px, y0 - py, x1 - px, y1 - py, vx, vy,
+            ),))
+            case(FCubic(P(V2(x0, y0)), P(V2(x1, y1)), P(V2(x2, y2)), P(V2(x3, y3)))) =
+                Trace(((px, py, vx, vy) => _hits_curve(
+                    [(x0 - px, y0 - py), (x1 - px, y1 - py), (x2 - px, y2 - py), (x3 - px, y3 - py)], vx, vy,
+                ),))
+
+
+def _reach(a: float, b: float, c: float, d: float) -> float:
+    """The greatest that a number gets on the way from a to d, with control points b and c."""
+    end = max(a, d)
+    if max(b, c) <= end:
+        return end
+    turns = quadForm(3 * (3 * b - 3 * c + d - a), 6 * (a - 2 * b + c), 3 * (b - a))
+    return max([
+        end,
+        *(
+            (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
+            for t in turns
+            if 0 < t < 1
+        ),
+    ])
+
+
+def _hits_line(x0: float, y0: float, x1: float, y1: float, vx: float, vy: float) -> T.List[float]:
+    dx, dy = x1 - x0, y1 - y0
+    det = vx * dy - vy * dx
+    if det == 0:
+        return []
+    along = (vy * x0 - vx * y0) / det
+    return [(dy * x0 - dx * y0) / det] if 0 <= along <= 1 else []
+
+
+def _hits_curve(points: (float; float)[], vx: float, vy: float) -> T.List[float]:
+    # turned and scaled so that the line is the x axis, and v is 1 along it
+    square = vx * vx + vy * vy
+    xs = [(x * vx + y * vy) / square for x, y in points]
+    a, b, c, d = ((y * vx - x * vy) / square for x, y in points)
+    return [
+        (1 - t) ** 3 * xs[0] + 3 * (1 - t) ** 2 * t * xs[1] + 3 * (1 - t) * t * t * xs[2] + t**3 * xs[3]
+        for t in cubForm(d - 3 * c + 3 * b - a, 3 * a - 6 * b + 3 * c, 3 * (b - a), a)
+        if 0 <= t <= 1
+    ]
+
+
+case def mkFixedSeg:
+    """
+    mkFixedSeg :: Located (Segment Closed v n) -> FixedSegment v n
+    """
+    type(segment: Located[Segment]) -> FixedSegment
+    case(Located(P(p) as start, Linear(v))) = FLinear(start, P(p + v))
+    case(Located(P(p) as start, Cubic(c1, c2, v))) = FCubic(start, P(p + c1), P(p + c2), P(p + v))
+
+
+case def fromFixedSeg:
+    """
+    fromFixedSeg :: FixedSegment v n -> Located (Segment Closed v n)
+    """
+    type(segment: FixedSegment) -> Located[Segment]
+    case(FLinear(P(p) as start, P(q))) = Linear(q - p) `at` start
+    case(FCubic(P(p) as start, P(c1), P(c2), P(q))) = Cubic(c1 - p, c2 - p, q - p) `at` start
+
+
+#: fixedSegIso :: Iso' (FixedSegment v n) (Located (Segment Closed v n))
+fixedSegIso = iso(fromFixedSeg, mkFixedSeg)
+
+
+__all__ = [
+    "Segment",
+    "Linear",
+    "Cubic",
+    "OpenSegment",
+    "OpenLinear",
+    "OpenCubic",
+    "straight",
+    "bezier3",
+    "bézier3",
+    "openLinear",
+    "openCubic",
+    "segOffset",
+    "reverseSegment",
+    "mapSegmentVectors",
+    "FixedSegment",
+    "FLinear",
+    "FCubic",
+    "mkFixedSeg",
+    "fromFixedSeg",
+    "fixedSegIso",
+]

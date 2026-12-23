@@ -1,0 +1,40 @@
+"""
+Diagrams.Util (the diagrams-lib package): small helpers. (Its # is Coconut's
+|>, and its ## is Control.Lens's review.)
+"""
+
+import math as _math
+
+
+#: tau :: Floating a => a
+tau = _math.tau
+
+
+def applyAll[A](funcs: (A -> A)$[], x: A) -> A =
+    """
+    applyAll :: [a -> a] -> a -> a
+    -- the last function first
+    """
+    reduce((x, f) => f(x), reversed(list(funcs)), x)
+
+
+def iterateN[A](n: int, func: A -> A, x: A) -> A[] =
+    """
+    iterateN :: Int -> (a -> a) -> a -> [a]
+    -- x, func(x), and so on, n of them
+    """
+    list(iterate(func, x)$[:n])
+
+
+def foldB[A](func: (A, A) -> A, empty: A, xs: A$[]) -> A:
+    """
+    foldB :: (a -> a -> a) -> a -> [a] -> a
+    -- a fold in the shape of a balanced tree, for a function that's associative
+    """
+    items = list(xs)
+    if len(items) <= 1:
+        return items[0] if items else empty
+    return foldB(func, empty, [func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, items)])
+
+
+__all__ = ["applyAll", "iterateN", "tau", "foldB"]

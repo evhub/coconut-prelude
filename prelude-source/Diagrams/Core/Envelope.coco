@@ -1,0 +1,229 @@
+"""
+Diagrams.Core.Envelope (the diagrams-core package): how far things reach in
+each direction, which is what puts them next to each other.
+
+An envelope takes a vector, and gives how many times that vector it takes to
+get from the origin to the line, at a right angle to the vector, that just
+touches the far side:
+
+    diameter(unitX, circle(2)) == 4
+    envelopeV(unitX, square(2)) == V2(1, 0)
+
+For a type of your own, define __getEnvelope__.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.base.classes import \fmap, _is_plain_tuple
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Diagrams.Core.Transform import TransInv, Transformation, Vector
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+#: the greatest dot product of V2(x, y) with a vector to something that's inside, for each of x and y
+type _Reach = (float, float) -> float
+
+
+data Envelope(reaches: T.Tuple[_Reach, ...]):
+    """
+    newtype Envelope v n = Envelope (Maybe (v n -> Max n))
+    -- of everything that's in any of its parts, which there are none of in the
+    --  empty envelope
+    """
+
+    def __mappend__(self, other: Envelope) -> Envelope = Envelope(self.reaches + other.reaches)
+
+    @staticmethod
+    def __mempty__() -> Envelope = emptyEnvelope
+
+    def _changed(self, func: _Reach -> _Reach) -> Envelope = Envelope((func(self._reach),)) if self.reaches else self
+
+    def _reach(self, x: float, y: float) -> float = max(reach(x, y) for reach in self.reaches)
+
+    def __moveOriginTo__(self, p: Point) -> Envelope:
+        dx, dy = p.unP
+        return self._changed(reach => (x, y) => reach(x, y) - (x * dx + y * dy))
+
+    def __transform__(self, t: Transformation) -> Envelope =
+        self._changed(
+            reach => (x, y) => reach(t.xx * x + t.yx * y, t.xy * x + t.yy * y) + x * t.dx + y * t.dy
+        )
+
+    def __getEnvelope__(self) -> Envelope = self
+
+    def __repr__(self) -> str = "<envelope>"
+
+
+emptyEnvelope = Envelope(())
+
+
+def appEnvelope(e: Envelope) -> Maybe[Vector -> float] =
+    """
+    appEnvelope :: Envelope v n -> Maybe (v n -> n)
+    """
+    Just(v => e._reach(v.x, v.y) / (v.x * v.x + v.y * v.y)) if e.reaches else nothing
+
+
+def mkEnvelope(func: Vector -> float) -> Envelope:
+    """
+    mkEnvelope :: (v n -> n) -> Envelope v n
+    -- from a function that's only given vectors with a length of 1
+    """
+
+    def reach(x: float, y: float) -> float:
+        length = _math.hypot(x, y)
+        return length * func(V2(x / length, y / length))
+
+    return Envelope((reach,))
+
+
+def onEnvelope(func: (Vector -> float) -> Vector -> float, e: Envelope) -> Envelope =
+    """
+    onEnvelope :: ((v n -> n) -> v n -> n) -> Envelope v n -> Envelope v n
+    """
+    e._changed(reach => mkEnvelope(func(v => reach(v.x, v.y))).reaches[0])
+
+
+def pointEnvelope(p: Point) -> Envelope:
+    """
+    pointEnvelope :: Point v n -> Envelope v n
+    """
+    px, py = p.unP
+    return Envelope(((x, y) => x * px + y * py,))
+
+
+def pointsEnvelope(ps: Point$[]) -> Envelope:
+    """
+    -- of everything between some points (an addition of the prelude)
+    """
+    at = [(p.unP.x, p.unP.y) for p in ps]
+    return Envelope(((x, y) => max(x * px + y * py for px, py in at),)) if at else emptyEnvelope
+
+
+case def getEnvelope:
+    """
+    getEnvelope :: Enveloped a => a -> Envelope (V a) (N a)
+    """
+    type(x: T.Any) -> Envelope
+    case(x `defines` "__getEnvelope__") = method(x, "__getEnvelope__")()
+    case(class Point() as p) = pointEnvelope(p)
+    case(TransInv(x)) = getEnvelope(x)
+    case(xs `isinstance` T.Mapping) = getEnvelope([*xs.values()])
+    case(xs if xs `isinstance` (list, set, frozenset) or _is_plain_tuple(xs)) =
+        reduce((x, y) => x.__mappend__(y), map(getEnvelope, xs), emptyEnvelope)
+    case(x) = noInstance("Enveloped", x)
+
+
+def envelopeVMay(v: Vector, x: T.Any) -> Maybe[Vector] =
+    """
+    envelopeVMay :: Enveloped a => v n -> a -> Maybe (v n)
+    -- the vector in the direction of v to the edge of the envelope
+    """
+    (
+        getEnvelope(x)
+        |> appEnvelope
+        |> \fmap$(func => v * func(v))
+    )
+
+
+def envelopeV(v: Vector, x: T.Any) -> Vector =
+    """
+    envelopeV :: Enveloped a => v n -> a -> v n
+    """
+    fromMaybe(V2(0, 0), envelopeVMay(v, x))
+
+
+def envelopePMay(v: Vector, x: T.Any) -> Maybe[Point] =
+    """
+    envelopePMay :: Enveloped a => v n -> a -> Maybe (Point v n)
+    """
+    envelopeVMay(v, x) |> \fmap$(P)
+
+
+def envelopeP(v: Vector, x: T.Any) -> Point =
+    """
+    envelopeP :: Enveloped a => v n -> a -> Point v n
+    """
+    P(envelopeV(v, x))
+
+
+def envelopeSMay(v: Vector, x: T.Any) -> Maybe[float] =
+    """
+    envelopeSMay :: Enveloped a => v n -> a -> Maybe n
+    -- how far it is to the edge of the envelope
+    """
+    (
+        getEnvelope(x)
+        |> appEnvelope
+        |> \fmap$(func => func(v) * _math.hypot(v.x, v.y))
+    )
+
+
+def envelopeS(v: Vector, x: T.Any) -> float =
+    """
+    envelopeS :: Enveloped a => v n -> a -> n
+    """
+    fromMaybe(0, envelopeSMay(v, x))
+
+
+def extent(v: Vector, x: T.Any) -> Maybe[(float; float)] =
+    """
+    extent :: Enveloped a => v n -> a -> Maybe (n, n)
+    -- how many times v it is to the near side, and to the far side
+    """
+    (
+        getEnvelope(x)
+        |> appEnvelope
+        |> \fmap$(func => (-func(-v), func(v)))
+    )
+
+
+def diameter(v: Vector, x: T.Any) -> float:
+    """
+    diameter :: Enveloped a => v n -> a -> n
+    -- how large something is in the direction of v
+    """
+    lo, hi = fromMaybe((0, 0), extent(v, x))
+    return (hi - lo) * _math.hypot(v.x, v.y)
+
+
+def radius(v: Vector, x: T.Any) -> float =
+    """
+    radius :: Enveloped a => v n -> a -> n
+    """
+    diameter(v, x) / 2
+
+
+def size(x: T.Any) -> Vector =
+    """
+    size :: Enveloped a => a -> v n
+    -- how wide and how high something is
+    """
+    V2(diameter(V2(1, 0), x), diameter(V2(0, 1), x))
+
+
+__all__ = [
+    "Envelope",
+    "emptyEnvelope",
+    "appEnvelope",
+    "mkEnvelope",
+    "onEnvelope",
+    "pointEnvelope",
+    "pointsEnvelope",
+    "getEnvelope",
+    "envelopeVMay",
+    "envelopeV",
+    "envelopePMay",
+    "envelopeP",
+    "envelopeSMay",
+    "envelopeS",
+    "extent",
+    "diameter",
+    "radius",
+    "size",
+]

@@ -1,0 +1,67 @@
+"""
+Diagrams.Names (the diagrams-lib package): names for parts of a diagram, to
+find them again after it's been put together.
+
+    d = hsep(1, [circle(1) |> named$("a"), circle(1) |> named$("b")])
+    d |> connectOutside$("a", "b")
+"""
+
+import typing as T
+
+from prelude.Diagrams.Core.Names import Name, toName  # NOQA (re-exported)
+from prelude.Diagrams.Core.Names import operator .>, operator .>>  # NOQA (re-exported)
+from prelude.Diagrams.Core.Types import (  # NOQA (re-exported)
+    QDiagram,
+    Subdiagram,
+    getSub,
+    localize,
+    location,
+    lookupName,
+    mkSubdiagram,
+    names,
+    nameSub,
+    rawSub,
+    subPoint,
+    withName,
+    withNameAll,
+    withNames,
+)
+from prelude.Linear.Affine import Point
+
+
+def named(name: T.Any, d: QDiagram) -> QDiagram =
+    """
+    named :: IsName nm => nm -> QDiagram b v n m -> QDiagram b v n m
+    """
+    nameSub(mkSubdiagram, name, d)
+
+
+def namePoint(func: QDiagram -> Point, name: T.Any, d: QDiagram) -> QDiagram =
+    """
+    namePoint :: IsName nm => (QDiagram b v n m -> Point v n) -> nm -> QDiagram b v n m -> QDiagram b v n m
+    -- names some point of a diagram
+    """
+    nameSub(func ..> subPoint, name, d)
+
+
+__all__ = [
+    "Name",
+    "toName",
+    (.>).__name__,
+    (.>>).__name__,
+    "Subdiagram",
+    "mkSubdiagram",
+    "subPoint",
+    "getSub",
+    "rawSub",
+    "location",
+    "named",
+    "nameSub",
+    "namePoint",
+    "localize",
+    "names",
+    "lookupName",
+    "withName",
+    "withNameAll",
+    "withNames",
+]

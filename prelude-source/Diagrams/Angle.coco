@@ -1,0 +1,213 @@
+"""
+Diagrams.Angle (the diagrams-lib package): angles, in whichever unit is asked
+for, so that they aren't confused with other numbers.
+
+    45 @@ deg == 1/8 @@ turn
+    rotate(quarterTurn, unitX)
+
+They can be added, and multiplied by numbers. Turning something by a positive
+angle goes anticlockwise.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Review import review
+from prelude.Control.Lens.Type import Iso
+from prelude.Diagrams.Core.Transform import Transformation, Vector, transform
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+data Angle(radians: float):
+    """
+    newtype Angle n
+    """
+
+    def __mappend__(self, other: Angle) -> Angle = Angle(self.radians + other.radians)
+
+    @staticmethod
+    def __mempty__() -> Angle = Angle(0)
+
+    def __add__(self, other: Angle) -> Angle = Angle(self.radians + other.radians)  # type: ignore[override]
+
+    def __sub__(self, other: Angle) -> Angle = Angle(self.radians - other.radians)
+
+    def __neg__(self) -> Angle = Angle(-self.radians)
+
+    def __abs__(self) -> Angle = Angle(abs(self.radians))
+
+    def __mul__(self, by: float) -> Angle = Angle(self.radians * by)  # type: ignore[override]
+
+    def __rmul__(self, by: float) -> Angle = Angle(self.radians * by)  # type: ignore[override]
+
+    def __truediv__(self, by: float) -> Angle = Angle(self.radians / by)
+
+    def __act__[A](self, x: A) -> A = rotate(self, x)
+
+    def __repr__(self) -> str = f"{self.radians!r} @@ rad"
+
+
+#: rad, turn, deg :: Iso' (Angle n) n
+#: -- units, which view turns an angle into numbers of, and (@@) numbers into angles
+rad = iso(.radians, Angle)
+turn = iso((a) => a.radians / _math.tau, x => Angle(x * _math.tau))
+deg = iso((a) => a.radians / (_math.tau / 360), x => Angle(x * (_math.tau / 360)))
+
+
+operator @@
+
+
+def (x: float) @@ (unit: Iso) -> Angle =
+    """
+    (@@) :: b -> AReview a b -> a
+    """
+    review(unit, x)
+
+
+fullTurn = Angle(_math.tau)
+halfTurn = Angle(_math.pi)
+quarterTurn = Angle(_math.pi / 2)
+
+
+def angleRatio(a: Angle, b: Angle) -> float =
+    """
+    angleRatio :: Angle n -> Angle n -> n
+    """
+    a.radians / b.radians
+
+
+def sinA(a: Angle) -> float =
+    """
+    sinA :: Angle n -> n
+    """
+    _math.sin(a.radians)
+
+
+def cosA(a: Angle) -> float =
+    """
+    cosA :: Angle n -> n
+    """
+    _math.cos(a.radians)
+
+
+def tanA(a: Angle) -> float =
+    """
+    tanA :: Angle n -> n
+    """
+    _math.tan(a.radians)
+
+
+def asinA(x: float) -> Angle =
+    """
+    asinA :: n -> Angle n
+    """
+    Angle(_math.asin(x))
+
+
+def acosA(x: float) -> Angle =
+    """
+    acosA :: n -> Angle n
+    """
+    Angle(_math.acos(x))
+
+
+def atanA(x: float) -> Angle =
+    """
+    atanA :: n -> Angle n
+    """
+    Angle(_math.atan(x))
+
+
+def atan2A(y: float, x: float) -> Angle =
+    """
+    atan2A :: RealFloat n => n -> n -> Angle n
+    """
+    Angle(_math.atan2(y, x))
+
+
+def angleBetween(u: Vector, v: Vector) -> Angle =
+    """
+    angleBetween :: v n -> v n -> Angle n
+    -- from 0 to halfTurn, whichever way around it is
+    """
+    Angle(abs(_math.atan2(u.x * v.y - u.y * v.x, u.x * v.x + u.y * v.y)))
+
+
+def normalizeAngle(a: Angle) -> Angle =
+    """
+    normalizeAngle :: Angle n -> Angle n
+    -- the same direction, from 0 to fullTurn
+    """
+    Angle(a.radians % _math.tau)
+
+
+def rotation(a: Angle) -> Transformation:
+    """
+    rotation :: Angle n -> Transformation V2 n
+    -- around the origin
+    """
+    c, s = _math.cos(a.radians), _math.sin(a.radians)
+    return Transformation(c, -s, s, c, 0, 0)
+
+
+def rotate[A](a: Angle, x: A) -> A =
+    """
+    rotate :: Transformable t => Angle n -> t -> t
+    """
+    transform(rotation(a), x)
+
+
+# polar coordinates:
+
+
+case def _get_theta:
+    type(x: T.Any) -> Angle
+    case(V2(x, y)) = Angle(_math.atan2(y, x))
+    case(P(v)) = _get_theta(v)
+    case(x `defines` "__theta__") = method(x, "__theta__")()
+    case(x) = noInstance("HasTheta", x)
+
+
+case def _set_theta[A]:
+    type(x: A, a: Angle) -> A
+    case(V2(x, y), a):
+        r = _math.hypot(x, y)
+        return T.cast(T.Any, V2(r * _math.cos(a.radians), r * _math.sin(a.radians)))
+    case(P(v), a) = T.cast(T.Any, Point(_set_theta(v, a)))
+    case(x `defines` "__withTheta__", a) = method(x, "__withTheta__")(a)
+    case(x, _) = noInstance("HasTheta", x)
+
+
+#: _theta :: (HasTheta t, RealFloat n) => Lens' (t n) (Angle n)
+#: -- from the x axis, for vectors, points, and directions
+_theta = lens(_get_theta, _set_theta)
+
+
+__all__ = [
+    "Angle",
+    "rad",
+    "turn",
+    "deg",
+    (@@).__name__,
+    "fullTurn",
+    "halfTurn",
+    "quarterTurn",
+    "angleRatio",
+    "sinA",
+    "cosA",
+    "tanA",
+    "asinA",
+    "acosA",
+    "atanA",
+    "atan2A",
+    "angleBetween",
+    "normalizeAngle",
+    "rotation",
+    "rotate",
+    "_theta",
+]

@@ -1,0 +1,31 @@
+"""
+Diagrams.Animation.Active (the diagrams-lib package): what makes animations
+work like diagrams, wherever they are in time: their instances.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.instances import instance
+from prelude.Data.Active import Active
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo
+from prelude.Diagrams.Core.Juxtapose import juxtapose
+from prelude.Diagrams.Core.Style import Style, applyStyle
+from prelude.Diagrams.Core.Transform import Transformation, Vector, transform
+from prelude.Linear.Affine import Point
+
+
+@instance(Active)
+class _ActiveDiagram:
+    """Everything is done to each of its values."""
+
+    def __moveOriginTo__(self, p: Point) -> Active[T.Any] = T.cast(Active[T.Any], self).__fmap__(moveOriginTo$(p))
+
+    def __transform__(self, t: Transformation) -> Active[T.Any] = T.cast(Active[T.Any], self).__fmap__(transform$(t))
+
+    def __applyStyle__(self, style: Style) -> Active[T.Any] = T.cast(Active[T.Any], self).__fmap__(applyStyle$(style))
+
+    def __juxtapose__(self, v: Vector, other: Active[T.Any]) -> Active[T.Any] = liftA2(juxtapose$(v), self, other)
+
+
+__all__: T.List[str] = []

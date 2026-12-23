@@ -1,0 +1,558 @@
+"""
+Diagrams.Core.Types (the diagrams-core package): diagrams, which are trees of
+primitives, such as paths and pieces of text, with everything that's been
+done to them.
+
+x <> y puts x on top of y.
+
+A diagram's leaves can be of any type that its backend can draw. A backend
+is a Backend, with a method that makes something out of a tree of what's to
+be drawn (see Diagrams.Backend.SVG).
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Maybe import catMaybes, listToMaybe
+from prelude.Data.Monoid.Deletable import Deletable, deleteL, deleteR, toDeletable, unDelete
+from prelude.Data.Tree import Tree
+from prelude.Data.Tree.DUAL import DUALTree, annot, applyD, applyUpost, applyUpre, empty, getU, leaf, leafU, mapU
+from prelude.Diagrams.Core.Envelope import Envelope, emptyEnvelope, pointEnvelope
+from prelude.Diagrams.Core.Names import Name, toName
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Query import Query
+from prelude.Diagrams.Core.Style import Style
+from prelude.Diagrams.Core.Trace import Trace, emptyTrace
+from prelude.Diagrams.Core.Transform import Transformation, identity, papply, translation
+from prelude.Linear.Affine import Point
+
+
+# annotations:
+
+
+union Annotation:
+    """
+    data Annotation
+    -- which are for a whole diagram, rather than for what's in it, and so
+    --  aren't part of its style
+    """
+    data Href(url: str)
+    data OpacityGroup(opacity: float)
+    data KeyVal(key: str, value: str)
+
+
+def _changed(func: T.Any -> T.Any, x: Deletable[T.Any]) -> Deletable[T.Any] = x._replace(value=func(x.value))
+
+
+data DownAnnots(transformation: Transformation = identity, style: Style = Style(), name: Name = Name(())):
+    """
+    type DownAnnots v n
+    -- what's done to everything in a diagram: transforming it, and then
+    --  applying a style to it
+    """
+
+    def __mappend__(self, other: DownAnnots) -> DownAnnots = DownAnnots(
+        self.transformation.__mappend__(other.transformation),
+        self.style.__mappend__(other.style.__transform__(self.transformation)),
+        self.name.__mappend__(other.name),
+    )
+
+    @staticmethod
+    def __mempty__() -> DownAnnots = DownAnnots()
+
+    def __act__(self, ups: UpAnnots) -> UpAnnots:
+        t = self.transformation
+        moved = ups if t == identity else UpAnnots(
+            _changed(e => e.__transform__(t), ups.envelope),
+            _changed(e => e.__transform__(t), ups.trace),
+            _changed(e => e.__transform__(t), ups.names),
+            ups.query.__transform__(t),
+        )
+        return moved._replace(names=_changed(m => m.__qualify__(self.name), moved.names)) if self.name.parts else moved
+
+
+def _down(done: T.Any) -> DownAnnots =
+    """What's gone down to somewhere in a tree, where that might be nothing."""
+    done if done `isinstance` DownAnnots else DownAnnots()
+
+
+# subdiagrams:
+
+
+data Subdiagram(diagram: QDiagram, done: DownAnnots = DownAnnots()):
+    """
+    data Subdiagram b v n m
+    -- a diagram that's part of another one, with what's been done to it there
+    """
+
+    def __transform__(self, t: Transformation) -> Subdiagram =
+        self._replace(done=DownAnnots(t).__mappend__(self.done))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Subdiagram = self._replace(diagram=self.diagram.__fmap__(func))
+
+    def __getEnvelope__(self) -> Envelope = self.diagram.__getEnvelope__().__transform__(self.done.transformation)
+
+    def __getTrace__(self) -> Trace = self.diagram.__getTrace__().__transform__(self.done.transformation)
+
+    def __repr__(self) -> str = f"<subdiagram at {location(self)!r}>"
+
+
+def mkSubdiagram(d: QDiagram) -> Subdiagram =
+    """
+    mkSubdiagram :: QDiagram b v n m -> Subdiagram b v n m
+    """
+    Subdiagram(d)
+
+
+def subPoint(p: Point) -> Subdiagram =
+    """
+    subPoint :: Point v n -> Subdiagram b v n m
+    -- one that's only a point
+    """
+    Subdiagram(pointDiagram(origin), DownAnnots(translation(p.unP)))
+
+
+def location(sub: Subdiagram) -> Point =
+    """
+    location :: Subdiagram b v n m -> Point v n
+    -- where its origin is
+    """
+    papply(sub.done.transformation, origin)
+
+
+def getSub(sub: Subdiagram) -> QDiagram =
+    """
+    getSub :: Subdiagram b v n m -> QDiagram b v n m
+    -- as it is inside of the other diagram
+    """
+    QDiagram(applyD(sub.done, sub.diagram.tree))
+
+
+def rawSub(sub: Subdiagram) -> QDiagram =
+    """
+    rawSub :: Subdiagram b v n m -> QDiagram b v n m
+    -- as it was
+    """
+    sub.diagram
+
+
+data SubMap(subs: T.Mapping[Name, T.List[Subdiagram]] = frozendict()):
+    """
+    newtype SubMap b v n m = SubMap (Map Name [Subdiagram b v n m])
+    """
+
+    case def __mappend__:
+        type(self, other: SubMap) -> SubMap
+        case(self, SubMap(ys) if not ys) = self
+        case(SubMap(xs), other if not xs) = other
+        case(SubMap(xs), SubMap(ys)) =
+            SubMap(frozendict({**xs, **{name: xs.get(name, []) + subs for name, subs in ys.items()}}))
+
+    @staticmethod
+    def __mempty__() -> SubMap = SubMap()
+
+    def __transform__(self, t: Transformation) -> SubMap =
+        SubMap(frozendict({name: [sub.__transform__(t) for sub in subs] for name, subs in self.subs.items()}))
+
+    def __qualify__(self, name: Name) -> SubMap =
+        SubMap(frozendict({name.__mappend__(inner): subs for inner, subs in self.subs.items()}))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> SubMap =
+        SubMap(frozendict({name: [sub.__fmap__(func) for sub in subs] for name, subs in self.subs.items()}))
+
+
+def fromNames(subs: (T.Any; Subdiagram)$[]) -> SubMap =
+    """
+    fromNames :: IsName a => [(a, Subdiagram b v n m)] -> SubMap b v n m
+    """
+    SubMap(frozendict(collectby(.[0], ((toName(name), sub) for name, sub in subs), value_func=.[1])))
+
+
+def rememberAs(name: T.Any, d: QDiagram, subs: SubMap) -> SubMap =
+    """
+    rememberAs :: IsName a => a -> QDiagram b v n m -> SubMap b v n m -> SubMap b v n m
+    """
+    fromNames([(name, mkSubdiagram(d))]).__mappend__(subs)
+
+
+def lookupSub(name: T.Any, subs: SubMap) -> Maybe[T.List[Subdiagram]]:
+    """
+    lookupSub :: IsName nm => nm -> SubMap b v n m -> Maybe [Subdiagram b v n m]
+    -- those with that name, or if there are none, with one that ends with it
+    """
+    parts = toName(name).parts
+    found = subs.subs.get(Name(parts)) ?? [
+        sub for (inner,), found in subs.subs.items() if inner[len(inner) - len(parts) :] == parts for sub in found
+    ]
+    return Just(found) if found else nothing
+
+
+data UpAnnots(
+    envelope: Deletable[Envelope] = Deletable(0, emptyEnvelope, 0),
+    trace: Deletable[Trace] = Deletable(0, emptyTrace, 0),
+    names: Deletable[T.Any] = Deletable(0, SubMap(), 0),
+    query: Query[T.Any] = Query.__mempty__(),
+):
+    """
+    type UpAnnots b v n m
+    -- what's known about a whole diagram
+    """
+
+    def __mappend__(self, other: UpAnnots) -> UpAnnots = UpAnnots(
+        self.envelope.__mappend__(other.envelope),
+        self.trace.__mappend__(other.trace),
+        self.names.__mappend__(other.names),
+        self.query.__mappend__(other.query),
+    )
+
+
+# diagrams:
+
+
+data DelayedLeaf(make: (DownAnnots, float, float) -> QDiagram):
+    """
+    data QDiaLeaf b v n m = PrimLeaf (Prim b v n) | DelayedLeaf (DownAnnots v n -> n -> n -> QDiagram b v n m)
+    -- a leaf that's only made when the diagram is drawn, from what's been done
+    --  to it, and the sizes of a global and a normalized unit. What it makes
+    --  should already be transformed. (Any other leaf is a primitive.)
+    """
+
+
+data QDiagram(tree: DUALTree[DownAnnots, UpAnnots, Annotation, T.Any]):
+    """
+    newtype QDiagram b v n m = QD (DUALTree (DownAnnots v n) (UpAnnots b v n m) Annotation (QDiaLeaf b v n m))
+    """
+
+    def __mappend__(self, other: QDiagram) -> QDiagram = QDiagram(other.tree.__mappend__(self.tree))
+
+    @staticmethod
+    def __mempty__() -> QDiagram = QDiagram(empty)
+
+    case def __fmap__:
+        type(self, func: T.Any -> T.Any) -> QDiagram
+        case(self, func) =
+            QDiagram(mapU(change_ups, self.tree).__fmap__(change_leaf)) where:
+                change_ups = def (ups: UpAnnots) => ups._replace(
+                    names=_changed(m => m.__fmap__(func), ups.names), query=ups.query.__fmap__(func)
+                )
+                change_leaf = x => (
+                    DelayedLeaf((done, g, n) => x.make(done, g, n).__fmap__(func)) if x `isinstance` DelayedLeaf else x
+                )
+
+    def __transform__(self, t: Transformation) -> QDiagram = QDiagram(applyD(DownAnnots(t), self.tree))
+
+    def __applyStyle__(self, style: Style) -> QDiagram = QDiagram(applyD(DownAnnots(style=style), self.tree))
+
+    def __qualify__(self, name: Name) -> QDiagram = QDiagram(applyD(DownAnnots(name=name), self.tree))
+
+    def __getEnvelope__(self) -> Envelope = unDelete(_ups(self).envelope)
+
+    def __getTrace__(self) -> Trace = unDelete(_ups(self).trace)
+
+    def __repr__(self) -> str = "<diagram>"
+
+
+#: type Diagram b = QDiagram b (V b) (N b) Any
+type Diagram = QDiagram
+
+
+_no_ups = UpAnnots()
+
+
+def _ups(d: QDiagram) -> UpAnnots:
+    match getU(d.tree):
+        case Just(ups):
+            return ups
+        case Nothing():
+            return _no_ups
+
+
+def _with_ups(ups: UpAnnots, d: QDiagram) -> QDiagram = QDiagram(applyUpre(ups, d.tree))
+
+
+def mkQD(
+    prim: T.Any,
+    e: Envelope,
+    t: Trace = emptyTrace,
+    subs: SubMap = SubMap(),
+    q: Query[T.Any] = Query.__mempty__(),
+) -> QDiagram =
+    """
+    mkQD :: Prim b v n -> Envelope v n -> Trace v n -> SubMap b v n m -> Query v n m -> QDiagram b v n m
+    -- a diagram that's one primitive (or a DelayedLeaf)
+    """
+    QDiagram(leaf(UpAnnots(toDeletable(e), toDeletable(t), toDeletable(subs), q), prim))
+
+
+def pointDiagram(p: Point) -> QDiagram =
+    """
+    pointDiagram :: Point v n -> QDiagram b v n m
+    -- an empty one, whose envelope is a point
+    """
+    QDiagram(leafU(UpAnnots(toDeletable(pointEnvelope(p)))))
+
+
+def atop(x: QDiagram, y: QDiagram) -> QDiagram =
+    """
+    atop :: QDiagram b v n m -> QDiagram b v n m -> QDiagram b v n m
+    -- x on top of y
+    """
+    x.__mappend__(y)
+
+
+def applyAnnotation(annotation: Annotation, d: QDiagram) -> QDiagram =
+    """
+    applyAnnotation :: Annotation -> QDiagram b v n m -> QDiagram b v n m
+    """
+    QDiagram(annot(annotation, d.tree))
+
+
+def href(url: str, d: QDiagram) -> QDiagram =
+    """
+    href :: String -> QDiagram b v n m -> QDiagram b v n m
+    -- makes a diagram a link
+    """
+    applyAnnotation(Href(url), d)
+
+
+def opacityGroup(opacity: float, d: QDiagram) -> QDiagram =
+    """
+    opacityGroup :: Double -> QDiagram b v n m -> QDiagram b v n m
+    -- makes a whole diagram transparent, so that its parts can't be seen
+    --  through each other
+    """
+    applyAnnotation(OpacityGroup(opacity), d)
+
+
+groupOpacity = opacityGroup
+
+
+def keyVal(pair: (str; str), d: QDiagram) -> QDiagram =
+    """
+    keyVal :: (String, String) -> QDiagram b v n m -> QDiagram b v n m
+    -- for a backend that knows what to do with it: SVG's makes it an attribute
+    --  of a group
+    """
+    applyAnnotation(KeyVal(*pair), d)
+
+
+def setEnvelope(e: Envelope, d: QDiagram) -> QDiagram =
+    """
+    setEnvelope :: Envelope v n -> QDiagram b v n m -> QDiagram b v n m
+    """
+    QDiagram(
+        d.tree
+        |> applyUpost$(UpAnnots(deleteR))
+        |> applyUpre$(UpAnnots(deleteL))
+        |> applyUpre$(UpAnnots(toDeletable(e)))
+    )
+
+
+def setTrace(t: Trace, d: QDiagram) -> QDiagram =
+    """
+    setTrace :: Trace v n -> QDiagram b v n m -> QDiagram b v n m
+    """
+    QDiagram(
+        d.tree
+        |> applyUpost$(UpAnnots(trace=deleteR))
+        |> applyUpre$(UpAnnots(trace=deleteL))
+        |> applyUpre$(UpAnnots(trace=toDeletable(t)))
+    )
+
+
+#: envelope :: Lens' (QDiagram b v n m) (Envelope v n)
+envelope = lens((d) => d.__getEnvelope__(), (d, e) => setEnvelope(e, d))
+
+
+#: trace :: Lens' (QDiagram b v n m) (Trace v n)
+trace = lens((d) => d.__getTrace__(), (d, t) => setTrace(t, d))
+
+
+def _sub_map(d: QDiagram) -> SubMap:
+    # (deleteL and deleteR hold a mempty whose type isn't known yet)
+    subs = unDelete(_ups(d).names)
+    return subs if subs `isinstance` SubMap else SubMap()
+
+
+#: subMap :: Lens' (QDiagram b v n m) (SubMap b v n m)
+#: -- setting it adds to the names that there are
+subMap = lens(_sub_map, (d, subs) => _with_ups(UpAnnots(names=toDeletable(subs)), d))
+
+
+def names(d: QDiagram) -> T.List[(Name; T.List[Point])] =
+    """
+    names :: QDiagram b v n m -> [(Name, [Point v n])]
+    -- and where they are
+    """
+    [(name, [location(sub) for sub in subs]) for name, subs in _sub_map(d).subs.items()]
+
+
+def nameSub(func: QDiagram -> Subdiagram, name: T.Any, d: QDiagram) -> QDiagram =
+    """
+    nameSub :: IsName nm => (QDiagram b v n m -> Subdiagram b v n m) -> nm -> QDiagram b v n m -> QDiagram b v n m
+    -- names what func makes of a diagram
+    """
+    _with_ups(UpAnnots(names=toDeletable(fromNames([(name, func(d))]))), d)
+
+
+def lookupName(name: T.Any, d: QDiagram) -> Maybe[Subdiagram] =
+    """
+    lookupName :: IsName nm => nm -> QDiagram b v n m -> Maybe (Subdiagram b v n m)
+    """
+    lookupSub(name, _sub_map(d)).__bind__(listToMaybe)
+
+
+def withName(name: T.Any, func: (Subdiagram, QDiagram) -> QDiagram, d: QDiagram) -> QDiagram:
+    """
+    withName
+        :: IsName nm
+        => nm -> (Subdiagram b v n m -> QDiagram b v n m -> QDiagram b v n m) -> QDiagram b v n m -> QDiagram b v n m
+    -- does something with a subdiagram that has a name, if there is one
+    """
+    match lookupName(name, d):
+        case Just(sub):
+            return func(sub, d)
+        case Nothing():
+            return d
+
+
+def withNameAll(name: T.Any, func: (T.List[Subdiagram], QDiagram) -> QDiagram, d: QDiagram) -> QDiagram:
+    """
+    withNameAll
+        :: IsName nm
+        => nm -> ([Subdiagram b v n m] -> QDiagram b v n m -> QDiagram b v n m) -> QDiagram b v n m -> QDiagram b v n m
+    """
+    match lookupSub(name, _sub_map(d)):
+        case Just(subs):
+            return func(subs, d)
+        case Nothing():
+            return func([], d)
+
+
+def withNames(names: T.Any$[], func: (T.List[Subdiagram], QDiagram) -> QDiagram, d: QDiagram) -> QDiagram:
+    """
+    withNames
+        :: IsName nm
+        => [nm] -> ([Subdiagram b v n m] -> QDiagram b v n m -> QDiagram b v n m) -> QDiagram b v n m -> QDiagram b v n m
+    -- with one for each of the names, if there are
+    """
+    found = [lookupName(name, d) for name in names]
+    subs = list(catMaybes(found))
+    return func(subs, d) if len(subs) == len(found) else d
+
+
+def localize(d: QDiagram) -> QDiagram =
+    """
+    localize :: QDiagram b v n m -> QDiagram b v n m
+    -- hides all of its names from what it's put in
+    """
+    QDiagram(
+        d.tree
+        |> applyUpost$(UpAnnots(names=deleteR))
+        |> applyUpre$(UpAnnots(names=deleteL))
+    )
+
+
+def query(d: QDiagram) -> Query[T.Any] =
+    """
+    query :: Monoid m => QDiagram b v n m -> Query v n m
+    """
+    _ups(d).query
+
+
+# what a backend draws:
+
+
+union RNode:
+    """
+    data RNode b v n a
+    """
+    data RStyle(style: Style)
+    data RAnnot(annotation: Annotation)
+    data RPrim(prim: T.Any)
+    data REmpty()
+
+
+type RTree = Tree[RNode]
+
+
+class Backend:
+    """
+    class Backend b v n
+    -- with options of any type
+    """
+
+    def __adjustDia__(self, options: T.Any, d: QDiagram) -> (T.Any; Transformation; QDiagram) =
+        """
+        adjustDia :: b -> Options b v n -> QDiagram b v n m -> (Options b v n, Transformation v n, QDiagram b v n m)
+        -- what's done to a diagram before it's drawn, with how it's transformed there
+        """
+        (options, identity, d)
+
+    def __renderRTree__(self, options: T.Any, tree: RTree) -> T.Any:
+        """
+        renderRTree :: b -> Options b v n -> RTree b v n Annotation -> Result b v n
+        """
+        raise NotImplementedError
+
+
+class NullBackend(Backend):
+    """
+    data NullBackend
+    -- which draws nothing
+    """
+
+    def __renderRTree__(self, options: T.Any, tree: RTree) -> (;) = ()
+
+
+__all__ = [
+    "Annotation",
+    "Href",
+    "OpacityGroup",
+    "KeyVal",
+    "applyAnnotation",
+    "href",
+    "opacityGroup",
+    "groupOpacity",
+    "keyVal",
+    "UpAnnots",
+    "DownAnnots",
+    "DelayedLeaf",
+    "QDiagram",
+    "Diagram",
+    "mkQD",
+    "pointDiagram",
+    "envelope",
+    "setEnvelope",
+    "trace",
+    "setTrace",
+    "subMap",
+    "names",
+    "query",
+    "nameSub",
+    "lookupName",
+    "withName",
+    "withNameAll",
+    "withNames",
+    "localize",
+    "Subdiagram",
+    "mkSubdiagram",
+    "subPoint",
+    "location",
+    "getSub",
+    "rawSub",
+    "SubMap",
+    "fromNames",
+    "rememberAs",
+    "lookupSub",
+    "atop",
+    "RNode",
+    "RStyle",
+    "RAnnot",
+    "RPrim",
+    "REmpty",
+    "RTree",
+    "Backend",
+    "NullBackend",
+]

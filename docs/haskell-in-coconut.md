@@ -210,6 +210,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `smallCheck 5 $ \\xs -> …` (a property's arguments, by the types that inference finds) | a lambda's parameters have no types unless they're written down | `def (xs: T.List[bool]) => …`, whose annotations choose the series |
 | `(\\/)` and `(/\\)` (lattices) | an operator can't have a backslash | `\|` and `&`, which sets and bools already have |
 | `1 * (2 + 3)` as a graph (algebraic-graphs, by `Num`'s `fromInteger`) | literals aren't overloaded, so numbers alone are just numbers | one operand has to be a graph: `1 * (vertex(2) + 3)` |
+| Shapes that are whatever they're used as (diagrams' `circle 1 :: TrailLike t => t`: a diagram, a path, a trail, or its points) | no return-type dispatch | they're always diagrams, which remember the path they were drawn with; functions of paths, trails, and points take that from them |
+| Programs from a function's type (diagrams' `mainWith :: Mainable d => d -> IO ()`) | no type classes to find from a type | the function's annotations, which say what its arguments are read as, and if it makes a picture, several, or an animation |
 | Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 

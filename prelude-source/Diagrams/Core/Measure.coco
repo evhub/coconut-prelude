@@ -1,0 +1,110 @@
+"""
+Diagrams.Core.Measure (the diagrams-core package): lengths that depend on how
+a diagram ends up, such as the widths of its lines.
+
+    local(1)        # one unit of the diagram that it's used in, so it's scaled with it
+    globalM(1)      # one unit of the whole diagram
+    normalized(1)   # the size of the whole diagram
+    output(1)       # one unit of what's made from the diagram, such as a pixel
+
+They can be added and so on, and combined with atLeast and atMost.
+"""
+
+import typing as T
+
+from prelude.base.arithmetic import LiftedNum
+from prelude.base.classes import Monadic, liftA2, mappend, mempty
+
+
+data Measured[A](unmeasure: (float, float, float) -> A) from Monadic[A], LiftedNum:
+    """
+    newtype Measured n a = Measured {unmeasure :: (n, n, n) -> a}
+    -- from the sizes of a local unit, a global unit, and a normalized unit
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Measured[B] = Measured(self.unmeasure ..> func)
+
+    @staticmethod
+    def __pure__[B](x: B) -> Measured[B] = Measured((_l, _g, _n) => x)
+
+    def __bind__[B](self, func: A -> Measured[B]) -> Measured[B] =
+        Measured((l, g, n) => func(self.unmeasure(l, g, n)).unmeasure(l, g, n))
+
+    def __mappend__(self, other: Measured[A]) -> Measured[A] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Measured[T.Any] = Measured.__pure__(mempty)
+
+
+type Measure = Measured[float]
+
+
+def fromMeasured[A](globalUnit: float, normalUnit: float, m: Measured[A]) -> A =
+    """
+    fromMeasured :: Num n => n -> n -> Measured n a -> a
+    """
+    m.unmeasure(1, globalUnit, normalUnit)
+
+
+def output(x: float) -> Measure =
+    """
+    output :: n -> Measure n
+    """
+    Measured((_l, _g, _n) => x)
+
+
+def local(x: float) -> Measure =
+    """
+    local :: Num n => n -> Measure n
+    """
+    Measured((l, _g, _n) => x * l)
+
+
+def globalM(x: float) -> Measure =
+    """
+    global :: Num n => n -> Measure n
+    -- (global is a keyword)
+    """
+    Measured((_l, g, _n) => x * g)
+
+
+def normalized(x: float) -> Measure =
+    """
+    normalized :: Num n => n -> Measure n
+    """
+    Measured((_l, _g, n) => x * n)
+
+
+def scaleLocal[A](s: float, m: Measured[A]) -> Measured[A] =
+    """
+    scaleLocal :: Num n => n -> Measured n a -> Measured n a
+    """
+    Measured((l, g, n) => m.unmeasure(s * l, g, n))
+
+
+def atLeast(x: Measure, y: Measure) -> Measure =
+    """
+    atLeast :: Ord n => Measure n -> Measure n -> Measure n
+    """
+    liftA2(max, x, y)
+
+
+def atMost(x: Measure, y: Measure) -> Measure =
+    """
+    atMost :: Ord n => Measure n -> Measure n -> Measure n
+    """
+    liftA2(min, x, y)
+
+
+__all__ = [
+    "Measured",
+    "Measure",
+    "fromMeasured",
+    "output",
+    "local",
+    "globalM",
+    "normalized",
+    "scaleLocal",
+    "atLeast",
+    "atMost",
+]

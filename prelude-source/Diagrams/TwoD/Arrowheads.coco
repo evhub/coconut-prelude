@@ -1,0 +1,281 @@
+"""
+Diagrams.TwoD.Arrowheads (the diagrams-lib package): what's at the ends of
+arrows. An ArrowHT is a function from how long it should be and how wide the
+arrow's shaft is to its path, and another one that joins it to the shaft, in
+the shaft's colour.
+
+For a head with some other angle, there's arrowheadTriangle and the rest, and
+tri_ (Haskell's tri') and the others with a _ are the same for a tail.
+"""
+
+
+import math as _math
+
+from prelude.base.operators import operator <>
+from prelude.Diagrams.Angle import Angle, _get_theta, fullTurn
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import scale
+from prelude.Diagrams.Direction import Direction
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Path import Path, toPath
+from prelude.Diagrams.Segment import bezier3, straight
+from prelude.Diagrams.Trail import (
+    Trail,
+    closeTrail,
+    glueTrail,
+    trailFromOffsets,
+    trailFromSegments,
+    trailFromVertices,
+)
+from prelude.Diagrams.TwoD.Align import alignL, alignR, centerY, snugL, snugR
+from prelude.Diagrams.TwoD.Arc import arcT
+from prelude.Diagrams.TwoD.Polygons import NoOrient, PolygonOpts, PolyPolar, polyTrail
+from prelude.Diagrams.TwoD.Shapes import rect
+from prelude.Diagrams.TwoD.Transform import reflectX, reflectY, translateX, translateY
+from prelude.Diagrams.TwoD.Vector import angleV, unit_X
+from prelude.Linear.Affine import P
+from prelude.Linear.V2 import V2
+
+
+type ArrowHT = (float, float) -> (Path; Path)
+
+
+_nothing = Path(())
+
+
+def _closed(trail: Trail) -> Path = toPath(at(closeTrail(trail), origin))
+
+
+def _symmetric(trail: Trail) -> Path =
+    """A trail and its mirror image, one after the other."""
+    toPath(at(glueTrail(trail <> reflectY(trail)), origin))
+
+
+def _joint(length: float, shaftWidth: float) -> Path =
+    """A triangle that fills what's between the shaft and a head that starts in front of its end."""
+    _symmetric(closeTrail(trailFromOffsets([V2(-length, 0), V2(0, shaftWidth / 2)])))
+
+
+# heads:
+
+
+def arrowheadTriangle(theta: Angle) -> ArrowHT:
+    """
+    arrowheadTriangle :: Angle n -> ArrowHT n
+    -- an isosceles triangle
+    """
+
+    def head(length: float, shaftWidth: float) -> (Path; Path):
+        r = length / (1 + _math.cos(_math.pi - theta.radians))
+        return (alignL(toPath(polyTrail(PolygonOpts(PolyPolar([theta, theta * -2], [r] * 3), NoOrient())))), _nothing)
+
+    return head
+
+
+def arrowheadDart(theta: Angle) -> ArrowHT:
+    """
+    arrowheadDart :: Angle n -> ArrowHT n
+    -- a triangle whose back is bent inwards
+    """
+    v = angleV(theta)
+    t1, t2 = unit_X + v, V2(-0.5, 0) - v
+    psi = _math.pi - _get_theta(-t2).radians
+
+    def head(length: float, shaftWidth: float) -> (Path; Path):
+        joint = shaftWidth / (2 * _math.tan(psi))
+        dart_path = snugL(toPath(at(glueTrail(
+            trailFromOffsets([t1, t2, reflectY(-t2), reflectY(-t1)])
+        ), origin)))
+        return (scale(max(1, (length - joint) / 1.5), dart_path), _joint(joint, shaftWidth))
+
+    return head
+
+
+def arrowheadHalfDart(theta: Angle) -> ArrowHT:
+    """
+    arrowheadHalfDart :: Angle n -> ArrowHT n
+    -- only the upper half of a dart
+    """
+    v = angleV(theta)
+    t1, t2 = unit_X + v, unit_X * 0.5 - v
+    psi = _math.pi - _get_theta(-t2).radians
+
+    def head(length: float, shaftWidth: float) -> (Path; Path):
+        joint = shaftWidth / _math.tan(psi)
+        return (
+            _closed(trailFromOffsets([t1, t2]))
+            |> translateX$(1.5)
+            |> scale$(max(1, (length - joint) / 1.5))
+            |> translateY$(-shaftWidth / 2)
+            |> snugL,
+            _closed(trailFromOffsets([V2(-joint, 0), V2(0, shaftWidth)])) |> translateY$(-shaftWidth / 2) |> snugR,
+        )
+
+    return head
+
+
+def arrowheadSpike(theta: Angle) -> ArrowHT:
+    """
+    arrowheadSpike :: Angle n -> ArrowHT n
+    -- with straight sides, and an arc at its back
+    """
+    v = angleV(theta)
+    alpha = fullTurn / 2 - theta
+    a = 1 - 2 * _math.cos(theta.radians)
+    spike_path = snugL(_closed(
+        trailFromSegments([straight(unit_X + v)])
+        <> arcT(Direction(angleV(alpha)), alpha * -2)
+        <> trailFromOffsets([-(unit_X + reflectY(v))])
+    ))
+
+    def head(length: float, shaftWidth: float) -> (Path; Path):
+        y = shaftWidth / 2
+        r = (a * length + _math.sqrt(max(1, length * length + (1 - a * a) * y * y))) / (a * a - 1)
+        phi = Angle(_math.asin(max(-1, min(1, y / r))))
+        joint = (
+            _closed(arcT(Direction(angleV(-phi)), phi * 2))
+            |> centerY
+            |> alignR
+        )
+        return (scale(r, spike_path), scale(r, joint))
+
+    return head
+
+
+def arrowheadThorn(theta: Angle) -> ArrowHT:
+    """
+    arrowheadThorn :: Angle n -> ArrowHT n
+    -- with curved sides
+    """
+    v = angleV(theta)
+    t = v - V2(-0.5, 0)
+    psi = _math.pi - _get_theta(-t).radians
+    top = closeTrail(trailFromSegments([bezier3(unit_X, unit_X + v, unit_X + v), straight(-t)]))
+    thorn_path = snugL(_symmetric(top))
+
+    def head(length: float, shaftWidth: float) -> (Path; Path):
+        joint = shaftWidth / (2 * _math.tan(psi))
+        return (scale(max(1, (length - joint) / 1.5), thorn_path), _joint(joint, shaftWidth))
+
+    return head
+
+
+def lineHead(length: float, shaftWidth: float) -> (Path; Path) =
+    """
+    lineHead :: ArrowHT n
+    -- as if the shaft went on
+    """
+    (alignL(toPath(rect(length, shaftWidth))), _nothing)
+
+
+def noHead(length: float, shaftWidth: float) -> (Path; Path) =
+    """
+    noHead :: ArrowHT n
+    """
+    (_nothing, _nothing)
+
+
+#: tri, spike, thorn, dart, halfDart :: ArrowHT n
+tri = arrowheadTriangle(fullTurn / 3)
+spike = arrowheadSpike(fullTurn * (3 / 8))
+thorn = arrowheadThorn(fullTurn * (3 / 8))
+dart = arrowheadDart(fullTurn * (2 / 5))
+halfDart = arrowheadHalfDart(fullTurn * (2 / 5))
+
+
+# tails:
+
+
+def headToTail(head: ArrowHT) -> ArrowHT:
+    """
+    headToTail :: ArrowHT n -> ArrowHT n
+    -- the same, but the other way around
+    """
+
+    def tail(length: float, shaftWidth: float) -> (Path; Path):
+        path, joint = head(length, shaftWidth)
+        return (reflectX(path), reflectX(joint))
+
+    return tail
+
+
+def arrowtailBlock(theta: Angle) -> ArrowHT:
+    """
+    arrowtailBlock :: Angle n -> ArrowHT n
+    -- a rectangle
+    """
+    height = 2 * abs(_math.sin(theta.radians))
+    return (length, shaftWidth) => (alignR(toPath(rect(length, length * height))), _nothing)
+
+
+def arrowtailQuill(theta: Angle) -> ArrowHT:
+    """
+    arrowtailQuill :: Angle n -> ArrowHT n
+    -- like the feathers of a dart
+    """
+    upper = angleV(theta) * 0.5
+    start = V2(0.5, 0)
+    corners = [start, upper + V2(5 / 8, 0), upper, V2(-0.1, 0), reflectY(upper), reflectY(upper) + V2(5 / 8, 0), start]
+    _, v1, _, _, _, v5, _ = corners
+
+    def tail(length: float, shaftWidth: float) -> (Path; Path):
+        path = (
+            _closed(trailFromVertices(map(P, corners)))
+            |> scale$(length / 0.6)
+            |> alignR
+        )
+        s = 1 - shaftWidth / (v1.y - v5.y)
+        above, below = start + V2(0, shaftWidth / 2), start - V2(0, shaftWidth / 2)
+        joint = [start, above, v1 - (v1 - start) * s, start, v5 - (v5 - start) * s, below, start]
+        return (path, _closed(trailFromVertices(map(P, joint))))
+
+    return tail
+
+
+def lineTail(length: float, shaftWidth: float) -> (Path; Path) =
+    """
+    lineTail :: ArrowHT n
+    """
+    (alignR(toPath(rect(length, shaftWidth))), _nothing)
+
+
+#: noTail :: ArrowHT n
+noTail = noHead
+
+#: tri', spike', thorn', dart', halfDart', quill, block :: ArrowHT n
+tri_ = headToTail(tri)
+spike_ = headToTail(spike)
+thorn_ = headToTail(thorn)
+dart_ = headToTail(dart)
+halfDart_ = headToTail(halfDart)
+quill = arrowtailQuill(fullTurn * (2 / 5))
+block = arrowtailBlock(fullTurn * (7 / 16))
+
+
+__all__ = [
+    "ArrowHT",
+    "tri",
+    "dart",
+    "halfDart",
+    "spike",
+    "thorn",
+    "lineHead",
+    "noHead",
+    "arrowheadTriangle",
+    "arrowheadDart",
+    "arrowheadHalfDart",
+    "arrowheadSpike",
+    "arrowheadThorn",
+    "headToTail",
+    "tri_",
+    "dart_",
+    "halfDart_",
+    "spike_",
+    "thorn_",
+    "lineTail",
+    "noTail",
+    "quill",
+    "block",
+    "arrowtailQuill",
+    "arrowtailBlock",
+]

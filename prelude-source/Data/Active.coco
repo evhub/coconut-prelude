@@ -1,0 +1,458 @@
+"""
+Data.Active (the active package): values that change over time, for an era or
+always.
+
+    d = fmap(t => t * t, stretch(2, ui))
+    simulate(2, d) == [0, 0.0625, 0.25, 0.5625, 1]
+    movie([ui, backwards(ui), pure(3)])
+
+Times and durations are plain numbers here.
+"""
+
+import typing as T
+
+from fractions import Fraction
+
+from prelude.base.classes import Mempty
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Maybe, nothing
+
+
+type Time = float
+type Duration = float
+
+#: toTime, fromTime, toDuration, fromDuration :: n -> n
+#: -- which aren't newtypes here
+toTime = ident
+fromTime = ident
+toDuration = ident
+fromDuration = ident
+
+
+data Era(start: Time, end: Time):
+    """
+    newtype Era n = Era (Min (Time n), Max (Time n))
+    -- <> is from the start of the first one to the end of the last
+    """
+
+    def __mappend__(self, other: Era) -> Era = Era(min(self.start, other.start), max(self.end, other.end))
+
+
+#: mkEra :: Time n -> Time n -> Era n
+mkEra = Era
+
+
+def start(era: Era) -> Time =
+    """
+    start :: Era n -> Time n
+    """
+    era.start
+
+
+def end(era: Era) -> Time =
+    """
+    end :: Era n -> Time n
+    """
+    era.end
+
+
+def duration(era: Era) -> Duration =
+    """
+    duration :: Num n => Era n -> Duration n
+    """
+    era.end - era.start
+
+
+data Dynamic[A](era: Era, runDynamic: Time -> A):
+    """
+    data Dynamic a = Dynamic { era :: Era Rational, runDynamic :: Time Rational -> a }
+    -- also a value before and after its era, whatever that may be
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Dynamic[B] = Dynamic(self.era, func .. self.runDynamic)
+
+    def __mappend__(self, other: Dynamic[T.Any]) -> Dynamic[T.Any] =
+        Dynamic(self.era <> other.era, t => self.runDynamic(t) <> other.runDynamic(t))
+
+
+def mkDynamic[A](start: Time, end: Time, func: Time -> A) -> Dynamic[A] =
+    """
+    mkDynamic :: Time Rational -> Time Rational -> (Time Rational -> a) -> Dynamic a
+    """
+    Dynamic(Era(start, end), func)
+
+
+def onDynamic[A, B](func: (Time, Time, Time -> A) -> B, d: Dynamic[A]) -> B =
+    """
+    onDynamic :: (Time Rational -> Time Rational -> (Time Rational -> a) -> b) -> Dynamic a -> b
+    """
+    func(d.era.start, d.era.end, d.runDynamic)
+
+
+def shiftDynamic[A](by: Duration, d: Dynamic[A]) -> Dynamic[A] =
+    """
+    shiftDynamic :: Duration Rational -> Dynamic a -> Dynamic a
+    """
+    mkDynamic(d.era.start + by, d.era.end + by, t => d.runDynamic(t - by))
+
+
+union Active[A]:
+    """
+    newtype Active a
+    -- always the same, or a Dynamic. An Applicative, and a Monoid if its
+    --  values are one, which joins what's there at the same time.
+    """
+    data _Constant(value: A)
+    data _Changing(value: Dynamic[A])
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Active[B]
+            case(_Constant(x), func) = _Constant(func(x))
+            case(_Changing(d), func) = _Changing(d.__fmap__(func))
+
+        @staticmethod
+        def __pure__[B](x: B) -> Active[B] = _Constant(x)
+
+        def __ap__(self, other: Active[T.Any]) -> Active[T.Any] = _together((f, x) => f(x), self, other)
+
+        def __mappend__(self, other: Active[T.Any]) -> Active[T.Any] = _together((<>), self, other)
+
+
+case def _together:
+    type(func: (T.Any, T.Any) -> T.Any, x: Active[T.Any], y: Active[T.Any]) -> Active[T.Any]
+    case(func, _Constant(x), y) = y.__fmap__(func$(x))
+    case(func, x, _Constant(y)) = x.__fmap__(func$(?, y))
+    case(func, _Changing(x), _Changing(y)) =
+        _Changing(Dynamic(x.era <> y.era, t => func(x.runDynamic(t), y.runDynamic(t))))
+
+
+def fromDynamic[A](d: Dynamic[A]) -> Active[A] =
+    """
+    fromDynamic :: Dynamic a -> Active a
+    """
+    _Changing(d)
+
+
+def mkActive[A](start: Time, end: Time, func: Time -> A) -> Active[A] =
+    """
+    mkActive :: Time Rational -> Time Rational -> (Time Rational -> a) -> Active a
+    """
+    _Changing(mkDynamic(start, end, func))
+
+
+case def onActive[A, B]:
+    """
+    onActive :: (a -> b) -> (Dynamic a -> b) -> Active a -> b
+    """
+    type(constant: A -> B, dynamic: Dynamic[A] -> B, a: Active[A]) -> B
+    case(constant, _, _Constant(x)) = constant(x)
+    case(_, dynamic, _Changing(d)) = dynamic(d)
+
+
+case def modActive[A, B]:
+    """
+    modActive :: (a -> b) -> (Dynamic a -> Dynamic b) -> Active a -> Active b
+    """
+    type(constant: A -> B, dynamic: Dynamic[A] -> Dynamic[B], a: Active[A]) -> Active[B]
+    case(constant, _, _Constant(x)) = _Constant(constant(x))
+    case(_, dynamic, _Changing(d)) = _Changing(dynamic(d))
+
+
+def runActive[A](a: Active[A], t: Time) -> A =
+    """
+    runActive :: Active a -> Time Rational -> a
+    """
+    onActive(ident, .runDynamic(t), a)
+
+
+def activeStart[A](a: Active[A]) -> A =
+    """
+    activeStart :: Active a -> a
+    -- its value at the start of its era
+    """
+    onActive(ident, d => d.runDynamic(d.era.start), a)
+
+
+def activeEnd[A](a: Active[A]) -> A =
+    """
+    activeEnd :: Active a -> a
+    """
+    onActive(ident, d => d.runDynamic(d.era.end), a)
+
+
+def activeEra(a: Active[T.Any]) -> Maybe[Era] =
+    """
+    activeEra :: Active a -> Maybe (Era Rational)
+    """
+    onActive(const(nothing), Just .. .era, a)
+
+
+def setEra[A](era: Era, a: Active[A]) -> Active[A] =
+    """
+    setEra :: Era Rational -> Active a -> Active a
+    """
+    _Changing(Dynamic(era, runActive$(a)))
+
+
+def isConstant(a: Active[T.Any]) -> bool =
+    """
+    isConstant :: Active a -> Bool
+    """
+    a `isinstance` _Constant
+
+
+def isDynamic(a: Active[T.Any]) -> bool =
+    """
+    isDynamic :: Active a -> Bool
+    """
+    a `isinstance` _Changing
+
+
+def interval(start: Time, end: Time) -> Active[Time] =
+    """
+    interval :: Fractional a => Time Rational -> Time Rational -> Active a
+    -- the time itself
+    """
+    mkActive(start, end, ident)
+
+
+#: ui :: Fractional a => Active a
+#: -- the unit interval
+ui = interval(0, 1)
+
+
+# changing when things happen:
+
+
+def stretch[A](by: float, a: Active[A]) -> Active[A] =
+    """
+    stretch :: Rational -> Active a -> Active a
+    -- makes something last longer
+    """
+    modActive(
+        ident, d => mkDynamic(
+            d.era.start,
+            d.era.start + by * duration(d.era),
+            t => d.runDynamic(d.era.start + (t - d.era.start) / by),
+        ), a
+    )
+
+
+case def stretchTo[A]:
+    """
+    stretchTo :: Duration Rational -> Active a -> Active a
+    """
+    type(length: Duration, a: Active[A]) -> Active[A]
+    case(length, _Changing(d) as a if length > 0 and duration(d.era)) = stretch(length / duration(d.era), a)
+    case(_, a) = a
+
+
+case def during[A]:
+    """
+    during :: Active a -> Active a -> Active a
+    -- the first one, in the second one's era
+    """
+    type(a: Active[A], other: Active[T.Any]) -> Active[A]
+    case(a, _Changing(d)) = stretchTo(duration(d.era), atTime(d.era.start, a))
+    case(a, _) = a
+
+
+def shift[A](by: Duration, a: Active[A]) -> Active[A] =
+    """
+    shift :: Duration Rational -> Active a -> Active a
+    """
+    modActive(ident, shiftDynamic$(by), a)
+
+
+def backwards[A](a: Active[A]) -> Active[A] =
+    """
+    backwards :: Active a -> Active a
+    """
+    modActive(ident, d => Dynamic(d.era, t => d.runDynamic(d.era.start + (d.era.end - t))), a)
+
+
+def snapshot[A](t: Time, a: Active[A]) -> Active[A] =
+    """
+    snapshot :: Time Rational -> Active a -> Active a
+    -- always as it is at one time
+    """
+    _Constant(runActive(a, t))
+
+
+def clamp[A](a: Active[A]) -> Active[A] =
+    """
+    clamp :: Active a -> Active a
+    -- keeps its first value before its era, and its last value afterwards
+    """
+    clampBefore(clampAfter(a))
+
+
+def clampBefore[A](a: Active[A]) -> Active[A] =
+    """
+    clampBefore :: Active a -> Active a
+    """
+    modActive(ident, d => Dynamic(d.era, t => d.runDynamic(max(t, d.era.start))), a)
+
+
+def clampAfter[A](a: Active[A]) -> Active[A] =
+    """
+    clampAfter :: Active a -> Active a
+    """
+    modActive(ident, d => Dynamic(d.era, t => d.runDynamic(min(t, d.era.end))), a)
+
+
+def trim(a: Active[T.Any]) -> Active[T.Any] =
+    """
+    trim :: Monoid a => Active a -> Active a
+    -- is mempty before and after its era
+    """
+    trimBefore(trimAfter(a))
+
+
+def trimBefore(a: Active[T.Any]) -> Active[T.Any] =
+    """
+    trimBefore :: Monoid a => Active a -> Active a
+    """
+    modActive(ident, d => Dynamic(d.era, t => Mempty() if t < d.era.start else d.runDynamic(t)), a)
+
+
+def trimAfter(a: Active[T.Any]) -> Active[T.Any] =
+    """
+    trimAfter :: Monoid a => Active a -> Active a
+    """
+    modActive(ident, d => Dynamic(d.era, t => Mempty() if t > d.era.end else d.runDynamic(t)), a)
+
+
+def atTime[A](t: Time, a: Active[A]) -> Active[A] =
+    """
+    atTime :: Time Rational -> Active a -> Active a
+    -- shifts something so that its era starts then
+    """
+    modActive(ident, d => shiftDynamic(t - d.era.start, d), a)
+
+
+case def after[A]:
+    """
+    after :: Active a -> Active a -> Active a
+    -- shifts the first one so that it starts when the second one ends
+    """
+    type(a: Active[A], other: Active[T.Any]) -> Active[A]
+    case(a, _Changing(d)) = atTime(d.era.end, a)
+    case(a, _) = a
+
+
+operator ->>
+operator |>>
+
+
+def (a: Active[T.Any]) ->> (b: Active[T.Any]) -> Active[T.Any] =
+    """
+    (->>) :: Semigroup a => Active a -> Active a -> Active a
+    -- both together, where the second one starts when the first one ends
+    """
+    a <> (b `after` a)
+
+
+case def _then:
+    type(a: Active[T.Any], b: Active[T.Any]) -> Active[T.Any]
+    case(_Constant(_) as a, _Constant(_)) = a
+    case(_Constant(x), _Changing(d)) = _Changing(d.__fmap__(const(x)))
+    case(_Changing(d) as a, b):
+        later = b `after` a
+        era = d.era if later `isinstance` _Constant else d.era <> later.value.era
+        return _Changing(Dynamic(era, t => runActive(a if t <= d.era.end else later, t)))
+
+
+def (a: Active[T.Any]) |>> (b: Active[T.Any]) -> Active[T.Any] =
+    """
+    (|>>) :: Active a -> Active a -> Active a
+    -- one until its end, and then the other
+    """
+    _then(a, b)
+
+
+def movie[A](xs: Active[A]$[]) -> Active[A] =
+    """
+    movie :: [Active a] -> Active a
+    -- one after the other
+    """
+    reduce(_then, xs)
+
+
+def discrete[A](xs: A$[]) -> Active[A]:
+    """
+    discrete :: [a] -> Active a
+    -- each of the values for just as long, from 0 to 1
+    """
+    values = tuple(xs)
+    assert values, "Data.Active.discrete must be called with a non-empty list."
+    return ui.__fmap__(t => values[max(0, min(len(values) - 1, int(t * len(values))))])
+
+
+def simulate[A](rate: float, a: Active[A]) -> T.List[A]:
+    """
+    simulate :: Rational -> Active a -> [a]
+    -- its values during its era, with rate of them for each unit of time (or
+    --  only one if it's always the same)
+    """
+
+    def values(d: Dynamic[A]) -> T.List[A]:
+        step = 1 / Fraction(rate)
+        first = Fraction(d.era.start)
+        frames = int((Fraction(d.era.end) - first) / step + Fraction(1, 2))
+        times = (first + i * step for i in range(frames + 1))
+        return [d.runDynamic(int(t) if t.denominator == 1 else float(t)) for t in times]
+
+    return onActive(x => [x], values, a) if rate else []
+
+
+__all__ = [
+    "Time",
+    "toTime",
+    "fromTime",
+    "Duration",
+    "toDuration",
+    "fromDuration",
+    "Era",
+    "mkEra",
+    "start",
+    "end",
+    "duration",
+    "Dynamic",
+    "mkDynamic",
+    "onDynamic",
+    "shiftDynamic",
+    "Active",
+    "mkActive",
+    "fromDynamic",
+    "isConstant",
+    "isDynamic",
+    "onActive",
+    "modActive",
+    "runActive",
+    "activeEra",
+    "setEra",
+    "atTime",
+    "activeStart",
+    "activeEnd",
+    "ui",
+    "interval",
+    "stretch",
+    "stretchTo",
+    "during",
+    "shift",
+    "backwards",
+    "snapshot",
+    "clamp",
+    "clampBefore",
+    "clampAfter",
+    "trim",
+    "trimBefore",
+    "trimAfter",
+    "after",
+    (->>).__name__,
+    (|>>).__name__,
+    "movie",
+    "discrete",
+    "simulate",
+]

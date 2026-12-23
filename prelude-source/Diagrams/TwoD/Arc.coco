@@ -1,0 +1,151 @@
+"""
+Diagrams.TwoD.Arc (the diagrams-lib package): parts of circles, made of Bézier
+curves that are very close to them.
+
+    arc(xDir, 1/4 @@ turn)
+    wedge(2, xDir, 60 @@ deg)
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.Diagrams.Angle import Angle, _get_theta, normalizeAngle, rotate
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import Transformation, scale, transform, translation
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Direction import Direction, fromDirection
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Segment import Segment, bezier3
+from prelude.Diagrams.Trail import (
+    Trail,
+    glueTrail,
+    trailFromOffsets,
+    trailFromSegments,
+)
+from prelude.Diagrams.TrailLike import fromOffsets, trailLike
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+from prelude.base.operators import operator <>
+
+
+def _curve(start: float, sweep: float) -> Segment:
+    """An arc from an angle, by up to a quarter of a turn, with control points on its tangents."""
+    k = 4 / 3 * _math.tan(sweep / 4)
+    c0, s0 = _math.cos(start), _math.sin(start)
+    c1, s1 = _math.cos(start + sweep), _math.sin(start + sweep)
+    return bezier3(V2(-k * s0, k * c0), V2(c1 - c0 + k * s1, s1 - s0 - k * c1), V2(c1 - c0, s1 - s0))
+
+
+def _curves(start: float, sweep: float) -> T.List[Segment]:
+    if abs(sweep) < 0.0001:
+        return []
+    quarter = _math.copysign(_math.pi / 2, sweep)
+    whole = int(sweep / quarter + 1e-9)
+    rest = sweep - whole * quarter
+    return [
+        *(_curve(start + i * quarter, quarter) for i in range(whole)),
+        *([_curve(start + whole * quarter, rest)] if abs(rest) > 0.0001 else []),
+    ]
+
+
+def bezierFromSweep(a: Angle) -> T.List[Segment] =
+    """
+    bezierFromSweep :: Angle n -> [Segment Closed V2 n]
+    -- the segments of an arc from the x axis
+    """
+    _curves(0, a.radians)
+
+
+def arcT(start: Direction, sweep: Angle) -> Trail =
+    """
+    arcT :: Direction V2 n -> Angle n -> Trail V2 n
+    """
+    trailFromSegments(_curves(_get_theta(start).radians, sweep.radians))
+
+
+def arc(start: Direction, sweep: Angle) -> QDiagram =
+    """
+    arc :: TrailLike t => Direction V2 n -> Angle n -> t
+    -- part of the circle around the origin with radius 1, from a direction,
+    --  and by an angle, which goes clockwise if it's negative
+    """
+    arc_(1, start, sweep)
+
+
+def arc_(r: float, start: Direction, sweep: Angle) -> QDiagram =
+    """
+    arc' :: TrailLike t => n -> Direction V2 n -> Angle n -> t
+    -- with some other radius
+    """
+    trailLike(scale(abs(r), arcT(start, sweep)) `at` P(fromDirection(start) * abs(r)))
+
+
+def _between(start: Direction, end: Direction) -> Angle = normalizeAngle(_get_theta(end) - _get_theta(start))
+
+
+def arcCCW(start: Direction, end: Direction) -> QDiagram =
+    """
+    arcCCW :: TrailLike t => Direction V2 n -> Direction V2 n -> t
+    -- anticlockwise from one direction to another
+    """
+    arc(start, _between(start, end))
+
+
+def arcCW(start: Direction, end: Direction) -> QDiagram =
+    """
+    arcCW :: TrailLike t => Direction V2 n -> Direction V2 n -> t
+    -- clockwise from one direction to another
+    """
+    arc(start, -_between(end, start))
+
+
+def wedge(r: float, start: Direction, sweep: Angle) -> QDiagram:
+    """
+    wedge :: TrailLike t => n -> Direction V2 n -> Angle n -> t
+    -- a slice of a circle
+    """
+    out = fromDirection(start) * r
+    return trailLike(glueTrail(
+        trailFromOffsets([out]) <> scale(r, arcT(start, sweep)) <> trailFromOffsets([-rotate(sweep, out)])
+    ) `at` origin)
+
+
+def arcBetween(p: Point, q: Point, height: float) -> QDiagram:
+    """
+    arcBetween :: TrailLike t => Point V2 n -> Point V2 n -> n -> t
+    -- an arc from p to q, which is as far as height to the right of the line
+    --  between them, or to the left if that's negative
+    """
+    v = q.unP - p.unP
+    h, d = abs(height), _math.hypot(v.x, v.y)
+    to_place = translation(p.unP).__mappend__(Transformation(v.x / d, -v.y / d, v.y / d, v.x / d, 0, 0))
+    if h < 0.00001:
+        return transform(to_place, fromOffsets([V2(d, 0)]))
+    half = _math.acos((d * d - 4 * h * h) / (d * d + 4 * h * h))
+    r = d / (2 * _math.sin(half))
+    up = height < 0
+    middle = V2(d / 2, h - r if up else r - h)
+    start = _math.pi / 2 + half if up else -_math.pi / 2 - half
+    sweep = Angle(-2 * half if up else 2 * half)
+    return arc_(r, Direction(V2(_math.cos(start), _math.sin(start))), sweep) |> transform$(
+        to_place.__mappend__(translation(middle))
+    )
+
+
+def annularWedge(outer: float, inner: float, start: Direction, sweep: Angle) -> QDiagram:
+    """
+    annularWedge :: TrailLike t => n -> n -> Direction V2 n -> Angle n -> t
+    -- a slice of a ring, from its outer and inner radius
+    """
+    out = fromDirection(start)
+    end = Direction(rotate(sweep, out))
+    return trailLike(glueTrail(
+        trailFromOffsets([out * (outer - inner)])
+        <> scale(outer, arcT(start, sweep))
+        <> trailFromOffsets([end.vector * (inner - outer)])
+        <> scale(inner, arcT(end, -sweep))
+    ) `at` P(out * inner))
+
+
+__all__ = ["arc", "arc_", "arcT", "arcCCW", "arcCW", "bezierFromSweep", "wedge", "arcBetween", "annularWedge"]

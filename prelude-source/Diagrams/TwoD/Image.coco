@@ -1,0 +1,179 @@
+"""
+Diagrams.TwoD.Image (the diagrams-lib package): pictures made of pixels, from
+files or functions. An image is as many units wide as it has pixels, so it's
+often scaled:
+
+    match unsafePerformIO(loadImageEmb("cat.png")):
+        case Right(img):
+            image(img) |> sized$(mkWidth(3))
+
+What's embedded is part of the output, and what's external is only a link to a
+file. Of an image file, only its size is read, so that it can be a PNG, a JPEG,
+a GIF, or a WebP, and it's embedded as it is.
+"""
+
+import struct as _struct
+import typing as T
+import zlib as _zlib
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Exception import try_
+from prelude.Data.ByteString import readFile
+from prelude.Data.Colour import AlphaColour, Colour
+from prelude.Data.Either import either
+from prelude.Data.Monoid import Any
+from prelude.Diagrams.Attributes import colorToSRGBA
+from prelude.Diagrams.Core.Envelope import getEnvelope
+from prelude.Diagrams.Core.Query import Query
+from prelude.Diagrams.Core.Trace import getTrace
+from prelude.Diagrams.Core.Transform import Transformation, identity
+from prelude.Diagrams.Core.Types import QDiagram, mkQD
+from prelude.Diagrams.TwoD.Shapes import rect
+
+
+union ImageData:
+    """
+    data ImageData :: Type -> Type
+    -- a file's contents, with their MIME type, or a path or URL
+    """
+    data ImageRaster(contents: bytes, mime: str)
+    data ImageRef(path: str)
+    data ImageNative(value: T.Any)
+
+
+data DImage(image: ImageData, width: int, height: int, transformation: Transformation = identity):
+    """
+    data DImage n t = DImage (ImageData t) Int Int (Transformation V2 n)
+    """
+
+    def __transform__(self, t: Transformation) -> DImage =
+        self._replace(transformation=t.__mappend__(self.transformation))
+
+
+def image(img: DImage) -> QDiagram:
+    """
+    image :: DImage n a -> QDiagram b V2 n Any
+    -- with the origin in its middle
+    """
+    box = rect(img.width, img.height)
+    w, h = img.width / 2, img.height / 2
+    return mkQD(
+        img, getEnvelope(box), getTrace(box), q=Query(p => Any(abs(p.unP.x) <= w and abs(p.unP.y) <= h))
+    )
+
+
+_no_size = ValueError("Diagrams.TwoD.Image: not a PNG, JPEG, GIF, or WebP file")
+
+
+def _measured(contents: bytes) -> (str; int; int):
+    """An image's MIME type, width, and height."""
+    if contents.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ("image/png", *_struct.unpack(">II", contents[16:24]))
+    if contents.startswith((b"GIF87a", b"GIF89a")):
+        return ("image/gif", *_struct.unpack("<HH", contents[6:10]))
+    if contents.startswith(b"\xff\xd8"):
+        return ("image/jpeg", *_jpeg_size(contents, 2))
+    if contents[:4] == b"RIFF" and contents[8:12] == b"WEBP":
+        return ("image/webp", *_webp_size(contents[12:16], contents[20:30]))
+    raise _no_size
+
+
+def _jpeg_size(contents: bytes, at: int) -> (int; int):
+    """The size in the first segment that starts a frame."""
+    marker, length = _struct.unpack(">HH", contents[at : at + 4])
+    if 0xFFC0 <= marker <= 0xFFCF and marker not in (0xFFC4, 0xFFC8, 0xFFCC):
+        height, width = _struct.unpack(">HH", contents[at + 5 : at + 9])
+        return (width, height)
+    return _jpeg_size(contents, at + 1 if marker == 0xFFFF else at + 2 + length)
+
+
+case def _webp_size:
+    type(kind: bytes, chunk: bytes) -> (int; int)
+    case(b"VP8X", chunk) = (1 + int.from_bytes(chunk[4:7], "little"), 1 + int.from_bytes(chunk[7:10], "little"))
+    case(b"VP8L", chunk):
+        bits = int.from_bytes(chunk[1:5], "little")
+        return (1 + (bits & 0x3FFF), 1 + (bits >> 14 & 0x3FFF))
+    case(_, chunk):
+        width, height = _struct.unpack("<HH", chunk[6:10])
+        return (width & 0x3FFF, height & 0x3FFF)
+
+
+def loadImageEmbBS(contents: bytes) -> Either[str, DImage] =
+    """
+    loadImageEmbBS :: ByteString -> Either String (DImage n Embedded)
+    """
+    match safe_call(_measured, contents):
+        case Expected(result=(mime, w, h), error=None) = Right(DImage(ImageRaster(contents, mime), w, h))
+        case Expected(error=error) = Left(str(error))
+
+
+def loadImageEmb(path: str) -> IO[Either[str, DImage]] =
+    """
+    loadImageEmb :: FilePath -> IO (Either String (DImage n Embedded))
+    """
+    _loaded(loadImageEmbBS, path)
+
+
+def loadImageExt(path: str) -> IO[Either[str, DImage]] =
+    """
+    loadImageExt :: FilePath -> IO (Either String (DImage n External))
+    -- which has to be there, to find how large it is
+    """
+    _loaded(contents => loadImageEmbBS(contents).__fmap__(img => img._replace(image=ImageRef(path))), path)
+
+
+def _loaded(func: bytes -> Either[str, DImage], path: str) -> IO[Either[str, DImage]] =
+    try_(readFile(path), OSError).__fmap__(either$((e) => Left(str(e)), func))
+
+
+def uncheckedImageRef(path: str, w: int, h: int) -> DImage =
+    """
+    uncheckedImageRef :: FilePath -> Int -> Int -> DImage n External
+    -- a path or URL, without looking at what's there
+    """
+    DImage(ImageRef(path), w, h)
+
+
+def raster(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> DImage:
+    """
+    raster :: (Int -> Int -> AlphaColour Double) -> Int -> Int -> DImage n Embedded
+    -- from a function of a pixel's column and row, from the top left
+    """
+    pixels = b"".join(
+        b"\x00" + bytes(round(255 * part) for x in range(w) for part in colorToSRGBA(func(x, y))) for y in range(h)
+    )
+    contents = b"".join((
+        b"\x89PNG\r\n\x1a\n",
+        _chunk(b"IHDR", _struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)),
+        _chunk(b"IDAT", _zlib.compress(pixels)),
+        _chunk(b"IEND", b""),
+    ))
+    return DImage(ImageRaster(contents, "image/png"), w, h)
+
+
+def _chunk(kind: bytes, data_: bytes) -> bytes =
+    _struct.pack(">I", len(data_)) + kind + data_ + _struct.pack(">I", _zlib.crc32(kind + data_))
+
+
+def rasterDia(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> QDiagram =
+    """
+    rasterDia :: (Int -> Int -> AlphaColour Double) -> Int -> Int -> QDiagram b V2 n Any
+    """
+    image(raster(func, w, h))
+
+
+__all__ = [
+    "DImage",
+    "ImageData",
+    "ImageRaster",
+    "ImageRef",
+    "ImageNative",
+    "image",
+    "loadImageEmb",
+    "loadImageEmbBS",
+    "loadImageExt",
+    "uncheckedImageRef",
+    "raster",
+    "rasterDia",
+]

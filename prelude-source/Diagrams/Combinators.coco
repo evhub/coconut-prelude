@@ -1,0 +1,265 @@
+"""
+Diagrams.Combinators (the diagrams-lib package): putting diagrams next to
+each other, in any direction, and changing how much room they take up.
+
+    beside(unitX, circle(1), square(2))
+    cat(unitX, map(circle, [1, 2, 3]))
+    atPoints(trailVertices(regPoly(6, 1)), [circle(0.2)] * 6)
+
+Most of these work on anything that has an envelope and is a Monoid, such as
+a path.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.types import Just, Nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Tree.DUAL import leafU
+from prelude.Diagrams.Core.Envelope import Envelope, getEnvelope, onEnvelope
+from prelude.Diagrams.Core.HasOrigin import moveOriginBy, moveOriginTo, moveTo
+from prelude.Diagrams.Core.Juxtapose import juxtapose
+from prelude.Diagrams.Core.Names import operator .>>
+from prelude.Diagrams.Core.Trace import getTrace
+from prelude.Diagrams.Core.Transform import Vector, scale
+from prelude.Diagrams.Core.Types import (  # NOQA (re-exported)
+    QDiagram,
+    UpAnnots,
+    atop,
+    location,
+    lookupName,
+    setEnvelope,
+    setTrace,
+)
+from prelude.Data.Monoid.Deletable import toDeletable
+from prelude.Diagrams.Direction import Direction, fromDirection
+from prelude.Diagrams.Names import named
+from prelude.Diagrams.Trail import toPoints
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.Metric import signorm
+
+
+# envelopes:
+
+
+def withEnvelope(x: T.Any, d: QDiagram) -> QDiagram =
+    """
+    withEnvelope :: Enveloped a => a -> QDiagram b v n m -> QDiagram b v n m
+    -- gives a diagram the envelope of something else
+    """
+    setEnvelope(getEnvelope(x), d)
+
+
+def withTrace(x: T.Any, d: QDiagram) -> QDiagram =
+    """
+    withTrace :: Traced a => a -> QDiagram b v n m -> QDiagram b v n m
+    """
+    setTrace(getTrace(x), d)
+
+
+def phantom(x: T.Any) -> QDiagram =
+    """
+    phantom :: (Enveloped a, Traced a) => a -> QDiagram b v n m
+    -- which takes up as much room, but isn't drawn
+    """
+    QDiagram(leafU(UpAnnots(toDeletable(getEnvelope(x)), toDeletable(getTrace(x)))))
+
+
+def pad(s: float, d: QDiagram) -> QDiagram =
+    """
+    pad :: n -> QDiagram b v n m -> QDiagram b v n m
+    -- makes a diagram take up s times as much room in each direction from the
+    --  origin (which should often be in its center)
+    """
+    withEnvelope(scale(s, getEnvelope(d)), d)
+
+
+def frame(s: float, d: QDiagram) -> QDiagram =
+    """
+    frame :: n -> QDiagram b v n m -> QDiagram b v n m
+    -- makes a diagram take up s more room on every side
+    """
+    setEnvelope(onEnvelope(func => v => func(v) + s, getEnvelope(d)), d)
+
+
+def strut(v: Vector) -> QDiagram =
+    """
+    strut :: v n -> QDiagram b v n m
+    -- an empty diagram that's as long as v, and in the middle of the origin
+    """
+    QDiagram(leafU(UpAnnots(toDeletable(Envelope(((x, y) => abs(x * v.x + y * v.y) / 2,))))))
+
+
+def extrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram =
+    """
+    extrudeEnvelope :: v n -> QDiagram b v n m -> QDiagram b v n m
+    -- makes an envelope longer by v on its side
+    """
+    _deformed(1, v, d)
+
+
+def intrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram =
+    """
+    intrudeEnvelope :: v n -> QDiagram b v n m -> QDiagram b v n m
+    -- makes an envelope shorter by v on its side
+    """
+    _deformed(-1, v, d)
+
+
+def _deformed(sign: int, v: Vector, d: QDiagram) -> QDiagram:
+    changed = reach => (x, y) => reach(x, y) + sign * max(0, x * v.x + y * v.y)
+    return setEnvelope(getEnvelope(d)._changed(changed), d)
+
+
+# putting things together:
+
+
+def beneath(x: QDiagram, y: QDiagram) -> QDiagram =
+    """
+    beneath :: QDiagram b v n m -> QDiagram b v n m -> QDiagram b v n m
+    -- x under y
+    """
+    atop(y, x)
+
+
+def beside[A](v: Vector, x: A, y: A) -> A =
+    """
+    beside :: (Juxtaposable a, Semigroup a) => Vn a -> a -> a -> a
+    -- y next to x, in the direction of v, with the origin of x
+    """
+    mappend(x, juxtapose(v, x, y))
+
+
+def atDirection[A](d: Direction, x: A, y: A) -> A =
+    """
+    atDirection :: (Juxtaposable a, Semigroup a) => Direction v n -> a -> a -> a
+    """
+    beside(fromDirection(d), x, y)
+
+
+def appends[A](x: A, others: (Vector; A)$[]) -> A =
+    """
+    appends :: (Juxtaposable a, Monoid a) => a -> [(Vn a, a)] -> a
+    -- several things around x, which don't know about each other
+    """
+    mappend(x, _balanced(mappend, [juxtapose(v, x, y) for v, y in others]))
+
+
+def _balanced(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any:
+    """A reduce of an associative function, in which nothing is part of more results than it has to."""
+    halves = def (ys: T.List[T.Any]) => [
+        func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, ys)
+    ]
+    items = list(xs)
+    return (items |> iterate$(halves) |> dropwhile$(ys => len(ys) > 1) |> next)[0] if items else mempty
+
+
+def position[A](placed: (Point; A)$[]) -> A =
+    """
+    position :: (HasOrigin a, Monoid a) => [(Point v n, a)] -> a
+    -- things with their origins at points
+    """
+    _balanced(mappend, (moveTo(p, x) for p, x in placed))
+
+
+def atPoints[A](ps: T.Any, xs: A$[]) -> A =
+    """
+    atPoints :: (HasOrigin a, Monoid a) => [Point v n] -> [a] -> a
+    -- the points may also be a trail, whose vertices they are
+    """
+    position(zip(toPoints(ps), xs))
+
+
+union CatMethod:
+    """
+    data CatMethod
+    -- whether what's between things in a row is measured from their edges, or
+    --  from their origins
+    """
+    data Cat()
+    data Distrib()
+
+
+data CatOpts(catMethod: CatMethod = Cat(), sep: float = 0):
+    """
+    data CatOpts n = CatOpts {_catMethod :: CatMethod, _sep :: n}
+    """
+
+
+#: catMethod :: Lens' (CatOpts n) CatMethod
+catMethod = lens(.catMethod, (opts, x) => opts._replace(catMethod=x))
+
+#: sep :: Lens' (CatOpts n) n
+sep = lens(.sep, (opts, x) => opts._replace(sep=x))
+
+
+def cat[A](v: Vector, xs: A$[]) -> A =
+    """
+    cat :: (HasOrigin a, Juxtaposable a, Monoid a) => v n -> [a] -> a
+    -- things in a row in the direction of v, with the origin of the first one
+    """
+    cat_(v, CatOpts(), xs)
+
+
+case def cat_[A]:
+    """
+    cat' :: (HasOrigin a, Juxtaposable a, Monoid a) => v n -> CatOpts n -> [a] -> a
+    """
+    type(v: Vector, opts: CatOpts, xs: A$[]) -> A
+    case(v, CatOpts(Distrib(), s), xs):
+        step = signorm(v) * s
+        return position((P(step * i), x) for i, x in enumerate(xs))
+    case(v, CatOpts(_, s), xs):
+        back = signorm(v) * -s
+        return _balanced((x, y) => mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs)
+
+
+def composeAligned(
+    aligned: QDiagram -> QDiagram, compose: T.List[QDiagram] -> QDiagram, ds: QDiagram$[]
+) -> QDiagram:
+    """
+    composeAligned
+        :: (QDiagram b v n m -> QDiagram b v n m)
+        -> ([QDiagram b v n m] -> QDiagram b v n m)
+        -> [QDiagram b v n m] -> QDiagram b v n m
+    -- puts diagrams together once they are aligned, and then moves the origin
+    --  back to where the first one had it
+    """
+    items = list(ds)
+    if not items:
+        return compose([])
+    composed = compose(list(map(aligned, items)))
+    # an empty name is put on the first origin, which others inside can't be mistaken for
+    match lookupName((), aligned(named((), () .>> items[0]))):
+        case Just(sub):
+            return moveOriginTo(location(sub), composed)
+        case Nothing():
+            return composed
+
+
+__all__ = [
+    "withEnvelope",
+    "withTrace",
+    "phantom",
+    "pad",
+    "frame",
+    "strut",
+    "extrudeEnvelope",
+    "intrudeEnvelope",
+    "atop",
+    "beneath",
+    "beside",
+    "atDirection",
+    "appends",
+    "position",
+    "atPoints",
+    "CatMethod",
+    "Cat",
+    "Distrib",
+    "CatOpts",
+    "catMethod",
+    "sep",
+    "cat",
+    "cat_",
+    "composeAligned",
+]

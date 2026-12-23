@@ -1,0 +1,54 @@
+"""
+Diagrams.TwoD.Ellipse (the diagrams-lib package): circles and ellipses.
+"""
+
+import math as _math
+
+from prelude.Diagrams.Angle import fullTurn
+from prelude.Diagrams.Core.Transform import scale
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Trail import glueTrail
+from prelude.Diagrams.TrailLike import trailLike
+from prelude.Diagrams.TwoD.Arc import arcT
+from prelude.Diagrams.TwoD.Transform import scaleX, scaleY
+from prelude.Diagrams.TwoD.Types import p2
+from prelude.Diagrams.TwoD.Vector import xDir
+
+
+#: unitCircle :: TrailLike t => t
+#: -- with radius 1
+unitCircle = trailLike(glueTrail(arcT(xDir, fullTurn)) `at` p2(1, 0))
+
+
+def circle(r: float) -> QDiagram =
+    """
+    circle :: TrailLike t => n -> t
+    -- with that radius, around the origin
+    """
+    scale(r, unitCircle)
+
+
+def ellipse(e: float) -> QDiagram:
+    """
+    ellipse :: TrailLike t => n -> t
+    -- 2 high, with an eccentricity from 0, which is a circle, to less than 1
+    """
+    if not 0 <= e < 1:
+        raise ValueError(f"ellipse: an eccentricity is at least 0 and less than 1, not {e!r}")
+    return scaleX(_math.sqrt(1 - e * e), unitCircle)
+
+
+def ellipseXY(x: float, y: float) -> QDiagram =
+    """
+    ellipseXY :: TrailLike t => n -> n -> t
+    -- from its radius along each of the axes
+    """
+    (
+        unitCircle
+        |> scaleX$(x)
+        |> scaleY$(y)
+    )
+
+
+__all__ = ["unitCircle", "circle", "ellipse", "ellipseXY"]

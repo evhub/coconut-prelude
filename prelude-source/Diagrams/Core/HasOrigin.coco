@@ -1,0 +1,53 @@
+"""
+Diagrams.Core.HasOrigin (the diagrams-core package): moving where the origin
+is, relative to something, or moving something so that its origin is at a
+point.
+
+Everything Transformable has an origin. A type that defines __moveOriginTo__
+does something else than move the other way.
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple, rebuild
+from prelude.base.instances import defines, method
+from prelude.Diagrams.Core.Transform import Vector, translate
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+case def moveOriginTo[A]:
+    """
+    moveOriginTo :: HasOrigin t => Point v n -> t -> t
+    """
+    type(p: Point, x: A) -> A
+    case(p, x `defines` "__moveOriginTo__") = method(x, "__moveOriginTo__")(p)
+    case(p, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (moveOriginTo(p, x) for x in xs))
+    case(p, xs `_is_plain_tuple`) = T.cast(T.Any, tuple(moveOriginTo(p, x) for x in xs))
+    case(p, xs `isinstance` T.Mapping) = T.cast(T.Any, rebuild(xs, ((k, moveOriginTo(p, x)) for k, x in xs.items())))
+    case(Point(V2(x, y)), a) = translate(V2(-x, -y), a)
+
+
+def moveOriginBy[A](v: Vector, x: A) -> A =
+    """
+    moveOriginBy :: HasOrigin t => v n -> t -> t
+    """
+    moveOriginTo(P(v), x)
+
+
+def moveTo[A](p: Point, x: A) -> A =
+    """
+    moveTo :: HasOrigin t => Point v n -> t -> t
+    -- moves something so that its origin is at p
+    """
+    moveOriginTo(P(V2(-p.unP.x, -p.unP.y)), x)
+
+
+def place[A](x: A, p: Point) -> A =
+    """
+    place :: HasOrigin t => t -> Point v n -> t
+    """
+    moveTo(p, x)
+
+
+__all__ = ["moveOriginTo", "moveOriginBy", "moveTo", "place"]

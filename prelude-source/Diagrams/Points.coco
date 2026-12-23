@@ -1,0 +1,20 @@
+"""
+Diagrams.Points (the diagrams-lib package): points, and the middle of some.
+"""
+
+from prelude.Diagrams.Core.Points import _Point, origin  # NOQA (re-exported)
+from prelude.Diagrams.Core.Types import pointDiagram  # NOQA (re-exported)
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+def centroid(ps: Point$[]) -> Point:
+    """
+    centroid :: [Point v n] -> Point v n
+    -- their average, or the origin if there are none
+    """
+    at = [p.unP for p in ps]
+    return P(V2(sum(v.x for v in at) / len(at), sum(v.y for v in at) / len(at))) if at else origin
+
+
+__all__ = ["Point", "P", "_Point", "origin", "pointDiagram", "centroid"]

@@ -1,0 +1,228 @@
+"""
+Data.Tree.DUAL (the dual-tree package): trees with values at their leaves,
+and two kinds of annotations from monoids. The ones that go up summarize
+everything below, and the ones that go down act on everything below,
+including what's gone up from there.
+
+    t = applyD(Endo((x => Sum(x.getSum * 2))), leaf(Sum(1), "a") <> leaf(Sum(2), "b")) <> leaf(Sum(10), "c")
+    getU(t) == Just(Sum(16))
+
+A tree is a Monoid, whose <> puts trees next to each other. Trees that were
+made by joining others aren't nested, so that it's associative.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Monoid.Action import act
+
+
+union DUALTree[D, U, A, L]:
+    """
+    data DUALTree d u a l
+    -- with annotations that go down, that go up, and that stay where they are,
+    --  and what's at the leaves
+    """
+    data _Empty()
+    data _LeafU(up: U)
+    data _Leaf(up: U, value: L)
+    data _Concat(up: U, trees: T.Tuple[T.Any, ...])
+    data _Act(up: U, down: D, tree: T.Any)
+    data _Annot(up: U, annotation: A, tree: T.Any)
+    with:
+        case def __mappend__:
+            type(self, other: DUALTree[D, U, A, L]) -> DUALTree[D, U, A, L]
+            case(_Empty(), other) = other
+            case(self, _Empty()) = self
+            case(self, other) = _Concat(mappend(self.up, other.up), _side_by_side(self) + _side_by_side(other))
+
+        @staticmethod
+        def __mempty__() -> DUALTree[T.Any, T.Any, T.Any, T.Any] = _Empty()
+
+        case def __fmap__:
+            type(self, func: T.Any) -> T.Any
+            case(_Leaf(up, x), func) = _Leaf(up, func(x))
+            case(_Concat(up, trees), func) = _Concat(up, tuple(tree.__fmap__(func) for tree in trees))
+            case(_Act(up, down, tree), func) = _Act(up, down, tree.__fmap__(func))
+            case(_Annot(up, x, tree), func) = _Annot(up, x, tree.__fmap__(func))
+            case(self, _) = self
+
+
+case def _side_by_side:
+    type(tree: T.Any) -> T.Tuple[T.Any, ...]
+    case(_Concat(_, trees)) = trees
+    case(tree) = (tree,)
+
+
+#: empty :: DUALTree d u a l
+empty: DUALTree[T.Any, T.Any, T.Any, T.Any] = _Empty()
+
+
+def leaf[U, L](up: U, x: L) -> DUALTree[T.Any, U, T.Any, L] =
+    """
+    leaf :: u -> l -> DUALTree d u a l
+    """
+    _Leaf(up, x)
+
+
+def leafU[U](up: U) -> DUALTree[T.Any, U, T.Any, T.Any] =
+    """
+    leafU :: u -> DUALTree d u a l
+    -- a leaf with only an annotation
+    """
+    _LeafU(up)
+
+
+case def annot[A]:
+    """
+    annot :: (Semigroup u, Action d u) => a -> DUALTree d u a l -> DUALTree d u a l
+    -- with an annotation at its root, which doesn't go anywhere
+    """
+    type(x: A, tree: DUALTree[T.Any, T.Any, A, T.Any]) -> DUALTree[T.Any, T.Any, A, T.Any]
+    case(_, _Empty()) = empty
+    case(x, tree) = _Annot(tree.up, x, tree)
+
+
+case def applyD[D]:
+    """
+    applyD :: (Semigroup d, Semigroup u, Action d u) => d -> DUALTree d u a l -> DUALTree d u a l
+    -- with an annotation that goes down from its root
+    """
+    type(down: D, tree: DUALTree[D, T.Any, T.Any, T.Any]) -> DUALTree[D, T.Any, T.Any, T.Any]
+    case(_, _Empty()) = empty
+    case(down, _Act(up, inner, tree)) = _Act(act(down, up), mappend(down, inner), tree)
+    case(down, tree) = _Act(act(down, tree.up), down, tree)
+
+
+def applyUpre[U](up: U, tree: DUALTree[T.Any, U, T.Any, T.Any]) -> DUALTree[T.Any, U, T.Any, T.Any] =
+    """
+    applyUpre :: (Semigroup u, Action d u) => u -> DUALTree d u a l -> DUALTree d u a l
+    -- with an annotation that goes up, before what's gone up from the tree
+    """
+    mappend(leafU(up), tree)
+
+
+def applyUpost[U](up: U, tree: DUALTree[T.Any, U, T.Any, T.Any]) -> DUALTree[T.Any, U, T.Any, T.Any] =
+    """
+    applyUpost :: (Semigroup u, Action d u) => u -> DUALTree d u a l -> DUALTree d u a l
+    """
+    mappend(tree, leafU(up))
+
+
+case def mapU:
+    """
+    mapU :: (u -> u') -> DUALTree d u a l -> DUALTree d u' a l
+    -- where func(act(d, u)) should be act(d, func(u))
+    """
+    type(func: T.Any -> T.Any, tree: DUALTree[T.Any, T.Any, T.Any, T.Any]) -> DUALTree[T.Any, T.Any, T.Any, T.Any]
+    case(_, _Empty()) = empty
+    case(func, _LeafU(up)) = _LeafU(func(up))
+    case(func, _Leaf(up, x)) = _Leaf(func(up), x)
+    case(func, _Concat(up, trees)) = _Concat(func(up), tuple(mapU(func, tree) for tree in trees))
+    case(func, _Act(up, down, tree)) = _Act(func(up), down, mapU(func, tree))
+    case(func, _Annot(up, x, tree)) = _Annot(func(up), x, mapU(func, tree))
+
+
+case def getU[U]:
+    """
+    getU :: DUALTree d u a l -> Maybe u
+    -- everything that's gone up
+    """
+    type(tree: DUALTree[T.Any, U, T.Any, T.Any]) -> Maybe[U]
+    case(_Empty()) = nothing
+    case(tree) = Just(tree.up)
+
+
+def foldDUAL[D, L, A, R](
+    leaf_func: (D, L) -> R,
+    leaf_u: R,
+    con: R[] -> R,
+    down: (D, R) -> R,
+    ann: (A, R) -> R,
+    tree: DUALTree[D, T.Any, A, L],
+) -> Maybe[R] =
+    """
+    foldDUAL
+        :: (Semigroup d, Monoid d)
+        => (d -> l -> r) -> r -> (NonEmpty r -> r) -> (d -> r -> r) -> (a -> r -> r) -> DUALTree d u a l -> Maybe r
+    -- with functions for a leaf (which is given everything that's gone down to
+    --  it), an empty leaf, trees next to each other, an annotation that goes
+    --  down, and one that doesn't
+    """
+    _folded(leaf_func, leaf_u, con, (_above, d, r) => down(d, r), (_above, x, r) => ann(x, r), tree)
+
+
+def _folded[D, L, A, R](
+    leaf_func: (D, L) -> R,
+    leaf_u: R,
+    con: R[] -> R,
+    down: (D, D, R) -> R,
+    ann: (D, A, R) -> R,
+    tree: DUALTree[D, T.Any, A, L],
+) -> Maybe[R]:
+    """foldDUAL, whose functions for annotations also get what's gone down to them."""
+    if tree `isinstance` _Empty:
+        return nothing
+
+    # each result is made from the ones after it, which are all of what's below it
+    case def join:
+        type(done: T.Any, place: T.Any) -> T.Any
+        case(done, (_, _LeafU(_))) = (leaf_u, done)
+        case(done, (above, _Leaf(_, x))) = (leaf_func(above, x), done)
+        case((r, done), (above, _Act(_, d, _))) = (down(above, d, r), done)
+        case((r, done), (above, _Annot(_, x, _))) = (ann(above, x, r), done)
+        case(done, (_, _Concat(_, trees))):
+            stacks = iterate(.[1], done)$[: len(trees) + 1] |> list
+            return (con([stack[0] for stack in stacks[:-1]]), stacks[-1])
+
+    return Just(reduce(join, reversed(_places(tree)), ())[0])
+
+
+def _places(tree: DUALTree[T.Any, T.Any, T.Any, T.Any]) -> T.List[T.Any] =
+    """Every tree in this one, each before those inside it, with what's gone down to it."""
+    unfold(_next_place, ((mempty, tree), ())) |> list
+
+
+case def _next_place:
+    type(stack: T.Any) -> T.Any
+    case(()) = None
+    case((place, rest)):
+        above, tree = place
+        return (place, reduce((stack, below) => (below, stack), reversed(_below(above, tree)), rest))
+
+
+case def _below:
+    type(above: T.Any, tree: T.Any) -> T.List[T.Any]
+    case(above, _Concat(_, trees)) = [(above, tree) for tree in trees]
+    case(above, _Act(_, d, tree)) = [(mappend(above, d), tree)]
+    case(above, _Annot(_, _, tree)) = [(above, tree)]
+    case(_, _) = []
+
+
+def \flatten[D, L](tree: DUALTree[D, T.Any, T.Any, L]) -> T.List[(L; D)] =
+    """
+    flatten :: (Semigroup d, Monoid d) => DUALTree d u a l -> [(l, d)]
+    -- each value at a leaf, with everything that's gone down to it
+    """
+    [
+        (node.value, above)
+        for above, node in ([] if tree `isinstance` _Empty else _places(tree))
+        if node `isinstance` _Leaf
+    ]
+
+
+__all__ = [
+    "DUALTree",
+    "empty",
+    "leaf",
+    "leafU",
+    "annot",
+    "applyD",
+    "applyUpre",
+    "applyUpost",
+    "mapU",
+    "getU",
+    "foldDUAL",
+    "flatten",
+]

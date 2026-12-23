@@ -1,0 +1,301 @@
+"""
+Tests for Diagrams: shapes, how they're put together, trails, and arrows.
+"""
+
+import typing as T
+
+import math
+
+from prelude import \fmap, Just, mempty, nothing, operator <>
+from prelude.Control.Lens import over, set as setL, view
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Monoid.Inf import PosFinite, PosInfinity
+from prelude.Diagrams.BoundingBox import contains, inside, intersection, outside, \union
+from prelude.Diagrams.Prelude import *  # NOQA
+from prelude.Diagrams.Prelude import operator .>, operator .>>, operator |||, operator ===, operator @@, operator ~~
+from prelude.Diagrams.Trail import trailPoints
+from prelude.Diagrams.Solve.Polynomial import cubForm, quadForm
+from prelude.Diagrams.Solve.Tridiagonal import solveCyclicTriDiagonal, solveTriDiagonal
+from prelude.Diagrams.TwoD.Curvature import curvature, radiusOfCurvature, squaredCurvature
+from prelude.Diagrams.TwoD.Offset import (
+    ExpandOpts,
+    OffsetOpts,
+    expandTrail_,
+    offsetPath,
+    offsetSegment,
+    offsetTrail,
+    offsetTrail_,
+)
+from prelude.Diagrams.TwoD.Points import convexHull2D
+from prelude.Diagrams.TwoD.Segment import closestParam, closestPoint, intersectPointsS
+from prelude.Diagrams.Transform.Matrix import fromMat22, mat22, mkMat
+
+
+case def numbers:
+    """All of the numbers in something, to compare them approximately."""
+    type(x: T.Any) -> T.List[float]
+    case(x `isinstance` (int, float)) = [x]
+    case(class P(V2(x, y))) = [x, y]
+    case(class Just(x)) = numbers(x)
+    case(PosFinite(x)) = [x]
+    case(BoundingBox(corners)) = numbers(corners)
+    case(xs) = [n for x in xs for n in numbers(x)]
+
+
+def close(x: T.Any, y: T.Any, eps: float = 1e-6) -> bool:
+    ns, ms = numbers(x), numbers(y)
+    return len(ns) == len(ms) and all(abs(n - m) < eps for n, m in zip(ns, ms))
+
+
+def corners(x: T.Any) -> T.List[float] =
+    """The least x and y, and the greatest."""
+    numbers(boundingBox(x))
+
+
+def test_sizes() -> None:
+    assert width(circle(1)) == 2 and height(rect(3, 2)) == 2
+    assert close(width(circle(1) ||| square(2)), 4) and close(
+        height(circle(1) === square(2) === triangle(1)), 4 + math.sqrt(3) / 2
+    )
+    assert close(corners(hsep(1, [circle(1), circle(1)])), [-1, -1, 4, 1])
+    assert close(corners(alignTL(square(2))), [0, -2, 2, 0]) and close(
+        corners(centerXY(alignTL(square(2)))), [-1, -1, 1, 1]
+    )
+    assert close(corners(frame(1, circle(1))), [-2, -2, 2, 2]) and close(corners(pad(2, circle(1))), [-2, -2, 2, 2])
+    assert close(corners(sized(mkWidth(4), rect(2, 1))), [-2, -1, 2, 1])
+    assert close(corners(circle(1) |> scaleX$(2) |> translateY$(1)), [-2, 0, 2, 2])
+    assert close(extentX(square(2)), [-1, 1])
+    assert close([diameter(unitX, square(2)), radius(unitX, square(2))], [2, 1])
+    assert close(size(rect(3, 2)), [3, 2]) and close(width(strutX(3)), 3)
+
+
+def test_queries() -> None:
+    assert [inquire(circle(1), p2(x, x)) for x in (0.5, 0.9)] == [True, False]
+    ring = stroke(toPath(circle(1)) <> toPath(circle(0.5) |> reversePath |> stroke))
+    assert [inquire(ring, p2(x, 0)) for x in (0.2, 0.7)] == [False, True]
+    assert sample(circle(1) |> value$("in"), origin) == "in"
+    assert inquire(circle(1) |> value$("in") |> resetValue, origin)
+    assert not inquire(circle(1) |> value$("in") |> clearValue, origin)
+
+
+def test_traces() -> None:
+    assert close(maxTraceP(origin, unitX, square(2)), [1, 0]) and close(traceP(p2(-3, 0), unitX, square(2)), [-1, 0])
+    assert maxTraceP(p2(0, 3), unitX, square(2)) == nothing
+    assert close(envelopeP(unitX + unitY, circle(1)), [math.sqrt(0.5)] * 2, 1e-3)
+
+
+def test_names() -> None:
+    d = hsep(1, [circle(1) |> named$("a"), circle(1) |> named$("b")])
+    assert dict(names(d)).keys() == {toName("a"), toName("b")}
+    assert close(lookupName("b", d).__fmap__(location), [3, 0]) and lookupName("c", d) == nothing
+    both = ("left" .>> d) ||| ("right" .>> d)
+    assert lookupName("left" .> "a", both) != nothing and lookupName("a", localize(both)) == nothing
+    marked = withName("b", (sub, x) => atop(circle(0.1) |> moveTo$(location(sub) |> p => p2(p.unP.x, 5)), x), d)
+    assert close(corners(marked)[3], 5.1)
+    assert withName("c", (_, x) => mempty, d) == d
+    assert close(boundaryFrom(fromJust(lookupName("b", d)), unitX), [4, 0])
+
+
+def test_transformations() -> None:
+    assert close(papply(rotation(quarterTurn) <> translation(unitX), origin), [0, 1])
+    assert close(papply(inv(scaling(2) <> translation(unitX)), p2(4, 0)), [1, 0])
+    assert close(reflectAbout(origin, angleDir(45 @@ deg), p2(1, 0)), [0, 1])
+    assert close(rotateAround(p2(1, 0), halfTurn, origin), [2, 0]) and close(shearX(1, p2(0, 1)), [1, 1])
+    assert close(underT(translateX$(1), rotation(quarterTurn))(p2(1, 0)), [1, -1])
+    m = V2(V2(1, 2), V2(3, 4))
+    assert mkMat(fromMat22(m, unitX)) == m and view(mat22, (m, unitX)) == fromMat22(m, unitX)
+    assert close(over(movedTo(p2(1, 0)), rotateBy$(1 / 4), p2(2, 0)), [1, 1])
+    assert isReflection(reflectionX) and not isReflection(rotation(quarterTurn)) and avgScale(scaling(3)) == 3
+
+
+def test_angles() -> None:
+    assert close([(180 @@ deg).radians, (1 / 2 @@ turn).radians], [math.pi, math.pi])
+    assert close(angleRatio(quarterTurn, fullTurn), 1 / 4) and close(cosA(60 @@ deg), 0.5)
+    assert close(normalizeAngle(-quarterTurn).radians, 1.5 * math.pi)
+    assert close(signedAngleBetween(unitY, unitX).radians, math.pi / 2) and leftTurn(unitX, unitY)
+    assert close(fromDirection(dirBetween(origin, p2(0, 3))), [0, 1])
+
+
+# trails:
+
+
+def test_trails() -> None:
+    line = trailFromOffsets([V2(1, 0), V2(0, 2)])
+    assert isLine(line) and isLoop(closeTrail(line)) and trailOffset(line) == V2(1, 2)
+    assert close(trailVertices(at(closeTrail(line), p2(1, 1))), [1, 1, 2, 1, 2, 3])
+    assert len(trailSegments(closeTrail(line))) == 3
+    assert close(atParam(line, 0.75), [1, 1]) and close(atEnd(line), [1, 2])
+    before, after = splitAtParam(line, 0.25)
+    assert close([trailOffset(before), trailOffset(after)], [0.5, 0, 0.5, 2])
+    assert close(stdArcLength(line), 3) and close(stdArcLengthToParam(line, 2), 0.75)
+    assert close(trailVertices(reverseLocTrail(at(line, origin))), [1, 2, 1, 0, 0, 0])
+    assert close(stdArcLength(circle(1)), 2 * math.pi, 1e-2)
+    assert close(tangentAtParam(line, 0.75), [0, 2]) and close(normalAtParam(line, 0.75), [1, 0])
+    assert explodeTrail(square(1)) |> len == 4 and explodePath(square(1) <> square(2)) |> map$(len) |> list == [4, 4]
+    assert close(corners(fromVertices([origin, p2(1, 2)]) <> (p2(0, 0) ~~ p2(-1, 0))), [-1, 0, 1, 2])
+
+
+def test_segments() -> None:
+    curve = bezier3(V2(0, 1), V2(1, 1), V2(1, 0))
+    assert close(atParam(curve, 0.5), [0.5, 0.75]) and close(corners(at(curve, origin)), [0, 0, 1, 0.75])
+    line = mkFixedSeg(at(straight(V2(1, 1)), origin))
+    assert close(intersectPointsS(line, mkFixedSeg(at(straight(V2(1, -1)), p2(0, 1)))), [0.5, 0.5])
+    assert close(closestPoint(line, p2(1, 0)), [0.5, 0.5]) and close(closestParam(line, p2(-1, -1)), [0])
+    assert len(intersectPoints(circle(1), circle(1) |> translateX$(1))) == 2
+    assert len(intersectPoints(circle(2), square(3))) == 8 and intersectPoints(circle(1), square(3)) == []
+
+
+def test_shapes() -> None:
+    assert close(corners(regPoly(4, 1)), [-0.5, -0.5, 0.5, 0.5]) and len(trailVertices(regPoly(4, 1))) == 4
+    assert all(close(stdArcLength(e), 2) for e in explodeTrail(pentagon(2)))
+    assert len(trailVertices(dodecagon(1))) == 12
+    assert close(corners(roundedRect(3, 2, 0.5)), [-1.5, -1, 1.5, 1]) and close(
+        corners(wedge(1, xDir, quarterTurn)), [0, 0, 1, 1]
+    )
+    assert close(corners(arc(xDir, halfTurn)), [-1, 0, 1, 1]) and close(
+        corners(arcBetween(origin, p2(2, 0), 1)), [0, -1, 2, 0], 1e-3
+    )
+    assert close(corners(annularWedge(2, 1, xDir, quarterTurn)), [0, 0, 2, 2])
+    assert close(corners(ellipseXY(2, 1)), [-2, -1, 2, 1])
+    ngon = polygon(PolygonOpts(PolySides([90 @@ deg] * 2, [1, 2, 1]), NoOrient()))
+    assert close(sorted((width(ngon), height(ngon))), [1, 2])
+    starred = star(StarSkip(2), regPoly(5, 1))
+    assert len(pathVertices(starred)) == 1 and len(pathVertices(star(StarSkip(2), regPoly(6, 1)))) == 2
+
+
+def test_combining() -> None:
+    boxes = [square(1), square(3), square(1)]
+    assert close(width(cat_(unitX, CatOpts(Distrib(), 2), boxes)), 5) and close(width(hsep(1, boxes)), 7)
+    assert close(corners(vcat(boxes)), [-1.5, -4.5, 1.5, 0.5])
+    assert close(
+        corners(atPoints(regPoly(4, 1) |> trailVertices, [circle(1)] * 4)),
+        corners(atPoints(regPoly(4, 1), [circle(1)] * 4)),
+    )
+    assert close(corners(atDirection(yDir, square(2), square(2))), [-1, -1, 1, 3])
+    assert close(corners(square(2) |> withEnvelope$(square(4))), [-2, -2, 2, 2]) and close(
+        corners(phantom(square(2))), [-1, -1, 1, 1]
+    )
+    assert close(corners(square(2) |> extrudeRight$(1)), [-1, -1, 2, 1]) and close(
+        corners(square(2) |> padX$(2)), [-2, -1, 2, 1]
+    )
+    assert close(corners(square(2) |> snugL), [0, -1, 2, 1]) and close(
+        corners(clipTo(circle(1), square(4))), [-1, -1, 1, 1], 1e-3
+    )
+    assert close(corners(boundingRect(circle(1))), [-1, -1, 1, 1])
+
+
+def test_bounding_boxes() -> None:
+    box, other = fromCorners(origin, p2(2, 2)), fromCorners(p2(1, 1), p2(3, 3))
+    assert contains(box, p2(1, 2)) and not contains(box, p2(1, 3)) and not inside(box, other)
+    assert close(intersection(box, other), [1, 1, 2, 2]) and close(\union(box, other), [0, 0, 3, 3])
+    assert outside(box, fromCorners(p2(5, 5), p2(6, 6))) and isEmptyBox(emptyBox) and boxExtents(box) == V2(2, 2)
+    assert close(boxCenter(box), [1, 1]) and close(corners(boxFit(box, circle(5))), [0, 0, 2, 2])
+    assert len(getAllCorners(box)) == 4
+
+
+def test_size_specs() -> None:
+    assert close(requiredScale(mkWidth(4), V2(2, 1)), 2) and close(requiredScale(dims2D(4, 1), V2(2, 1)), 1)
+    assert getSpec(mkHeight(3)) == V2(nothing, Just(3)) and requiredScale(absolute, V2(2, 1)) == 1
+    assert close(corners(sizedAs(square(4), square(1))), [-2, -2, 2, 2])
+
+
+# curves:
+
+
+def test_splines() -> None:
+    ps = [origin, p2(1, 2), p2(3, 1), p2(4, 3)]
+    curve = toLocTrail(cubicSpline(False, ps))
+    assert close(trailPoints(curve), ps) and isLine(curve)
+    # its curvature doesn't jump where the segments meet
+    second = [(v - c2 * 2 + c1, c2 - c1 * 2) for c1, c2, v in T.cast(T.Any, trailSegments(curve))]
+    assert all(close(end, start) for (end, _), (_, start) in windowsof(2, second))
+    assert isLoop(cubicSpline(True, ps)) and close(trailPoints(cubicSpline(True, ps)), ps)
+    spline = toLocTrail(bspline(ps))
+    assert close([atStart(spline), atEnd(spline)], [0, 0, 4, 3]) and len(trailSegments(spline)) == 5
+
+
+def test_equations() -> None:
+    assert close(sorted(quadForm(1, -3, 2)), [1, 2]) and list(quadForm(1, 0, 1)) == []
+    assert close(sorted(cubForm(1, -6, 11, -6)), [1, 2, 3])
+    assert close(solveTriDiagonal([1, 1], [4, 4, 4], [1, 1], [5, 6, 5]), [1, 1, 1])
+    assert close(solveCyclicTriDiagonal([1, 1], [4, 4, 4], [1, 1], [6, 6, 6], 1, 1), [1, 1, 1])
+
+
+def test_curvature() -> None:
+    quarter = (
+        toLocTrail(arc_(2, xDir, quarterTurn))
+        |> trailSegments
+        |> .[0]
+    )
+    assert close(curvature(quarter, 0.5), 0.5, 1e-2) and close(radiusOfCurvature(quarter, 0.5), 2, 1e-1)
+    assert close(squaredCurvature(quarter, 0.5), 0.25, 1e-2)
+    assert curvature(straight(unitX), 0.5) == PosFinite(0) and radiusOfCurvature(straight(unitX), 0.5) == PosInfinity()
+
+
+def test_offsets() -> None:
+    assert close(corners(offsetPath(1, square(2))), [-2, -2, 2, 2])
+    # (its sides only get closer, and are joined by lines)
+    assert close(corners(offsetPath(-0.5, square(2))), [-1, -1, 1, 1])
+    assert close(corners(offsetTrail(1, circle(1))), [-2, -2, 2, 2], 1e-2) and close(
+        corners(offsetTrail(-0.5, circle(1))), [-0.5, -0.5, 0.5, 0.5], 1e-2
+    )
+    bevelled = offsetTrail_(OffsetOpts(LineJoinBevel()), 1, square(2))
+    assert len(trailVertices(bevelled)) == 8
+    corner = fromVertices([origin, p2(2, 0), p2(2, 2)])
+    assert close(corners(expandTrail_(ExpandOpts(), 0.5, corner)), [0, -0.5, 2.5, 2])
+    assert close(
+        corners(expandTrail_(ExpandOpts(LineJoinRound(), expandCap=LineCapRound()), 0.5, corner)),
+        [-0.5, -0.5, 2.5, 2.5],
+        1e-3,
+    )
+    assert close(corners(expandTrail_(ExpandOpts(expandCap=LineCapSquare()), 0.5, corner)), [-0.5, -0.5, 2.5, 2.5])
+    outline = stroke(expandTrail_(ExpandOpts(), 0.1, circle(1)))
+    assert [inquire(outline, p2(x, 0)) for x in (0.5, 1.05, 1.2)] == [False, True, False]
+    assert close(offsetSegment(0.01, 1, straight(unitX)).loc, [0, -1])
+
+
+def test_deforming() -> None:
+    assert close(deform(parallelX0, p2(3, 4)), [0, 4]) and close(deform(perspectiveX1 <> parallelY0, p2(3, 4)), [1, 0])
+    square_ = deform(Deformation(p => p2(p.unP.x**2, p.unP.y)), at(trailFromOffsets([V2(1, 1)]), origin))
+    assert all(close(p.unP.x, p.unP.y**2, 2e-2) for p in [atParam(square_, t / 7) for t in range(8)])
+    assert close(corners(deform(asDeformation(scaling(2)), square(1))), [-1, -1, 1, 1])
+
+
+def test_convex_hull() -> None:
+    assert close(convexHull2D([p2(1, 1), origin, p2(2, 0), p2(2, 2), p2(0, 2), p2(1, 0)]), [0, 0, 0, 2, 2, 2, 2, 0])
+    assert convexHull2D([origin]) == [origin] and len(convexHull2D(regPoly(7, 1))) == 7
+
+
+# arrows:
+
+
+def test_arrows() -> None:
+    d = hsep(2, [circle(1) |> named$(x) for x in ("a", "b")])
+    assert close(corners(arrowBetween(origin, p2(3, 4))), [0, 0, 3, 4])
+    assert corners(d |> connect$("a", "b")) == corners(d) and connect("a", "c", d) == d
+    outside_ = d |> connectOutside$("a", "b")
+    assert outside_ != d
+    curved = arrowV_(ArrowOpts(arrowShaft=arc(xDir, halfTurn)), V2(2, 0))
+    assert close(corners(curved), [0, -1, 2, 0], 1e-3)
+    assert view(headLength, setL(lengths, large, ArrowOpts())) == large
+
+
+# animations:
+
+
+def test_animation() -> None:
+    growing: Animation = \fmap(t => circle(1 + t), ui)
+    assert [width(d) for d in simulate(1, growing)] |> close$(?, [2, 4])
+    assert [width(d) for d in simulate(1, animEnvelope_(1, growing))] |> close$(?, [4, 4])
+    beside_ = growing ||| ui.__pure__(square(2))
+    assert [width(d) for d in simulate(1, beside_)] |> close$(?, [4, 6]) and close(
+        corners(animRect(growing)), [-2, -2, 2, 2]
+    )
+    assert [corners(d) for d in simulate(1, growing |> translateX$(1) |> scale$(2))] |> close$(
+        ?, [0, -2, 4, 2, -2, -4, 6, 4]
+    )
+
+
+def test_helpers() -> None:
+    assert applyAll([(+)$(1), (*)$(2)], 5) == 11 and iterateN(3, (*)$(2), 1) == [1, 2, 4]
+    assert foldB((x, y) => f"({x}{y})", "", "abcde") == "(((ab)(cd))e)" and foldB((+), 0, []) == 0

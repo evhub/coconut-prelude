@@ -1,0 +1,30 @@
+"""
+Diagrams.Transform.Matrix (the diagrams-lib package): transformations from
+matrices, and the other way around.
+"""
+
+from prelude.Control.Lens.Iso import Iso, iso
+from prelude.Diagrams.Core.Transform import Transformation, Vector, transl
+from prelude.Linear.V2 import V2
+
+
+def mkMat(t: Transformation) -> V2[V2[float]] =
+    """
+    mkMat :: (HasBasis v, Num n) => Transformation v n -> v (v n)
+    -- its rows, without the translation
+    """
+    V2(V2(t.xx, t.xy), V2(t.yx, t.yy))
+
+
+def fromMat22(m: V2[V2[float]], v: Vector) -> Transformation =
+    """
+    fromMat22 :: Floating n => M22 n -> V2 n -> T2 n
+    """
+    Transformation(m.x.x, m.x.y, m.y.x, m.y.y, v.x, v.y)
+
+
+#: mat22 :: Floating n => Iso' (M22 n, V2 n) (T2 n)
+mat22: Iso = iso(pair => fromMat22(*pair), t => (mkMat(t), transl(t)))
+
+
+__all__ = ["mkMat", "fromMat22", "mat22"]

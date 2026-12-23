@@ -1,0 +1,28 @@
+"""
+Data.Monoid.Endomorphism (the monoid-extras package): the monoid of the
+arrows from a type to itself, in any category.
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+from prelude.Data.Groupoid import inv
+from prelude.Data.Semigroupoid import o
+
+
+data Endomorphism(getEndomorphism: T.Any) from Wrapper:
+    """
+    newtype Endomorphism k a = Endomorphism {getEndomorphism :: k a a}
+    """
+
+    def __mappend__(self, other: Endomorphism) -> Endomorphism = Endomorphism(
+        self.getEndomorphism `o` other.getEndomorphism
+    )
+
+    @staticmethod
+    def __mempty__() -> Endomorphism = Endomorphism(ident)
+
+    def __inv__(self) -> Endomorphism = Endomorphism(inv(self.getEndomorphism))
+
+
+__all__ = ["Endomorphism"]

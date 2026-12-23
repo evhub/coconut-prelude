@@ -1,0 +1,211 @@
+"""
+Diagrams.TwoD.Shapes (the diagrams-lib package): lines, regular polygons, and
+rectangles.
+"""
+
+import math as _math
+
+from prelude.base.operators import operator <>
+from prelude.Diagrams.Angle import Angle
+from prelude.Diagrams.Core.Transform import scale
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Direction import Direction
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Trail import Trail, closeTrail, emptyTrail, glueTrail, trailFromOffsets
+from prelude.Diagrams.TrailLike import fromVertices, trailLike
+from prelude.Diagrams.TwoD.Arc import arcT
+from prelude.Diagrams.TwoD.Polygons import PolygonOpts, PolyRegular, polygon
+from prelude.Diagrams.TwoD.Types import p2
+from prelude.Linear.V2 import V2
+
+
+def hrule(d: float) -> QDiagram =
+    """
+    hrule :: TrailLike t => n -> t
+    -- a horizontal line, around the origin
+    """
+    fromVertices([p2(-d / 2, 0), p2(d / 2, 0)])
+
+
+def vrule(d: float) -> QDiagram =
+    """
+    vrule :: TrailLike t => n -> t
+    -- a vertical line, around the origin, that goes down
+    """
+    fromVertices([p2(0, d / 2), p2(0, -d / 2)])
+
+
+def rect(w: float, h: float) -> QDiagram =
+    """
+    rect :: TrailLike t => n -> n -> t
+    -- a rectangle around the origin, from its width and height
+    """
+    trailLike(closeTrail(trailFromOffsets([V2(0, h), V2(-w, 0), V2(0, -h)])) `at` p2(w / 2, -h / 2))
+
+
+def square(d: float) -> QDiagram =
+    """
+    square :: TrailLike t => n -> t
+    """
+    rect(d, d)
+
+
+#: unitSquare :: TrailLike t => t
+unitSquare = square(1)
+
+
+def regPoly(n: int, side: float) -> QDiagram =
+    """
+    regPoly :: TrailLike t => Int -> n -> t
+    -- a regular polygon with n sides, from how long they are
+    """
+    polygon(PolygonOpts(PolyRegular(n, side / (2 * _math.sin(_math.pi / n)))))
+
+
+def triangle(side: float) -> QDiagram =
+    """
+    triangle :: TrailLike t => n -> t
+    """
+    regPoly(3, side)
+
+
+eqTriangle = triangle
+
+
+def pentagon(side: float) -> QDiagram =
+    """
+    pentagon :: TrailLike t => n -> t
+    """
+    regPoly(5, side)
+
+
+def hexagon(side: float) -> QDiagram =
+    """
+    hexagon :: TrailLike t => n -> t
+    """
+    regPoly(6, side)
+
+
+def heptagon(side: float) -> QDiagram =
+    """
+    heptagon :: TrailLike t => n -> t
+    """
+    regPoly(7, side)
+
+
+septagon = heptagon
+
+
+def octagon(side: float) -> QDiagram =
+    """
+    octagon :: TrailLike t => n -> t
+    """
+    regPoly(8, side)
+
+
+def nonagon(side: float) -> QDiagram =
+    """
+    nonagon :: TrailLike t => n -> t
+    """
+    regPoly(9, side)
+
+
+def decagon(side: float) -> QDiagram =
+    """
+    decagon :: TrailLike t => n -> t
+    """
+    regPoly(10, side)
+
+
+def hendecagon(side: float) -> QDiagram =
+    """
+    hendecagon :: TrailLike t => n -> t
+    """
+    regPoly(11, side)
+
+
+def dodecagon(side: float) -> QDiagram =
+    """
+    dodecagon :: TrailLike t => n -> t
+    """
+    regPoly(12, side)
+
+
+data RoundedRectOpts(radiusTL: float = 0, radiusTR: float = 0, radiusBL: float = 0, radiusBR: float = 0):
+    """
+    data RoundedRectOpts d = RoundedRectOpts {_radiusTL, _radiusTR, _radiusBL, _radiusBR :: d}
+    """
+
+
+def roundedRect(w: float, h: float, r: float) -> QDiagram =
+    """
+    roundedRect :: TrailLike t => n -> n -> n -> t
+    -- a rectangle with round corners, which go inwards if the radius is
+    --  negative
+    """
+    roundedRect_(w, h, RoundedRectOpts(r, r, r, r))
+
+
+def _sign(x: float) -> int = -1 if x < 0 else 1
+
+
+def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:
+    """
+    roundedRect' :: TrailLike t => n -> n -> RoundedRectOpts n -> t
+    -- with a radius for each corner, which can't be larger than there's room for
+    """
+    diagonal = _math.hypot(w, h)
+    top_left, top_right, bottom_left, bottom_right = opts
+
+    def beside(length: float, other: float, r: float) -> float =
+        _sign(r) * max(length / 2, min(length - abs(other), abs(r))) if abs(r) > length / 2 else r
+
+    def opposite(other: float, r: float) -> float =
+        _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other)) if r < 0 > other and abs(r) > diagonal / 2 else r
+
+    def clamped(horizontal: float, vertical: float, across: float, r: float) -> float =
+        opposite(across, beside(h, vertical, beside(w, horizontal, r)))
+
+    tl = clamped(top_right, bottom_left, bottom_right, top_left)
+    bl = clamped(bottom_right, top_left, top_right, bottom_left)
+    tr = clamped(top_left, bottom_right, bottom_left, top_right)
+    br = clamped(bottom_left, top_right, top_left, bottom_right)
+
+    def corner(k: int, r: float) -> Trail:
+        if r == 0:
+            return emptyTrail
+        start = (k + (3 if r < 0 else 0)) * _math.pi / 2
+        sweep = Angle(_sign(r) * _math.pi / 2)
+        return scale(abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep))
+
+    side = (x, y) => trailFromOffsets([V2(x, y)])
+    return trailLike(glueTrail(
+        side(0, h - abs(tr) - abs(br)) <> corner(0, tr)
+        <> side(abs(tr) + abs(tl) - w, 0) <> corner(1, tl)
+        <> side(0, abs(tl) + abs(bl) - h) <> corner(2, bl)
+        <> side(w - abs(bl) - abs(br), 0) <> corner(3, br)
+    ) `at` p2(w / 2, abs(br) - h / 2))
+
+
+__all__ = [
+    "hrule",
+    "vrule",
+    "rect",
+    "square",
+    "unitSquare",
+    "regPoly",
+    "triangle",
+    "eqTriangle",
+    "pentagon",
+    "hexagon",
+    "heptagon",
+    "septagon",
+    "octagon",
+    "nonagon",
+    "decagon",
+    "hendecagon",
+    "dodecagon",
+    "RoundedRectOpts",
+    "roundedRect",
+    "roundedRect_",
+]

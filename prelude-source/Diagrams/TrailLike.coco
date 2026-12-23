@@ -1,0 +1,120 @@
+"""
+Diagrams.TrailLike (the diagrams-lib package): what makes a trail, a path, or
+a diagram, whichever is needed.
+
+In Haskell, that's what the type of circle 1 decides. Here, circle(1) and the
+rest are diagrams, which toTrail, toLocTrail, toPath, and trailVertices turn
+back into the others:
+
+    circle(1) |> fc$(red)                               # a diagram
+    trailVertices(regPoly(6, 1))                        # its corners
+    toTrail(arc(xDir, quarterTurn)) <> trailFromOffsets([unitX])
+"""
+
+import typing as T
+
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import Located, at, mapLoc
+from prelude.Diagrams.Path import pathTrails
+from prelude.Diagrams.Segment import Segment, fromFixedSeg
+from prelude.Diagrams.Trail import (
+    Trail,
+    fixTrail,
+    toLocTrail,
+    toTrail,
+    trailFromOffsets,
+    trailFromSegments,
+    trailFromVertices,
+)
+from prelude.Diagrams.TwoD.Path import stroke
+from prelude.Linear.Affine import Point
+
+
+def trailLike(trail: Located[Trail]) -> QDiagram =
+    """
+    trailLike :: TrailLike t => Located (Trail (V t) (N t)) -> t
+    """
+    stroke(trail)
+
+
+def fromSegments(segments: Segment$[]) -> QDiagram =
+    """
+    fromSegments :: TrailLike t => [Segment Closed (V t) (N t)] -> t
+    -- from the origin
+    """
+    stroke(at(trailFromSegments(segments), origin))
+
+
+def fromLocSegments(segments: Located[Segment$[]]) -> QDiagram =
+    """
+    fromLocSegments :: TrailLike t => Located [Segment Closed (V t) (N t)] -> t
+    """
+    stroke(mapLoc(trailFromSegments, segments))
+
+
+def fromOffsets(offsets: Vector$[]) -> QDiagram =
+    """
+    fromOffsets :: TrailLike t => [Vn t] -> t
+    -- straight lines, from the origin
+    """
+    stroke(at(trailFromOffsets(offsets), origin))
+
+
+def fromLocOffsets(offsets: Located[Vector$[]]) -> QDiagram =
+    """
+    fromLocOffsets :: TrailLike t => Located [v n] -> t
+    """
+    stroke(mapLoc(trailFromOffsets, offsets))
+
+
+def fromVertices(points: Point$[]) -> QDiagram:
+    """
+    fromVertices :: TrailLike t => [Point (V t) (N t)] -> t
+    -- straight lines between points
+    """
+    ps = list(points)
+    return stroke(at(trailFromVertices(ps), ps[0] if ps else origin))
+
+
+operator ~~
+
+
+def (p: Point) ~~ (q: Point) -> QDiagram =
+    """
+    (~~) :: TrailLike t => Point v n -> Point v n -> t
+    -- a line between points
+    """
+    fromVertices([p, q])
+
+
+def explodeTrail(trail: T.Any) -> T.List[QDiagram] =
+    """
+    explodeTrail :: TrailLike t => Located (Trail v n) -> [t]
+    -- each of its segments on its own
+    """
+    [stroke(fromFixedSeg(segment)) for segment in fixTrail(trail)]
+
+
+def explodePath(path: T.Any) -> T.List[T.List[QDiagram]] =
+    """
+    explodePath :: TrailLike t => Path v n -> [[t]]
+    -- each of the segments of each of its trails
+    """
+    map(explodeTrail, pathTrails(path)) |> list
+
+
+__all__ = [
+    "trailLike",
+    "toTrail",
+    "toLocTrail",
+    "fromSegments",
+    "fromLocSegments",
+    "fromOffsets",
+    "fromLocOffsets",
+    "fromVertices",
+    (~~).__name__,
+    "explodeTrail",
+    "explodePath",
+]

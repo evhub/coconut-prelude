@@ -1,0 +1,61 @@
+"""
+Diagrams.TwoD.Adjust (the diagrams-lib package): what backends do to diagrams
+before they draw them.
+"""
+
+from prelude.Data.Colour import black
+from prelude.Diagrams.Attributes import (
+    LineCapButt,
+    LineJoinMiter,
+    lineCap,
+    lineJoin,
+    lineMiterLimit,
+    lineWidth,
+    medium,
+)
+from prelude.Diagrams.BoundingBox import boundingBox
+from prelude.Diagrams.Core.Transform import Transformation, transform
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Size import SizeSpec, dims, sizeAdjustment
+from prelude.Diagrams.TwoD.Attributes import lineColor
+
+
+def setDefault2DAttributes(d: QDiagram) -> QDiagram =
+    """
+    setDefault2DAttributes :: QDiagram b V2 n m -> QDiagram b V2 n m
+    -- which only change what isn't set yet
+    """
+    (
+        d
+        |> lineWidth$(medium)
+        |> lineColor$(black)
+        |> lineCap$(LineCapButt())
+        |> lineJoin$(LineJoinMiter())
+        |> lineMiterLimit$(10)
+    )
+
+
+def adjustSize2D(spec: SizeSpec, d: QDiagram) -> (SizeSpec; Transformation; QDiagram):
+    """
+    adjustSize2D
+        :: Lens' (Options b V2 n) (SizeSpec V2 n)
+        -> b -> Options b V2 n -> QDiagram b V2 n m
+        -> (Options b V2 n, Transformation V2 n, QDiagram b V2 n m)
+    -- moves and scales a diagram to fill a size; the size comes on its own
+    --  here, rather than in a backend's options
+    """
+    page, t = sizeAdjustment(spec, boundingBox(d))
+    return (dims(page), t, transform(t, d))
+
+
+def adjustDia2D(spec: SizeSpec, d: QDiagram) -> (SizeSpec; Transformation; QDiagram) =
+    """
+    adjustDia2D
+        :: Lens' (Options b V2 n) (SizeSpec V2 n)
+        -> b -> Options b V2 n -> QDiagram b V2 n m
+        -> (Options b V2 n, Transformation V2 n, QDiagram b V2 n m)
+    """
+    adjustSize2D(spec, setDefault2DAttributes(d))
+
+
+__all__ = ["setDefault2DAttributes", "adjustSize2D", "adjustDia2D"]

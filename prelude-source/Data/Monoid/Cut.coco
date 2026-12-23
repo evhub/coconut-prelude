@@ -1,0 +1,37 @@
+"""
+Data.Monoid.Cut (the monoid-extras package): a monoid that can be cut, which
+loses everything between the first cut and the last.
+
+    Uncut("abc") <> cut <> Uncut("x") <> cut <> Uncut("de") == Cuts("abc", "de")
+"""
+
+from prelude.base.classes import mappend, mempty
+from prelude.util import deriving
+
+
+union Cut[M]:
+    """
+    data Cut m = Uncut m | m :||: m
+    -- Cuts is :||:, what's before the first cut and after the last
+    """
+    data Uncut(value: M)
+    data Cuts(before: M, after: M)
+    with:
+        case def __mappend__:
+            type(self, other: Cut[M]) -> Cut[M]
+            case(Uncut(x), Uncut(y)) = Uncut(mappend(x, y))
+            case(Uncut(x), Cuts(before, after)) = Cuts(mappend(x, before), after)
+            case(Cuts(before, after), Uncut(y)) = Cuts(before, mappend(after, y))
+            case(Cuts(before, _), Cuts(_, after)) = Cuts(before, after)
+
+        @staticmethod
+        def __mempty__() -> Cut = Uncut(mempty)
+
+
+deriving("Read", "Functor", "Foldable", "Traversable")(Cut)
+
+#: cut :: Monoid m => Cut m
+cut = Cuts(mempty, mempty)
+
+
+__all__ = ["Cut", "Uncut", "Cuts", "cut"]

@@ -1,0 +1,75 @@
+"""
+Diagrams.Core.Names (the diagrams-core package): names for parts of a
+diagram, which are lists of parts themselves.
+
+    "a" .> 1 == Name(("a", 1))
+    "b" .>> named("a", circle(1))   # whose name is now "b" .> "a"
+
+Anything that can be a dictionary's key can be a name.
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple, rebuild
+from prelude.base.instances import defines, method, noInstance
+from prelude.Diagrams.Core.Measure import Measured
+from prelude.Diagrams.Core.Transform import TransInv
+
+
+data Name(parts: T.Tuple[T.Any, ...]):
+    """
+    newtype Name = Name [AName]
+    """
+
+    def __mappend__(self, other: Name) -> Name = Name(self.parts + other.parts)
+
+    @staticmethod
+    def __mempty__() -> Name = Name(())
+
+    def __qualify__(self, name: Name) -> Name = name.__mappend__(self)
+
+    def __repr__(self) -> str = " .> ".join(map(repr, self.parts)) if len(self.parts) > 1 else f"Name({self.parts!r})"
+
+
+case def toName:
+    """
+    toName :: IsName a => a -> Name
+    """
+    type(x: T.Any) -> Name
+    case(class Name() as name) = name
+    case(x) = Name((x,))
+
+
+operator .>
+operator .>>
+
+
+def (x: T.Any) .> (y: T.Any) -> Name =
+    """
+    (.>) :: (IsName a1, IsName a2) => a1 -> a2 -> Name
+    -- the name y, inside of x
+    """
+    toName(x).__mappend__(toName(y))
+
+
+def (name: T.Any) .>> (x: T.Any) -> T.Any =
+    """
+    (.>>) :: (Qualifiable q, IsName a) => a -> q -> q
+    -- puts everything that has a name in x inside of another one
+    """
+    _qualify(toName(name), x)
+
+
+case def _qualify:
+    type(name: Name, x: T.Any) -> T.Any
+    case(name, x `defines` "__qualify__") = method(x, "__qualify__")(name)
+    case(name, TransInv(x)) = TransInv(_qualify(name, x))
+    case(name, m `isinstance` Measured) = m.__fmap__(_qualify$(name))
+    case(name, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (_qualify(name, x) for x in xs))
+    case(name, xs `_is_plain_tuple`) = tuple(_qualify(name, x) for x in xs)
+    case(name, xs `isinstance` T.Mapping) = rebuild(xs, ((k, _qualify(name, x)) for k, x in xs.items()))
+    case(name, func if callable(func)) = x => _qualify(name, func(x))
+    case(_, x) = noInstance("Qualifiable", x)
+
+
+__all__ = ["Name", "toName", (.>).__name__, (.>>).__name__]

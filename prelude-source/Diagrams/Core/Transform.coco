@@ -1,0 +1,253 @@
+"""
+Diagrams.Core.Transform (the diagrams-core package): affine transformations
+of the plane, and applying them to anything Transformable.
+
+    scale(2, V2(1, 2)) == V2(2, 4)
+    transform(translation(V2(1, 0)) <> scaling(2), P(V2(1, 1))) == P(V2(3, 2))
+
+A transformation t <> u does u, and then t. To make a type of your own
+Transformable, define __transform__, which takes a transformation. Lists,
+tuples, sets, the values of a mapping, and functions already are.
+
+Haskell's diagrams can be in a space of any dimension. These are always in
+the plane, and their vectors are V2s.
+"""
+
+import typing as T
+
+import math as _math
+
+from prelude.base.classes import _is_plain_tuple, rebuild
+from prelude.base.instances import defines, method, noInstance
+from prelude.Linear.Affine import Point
+from prelude.Linear.V2 import V2
+
+
+type Vector = V2[float]
+
+
+data Transformation(xx: float, xy: float, yx: float, yy: float, dx: float, dy: float):
+    """
+    data Transformation v n
+    -- takes V2(x, y) to V2(xx * x + xy * y, yx * x + yy * y), and a point there and then by V2(dx, dy)
+    """
+
+    def __mappend__(self, other: Transformation) -> Transformation = Transformation(
+        self.xx * other.xx + self.xy * other.yx,
+        self.xx * other.xy + self.xy * other.yy,
+        self.yx * other.xx + self.yy * other.yx,
+        self.yx * other.xy + self.yy * other.yy,
+        self.xx * other.dx + self.xy * other.dy + self.dx,
+        self.yx * other.dx + self.yy * other.dy + self.dy,
+    )
+
+    @staticmethod
+    def __mempty__() -> Transformation = identity
+
+    def __transform__(self, t: Transformation) -> Transformation = t.__mappend__(self)
+
+    def __act__[A](self, x: A) -> A = transform(self, x)
+
+
+#: the transformation that leaves everything where it is (Haskell's mempty)
+identity = Transformation(1, 0, 0, 1, 0, 0)
+
+
+def fromLinear(func: Vector -> Vector) -> Transformation:
+    """
+    fromLinear :: (v n :-: v n) -> (v n :-: v n) -> Transformation v n
+    -- from a function that has to be linear, whose inverse doesn't need to be
+    --  given as it does in Haskell
+    """
+    x, y = func(V2(1, 0)), func(V2(0, 1))
+    return Transformation(x.x, y.x, x.y, y.y, 0, 0)
+
+
+def determinant(t: Transformation) -> float =
+    """
+    determinant :: Transformation v n -> n
+    """
+    t.xx * t.yy - t.xy * t.yx
+
+
+def inv(t: Transformation) -> Transformation:
+    """
+    inv :: Transformation v n -> Transformation v n
+    -- what undoes a transformation
+    """
+    d = determinant(t)
+    if d == 0:
+        raise ValueError(f"inv: {t!r} can't be undone, since it flattens the plane")
+    return Transformation(
+        t.yy / d, -t.xy / d, -t.yx / d, t.xx / d, (t.xy * t.dy - t.yy * t.dx) / d, (t.yx * t.dx - t.xx * t.dy) / d
+    )
+
+
+def transp(t: Transformation) -> Transformation =
+    """
+    transp :: Transformation v n -> v n :-: v n
+    -- the transpose of its linear part
+    """
+    Transformation(t.xx, t.yx, t.xy, t.yy, 0, 0)
+
+
+def transl(t: Transformation) -> Vector =
+    """
+    transl :: Transformation v n -> v n
+    -- how it moves the origin
+    """
+    V2(t.dx, t.dy)
+
+
+def dropTransl(t: Transformation) -> Transformation =
+    """
+    dropTransl :: Transformation v n -> Transformation v n
+    """
+    t._replace(dx=0, dy=0)
+
+
+def apply(t: Transformation, v: Vector) -> Vector =
+    """
+    apply :: Transformation v n -> v n -> v n
+    -- to a vector, which isn't anywhere, so that moving it does nothing
+    """
+    V2(t.xx * v.x + t.xy * v.y, t.yx * v.x + t.yy * v.y)
+
+
+def papply(t: Transformation, p: Point) -> Point =
+    """
+    papply :: Transformation v n -> Point v n -> Point v n
+    """
+    Point(V2(t.xx * p.unP.x + t.xy * p.unP.y + t.dx, t.yx * p.unP.x + t.yy * p.unP.y + t.dy))
+
+
+def onBasis(t: Transformation) -> (T.List[Vector]; Vector) =
+    """
+    onBasis :: Transformation v n -> ([v n], v n)
+    -- where it takes V2(1, 0) and V2(0, 1), and how it moves the origin
+    """
+    ([V2(t.xx, t.yx), V2(t.xy, t.yy)], transl(t))
+
+
+def matrixHomRep(t: Transformation) -> T.List[T.List[float]] =
+    """
+    matrixHomRep :: Transformation v n -> [[n]]
+    """
+    [[t.xx, t.yx], [t.xy, t.yy], [t.dx, t.dy]]
+
+
+def isReflection(t: Transformation) -> bool =
+    """
+    isReflection :: Transformation v n -> Bool
+    -- if it turns things over
+    """
+    determinant(t) < 0
+
+
+def avgScale(t: Transformation) -> float =
+    """
+    avgScale :: Transformation v n -> n
+    -- how much larger it makes things on average: the square root of how much
+    --  it does their areas
+    """
+    _math.sqrt(abs(determinant(t)))
+
+
+case def transform[A]:
+    """
+    transform :: Transformable t => Transformation v n -> t -> t
+    """
+    type(t: Transformation, x: A) -> A
+    case(t, class V2() as v) = T.cast(T.Any, apply(t, v))
+    case(t, class Point() as p) = T.cast(T.Any, papply(t, p))
+    case(t, x `defines` "__transform__") = method(x, "__transform__")(t)
+    case(t, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (transform(t, x) for x in xs))
+    case(t, xs `_is_plain_tuple`) = T.cast(T.Any, tuple(transform(t, x) for x in xs))
+    case(t, xs `isinstance` T.Mapping) = T.cast(T.Any, rebuild(xs, ((k, transform(t, x)) for k, x in xs.items())))
+    case(t, func if callable(func)) = T.cast(T.Any, x => transform(t, func(transform(inv(t), x))))
+    case(_, x) = noInstance("Transformable", x)
+
+
+data TransInv[A](unTransInv: A):
+    """
+    newtype TransInv t = TransInv t
+    -- something that isn't changed by being moved
+    """
+
+    def __transform__(self, t: Transformation) -> TransInv[A] = TransInv(transform(dropTransl(t), self.unTransInv))
+
+    def __moveOriginTo__(self, _: Point) -> TransInv[A] = self
+
+
+def translation(v: Vector) -> Transformation =
+    """
+    translation :: v n -> Transformation v n
+    """
+    Transformation(1, 0, 0, 1, v.x, v.y)
+
+
+def translate[A](v: Vector, x: A) -> A =
+    """
+    translate :: Transformable t => v n -> t -> t
+    """
+    transform(translation(v), x)
+
+
+def scaling(s: float) -> Transformation =
+    """
+    scaling :: n -> Transformation v n
+    """
+    Transformation(s, 0, 0, s, 0, 0)
+
+
+def scale[A](s: float, x: A) -> A:
+    """
+    scale :: Transformable a => n -> a -> a
+    -- by the same amount in every direction
+    """
+    if s == 0:
+        raise ValueError("scale: can't scale by zero")
+    return transform(scaling(s), x)
+
+
+def conjugate(t: Transformation, u: Transformation) -> Transformation =
+    """
+    conjugate :: Transformation v n -> Transformation v n -> Transformation v n
+    -- does t, then u, and then undoes t
+    """
+    inv(t).__mappend__(u).__mappend__(t)
+
+
+def underT[A, B](func: A -> B, t: Transformation) -> A -> B =
+    """
+    underT :: (a -> b) -> Transformation v n -> a -> b
+    -- what func does if everything has been transformed first, undone after it
+    """
+    x => transform(inv(t), func(transform(t, x)))
+
+
+__all__ = [
+    "Vector",
+    "Transformation",
+    "identity",
+    "fromLinear",
+    "determinant",
+    "inv",
+    "transp",
+    "transl",
+    "dropTransl",
+    "apply",
+    "papply",
+    "onBasis",
+    "matrixHomRep",
+    "isReflection",
+    "avgScale",
+    "transform",
+    "TransInv",
+    "translation",
+    "translate",
+    "scaling",
+    "scale",
+    "conjugate",
+    "underT",
+]

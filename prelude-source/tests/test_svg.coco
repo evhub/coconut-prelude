@@ -1,0 +1,55 @@
+"""Tests of Graphics.Svg."""
+
+from prelude.base.operators import operator <>
+from prelude.Graphics.Svg import *  # NOQA
+from prelude.Graphics.Svg import operator <<-, operator ->>
+from prelude.Graphics.Svg.Core import renderToFile
+from prelude.System.IO.Unsafe import unsafePerformIO
+
+
+def test_elements() -> None:
+    assert renderText(circle_([R_ <<- 10, "red" ->> Fill_])) == '<circle r="10" fill="red"/>'
+    assert renderText(g_([], "1 < 2", rect_([Width_ <<- 1.5]))) == '<g>1 &lt; 2<rect width="1.5000"/></g>'
+    assert str(g_([Class_ <<- 'a"b'], "")) == '<g class="a&quot;b"></g>'
+    assert renderText(a_([XlinkHref_ <<- "#x"], "x") <> toElement("y")) == '<a xlink:href="#x">x</a>y'
+    assert renderText(makeElement("g", "x")) == "<g>x</g>" and renderText(makeElementNoEnd("g")) == "<g/>"
+    assert renderBS(toElement("é")) == "é".encode()
+
+
+def test_with() -> None:
+    two = circle_([Id_ <<- "a"]) <> circle_() <> toElement("x")
+    assert renderText(with_(two, [Class_ <<- "c", Id_ <<- "b"])) == (
+        '<circle class="c" id="ba"/><circle class="c" id="b"/>x'
+    )
+    assert renderText(circle_([Hidden, Hidden])) == "<circle hidden/>"
+
+
+Hidden = makeAttribute("hidden", "")
+
+
+def test_documents(tmp_path) -> None:
+    document = doctype <> svg11_(defs_([], ""), g_([], text_([], "hi")))
+    text = renderText(document)
+    assert text.startswith("<?xml version") and 'xmlns="http://www.w3.org/2000/svg"' in text
+    pretty = prettyText(document)
+    assert pretty.endswith("""
+  <defs>
+  </defs>
+  <g>
+    <text>hi
+    </text>
+  </g>
+</svg>""")
+    unsafePerformIO(renderToFile(str(tmp_path / "x.svg"), document))
+    assert (tmp_path / "x.svg").read_text() == text
+    deep = reduce((x, _) => g_([], x), range(5000), toElement(""))
+    assert renderText(deep) == "<g>" * 5000 + "</g>" * 5000
+    wide = reduce((x, _) => x <> circle_(), range(5000), Element.__mempty__())
+    assert renderText(wide) == "<circle/>" * 5000
+
+
+def test_paths() -> None:
+    assert mA(0, 1) + lR(2, 3.5) + z == "M 0.0000,1.0000 l 2.0000,3.5000 Z"
+    assert cR(1, 2, 3, 4, 5, 6) == "c 1.0000,2.0000 3.0000,4.0000 5.0000 6.0000"
+    assert rotateAround(90, 1, 2) == "rotate(90.0000,1.0000,2.0000)"
+    assert matrix(1, 0, 0, 1, 2, 3) == "matrix(1.0000,0.0000,0.0000,1.0000,2.0000,3.0000)"

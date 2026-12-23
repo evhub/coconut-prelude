@@ -1,0 +1,62 @@
+"""
+Diagrams.Trace (the diagrams-lib package): where rays hit the edges of things.
+"""
+
+from prelude.base.types import Maybe
+from prelude.Data.Maybe import fromMaybe
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Core.Types import Subdiagram, location
+from prelude.Linear.Affine import Point
+from prelude.Diagrams.Core.Trace import (
+    Trace,
+    emptyTrace,
+    appTrace,
+    mkTrace,
+    getTrace,
+    getRayTrace,
+    traceV,
+    traceP,
+    maxTraceV,
+    maxTraceP,
+    rayTraceV,
+    rayTraceP,
+    maxRayTraceV,
+    maxRayTraceP,
+)  # NOQA (re-exported)
+
+
+def boundaryFrom(sub: Subdiagram, v: Vector) -> Point =
+    """
+    boundaryFrom :: Subdiagram b v n m -> v n -> Point v n
+    -- the edge of a subdiagram, seen from its origin in the direction of v
+    --  (or the origin, if it has no edge)
+    """
+    fromMaybe(origin, boundaryFromMay(sub, v))
+
+
+def boundaryFromMay(sub: Subdiagram, v: Vector) -> Maybe[Point] =
+    """
+    boundaryFromMay :: Subdiagram b v n m -> v n -> Maybe (Point v n)
+    """
+    traceP(location(sub), -v, sub)
+
+
+__all__ = [
+    "boundaryFrom",
+    "boundaryFromMay",
+    "Trace",
+    "emptyTrace",
+    "appTrace",
+    "mkTrace",
+    "getTrace",
+    "getRayTrace",
+    "traceV",
+    "traceP",
+    "maxTraceV",
+    "maxTraceP",
+    "rayTraceV",
+    "rayTraceP",
+    "maxRayTraceV",
+    "maxRayTraceP",
+]

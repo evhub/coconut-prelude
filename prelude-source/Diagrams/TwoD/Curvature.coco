@@ -1,0 +1,62 @@
+"""
+Diagrams.TwoD.Curvature (the diagrams-lib package): how much curves bend.
+"""
+
+import math as _math
+
+from prelude.Data.Monoid.Inf import PosFinite, PosInf, PosInfinity
+from prelude.Diagrams.Segment import Cubic, Linear, Segment
+from prelude.Diagrams.Tangent import tangentAtParam
+
+
+case def _parts:
+    """The two numbers whose quotient is the curvature, before the root of the second one."""
+    type(segment: Segment, t: float) -> (float; float)
+    case(Linear(_), _) = (0, 1)
+    case(Cubic(b, c, d) as segment, t):
+        first = tangentAtParam(segment, t)
+        second = b * (6 * (3 * t - 2)) + c * (6 - 18 * t) + d * (6 * t)
+        return (first.x * second.y - first.y * second.x, (first.x * first.x + first.y * first.y) ** 3)
+
+
+def _quotient(p: float, q: float) -> PosInf[float]:
+    finite = q != 0 and _math.isfinite(p / q)
+    return PosFinite(p / q) if finite else PosInfinity()
+
+
+def curvature(segment: Segment, t: float) -> PosInf[float]:
+    """
+    curvature :: Segment Closed V2 n -> n -> PosInf n
+    -- 1 over the radius of the circle that's closest to the curve there, which
+    --  is positive if it bends to the left
+    """
+    p, q = _parts(segment, t)
+    return _quotient(p, _math.sqrt(q))
+
+
+def squaredCurvature(segment: Segment, t: float) -> PosInf[float]:
+    """
+    squaredCurvature :: Segment Closed V2 n -> n -> PosInf n
+    """
+    p, q = _parts(segment, t)
+    return _quotient(p * p, q)
+
+
+def radiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:
+    """
+    radiusOfCurvature :: Segment Closed V2 n -> n -> PosInf n
+    -- PosInfinity for something straight
+    """
+    p, q = _parts(segment, t)
+    return _quotient(_math.sqrt(q), p)
+
+
+def squaredRadiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:
+    """
+    squaredRadiusOfCurvature :: Segment Closed V2 n -> n -> PosInf n
+    """
+    p, q = _parts(segment, t)
+    return _quotient(q, p * p)
+
+
+__all__ = ["curvature", "radiusOfCurvature", "squaredCurvature", "squaredRadiusOfCurvature"]

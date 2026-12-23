@@ -19,27 +19,6 @@ with field(name) or makeLenses(cls), or from the constructors of a union with
 makePrisms(cls).
 """
 
-from prelude.Control.Lens.Type import (
-    Optic,
-    Equality,
-    Iso,
-    Lens,
-    Prism,
-    Traversal,
-    Traversal1,
-    Setter,
-    Getter,
-    Fold,
-    Fold1,
-    Review,
-    IndexedLens,
-    IndexedTraversal,
-    IndexedTraversal1,
-    IndexedSetter,
-    IndexedGetter,
-    IndexedFold,
-    IndexedFold1,
-)  # NOQA (re-exported)
 from prelude.Control.Lens.Getter import (
     to,
     ito,
@@ -482,6 +461,28 @@ from prelude.Control.Lens.TH import (
     makeLensesFor,
     makePrisms,
     constructorPrism,
+)  # NOQA (re-exported)
+# (after the modules with the same names, which would hide these otherwise)
+from prelude.Control.Lens.Type import (
+    Optic,
+    Equality,
+    Iso,
+    Lens,
+    Prism,
+    Traversal,
+    Traversal1,
+    Setter,
+    Getter,
+    Fold,
+    Fold1,
+    Review,
+    IndexedLens,
+    IndexedTraversal,
+    IndexedTraversal1,
+    IndexedSetter,
+    IndexedGetter,
+    IndexedFold,
+    IndexedFold1,
 )  # NOQA (re-exported)
 from prelude.Control.Lens.Operators import operator ^., operator ^.., operator ^?, operator ^?!, operator ^@., operator ^@..  # NOQA (re-exported)
 from prelude.Control.Lens.Operators import operator ^@?, operator ^@?!, operator <., operator <.>, operator %%~, operator %%@~  # NOQA (re-exported)

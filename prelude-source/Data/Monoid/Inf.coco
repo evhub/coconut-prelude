@@ -1,0 +1,115 @@
+"""
+Data.Monoid.Inf (the monoid-extras package): values with an infinity, which
+makes a monoid of the least of them, or the greatest.
+
+    minimum([3, 1, 2]) == PosFinite(1)
+    minimum([]) == PosInfinity()
+    PosFinite(3) <> PosFinite(1) <> PosInfinity() == PosFinite(1)
+
+Haskell's Inf has a parameter that says which infinity it has, which isn't
+known here when the program runs, so each has a type of its own.
+"""
+
+import typing as T
+
+from prelude.util import deriving
+
+
+union PosInf[A]:
+    """
+    type PosInf = Inf Pos
+    data PosInf a = PosFinite a | PosInfinity
+    -- with an infinity that's greater than everything; <> is the least
+    """
+    data PosFinite(value: A)
+    data PosInfinity()
+    with:
+        def __mappend__(self, other: PosInf[A]) -> PosInf[A] = self if self <= other else other  # type: ignore[operator]
+
+        @staticmethod
+        def __mempty__() -> PosInf[T.Any] = PosInfinity()
+
+        @staticmethod
+        def __pure__[B](x: B) -> PosInf[B] = PosFinite(x)
+
+        case def __bind__:
+            type(self, func: T.Any) -> T.Any
+            case(PosFinite(x), func) = func(x)
+            case(self, _) = self
+
+
+union NegInf[A]:
+    """
+    type NegInf = Inf Neg
+    data NegInf a = NegInfinity | NegFinite a
+    -- with an infinity that's less than everything; <> is the greatest
+    """
+    data NegInfinity()
+    data NegFinite(value: A)
+    with:
+        def __mappend__(self, other: NegInf[A]) -> NegInf[A] = self if self >= other else other  # type: ignore[operator]
+
+        @staticmethod
+        def __mempty__() -> NegInf[T.Any] = NegInfinity()
+
+        @staticmethod
+        def __pure__[B](x: B) -> NegInf[B] = NegFinite(x)
+
+        case def __bind__:
+            type(self, func: T.Any) -> T.Any
+            case(NegFinite(x), func) = func(x)
+            case(self, _) = self
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(PosInf)
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(NegInf)
+
+#: posInfty :: PosInf a
+posInfty: PosInf[T.Any] = PosInfinity()
+#: negInfty :: NegInf a
+negInfty: NegInf[T.Any] = NegInfinity()
+
+
+def posFinite[A](x: A) -> PosInf[A] =
+    """
+    posFinite :: a -> PosInf a
+    """
+    PosFinite(x)
+
+
+def negFinite[A](x: A) -> NegInf[A] =
+    """
+    negFinite :: a -> NegInf a
+    """
+    NegFinite(x)
+
+
+def \minimum[A](xs: A$[]) -> PosInf[A] =
+    """
+    minimum :: Ord a => [a] -> PosInf a
+    -- infinity, if there aren't any
+    """
+    min((PosFinite(x) for x in xs), default=posInfty)
+
+
+def \maximum[A](xs: A$[]) -> NegInf[A] =
+    """
+    maximum :: Ord a => [a] -> NegInf a
+    """
+    max((NegFinite(x) for x in xs), default=negInfty)
+
+
+__all__ = [
+    "PosInf",
+    "PosFinite",
+    "PosInfinity",
+    "NegInf",
+    "NegFinite",
+    "NegInfinity",
+    "posInfty",
+    "negInfty",
+    "posFinite",
+    "negFinite",
+    "minimum",
+    "maximum",
+]

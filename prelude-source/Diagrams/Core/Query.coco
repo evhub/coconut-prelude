@@ -1,0 +1,54 @@
+"""
+Diagrams.Core.Query (the diagrams-core package): functions from points to the
+values of a monoid, such as whether a point is inside something.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat, mempty
+from prelude.Diagrams.Core.Transform import Transformation, inv, papply
+from prelude.Linear.Affine import P, Point
+
+
+data Query[M](runQuery: Point -> M):
+    """
+    newtype Query v n m = Query {runQuery :: Point v n -> m}
+    """
+
+    def __fmap__[B](self, func: M -> B) -> Query[B] = Query(self.runQuery ..> func)
+
+    @staticmethod
+    def __pure__[B](x: B) -> Query[B] = Query(_ => x)
+
+    def __bind__[B](self, func: M -> Query[B]) -> Query[B] = Query(p => func(self.runQuery(p)).runQuery(p))
+
+    def __mappend__(self, other: Query[M]) -> Query[M] =
+        Query(_Joined(_parts(self.runQuery) + _parts(other.runQuery)))
+
+    @staticmethod
+    def __mempty__() -> Query[T.Any] = Query(_nowhere)
+
+    def __moveOriginTo__(self, o: Point) -> Query[M] = Query(p => self.runQuery(P(p.unP + o.unP)))
+
+    def __transform__(self, t: Transformation) -> Query[M]:
+        back = inv(t)
+        return Query(p => self.runQuery(papply(back, p)))
+
+
+data _Joined(funcs: T.Tuple[T.Any, ...]):
+    """Some functions whose results are joined, which aren't nested when more are."""
+
+    def __call__(self, p: Point) -> T.Any = mconcat(func(p) for func in self.funcs)
+
+
+case def _parts:
+    type(func: T.Any) -> T.Tuple[T.Any, ...]
+    case(_Joined(funcs)) = funcs
+    case(func if func is _nowhere) = ()
+    case(func) = (func,)
+
+
+def _nowhere(_: Point) -> T.Any = mempty
+
+
+__all__ = ["Query"]
