@@ -1,0 +1,115 @@
+"""FRP.Yampa.Hybrid: from events to values that are always there, and back."""
+
+
+from prelude import Maybe
+from prelude.Control.Category import andThen
+from prelude.FRP.Yampa.Delays import iPre
+from prelude.FRP.Yampa.Event import Event, event, MaybeEvent, maybeToEvent, noEvent
+from prelude.FRP.Yampa.InternalCore import SF
+from prelude.FRP.Yampa.Scan import sscan, stateful
+
+
+def hold[A](x: A) -> SF[MaybeEvent[A], A] =
+    """
+    hold :: a -> SF (Event a) a
+    -- what was in the last event, or x until there is one
+    """
+    accumHoldBy((_, new) => new, x)
+
+
+def dHold[A](x: A) -> SF[MaybeEvent[A], A] =
+    """
+    dHold :: a -> SF (Event a) a
+    -- hold, one sample later
+    """
+    hold(x) `andThen` iPre(x)
+
+
+def trackAndHold[A](x: A) -> SF[Maybe[A], A] =
+    """
+    trackAndHold :: a -> SF (Maybe a) a
+    -- the input while it's a Just, and the last one while it's Nothing
+    """
+    maybeToEvent `andThen` hold(x)
+
+
+def dTrackAndHold[A](x: A) -> SF[Maybe[A], A] =
+    """
+    dTrackAndHold :: a -> SF (Maybe a) a
+    """
+    trackAndHold(x) `andThen` iPre(x)
+
+
+def accum[A](x: A) -> SF[MaybeEvent[A -> A], MaybeEvent[A]] =
+    """
+    accum :: a -> SF (Event (a -> a)) (Event a)
+    -- each event changes a value, which is in the event that comes out
+    """
+    accumBy(((value, change) => change(value)), x)
+
+
+def accumHold[A](x: A) -> SF[MaybeEvent[A -> A], A] =
+    """
+    accumHold :: a -> SF (Event (a -> a)) a
+    -- a value that each event changes
+    """
+    accumHoldBy(((value, change) => change(value)), x)
+
+
+def dAccumHold[A](x: A) -> SF[MaybeEvent[A -> A], A] =
+    """
+    dAccumHold :: a -> SF (Event (a -> a)) a
+    """
+    accumHold(x) `andThen` iPre(x)
+
+
+def accumBy[A, B](func: (B, A) -> B, x: B) -> SF[MaybeEvent[A], MaybeEvent[B]] =
+    """
+    accumBy :: (b -> a -> b) -> b -> SF (Event a) (Event b)
+    -- accum, with a function from the value and what's in the event
+    """
+    stateful((value, e) => (new := func(value, e.x), Event(new)) if e `isinstance` Event else (value, noEvent), x)
+
+
+def accumHoldBy[A, B](func: (B, A) -> B, x: B) -> SF[MaybeEvent[A], B] =
+    """
+    accumHoldBy :: (b -> a -> b) -> b -> SF (Event a) b
+    """
+    sscan((value, e) => event(value, new => func(value, new), e), x)
+
+
+def dAccumHoldBy[A, B](func: (B, A) -> B, x: B) -> SF[MaybeEvent[A], B] =
+    """
+    dAccumHoldBy :: (b -> a -> b) -> b -> SF (Event a) b
+    """
+    accumHoldBy(func, x) `andThen` iPre(x)
+
+
+def accumFilter[A, B, C](func: (C, A) -> (C; Maybe[B]), x: C) -> SF[MaybeEvent[A], MaybeEvent[B]]:
+    """
+    accumFilter :: (c -> a -> (c, Maybe b)) -> c -> SF (Event a) (Event b)
+    -- accumBy, that can also give no event
+    """
+
+    def next_state(value: C, e: MaybeEvent[A]) -> (C; MaybeEvent[B]):
+        if not e `isinstance` Event:
+            return (value, noEvent)
+        new, result = func(value, e.x)
+        return (new, maybeToEvent(result))
+
+    return stateful(next_state, x)
+
+
+__all__ = [
+    "hold",
+    "dHold",
+    "trackAndHold",
+    "dTrackAndHold",
+    "accum",
+    "accumHold",
+    "dAccumHold",
+    "accumBy",
+    "accumHoldBy",
+    "dAccumHoldBy",
+    "accumFilter",
+]

@@ -1,0 +1,17 @@
+"""FRP.Yampa.Time: how long it has been."""
+
+import typing as T
+
+from prelude.FRP.Yampa.Basic import constant
+from prelude.FRP.Yampa.Integration import integral
+from prelude.FRP.Yampa.InternalCore import SF
+
+#: localTime :: SF a Time
+#: -- the time since this started (or since it was switched to)
+localTime: SF[T.Any, float] = constant(1.0).__andThen__(integral)
+
+#: time :: SF a Time
+time = localTime
+
+
+__all__ = ["localTime", "time"]

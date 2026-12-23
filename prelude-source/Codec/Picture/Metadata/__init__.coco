@@ -1,0 +1,231 @@
+"""
+Codec.Picture.Metadata: what an image file says about its image.
+
+    metas = insert(Title(), "Sunset", mkDpiMetadata(300))
+    lookup(Title(), metas) == Just("Sunset")
+    encodePngWithMetadata(metas, img)
+
+A Metadatas is a map from Keys, with the most natural Python type for each.
+"""
+
+import typing as T
+
+import prelude.Codec.Picture.Metadata.Exif  # NOQA (it has to be imported before the key with its name is defined)
+import prelude.Data.Map as _Map
+from prelude.base.classes import mappend, mempty
+from prelude.base.types import Maybe
+
+
+union Keys:
+    """
+    data Keys a
+    -- Exif has the number of the tag (271 is the maker of the camera, …), and Unknown a name that
+    --  PNG has no key for
+    """
+    data Gamma()
+    data ColorSpace()
+    data Format()
+    data DpiX()
+    data DpiY()
+    data Width()
+    data Height()
+    data Title()
+    data Description()
+    data Author()
+    data Copyright()
+    data Software()
+    data Comment()
+    data Disclaimer()
+    data Source()
+    data Warning_()
+    data Exif(tag: int)
+    data Unknown(name: str)
+
+
+union SourceFormat:
+    """
+    data SourceFormat
+    -- what kind of file an image is from
+    """
+    data SourceJpeg()
+    data SourceGif()
+    data SourceBitmap()
+    data SourceTiff()
+    data SourcePng()
+    data SourceHDR()
+    data SourceTGA()
+
+
+union ColorSpaces:
+    """
+    data ColorSpace
+    """
+    data SRGB()
+    data WindowsBitmapColorSpace(contents: bytes)
+    data ICCProfile(contents: bytes)
+
+
+class Metadatas(frozendict[Keys, T.Any]):
+    """
+    newtype Metadatas
+    -- a Monoid, whose second argument's metadata win
+    """
+    def __mappend__(self, other: T.Any, /) -> Metadatas = Metadatas({**self, **other})
+
+    @staticmethod
+    def __mempty__() -> Metadatas = Metadatas()
+
+
+#: empty :: Metadatas
+empty = Metadatas()
+
+
+def singleton(key: Keys, value: T.Any) -> Metadatas =
+    """
+    singleton :: (Show a, NFData a) => Keys a -> a -> Metadatas
+    """
+    Metadatas({key: value})
+
+
+def lookup(key: Keys, metas: Metadatas) -> Maybe[T.Any] =
+    """
+    lookup :: Keys a -> Metadatas -> Maybe a
+    """
+    _Map.lookup(key, metas)
+
+
+def insert(key: Keys, value: T.Any, metas: Metadatas) -> Metadatas =
+    """
+    insert :: (Show a, NFData a) => Keys a -> a -> Metadatas -> Metadatas
+    """
+    Metadatas({**metas, key: value})
+
+
+def delete(key: Keys, metas: Metadatas) -> Metadatas =
+    """
+    delete :: Keys a -> Metadatas -> Metadatas
+    """
+    Metadatas({k: value for k, value in metas.items() if k != key})
+
+
+def foldl_[A](func: (A, (Keys; T.Any)) -> A, start: A, metas: Metadatas) -> A =
+    """
+    foldl' :: (acc -> Elem Keys -> acc) -> acc -> Metadatas -> acc
+    """
+    reduce(func, metas.items(), start)
+
+
+def \foldMap(func: (Keys; T.Any) -> T.Any, metas: Metadatas) -> T.Any =
+    """
+    foldMap :: Monoid m => (Elem Keys -> m) -> Metadatas -> m
+    """
+    reduce(mappend, map(func, metas.items()), mempty)
+
+
+def extractExifMetas(metas: Metadatas) -> T.List[(int; T.Any)] =
+    """
+    extractExifMetas :: Metadatas -> [(ExifTag, ExifData)]
+    """
+    [(key.tag, value) for key, value in metas.items() if key `isinstance` Exif]
+
+
+def dotsPerMeterToDotPerInch(n: int) -> int =
+    """
+    dotsPerMeterToDotPerInch :: Word -> Word
+    -- the nearest (Haskell's rounds down, so going there and back makes 300 into 299)
+    """
+    (n * 254 + 5000) // 10000
+
+
+def dotPerInchToDotsPerMeter(n: int) -> int =
+    """
+    dotPerInchToDotsPerMeter :: Word -> Word
+    """
+    (n * 10000 + 127) // 254
+
+
+def dotsPerCentiMeterToDotPerInch(n: int) -> int =
+    """
+    dotsPerCentiMeterToDotPerInch :: Word -> Word
+    """
+    n * 254 // 100
+
+
+def mkDpiMetadata(dpi: int) -> Metadatas =
+    """
+    mkDpiMetadata :: Word -> Metadatas
+    """
+    Metadatas({DpiX(): dpi, DpiY(): dpi})
+
+
+def mkSizeMetadata(width: int, height: int) -> Metadatas =
+    """
+    mkSizeMetadata :: Integral n => n -> n -> Metadatas
+    """
+    Metadatas({Width(): width, Height(): height})
+
+
+def basicMetadata(source: SourceFormat, width: int, height: int) -> Metadatas =
+    """
+    basicMetadata :: Integral nSize => SourceFormat -> nSize -> nSize -> Metadatas
+    """
+    Metadatas({Format(): source, Width(): width, Height(): height})
+
+
+def simpleMetadata(source: SourceFormat, width: int, height: int, dpi_x: int, dpi_y: int) -> Metadatas =
+    """
+    simpleMetadata
+        :: (Integral nSize, Integral nDpi) => SourceFormat -> nSize -> nSize -> nDpi -> nDpi -> Metadatas
+    """
+    Metadatas({Format(): source, Width(): width, Height(): height, DpiX(): dpi_x, DpiY(): dpi_y})
+
+
+__all__ = [
+    "Keys",
+    "Gamma",
+    "ColorSpace",
+    "Format",
+    "DpiX",
+    "DpiY",
+    "Width",
+    "Height",
+    "Title",
+    "Description",
+    "Author",
+    "Copyright",
+    "Software",
+    "Comment",
+    "Disclaimer",
+    "Source",
+    "Warning_",
+    "Exif",
+    "Unknown",
+    "SourceFormat",
+    "SourceJpeg",
+    "SourceGif",
+    "SourceBitmap",
+    "SourceTiff",
+    "SourcePng",
+    "SourceHDR",
+    "SourceTGA",
+    "ColorSpaces",
+    "SRGB",
+    "WindowsBitmapColorSpace",
+    "ICCProfile",
+    "Metadatas",
+    "empty",
+    "singleton",
+    "lookup",
+    "insert",
+    "delete",
+    "foldl_",
+    "foldMap",
+    "extractExifMetas",
+    "dotsPerMeterToDotPerInch",
+    "dotPerInchToDotsPerMeter",
+    "dotsPerCentiMeterToDotPerInch",
+    "mkDpiMetadata",
+    "mkSizeMetadata",
+    "basicMetadata",
+    "simpleMetadata",
+]

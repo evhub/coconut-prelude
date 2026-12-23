@@ -7,17 +7,19 @@ import typing as T
 
 import pytest
 
-from prelude import IO, Just, Right, bind, either, error, mapM, nothing, pure, seqM
+from prelude import IO, Just, Left, Right, bind, either, error, mapM, nothing, pure, seqM
 from prelude.Graphics.Vty import KDown, KEnter, KEsc
 from prelude.base.do_notation import do
 from prelude.base.io import unIO
+from prelude.Codec.Picture import decodeGifImages, LoopingForever, pixels, writeGifAnimation
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.examples import bank, board, chat, checks, drawing, jobs, language, library, links, site, todo
+from prelude.examples import bank, board, bouncing, chat, checks, drawing, jobs, language, library, links, site, todo
 from prelude.examples.report import main as report_main
 from prelude.Data.Time import fromGregorian
 from prelude.Database.Persist.Sqlite import runSqlite
 from prelude.Database.SQLite.Simple import withConnection
+from prelude.FRP.Yampa import deltaEncode, embed
 from prelude.System.Environment import withArgs
 from prelude.Network.Wai.Handler.Warp import openFreePort, testWithApplication as withApplication
 from prelude.Network.WebSockets import Connection, receiveData, runClient, runServer, sendTextData
@@ -256,6 +258,23 @@ def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert said("books")[1] == "Emma (Jane Austen), lent 1 times"
     long_ago = unIO(runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31))))
     assert (long_ago, said("late")) == (Right(()), ["Bob: Emma, due 2020-01-31"])
+
+
+def test_bouncing(tmp_path: T.Any) -> None:
+    pictures = list(bouncing.frames(0.4, 8))
+    assert len(pictures) == 10 and {(img.imageWidth, img.imageHeight) for img in pictures} == {(32, 24)}
+    # each ball is in every picture
+    assert all(set(bouncing.COLORS) < set(pixels(img)) for img in pictures)
+    path = tmp_path / "balls.gif"
+    match writeGifAnimation(str(path), 4, LoopingForever(), pictures):
+        case Left(problem):
+            pytest.fail(problem)
+        case Right(writes):
+            unIO(writes)
+    assert decodeGifImages(path.read_bytes()) == Right(pictures)
+    # a ball lands lower each time, and then lies there
+    heights = list(embed(bouncing.bouncing(1.0, 0.0), deltaEncode(0.01, [()] * 1000)))
+    assert heights[0] == 1 and max(heights[200:]) < 0.5 and heights[-1] == 0
 
 
 def test_drawing(tmp_path: T.Any) -> None:

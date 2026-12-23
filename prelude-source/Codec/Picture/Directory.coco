@@ -1,0 +1,205 @@
+"""Codec.Picture.Directory: lists of tags with their values, which are what TIFF files and Exif metadata are made of."""
+
+import typing as T
+from struct import calcsize, pack, unpack_from
+
+from prelude.base.classes import mappend
+from prelude.Codec.Picture.Internal import ImageError
+from prelude.Codec.Picture.Metadata import (
+    Author,
+    Copyright,
+    Description,
+    dotsPerCentiMeterToDotPerInch,
+    DpiX,
+    DpiY,
+    Exif,
+    extractExifMetas,
+    Metadatas,
+    Software,
+    Title,
+)
+from prelude.Codec.Picture.Metadata.Exif import (
+    ExifData,
+    ExifIFD,
+    ExifLong,
+    ExifLongs,
+    ExifNone,
+    ExifRational,
+    ExifShort,
+    ExifShorts,
+    ExifSignedRational,
+    ExifString,
+    ExifTag,
+    ExifUndefined,
+    isInIFD0,
+    tagOfWord16,
+)
+
+type Entries = T.Mapping[int, ExifData]
+
+# struct's names for the types of values, by TIFF's numbers for them
+_CODES: T.Mapping[int, str] = frozendict({
+    1: "B", 2: "s", 3: "H", 4: "I", 5: "II", 6: "b", 7: "s", 8: "h", 9: "i", 10: "ii", 11: "f", 12: "d",
+})
+
+
+def read_header(contents: bytes) -> (str; int):
+    """The order of the bytes, as struct writes it, and where the first directory is."""
+    order = {b"II": "<", b"MM": ">"}.get(contents[:2])
+    if order is None or unpack_from(order + "H", contents, 2)[0] != 42:
+        raise ImageError("Invalid TIFF magic number")
+    return (order, unpack_from(order + "I", contents, 4)[0])
+
+
+def read_directory(order: str, contents: bytes, at: int) -> Entries:
+    """The entries of a directory."""
+    total = unpack_from(order + "H", contents, at)[0]
+    fields = (
+        unpack_from(order + "HHI", contents, start) + (start,) for start in range(at + 2, at + 2 + 12 * total, 12)
+    )
+    return {tagOfWord16(tag): _value(order, contents, tag, kind, size, start + 8) for tag, kind, size, start in fields}
+
+
+def _value(order: str, contents: bytes, tag: int, kind: int, total: int, at: int) -> ExifData:
+    if kind not in _CODES:
+        raise ImageError("Invalid TIF directory type")
+    code = _CODES[kind]
+    size = total * calcsize("=" + code)
+    # (what fits in four bytes is where the offset would be)
+    start = at if size <= 4 else unpack_from(order + "I", contents, at)[0]
+    if start + size > len(contents):
+        return ExifNone()
+    if tag == ExifTag.TagExifOffset:
+        return ExifIFD(list(read_directory(order, contents, unpack_from(order + "I", contents, at)[0]).items()))
+    values = () => unpack_from(f"{order}{total * len(code)}{code[0]}", contents, start)
+    match (kind, total):
+        case (2, _):
+            return ExifString(contents[start : start + size].rstrip(b"\0"))
+        case (1 or 7, _):
+            return ExifUndefined(contents[start : start + size])
+        case (3, 1):
+            return ExifShort(*values())
+        case (3, _):
+            return ExifShorts(values())
+        case (4, 1):
+            return ExifLong(*values())
+        case (4, _):
+            return ExifLongs(values())
+        case (5, 1):
+            return ExifRational(*values())
+        case (10, 1):
+            return ExifSignedRational(*values())
+        case _:
+            return ExifNone()
+
+
+case def _written:
+    """The type of a value, how many there are, and their bytes."""
+    type(value: ExifData) -> (int; int; bytes)?
+    case(ExifString(text)) = (2, len(text) + 1, text + b"\0")
+    case(ExifUndefined(contents)) = (7, len(contents), contents)
+    case(ExifShort(n)) = (3, 1, pack("<H", n))
+    case(ExifShorts(ns)) = (3, len(ns), pack(f"<{len(ns)}H", *ns))
+    case(ExifLong(n)) = (4, 1, pack("<I", n))
+    case(ExifLongs(ns)) = (4, len(ns), pack(f"<{len(ns)}I", *ns))
+    case(ExifRational(over, under)) = (5, 1, pack("<II", over, under))
+    case(ExifSignedRational(over, under)) = (10, 1, pack("<ii", over, under))
+    case(ExifNone()) = None
+    case(ExifIFD(_)) = None
+
+
+def write_directory(entries: Entries, at: int) -> bytes:
+    """A little-endian directory, which has to be at that position, and then its longer values."""
+    fields = [(tag, _written(value), value) for tag, value in sorted(entries.items())]
+    kept = [(tag, found, value) for tag, found, value in fields if found is not None or value `isinstance` ExifIFD]
+
+    def place((_, extra, start), (tag, found, value)):
+        """An entry, the bytes that go after the directory for it, and where what's after them goes."""
+        if value `isinstance` ExifIFD:
+            inner = write_directory(dict(value.entries), start)
+            return (pack("<HHII", tag, 4, 1, start), inner, start + len(inner))
+        kind, total, contents = found
+        if len(contents) <= 4:
+            return (pack("<HHI", tag, kind, total) + contents.ljust(4, b"\0"), b"", start)
+        even = contents + bytes(len(contents) % 2)
+        return (pack("<HHII", tag, kind, total, start), even, start + len(even))
+
+    placed = scan(place, kept, (b"", b"", at + 6 + 12 * len(kept))) |> list
+    return b"".join([
+        pack("<H", len(kept)), *(entry for entry, _, _ in placed), bytes(4), *(extra for _, extra, _ in placed)
+    ])
+
+
+_TEXTS: T.Mapping[int, T.Any] = frozendict({
+    ExifTag.TagArtist: Author(),
+    ExifTag.TagCopyright: Copyright(),
+    ExifTag.TagDocumentName: Title(),
+    ExifTag.TagImageDescription: Description(),
+    ExifTag.TagSoftware: Software(),
+})
+_KEPT = {ExifTag.TagModel, ExifTag.TagMake, ExifTag.TagOrientation}
+
+
+def metadata_of(entries: Entries) -> Metadatas =
+    """What a directory says that isn't about how the image is stored."""
+    reduce(mappend, starmap(_metadata_in, entries.items()), _resolution(entries))
+
+
+case def _metadata_in:
+    type(tag: int, value: ExifData) -> Metadatas
+    case(tag, ExifString(text) if tag in _TEXTS) = Metadatas({_TEXTS[tag]: text.decode("latin-1")})
+    case(==ExifTag.TagExifOffset, ExifIFD(entries)) = Metadatas({Exif(tag): value for tag, value in entries})
+    case(tag, value if tag in _KEPT or not tag `isinstance` ExifTag) = Metadatas({Exif(tag): value})
+    case(_, _) = Metadatas()
+
+
+def _resolution(entries: Entries) -> Metadatas:
+    unit = entries.get(ExifTag.TagResolutionUnit)
+    if unit not in (ExifShort(2), ExifShort(3)):
+        return Metadatas()
+    to_dpi = dotsPerCentiMeterToDotPerInch if unit == ExifShort(3) else ident
+    found = (
+        (key, entries.get(tag)) for key, tag in ((DpiX(), ExifTag.TagXResolution), (DpiY(), ExifTag.TagYResolution))
+    )
+    return Metadatas(
+        {
+            key: to_dpi(value.over // value.under)
+            for key, value in found
+            if value `isinstance` ExifRational and value.under
+        }
+    )
+
+
+def entries_of(metas: Metadatas) -> Entries:
+    """metadata_of in reverse."""
+    exif = extractExifMetas(metas)
+    inside = [(tag, value) for tag, value in exif if not isInIFD0(tag)]
+    return {
+        **{tag: ExifString(metas[key].encode("latin-1", "replace")) for tag, key in _TEXTS.items() if key in metas},
+        **{tag: value for tag, value in exif if isInIFD0(tag)},
+        **({ExifTag.TagExifOffset: ExifIFD(inside)} if inside else {}),
+    }
+
+
+def dpi_entries(metas: Metadatas) -> Entries:
+    """The resolution, which metadata_of finds."""
+    found = [
+        (tag, metas[key])
+        for tag, key in ((ExifTag.TagXResolution, DpiX()), (ExifTag.TagYResolution, DpiY()))
+        if key in metas
+    ]
+    return {
+        **{tag: ExifRational(dpi, 1) for tag, dpi in found},
+        **({ExifTag.TagResolutionUnit: ExifShort(2)} if found else {})
+    }
+
+
+__all__ = [
+    "Entries",
+    "read_header",
+    "read_directory",
+    "write_directory",
+    "metadata_of",
+    "entries_of",
+    "dpi_entries",
+]

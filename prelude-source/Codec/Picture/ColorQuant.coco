@@ -1,0 +1,190 @@
+"""
+Codec.Picture.ColorQuant: images with only as many colors as a palette has.
+
+    indices, palette = palettize(defaultPaletteOptions, img)
+    encodeGifImageWithPalette(indices, palette)
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Codec.Picture.Gif import GifDisposalMethod, GifFrame
+from prelude.Codec.Picture.Internal import interleaved
+from prelude.Codec.Picture.Types import Image, Pixel8, PixelRGB8, PixelRGBA8
+
+
+union PaletteCreationMethod:
+    """
+    data PaletteCreationMethod
+    -- MedianMeanCut finds the colors that an image needs, and Uniform has
+    --  the same ones for every image, which is faster
+    """
+    data MedianMeanCut()
+    data Uniform()
+
+
+data PaletteOptions(
+    paletteCreationMethod: PaletteCreationMethod, enableImageDithering: bool, paletteColorCount: int
+):
+    """
+    data PaletteOptions
+    """
+
+
+#: defaultPaletteOptions :: PaletteOptions
+#: -- 256 colors, found with MedianMeanCut, and dithered
+defaultPaletteOptions = PaletteOptions(MedianMeanCut(), True, 256)
+
+type _Color = (int; int; int)
+
+
+def _colors(img: Image[T.Any]) -> T.List[_Color]:
+    each = len(img.imageData) // max(1, img.imageWidth * img.imageHeight)
+    return list(zip(*(img.imageData[i::each] for i in range(3))))
+
+
+def _palette(colors: _Color[]) -> Image[PixelRGB8] = Image(len(colors), 1, bytes(flatten(colors)), PixelRGB8)
+
+
+def palettize(options: PaletteOptions, img: Image[PixelRGB8]) -> (Image[Pixel8]; Image[PixelRGB8]):
+    """
+    palettize :: PaletteOptions -> Image PixelRGB8 -> (Image Pixel8, Palette)
+    -- an image of indices into the palette (images whose colors all fit in one
+    --  stay as they are)
+    """
+    pixels = _colors(img)
+    most = options.paletteColorCount
+    if not 0 < most <= 256:
+        raise ValueError("a palette has from 1 to 256 colors")
+    used = set(pixels)
+    is_uniform = options.paletteCreationMethod `isinstance` Uniform
+    if len(used) <= most and not is_uniform:
+        return _indexed(img, pixels, sorted(used))
+    drawn = _dithered(img, pixels) if options.enableImageDithering else pixels
+    return _indexed(img, drawn, _uniform_colors(most) if is_uniform else _mean_colors(most, pixels))
+
+
+def _indexed(img: Image[T.Any], pixels: T.List[_Color], colors: _Color[]) -> (Image[Pixel8]; Image[PixelRGB8]):
+    found = _nearest(set(pixels), colors)
+    return (
+        Image(img.imageWidth, img.imageHeight, bytes([found[color] for color in pixels]), Pixel8), _palette(colors)
+    )
+
+
+def _nearest(wanted: T.AbstractSet[_Color], colors: _Color[]) -> T.Mapping[_Color, int]:
+    """The index of the nearest color to each."""
+    exact = {color: i for i, color in reversed(list(enumerate(colors)))}
+
+    @memoize()
+    def around(r: int, g: int, b: int) -> T.List[(int; _Color)]:
+        """The colors that can be the nearest to one in this cube, whose sides are 16."""
+        middle = (r * 16 + 7.5, g * 16 + 7.5, b * 16 + 7.5)
+        away = [[abs(x - m) for x, m in zip(color, middle)] for color in colors]
+        most = min(sum((d + 7.5) ** 2 for d in ds) for ds in away)
+        return [
+            (i, colors[i]) for i, ds in enumerate(away) if sum(max(0, d - 7.5) ** 2 for d in ds) <= most
+        ]
+
+    def nearest(color: _Color) -> int:
+        r, g, b = color
+        return min(
+            ((r - x) ** 2 + (g - y) ** 2 + (b - z) ** 2, i) for i, (x, y, z) in around(r >> 4, g >> 4, b >> 4)
+        )[1]
+
+    return {color: exact[color] if color in exact else nearest(color) for color in wanted}
+
+
+def _dithered(img: Image[T.Any], pixels: T.List[_Color]) -> T.List[_Color]:
+    """Colors that are changed a little, by a different amount for each of the pixels that are next to each other."""
+    width = max(1, img.imageWidth)
+
+    def dithered(i: int, color: _Color) -> _Color:
+        r, g, b = color
+        amount = 119 * (i % width) + 28084 * (i // width)
+        return (
+            min(255, r + (amount & 16)),
+            min(255, g + (amount + 7973 & 16)),
+            min(255, b + (amount + 15946 & 16)),
+        )
+
+    return list(starmap(dithered, enumerate(pixels)))
+
+
+def _uniform_colors(most: int) -> T.List[_Color]:
+    """Up to that many colors, with the same distances between them."""
+    bits = most.bit_length() - 1
+    r, g, b = (bits + 2) // 3, (bits + 1) // 3, bits // 3
+    steps = [range(0, 256, 1 << 8 - n) for n in (r, g, b)]
+    return [(x, y, z) for x, y, z in cartesian_product(*steps)]
+
+
+data _Cluster(size: float, mean: (float; float; float), widest: int, colors: T.List[_Color]):
+    """Colors that will be one, their mean, and which component they differ the most in."""
+
+
+def _cluster(colors: T.List[_Color]) -> _Cluster:
+    planes = list(zip(*colors))
+    ranges = [max(plane) - min(plane) for plane in planes]
+    r, g, b = [sum(plane) / len(colors) for plane in planes]
+    size = (ranges[0] + 1) * (ranges[1] + 1) * (ranges[2] + 1) * len(colors) if any(ranges) else 0
+    return _Cluster(size, (r, g, b), ranges.index(max(ranges)), colors)
+
+
+def _mean_colors(most: int, pixels: T.List[_Color]) -> T.List[_Color]:
+    """Split the colors into clusters, the largest first."""
+
+    def divide(clusters: T.List[_Cluster], _) -> T.List[_Cluster]:
+        i, largest = max(enumerate(clusters), key=(def ((_, cluster)) => cluster.size))
+        if not largest.size:
+            return clusters
+        at, middle = largest.widest, largest.mean[largest.widest]
+        under = [color for color in largest.colors if color[at] < middle]
+        over = [color for color in largest.colors if color[at] >= middle]
+        return [*clusters[:i], *clusters[i + 1 :], _cluster(under), _cluster(over)]
+
+    # (some of the pixels are enough, if there are many)
+    sample = pixels[::9] if len(pixels) > 9 * 4096 else pixels
+    clusters = reduce(divide, range(most - 1), [_cluster(sample)])
+    return sorted({(round(r), round(g), round(b)) for r, g, b in (cluster.mean for cluster in clusters)})
+
+
+def palettizeWithAlpha(frames: (int; Image[PixelRGBA8])$[], dispose: GifDisposalMethod) -> T.List[GifFrame] =
+    """
+    palettizeWithAlpha :: [(GifDelay, Image PixelRGBA8)] -> GifDisposalMethod -> [GifFrame]
+    -- each with a palette of its own, and one color that isn't drawn, for the
+    --  pixels that are fully transparent
+    """
+    [_clear_frame(delay, img, dispose) for delay, img in frames]
+
+
+def _clear_frame(delay: int, img: Image[PixelRGBA8], dispose: GifDisposalMethod) -> GifFrame:
+    alphas = img.imageData[3::4]
+    opaque = Image(
+        img.imageWidth,
+        img.imageHeight,
+        interleaved(bytes(x if a else 0 for x, a in zip(img.imageData[i::4], alphas)) for i in range(3)),
+        PixelRGB8,
+    )
+    indices, palette = palettize(PaletteOptions(MedianMeanCut(), False, 255), opaque)
+    clear = palette.imageWidth
+    drawn = bytes(i if a else clear for i, a in zip(indices.imageData, alphas))
+    return GifFrame(
+        0,
+        0,
+        Just(Image(clear + 1, 1, palette.imageData + bytes(3), PixelRGB8)),
+        Just(clear),
+        delay,
+        dispose,
+        Image(img.imageWidth, img.imageHeight, drawn, Pixel8),
+    )
+
+
+__all__ = [
+    "MedianMeanCut",
+    "Uniform",
+    "PaletteCreationMethod",
+    "PaletteOptions",
+    "defaultPaletteOptions",
+    "palettize",
+    "palettizeWithAlpha",
+]

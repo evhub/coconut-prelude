@@ -1,0 +1,115 @@
+"""Codec.Picture.Internal: what the formats of images share."""
+
+import typing as T
+from array import array
+from struct import error as _StructError
+from sys import byteorder
+
+from prelude.base.types import Either, Left, Right
+from prelude.Codec.Compression.Zlib.Internal import DecompressError
+
+
+class ImageError(ValueError):
+    """What's wrong with a file, which decoding turns into a Left."""
+
+
+def decoding[A](decoder: bytes -> A, contents: bytes) -> Either[str, A]:
+    """Right of what decoder gives, or Left of why it can't."""
+    try:
+        return Right(decoder(contents))
+    except (ImageError, DecompressError) as err:
+        return Left(str(err))
+    except (ValueError, IndexError, KeyError, EOFError, _StructError) as err:
+        # (what reading past the end, and the like, gives)
+        return Left(f"Invalid data: {err}")
+
+
+def big_endian(contents: bytes) -> int = int.from_bytes(contents, "big")
+
+
+def little_endian(contents: bytes) -> int = int.from_bytes(contents, "little")
+
+
+def take_bytes(contents: bytes, at: int, size: int) -> bytes:
+    """That many bytes, which have to be there."""
+    if at + size > len(contents):
+        raise ImageError("not enough bytes")
+    return contents[at : at + size]
+
+
+def encoded_bytes(numbers: array[T.Any], order: str) -> bytes =
+    """An array's numbers, in the given byte order."""
+    (numbers if order == byteorder else _swapped(numbers)).tobytes()
+
+
+def _swapped(numbers: array[T.Any]) -> array[T.Any]:
+    copied = array(numbers.typecode, numbers)
+    copied.byteswap()
+    return copied
+
+
+def decoded_array(code: str, contents: bytes, order: str) -> array[T.Any]:
+    """encoded_bytes in reverse, where code is array's name for the numbers' type."""
+    size = array(code).itemsize
+    numbers = array(code, contents[: len(contents) // size * size])
+    return numbers if order == byteorder else _swapped(numbers)
+
+
+def interleaved(planes: T.Any$[]) -> bytes:
+    """The first byte of each plane, then the second of each, and so on, as they are in an image."""
+    given = [plane if plane `isinstance` bytes else bytes(plane) for plane in planes]
+    whole = bytearray(sum(map(len, given)))
+    consume(whole.__setitem__(slice(i, None, len(given)), plane) for i, plane in enumerate(given))
+    return bytes(whole)
+
+
+def reordered(contents: bytes, size: int, order: int[]) -> bytes =
+    """Bytes in groups of size, with the bytes at these positions in each: BGRA is RGB in the order [2, 1, 0]."""
+    interleaved(contents[i::size] for i in order)
+
+
+def row_size(width: int, bits: int) -> int =
+    """How many bytes a row of pixels with that many bits takes."""
+    (width * bits + 7) // 8
+
+
+def unpacked(line: bytes, width: int, depth: int) -> bytes =
+    """The numbers of 1, 2, 4, or 8 bits that a row starts with, one per byte."""
+    line if depth == 8 else (line |> map$(_SPLIT[depth].__getitem__) |> b"".join)[:width]
+
+
+# for each depth less than 8, the numbers in each byte
+_SPLIT: T.Mapping[int, T.List[bytes]] = frozendict({
+    depth: [
+        bytes((byte >> shift) & ((1 << depth) - 1) for shift in range(8 - depth, -1, -depth)) for byte in range(256)
+    ]
+    for depth in (1, 2, 4)
+})
+
+
+def written(size: int, runs: (int; bytes)$[]) -> bytes:
+    """size bytes, with each run at its position (what's outside is left out), and zeros where there aren't any."""
+    whole = bytearray(size)
+
+    def write(start: int, run: bytes) -> None:
+        inside = run[: max(0, size - start)]
+        whole[start : start + len(inside)] = inside  # NOQA (only while it's being made)
+
+    consume(starmap(write, runs))
+    return bytes(whole)
+
+
+__all__ = [
+    "ImageError",
+    "decoding",
+    "big_endian",
+    "little_endian",
+    "take_bytes",
+    "encoded_bytes",
+    "decoded_array",
+    "interleaved",
+    "reordered",
+    "row_size",
+    "unpacked",
+    "written",
+]

@@ -1,0 +1,123 @@
+"""
+Codec.Picture.Metadata.Exif: what cameras say about their pictures.
+
+    lookup(Exif(ExifTag.TagMake), metas)  # Just(ExifString(b"NIKON"))
+"""
+
+from enum import IntEnum
+
+
+class ExifTag(IntEnum):
+    """
+    data ExifTag
+    -- the tags that have names. A tag is an int, and any int can be one
+    """
+    TagSubfileType = 255
+    TagImageWidth = 256
+    TagImageLength = 257
+    TagBitsPerSample = 258
+    TagCompression = 259
+    TagPhotometricInterpretation = 262
+    TagFillOrder = 266
+    TagDocumentName = 269
+    TagImageDescription = 270
+    TagMake = 271
+    TagModel = 272
+    TagStripOffsets = 273
+    TagOrientation = 274
+    TagSamplesPerPixel = 277
+    TagRowPerStrip = 278
+    TagStripByteCounts = 279
+    TagXResolution = 282
+    TagYResolution = 283
+    TagPlanarConfiguration = 284
+    TagXPosition = 286
+    TagYPosition = 287
+    TagResolutionUnit = 296
+    TagSoftware = 305
+    TagDateTime = 306
+    TagArtist = 315
+    TagPredictor = 317
+    TagColorMap = 320
+    TagTileWidth = 322
+    TagTileLength = 323
+    TagTileOffset = 324
+    TagTileByteCount = 325
+    TagInkSet = 332
+    TagExtraSample = 338
+    TagSampleFormat = 339
+    TagJpegProc = 512
+    TagJPEGInterchangeFormat = 513
+    TagJPEGInterchangeFormatLength = 514
+    TagJPEGRestartInterval = 515
+    TagJPEGLosslessPredictors = 517
+    TagJPEGPointTransforms = 518
+    TagJPEGQTables = 519
+    TagJPEGDCTables = 520
+    TagJPEGACTables = 521
+    TagYCbCrCoeff = 529
+    TagYCbCrSubsampling = 530
+    TagYCbCrPositioning = 531
+    TagReferenceBlackWhite = 532
+    TagCopyright = 33432
+    TagExifOffset = 34665
+    TagGPSInfo = 34853
+    TagLightSource = 37384
+    TagFlash = 37385
+
+
+def tagOfWord16(n: int) -> int =
+    """
+    tagOfWord16 :: Word16 -> ExifTag
+    """
+    ExifTag(n) if any(n == tag for tag in ExifTag) else n
+
+
+def word16OfTag(tag: int) -> int =
+    """
+    word16OfTag :: ExifTag -> Word16
+    """
+    int(tag)
+
+
+def isInIFD0(tag: int) -> bool =
+    """
+    isInIFD0 :: ExifTag -> Bool
+    -- whether it's about the image, not how it was taken
+    """
+    tag <= ExifTag.TagCopyright or tag in (ExifTag.TagExifOffset, ExifTag.TagGPSInfo)
+
+
+union ExifData:
+    """
+    data ExifData
+    """
+    data ExifNone()
+    data ExifLong(value: int)
+    data ExifShort(value: int)
+    data ExifString(contents: bytes)
+    data ExifUndefined(contents: bytes)
+    data ExifShorts(values: int[])
+    data ExifLongs(values: int[])
+    data ExifRational(over: int, under: int)
+    data ExifSignedRational(over: int, under: int)
+    data ExifIFD(entries: (int; ExifData)[])
+
+
+__all__ = [
+    "ExifTag",
+    "tagOfWord16",
+    "word16OfTag",
+    "isInIFD0",
+    "ExifData",
+    "ExifNone",
+    "ExifLong",
+    "ExifShort",
+    "ExifString",
+    "ExifUndefined",
+    "ExifShorts",
+    "ExifLongs",
+    "ExifRational",
+    "ExifSignedRational",
+    "ExifIFD",
+]

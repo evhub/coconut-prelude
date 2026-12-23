@@ -1,0 +1,48 @@
+"""
+Data.MemoTrie (the MemoTrie package): functions that remember their results.
+
+    @memoFix
+    def fib(self, n) = n if n < 2 else self(n - 1) + self(n - 2)
+
+    fib(90) == 2880067194370816120
+
+Haskell keeps the results in a lazy trie, whose shape comes from the type of the
+argument. Here they're in a dict (with Coconut's memoize), so an argument can
+be of any type, as long as it's hashable.
+"""
+
+
+def memo[**P, B](func: (**P) -> B) -> (**P) -> B =
+    """
+    memo :: HasTrie t => (t -> a) -> t -> a
+    -- func has any number of arguments
+    """
+    memoize()(func)
+
+
+#: memo2 :: (HasTrie s, HasTrie t) => (s -> t -> a) -> s -> t -> a
+#: memo3 :: (HasTrie r, HasTrie s, HasTrie t) => (r -> s -> t -> a) -> r -> s -> t -> a
+memo2 = memo
+memo3 = memo
+
+
+def mup[A, B, C](remember: B -> C, func: A -> B) -> A -> C =
+    """
+    mup :: HasTrie t => (b -> c) -> (t -> b) -> t -> c
+    -- lifts a memoizer for what func returns to one for func: mup(memo, func)
+    --  is for a function that returns a function
+    """
+    memo(x => remember(func(x)))
+
+
+def memoFix[A, B](step: (A -> B, A) -> B) -> A -> B =
+    """
+    memoFix :: HasTrie a => ((a -> b) -> a -> b) -> a -> b
+    -- a recursive function that remembers its results: step gets it as its
+    --  first argument, to call instead of itself
+    """
+    remembered where:
+        remembered: A -> B = memo(x => step(remembered, x))
+
+
+__all__ = ["memo", "memo2", "memo3", "mup", "memoFix"]

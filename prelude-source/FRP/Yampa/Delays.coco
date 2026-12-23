@@ -1,0 +1,54 @@
+"""FRP.Yampa.Delays: outputs from earlier."""
+
+import typing as T
+
+from prelude.base.types import undefined
+from prelude.Control.Category import andThen
+from prelude.FRP.Yampa.Basic import identity, startingWith
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, SF
+from prelude.FRP.Yampa.Scan import stateful
+
+#: pre :: SF a a
+#: -- the input before this one. There's none for the first input, so that
+#: --  gives undefined: iPre is what's usually wanted
+pre: SF[T.Any, T.Any] = stateful((last, x) => (x, last), undefined)
+
+
+def iPre[A](x: A) -> SF[A, A] =
+    """
+    iPre :: a -> SF a a
+    -- the input before this one, or x at first
+    """
+    startingWith(x, pre)
+
+
+def fby[A, B](x: B, sf: AnySF[A, B]) -> SF[A, B] =
+    """
+    fby :: b -> SF a b -> SF a b
+    -- x, followed by sf's outputs, one sample later
+    """
+    asSF(sf) `andThen` iPre(x)
+
+
+case def delay[A]:
+    """
+    delay :: Time -> a -> SF a a
+    -- what the input was that long ago, or x before then
+    """
+    type(wait: float, x: A) -> SF[A, A]
+    case(0, _) = identity
+    case(wait, x if wait > 0) = SF(_delayed$(wait, 0, (), x, 0))
+    case(wait, _):
+        raise ValueError(f"delay: Negative delay ({wait}).")
+
+
+def _delayed(
+    wait: float, now: float, waiting: T.Tuple[(float; T.Any), ...], current: T.Any, dt: float, x: T.Any
+) -> T.Any:
+    time = now + dt
+    past = [*takewhile((.[0]) ..> (.<=time), waiting)]
+    after = past[-1][1] if past else current
+    return (after, _delayed$(wait, time, (*waiting$[len(past) :], (time + wait, x)), after))
+
+
+__all__ = ["pre", "iPre", "fby", "delay"]

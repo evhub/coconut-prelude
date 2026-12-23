@@ -1,0 +1,886 @@
+"""
+Codec.Picture.Types: images, their pixels, and conversions between them.
+
+    gradient = generateImage((x, y) => PixelRGB8(x, y, 128), 256, 256)
+    pixelAt(gradient, 3, 4) == PixelRGB8(3, 4, 128)
+    pixelMap((def (PixelRGB8(r, g, b)) => PixelRGB8(b, g, r)), gradient)
+    convertImage(Pixel8, gradient)  # greyscale
+
+An Image knows what type its pixels are, so any image is a DynamicImage too:
+there aren't Haskell's constructors for each type (ImageRGB8, …), just
+img.pixelType. What a conversion makes is the first argument.
+
+A Pixel8, Pixel16, or Pixel32 is a Word8, Word16, or Word32, and a PixelF is a
+float. A function that makes pixels can return an int for a Pixel8 (or for
+whatever the image it started with has).
+"""
+
+import typing as T
+from array import array
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import foldMap, traverse
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Codec.Picture.Internal import interleaved
+from prelude.Control.Lens.Internal import plain, withIndices
+from prelude.Control.Lens.Type import IndexedTraversal, Traversal
+from prelude.Control.Monad import foldM
+from prelude.Data.Word import Word16, Word32, Word8
+
+Pixel8 = Word8
+Pixel16 = Word16
+Pixel32 = Word32
+PixelF = float
+
+
+data PixelYA8(y: int, a: int):
+    """data PixelYA8 -- a luminance and an alpha"""
+
+
+data PixelYA16(y: int, a: int):
+    """data PixelYA16"""
+
+
+data PixelRGB8(r: int, g: int, b: int):
+    """data PixelRGB8"""
+
+
+data PixelRGB16(r: int, g: int, b: int):
+    """data PixelRGB16"""
+
+
+data PixelRGBF(r: float, g: float, b: float):
+    """data PixelRGBF -- high dynamic range: 1 is as bright as the others can be"""
+
+
+data PixelRGBA8(r: int, g: int, b: int, a: int):
+    """data PixelRGBA8 -- an alpha of 255 is opaque"""
+
+
+data PixelRGBA16(r: int, g: int, b: int, a: int):
+    """data PixelRGBA16"""
+
+
+data PixelYCbCr8(y: int, cb: int, cr: int):
+    """data PixelYCbCr8 -- what JPEGs have"""
+
+
+data PixelYCbCrK8(y: int, cb: int, cr: int, k: int):
+    """data PixelYCbCrK8"""
+
+
+data PixelCMYK8(c: int, m: int, y: int, k: int):
+    """data PixelCMYK8 -- for printing"""
+
+
+data PixelCMYK16(c: int, m: int, y: int, k: int):
+    """data PixelCMYK16"""
+
+
+# each type's color space, and the array typecode of its components
+_KINDS: T.Mapping[T.Any, (str; str)] = frozendict({
+    Pixel8: ("Y", "B"),
+    Pixel16: ("Y", "H"),
+    Pixel32: ("Y", "I"),
+    PixelF: ("Y", "f"),
+    PixelYA8: ("YA", "B"),
+    PixelYA16: ("YA", "H"),
+    PixelRGB8: ("RGB", "B"),
+    PixelRGB16: ("RGB", "H"),
+    PixelRGBF: ("RGB", "f"),
+    PixelRGBA8: ("RGBA", "B"),
+    PixelRGBA16: ("RGBA", "H"),
+    PixelYCbCr8: ("YCbCr", "B"),
+    PixelYCbCrK8: ("YCbCrK", "B"),
+    PixelCMYK8: ("CMYK", "B"),
+    PixelCMYK16: ("CMYK", "H"),
+})
+_TYPES: T.Mapping[(str; str), T.Any] = frozendict({kind: tp for tp, kind in _KINDS.items()})
+
+_TOP: T.Mapping[str, int] = frozendict({"B": 255, "H": 65535, "I": 0xFFFFFFFF, "f": 1})
+
+
+case def _type_of_pixel:
+    """like is the type of the pixels that it was made from, if there are some."""
+    type(px: T.Any, like: T.Any) -> T.Any
+    case(px, _ if type(px) in _KINDS) = type(px)
+    case(px `isinstance` int, like if like in (Pixel8, Pixel16, Pixel32)) = like
+    case(px `isinstance` int, _) = Pixel8
+    case(px, _):
+        raise TypeError(f"not a pixel: {px!r}")
+
+
+def _packed(code: str, components: T.Any$[]) -> T.Any =
+    """Components, as they're kept in an image."""
+    bytes(components) if code == "B" else array(code, components)
+
+
+def componentCount(px: T.Any) -> int =
+    """
+    componentCount :: Pixel a => a -> Int
+    -- of a pixel or a type of pixel
+    """
+    _COUNTS[_KINDS[px if px in _KINDS else _type_of_pixel(px, None)][0]]
+
+
+_COUNTS: T.Mapping[str, int] = frozendict({"Y": 1, "YA": 2, "RGB": 3, "RGBA": 4, "YCbCr": 3, "YCbCrK": 4, "CMYK": 4})
+
+
+data Image[P](imageWidth: int, imageHeight: int, imageData: T.Any, pixelType: T.Any = Pixel8):
+    """
+    data Image a = Image {imageWidth, imageHeight :: Int, imageData :: Vector (PixelBaseComponent a)}
+    -- imageData has the components of the pixels, row by row from the top:
+    --  bytes if they're 8 bits, and an array (which isn't to be changed)
+    --  otherwise. A Functor, Foldable, and Traversable over its pixels
+    """
+
+    def __new__(cls, imageWidth: int, imageHeight: int, imageData: T.Any, pixelType: T.Any = Pixel8) -> Image[P]:
+        expected = imageWidth * imageHeight * componentCount(pixelType)
+        if len(imageData) != expected:
+            raise ValueError(
+                f"an image of {imageWidth}x{imageHeight} {pixelType.__name__}s has {expected} components, not {len(imageData)}"
+            )
+        return makedata(cls, imageWidth, imageHeight, imageData, pixelType)
+
+    def __repr__(self) -> str = f"<Image of {self.imageWidth}x{self.imageHeight} {self.pixelType.__name__}s>"
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Image[T.Any] = pixelMap(func, self)
+
+    def __toList__(self) -> T.List[P] = list(pixels(self))
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        \fmap(imageFrom$(self.imageWidth, self.imageHeight, like=self.pixelType), traverse(func, list(pixels(self))))
+
+    def __itraverse__(self, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+        \fmap(
+            imageFrom$(self.imageWidth, self.imageHeight, like=self.pixelType),
+            traverse((def ((place, px)) => func(place, px)), list(zip(_places(self.imageWidth, self.imageHeight), pixels(self)))),
+        )
+
+
+type DynamicImage = Image[T.Any]
+
+
+def _places(width: int, height: int) -> (int; int)$[] = ((x, y) for y in range(height) for x in range(width))
+
+
+def pixels[P](img: Image[P]) -> P$[]:
+    """
+    -- the pixels of an image, row by row
+    """
+    size = componentCount(img.pixelType)
+    components = iter(img.imageData)
+    return (
+        img.imageData if img.pixelType is PixelF
+        else map(img.pixelType, img.imageData) if size == 1
+        else starmap(img.pixelType, zip(*[components] * size))
+    )
+
+
+def imageFrom(width: int, height: int, pxs: T.Any$[], like: T.Any = Pixel8) -> Image[T.Any]:
+    """
+    -- an image of these pixels. like is the type that ints are pixels of
+    """
+    all_ = list(pxs)
+    tp = _type_of_pixel(all_[0], like) if all_ else like
+    code = _KINDS[tp][1]
+    return Image(width, height, _packed(code, all_ if componentCount(tp) == 1 else all_ |> flatten), tp)
+
+
+def pixelAt[P](img: Image[P], x: int, y: int) -> P:
+    """
+    pixelAt :: Pixel a => Image a -> Int -> Int -> a
+    """
+    if not (0 <= x < img.imageWidth and 0 <= y < img.imageHeight):
+        raise IndexError(f"pixelAt: {(x, y)} is outside of an image of {img.imageWidth}x{img.imageHeight}")
+    size = componentCount(img.pixelType)
+    start = (y * img.imageWidth + x) * size
+    return img.pixelType(*img.imageData[start : start + size])
+
+
+# Making images:
+
+
+def generateImage(func: (int, int) -> T.Any, width: int, height: int) -> Image[T.Any] =
+    """
+    generateImage :: Pixel px => (Int -> Int -> px) -> Int -> Int -> Image px
+    -- from a function of x and y
+    """
+    imageFrom(width, height, starmap(func, _places(width, height)))
+
+
+def generateFoldImage(
+    func: (T.Any, int, int) -> (T.Any; T.Any), start: T.Any, width: int, height: int
+) -> (T.Any; Image[T.Any]):
+    """
+    generateFoldImage :: Pixel a => (acc -> Int -> Int -> (acc, a)) -> acc -> Int -> Int -> (acc, Image a)
+    """
+    results = (
+        _places(width, height)
+        |> scan$((state, place) => func(state[0], *place), ?, (start, None))
+        |> list
+    )
+    return (results[-1][0], imageFrom(width, height, map(.[1], results[1:])))
+
+
+def withImage(width: int, height: int, func: (int, int) -> T.Any) -> T.Any =
+    """
+    withImage :: (Pixel pixel, PrimMonad m) => Int -> Int -> (Int -> Int -> m pixel) -> m (Image pixel)
+    -- generateImage, in a monad
+    """
+    \fmap(imageFrom$(width, height), traverse((def ((x, y)) => func(x, y)), list(_places(width, height))))
+
+
+# Going over the pixels:
+
+
+def pixelMap(func: T.Any -> T.Any, img: Image[T.Any]) -> Image[T.Any] =
+    """
+    pixelMap :: (Pixel a, Pixel b) => (a -> b) -> Image a -> Image b
+    """
+    imageFrom(img.imageWidth, img.imageHeight, map(func, pixels(img)), like=img.pixelType)
+
+
+def pixelMapXY(func: (int, int, T.Any) -> T.Any, img: Image[T.Any]) -> Image[T.Any] =
+    """
+    pixelMapXY :: (Pixel a, Pixel b) => (Int -> Int -> a -> b) -> Image a -> Image b
+    """
+    imageFrom(
+        img.imageWidth,
+        img.imageHeight,
+        (func(x, y, px) for (x, y), px in zip(_places(img.imageWidth, img.imageHeight), pixels(img))),
+        like=img.pixelType,
+    )
+
+
+def pixelFold[A](func: (A, int, int, T.Any) -> A, start: A, img: Image[T.Any]) -> A =
+    """
+    pixelFold :: Pixel pixel => (acc -> Int -> Int -> pixel -> acc) -> acc -> Image pixel -> acc
+    """
+    reduce(
+        (def (acc, ((x, y), px)) => func(acc, x, y, px)),
+        zip(_places(img.imageWidth, img.imageHeight), pixels(img)),
+        start,
+    )
+
+
+def pixelFoldM(func: (T.Any, int, int, T.Any) -> T.Any, start: T.Any, img: Image[T.Any]) -> T.Any =
+    """
+    pixelFoldM :: (Pixel pixel, Monad m) => (acc -> Int -> Int -> pixel -> m acc) -> acc -> Image pixel -> m acc
+    """
+    foldM(
+        (def (acc, ((x, y), px)) => func(acc, x, y, px)),
+        start,
+        list(zip(_places(img.imageWidth, img.imageHeight), pixels(img))),
+    )
+
+
+def pixelFoldMap(func: T.Any -> T.Any, img: Image[T.Any]) -> T.Any =
+    """
+    pixelFoldMap :: (Pixel px, Monoid m) => (px -> m) -> Image px -> m
+    """
+    foldMap(func, list(pixels(img)))
+
+
+def zipPixelComponent3(
+    func: (T.Any, T.Any, T.Any) -> T.Any, img1: Image[T.Any], img2: Image[T.Any], img3: Image[T.Any]
+) -> Image[T.Any]:
+    """
+    zipPixelComponent3
+        :: (PixelBaseComponent px -> PixelBaseComponent px -> PixelBaseComponent px -> PixelBaseComponent px)
+        -> Image px -> Image px -> Image px -> Image px
+    -- of the components of three images that have the same size
+    """
+    if len({(img.imageWidth, img.imageHeight, img.pixelType) for img in (img1, img2, img3)}) > 1:
+        raise ValueError("Different image size zipPairwisePixelComponent")
+    return _with_data(img1, map(func, img1.imageData, img2.imageData, img3.imageData))
+
+
+# One pixel:
+
+
+def pixelOpacity(px: T.Any) -> T.Any =
+    """
+    pixelOpacity :: Pixel a => a -> PixelBaseComponent a
+    -- its alpha, or as opaque as it can be if it hasn't got one
+    """
+    px.a if px `hasattr` "a" else _TOP[_KINDS[_type_of_pixel(px, None)][1]]
+
+
+case def mixWith:
+    """
+    mixWith
+        :: Pixel a => (Int -> PixelBaseComponent a -> PixelBaseComponent a -> PixelBaseComponent a) -> a -> a -> a
+    -- from a function of a component's number and what it is in each pixel
+    """
+    type(func: (int, T.Any, T.Any) -> T.Any, px1: T.Any, px2: T.Any) -> T.Any
+    case(func, px1 `isinstance` tuple, px2) = type(px1)(*map(func, count(), px1, px2))
+    case(func, px1, px2) = func(0, px1, px2)
+
+
+case def mixWithAlpha:
+    """
+    mixWithAlpha
+        :: Pixel a => (Int -> PixelBaseComponent a -> PixelBaseComponent a -> PixelBaseComponent a)
+        -> (PixelBaseComponent a -> PixelBaseComponent a -> PixelBaseComponent a) -> a -> a -> a
+    -- mixWith, with another function for the alphas
+    """
+    type(func: (int, T.Any, T.Any) -> T.Any, alpha: (T.Any, T.Any) -> T.Any, px1: T.Any, px2: T.Any) -> T.Any
+    case(func, alpha, px1, px2 if px1 `hasattr` "a") =
+        type(px1)(*map(func, count(), px1[:-1], px2[:-1]), alpha(px1.a, px2.a))
+    case(func, _, px1, px2) = mixWith(func, px1, px2)
+
+
+case def colorMap:
+    """
+    colorMap :: Pixel a => (PixelBaseComponent a -> PixelBaseComponent a) -> a -> a
+    -- applies a function to each component
+    """
+    type(func: T.Any -> T.Any, px: T.Any) -> T.Any
+    case(func, px `isinstance` tuple) = type(px)(*map(func, px))
+    case(func, px) = func(px)
+
+
+# Components:
+
+
+union ColorPlane:
+    """
+    PlaneRed, PlaneGreen, …
+    -- which component of a pixel: for extractComponent
+    """
+    data PlaneRed()
+    data PlaneGreen()
+    data PlaneBlue()
+    data PlaneAlpha()
+    data PlaneLuma()
+    data PlaneCb()
+    data PlaneCr()
+    data PlaneCyan()
+    data PlaneMagenta()
+    data PlaneYellow()
+    data PlaneBlack()
+
+
+_PLANES: T.Mapping[str, T.Tuple[T.Any, ...]] = frozendict({
+    "Y": (PlaneLuma,),
+    "YA": (PlaneLuma, PlaneAlpha),
+    "RGB": (PlaneRed, PlaneGreen, PlaneBlue),
+    "RGBA": (PlaneRed, PlaneGreen, PlaneBlue, PlaneAlpha),
+    "YCbCr": (PlaneLuma, PlaneCb, PlaneCr),
+    "YCbCrK": (PlaneLuma, PlaneCb, PlaneCr, PlaneBlack),
+    "CMYK": (PlaneCyan, PlaneMagenta, PlaneYellow, PlaneBlack),
+})
+
+
+def extractComponent(plane: ColorPlane, img: Image[T.Any]) -> Image[T.Any]:
+    """
+    extractComponent :: (Pixel px, ColorPlane px plane) => plane -> Image px -> Image (PixelBaseComponent px)
+    -- a greyscale image of one of the components
+    """
+    planes = _PLANES[_KINDS[img.pixelType][0]]
+    if type(plane) not in planes:
+        raise ValueError(f"extractComponent: {img.pixelType.__name__} has no {type(plane).__name__}")
+    return unsafeExtractComponent(planes.index(type(plane)), img)
+
+
+def unsafeExtractComponent(i: int, img: Image[T.Any]) -> Image[T.Any] =
+    """
+    unsafeExtractComponent :: Int -> Image a -> Image (PixelBaseComponent a)
+    -- the one with that number, from 0
+    """
+    Image(
+        img.imageWidth,
+        img.imageHeight,
+        img.imageData[i :: componentCount(img.pixelType)],
+        _TYPES[("Y", _KINDS[img.pixelType][1])],
+    )
+
+
+# Conversions:
+
+
+def convertImage[P](to: T.Type[P], img: Image[T.Any]) -> Image[P]:
+    """
+    convertImage :: ColorSpaceConvertible a b => Image a -> Image b
+    -- to any type of pixel, from any other. Alphas are dropped if there's no
+    --  place for them, and a greyscale image is made from the luminances
+    """
+    (space, code), (to_space, to_code) = _KINDS[img.pixelType], _KINDS[to]
+    if to_code == code and to_space == space:
+        return img
+    # (whichever there are fewer bits for)
+    losing = "BHIf".index(to_code) < "BHIf".index(code)
+    before = _recoded(code, to_code, img.imageData) if losing else img.imageData
+    moved = _respaced(space, to_space, to_code if losing else code, before)
+    return Image(img.imageWidth, img.imageHeight, moved if losing else _recoded(code, to_code, moved), to)
+
+
+#: promoteImage :: ColorConvertible a b => Image a -> Image b
+promoteImage = convertImage
+
+
+def convertPixel[P](to: T.Type[P], px: T.Any) -> P =
+    """
+    convertPixel :: ColorSpaceConvertible a b => a -> b
+    """
+    pixelAt(convertImage(to, imageFrom(1, 1, [px])), 0, 0)
+
+
+#: promotePixel :: ColorConvertible a b => a -> b
+promotePixel = convertPixel
+
+
+def convertRGB8(img: Image[T.Any]) -> Image[PixelRGB8] =
+    """
+    convertRGB8 :: DynamicImage -> Image PixelRGB8
+    """
+    convertImage(PixelRGB8, img)
+
+
+def convertRGB16(img: Image[T.Any]) -> Image[PixelRGB16] =
+    """
+    convertRGB16 :: DynamicImage -> Image PixelRGB16
+    """
+    convertImage(PixelRGB16, img)
+
+
+def convertRGBA8(img: Image[T.Any]) -> Image[PixelRGBA8] =
+    """
+    convertRGBA8 :: DynamicImage -> Image PixelRGBA8
+    """
+    convertImage(PixelRGBA8, img)
+
+
+def dropAlphaLayer(img: Image[T.Any]) -> Image[T.Any] =
+    """
+    dropAlphaLayer :: TransparentPixel a b => Image a -> Image b
+    """
+    convertImage(_opaque_type(img.pixelType), img)
+
+
+def _opaque_type(tp: T.Any) -> T.Any =
+    _TYPES[(space.rstrip("A"), code)] where:
+        space, code = _KINDS[tp]
+
+
+def dropTransparency(px: T.Any) -> T.Any =
+    """
+    dropTransparency :: TransparentPixel a b => a -> b
+    """
+    convertPixel(_opaque_type(_type_of_pixel(px, None)), px)
+
+
+#: getTransparency :: TransparentPixel a b => a -> PixelBaseComponent a
+getTransparency = pixelOpacity
+
+
+def extractLumaPlane(img: Image[T.Any]) -> Image[T.Any] =
+    """
+    extractLumaPlane :: LumaPlaneExtractable a => Image a -> Image (PixelBaseComponent a)
+    -- in greyscale, but as many bits
+    """
+    convertImage(_TYPES[("Y", _KINDS[img.pixelType][1])], img)
+
+
+def computeLuma(px: T.Any) -> T.Any =
+    """
+    computeLuma :: LumaPlaneExtractable a => a -> PixelBaseComponent a
+    """
+    convertPixel(_TYPES[("Y", _KINDS[_type_of_pixel(px, None)][1])], px)
+
+
+case def _recoded:
+    """Components with another number of bits."""
+    type(code: str, to: str, data_: T.Any) -> T.Any
+    case(code, to, data_ if code == to) = data_
+    case("f", to, data_) = _packed(to, (int(top * max(0, min(1, x))) for x in data_)) where:
+        top = _TOP[to]
+    case(code, "f", data_) = _packed("f", (x / top for x in data_)) where:
+        top = _TOP[code]
+    case(code, to, data_ if _TOP[code] < _TOP[to]) = _packed(to, [x * scale for x in data_]) where:
+        scale = _TOP[to] // _TOP[code]
+    case(code, to, data_) = _packed(to, [x // scale for x in data_]) where:
+        scale = (_TOP[code] + 1) // (_TOP[to] + 1)
+
+
+def _respaced(space: str, to: str, code: str, data_: T.Any) -> T.Any:
+    """Components in another color space."""
+    if space == to:
+        return data_
+    planes = [data_[i :: _COUNTS[space]] for i in range(_COUNTS[space])]
+    moved = _moved(space, to, _TOP[code], planes)
+    return data_[:0] if not data_ else _packed(code, moved[0] if len(moved) == 1 else zip(*moved) |> flatten)
+
+
+type _Planes = T.List[T.Any]
+
+
+case def _moved:
+    """Planes of components in another color space, where top is as bright as they can be."""
+    type(space: str, to: str, top: int, planes: _Planes) -> _Planes
+    case(space, to, _, planes if space == to) = planes
+    case("Y", "YA", top, [y]) = [y, [top] * len(y)]
+    case("Y", "RGB", _, [y]) = [y, y, y]
+    case("Y", "RGBA", top, [y]) = [y, y, y, [top] * len(y)]
+    case("YA", "Y", _, [y, _]) = [y]
+    case("YA", "RGBA", _, [y, a]) = [y, y, y, a]
+    case("YA", to, top, [y, _]) = _moved("Y", to, top, [y])
+    case("RGB", "RGBA", top, [r, g, b]) = [r, g, b, [top] * len(r)]
+    case("RGB", "Y", top, [r, g, b]) = [[_luma(top, *px) for px in zip(r, g, b)]]
+    case("RGB", "YA", top, planes) = [*_moved("RGB", "Y", top, planes), [top] * len(planes[0])]
+    case("RGB", "CMYK", top, [r, g, b]) = [_rgb_to_cmyk(top, *px) for px in zip(r, g, b)] |> _planes_of
+    case("RGB", "YCbCr", _, [r, g, b]) = [_rgb_to_ycbcr(*px) for px in zip(r, g, b)] |> _planes_of
+    case("RGB", "YCbCrK", top, planes) = [*_moved("RGB", "YCbCr", top, [[top - x for x in plane] for plane in colors]), k] where:
+        [*colors, k] = _moved("RGB", "CMYK", top, planes)
+    case("RGBA", "YA", top, [r, g, b, a]) = [*_moved("RGB", "Y", top, [r, g, b]), a]
+    case("RGBA", to, top, [r, g, b, _]) = _moved("RGB", to, top, [r, g, b])
+    case("YCbCr", "Y", _, [y, _, _]) = [y]
+    case("YCbCr", "RGB", _, [y, cb, cr]) = [
+        [_CLAMPED[l + _CR_TO_R[c]] for l, c in zip(y, cr)],
+        [_CLAMPED[l + ((_CB_TO_G[c] + _CR_TO_G[d]) >> 16)] for l, c, d in zip(y, cb, cr)],
+        [_CLAMPED[l + _CB_TO_B[c]] for l, c in zip(y, cb)],
+    ]
+    case("YCbCrK", "CMYK", top, [y, cb, cr, k]) = [
+        *([top - x for x in plane] for plane in zip(*(_ycbcr_to_rgb_f(*px) for px in zip(y, cb, cr)))), k
+    ]
+    case("YCbCrK", to, top, planes) = _moved("CMYK", to, top, _moved("YCbCrK", "CMYK", top, planes))
+    case("CMYK", "RGB", top, [c, m, y, k]) = [
+        [(top - x) * (top - dark) // top for x, dark in zip(plane, k)] for plane in (c, m, y)
+    ]
+    case(space, to, top, planes) = _moved("RGB", to, top, _moved(space, "RGB", top, planes))
+
+
+def _planes_of(pxs: T.Any$[]) -> _Planes = [*zip(*pxs)]
+
+
+def _luma(top: int, r: T.Any, g: T.Any, b: T.Any) -> T.Any =
+    0.3 * r + 0.59 * g + 0.11 * b if top == 1 else (30 * r + 59 * g + 11 * b) // 100
+
+
+def _rgb_to_cmyk(top: int, r: int, g: int, b: int) -> (int; int; int; int):
+    brightest = max(r, g, b)
+    if brightest == 0:
+        return (0, 0, 0, top)
+    c, m, y = (top * (brightest - x) // brightest for x in (r, g, b))
+    return (c, m, y, top - brightest)
+
+
+def _fixed(x: float) -> int = int(x * 65536 + 0.5)
+
+
+# (in 16.16 fixed point, as libjpeg does)
+_HALF = 1 << 15
+_CR_TO_R = [(_fixed(1.402) * x + _HALF) >> 16 for x in range(-128, 128)]
+_CB_TO_B = [(_fixed(1.772) * x + _HALF) >> 16 for x in range(-128, 128)]
+_CR_TO_G = [-_fixed(0.71414) * x for x in range(-128, 128)]
+_CB_TO_G = [-_fixed(0.34414) * x + _HALF for x in range(-128, 128)]
+# (indexed from the end if negative)
+_CLAMPED = bytes(range(256)) + bytes([255] * 256) + bytes(256)
+
+
+def _rgb_to_ycbcr(r: int, g: int, b: int) -> (int; int; int) = (
+    (_fixed(0.299) * r + _fixed(0.587) * g + _fixed(0.114) * b + _HALF) >> 16,
+    (-_fixed(0.16874) * r - _fixed(0.33126) * g + _fixed(0.5) * b + _MIDDLE) >> 16,
+    (_fixed(0.5) * r - _fixed(0.41869) * g - _fixed(0.08131) * b + _MIDDLE) >> 16,
+)
+
+
+_MIDDLE = (128 << 16) + _HALF - 1
+
+
+def _ycbcr_to_rgb_f(y: int, cb: int, cr: int) -> (int; int; int) = (
+    _clamped(y + 1.402 * cr - 179.456),
+    _clamped(y - 0.3441363 * cb - 0.71413636 * cr + 135.4589),
+    _clamped(y + 1.772 * cb - 226.816),
+)
+
+
+def _clamped(x: float) -> int = round(max(0, min(255, x)))
+
+
+# High dynamic range:
+
+
+def gammaCorrection(gamma: float, img: Image[T.Any]) -> Image[T.Any] =
+    """
+    gammaCorrection :: PixelF -> Image PixelRGBF -> Image PixelRGBF
+    -- gamma should be from 0.5 to 3
+    """
+    _with_data(img, (x ** (1 / gamma) for x in img.imageData))
+
+
+def toneMapping(exposure: float, img: Image[T.Any]) -> Image[T.Any]:
+    """
+    toneMapping :: PixelF -> Image PixelRGBF -> Image PixelRGBF
+    -- makes the brightest pixel fit
+    """
+    brightest = max(0, 0, *extractLumaPlane(img).imageData)
+    scale = exposure * (exposure / brightest + 1) / (exposure + 1)
+    return _with_data(img, (x * scale for x in img.imageData))
+
+
+def _with_data(img: Image[T.Any], components: T.Any$[]) -> Image[T.Any] =
+    Image(img.imageWidth, img.imageHeight, _packed(_KINDS[img.pixelType][1], components), img.pixelType)
+
+
+# Any type of image:
+
+
+def _each_pixel(func: ((int; int), T.Any) -> T.Any, img: Image[T.Any]) -> T.Any =
+    \fmap(imageFrom$(img.imageWidth, img.imageHeight, like=img.pixelType), traverse(at_place, places)) where:
+        places = list(zip(_places(img.imageWidth, img.imageHeight), pixels(img)))
+        at_place = def ((place, px)) => func(place, px)
+
+
+#: imagePixels :: (Pixel pxa, Pixel pxb) => Traversal (Image pxa) (Image pxb) pxa pxb
+#: -- for Control.Lens
+imagePixels: Traversal = plain$((k, img) => _each_pixel((_, px) => k(px), img))
+
+#: imageIPixels :: (Pixel pxa, Pixel pxb) => IndexedTraversal (Int, Int) (Image pxa) (Image pxb) pxa pxb
+#: -- with where each pixel is
+imageIPixels: IndexedTraversal = withIndices$(_each_pixel)
+
+
+def dynamicMap[B](func: Image[T.Any] -> B, img: Image[T.Any]) -> B =
+    """
+    dynamicMap :: (forall pixel. Pixel pixel => Image pixel -> a) -> DynamicImage -> a
+    -- (which is only a call here)
+    """
+    func(img)
+
+
+#: dynamicPixelMap :: (forall pixel. Pixel pixel => Image pixel -> Image pixel) -> DynamicImage -> DynamicImage
+dynamicPixelMap = dynamicMap
+
+
+# Palettes:
+
+
+#: type Palette = Image PixelRGB8
+#: -- whose height is 1
+type Palette = Image[PixelRGB8]
+
+
+union PalettedImage:
+    """
+    data PalettedImage = TrueColorImage DynamicImage | PalettedRGB8 (Image Pixel8) (Palette' PixelRGB8) | …
+    -- an image that may have a palette, which can have any type of pixel
+    """
+    data TrueColorImage(image: Image[T.Any])
+    data IndexedImage(indices: Image[T.Any], palette: Image[T.Any])
+
+
+case def palettedToTrueColor:
+    """
+    palettedToTrueColor :: PalettedImage -> DynamicImage
+    """
+    type(img: PalettedImage) -> DynamicImage
+    case(TrueColorImage(img)) = img
+    case(IndexedImage(indices, palette)):
+        each = componentCount(palette.pixelType)
+        if palette.pixelType not in (Pixel8, PixelYA8, PixelRGB8, PixelRGBA8):
+            colors = list(pixels(palette))
+            chosen = [colors[i if i < len(colors) else 0] for i in indices.imageData]
+            return imageFrom(indices.imageWidth, indices.imageHeight, chosen, like=palette.pixelType)
+        # (indices outside of the palette are its first color)
+        tables = [(plane + plane[:1] * 256)[:256] for plane in (palette.imageData[i::each] for i in range(each))]
+        return Image(
+            indices.imageWidth,
+            indices.imageHeight,
+            interleaved(indices.imageData.translate(table) for table in tables),
+            palette.pixelType,
+        )
+
+
+# Mutable images:
+
+
+class MutableImage[P]:
+    """
+    data MutableImage s a
+    -- an image whose pixels can be written, in IO (or ST, which is the same)
+    """
+
+    def __init__(
+        self, mutableImageWidth: int, mutableImageHeight: int, mutableImageData: T.Any, pixelType: T.Any
+    ) -> None:
+        self.mutableImageWidth = mutableImageWidth  # NOQA (mutable by design)
+        self.mutableImageHeight = mutableImageHeight  # NOQA (mutable by design)
+        self.mutableImageData = mutableImageData  # NOQA (mutable by design)
+        self.pixelType = pixelType  # NOQA (mutable by design)
+
+    def __repr__(self) -> str = "<MutableImage>"
+
+    def _position(self, x: int, y: int) -> slice:
+        if not (0 <= x < self.mutableImageWidth and 0 <= y < self.mutableImageHeight):
+            raise IndexError(f"{(x, y)} is outside of an image of {self.mutableImageWidth}x{self.mutableImageHeight}")
+        size = componentCount(self.pixelType)
+        start = (y * self.mutableImageWidth + x) * size
+        return slice(start, start + size)
+
+
+def createMutableImage(width: int, height: int, px: T.Any) -> IO[MutableImage[T.Any]] =
+    """
+    createMutableImage :: (Pixel px, PrimMonad m) => Int -> Int -> px -> m (MutableImage (PrimState m) px)
+    -- filled with a pixel
+    """
+    thawImage(imageFrom(width, height, [px] * (width * height)))
+
+
+def newMutableImage[P](tp: T.Type[P], width: int, height: int) -> IO[MutableImage[P]] =
+    """
+    newMutableImage :: (Pixel px, PrimMonad m) => Int -> Int -> m (MutableImage (PrimState m) px)
+    -- of the type of pixel, black (and transparent)
+    """
+    createMutableImage(width, height, tp(*[0] * componentCount(tp)))
+
+
+def thawImage[P](img: Image[P]) -> IO[MutableImage[P]] =
+    """
+    thawImage :: (Storable (PixelBaseComponent px), PrimMonad m) => Image px -> m (MutableImage (PrimState m) px)
+    -- a copy that can be changed
+    """
+    IO(() => MutableImage(
+        img.imageWidth, img.imageHeight, array(_KINDS[img.pixelType][1], img.imageData), img.pixelType
+    ))
+
+
+def freezeImage[P](img: MutableImage[P]) -> IO[Image[P]] =
+    """
+    freezeImage :: (Storable (PixelBaseComponent px), PrimMonad m) => MutableImage (PrimState m) px -> m (Image px)
+    -- a copy that can't
+    """
+    IO(() => Image(
+        img.mutableImageWidth,
+        img.mutableImageHeight,
+        _packed(_KINDS[img.pixelType][1], img.mutableImageData),
+        img.pixelType,
+    ))
+
+
+unsafeThawImage = thawImage
+unsafeFreezeImage = freezeImage
+
+
+def readPixel[P](img: MutableImage[P], x: int, y: int) -> IO[P] =
+    """
+    readPixel :: (Pixel a, PrimMonad m) => MutableImage (PrimState m) a -> Int -> Int -> m a
+    """
+    IO(() => img.pixelType(*img.mutableImageData[img._position(x, y)]))
+
+
+def writePixel[P](img: MutableImage[P], x: int, y: int, px: P) -> IO[Unit]:
+    """
+    writePixel :: (Pixel a, PrimMonad m) => MutableImage (PrimState m) a -> Int -> Int -> a -> m ()
+    """
+
+    def write() -> Unit:
+        data_ = img.mutableImageData
+        data_[img._position(x, y)] = array(data_.typecode, _components(px))  # NOQA (mutable by design)
+        return ()
+
+    return IO(write)
+
+
+def _components(px: T.Any) -> T.Any = px if px `isinstance` tuple else (px,)
+
+
+def fillImageWith[P](img: MutableImage[P], px: P) -> IO[Unit]:
+    """
+    fillImageWith :: (Pixel px, PackeablePixel px, PrimMonad m) => MutableImage (PrimState m) px -> px -> m ()
+    """
+
+    def fill() -> Unit:
+        data_ = img.mutableImageData
+        size = img.mutableImageWidth * img.mutableImageHeight
+        data_[:] = array(data_.typecode, _components(px)) * size  # NOQA (mutable by design)
+        return ()
+
+    return IO(fill)
+
+
+__all__ = [
+    "Pixel8",
+    "Pixel16",
+    "Pixel32",
+    "PixelF",
+    "PixelYA8",
+    "PixelYA16",
+    "PixelRGB8",
+    "PixelRGB16",
+    "PixelRGBF",
+    "PixelRGBA8",
+    "PixelRGBA16",
+    "PixelYCbCr8",
+    "PixelYCbCrK8",
+    "PixelCMYK8",
+    "PixelCMYK16",
+    "componentCount",
+    "Image",
+    "DynamicImage",
+    "pixels",
+    "imageFrom",
+    "pixelAt",
+    "generateImage",
+    "generateFoldImage",
+    "withImage",
+    "pixelMap",
+    "pixelMapXY",
+    "pixelFold",
+    "pixelFoldM",
+    "pixelFoldMap",
+    "zipPixelComponent3",
+    "pixelOpacity",
+    "mixWith",
+    "mixWithAlpha",
+    "colorMap",
+    "ColorPlane",
+    "PlaneRed",
+    "PlaneGreen",
+    "PlaneBlue",
+    "PlaneAlpha",
+    "PlaneLuma",
+    "PlaneCb",
+    "PlaneCr",
+    "PlaneCyan",
+    "PlaneMagenta",
+    "PlaneYellow",
+    "PlaneBlack",
+    "extractComponent",
+    "unsafeExtractComponent",
+    "convertImage",
+    "promoteImage",
+    "convertPixel",
+    "promotePixel",
+    "convertRGB8",
+    "convertRGB16",
+    "convertRGBA8",
+    "dropAlphaLayer",
+    "dropTransparency",
+    "getTransparency",
+    "extractLumaPlane",
+    "computeLuma",
+    "gammaCorrection",
+    "toneMapping",
+    "imagePixels",
+    "imageIPixels",
+    "dynamicMap",
+    "dynamicPixelMap",
+    "Palette",
+    "PalettedImage",
+    "TrueColorImage",
+    "IndexedImage",
+    "palettedToTrueColor",
+    "MutableImage",
+    "createMutableImage",
+    "newMutableImage",
+    "thawImage",
+    "freezeImage",
+    "unsafeThawImage",
+    "unsafeFreezeImage",
+    "readPixel",
+    "writePixel",
+    "fillImageWith",
+]

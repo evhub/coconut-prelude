@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a build program that makes a website out of notes in Markdown, and a board of tasks for the terminal.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a build program that makes a website out of notes in Markdown, a board of tasks for the terminal, drawings of trees and snowflakes, and balls that bounce in an animated GIF.
 
 ## Modules
 
@@ -127,6 +127,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
 | `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
 | `prelude.Data.Map.NonEmpty`, and for `.Set`, `.IntMap`, `.IntSet`, `.Sequence` | Maps, sets, and sequences that can't be empty (the nonempty-containers package): `NEMap`, `NESet`, `NESeq`, `insertMap`, `nonEmptyMap` |
+| `prelude.Data.Map.Monoidal`, `.IntMap.Monoidal`, `.HashMap.Monoidal` | Maps whose `<>` combines the values of keys that they share (the monoidal-containers package): `foldMap(w => MonoidalMap({w: Sum(1)}), words)` counts words |
+| `prelude.Data.MemoTrie` | `memo`, `memo2`, `memo3`, `memoFix`, and `mup` (the MemoTrie package) |
 | `prelude.Data.Default` | `def_(tp)`, a type's default value (the data-default package): `def_(Options)._replace(width=80)` |
 | `prelude.Data.Map`, `.Set`, `.IntMap`, `.IntSet` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s; `Data.Map.Merge.Strict` (and `.Lazy`, and `Data.IntMap.Merge`) (and `Data.Map.Merge.Set`, `Data.Set.Merge`) for merging with tactics (`merge`, `mergeA`, `preserveMissing`, `zipWithMatched`, `traverseMissing`, …) |
 | `prelude.Data.HashMap.Strict` (`.Lazy`), `prelude.Data.HashSet` | The unordered-containers API (`lookupDefault`, `alterF`, `compose`, `toMap`, …) on the same `frozendict`s and `frozenset`s |
@@ -308,6 +310,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Console.Haskeline` (`.Completion`, `.History`, `.IO`) | Reading lines that can be edited (the haskeline package): `getInputLine("> ")`, with a history, completion, and keys as in Emacs or vi, set in `~/.haskeline`; `getPassword`, `withInterrupt` for control-C, and `getExternalPrint` for output from other threads |
 | `prelude.Brick` (`.Main`, `.Widgets.*`, `.Forms`, `.Keybindings`, `.Themes`, `.Focus`, `.Animation`, …) | Whole-screen applications for the terminal (the brick package): an `App` says how to draw a state, as `Widget`s that go beside (`<+>`) and under (`<=>`) each other, and what each event does to it. Lists, editors, dialogs, menus, tables, forms, file browsers, scrolling, borders that join, the mouse, and keys and colors that can be changed in a file |
 | `prelude.Graphics.Vty` (`.Image`, `.Attributes`, `.Input`, `.Inline`, `.CrossPlatform`, …) | What Brick is made from (the vty packages): images made of text, which are drawn by writing only the lines that have changed, and events for keys, the mouse, pasting, and resizing |
+| `prelude.Codec.Picture` (`.Types`, `.Png`, `.Jpg`, `.Gif`, `.Bitmap`, `.Tga`, `.Tiff`, `.HDR`, `.Metadata`, `.ColorQuant`, `.Saving`) | Reading and writing images (the JuicyPixels package), without any libraries: `readImage("photo.jpg")` for PNG, JPEG (progressive too), GIF, BMP, TGA, TIFF, and Radiance files, `generateImage((x, y) => PixelRGB8(x, y, 128), 256, 256)`, `pixelMap`, `convertImage(Pixel8, img)`, `savePngImage`, `writeGifAnimation`, `palettize`, and what a file says about its image, Exif included |
+| `prelude.FRP.Yampa` (`.Event`, `.Switches`, `.Task`, `.Conditional`, …) | Programs whose inputs and outputs change over time, like games and simulations (the Yampa package): signal functions such as `integral`, `edge`, and `hold`, which `@proc` puts together in an `async def` as Haskell's arrow notation does (`speed = await integral(gravity)`), `switch` from one to another when something happens, `parB` and `pSwitch` for collections of them, and `reactimate` and `embed` to run them |
 | `prelude.Diagrams` (`.Prelude`, `.Backend.SVG`, `.TwoD.*`, `.Trail`, `.Animation`, …) | Pictures, made by putting smaller ones together (the diagrams packages, in two dimensions): `circle(1) \|\|\| square(2)`, `\|> fc$(red) \|> rotateBy$(1/8)`, with paths, arrows between named parts, splines, offsets, gradients, clipping, text, and images, saved as SVG by `renderSVG`, or by a program that `mainWith` makes from a diagram or a function (`import *` from `.Diagrams.Prelude`) |
 | `prelude.Graphics.Svg` (`.Core`, `.Path`, `.Elements`, `.Attributes`) | SVG documents, written like Lucid's HTML (the svg-builder package) |
 | `prelude.Data.Active` | Values that change over time, with a start and an end (the active package): `ui`, `stretch(2, a)`, `a ->> b`, and `simulate`, which animations are made of |
@@ -453,6 +457,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.41.0
+
+- New: `Codec.Picture` (**JuicyPixels**): PNG, JPEG, GIF, BMP, TGA, TIFF, and Radiance images, read and written in Coconut alone. Checked with JuicyPixels' own test files, what it reads is the same as what Pillow does, apart from small differences: colors that a JPEG file keeps fewer of are repeated rather than smoothed, 16-bit colors are rounded, and a single transparent color in a PNG file is ignored (the first and the last as in JuicyPixels). TIFF files with a fax's compression, or the old kind of JPEG, aren't read.
+- New: `FRP.Yampa` (**Yampa**): functional reactive programming, with `@proc` for arrow notation.
+- New: `Data.Map.Monoidal`, `Data.IntMap.Monoidal`, and `Data.HashMap.Monoidal` (**monoidal-containers**), and `Data.MemoTrie` (**MemoTrie**).
+- A new example, `examples/bouncing.coco`: balls that bounce in a box, as an animated GIF.
+- Compiled with coconut-develop 3.4.0.post0.dev35.
 
 ## Changes in 0.40.0
 

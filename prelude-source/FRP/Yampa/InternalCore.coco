@@ -1,0 +1,217 @@
+"""
+FRP.Yampa.InternalCore: signal functions, and how they're run.
+
+A signal function starts with its first input, which gives its first output
+and a step: a function from the time since the last input, and the next one,
+to the next output and the next step. Nothing is ever changed in place, so a
+signal function (or a step) can be run again, or in several places at once.
+"""
+
+import typing as T
+from functools import lru_cache as _lru_cache
+
+from prelude.base.classes import Monadic
+from prelude.base.types import _Knot, Either, Left
+
+#: type Time = Double
+#: -- in seconds
+type Time = float
+#: type DTime = Double
+#: -- the time since the last sample, which is more than 0
+type DTime = float
+
+# (the step is a function (DTime, A) -> (B; Step), but a type can't be in itself in a way that every checker reads)
+type Step = (float, T.Any) -> T.Any
+
+
+data _Applied[B](sf: SF[T.Any, B], x: T.Any):
+    """A signal function and its input, to be awaited in a proc."""
+
+    def __await__(self) -> T.Generator[T.Any, T.Any, B]:
+        return (yield self)
+
+
+data SF[A, B](sfTF: A -> T.Any, sfFun: T.Any = None) from Monadic[B]:
+    """
+    data SF a b
+    -- a signal function: from an input that changes over time to an output
+    --  that does. It's an Arrow (andThen, first, &&&, ...), an ArrowChoice,
+    --  an ArrowLoop, and an Applicative. A function can be used wherever a
+    --  signal function is wanted (it's arr of it). Its fields are what it
+    --  starts with, and the function that it's arr of, if any.
+    """
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> SF[T.Any, T.Any]:
+        def step(_: float, x: T.Any) -> T.Any = (func(x), step)
+        return SF(x => (func(x), step), func)
+
+    def __andThen__[C](self, other: AnySF[B, C]) -> SF[A, C] = _composed(self, asSF(other))
+
+    def __first__(self) -> SF[(A; T.Any), (B; T.Any)] = SF(def ((x, z)) => _with_other(self.sfTF(x), z))
+
+    def __left__(self) -> SF[Either[A, T.Any], Either[B, T.Any]] =
+        SF(_chosen$((_, x) => self.sfTF(x), 0))
+
+    def __loop__(self) -> SF[T.Any, T.Any] =
+        """
+        -- as for every ArrowLoop here, what's fed back is a thunk (loopPre and
+        --  loopIntegral feed back plain values)
+        """
+        SF(_looped$((_, pair) => self.sfTF(pair), 0))
+
+    @staticmethod
+    def __pure__[C](x: C) -> SF[T.Any, C] = SF.__arr__(const(x))
+
+    def __fmap__[C](self, func: B -> C) -> SF[A, C] = self.__andThen__(SF.__arr__(func))
+
+    def __ap__(self, other: SF[A, T.Any]) -> SF[A, T.Any] =
+        SF(_applied$((_, x) => self.sfTF(x), (_, x) => asSF(other).sfTF(x), 0))
+
+    def __call__(self, x: A) -> _Applied[B] =
+        """What it gives for x, to be awaited in a proc."""
+        _Applied(self, x)
+
+    @staticmethod
+    def proc[X, Y](func: X -> T.Coroutine[T.Any, T.Any, Y]) -> SF[X, Y] =
+        """
+        -- arrow notation: a signal function from an async function, which
+        --  describes one moment. In it, y = await sf(x) is y <- sf -< x:
+        --      @SF.proc
+        --      async def falling(thrust: float) -> float:
+        --          speed = await integral(thrust - 9.81)
+        --          return await integral(speed)
+        --  Each await is a signal function of its own, which goes on from
+        --  one moment to the next. As in Haskell, which one it is can't
+        --  depend on the input: only the first one is used (switch is for
+        --  changing it). While one isn't reached, because of an if, no time
+        --  passes for it.
+        """
+        SF(_sampled$(func, {}, 0))
+
+    def __repr__(self) -> str = "<SF>"
+
+
+case def asSF[A, B]:
+    """
+    -- a signal function, or a function as one
+    """
+    type(sf: SF[A, B]) -> SF[A, B]
+    type(func: A -> B) -> SF[A, B]
+    case(sf `isinstance` SF) = sf
+    case(func) = SF.__arr__(func)
+
+
+# what the functions of signal functions take, since any function can be one
+type AnySF[A, B] = SF[A, B] | (A -> B)
+
+
+def frozen(step: Step, dt: float) -> SF[T.Any, T.Any] =
+    """
+    freeze :: SF' a b -> DTime -> SF a b
+    -- a step as a signal function of its own, whose first input comes dt
+    --  after the last one that the step knows of
+    """
+    SF(x => step(dt, x))
+
+
+# how steps are put together: each of these is a step, once it's given everything but its time and input
+
+
+case def _composed:
+    type(before: SF[T.Any, T.Any], after: SF[T.Any, T.Any]) -> SF[T.Any, T.Any]
+    case(SF(_, f), SF(_, g) if f is not None and g is not None) = SF.__arr__(x => g(f(x)))
+    case(SF(before, _), SF(after, _)) = SF(_in_turn$((_, x) => before(x), (_, y) => after(y), 0))
+
+
+def _in_turn(before: Step, after: Step, dt: float, x: T.Any) -> T.Any:
+    y, before_next = before(dt, x)
+    z, after_next = after(dt, y)
+    # (steps that stay as they are, like arr's, don't need a new one)
+    return (z, _in_turn$(before_next, after_next))
+
+
+def _with_other((y, step), z) = ((y, z), (def (dt, (x, z)) => _with_other(step(dt, x), z)))
+
+
+case def _chosen:
+    type(step: Step, dt: float, e: Either[T.Any, T.Any]) -> T.Any
+    case(step, dt, Left(x)) =
+        (Left(y), _chosen$(after)) where:
+            y, after = step(dt, x)
+    case(step, _, e) = (e, _chosen$(step))
+
+
+def _looped(step: Step, dt: float, x: T.Any) -> T.Any:
+    knot = _Knot()
+    (y, fed_back), after = step(dt, (x, knot))
+    knot.tie(fed_back)
+    return (y, _looped$(after))
+
+
+def _applied(funcs: Step, args: Step, dt: float, x: T.Any) -> T.Any:
+    f, funcs_next = funcs(dt, x)
+    y, args_next = args(dt, x)
+    return (f(y), _applied$(funcs_next, args_next))
+
+
+# proc:
+
+
+# (a step for each await, by where it is, and in the order that they're reached there, for loops)
+type _Steps = T.Dict[T.Any, T.Any]
+
+
+def _sampled(func: T.Any -> T.Any, steps: _Steps, dt: float, x: T.Any) -> T.Any:
+    result, reached = _run_proc(func(x), None, steps, dt, {})
+    # (what wasn't reached stays as it was)
+    kept = {place: (*reached.get(place, ()), *old$[len(reached.get(place, ())) :]) for place, old in steps.items()}
+    return (result, _sampled$(func, {**reached, **kept}))
+
+
+def _run_proc(body: T.Any, value: T.Any, steps: _Steps, dt: float, reached: _Steps) -> (T.Any; _Steps):
+    running, found = _send(body, value)
+    if not running:
+        return (found, reached)
+    if not found `isinstance` _Applied:
+        raise TypeError(f"only signal functions that are given their input can be awaited in a proc, not {found!r}")
+    place = tuple(_awaiting(body))
+    before = reached.get(place, ())
+    olds = steps.get(place, ())
+    y, after = olds[len(before)](dt, found.x) if len(before) < len(olds) else asSF(found.sf).sfTF(found.x)
+    return _run_proc(body, y, steps, dt, {**reached, place: (*before, after)})
+
+
+def _send(body: T.Any, value: T.Any) -> (bool; T.Any):
+    try:
+        return (True, body.send(value))
+    except StopIteration as err:
+        return (False, err.value)
+
+
+def _awaiting(body: T.Any) -> int$[] =
+    """Where a coroutine is, and then where the one that it's awaiting is, and so on."""
+    unfold(c => (c.cr_frame.f_lasti, c.cr_await) if c `hasattr` "cr_await" else None, body)
+
+
+# inputs and events that there can be infinitely many of:
+
+
+#: -- an iterator as a function to its first element and the same for the rest,
+#: --  or to None at the end
+type Lazy = () -> T.Any
+
+
+def lazily(xs: T.Iterator[T.Any]) -> Lazy:
+    """What's been read from an iterator is remembered, so that a step can be run again."""
+    @_lru_cache(maxsize=None)
+    def cell() -> T.Any = next(((x, lazily(xs)) for x in xs), None)
+    return cell
+
+
+#: proc :: (a -> ...) -> SF a b
+#: -- SF.proc: arrow notation, from an async function
+proc = SF.proc
+
+
+__all__ = ["Time", "DTime", "SF", "asSF", "AnySF", "proc"]

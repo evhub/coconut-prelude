@@ -1,0 +1,486 @@
+"""
+Codec.Picture: the JuicyPixels package, which reads and writes images.
+
+    gradient = generateImage((x, y) => PixelRGB8(x, y, 128), 256, 256)
+
+    @do
+    async def main():
+        await writePng("gradient.png", gradient)
+        found = await readImage("photo.jpg")
+        match found:
+            case Left(problem):
+                return putStrLn(problem)
+            case Right(photo):
+                return photo |> pixelMap$(px => 255 - px) .. convertImage$(Pixel8) |> writePng$("negative.png")
+
+readImage reads PNG, JPEG, GIF, BMP, TGA, TIFF, and Radiance (HDR) files,
+whichever of them it's given; there's also a function for each. An Image has
+a pixelType, such as PixelRGB8, and convertImage changes it. encodePng, and
+the others like it, take only images whose pixels their files can have, and
+savePngImage, and the others like that, take any.
+
+Everything is written in Python, so files with many megapixels take a while,
+JPEG files the longest.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Codec.Picture.Bitmap import (  # NOQA (re-exported)
+    decodeBitmap,
+    decodeBitmapWithPaletteAndMetadata,
+    encodeBitmap,
+    encodeDynamicBitmap,
+    writeBitmap,
+    writeDynamicBitmap,
+)
+from prelude.Codec.Picture.ColorQuant import (  # NOQA (re-exported)
+    defaultPaletteOptions,
+    MedianMeanCut,
+    PaletteCreationMethod,
+    PaletteOptions,
+    palettize,
+    Uniform,
+)
+from prelude.Codec.Picture.Gif import (  # NOQA (re-exported)
+    decodeGif,
+    decodeGifImages,
+    decodeGifWithPaletteAndMetadata,
+    encodeGifImage,
+    encodeGifImages,
+    encodeGifImageWithPalette,
+    GifDelay,
+    GifLooping,
+    LoopingForever,
+    LoopingNever,
+    LoopingRepeat,
+    writeGifImage,
+    writeGifImages,
+    writeGifImageWithPalette,
+)
+from prelude.Codec.Picture.HDR import (  # NOQA (re-exported)
+    decodeHDR,
+    decodeHDRWithMetadata,
+    encodeHDR,
+    writeHDR,
+)
+from prelude.Codec.Picture.Jpg import (  # NOQA (re-exported)
+    decodeJpeg,
+    decodeJpegWithMetadata,
+    encodeJpeg,
+    encodeJpegAtQuality,
+)
+from prelude.Codec.Picture.Png import (  # NOQA (re-exported)
+    decodePng,
+    decodePngWithPaletteAndMetadata,
+    encodeDynamicPng,
+    encodePalettedPng,
+    encodePng,
+    encodePngWithMetadata,
+    writeDynamicPng,
+    writePng,
+)
+from prelude.Codec.Picture.Saving import (
+    imageToBitmap,
+    imageToGif,
+    imageToJpg,
+    imageToPng,
+    imageToRadiance,
+    imageToTga,
+    imageToTiff,
+)
+from prelude.Codec.Picture.Tga import (  # NOQA (re-exported)
+    decodeTga,
+    decodeTgaWithPaletteAndMetadata,
+    encodeTga,
+    writeTga,
+)
+from prelude.Codec.Picture.Tiff import (  # NOQA (re-exported)
+    decodeTiff,
+    decodeTiffWithPaletteAndMetadata,
+    encodeTiff,
+    writeTiff,
+)
+from prelude.Codec.Picture.Types import (  # NOQA (re-exported)
+    colorMap,
+    componentCount,
+    convertImage,
+    convertPixel,
+    convertRGB16,
+    convertRGB8,
+    convertRGBA8,
+    DynamicImage,
+    dynamicMap,
+    dynamicPixelMap,
+    generateFoldImage,
+    generateImage,
+    Image,
+    imageFrom,
+    imageIPixels,
+    imagePixels,
+    mixWith,
+    mixWithAlpha,
+    Palette,
+    PalettedImage,
+    palettedToTrueColor,
+    Pixel16,
+    Pixel32,
+    Pixel8,
+    pixelAt,
+    PixelCMYK16,
+    PixelCMYK8,
+    PixelF,
+    pixelMap,
+    pixelOpacity,
+    PixelRGB16,
+    PixelRGB8,
+    PixelRGBA16,
+    PixelRGBA8,
+    PixelRGBF,
+    pixels,
+    PixelYA16,
+    PixelYA8,
+    PixelYCbCr8,
+    readPixel,
+    writePixel,
+    TrueColorImage,
+    withImage,
+)
+from prelude.Codec.Picture.Metadata import Metadatas
+from prelude.Control.Exception import try_
+from prelude.Data.ByteString import readFile, writeFile
+
+
+def _true_color(decoder: bytes -> Either[str, (Image[T.Any]; Metadatas)]) -> bytes -> Either[str, (PalettedImage; Metadatas)] =
+    contents => decoder(contents).__fmap__(found => (TrueColorImage(found[0]), found[1]))
+
+
+# (a TGA file has nothing that says it is one, so it has to be last)
+_DECODERS: (str; bytes -> Either[str, (PalettedImage; Metadatas)])[] = [
+    ("Jpeg", _true_color(decodeJpegWithMetadata)),
+    ("PNG", decodePngWithPaletteAndMetadata),
+    ("Bitmap", decodeBitmapWithPaletteAndMetadata),
+    ("GIF", decodeGifWithPaletteAndMetadata),
+    ("HDR", _true_color(decodeHDRWithMetadata)),
+    ("Tiff", decodeTiffWithPaletteAndMetadata),
+    ("TGA", decodeTgaWithPaletteAndMetadata),
+]
+
+
+# Any image:
+
+
+def decodeImage(contents: bytes) -> Either[str, Image[T.Any]] =
+    """
+    decodeImage :: ByteString -> Either String DynamicImage
+    -- a file of any of the formats, or why it isn't one of each
+    """
+    decodeImageWithMetadata(contents).__fmap__(.[0])
+
+
+def decodeImageWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadatas)] =
+    """
+    decodeImageWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
+    """
+    decodeImageWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+
+
+def decodeImageWithPaletteAndMetadata(
+    contents: bytes, _tried: int = 0, _problems: str = "Cannot load file\n"
+) -> Either[str, (PalettedImage; Metadatas)]:
+    """
+    decodeImageWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
+    """
+    if _tried == len(_DECODERS):
+        return Left(_problems)
+    name, decoder = _DECODERS[_tried]
+    match decoder(contents):
+        case Left(problem):
+            return decodeImageWithPaletteAndMetadata(contents, _tried + 1, f"{_problems}{name} {problem}\n")
+        case Right(_) as found:
+            return found
+
+
+def _reading[A](decoder: bytes -> Either[str, A], path: str) -> IO[Either[str, A]]:
+    """What's in a file, or why it can't be read."""
+
+    def decoded(contents: Either[T.Any, bytes]) -> Either[str, A]:
+        match contents:
+            case Left(err):
+                return Left(str(err))
+            case Right(found):
+                return decoder(found)
+
+    return try_(readFile(path), OSError).__fmap__(decoded)
+
+
+def readImage(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readImage :: FilePath -> IO (Either String DynamicImage)
+    -- a file of any of the formats
+    """
+    _reading(decodeImage, path)
+
+
+def readImageWithMetadata(path: str) -> IO[Either[str, (Image[T.Any]; Metadatas)]] =
+    """
+    readImageWithMetadata :: FilePath -> IO (Either String (DynamicImage, Metadatas))
+    """
+    _reading(decodeImageWithMetadata, path)
+
+
+def readBitmap(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readBitmap :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodeBitmap, path)
+
+
+def readGif(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readGif :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodeGif, path)
+
+
+def readGifImages(path: str) -> IO[Either[str, T.List[Image[T.Any]]]] =
+    """
+    readGifImages :: FilePath -> IO (Either String [DynamicImage])
+    """
+    _reading(decodeGifImages, path)
+
+
+def readHDR(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readHDR :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodeHDR, path)
+
+
+def readJpeg(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readJpeg :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodeJpeg, path)
+
+
+def readPng(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readPng :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodePng, path)
+
+
+def readTGA(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readTGA :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodeTga, path)
+
+
+def readTiff(path: str) -> IO[Either[str, Image[T.Any]]] =
+    """
+    readTiff :: FilePath -> IO (Either String DynamicImage)
+    """
+    _reading(decodeTiff, path)
+
+
+# Saving images with any pixels:
+
+
+def saveJpgImage(quality: int, path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    saveJpgImage :: Int -> FilePath -> DynamicImage -> IO ()
+    -- at a quality up to 100
+    """
+    writeFile(path, imageToJpg(quality, img))
+
+
+def saveGifImage(path: str, img: Image[T.Any]) -> Either[str, IO[Unit]] =
+    """
+    saveGifImage :: FilePath -> DynamicImage -> Either String (IO ())
+    """
+    imageToGif(img).__fmap__(writeFile$(path))
+
+
+def saveBmpImage(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    saveBmpImage :: FilePath -> DynamicImage -> IO ()
+    """
+    writeFile(path, imageToBitmap(img))
+
+
+def savePngImage(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    savePngImage :: FilePath -> DynamicImage -> IO ()
+    """
+    writeFile(path, imageToPng(img))
+
+
+def saveRadianceImage(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    saveRadianceImage :: FilePath -> DynamicImage -> IO ()
+    """
+    writeFile(path, imageToRadiance(img))
+
+
+def saveTgaImage(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    saveTgaImage :: FilePath -> DynamicImage -> IO ()
+    """
+    writeFile(path, imageToTga(img))
+
+
+def saveTiffImage(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    saveTiffImage :: FilePath -> DynamicImage -> IO ()
+    """
+    writeFile(path, imageToTiff(img))
+
+
+# GIFs with fewer colors than their images:
+
+
+def encodeColorReducedGifImage(img: Image[PixelRGB8]) -> Either[str, bytes] =
+    """
+    encodeColorReducedGifImage :: Image PixelRGB8 -> Either String ByteString
+    """
+    encodeGifImageWithPalette(*palettize(defaultPaletteOptions, img))
+
+
+def writeColorReducedGifImage(path: str, img: Image[PixelRGB8]) -> Either[str, IO[Unit]] =
+    """
+    writeColorReducedGifImage :: FilePath -> Image PixelRGB8 -> Either String (IO ())
+    """
+    encodeColorReducedGifImage(img).__fmap__(writeFile$(path))
+
+
+def encodeGifAnimation(delay: int, looping: GifLooping, images: Image[PixelRGB8][]) -> Either[str, bytes]:
+    """
+    encodeGifAnimation :: GifDelay -> GifLooping -> [Image PixelRGB8] -> Either String ByteString
+    -- each for delay hundredths of a second
+    """
+    drawn = [palettize(defaultPaletteOptions, img) for img in images]
+    return encodeGifImages(looping, [(palette, delay, indices) for indices, palette in drawn])
+
+
+def writeGifAnimation(
+    path: str, delay: int, looping: GifLooping, images: Image[PixelRGB8][]
+) -> Either[str, IO[Unit]] =
+    """
+    writeGifAnimation :: FilePath -> GifDelay -> GifLooping -> [Image PixelRGB8] -> Either String (IO ())
+    """
+    encodeGifAnimation(delay, looping, images).__fmap__(writeFile$(path))
+
+
+__all__ = [
+    "readImage",
+    "readImageWithMetadata",
+    "decodeImage",
+    "decodeImageWithMetadata",
+    "decodeImageWithPaletteAndMetadata",
+    "pixelMap",
+    "dynamicMap",
+    "dynamicPixelMap",
+    "generateImage",
+    "generateFoldImage",
+    "withImage",
+    "palettedToTrueColor",
+    "convertRGB8",
+    "convertRGB16",
+    "convertRGBA8",
+    "imagePixels",
+    "imageIPixels",
+    "saveBmpImage",
+    "saveJpgImage",
+    "saveGifImage",
+    "savePngImage",
+    "saveTiffImage",
+    "saveRadianceImage",
+    "saveTgaImage",
+    "writeBitmap",
+    "encodeBitmap",
+    "readBitmap",
+    "decodeBitmap",
+    "encodeDynamicBitmap",
+    "writeDynamicBitmap",
+    "readGif",
+    "readGifImages",
+    "decodeGif",
+    "decodeGifImages",
+    "encodeGifImage",
+    "writeGifImage",
+    "encodeGifImageWithPalette",
+    "writeGifImageWithPalette",
+    "encodeColorReducedGifImage",
+    "writeColorReducedGifImage",
+    "encodeGifImages",
+    "writeGifImages",
+    "GifDelay",
+    "GifLooping",
+    "LoopingNever",
+    "LoopingForever",
+    "LoopingRepeat",
+    "encodeGifAnimation",
+    "writeGifAnimation",
+    "readJpeg",
+    "decodeJpeg",
+    "encodeJpeg",
+    "encodeJpegAtQuality",
+    "readPng",
+    "decodePng",
+    "encodePng",
+    "encodePngWithMetadata",
+    "writePng",
+    "encodePalettedPng",
+    "encodeDynamicPng",
+    "writeDynamicPng",
+    "readTGA",
+    "decodeTga",
+    "encodeTga",
+    "writeTga",
+    "readTiff",
+    "decodeTiff",
+    "encodeTiff",
+    "writeTiff",
+    "readHDR",
+    "decodeHDR",
+    "encodeHDR",
+    "writeHDR",
+    "PaletteCreationMethod",
+    "MedianMeanCut",
+    "Uniform",
+    "PaletteOptions",
+    "defaultPaletteOptions",
+    "palettize",
+    "Image",
+    "DynamicImage",
+    "Palette",
+    "pixelAt",
+    "pixels",
+    "imageFrom",
+    "convertImage",
+    "convertPixel",
+    "componentCount",
+    "colorMap",
+    "mixWith",
+    "mixWithAlpha",
+    "pixelOpacity",
+    "readPixel",
+    "writePixel",
+    "Pixel8",
+    "Pixel16",
+    "Pixel32",
+    "PixelF",
+    "PixelYA8",
+    "PixelYA16",
+    "PixelRGB8",
+    "PixelRGB16",
+    "PixelRGBF",
+    "PixelRGBA8",
+    "PixelRGBA16",
+    "PixelYCbCr8",
+    "PixelCMYK8",
+    "PixelCMYK16",
+]

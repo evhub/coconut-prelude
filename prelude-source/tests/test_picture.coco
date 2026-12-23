@@ -1,0 +1,478 @@
+"""
+Tests for Codec.Picture: images, their files, and their metadata.
+"""
+
+import typing as T
+import zlib
+from base64 import b85decode
+from hashlib import md5
+from struct import pack
+
+import pytest
+
+from prelude import do, Either, IO, Just, Left, nothing, pure, Right, operator <>
+from prelude.Codec.Picture import *  # NOQA
+from prelude.Codec.Picture.Bitmap import encodeBitmapWithMetadata
+from prelude.Codec.Picture.ColorQuant import palettizeWithAlpha
+from prelude.Codec.Picture.Gif import (
+    DisposalAny,
+    DisposalRestoreBackground,
+    DisposalRestorePrevious,
+    encodeComplexGifImage,
+    getDelaysGifImages,
+    GifEncode,
+    GifFrame,
+)
+from prelude.Codec.Picture.HDR import encodeRLENewStyleHDR
+from prelude.Codec.Picture.Jpg import (
+    decodeJpegWithMetadata,
+    encodeDirectJpegAtQualityWithMetadata,
+)
+from prelude.Codec.Picture.LZW import lzw_decode, lzw_encode
+from prelude.Codec.Picture.Metadata import (
+    Author,
+    basicMetadata,
+    delete,
+    dotPerInchToDotsPerMeter,
+    dotsPerMeterToDotPerInch,
+    DpiX,
+    DpiY,
+    Gamma,
+    Height,
+    insert,
+    lookup,
+    Metadatas,
+    mkDpiMetadata,
+    SourcePng,
+    Title,
+    Unknown,
+    Width,
+)
+from prelude.Codec.Picture.Metadata import Exif as ExifKey
+from prelude.Codec.Picture.Metadata.Exif import ExifRational, ExifShort, ExifTag
+from prelude.Codec.Picture.Png import decodePngWithMetadata, encodePngWithMetadata
+from prelude.Codec.Picture.Saving import imageToGif, imageToJpg, imageToPng
+from prelude.Codec.Picture.Types import (
+    computeLuma,
+    createMutableImage,
+    dropAlphaLayer,
+    extractComponent,
+    fillImageWith,
+    freezeImage,
+    gammaCorrection,
+    pixelFold,
+    pixelFoldM,
+    pixelFoldMap,
+    pixelMapXY,
+    PixelYCbCrK8,
+    PlaneAlpha,
+    PlaneGreen,
+    readPixel,
+    toneMapping,
+    writePixel,
+    zipPixelComponent3,
+)
+from prelude.Control.Lens import iover, over, sumOf, toListOf
+from prelude.Data.Monoid import Sum
+from prelude.System.IO.Unsafe import unsafePerformIO
+from prelude.tests.helpers import raised
+
+ALL_TYPES: T.Any[] = [
+    Pixel8, Pixel16, Pixel32, PixelF, PixelYA8, PixelYA16, PixelRGB8, PixelRGB16, PixelRGBF,
+    PixelRGBA8, PixelRGBA16, PixelYCbCr8, PixelYCbCrK8, PixelCMYK8, PixelCMYK16,
+]  # fmt: skip
+
+photo = generateImage(
+    (x, y) => PixelRGBA8(x * 12, y * 19, x * y * 3 % 256, 255) if (x - 9) ** 2 + (y - 6) ** 2 > 16
+    else PixelRGBA8(250, 240 - x * 5, 20, 100 + y),
+    20,
+    13,
+)
+
+
+def of_type(tp: T.Any) -> Image[T.Any] = convertImage(tp, photo)
+
+
+def right(found: Either[str, T.Any]) -> T.Any:
+    match found:
+        case Right(x):
+            return x
+        case Left(problem):
+            pytest.fail(problem)
+
+
+def drawn(img: Image[T.Any]) -> str = md5(convertRGBA8(img).imageData).hexdigest()
+
+
+# Images:
+
+
+def test_images():
+    img = generateImage((x, y) => PixelRGB8(x, y, 128), 4, 3)
+    assert (img.imageWidth, img.imageHeight, img.pixelType) == (4, 3, PixelRGB8)
+    assert pixelAt(img, 3, 2) == PixelRGB8(3, 2, 128)
+    assert raised(() => pixelAt(img, 4, 0)) `isinstance` IndexError
+    assert list(pixels(img))[:2] == [PixelRGB8(0, 0, 128), PixelRGB8(1, 0, 128)]
+    assert imageFrom(4, 3, pixels(img)) == img
+    assert pixelMap((def (PixelRGB8(r, g, b)) => PixelRGB8(b, g, r)), img) |> pixelAt$(?, 3, 1) == PixelRGB8(128, 1, 3)
+    assert pixelMapXY((x, y, _) => x * y, img) |> pixels |> list == [0, 0, 0, 0, 0, 1, 2, 3, 0, 2, 4, 6]
+    assert pixelFold((n, x, y, px) => n + x + y + px.b, 0, img) == 12 * 128 + 18 + 12
+    assert pixelFoldM((n, x, _, px) => Just(n + px.r) if x < 4 else nothing, 0, img) == Just(18)
+    assert pixelFoldMap(px => Sum(px.g), img) == Sum(12)
+    assert generateFoldImage((n, x, y) => (n + 1, n), 5, 2, 2) == (9, imageFrom(2, 2, [5, 6, 7, 8]))
+    assert withImage(2, 1, (x, y) => Just(x) if y == 0 else nothing) == Just(imageFrom(2, 1, [0, 1]))
+    assert withImage(2, 2, (x, y) => Just(x) if y == 0 else nothing) == nothing
+    planes = [extractComponent(PlaneGreen(), img)] * 3
+    assert zipPixelComponent3((a, b, c) => a + b * c, *planes) |> pixelAt$(?, 0, 2) == 6
+
+
+def test_conversions():
+    assert convertPixel(Pixel8, PixelRGB8(255, 255, 255)) == 255
+    assert convertPixel(PixelRGB16, PixelRGB8(255, 1, 0)) == PixelRGB16(65535, 257, 0)
+    assert convertPixel(PixelRGBA8, PixelRGB8(1, 2, 3)) == PixelRGBA8(1, 2, 3, 255)
+    assert convertPixel(PixelRGB8, PixelRGBF(1.0, 0.5, 7.0)) == PixelRGB8(255, 127, 255)
+    assert convertPixel(PixelYCbCr8, PixelRGB8(255, 255, 255)) == PixelYCbCr8(255, 128, 128)
+    assert convertPixel(PixelRGB8, PixelCMYK8(255, 0, 0, 0)) == PixelRGB8(0, 255, 255)
+    # from any type to any other, where white stays white
+    white = [convertPixel(tp, PixelRGB8(255, 255, 255)) for tp in ALL_TYPES]
+    assert all(
+        convertPixel(PixelRGB8, convertPixel(tp, px)) == PixelRGB8(255, 255, 255) for px in white for tp in ALL_TYPES
+    )
+    assert dropAlphaLayer(photo) == of_type(PixelRGB8)
+    assert pixelAt(extractComponent(PlaneAlpha(), photo), 9, 6) == 106
+    assert raised(() => extractComponent(PlaneAlpha(), of_type(PixelRGB8))) is not None
+    assert computeLuma(PixelRGB8(100, 100, 100)) == 100
+    assert pixelAt(gammaCorrection(2.0, imageFrom(1, 1, [0.25], like=PixelF)), 0, 0) == 0.5
+    bright = imageFrom(2, 1, [PixelRGBF(4.0, 4.0, 4.0), PixelRGBF(0.0, 0.0, 0.0)])
+    assert abs(pixelAt(toneMapping(1.0, bright), 0, 0).r - 2.5) < 1e-6
+
+
+def test_mixing():
+    average = (_, a, b) => (a + b) // 2
+    assert mixWith(average, PixelRGB8(0, 10, 20), PixelRGB8(10, 20, 40)) == PixelRGB8(5, 15, 30)
+    assert mixWithAlpha(average, max, PixelYA8(0, 10), PixelYA8(10, 20)) == PixelYA8(5, 20)
+    assert colorMap(x => 255 - x, PixelRGB8(0, 5, 255)) == PixelRGB8(255, 250, 0)
+    assert (pixelOpacity(PixelRGBA8(1, 2, 3, 4)), pixelOpacity(PixelRGB8(1, 2, 3))) == (4, 255)
+
+
+def test_lens():
+    img = imageFrom(2, 2, [1, 2, 3, 4])
+    assert toListOf(imagePixels, img) == [1, 2, 3, 4]
+    assert over(imagePixels, (*)$(2), img) == imageFrom(2, 2, [2, 4, 6, 8])
+    assert iover(imageIPixels, (at, px) => px if at == (1, 0) else 0, img) == imageFrom(2, 2, [0, 2, 0, 0])
+    assert sumOf(imagePixels, img) == 10
+
+
+def test_mutable():
+    @do
+    async def painted() -> IO[(Image[T.Any]; Image[T.Any])]:
+        img = await createMutableImage(3, 2, PixelRGB8(1, 1, 1))
+        await writePixel(img, 2, 1, PixelRGB8(9, 8, 7))
+        px = await readPixel(img, 2, 1)
+        before = await freezeImage(img)
+        await fillImageWith(img, px)
+        after = await freezeImage(img)
+        return pure((before, after))
+
+    before, after = unsafePerformIO(painted())
+    assert list(pixels(before)) == [PixelRGB8(1, 1, 1)] * 5 + [PixelRGB8(9, 8, 7)]
+    assert set(pixels(after)) == {PixelRGB8(9, 8, 7)}
+
+
+# Formats:
+
+
+@pytest.mark.parametrize("tp", [Pixel8, Pixel16, PixelYA8, PixelYA16, PixelRGB8, PixelRGB16, PixelRGBA8, PixelRGBA16])
+def test_png(tp):
+    img = of_type(tp)
+    assert decodePng(encodePng(img)) == Right(img) == decodeImage(right(encodeDynamicPng(img)))
+
+
+def test_png_details():
+    assert raised(() => encodePng(of_type(PixelCMYK8))) `isinstance` TypeError
+    palette = imageFrom(3, 1, [PixelRGB8(255, 0, 0), PixelRGB8(0, 255, 0), PixelRGB8(0, 0, 255)])
+    img = imageFrom(3, 2, [0, 1, 2, 2, 1, 0])
+    encoded = right(encodePalettedPng(palette, img))
+    assert pixelMap((def (PixelRGB8(r, g, b)) => (g + 2 * b) // 255), convertRGB8(right(decodePng(encoded)))) == img
+    assert encodePalettedPng(palette, imageFrom(1, 1, [3])) `isinstance` Left
+    assert decodePng(b"what?") `isinstance` Left
+    assert decodePng(encodePng(img)[:-30]) `isinstance` Left
+    # a byte that's wrong somewhere
+    assert decodePng(encodePng(img).replace(b"IDATx", b"IDATy")) `isinstance` Left
+
+
+def test_interlaced_png():
+    # (the pixels are in seven passes, each filling in more of the image)
+    passes = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)]
+    img = generateImage((x, y) => x * 20 + y, 9, 7)
+    rows = [
+        bytes([0, *(pixelAt(img, x, y) for x in range(left, 9, across))])
+        for left, top, across, down in passes
+        for y in range(top, 7, down)
+        if left < 9
+    ]
+    chunks = [
+        (b"IHDR", pack(">IIBBBBB", 9, 7, 8, 0, 0, 0, 1)), (b"IDAT", zlib.compress(b"".join(rows))), (b"IEND", b"")
+    ]
+    contents = b"".join(
+        pack(">I", len(inside)) + kind + inside + pack(">I", zlib.crc32(kind + inside)) for kind, inside in chunks
+    )
+    assert decodePng(b"\x89PNG\r\n\x1a\n" + contents) == Right(img)
+
+
+@pytest.mark.parametrize("tp", [Pixel8, PixelRGB8, PixelRGBA8])
+def test_bitmap_and_tga(tp):
+    img = of_type(tp)
+    assert convertImage(tp, right(decodeBitmap(encodeBitmap(img)))) == img
+    assert decodeBitmap(encodeBitmap(img)) == decodeImage(right(encodeDynamicBitmap(img)))
+    assert decodeTga(encodeTga(img)) == Right(img) == decodeImage(encodeTga(img))
+
+
+def test_compressed_bitmap():
+    palette = b"".join(bytes([i, i, i, 0]) for i in range(4))
+    # two 1s, then 3, 2, 3 (with one byte of padding); the end of a line; move by 1; four 2s; the end
+    runs = bytes([2, 1, 0, 3, 3, 2, 3, 0, 0, 0, 0, 2, 1, 0, 4, 2, 0, 1])
+    head = pack("<IiiHHIIiiII", 40, 5, 2, 1, 8, 1, len(runs), 0, 0, 4, 0)
+    contents = b"BM" + pack("<IHHI", 14 + 40 + 16 + len(runs), 0, 0, 14 + 40 + 16) + head + palette + runs
+    assert convertImage(Pixel8, right(decodeBitmap(contents))) |> pixels |> list == [0, 2, 2, 2, 2, 1, 1, 3, 2, 3]
+
+
+def test_compressed_tga():
+    # three of one color, then two others, upside down
+    runs = bytes([0x82, 1, 2, 3, 0x02, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    found = right(decodeTga(bytes([0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 2, 0, 24, 0]) + runs))
+    assert list(pixels(found)) == [
+        *[PixelRGB8(6, 5, 4), PixelRGB8(9, 8, 7), PixelRGB8(12, 11, 10)], *[PixelRGB8(3, 2, 1)] * 3
+    ]
+
+
+def test_gif():
+    grey = of_type(Pixel8)
+    assert decodeGif(encodeGifImage(grey)).__fmap__(convertImage$(Pixel8)) == Right(grey)
+    few = generateImage((x, y) => PixelRGB8(x // 5 * 60, y // 4 * 60, 9), 20, 13)
+    assert decodeGif(right(encodeColorReducedGifImage(few))) == Right(few)
+    assert decodeGifImages(right(encodeGifAnimation(7, LoopingForever(), [few, few]))) == Right([few, few])
+    assert getDelaysGifImages(right(encodeGifAnimation(7, LoopingNever(), [few, few]))) == Right([7, 7])
+    assert encodeGifImages(LoopingForever(), []) == Left("No image in list")
+    # everything about a file can be damaged
+    contents = right(encodeColorReducedGifImage(few))
+    assert all(decodeGif(contents[:n]) `isinstance` (Left, Right) for n in range(len(contents)))
+
+
+def test_gif_disposal():
+    palette = Just(imageFrom(4, 1, [PixelRGB8(i, i, i) for i in range(4)]))
+
+    def frame(at: int, colors: int[], disposal: T.Any) -> GifFrame =
+        GifFrame(at, 0, nothing, Just(3), 5, disposal, imageFrom(len(colors), 1, colors))
+
+    def shown(disposal: T.Any) -> T.List[T.Any]:
+        frames = [frame(0, [1, 1, 1], DisposalAny()), frame(1, [2, 3], disposal), frame(0, [2, 3, 3], DisposalAny())]
+        spec = GifEncode(3, 1, palette, Just(0), LoopingRepeat(2), frames)
+        found = right(decodeGifImages(right(encodeComplexGifImage(spec))))
+        return [[(px.r, px.a) for px in pixels(convertRGBA8(img))] for img in found]
+
+    first, second = [(1, 255)] * 3, [(1, 255), (2, 255), (1, 255)]
+    assert shown(DisposalAny()) == [first, second, [(2, 255), (2, 255), (1, 255)]]
+    assert shown(DisposalRestorePrevious()) == [first, second, [(2, 255), (1, 255), (1, 255)]]
+    cleared = shown(DisposalRestoreBackground())
+    assert cleared[:2] == [first, second]
+    assert (cleared[2][0], [a for _, a in cleared[2][1:]]) == ((2, 255), [0, 0])
+
+
+@pytest.mark.parametrize(
+    "contents", [b"", b"a", b"ab" * 3000, bytes(range(256)) * 40, zlib.compress(bytes(5000)) * 99]
+)
+def test_lzw(contents):
+    assert lzw_decode(lzw_encode(contents, 8), 8, len(contents)) == contents
+
+
+BASELINE = b85decode(
+    "|JeWF01!$>Nk#wx0RR9200961|JwjV02B@n5)Ta&5)cv>6%-gAG9exu93DL^E+jHZKuk+VKt@GST61DhRc%&9Mr4R(ZFhTtf`Lw8jhBplmUDiA"
+    + "eE-`3Lje^R7akfOJ0T%Ed{ahKe0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0=}F01*fP4FD7a0TBQK5di}c"
+    + "0sq7R761SP000000000000000000971^>hVBM<-r0RsXD0RR9100000000335dZ@O1wj%MAu%#xae@ED02l!P0|5a50000000000000010|W&I|"
+    + "HJ?u5dZ=M00RI60000000000009C30}%ugAtGUM|Jncy0|5X65d#qbKLC@a=}VK4mfY~Ka(9naEw^;6v=m#}vQ^5_vFwFwGBzQNCyRKoirM7T4p"
+    + "t3t7CcG(t4XJP1j?54k=#29tQkxZy(f&K#p=VuIEwCNIwQ$%nkCG~Sfo&hs$V|lsN_4~Fzbx0voZ3Hy`L@5&n0VN0)PM6"
+)
+PROGRESSIVE = b85decode(
+    "|JeWF01!$>Nk#wx0RR9200961|JwjV02B@n5)Ta&5)cv>6%-gAG9exu93DL^E+jHZKuk+VKt@GST61DhRc%&9Mr4R(ZFhTtf`Lw8jhBplmUDiA"
+    + "eE-`3Lje^R7akfOJ0T%Ed{ahKe0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0+R-e0=}H01*fP4FD7a0TBQK5di}c"
+    + "0sq7R761SP000000000000000000651pmYU836zS0|5X4000000000000065009IA|Jncy0|5X65CaeZ00EIzP-+)7;lp@qIN$%o02vSf0s{d6"
+    + "0000000000000000s#XO5&zl%2mt{A0R;lCtus=vU`RRBC;!9%7!d#i0RaF20000000000000010udAc+5iXv0|5a)0gBdc3dy#Pjf#)|!~h!+"
+    + "00II70RR9100000000000RjLK0}>%3|Jncu0RjO5KLKZ@xrz2P)5OL$6k-4c&bMd(!~ho%00RL400000000000000001+S||Jncu0RaF8KLSQi"
+    + "|HJ?q5CH)I0s{a500000000000096IAwf~0|Jncu0RaF3KOrDmEKBYWP>x9CfS3Q;01N{G00IC50000GGco@F|HJ?n5di@K0RR910000000000"
+    + "0096IA^+L{2mu2D0Y4DtLyM9cMlp~t|HJ?q5dZ@L00RI300000000000003IAu(Zb|Jncu0RjO5KM=GM%m(WdVxVImC$jS=n1BDo02~ki0|5X6"
+    + "0{{R300000000000TDqVF=26m|Jncu0RaF3KM-oVH?zQ!g^e*6XYfd5Ye{R_%qlGOfB)G"
+)
+
+
+def test_jpeg_decoding():
+    # both are exactly as libjpeg decodes them
+    assert (
+        [drawn(right(decodeJpeg(contents))) for contents in (BASELINE, PROGRESSIVE)]
+        == ["908995445a5434f94ad597fc90e007c6"] * 2
+    )
+    assert decodeJpeg(BASELINE[:100]) `isinstance` Left
+    assert decodeJpeg(b"\xff\xd8") `isinstance` Left
+
+
+@pytest.mark.parametrize("tp", [Pixel8, PixelYCbCr8, PixelRGB8, PixelCMYK8])
+def test_jpeg(tp):
+    smooth = convertImage(tp, generateImage((x, y) => PixelRGB8(x * 5, y * 8, 100), 33, 21))
+
+    def error(quality: int) -> float:
+        back = right(decodeJpeg(encodeDirectJpegAtQualityWithMetadata(quality, Metadatas(), smooth)))
+        assert (back.imageWidth, back.imageHeight, back.pixelType) == (33, 21, tp)
+        return sum(abs(a - b) for a, b in zip(back.imageData, smooth.imageData)) / len(smooth.imageData)
+
+    assert error(95) < 1.5
+    assert error(95) < error(20) < 12
+    assert (
+        raised(() => encodeDirectJpegAtQualityWithMetadata(50, Metadatas(), of_type(PixelRGBA8)))
+        `isinstance` TypeError
+    )
+
+
+@pytest.mark.parametrize("tp", [tp for tp in ALL_TYPES if tp is not PixelYCbCrK8])
+def test_tiff(tp):
+    img = of_type(tp)
+    assert decodeTiff(encodeTiff(img)) == Right(img) == decodeImage(encodeTiff(img))
+
+
+def test_tiff_decoding():
+    lzw = b85decode(
+        "Nl7XISOEY4fB+ys$Q%>_1cSk$5V%w}6Ay+&AV2_|BnJeGfFm)u#CA0vjz{ED86;o;CWL{YlAr{#T`QPNQ%Tn$_{J!h%jL6~<g@@ego0p{AO#YQ"
+        + "Ls=yozz5t4n@pzw637C@4y{G2(deK8WF#2`ufgmV1@alOP_$F+RTUCp5o57jY&S3gei9FYUH})X;`rvtwA64l1rn`adBk4vH^2eP5)y)B02v^Y"
+        + "D9X&i+VeFPa}Cjv&}8%>AOaQ=6@qF28m(gZnyby`)J+%er){g->i`LeNMZ@T0B|@<;nH(snx?3nf=&N7gU;aqHV{DHQ>*~$_Bx9p7CVtqOFV`h"
+        + "e$SW5)BrD`A?PQt0q*#FeqQv@6i9x3@IF5OpYQwt8YoCYf<Ryd3j@HAObrD=5L_Jw!Vn+;av?5Y0SiM2Br^-cQ0zGm!*L8f3?Lu?3jhEC0{{U4"
+        + "000yK000320{{U4000dD000630{{a60080v000940{{U4000F5000I70{{U400062000pI1ONd5000O8000#M0{{U400093000&N0{{U4000dD"
+        + "000*O1ONd5002(`000~T0{{U400031002D!0{{U40006200000000O82mlBG"
+    )
+    assert drawn(right(decodeTiff(lzw))) == "066a54f24648bac7acaeedbc9df5e566"
+    # a grey image with 4 bits for each pixel, that are 0 for white, compressed with PackBits
+    entries = [
+        *[(256, 4, 1, 5), (257, 4, 1, 2), (258, 3, 1, 4), (259, 3, 1, 32773), (262, 3, 1, 0)],
+        *[(273, 4, 1, 8), (277, 3, 1, 1), (278, 4, 1, 2), (279, 4, 1, 8)],
+    ]
+    packed = bytes([254, 0x12, 2, 0xF0, 0x0F, 0x30, 0, 0])
+    ifd = pack("<H", 9) + b"".join(starmap(pack$("<HHII"), entries)) + bytes(4)
+    found = right(decodeTiff(b"II*\0" + pack("<I", 16) + packed + ifd))
+    assert list(pixels(found)) == [15 * 17 - 17 * n for n in [1, 2, 1, 2, 1, 15, 0, 0, 15, 3]]
+    assert decodeTiff(b"II*\0" + pack("<I", 999)) `isinstance` Left
+
+
+def test_radiance():
+    img = generateImage((x, y) => PixelRGBF(x / 2, y * 4.0, 0.25 if x < 5 else 64.0), 40, 3)
+    assert decodeHDR(encodeHDR(img)) == Right(img) == decodeHDR(encodeRLENewStyleHDR(img))
+    assert len(encodeRLENewStyleHDR(img)) < len(encodeHDR(img))
+    assert decodeImage(encodeHDR(img)) == Right(img)
+    old = b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 1 +X 6\n" + bytes([128, 0, 0, 129, 1, 1, 1, 4, 0, 128, 0, 129])
+    assert right(decodeHDR(old)) |> pixels |> list == [PixelRGBF(1.0, 0.0, 0.0)] * 5 + [PixelRGBF(0.0, 1.0, 0.0)]
+    assert decodeHDR(b"#?RADIANCE\nFORMAT=other\n\n-Y 1 +X 6\n") == Left("Unrecognized Radiance format")
+
+
+# Palettes:
+
+
+def test_palettize():
+    img = of_type(PixelRGB8)
+    indices, palette = palettize(PaletteOptions(MedianMeanCut(), False, 16), img)
+    assert palette.imageWidth <= 16 and max(pixels(indices)) < palette.imageWidth
+    # each pixel has the nearest color
+    colors = list(pixels(palette))
+
+    def distance(p: T.Any, q: T.Any) -> int = sum((a - b) ** 2 for a, b in zip(p, q))
+    assert all(
+        distance(colors[i], px) == min(distance(color, px) for color in colors)
+        for i, px in zip(pixels(indices), pixels(img))
+    )
+    uniform = palettize(PaletteOptions(Uniform(), True, 8), img)[1]
+    assert set(pixels(uniform)) == {PixelRGB8(r, g, b) for r in (0, 128) for g in (0, 128) for b in (0, 128)}
+    # as many colors as there are is enough
+    few = generateImage((x, y) => PixelRGB8(x, 0, y), 5, 5)
+    exact, used = palettize(defaultPaletteOptions, few)
+    assert [list(pixels(used))[i] for i in pixels(exact)] == list(pixels(few))
+    assert palettize(PaletteOptions(MedianMeanCut(), False, 1), few)[1] == imageFrom(1, 1, [PixelRGB8(2, 0, 2)])
+    assert raised(() => palettize(PaletteOptions(MedianMeanCut(), False, 257), few)) `isinstance` ValueError
+
+
+def test_palettize_with_alpha():
+    clear = generateImage((x, y) => PixelRGBA8(x * 50, 0, y, 255 if x else 0), 4, 3)
+    frames = palettizeWithAlpha([(5, clear)], DisposalRestoreBackground())
+    spec = GifEncode(4, 3, nothing, nothing, LoopingForever(), frames)
+    found = right(decodeGif(right(encodeComplexGifImage(spec))))
+    assert [px if px.a else None for px in pixels(found)] == [px if px.a else None for px in pixels(clear)]
+
+
+# Metadata:
+
+
+def test_metadata():
+    metas = insert(Title(), "Sunset", mkDpiMetadata(300))
+    assert (lookup(Title(), metas), lookup(DpiX(), metas), lookup(Author(), metas)) == (
+        Just("Sunset"), Just(300), nothing
+    )
+    assert delete(Title(), metas) == mkDpiMetadata(300)
+    assert Metadatas({Title(): "a"}) <> Metadatas({Title(): "b", Gamma(): 1.0}) == Metadatas(
+        {Title(): "b", Gamma(): 1.0}
+    )
+    assert dotsPerMeterToDotPerInch(dotPerInchToDotsPerMeter(300)) == 300
+    assert lookup(Width(), basicMetadata(SourcePng(), 3, 4)) == Just(3)
+
+
+def test_metadata_in_files():
+    metas = Metadatas({
+        DpiX(): 300,
+        DpiY(): 150,
+        Author(): "me",
+        ExifKey(ExifTag.TagOrientation): ExifShort(6),
+        ExifKey(0x829A): ExifRational(1, 60)
+    })
+    _, in_jpeg = right(decodeJpegWithMetadata(encodeDirectJpegAtQualityWithMetadata(50, metas, of_type(PixelCMYK8))))
+    assert [lookup(key, in_jpeg) for key in metas] == [Just(value) for value in metas.values()]
+    texts = Metadatas({Title(): "Été", Unknown("Mood"): "happy", Gamma(): 0.5})
+    _, in_png = right(decodePngWithMetadata(encodePngWithMetadata(texts, photo)))
+    assert [lookup(key, in_png) for key in (*texts, Height())] == [Just("Été"), Just("happy"), Just(0.5), Just(13)]
+    _, in_bitmap = right(decodeImageWithMetadata(encodeBitmapWithMetadata(mkDpiMetadata(72), of_type(PixelRGB8))))
+    assert lookup(DpiX(), in_bitmap) == Just(72)
+
+
+# Any format:
+
+
+@pytest.mark.parametrize("tp", ALL_TYPES)
+def test_saving(tp, tmp_path):
+    img = of_type(tp)
+    path = str(tmp_path / "img")
+    savers = [saveBmpImage, savePngImage, saveTgaImage, saveTiffImage, saveRadianceImage, saveJpgImage$(90)]
+
+    def saved(saver: T.Any) -> (int; int):
+        unsafePerformIO(saver(path, img))
+        found = right(unsafePerformIO(readImage(path)))
+        return (found.imageWidth, found.imageHeight)
+
+    assert [saved(saver) for saver in savers] == [(20, 13)] * 6
+    assert unsafePerformIO(right(saveGifImage(path, img))) == ()
+    assert right(unsafePerformIO(readGif(path))).imageWidth == 20
+
+
+def test_kept_colors():
+    img = of_type(PixelRGB8)
+    assert decodePng(imageToPng(of_type(PixelRGBF))) == Right(convertImage(PixelRGB8, of_type(PixelRGBF)))
+    assert right(decodeGif(right(imageToGif(img)))).pixelType is PixelRGB8
+    assert right(decodeJpeg(imageToJpg(90, of_type(PixelYA16)))).pixelType is Pixel8
+
+
+def test_reading(tmp_path):
+    path = str(tmp_path / "img")
+    img = of_type(PixelRGB8)
+    assert unsafePerformIO(writePng(path, img)) == ()
+    assert unsafePerformIO(readPng(path)) == unsafePerformIO(readImage(path)) == Right(img)
+    assert right(unsafePerformIO(readImageWithMetadata(path)))[0] == img
+    assert unsafePerformIO(readJpeg(path)) `isinstance` Left
+    match unsafePerformIO(readImage(str(tmp_path / "missing"))):
+        case Left(problem):
+            assert "No such file" in problem
+        case Right(_):
+            pytest.fail("found a file that isn't there")
+    all_problems = str(decodeImage(b"no image"))
+    assert "Cannot load file" in all_problems and "Jpeg " in all_problems and "TGA " in all_problems

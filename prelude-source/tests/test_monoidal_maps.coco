@@ -1,0 +1,93 @@
+"""Tests for Data.Map.Monoidal, Data.IntMap.Monoidal, Data.HashMap.Monoidal, and Data.MemoTrie."""
+
+import prelude.Data.HashMap.Monoidal as H
+import prelude.Data.IntMap.Monoidal as I
+import prelude.Data.Map as Map
+import prelude.Data.Map.Monoidal as M
+from prelude import foldMap, Just, nothing, show, traverse, Left, Right
+from prelude import operator <>
+from prelude.base.classes import mconcat, mempty, \fmap
+from prelude.Data.Map.Monoidal import MonoidalMap
+from prelude.Data.MemoTrie import memo, memo2, memoFix, mup
+from prelude.Data.Monoid import Sum
+
+
+def test_mappend() -> None:
+    m = MonoidalMap({"a": Sum(1), "b": Sum(2)}) <> MonoidalMap({"a": Sum(10), "c": Sum(3)})
+    assert m == MonoidalMap({"a": Sum(11), "b": Sum(2), "c": Sum(3)}) and type(m) is MonoidalMap
+    assert m <> mempty == m == mconcat([m, MonoidalMap()])
+    counts = foldMap(c => M.singleton(c, Sum(1)), "banana")
+    assert counts == {"b": Sum(1), "a": Sum(3), "n": Sum(2)} and type(counts) is MonoidalMap
+    grouped = foldMap(w => M.singleton(len(w), [w]), ["a", "bc", "d"])
+    assert grouped == {1: ["a", "d"], 2: ["bc"]}
+
+
+def test_nested() -> None:
+    sales = [("mon", "tea", 1), ("tue", "tea", 2), ("mon", "tea", 3), ("mon", "cake", 4)]
+    by_day = foldMap((def ((day, what, n),) => MonoidalMap({day: MonoidalMap({what: Sum(n)})})), sales)
+    assert by_day == {"mon": {"tea": Sum(4), "cake": Sum(4)}, "tue": {"tea": Sum(2)}}
+
+
+def test_functions_keep_the_type() -> None:
+    m = M.fromList([(1, "a"), (2, "b"), (3, "c")])
+    kept = [
+        m,
+        M.insert(4, "d", m),
+        M.delete(1, m),
+        M.filter((.>"a"), m),
+        M.map((.+"!"), m),
+        *M.partition((.>"a"), m),
+        M.mapAccum((n, x) => (n + 1, x), 0, m)[1],
+        M.minView(m) |> maybe_snd,
+        M.splitLookup(2, m)[2],
+        *M.splitRoot(m),
+        M.traverseWithKey((_, x) => Just(x), m).x,
+        *M.mapEither(x => Left(x) if x > "a" else Right(x), m),
+        \fmap((.+"!"), m),
+        traverse(Just, m).x,
+        M.unionWith((+), m, m),
+        M.empty,
+    ]
+    assert [type(k) for k in kept] == [MonoidalMap] * len(kept)
+    assert M.minView(m) == Just(("a", {2: "b", 3: "c"})) and M.minView(M.empty) == nothing
+    assert M.splitLookup(2, m) == ({1: "a"}, Just("b"), {3: "c"}) and M.lookup(1, m) == Just("a")
+    assert type(M.getMonoidalMap(m)) is frozendict and M.getMonoidalMap(m) == m
+    # Data.Map's functions still return ordinary maps
+    assert type(Map.insert(4, "d", m)) is frozendict
+    assert show(M.singleton(1, 2)) == "fromList [(1,2)]"
+
+
+maybe_snd = m => m.x[1]
+
+
+def test_other_maps() -> None:
+    assert I.MonoidalIntMap({1: [2]}) <> I.singleton(1, [3]) == {1: [2, 3]}
+    m = H.MonoidalHashMap({"a": [1]})
+    assert H.lookupM("a", m) == [1] and H.lookupM("b", m) == []
+    assert H.modify((. + [2]), "a", m) == {"a": [1, 2]} and H.modify((. + [2]), "b", m) == {"a": [1], "b": [2]}
+    assert H.modifyDef([0], (. + [2]), "b", m) == {"a": [1], "b": [0]} and H.modifyDef([0], (. + [2]), "a", m) == {
+        "a": [1, 2]
+    }
+
+
+def test_memo() -> None:
+    calls: list[object] = []
+
+    def slow(x: int) -> int:
+        calls.append(x)  # NOQA (counting calls)
+        return x * 2
+
+    fast = memo(slow)
+    assert [fast(2), fast(2), fast(3)] == [4, 4, 6] and calls == [2, 3]
+    assert memo2((x, y) => x + y)(1, 2) == 3
+
+    @memoFix
+    def fib(self: int -> int, n: int) -> int = n if n < 2 else self(n - 1) + self(n - 2)
+    assert fib(90) == 2880067194370816120
+
+    def adder(x: int) -> int -> int:
+        calls.append(x)  # NOQA (counting calls)
+        return y => slow(x + y)
+
+    add = mup(memo, adder)
+    assert [add(1)(10), add(1)(10), add(1)(20)] == [22, 22, 42] and calls[2:] == [1, 11, 21]

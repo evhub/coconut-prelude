@@ -1,0 +1,156 @@
+"""
+Codec.Picture.Tga: Targa files.
+
+    encodeTga(img) |> decodeTga == Right(img)
+"""
+
+import typing as T
+from struct import pack, unpack_from
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Unit
+from prelude.Codec.Picture.Internal import decoding, ImageError, interleaved, reordered, take_bytes
+from prelude.Codec.Picture.Metadata import basicMetadata, Metadatas, SourceTGA
+from prelude.Codec.Picture.Types import (
+    Image,
+    IndexedImage,
+    palettedToTrueColor,
+    PalettedImage,
+    Pixel8,
+    PixelRGB8,
+    PixelRGBA8,
+    TrueColorImage,
+)
+from prelude.Data.ByteString import writeFile
+
+# (the kinds of image, to which 8 is added if they're compressed)
+_INDEXED, _TRUE_COLOR, _GREY = 1, 2, 3
+
+
+def _decode(contents: bytes) -> (PalettedImage; Metadatas):
+    id_size, _, kind, _, colors, color_bits, _, _, width, height, bits, description = unpack_from(
+        "<BBBHHBHHHHBB", contents
+    )
+    if width == 0 or height == 0:
+        raise ImageError("Width or height is null")
+    if kind & 7 not in (_INDEXED, _TRUE_COLOR, _GREY):
+        raise ImageError("No data detected in TGA file")
+    each = _bytes_per_pixel(bits)
+    table_size = colors * ((color_bits + 7) // 8)
+    start = 18 + id_size + table_size
+    plain = _expanded(contents[start:], each, width * height) if kind & 8 else contents[start:]
+    img = _flipped(description, _pixels(plain, bits, width, height))
+    metas = basicMetadata(SourceTGA(), width, height)
+    if kind & 7 != _INDEXED:
+        return (TrueColorImage(img), metas)
+    if img.pixelType is not Pixel8:
+        raise ImageError("Bad colorspace for image")
+    return (IndexedImage(img, _pixels(take_bytes(contents, 18 + id_size, table_size), color_bits, colors, 1)), metas)
+
+
+def _bytes_per_pixel(bits: int) -> int:
+    if bits not in (8, 16, 24, 32):
+        raise ImageError(f"Invalid bit depth ({bits})")
+    return bits // 8
+
+
+case def _pixels:
+    """An image from uncompressed pixels. What's missing from the end is black."""
+    type(contents: bytes, bits: int, width: int, height: int) -> Image[T.Any]
+    case(contents, bits, width, height if len(contents) != width * height * _bytes_per_pixel(bits)) =
+        _pixels(contents[:size].ljust(size, b"\0"), bits, width, height) where:
+            size = width * height * _bytes_per_pixel(bits)
+    case(contents, 8, width, height) = Image(width, height, contents, Pixel8)
+    case(contents, 24, width, height) = Image(width, height, reordered(contents, 3, [2, 1, 0]), PixelRGB8)
+    case(contents, 32, width, height) = Image(width, height, reordered(contents, 4, [2, 1, 0, 3]), PixelRGBA8)
+    case(contents, _, width, height):
+        # five bits for each component, of which the largest is 255
+        numbers = [high << 8 | low for low, high in zip(contents[::2], contents[1::2])]
+        planes = [[(n >> shift & 31) * 255 // 31 for n in numbers] for shift in (10, 5, 0)]
+        return Image(width, height, interleaved([*planes, [255] * len(numbers)]), PixelRGBA8)
+
+
+def _expanded(contents: bytes, each: int, size: int) -> bytes:
+    """Up to size pixels, from runs of the same pixel and of different ones."""
+
+    def next_run((at, left)):
+        if left <= 0 or at >= len(contents):
+            return None
+        length = (contents[at] & 127) + 1
+        if contents[at] & 128:
+            return (contents[at + 1 : at + 1 + each] * length, (at + 1 + each, left - length))
+        return (contents[at + 1 : at + 1 + each * length], (at + 1 + each * length, left - length))
+
+    return b"".join(unfold(next_run, (0, size)))
+
+
+def _flipped(description: int, img: Image[T.Any]) -> Image[T.Any]:
+    """Images are from the bottom up, unless bit 5 is set, and from right to left if bit 4 is."""
+    each = len(img.imageData) // (img.imageWidth * img.imageHeight)
+    line = img.imageWidth * each
+    lines = [img.imageData[i : i + line] for i in range(0, len(img.imageData), line)]
+    turned = [reordered(x[::-1], each, range(each)[::-1]) for x in lines] if description & 16 else lines
+    return Image(
+        img.imageWidth, img.imageHeight, b"".join(turned if description & 32 else turned[::-1]), img.pixelType
+    )
+
+
+# The interface:
+
+
+def decodeTga(contents: bytes) -> Either[str, Image[T.Any]] =
+    """
+    decodeTga :: ByteString -> Either String DynamicImage
+    """
+    decodeTgaWithMetadata(contents).__fmap__(.[0])
+
+
+def decodeTgaWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadatas)] =
+    """
+    decodeTgaWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
+    """
+    decodeTgaWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+
+
+def decodeTgaWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+    """
+    decodeTgaWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
+    """
+    decoding(_decode, contents)
+
+
+_KIND_OF: T.Mapping[T.Any, (int; int)] = frozendict({
+    Pixel8: (_GREY, 8),
+    PixelRGB8: (_TRUE_COLOR, 24),
+    PixelRGBA8: (_TRUE_COLOR, 32),
+})
+
+
+def encodeTga(img: Image[T.Any]) -> bytes:
+    """
+    encodeTga :: TgaSaveable px => Image px -> ByteString
+    -- of Pixel8s, PixelRGB8s, or PixelRGBA8s
+    """
+    if img.pixelType not in _KIND_OF:
+        raise TypeError(f"TGA files can't have {img.pixelType.__name__}s (convertImage changes their type)")
+    kind, bits = _KIND_OF[img.pixelType]
+    each = bits // 8
+    contents = img.imageData if each == 1 else reordered(img.imageData, each, [2, 1, 0, 3][:each])
+    # (bit 5 of the last byte says that it's from the top down)
+    return pack("<BBBHHBHHHHBB", 0, 0, kind, 0, 0, 0, 0, 0, img.imageWidth, img.imageHeight, bits, 32) + contents
+
+
+def writeTga(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    writeTga :: TgaSaveable pixel => FilePath -> Image pixel -> IO ()
+    """
+    writeFile(path, encodeTga(img))
+
+
+__all__ = [
+    "decodeTga",
+    "decodeTgaWithMetadata",
+    "decodeTgaWithPaletteAndMetadata",
+    "encodeTga",
+    "writeTga",
+]

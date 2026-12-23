@@ -1,0 +1,140 @@
+"""
+FRP.Yampa.Task: things that go on for a while, one after the other, in do notation.
+
+    @do
+    async def blinking() -> Task[T.Any, str, T.Any]:
+        await sleepT(1, "on")
+        await sleepT(0.5, "off")
+        return blinking()
+
+    runTask_(blinking())    # the signal function
+"""
+
+import typing as T
+
+from prelude import either, Either, Just, Left, Maybe, nothing, Right
+from prelude.base.classes import Monadic
+from prelude.Control.Arrow import fanout, first
+from prelude.Control.Category import andThen
+from prelude.FRP.Yampa.Basic import constant
+from prelude.FRP.Yampa.Event import lMerge, MaybeEvent
+from prelude.FRP.Yampa.EventS import after, edgeBy, never, snap
+from prelude.FRP.Yampa.InternalCore import AnySF, SF
+from prelude.FRP.Yampa.Switches import switch
+
+
+data Task[A, B, C](unTask: (C -> SF[A, T.Any]) -> SF[A, T.Any]) from Monadic[C]:
+    """
+    newtype Task a b c
+    -- a signal function from a to b that ends with a c, and a Monad: what's
+    --  after it starts then
+    """
+    @staticmethod
+    def __pure__[X](x: X) -> Task[T.Any, T.Any, X] = Task(k => k(x))
+
+    def __fmap__[X](self, func: C -> X) -> Task[A, B, X] = Task(k => self.unTask(x => k(func(x))))
+
+    def __bind__[X](self, func: C -> Task[A, B, X]) -> Task[A, B, X] =
+        Task(k => self.unTask(x => func(x).unTask(k)))
+
+
+def mkTask[A, B, C](sf: AnySF[A, (B; MaybeEvent[C])]) -> Task[A, B, C] =
+    """
+    mkTask :: SF a (b, Event c) -> Task a b c
+    -- goes on until the event
+    """
+    Task(k => switch(sf `andThen` first(Left), k))
+
+
+def runTask[A, B, C](task: Task[A, B, C]) -> SF[A, Either[B, C]] =
+    """
+    runTask :: Task a b c -> SF a (Either b c)
+    -- gives Left while it goes on, and Right with its result from then on
+    """
+    task.unTask(x => constant(Right(x)))
+
+
+def _still_going(_: T.Any) -> T.Any:
+    raise ValueError("runTask_: Task terminated!")
+
+
+def runTask_[A, B](task: Task[A, B, T.Any]) -> SF[A, B] =
+    """
+    runTask_ :: Task a b c -> SF a b
+    -- one that never ends
+    """
+    runTask(task) `andThen` either$(ident, _still_going)
+
+
+def taskToSF[A, B, C](task: Task[A, B, C]) -> SF[A, (B; MaybeEvent[C])] =
+    """
+    taskToSF :: Task a b c -> SF a (b, Event c)
+    -- its output, with an event when it ends (its output from then on is its
+    --  last one)
+    """
+    runTask(task) `andThen` fanout(SF(_last_left$(None, 0)), edgeBy(_ending, Left(())))
+
+
+def _last_left(last: T.Any, _: float, e: Either[T.Any, T.Any]) -> T.Any:
+    y = e.x if e `isinstance` Left else last
+    return (y, _last_left$(y))
+
+
+def _ending(before: Either[T.Any, T.Any], now: Either[T.Any, T.Any]) -> Maybe[T.Any] =
+    Just(now.x) if before `isinstance` Left and now `isinstance` Right else nothing
+
+
+def constT[B](y: B) -> Task[T.Any, B, T.Any] =
+    """
+    constT :: b -> Task a b c
+    -- never ends
+    """
+    mkTask(fanout(constant(y), never))
+
+
+def sleepT[B](wait: float, y: B) -> Task[T.Any, B, (;)] =
+    """
+    sleepT :: Time -> b -> Task a b ()
+    -- y, for that long
+    """
+    mkTask(fanout(constant(y), after(wait, ())))
+
+
+#: snapT :: Task a b a
+#: -- the input as it is now
+snapT: Task[T.Any, T.Any, T.Any] = mkTask(fanout(constant(None), snap))
+
+
+def timeOut[A, B, C](task: Task[A, B, C], wait: float) -> Task[A, B, Maybe[C]] =
+    """
+    timeOut :: Task a b c -> Time -> Task a b (Maybe c)
+    -- Nothing if it hasn't ended by then
+    """
+    _until_either(task, after(wait, ()), Just, const(nothing))
+
+
+def abortWhen[A, B, C, D](task: Task[A, B, C], events: AnySF[A, MaybeEvent[D]]) -> Task[A, B, Either[C, D]] =
+    """
+    abortWhen :: Task a b c -> SF a (Event d) -> Task a b (Either c d)
+    """
+    _until_either(task, events, Left, Right)
+
+
+def _until_either(task: T.Any, events: T.Any, ended: T.Any, stopped: T.Any) -> Task[T.Any, T.Any, T.Any] =
+    mkTask(fanout(taskToSF(task), events) `andThen` (
+        def (((y, end), event_)) => (y, end.__fmap__(ended) `lMerge` event_.__fmap__(stopped))
+    ))
+
+
+__all__ = [
+    "Task",
+    "mkTask",
+    "runTask",
+    "runTask_",
+    "taskToSF",
+    "constT",
+    "sleepT",
+    "snapT",
+    "timeOut",
+    "abortWhen",
+]

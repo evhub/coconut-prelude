@@ -1,0 +1,263 @@
+"""
+FRP.Yampa.Event: things that happen, at one moment.
+
+An Event(x) is there only when it happens, and NoEvent() is there the rest of
+the time. MaybeEvent is the type of both (Haskell's is called Event too).
+"""
+
+import typing as T
+
+from prelude import maybe, Maybe
+from prelude.base.classes import Monadic
+from prelude.util import deriving
+
+
+union MaybeEvent[A] from Monadic[A]:
+    """
+    data Event a = NoEvent | Event a
+    -- like Maybe: a Functor, a Monad, and an Alternative
+    """
+    data NoEvent()
+    data Event(x: A)
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> MaybeEvent[B]
+            case(Event(x), func) = Event(func(x))
+            case(e, _) = e
+
+        @staticmethod
+        def __pure__[B](x: B) -> MaybeEvent[B] = Event(x)
+
+        case def __ap__:
+            type(self, other: MaybeEvent[T.Any]) -> MaybeEvent[T.Any]
+            case(Event(func), other) = other.__fmap__(func)
+            case(e, _) = e
+
+        case def __bind__[B]:
+            type(self, func: A -> MaybeEvent[B]) -> MaybeEvent[B]
+            case(Event(x), func) = func(x)
+            case(e, _) = e
+
+        @staticmethod
+        def __fail__(_: str) -> MaybeEvent[T.Any] = NoEvent()
+
+        @staticmethod
+        def __empty__() -> MaybeEvent[T.Any] = NoEvent()
+
+        case def __alt__[B]:
+            type(self, other: MaybeEvent[B]) -> MaybeEvent[A | B]
+            case(NoEvent(), other) = other
+            case(e, _) = e
+
+
+deriving("Ord", "Read")(MaybeEvent)
+
+#: noEvent :: Event a
+noEvent: MaybeEvent[T.Any] = NoEvent()
+
+
+def noEventFst[A, B](pair: (MaybeEvent[A]; B)) -> (MaybeEvent[T.Any]; B) =
+    """
+    noEventFst :: (Event a, b) -> (Event c, b)
+    """
+    (noEvent, pair[1])
+
+
+def noEventSnd[A, B](pair: (A; MaybeEvent[B])) -> (A; MaybeEvent[T.Any]) =
+    """
+    noEventSnd :: (a, Event b) -> (a, Event c)
+    """
+    (pair[0], noEvent)
+
+
+case def event[A, B]:
+    """
+    event :: a -> (b -> a) -> Event b -> a
+    -- like maybe
+    """
+    type(default: A, func: B -> A, e: MaybeEvent[B]) -> A
+    case(_, func, Event(x)) = func(x)
+    case(default, _, NoEvent()) = default
+
+
+case def fromEvent[A]:
+    """
+    fromEvent :: Event a -> a
+    """
+    type(e: MaybeEvent[A]) -> A
+    case(Event(x)) = x
+    case(NoEvent()):
+        raise ValueError("fromEvent: Not an event.")
+
+
+def isEvent(e: MaybeEvent[T.Any]) -> bool =
+    """
+    isEvent :: Event a -> Bool
+    """
+    e `isinstance` Event
+
+
+def isNoEvent(e: MaybeEvent[T.Any]) -> bool =
+    """
+    isNoEvent :: Event a -> Bool
+    """
+    not isEvent(e)
+
+
+def tag[B](e: MaybeEvent[T.Any], x: B) -> MaybeEvent[B] =
+    """
+    tag :: Event a -> b -> Event b
+    -- with x in it instead
+    """
+    e.__fmap__(const(x))
+
+
+def tagWith[B](x: B, e: MaybeEvent[T.Any]) -> MaybeEvent[B] =
+    """
+    tagWith :: b -> Event a -> Event b
+    """
+    tag(e, x)
+
+
+def attach[A, B](e: MaybeEvent[A], y: B) -> MaybeEvent[(A; B)] =
+    """
+    attach :: Event a -> b -> Event (a, b)
+    """
+    e.__fmap__(x => (x, y))
+
+
+def lMerge[A, B](e1: MaybeEvent[A], e2: MaybeEvent[B]) -> MaybeEvent[A | B] =
+    """
+    lMerge :: Event a -> Event a -> Event a
+    -- the left one, if both happen
+    """
+    e1.__alt__(e2)
+
+
+def rMerge[A, B](e1: MaybeEvent[A], e2: MaybeEvent[B]) -> MaybeEvent[A | B] =
+    """
+    rMerge :: Event a -> Event a -> Event a
+    """
+    e2.__alt__(e1)
+
+
+def merge[A](e1: MaybeEvent[A], e2: MaybeEvent[A]) -> MaybeEvent[A]:
+    """
+    merge :: Event a -> Event a -> Event a
+    -- which can't both happen
+    """
+
+    def both(_: A, _y: A) -> A:
+        raise ValueError("merge: Simultaneous event occurrence.")
+
+    return mergeBy(both, e1, e2)
+
+
+def mergeBy[A](resolve: (A, A) -> A, e1: MaybeEvent[A], e2: MaybeEvent[A]) -> MaybeEvent[A] =
+    """
+    mergeBy :: (a -> a -> a) -> Event a -> Event a -> Event a
+    """
+    mapMerge(ident, ident, resolve, e1, e2)
+
+
+case def mapMerge[A, B, C]:
+    """
+    mapMerge :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
+    -- a function for each way that they can happen
+    """
+    type(left: A -> C, right: B -> C, both: (A, B) -> C, e1: MaybeEvent[A], e2: MaybeEvent[B]) -> MaybeEvent[C]
+    case(_, _, both, Event(x), Event(y)) = Event(both(x, y))
+    case(left, _, _, Event(x), NoEvent()) = Event(left(x))
+    case(_, right, _, NoEvent(), Event(y)) = Event(right(y))
+    case(_, _, _, NoEvent(), NoEvent()) = noEvent
+
+
+def mergeEvents[A](es: MaybeEvent[A]$[]) -> MaybeEvent[A] =
+    """
+    mergeEvents :: [Event a] -> Event a
+    -- the first one that happens
+    """
+    next(filter(isEvent, es), noEvent)
+
+
+def catEvents[A](es: MaybeEvent[A]$[]) -> MaybeEvent[T.List[A]] =
+    """
+    catEvents :: [Event a] -> Event [a]
+    """
+    Event(happening) if happening else noEvent where:
+        happening = [fromEvent(e) for e in es if isEvent(e)]
+
+
+def joinE[A, B](e1: MaybeEvent[A], e2: MaybeEvent[B]) -> MaybeEvent[(A; B)] =
+    """
+    joinE :: Event a -> Event b -> Event (a, b)
+    -- when both happen
+    """
+    e1.__bind__(x => e2.__fmap__(y => (x, y)))
+
+
+def splitE[A, B](e: MaybeEvent[(A; B)]) -> (MaybeEvent[A]; MaybeEvent[B]) =
+    """
+    splitE :: Event (a, b) -> (Event a, Event b)
+    """
+    (e.__fmap__(p => p[0]), e.__fmap__(p => p[1]))
+
+
+def filterE[A](pred: A -> bool, e: MaybeEvent[A]) -> MaybeEvent[A] =
+    """
+    filterE :: (a -> Bool) -> Event a -> Event a
+    """
+    e.__bind__(x => e if pred(x) else noEvent)
+
+
+def mapFilterE[A, B](func: A -> Maybe[B], e: MaybeEvent[A]) -> MaybeEvent[B] =
+    """
+    mapFilterE :: (a -> Maybe b) -> Event a -> Event b
+    """
+    e.__bind__(x => maybeToEvent(func(x)))
+
+
+def gate[A](e: MaybeEvent[A], open_: bool) -> MaybeEvent[A] =
+    """
+    gate :: Event a -> Bool -> Event a
+    -- only while the gate is open
+    """
+    e if open_ else noEvent
+
+
+def maybeToEvent[A](m: Maybe[A]) -> MaybeEvent[A] =
+    """
+    maybeToEvent :: Maybe a -> Event a
+    """
+    maybe(noEvent, x => Event(x), m)
+
+
+__all__ = [
+    "MaybeEvent",
+    "NoEvent",
+    "Event",
+    "noEvent",
+    "noEventFst",
+    "noEventSnd",
+    "event",
+    "fromEvent",
+    "isEvent",
+    "isNoEvent",
+    "tag",
+    "tagWith",
+    "attach",
+    "lMerge",
+    "rMerge",
+    "merge",
+    "mergeBy",
+    "mapMerge",
+    "mergeEvents",
+    "catEvents",
+    "joinE",
+    "splitE",
+    "filterE",
+    "mapFilterE",
+    "gate",
+    "maybeToEvent",
+]

@@ -1,0 +1,40 @@
+"""FRP.Yampa.Conditional: signal functions that only sometimes run."""
+
+import typing as T
+
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, SF, Step
+
+
+def provided[A, B](pred: A -> bool, yes: AnySF[A, B], no: AnySF[A, B]) -> SF[A, B] =
+    """
+    provided :: (a -> Bool) -> SF a b -> SF a b -> SF a b
+    -- one while pred is True of the input, and the other while it isn't,
+    --  which start afresh each time
+    """
+    SF(_provided$(pred, yes, no, None, 0))
+
+
+def _provided(pred: T.Any -> bool, yes: T.Any, no: T.Any, running: T.Any, dt: float, x: T.Any) -> T.Any:
+    holds = bool(pred(x))
+    (y, step) = (
+        running[1](dt, x) if running is not None and running[0] is holds else asSF(yes if holds else no).sfTF(x)
+    )
+    return (y, _provided$(pred, yes, no, (holds, step)))
+
+
+def pause[A, B](y: B, paused: AnySF[A, bool], sf: AnySF[A, B]) -> SF[A, B] =
+    """
+    pause :: b -> SF a Bool -> SF a b -> SF a b
+    -- sf, which stops (with its last output, or y if it hasn't started)
+    --  while paused gives True
+    """
+    SF(_paused$(y, (_, x) => asSF(paused).sfTF(x), (_, x) => asSF(sf).sfTF(x), 0))
+
+
+def _paused(last: T.Any, paused: Step, step: Step, dt: float, x: T.Any) -> T.Any:
+    is_paused, paused_after = paused(dt, x)
+    (y, after) = (last, step) if is_paused else step(dt, x)
+    return (y, _paused$(y, paused_after, after))
+
+
+__all__ = ["provided", "pause"]

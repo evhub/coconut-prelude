@@ -1,0 +1,38 @@
+"""FRP.Yampa.Scan: signal functions with a state."""
+
+import typing as T
+
+from prelude import maybe, Maybe
+from prelude.FRP.Yampa.InternalCore import SF
+
+
+def sscan[A, B](func: (B, A) -> B, initial: B) -> SF[A, B] =
+    """
+    sscan :: (b -> a -> b) -> b -> SF a b
+    -- every state, from the one after the first input
+    """
+    stateful((state, x) => (after := func(state, x), after), initial)
+
+
+def sscanPrim[A, B, C](func: (C, A) -> Maybe[(C; B)], state: C, output: B) -> SF[A, B] =
+    """
+    sscanPrim :: (c -> a -> Maybe (c, b)) -> c -> b -> SF a b
+    -- from a function to the next state and output, or to Nothing if they
+    --  stay the same
+    """
+    stateful((last, x) => (after := maybe(last, ident, func(last[0], x)), after[1]), (state, output))
+
+
+def stateful[A, B, S](func: (S, A) -> (S; B), initial: S) -> SF[A, B] =
+    """
+    -- from a function to the next state and the output
+    """
+    SF(_stateful$(func, initial, 0))
+
+
+def _stateful(func: (T.Any, T.Any) -> (T.Any; T.Any), state: T.Any, _: float, x: T.Any) -> T.Any:
+    after, y = func(state, x)
+    return (y, _stateful$(func, after))
+
+
+__all__ = ["sscan", "sscanPrim", "stateful"]

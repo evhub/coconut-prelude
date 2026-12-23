@@ -1,0 +1,268 @@
+"""
+FRP.Yampa.Switches: changing from one signal function to another.
+
+switch runs a signal function until its event happens, and then the one that
+it makes from what's in the event, starting with the same input:
+
+    # falls until it hits the ground, and then bounces up again
+    def bouncing(height, speed) =
+        switch(falling(height, speed) &&& hits, ((h, v)) => bouncing(0, -0.8 * v))
+
+The names say what's different: a function that starts with d is delayed (its
+output at the moment of the event is still the old one's), r is recurring
+(new signal functions come in with the input), k gets the old signal function
+too, as it was then, and p is for a whole collection of them, which can each
+get the same input (B, for broadcast), an element of a list (Z, for zip), or
+what a function gives them.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.FRP.Yampa.Basic import changingFirstInput
+from prelude.FRP.Yampa.Event import Event, MaybeEvent, noEventSnd
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, frozen, SF, Step
+
+
+def switch[A, B, C](sf: AnySF[A, (B; MaybeEvent[C])], func: C -> AnySF[A, B]) -> SF[A, B] =
+    """
+    switch :: SF a (b, Event c) -> (c -> SF a b) -> SF a b
+    -- sf until its event, and then func's
+    """
+    SF(_switching$(False, _starting(sf), func, 0))
+
+
+def dSwitch[A, B, C](sf: AnySF[A, (B; MaybeEvent[C])], func: C -> AnySF[A, B]) -> SF[A, B] =
+    """
+    dSwitch :: SF a (b, Event c) -> (c -> SF a b) -> SF a b
+    -- switch, whose output at the event is still sf's
+    """
+    SF(_switching$(True, _starting(sf), func, 0))
+
+
+def _starting(sf: T.Any) -> Step =
+    """Starting a signal function, as a step."""
+    (_, x) => asSF(sf).sfTF(x)
+
+
+def _switching(delayed: bool, step: Step, func: T.Any -> T.Any, dt: float, x: T.Any) -> T.Any:
+    (y, happened), after = step(dt, x)
+    if not happened `isinstance` Event:
+        return (y, _switching$(delayed, after, func))
+    started = asSF(func(happened.x)).sfTF(x)
+    return (y, started[1]) if delayed else started
+
+
+def _first(sf: T.Any) -> T.Any = asSF(sf).__first__()
+
+
+def rSwitch[A, B](sf: AnySF[A, B]) -> SF[(A; MaybeEvent[SF[A, B]]), B] =
+    """
+    rSwitch :: SF a b -> SF (a, Event (SF a b)) b
+    -- a signal function that can be replaced by one from an event
+    """
+    switch(_first(sf), new => changingFirstInput(noEventSnd, rSwitch(new)))
+
+
+def drSwitch[A, B](sf: AnySF[A, B]) -> SF[(A; MaybeEvent[SF[A, B]]), B] =
+    """
+    drSwitch :: SF a b -> SF (a, Event (SF a b)) b
+    """
+    dSwitch(_first(sf), new => changingFirstInput(noEventSnd, drSwitch(new)))
+
+
+def kSwitch[A, B, C](
+    sf: AnySF[A, B], events: AnySF[(A; B), MaybeEvent[C]], func: (SF[A, B], C) -> SF[A, B]
+) -> SF[A, B] =
+    """
+    kSwitch :: SF a b -> SF (a, b) (Event c) -> (SF a b -> c -> SF a b) -> SF a b
+    -- events sees sf's input and output, and func gets sf as it is by then,
+    --  to go on with
+    """
+    SF(_continuing$(False, _starting(sf), _starting(events), func, 0))
+
+
+def dkSwitch[A, B, C](
+    sf: AnySF[A, B], events: AnySF[(A; B), MaybeEvent[C]], func: (SF[A, B], C) -> SF[A, B]
+) -> SF[A, B] =
+    """
+    dkSwitch :: SF a b -> SF (a, b) (Event c) -> (SF a b -> c -> SF a b) -> SF a b
+    """
+    SF(_continuing$(True, _starting(sf), _starting(events), func, 0))
+
+
+def _continuing(
+    delayed: bool, step: Step, events: Step, func: (T.Any, T.Any) -> T.Any, dt: float, x: T.Any
+) -> T.Any:
+    y, after = step(dt, x)
+    happened, events_after = events(dt, (x, y))
+    if not happened `isinstance` Event:
+        return (y, _continuing$(delayed, after, events_after, func))
+    started = asSF(func(frozen(step, dt), happened.x)).sfTF(x)
+    return (y, started[1]) if delayed else started
+
+
+# many at once:
+
+
+def _broadcast(x: T.Any, sfs: T.Any) -> T.Any = \fmap(sf => (x, sf), sfs)
+
+
+def _zipped(xs: T.Any, sfs: T.Any) -> T.Any:
+    if len(xs) < len(sfs):
+        raise ValueError(f"Input list too short: {len(sfs)} signal functions, but {len(xs)} inputs.")
+    return list(zip(xs, sfs))
+
+
+def _run_all(route: (T.Any, T.Any) -> T.Any, steps: T.Any, dt: float, x: T.Any) -> (T.Any; T.Any):
+    """The outputs, and the next steps, of a collection of steps, each with the input that route gives it."""
+    results = \fmap((def ((y, step),) => step(dt, y)), route(x, steps))
+    return (\fmap(.[0], results), \fmap(.[1], results))
+
+
+def par(route: (T.Any, T.Any) -> T.Any, sfs: T.Any) -> SF[T.Any, T.Any] =
+    """
+    par :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c) -> SF a (col c)
+    -- all of the signal functions in a collection, where route puts an input
+    --  beside each one
+    """
+    SF(_all_of$(route, \fmap(_starting, sfs), 0))
+
+
+def _all_of(route: (T.Any, T.Any) -> T.Any, steps: T.Any, dt: float, x: T.Any) -> T.Any:
+    ys, after = _run_all(route, steps, dt, x)
+    return (ys, _all_of$(route, after))
+
+
+def pSwitch(
+    route: (T.Any, T.Any) -> T.Any, sfs: T.Any, events: AnySF[T.Any, T.Any], func: (T.Any, T.Any) -> SF[T.Any, T.Any]
+) -> SF[T.Any, T.Any] =
+    """
+    pSwitch
+        :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c) -> SF (a, col c) (Event d)
+        -> (col (SF b c) -> d -> SF a (col c)) -> SF a (col c)
+    -- par, until an event. func gets the signal functions as they are by
+    --  then, so it can add some, or take some out
+    """
+    SF(_all_until$(False, route, \fmap(_starting, sfs), _starting(events), func, 0))
+
+
+def dpSwitch(
+    route: (T.Any, T.Any) -> T.Any, sfs: T.Any, events: AnySF[T.Any, T.Any], func: (T.Any, T.Any) -> SF[T.Any, T.Any]
+) -> SF[T.Any, T.Any] =
+    """
+    dpSwitch
+        :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c) -> SF (a, col c) (Event d)
+        -> (col (SF b c) -> d -> SF a (col c)) -> SF a (col c)
+    """
+    SF(_all_until$(True, route, \fmap(_starting, sfs), _starting(events), func, 0))
+
+
+def _all_until(
+    delayed: bool,
+    route: (T.Any, T.Any) -> T.Any,
+    steps: T.Any,
+    events: Step,
+    func: (T.Any, T.Any) -> T.Any,
+    dt: float,
+    x: T.Any,
+) -> T.Any:
+    ys, after = _run_all(route, steps, dt, x)
+    happened, events_after = events(dt, (x, ys))
+    if not happened `isinstance` Event:
+        return (ys, _all_until$(delayed, route, after, events_after, func))
+    started = asSF(func(\fmap(frozen$(?, dt), steps), happened.x)).sfTF(x)
+    return (ys, started[1]) if delayed else started
+
+
+def rpSwitch(route: (T.Any, T.Any) -> T.Any, sfs: T.Any) -> SF[T.Any, T.Any] =
+    """
+    rpSwitch
+        :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c)
+        -> SF (a, Event (col (SF b c) -> col (SF b c))) (col c)
+    -- par, where the input can have an event with a function that changes
+    --  the collection
+    """
+    pSwitch(((pair, now) => route(pair[0], now)), sfs, _changes, (now, change) =>
+        changingFirstInput(noEventSnd, rpSwitch(route, change(now))))
+
+
+def drpSwitch(route: (T.Any, T.Any) -> T.Any, sfs: T.Any) -> SF[T.Any, T.Any] =
+    """
+    drpSwitch
+        :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c)
+        -> SF (a, Event (col (SF b c) -> col (SF b c))) (col c)
+    """
+    dpSwitch(((pair, now) => route(pair[0], now)), sfs, _changes, (now, change) =>
+        changingFirstInput(noEventSnd, drpSwitch(route, change(now))))
+
+
+# (the event in the input, from the input and the output)
+_changes: SF[T.Any, T.Any] = SF.__arr__(pair => pair[0][1])
+
+
+#: parB :: Functor col => col (SF a b) -> SF a (col b)
+#: -- all of them, with the same input
+parB: T.Any -> SF[T.Any, T.Any] = par$(_broadcast)
+
+#: pSwitchB :: Functor col => col (SF a b) -> SF (a, col b) (Event c) -> (col (SF a b) -> c -> SF a (col b)) -> SF a (col b)
+pSwitchB = pSwitch$(_broadcast)
+
+#: dpSwitchB :: Functor col => col (SF a b) -> SF (a, col b) (Event c) -> (col (SF a b) -> c -> SF a (col b)) -> SF a (col b)
+dpSwitchB = dpSwitch$(_broadcast)
+
+#: rpSwitchB :: Functor col => col (SF a b) -> SF (a, Event (col (SF a b) -> col (SF a b))) (col b)
+rpSwitchB = rpSwitch$(_broadcast)
+
+#: drpSwitchB :: Functor col => col (SF a b) -> SF (a, Event (col (SF a b) -> col (SF a b))) (col b)
+drpSwitchB = drpSwitch$(_broadcast)
+
+#: parZ :: [SF a b] -> SF [a] [b]
+#: -- each with its own input
+parZ: T.Any -> SF[T.Any, T.Any] = par$(_zipped)
+
+#: pSwitchZ :: [SF a b] -> SF ([a], [b]) (Event c) -> ([SF a b] -> c -> SF [a] [b]) -> SF [a] [b]
+pSwitchZ = pSwitch$(_zipped)
+
+#: dpSwitchZ :: [SF a b] -> SF ([a], [b]) (Event c) -> ([SF a b] -> c -> SF [a] [b]) -> SF [a] [b]
+dpSwitchZ = dpSwitch$(_zipped)
+
+#: rpSwitchZ :: [SF a b] -> SF ([a], Event ([SF a b] -> [SF a b])) [b]
+rpSwitchZ = rpSwitch$(_zipped)
+
+#: drpSwitchZ :: [SF a b] -> SF ([a], Event ([SF a b] -> [SF a b])) [b]
+drpSwitchZ = drpSwitch$(_zipped)
+
+
+def parC[A, B](sf: AnySF[A, B]) -> SF[A[], T.List[B]] =
+    """
+    parC :: SF a b -> SF [a] [b]
+    -- a copy of sf for each element of the first input
+    """
+    SF(xs => parZ([sf] * len(xs)).sfTF(xs))
+
+
+__all__ = [
+    "switch",
+    "dSwitch",
+    "rSwitch",
+    "drSwitch",
+    "kSwitch",
+    "dkSwitch",
+    "par",
+    "pSwitch",
+    "dpSwitch",
+    "rpSwitch",
+    "drpSwitch",
+    "parB",
+    "pSwitchB",
+    "dpSwitchB",
+    "rpSwitchB",
+    "drpSwitchB",
+    "parZ",
+    "pSwitchZ",
+    "dpSwitchZ",
+    "rpSwitchZ",
+    "drpSwitchZ",
+    "parC",
+]

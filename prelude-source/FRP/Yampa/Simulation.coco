@@ -1,0 +1,187 @@
+"""
+FRP.Yampa.Simulation: running signal functions, for real or for a test.
+
+    list(embed(integral, deltaEncode(0.5, [1, 1, 2, 2]))) == [0, 0.5, 1.0, 2.0]
+"""
+
+import typing as T
+from itertools import repeat as _repeat
+
+from prelude import bind, IO, Just, Maybe, nothing, pure, Unit
+from prelude.base.do_notation import do
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, frozen, Lazy, lazily, SF, Step
+
+type _Samples[A] = (A; (float; Maybe[A])$[])
+
+
+def reactimate[A, B](
+    init: IO[A], sense: bool -> IO[(float; Maybe[A])], actuate: (bool, B) -> IO[bool], sf: SF[A, B]
+) -> IO[Unit] =
+    """
+    reactimate :: Monad m => m a -> (Bool -> m (DTime, Maybe a)) -> (Bool -> b -> m Bool) -> SF a b -> m ()
+    -- runs a signal function, in any monad: init gives the first input, and
+    --  sense the time since the last one with the next one (or Nothing if
+    --  it's the same). actuate does something with each output (and with
+    --  whether it could have changed), and gives True to stop
+    """
+    bind(init, x => _react_with(sense, actuate, asSF(sf).sfTF(x), x))
+
+
+def _react_with(sense: T.Any, actuate: T.Any, output: T.Any, x: T.Any) -> T.Any:
+    y, step = output
+
+    def go_on(sensed: T.Any) -> T.Any:
+        dt, given = sensed
+        new = fromMaybe(x, given)
+        return _react_with(sense, actuate, step(dt, new), new)
+
+    return actuate(True, y) `bind` (done => pure(()) if done else sense(False) `bind` go_on)
+
+
+data ReactHandle[A, B](ref: IORef[T.Any], actuate: T.Any):
+    """
+    newtype ReactHandle a b
+    -- a signal function that's running, for when something else has the loop
+    """
+
+
+@do
+async def reactInit[A, B](
+    init: IO[A], actuate: (ReactHandle[A, B], bool, B) -> IO[bool], sf: SF[A, B]
+) -> IO[ReactHandle[A, B]]:
+    """
+    reactInit :: IO a -> (ReactHandle a b -> Bool -> b -> IO Bool) -> SF a b -> IO (ReactHandle a b)
+    """
+    x = await init
+    y, step = asSF(sf).sfTF(x)
+    handle = ReactHandle(await newIORef((step, x)), actuate)
+    await actuate(handle, True, y)
+    return pure(handle)
+
+
+@do
+async def react[A, B](handle: ReactHandle[A, B], sensed: (float; Maybe[A])) -> IO[bool]:
+    """
+    react :: ReactHandle a b -> (DTime, Maybe a) -> IO Bool
+    -- one more input, which gives what actuate does
+    """
+    dt, given = sensed
+    step, last = await readIORef(handle.ref)
+    x = fromMaybe(last, given)
+    y, after = step(dt, x)
+    await writeIORef(handle.ref, (after, x))
+    return handle.actuate(handle, True, y)
+
+
+def embed[A, B](sf: AnySF[A, B], samples: _Samples[A]) -> B$[]:
+    """
+    embed :: SF a b -> (a, [(DTime, Maybe a)]) -> [b]
+    -- the outputs for some inputs, where each has the time since the last one.
+    --  They can be infinite, so this is an iterator
+    """
+    first, later = samples
+
+    def next_sample(state: T.Any, sample: (float; Maybe[A])) -> T.Any:
+        ((_, step), last) = state
+        x = fromMaybe(last, sample[1])
+        return (step(sample[0], x), x)
+
+    return scan(next_sample, later, (asSF(sf).sfTF(first), first)) |> map$(state => state[0][0])
+
+
+def embedSynch[A, B](sf: AnySF[A, B], samples: _Samples[A]) -> SF[float, B]:
+    """
+    embedSynch :: SF a b -> (a, [(DTime, Maybe a)]) -> SF Double b
+    -- runs it inside of another, at the speed that the input says (1 is as
+    --  fast as the time outside). It stays at the last output
+    """
+    first, later = samples
+    times = scan((+), map(.[0], later), 0.0)
+    return SF(_ => _synched(0, lazily(iter(zip(times, embed(sf, (first, later))))), 0, 0))
+
+
+def _synched(now: float, outputs: Lazy, dt: float, ratio: float) -> T.Any:
+    if ratio < 0:
+        raise ValueError(f"embedSynch: Negative ratio ({ratio}).")
+    time = now + dt * ratio
+    left = _until(time, outputs)
+    return (left()[0][1], _synched$(time, left))
+
+
+def _until(time: float, outputs: Lazy) -> Lazy:
+    """The outputs from the last one that's before a time, or at it."""
+    rest = outputs()[1]
+    following = rest()
+    return _until(time, rest) if following is not None and following[0][0] <= time else outputs
+
+
+def deltaEncode[A](dt: float, xs: A$[]) -> _Samples[A] =
+    """
+    deltaEncode :: Eq a => DTime -> [a] -> (a, [(DTime, Maybe a)])
+    -- samples for embed, at regular times
+    """
+    deltaEncodeBy((==), dt, xs)
+
+
+def deltaEncodeBy[A](eq: (A, A) -> bool, dt: float, xs: A$[]) -> _Samples[A]:
+    """
+    deltaEncodeBy :: (a -> a -> Bool) -> DTime -> [a] -> (a, [(DTime, Maybe a)])
+    """
+    inputs = reiterable(xs)
+    match inputs:
+        case [first] :: later:
+            return (first, zip(_repeat(dt), map((last, x) => nothing if eq(last, x) else Just(x), inputs, later)))
+        case _:
+            raise ValueError("deltaEncodeBy: Empty input list.")
+
+
+data FutureSF[A, B](unsafeSF: Step):
+    """
+    newtype FutureSF a b
+    -- a signal function that has started
+    """
+
+
+def evalAtZero[A, B](sf: AnySF[A, B], x: A) -> (B; FutureSF[A, B]) =
+    """
+    evalAtZero :: SF a b -> a -> (b, FutureSF a b)
+    -- the first output, and the rest of it
+    """
+    (y, FutureSF(step)) where:
+        y, step = asSF(sf).sfTF(x)
+
+
+def evalAt[A, B](future: FutureSF[A, B], dt: float, x: A) -> (B; FutureSF[A, B]) =
+    """
+    evalAt :: FutureSF a b -> DTime -> a -> (b, FutureSF a b)
+    -- the next output, that long after the last one
+    """
+    (y, FutureSF(step)) where:
+        y, step = future.unsafeSF(dt, x)
+
+
+def evalFuture[A, B](sf: AnySF[A, B], x: A, dt: float) -> (B; SF[A, B]) =
+    """
+    evalFuture :: SF a b -> a -> DTime -> (b, SF a b)
+    -- the first output, and a signal function that goes on dt later
+    """
+    (y, frozen(step, dt)) where:
+        y, step = asSF(sf).sfTF(x)
+
+
+__all__ = [
+    "reactimate",
+    "ReactHandle",
+    "reactInit",
+    "react",
+    "embed",
+    "embedSynch",
+    "deltaEncode",
+    "deltaEncodeBy",
+    "FutureSF",
+    "evalAtZero",
+    "evalAt",
+    "evalFuture",
+]

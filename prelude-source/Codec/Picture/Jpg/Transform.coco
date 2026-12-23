@@ -1,0 +1,72 @@
+"""Codec.Picture.Jpg.Transform: the discrete cosine transform, in whole numbers, as libjpeg does it."""
+
+import typing as T
+
+# eight numbers go in and come out, multiplied by 2^13 (and by the square root of 8, each time)
+
+
+def _forward_line(
+    a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int
+) -> (int; int; int; int; int; int; int; int):
+    s0, s1, s2, s3 = a + h, b + g, c + f, d + e
+    d0, d1, d2, d3 = a - h, b - g, c - f, d - e
+    even = (s1 - s2 + s0 - s3) * 4433
+    z1, z2 = (d3 + d0) * -7373, (d2 + d1) * -20995
+    z5 = (d3 + d1 + d2 + d0) * 9633
+    z3, z4 = (d3 + d1) * -16069 + z5, (d2 + d0) * -3196 + z5
+    return (
+        s0 + s1 + s2 + s3 << 13,
+        d0 * 12299 + z1 + z4,
+        even + (s0 - s3) * 6270,
+        d1 * 25172 + z2 + z3,
+        s0 - s1 - s2 + s3 << 13,
+        d2 * 16819 + z2 + z4,
+        even - (s1 - s2) * 15137,
+        d3 * 2446 + z1 + z3,
+    )
+
+
+def _inverse_line(
+    a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int
+) -> (int; int; int; int; int; int; int; int):
+    even = (c + g) * 4433
+    e2, e3 = even - g * 15137, even + c * 6270
+    e0, e1 = a + e << 13, a - e << 13
+    z1, z2 = (h + b) * -7373, (f + d) * -20995
+    z5 = (h + d + f + b) * 9633
+    z3, z4 = (h + d) * -16069 + z5, (f + b) * -3196 + z5
+    o0, o1, o2, o3 = h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4
+    s0, s1, s2, s3 = e0 + e3, e1 + e2, e1 - e2, e0 - e3
+    return (s0 + o3, s1 + o2, s2 + o1, s3 + o0, s3 - o0, s2 - o1, s1 - o2, s0 - o3)
+
+
+def forward(block: int[]) -> T.List[int]:
+    """The coefficients of 64 samples (from -128 to 127), row by row, multiplied by 8."""
+    rows = [_forward_line(*block[i : i + 8]) for i in range(0, 64, 8)]
+    columns = [_forward_line(*[x + 1024 >> 11 for x in column]) for column in zip(*rows)]
+    return [x + 16384 >> 15 for row in zip(*columns) for x in row]
+
+
+# a sample for each number (from -512 to 511, but what's negative is at the end), with those that are out of range moved in
+_SAMPLES = bytes(range(128, 256)) + b"\xff" * 384 + bytes(384) + bytes(range(128))
+
+
+def inverse(block: int[], scale: int[]) -> bytes[]:
+    """The rows of samples that coefficients stand for, once they're multiplied by scale."""
+    if not any(block[1:]):
+        return [_SAMPLES[(block[0] * scale[0] + 4 >> 3) & 1023 :][:1] * 8] * 8
+    coefficients = [x * by for x, by in zip(block, scale)]
+    columns = [
+        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8 :: 8]) else (coefficients[i] << 13,) * 8
+        for i in range(8)
+    ]
+    return [
+        bytes([_SAMPLES[(x + 131072 >> 18) & 1023] for x in _inverse_line(*[x + 1024 >> 11 for x in row])])
+        for row in zip(*columns)
+    ]
+
+
+__all__ = [
+    "forward",
+    "inverse",
+]

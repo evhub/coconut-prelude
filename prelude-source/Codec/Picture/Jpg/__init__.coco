@@ -1,0 +1,473 @@
+"""
+Codec.Picture.Jpg: JPEG files, baseline or progressive.
+
+    decodeJpeg(contents)  # Right(img), usually of PixelYCbCr8s
+    encodeJpegAtQuality(80, convertImage(PixelYCbCr8, img))
+"""
+
+import re
+import typing as T
+from struct import error as _StructError, pack, unpack_from
+
+from prelude.base.classes import mappend
+from prelude.base.types import Either
+from prelude.Codec.Picture.Directory import (
+    dpi_entries,
+    entries_of,
+    metadata_of,
+    read_directory,
+    read_header,
+    write_directory,
+)
+from prelude.Codec.Picture.Internal import decoding, ImageError, interleaved, take_bytes
+from prelude.Codec.Picture.Jpg.Scan import Component, read_scan, Scan
+from prelude.Codec.Picture.Jpg.Tables import (
+    at_quality,
+    CHROMA,
+    CHROMA_CODES,
+    CodeSpec,
+    Lookup,
+    lookup_table,
+    LUMA,
+    LUMA_CODES,
+    written_codes,
+    ZIGZAG,
+)
+from prelude.Codec.Picture.Jpg.Transform import forward, inverse
+from prelude.Codec.Picture.Metadata import (
+    basicMetadata,
+    dotsPerCentiMeterToDotPerInch,
+    DpiX,
+    DpiY,
+    Metadatas,
+    SourceJpeg,
+)
+from prelude.Codec.Picture.Types import (
+    convertImage,
+    Image,
+    Pixel8,
+    PixelCMYK8,
+    PixelRGB8,
+    PixelYA8,
+    PixelYCbCr8,
+)
+
+# Reading:
+
+
+data _Frame(width: int, height: int, across: int, down: int, components: Component[]):
+    """across and down are the most that any component has."""
+
+
+data _State(
+    metas: Metadatas = Metadatas(),
+    tables: T.Mapping[int, T.List[int]] = {},
+    codes: T.Mapping[(int; int), Lookup] = {},
+    restart: int = 0,
+    frame: _Frame? = None,
+    adobe: int? = None,  # how an Adobe program says the colors are changed
+)
+
+
+# (a mark's number, what's in it, and what comes after it until the next one)
+type _Mark = (int; bytes; bytes)
+
+
+def _marks(contents: bytes) -> _Mark$[]:
+    if contents[:2] != b"\xff\xd8":
+        raise ImageError("Invalid marker used")
+
+    def next_mark(at: int):
+        start = contents.find(b"\xff", at)
+        if start < 0 or start + 1 >= len(contents) or contents[start + 1] == 0xD9:
+            return None
+        mark = contents[start + 1]
+        if mark in (0, 1, 0xFF) or 0xD0 <= mark <= 0xD8:
+            # these have nothing in them
+            return ((mark, b"", b""), start + 1 + (mark != 0xFF))
+        size = unpack_from(">H", contents, start + 2)[0]
+        inside = take_bytes(contents, start + 4, size - 2)
+        after = start + 2 + size
+        if mark != 0xDA:
+            return ((mark, inside, b""), after)
+        end = _AFTER_SCAN.search(contents, after)
+        until = end.start() if end else len(contents)
+        return ((mark, inside, contents[after:until]), until)
+
+    return unfold(next_mark, 2)
+
+
+_AFTER_SCAN = re.compile(rb"\xff+[^\x00\xd0-\xd7\xff]")
+
+
+case def _step:
+    """What's known after a mark."""
+    type(state: _State, mark: _Mark) -> _State
+    case(state, (0xDB, inside, _)) = state |> (.tables = {**state.tables, **_quantization_tables(inside)})
+    case(state, (0xC4, inside, _)) = state |> (.codes = {**state.codes, **_code_tables(inside)})
+    case(state, (0xDD, inside, _)) = state |> (.restart = unpack_from(">H", inside)[0])
+    case(state, (0xC0 or 0xC1 or 0xC2, inside, _)) = state |> (.frame = _frame(inside))
+    case(_, (kind, _, _) if 0xC3 <= kind <= 0xCF):
+        raise ImageError("Unknown JPG kind")
+    case(state, (0xDA, inside, contents)):
+        _scan(state, inside, contents)
+        return state
+    case(state, (0xE0, inside, _) if inside[:5] == b"JFIF\0" and len(inside) >= 12) =
+        state |> (.metas = mappend(state.metas, _resolution(*unpack_from(">BHH", inside, 7))))
+    case(state, (0xE1, inside, _) if inside[:6] == b"Exif\0\0") =
+        state |> (.metas = mappend(state.metas, _exif(inside[6:])))
+    case(state, (0xEE, inside, _) if inside[:5] == b"Adobe" and len(inside) >= 12) = state |> (.adobe = inside[11])
+    case(state, _) = state
+
+
+def _resolution(unit: int, across: int, down: int) -> Metadatas =
+    match unit:
+        case 1 = Metadatas({DpiX(): across, DpiY(): down})
+        case 2 = Metadatas({
+            DpiX(): dotsPerCentiMeterToDotPerInch(across), DpiY(): dotsPerCentiMeterToDotPerInch(down)
+        })
+        case _ = Metadatas()
+
+
+def _exif(contents: bytes) -> Metadatas:
+    """What a camera says, if that can be read."""
+    try:
+        order, at = read_header(contents)
+        return metadata_of(read_directory(order, contents, at))
+    except (ValueError, ArithmeticError, _StructError):
+        return Metadatas()
+
+
+def _quantization_tables(inside: bytes) -> T.Mapping[int, T.List[int]]:
+    """What the coefficients were divided by, in the order that blocks have them in."""
+
+    def next_table(at: int):
+        if at >= len(inside):
+            return None
+        kind = inside[at]
+        long = kind >> 4 > 0
+        table = unpack_from(">64H" if long else ">64B", inside, at + 1)
+        in_order = [n for _, n in sorted(zip(ZIGZAG[:64], table))]
+        return ((kind & 15, in_order), at + 1 + (128 if long else 64))
+
+    return dict(unfold(next_table, 0))
+
+
+def _code_tables(inside: bytes) -> T.Mapping[(int; int), Lookup]:
+    """Codes, by whether they're for first coefficients (0) or for the others (1), and by number."""
+
+    def next_table(at: int):
+        if at >= len(inside):
+            return None
+        kind, sizes = inside[at], take_bytes(inside, at + 1, 16)
+        symbols = take_bytes(inside, at + 17, sum(sizes))
+        return (((kind >> 4, kind & 15), lookup_table(sizes, symbols)), at + 17 + len(symbols))
+
+    return dict(unfold(next_table, 0))
+
+
+def _frame(inside: bytes) -> _Frame:
+    precision, height, width, how_many = unpack_from(">BHHB", inside)
+    if precision != 8 or not width or not height:
+        raise ImageError("Unknown JPG kind")
+    given = [(name, both >> 4, both & 15, table) for name, both, table in (
+        take_bytes(inside, 6 + 3 * i, 3) for i in range(how_many)
+    )]
+    if not all(0 < across <= 4 and 0 < down <= 4 for _, across, down, _ in given) or not given:
+        raise ImageError("Invalid sampling factor")
+    most_across, most_down = max(across for _, across, _, _ in given), max(down for _, _, down, _ in given)
+    columns, rows = _up(width, 8 * most_across), _up(height, 8 * most_down)
+    components = [
+        Component(
+            name,
+            across,
+            down,
+            table,
+            _up(width * across, 8 * most_across),
+            _up(height * down, 8 * most_down),
+            columns * across,
+            [[0] * 64 for _ in range(columns * across * rows * down)],
+        )
+        for name, across, down, table in given
+    ]
+    return _Frame(width, height, most_across, most_down, components)
+
+
+def _up(n: int, by: int) -> int = -(-n // by)
+
+
+def _scan(state: _State, inside: bytes, contents: bytes) -> None:
+    """Read a scan into the blocks of the frame."""
+    frame = state.frame
+    if frame is None:
+        raise ImageError("Invalid JPG file, a scan is before the frame")
+    how_many = inside[0]
+    given = [(inside[1 + 2 * i], inside[2 + 2 * i]) for i in range(how_many)]
+    first, last, both = take_bytes(inside, 1 + 2 * how_many, 3)
+    by_ident = {part.name: part for part in frame.components}
+    parts = [
+        (
+            by_ident[name],
+            state.codes.get((0, codes >> 4), _NO_CODES),
+            state.codes.get((1, codes & 15), _NO_CODES),
+        )
+        for name, codes in given
+        if name in by_ident
+    ]
+    if not parts or last > 63 or first > last:
+        raise ImageError("Invalid scan")
+    groups = (_up(frame.width, 8 * frame.across), _up(frame.height, 8 * frame.down))
+    read_scan(Scan(parts, first, last, both >> 4, both & 15), contents, groups, state.restart)
+
+
+_NO_CODES: Lookup = [(16, 0, 0)] * 65536
+
+
+def _plane(frame: _Frame, part: Component, scale: T.List[int]) -> bytes:
+    """A component's samples, for each pixel of the image."""
+
+    def lines_of(row: int) -> T.List[bytes]:
+        """The eight lines in a row of blocks."""
+        blocks = part.blocks[row * part.columns :][: part.width]
+        tiles = [inverse(block, scale) for block in blocks]
+        return [_widened(b"".join(line), frame, part) for line in zip(*tiles)]
+
+    lines = list(flatten(lines_of(row) for row in range(part.height)))
+    return b"".join(lines[y * part.down // frame.down] for y in range(frame.height))
+
+
+def _widened(line: bytes, frame: _Frame, part: Component) -> bytes:
+    if part.across == frame.across:
+        return line[: frame.width]
+    if frame.across % part.across == 0:
+        return interleaved([line] * (frame.across // part.across))[: frame.width]
+    return bytes(line[x * part.across // frame.across] for x in range(frame.width))
+
+
+case def _colored:
+    """An image from its planes, by the names of its components and what Adobe's programs say."""
+    type(names: T.Tuple[int, ...], adobe: int?, width: int, height: int, planes: T.List[bytes]) -> Image[T.Any]
+    case((_,), _, width, height, planes) = Image(width, height, planes[0], Pixel8)
+    case((_, _), _, width, height, planes) = Image(width, height, interleaved(planes), PixelYA8)
+    case(names, adobe, width, height, planes if len(names) == 3) =
+        Image(width, height, interleaved(planes), PixelRGB8 if adobe == 0 or bytes(names) == b"RGB" else PixelYCbCr8)
+    case(_, 2, width, height, [*colors, key]):
+        # (these are the opposite of what they should be)
+        rgb = convertImage(PixelRGB8, Image(width, height, interleaved(colors), PixelYCbCr8)).imageData
+        planes = [rgb[0::3], rgb[1::3], rgb[2::3], key.translate(_OPPOSITE)]
+        return Image(width, height, interleaved(planes), PixelCMYK8)
+    case(names, adobe, width, height, planes if len(names) == 4) = Image(
+        width,
+        height,
+        interleaved(planes if adobe is None else [plane.translate(_OPPOSITE) for plane in planes]),
+        PixelCMYK8
+    )
+    case(_, _, _, _, _):
+        raise ImageError("Unknown color space")
+
+
+_OPPOSITE = bytes(range(256))[::-1]
+
+
+def _decode(contents: bytes) -> (Image[T.Any]; Metadatas):
+    state = reduce(_step, _marks(contents), _State())
+    frame = state.frame
+    if frame is None:
+        raise ImageError("Unknown JPG kind")
+    if not state.tables:
+        raise ImageError("Invalid JPG file, no quantization table")
+    planes = [
+        _plane(frame, part, state.tables.get(part.table) ?? next(iter(state.tables.values())))
+        for part in frame.components
+    ]
+    names = tuple(part.name for part in frame.components)
+    return (
+        _colored(names, state.adobe, frame.width, frame.height, planes),
+        mappend(state.metas, basicMetadata(SourceJpeg(), frame.width, frame.height)),
+    )
+
+
+def decodeJpeg(contents: bytes) -> Either[str, Image[T.Any]] =
+    """
+    decodeJpeg :: ByteString -> Either String DynamicImage
+    -- of PixelYCbCr8s, or Pixel8s, PixelYA8s, PixelRGB8s, or PixelCMYK8s
+    """
+    decodeJpegWithMetadata(contents).__fmap__(.[0])
+
+
+def decodeJpegWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadatas)] =
+    """
+    decodeJpegWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
+    """
+    decoding(_decode, contents)
+
+
+# Writing:
+
+
+data _Written(name: int, detail: int, table: T.List[int], codes: (CodeSpec; CodeSpec), number: int):
+    """How a component is written: in detail by detail blocks for each group, with the tables that have this number."""
+
+
+def _written(tp: T.Any, quality: int) -> T.List[_Written]:
+    luma, chroma = at_quality(quality, LUMA), at_quality(quality, CHROMA)
+    if tp is Pixel8:
+        return [_Written(1, 1, luma, LUMA_CODES, 0)]
+    if tp is PixelYCbCr8:
+        return [
+            _Written(1, 2, luma, LUMA_CODES, 0),
+            _Written(2, 1, chroma, CHROMA_CODES, 1),
+            _Written(3, 1, chroma, CHROMA_CODES, 1),
+        ]
+    if tp is PixelRGB8 or tp is PixelCMYK8:
+        return [_Written(name, 1, luma, LUMA_CODES, 0) for name in (b"RGB" if tp is PixelRGB8 else b"CMYK")]
+    raise TypeError(f"JPEG files can't have {tp.__name__}s (convertImage changes their type)")
+
+
+def _blocks(img: Image[T.Any], i: int, shrunk: int) -> (int, int) -> T.List[int]:
+    """The blocks of samples in a component, which can be half as wide and high as the image."""
+    each = len(img.imageData) // (img.imageWidth * img.imageHeight)
+    plane = img.imageData[i::each]
+    wide, high = img.imageWidth, img.imageHeight
+    # (what's past the edges is the same as what's next to them)
+    padded = [
+        line + line[-1:] * (-wide % (8 * shrunk) + 8)
+        for line in (plane[y * wide : (y + 1) * wide] for y in range(high))
+    ]
+    lines = padded if shrunk == 1 else [
+        [a + b + c + d >> 2 for a, b, c, d in zip(top[0::2], top[1::2], under[0::2], under[1::2])]
+        for top, under in zip(padded[0::2], padded[1::2] + padded[-1:])
+    ]
+    return (x, y) => [
+        n - 128 for row in range(y * 8, y * 8 + 8) for n in lines[min(row, len(lines) - 1)][x * 8 : x * 8 + 8]
+    ]
+
+
+def _bits_of(n: int) -> str =
+    """The bits of a number. Those of negative ones are the opposite, so that they start with a 0."""
+    "" if not n else f"{n:b}" if n > 0 else f"{(1 << (-n).bit_length()) - 1 + n:0{(-n).bit_length()}b}"
+
+
+def _coded(coefficients: T.List[int], before: int, firsts: T.Mapping[int, str], others: T.Mapping[int, str]) -> str:
+    """The bits of a block, whose coefficients are in the order that they're stored in."""
+    change = _bits_of(coefficients[0] - before)
+    kept = [(i, n) for i, n in enumerate(coefficients) if n and i]
+
+    def coded((last, i), n):
+        zeros, bits = i - last - 1, _bits_of(n)
+        return others[0xF0] * (zeros // 16) + others[zeros % 16 << 4 | len(bits)] + bits
+
+    places = zip([0, *(i for i, _ in kept)], (i for i, _ in kept))
+    ended = kept and kept[-1][0] == 63
+    return "".join(
+        [firsts[len(change)], change, *map(coded, places, (n for _, n in kept)), "" if ended else others[0]]
+    )
+
+
+def _divided(n: int, by: int) -> int = (n + by // 2) // by if n >= 0 else -((by // 2 - n) // by)
+
+
+def _scan_contents(img: Image[T.Any], parts: T.List[_Written]) -> bytes:
+    detail = max(part.detail for part in parts)
+    columns, rows = _up(img.imageWidth, 8 * detail), _up(img.imageHeight, 8 * detail)
+
+    def coded_part(i: int, part: _Written) -> T.List[str]:
+        """The bits of a component's blocks, in groups."""
+        block_at = _blocks(img, i, detail // part.detail)
+        firsts, others = starmap(written_codes, part.codes)
+        places = (
+            (column * part.detail + x, row * part.detail + y)
+            for row in range(rows)
+            for column in range(columns)
+            for y in range(part.detail)
+            for x in range(part.detail)
+        )
+
+        def coefficients(x: int, y: int) -> T.List[int]:
+            found = [_divided(n, by * 8) for n, by in zip(forward(block_at(x, y)), part.table)]
+            return [found[at] for at in ZIGZAG[:64]]
+
+        blocks = [coefficients(x, y) for x, y in places]
+        coded = [
+            _coded(block, before, firsts, others)
+            for block, before in zip(blocks, [0, *(block[0] for block in blocks)])
+        ]
+        each = part.detail**2
+        return ["".join(coded[at : at + each]) for at in range(0, len(coded), each)]
+
+    bits = "".join(flatten(zip(*starmap(coded_part, enumerate(parts)))))
+    whole = bits + "1" * (-len(bits) % 8)
+    return int("1" + whole, 2).to_bytes(len(whole) // 8 + 1, "big")[1:].replace(b"\xff", b"\xff\0")
+
+
+def _mark(kind: int, inside: bytes) -> bytes = pack(">BBH", 0xFF, kind, len(inside) + 2) + inside
+
+
+def encodeDirectJpegAtQualityWithMetadata(quality: int, metas: Metadatas, img: Image[T.Any]) -> bytes:
+    """
+    encodeDirectJpegAtQualityWithMetadata :: JpgEncodable px => Word8 -> Metadatas -> Image px -> ByteString
+    -- of Pixel8s, PixelYCbCr8s, PixelRGB8s, or PixelCMYK8s, at a quality up to 100
+    """
+    parts = _written(img.pixelType, quality)
+    if not 0 < img.imageWidth < 65536 or not 0 < img.imageHeight < 65536:
+        raise ValueError("JPEG files can't have images of that size")
+    tables = {part.number: part for part in parts}
+    # (JFIF files are only grey or PixelYCbCr8s, and the CMYK of Adobe's programs is the opposite of what it should be)
+    is_jfif = img.pixelType in (Pixel8, PixelYCbCr8)
+    is_opposite = img.pixelType is PixelCMYK8
+    exif = {**entries_of(metas), **({} if is_jfif else dpi_entries(metas))}
+    frame = pack(">BHHB", 8, img.imageHeight, img.imageWidth, len(parts))
+    return b"".join([
+        b"\xff\xd8",
+        *(
+            [_mark(0xE0, b"JFIF\0\x01\x02\x01" + pack(">HHBB", metas[DpiX()], metas[DpiY()], 0, 0))]
+            if is_jfif and DpiX() in metas and DpiY() in metas
+            else []
+        ),
+        *([_mark(0xE1, b"Exif\0\0II\x2a\0\x08\0\0\0" + write_directory(exif, 8))] if exif else []),
+        *([] if is_jfif else [_mark(0xEE, b"Adobe\0\x64\0\0\0\0\0")]),
+        _mark(0xDB, b"".join(
+            bytes([number, *(part.table[at] for at in ZIGZAG[:64])]) for number, part in tables.items()
+        )),
+        _mark(0xC0, frame + b"".join(bytes([part.name, part.detail * 17, part.number]) for part in parts)),
+        _mark(0xC4, b"".join(
+            bytes([kind << 4 | number, *sizes]) + symbols
+            for number, part in tables.items()
+            for kind, (sizes, symbols) in enumerate(part.codes)
+        )),
+        _mark(0xDA, bytes([len(parts), *flatten((part.name, part.number * 17) for part in parts), 0, 63, 0])),
+        _scan_contents(img |> (.imageData = img.imageData.translate(_OPPOSITE)) if is_opposite else img, parts),
+        b"\xff\xd9",
+    ])
+
+
+def encodeJpeg(img: Image[PixelYCbCr8]) -> bytes =
+    """
+    encodeJpeg :: Image PixelYCbCr8 -> ByteString
+    -- at a quality of 50
+    """
+    encodeJpegAtQuality(50, img)
+
+
+def encodeJpegAtQuality(quality: int, img: Image[PixelYCbCr8]) -> bytes =
+    """
+    encodeJpegAtQuality :: Word8 -> Image PixelYCbCr8 -> ByteString
+    """
+    encodeJpegAtQualityWithMetadata(quality, Metadatas(), img)
+
+
+def encodeJpegAtQualityWithMetadata(quality: int, metas: Metadatas, img: Image[PixelYCbCr8]) -> bytes =
+    """
+    encodeJpegAtQualityWithMetadata :: Word8 -> Metadatas -> Image PixelYCbCr8 -> ByteString
+    """
+    encodeDirectJpegAtQualityWithMetadata(quality, metas, img)
+
+
+__all__ = [
+    "decodeJpeg",
+    "decodeJpegWithMetadata",
+    "encodeDirectJpegAtQualityWithMetadata",
+    "encodeJpeg",
+    "encodeJpegAtQuality",
+    "encodeJpegAtQualityWithMetadata",
+]

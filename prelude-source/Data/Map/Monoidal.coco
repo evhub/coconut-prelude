@@ -1,0 +1,431 @@
+"""
+Data.Map.Monoidal (the monoidal-containers package): maps whose <> combines
+the values that have the same key, rather than keeping the first one.
+
+    words = MonoidalMap({"a": Sum(1)}) <> MonoidalMap({"a": Sum(2), "b": Sum(1)})
+    words == MonoidalMap({"a": Sum(3), "b": Sum(1)})
+
+So counting, grouping, and the like can be a foldMap, and maps of maps combine
+all the way down. A MonoidalMap is a frozendict, so everything that takes a map
+takes one, and what's here is Data.Map's functions, except that the maps that
+they return are MonoidalMaps.
+"""
+
+import typing as T
+from functools import wraps
+
+import prelude.Data.Map as _Map
+from prelude.base.classes import \fmap, mappend
+from prelude.base.types import Maybe
+from prelude.Data.Map import (
+    assocs,
+    elemAt,
+    elems,
+    findIndex,
+    findMax,
+    findMin,
+    findWithDefault,
+    foldMapWithKey,
+    foldl,
+    foldlWithKey,
+    foldlWithKey_,
+    foldl_,
+    foldr,
+    foldrWithKey,
+    foldrWithKey_,
+    foldr_,
+    isProperSubmapOf,
+    isProperSubmapOfBy,
+    isSubmapOf,
+    isSubmapOfBy,
+    keys,
+    keysSet,
+    lookup,
+    lookupGE,
+    lookupGT,
+    lookupIndex,
+    lookupLE,
+    lookupLT,
+    lookupMax,
+    lookupMin,
+    member,
+    notMember,
+    null,
+    size,
+    toAscList,
+    toDescList,
+    toList,
+    valid,
+)  # NOQA (re-exported)
+from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+
+
+class MonoidalMap[K, V](frozendict[K, V]):
+    """
+    newtype MonoidalMap k a = MonoidalMap {getMonoidalMap :: Map k a}
+    -- a Monoid if its values are a Semigroup
+    """
+
+    def __mappend__(self, other: T.Any, /) -> MonoidalMap[K, V] = MonoidalMap(_Map.unionWith(mappend, self, other))
+
+    @staticmethod
+    def __mempty__() -> MonoidalMap[T.Any, T.Any] = MonoidalMap()
+
+
+def getMonoidalMap[K, V](m: MonoidalMap[K, V]) -> T.Mapping[K, V] =
+    """
+    getMonoidalMap :: MonoidalMap k a -> Map k a
+    """
+    frozendict(m)
+
+
+# Data.Map's functions, by where the maps are in what they return:
+
+
+def _kept[**P, K, V](func: (**P) -> T.Mapping[K, V]) -> (**P) -> MonoidalMap[K, V]:
+    @wraps(func)
+    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> MonoidalMap[K, V] = MonoidalMap(func(*args, **kwargs))
+    return with_monoidal
+
+
+def _kept_both[**P, K, V, W](
+    func: (**P) -> (T.Mapping[K, V]; T.Mapping[K, W])
+) -> (**P) -> (MonoidalMap[K, V]; MonoidalMap[K, W]):
+    @wraps(func)
+    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> (MonoidalMap[K, V]; MonoidalMap[K, W]):
+        m1, m2 = func(*args, **kwargs)
+        return (MonoidalMap(m1), MonoidalMap(m2))
+
+    return with_monoidal
+
+
+def _kept_ends[**P, K, V, W](
+    func: (**P) -> (T.Mapping[K, V]; W; T.Mapping[K, V])
+) -> (**P) -> (MonoidalMap[K, V]; W; MonoidalMap[K, V]):
+    @wraps(func)
+    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> (MonoidalMap[K, V]; W; MonoidalMap[K, V]):
+        m1, x, m2 = func(*args, **kwargs)
+        return (MonoidalMap(m1), x, MonoidalMap(m2))
+
+    return with_monoidal
+
+
+def _kept_second[**P, K, V, W](func: (**P) -> (W; T.Mapping[K, V])) -> (**P) -> (W; MonoidalMap[K, V]):
+    @wraps(func)
+    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> (W; MonoidalMap[K, V]):
+        x, m = func(*args, **kwargs)
+        return (x, MonoidalMap(m))
+
+    return with_monoidal
+
+
+def _kept_view[**P, K, V, W](
+    func: (**P) -> Maybe[(W; T.Mapping[K, V])]
+) -> (**P) -> Maybe[(W; MonoidalMap[K, V])]:
+    @wraps(func)
+    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> Maybe[(W; MonoidalMap[K, V])] =
+        func(*args, **kwargs).__fmap__((pair) => (pair[0], MonoidalMap(pair[1])))
+
+    return with_monoidal
+
+
+#: empty :: MonoidalMap k a
+empty: MonoidalMap[T.Any, T.Any] = MonoidalMap()
+
+
+def singleton[K, V](k: K, x: V) -> MonoidalMap[K, V] =
+    """
+    singleton :: k -> a -> MonoidalMap k a
+    """
+    MonoidalMap({k: x})
+
+
+#: adjust :: Ord k => (a -> a) -> k -> MonoidalMap k a -> MonoidalMap k a
+adjust = _kept(_Map.adjust)
+#: adjustWithKey :: Ord k => (k -> a -> a) -> k -> MonoidalMap k a -> MonoidalMap k a
+adjustWithKey = _kept(_Map.adjustWithKey)
+#: alter :: Ord k => (Maybe a -> Maybe a) -> k -> MonoidalMap k a -> MonoidalMap k a
+alter = _kept(_Map.alter)
+#: delete :: Ord k => k -> MonoidalMap k a -> MonoidalMap k a
+delete = _kept(_Map.delete)
+#: deleteAt :: Int -> MonoidalMap k a -> MonoidalMap k a
+deleteAt = _kept(_Map.deleteAt)
+#: take :: Int -> MonoidalMap k a -> MonoidalMap k a
+take = _kept(_Map.take)
+#: drop :: Int -> MonoidalMap k a -> MonoidalMap k a
+drop = _kept(_Map.drop)
+#: splitAt :: Int -> MonoidalMap k a -> (MonoidalMap k a, MonoidalMap k a)
+splitAt = _kept_both(_Map.splitAt)
+#: deleteFindMax :: MonoidalMap k a -> ((k, a), MonoidalMap k a)
+deleteFindMax = _kept_second(_Map.deleteFindMax)
+#: deleteFindMin :: MonoidalMap k a -> ((k, a), MonoidalMap k a)
+deleteFindMin = _kept_second(_Map.deleteFindMin)
+#: deleteMax :: MonoidalMap k a -> MonoidalMap k a
+deleteMax = _kept(_Map.deleteMax)
+#: deleteMin :: MonoidalMap k a -> MonoidalMap k a
+deleteMin = _kept(_Map.deleteMin)
+#: difference :: Ord k => MonoidalMap k a -> MonoidalMap k b -> MonoidalMap k a
+difference = _kept(_Map.difference)
+#: differenceWith :: Ord k => (a -> b -> Maybe a) -> MonoidalMap k a -> MonoidalMap k b -> MonoidalMap k a
+differenceWith = _kept(_Map.differenceWith)
+#: differenceWithKey :: Ord k => (k -> a -> b -> Maybe a) -> MonoidalMap k a -> MonoidalMap k b -> MonoidalMap k a
+differenceWithKey = _kept(_Map.differenceWithKey)
+#: filter :: (a -> Bool) -> MonoidalMap k a -> MonoidalMap k a
+\filter = _kept(_Map.filter)
+#: filterWithKey :: (k -> a -> Bool) -> MonoidalMap k a -> MonoidalMap k a
+filterWithKey = _kept(_Map.filterWithKey)
+#: restrictKeys :: Ord k => MonoidalMap k a -> Set k -> MonoidalMap k a
+restrictKeys = _kept(_Map.restrictKeys)
+#: withoutKeys :: Ord k => MonoidalMap k a -> Set k -> MonoidalMap k a
+withoutKeys = _kept(_Map.withoutKeys)
+#: fromList :: Ord k => [(k, a)] -> MonoidalMap k a
+fromList = _kept(_Map.fromList)
+#: fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> MonoidalMap k a
+fromListWith = _kept(_Map.fromListWith)
+#: fromListWithKey :: Ord k => (k -> a -> a -> a) -> [(k, a)] -> MonoidalMap k a
+fromListWithKey = _kept(_Map.fromListWithKey)
+#: fromSet :: (k -> a) -> Set k -> MonoidalMap k a
+fromSet = _kept(_Map.fromSet)
+#: insert :: Ord k => k -> a -> MonoidalMap k a -> MonoidalMap k a
+insert = _kept(_Map.insert)
+#: insertLookupWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> MonoidalMap k a -> (Maybe a, MonoidalMap k a)
+insertLookupWithKey = _kept_second(_Map.insertLookupWithKey)
+#: insertWith :: Ord k => (a -> a -> a) -> k -> a -> MonoidalMap k a -> MonoidalMap k a
+insertWith = _kept(_Map.insertWith)
+#: insertWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> MonoidalMap k a -> MonoidalMap k a
+insertWithKey = _kept(_Map.insertWithKey)
+#: intersectionWith :: Ord k => (a -> b -> c) -> MonoidalMap k a -> MonoidalMap k b -> MonoidalMap k c
+intersectionWith = _kept(_Map.intersectionWith)
+#: intersectionWithKey :: Ord k => (k -> a -> b -> c) -> MonoidalMap k a -> MonoidalMap k b -> MonoidalMap k c
+intersectionWithKey = _kept(_Map.intersectionWithKey)
+#: map :: (a -> b) -> MonoidalMap k a -> MonoidalMap k b
+\map = _kept(_Map.map)
+#: mapAccumRWithKey :: (a -> k -> b -> (a, c)) -> a -> MonoidalMap k b -> (a, MonoidalMap k c)
+mapAccumRWithKey = _kept_second(_Map.mapAccumRWithKey)
+#: mapAccum :: (a -> b -> (a, c)) -> a -> MonoidalMap k b -> (a, MonoidalMap k c)
+mapAccum = _kept_second(_Map.mapAccum)
+#: mapAccumWithKey :: (a -> k -> b -> (a, c)) -> a -> MonoidalMap k b -> (a, MonoidalMap k c)
+mapAccumWithKey = _kept_second(_Map.mapAccumWithKey)
+#: mapEither :: (a -> Either b c) -> MonoidalMap k a -> (MonoidalMap k b, MonoidalMap k c)
+mapEither = _kept_both(_Map.mapEither)
+#: mapEitherWithKey :: (k -> a -> Either b c) -> MonoidalMap k a -> (MonoidalMap k b, MonoidalMap k c)
+mapEitherWithKey = _kept_both(_Map.mapEitherWithKey)
+#: mapKeys :: Ord k2 => (k1 -> k2) -> MonoidalMap k1 a -> MonoidalMap k2 a
+mapKeys = _kept(_Map.mapKeys)
+#: mapKeysWith :: Ord k2 => (a -> a -> a) -> (k1 -> k2) -> MonoidalMap k1 a -> MonoidalMap k2 a
+mapKeysWith = _kept(_Map.mapKeysWith)
+mapMaybe = _kept(_Map.mapMaybe)
+#: mapMaybeWithKey :: (k -> a -> Maybe b) -> MonoidalMap k a -> MonoidalMap k b
+mapMaybeWithKey = _kept(_Map.mapMaybeWithKey)
+#: mapWithKey :: (k -> a -> b) -> MonoidalMap k a -> MonoidalMap k b
+mapWithKey = _kept(_Map.mapWithKey)
+#: maxView :: MonoidalMap k a -> Maybe (a, MonoidalMap k a)
+maxView = _kept_view(_Map.maxView)
+#: maxViewWithKey :: MonoidalMap k a -> Maybe ((k, a), MonoidalMap k a)
+maxViewWithKey = _kept_view(_Map.maxViewWithKey)
+#: mergeWithKey :: Ord k => (k -> a -> b -> Maybe c) -> (MonoidalMap k a -> MonoidalMap k c) -> (MonoidalMap k b -> MonoidalMap k c) -> MonoidalMap k a -> MonoidalMap k b -> MonoidalMap k c
+mergeWithKey = _kept(_Map.mergeWithKey)
+#: minView :: MonoidalMap k a -> Maybe (a, MonoidalMap k a)
+minView = _kept_view(_Map.minView)
+#: minViewWithKey :: MonoidalMap k a -> Maybe ((k, a), MonoidalMap k a)
+minViewWithKey = _kept_view(_Map.minViewWithKey)
+#: partition :: (a -> Bool) -> MonoidalMap k a -> (MonoidalMap k a, MonoidalMap k a)
+partition = _kept_both(_Map.partition)
+#: partitionWithKey :: (k -> a -> Bool) -> MonoidalMap k a -> (MonoidalMap k a, MonoidalMap k a)
+partitionWithKey = _kept_both(_Map.partitionWithKey)
+#: takeWhileAntitone :: (k -> Bool) -> MonoidalMap k a -> MonoidalMap k a
+takeWhileAntitone = _kept(_Map.takeWhileAntitone)
+#: dropWhileAntitone :: (k -> Bool) -> MonoidalMap k a -> MonoidalMap k a
+dropWhileAntitone = _kept(_Map.dropWhileAntitone)
+#: spanAntitone :: (k -> Bool) -> MonoidalMap k a -> (MonoidalMap k a, MonoidalMap k a)
+spanAntitone = _kept_both(_Map.spanAntitone)
+#: split :: Ord k => k -> MonoidalMap k a -> (MonoidalMap k a, MonoidalMap k a)
+split = _kept_both(_Map.split)
+#: splitLookup :: Ord k => k -> MonoidalMap k a -> (MonoidalMap k a, Maybe a, MonoidalMap k a)
+splitLookup = _kept_ends(_Map.splitLookup)
+#: unionWith :: Ord k => (a -> a -> a) -> MonoidalMap k a -> MonoidalMap k a -> MonoidalMap k a
+unionWith = _kept(_Map.unionWith)
+#: unionWithKey :: Ord k => (k -> a -> a -> a) -> MonoidalMap k a -> MonoidalMap k a -> MonoidalMap k a
+unionWithKey = _kept(_Map.unionWithKey)
+#: unionsWith :: (Foldable f, Ord k) => (a -> a -> a) -> f (MonoidalMap k a) -> MonoidalMap k a
+unionsWith = _kept(_Map.unionsWith)
+#: update :: Ord k => (a -> Maybe a) -> k -> MonoidalMap k a -> MonoidalMap k a
+update = _kept(_Map.update)
+#: updateAt :: (k -> a -> Maybe a) -> Int -> MonoidalMap k a -> MonoidalMap k a
+updateAt = _kept(_Map.updateAt)
+#: updateLookupWithKey :: Ord k => (k -> a -> Maybe a) -> k -> MonoidalMap k a -> (Maybe a, MonoidalMap k a)
+updateLookupWithKey = _kept_second(_Map.updateLookupWithKey)
+#: updateMax :: (a -> Maybe a) -> MonoidalMap k a -> MonoidalMap k a
+updateMax = _kept(_Map.updateMax)
+#: updateMaxWithKey :: (k -> a -> Maybe a) -> MonoidalMap k a -> MonoidalMap k a
+updateMaxWithKey = _kept(_Map.updateMaxWithKey)
+#: updateMin :: (a -> Maybe a) -> MonoidalMap k a -> MonoidalMap k a
+updateMin = _kept(_Map.updateMin)
+#: updateMinWithKey :: (k -> a -> Maybe a) -> MonoidalMap k a -> MonoidalMap k a
+updateMinWithKey = _kept(_Map.updateMinWithKey)
+#: updateWithKey :: Ord k => (k -> a -> Maybe a) -> k -> MonoidalMap k a -> MonoidalMap k a
+updateWithKey = _kept(_Map.updateWithKey)
+
+
+def splitRoot[K, V](m: T.Mapping[K, V]) -> T.List[MonoidalMap[K, V]] =
+    """
+    splitRoot :: MonoidalMap k b -> [MonoidalMap k b]
+    """
+    [MonoidalMap(part) for part in _Map.splitRoot(m)]
+
+
+def traverseWithKey(func: (T.Any, T.Any) -> T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any =
+    """
+    traverseWithKey :: Applicative t => (k -> a -> t b) -> MonoidalMap k a -> t (MonoidalMap k b)
+    """
+    \fmap(MonoidalMap, _Map.traverseWithKey(func, m))
+
+
+def traverseMaybeWithKey(func: (T.Any, T.Any) -> T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any =
+    """
+    traverseMaybeWithKey :: Applicative f => (k -> a -> f (Maybe b)) -> MonoidalMap k a -> f (MonoidalMap k b)
+    """
+    \fmap(MonoidalMap, _Map.traverseMaybeWithKey(func, m))
+
+
+#: fromDistinctList, fromAscList, fromDistinctAscList, fromDescList, fromDistinctDescList :: [(k, a)] -> MonoidalMap k a
+fromDistinctList = fromList
+fromAscList = fromList
+fromDistinctAscList = fromList
+fromDescList = fromList
+fromDistinctDescList = fromList
+
+#: fromAscListWith, fromDescListWith :: Eq k => (a -> a -> a) -> [(k, a)] -> MonoidalMap k a
+fromAscListWith = fromListWith
+fromDescListWith = fromListWith
+
+#: fromAscListWithKey, fromDescListWithKey :: Eq k => (k -> a -> a -> a) -> [(k, a)] -> MonoidalMap k a
+fromAscListWithKey = fromListWithKey
+fromDescListWithKey = fromListWithKey
+
+#: mapKeysMonotonic :: (k1 -> k2) -> MonoidalMap k1 a -> MonoidalMap k2 a
+mapKeysMonotonic = mapKeys
+
+
+__all__ = [
+    "assocs",
+    "elemAt",
+    "elems",
+    "findIndex",
+    "findMax",
+    "findMin",
+    "findWithDefault",
+    "foldMapWithKey",
+    "foldl",
+    "foldlWithKey",
+    "foldlWithKey_",
+    "foldl_",
+    "foldr",
+    "foldrWithKey",
+    "foldrWithKey_",
+    "foldr_",
+    "isProperSubmapOf",
+    "isProperSubmapOfBy",
+    "isSubmapOf",
+    "isSubmapOfBy",
+    "keys",
+    "keysSet",
+    "lookup",
+    "lookupGE",
+    "lookupGT",
+    "lookupIndex",
+    "lookupLE",
+    "lookupLT",
+    "lookupMax",
+    "lookupMin",
+    "member",
+    "notMember",
+    "null",
+    "toAscList",
+    "toDescList",
+    "toList",
+    "valid",
+    (!).__name__,
+    (!?).__name__,
+    "size",
+    "MonoidalMap",
+    "getMonoidalMap",
+    "empty",
+    "singleton",
+    "adjust",
+    "adjustWithKey",
+    "alter",
+    "delete",
+    "deleteAt",
+    "take",
+    "drop",
+    "splitAt",
+    "deleteFindMax",
+    "deleteFindMin",
+    "deleteMax",
+    "deleteMin",
+    "difference",
+    "differenceWith",
+    "differenceWithKey",
+    "filter",
+    "filterWithKey",
+    "restrictKeys",
+    "withoutKeys",
+    "fromList",
+    "fromListWith",
+    "fromListWithKey",
+    "fromSet",
+    "insert",
+    "insertLookupWithKey",
+    "insertWith",
+    "insertWithKey",
+    "intersectionWith",
+    "intersectionWithKey",
+    "map",
+    "mapAccumRWithKey",
+    "mapAccum",
+    "mapAccumWithKey",
+    "mapEither",
+    "mapEitherWithKey",
+    "mapKeys",
+    "mapKeysWith",
+    "mapMaybe",
+    "mapMaybeWithKey",
+    "mapWithKey",
+    "maxView",
+    "maxViewWithKey",
+    "mergeWithKey",
+    "minView",
+    "minViewWithKey",
+    "partition",
+    "partitionWithKey",
+    "takeWhileAntitone",
+    "dropWhileAntitone",
+    "spanAntitone",
+    "split",
+    "splitLookup",
+    "unionWith",
+    "unionWithKey",
+    "unionsWith",
+    "update",
+    "updateAt",
+    "updateLookupWithKey",
+    "updateMax",
+    "updateMaxWithKey",
+    "updateMin",
+    "updateMinWithKey",
+    "updateWithKey",
+    "splitRoot",
+    "traverseWithKey",
+    "traverseMaybeWithKey",
+    "fromDistinctList",
+    "fromAscList",
+    "fromDistinctAscList",
+    "fromDescList",
+    "fromDistinctDescList",
+    "fromAscListWith",
+    "fromDescListWith",
+    "fromAscListWithKey",
+    "fromDescListWithKey",
+    "mapKeysMonotonic",
+]

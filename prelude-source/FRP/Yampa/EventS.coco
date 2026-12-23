@@ -1,0 +1,249 @@
+"""FRP.Yampa.EventS: signal functions that make events, or take them."""
+
+import typing as T
+from itertools import repeat as _repeat
+
+from prelude import Just, Maybe, Nothing, nothing
+from prelude.Control.Arrow import fanout
+from prelude.Control.Category import andThen
+from prelude.FRP.Yampa.Basic import constant, identity, initially, startingWith
+from prelude.FRP.Yampa.Event import Event, MaybeEvent, maybeToEvent, noEvent, tag
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, Lazy, lazily, SF
+from prelude.FRP.Yampa.Scan import stateful
+from prelude.FRP.Yampa.Switches import dSwitch, switch
+
+#: never :: SF a (Event b)
+never: SF[T.Any, MaybeEvent[T.Any]] = constant(noEvent)
+
+
+def now[B](x: B) -> SF[T.Any, MaybeEvent[B]] =
+    """
+    now :: b -> SF a (Event b)
+    -- an event at the start
+    """
+    startingWith(Event(x), never)
+
+
+def after[B](wait: float, x: B) -> SF[T.Any, MaybeEvent[B]] =
+    """
+    after :: Time -> b -> SF a (Event b)
+    -- one event, that long after the start
+    """
+    afterEach([(wait, x)])
+
+
+def repeatedly[B](period: float, x: B) -> SF[T.Any, MaybeEvent[B]]:
+    """
+    repeatedly :: Time -> b -> SF a (Event b)
+    """
+    if period <= 0:
+        raise ValueError(f"repeatedly: Non-positive period ({period}).")
+    return afterEach(_repeat((period, x)))
+
+
+def afterEach[B](events: (float; B)$[]) -> SF[T.Any, MaybeEvent[B]] =
+    """
+    afterEach :: [(Time, b)] -> SF a (Event b)
+    -- an event for each element (there can be infinitely many), at the given
+    --  time after the one before. Only the first one in each sample
+    """
+    afterEachCat(events) `andThen` (e => e.__fmap__(.[0]))
+
+
+def afterEachCat[B](events: (float; B)$[]) -> SF[T.Any, MaybeEvent[T.List[B]]] =
+    """
+    afterEachCat :: [(Time, b)] -> SF a (Event [b])
+    -- afterEach, with all of the events in each sample
+    """
+    SF(_awaited$(0, lazily(iter(events)), 0))
+
+
+def _awaited(past: float, events: Lazy, dt: float, _: T.Any) -> T.Any:
+    """past is how long ago the last event was."""
+    found, left, rest = _due(past + dt, events, ())
+    return (Event([*found]) if found else noEvent, _awaited$(left, rest))
+
+
+def _due(past: float, events: Lazy, found: T.Tuple[T.Any, ...]) -> (T.Tuple[T.Any, ...]; float; Lazy):
+    match events():
+        case None:
+            return (found, 0, events)
+        case ((wait, _), _) if wait < 0:
+            raise ValueError(f"afterEachCat: Negative period ({wait}).")
+        case ((wait, x), rest) if wait <= past:
+            return _due(past - wait, rest, (*found, x))
+        case _:
+            return (found, past, events)
+
+
+def delayEvent[A](wait: float) -> SF[MaybeEvent[A], MaybeEvent[A]] =
+    """
+    delayEvent :: Time -> SF (Event a) (Event a)
+    -- each event, that much later
+    """
+    delayEventCat(wait) `andThen` (e => e.__fmap__(.[0]))
+
+
+case def delayEventCat:
+    """
+    delayEventCat :: Time -> SF (Event a) (Event [a])
+    -- delayEvent, with all of the events that are due in each sample
+    """
+    type(wait: float) -> SF[MaybeEvent[T.Any], MaybeEvent[T.List[T.Any]]]
+    case(0) = SF.__arr__(e => e.__fmap__(x => [x]))
+    case(wait if wait > 0) = SF(_delaying$(wait, (), 0))
+    case(wait):
+        raise ValueError(f"delayEventCat: Negative delay ({wait}).")
+
+
+def _delaying(wait: float, waiting: T.Tuple[(float; T.Any), ...], dt: float, e: MaybeEvent[T.Any]) -> T.Any:
+    nearer = [(left - dt, x) for left, x in waiting]
+    found = [x for left, x in nearer if left <= 0]
+    after_ = (*nearer$[len(found) :], *([(wait, e.x)] if e `isinstance` Event else []))
+    return (Event(found) if found else noEvent, _delaying$(wait, after_))
+
+
+def iEdge(before: bool) -> SF[bool, MaybeEvent[(;)]] =
+    """
+    iEdge :: Bool -> SF Bool (Event ())
+    -- an event whenever the input turns True, where it was before to begin with
+    """
+    stateful((last, x) => (x, Event(()) if x and not last else noEvent), before)
+
+
+#: edge :: SF Bool (Event ())
+#: -- an event whenever the input turns True (which it can't have done at the start)
+edge: SF[bool, MaybeEvent[(;)]] = iEdge(True)
+
+
+def edgeTag[A](x: A) -> SF[bool, MaybeEvent[A]] =
+    """
+    edgeTag :: a -> SF Bool (Event a)
+    -- edge, with x in the event
+    """
+    edge `andThen` (e => e `tag` x)
+
+
+def edgeBy[A, B](isEdge: (A, A) -> Maybe[B], before: A) -> SF[A, MaybeEvent[B]] =
+    """
+    edgeBy :: (a -> a -> Maybe b) -> a -> SF a (Event b)
+    -- an event when isEdge gives one, for the last input and this one
+    """
+    stateful((last, x) => (x, maybeToEvent(isEdge(last, x))), before)
+
+
+#: edgeJust :: SF (Maybe a) (Event a)
+#: -- an event whenever the input turns from Nothing into a Just
+edgeJust: SF[Maybe[T.Any], MaybeEvent[T.Any]] = (
+    edgeBy((last, x) => x if last `isinstance` Nothing else nothing, Just(()))
+)
+
+#: notYet :: SF (Event a) (Event a)
+#: -- all but an event at the very start
+notYet: SF[MaybeEvent[T.Any], MaybeEvent[T.Any]] = initially(noEvent)
+
+
+def takeEvents[A](n: int) -> SF[MaybeEvent[A], MaybeEvent[A]] =
+    """
+    takeEvents :: Int -> SF (Event a) (Event a)
+    -- only the first n
+    """
+    stateful((left, e) => (left - (1 if e else 0), e if left > 0 else noEvent), n)
+
+
+def dropEvents[A](n: int) -> SF[MaybeEvent[A], MaybeEvent[A]] =
+    """
+    dropEvents :: Int -> SF (Event a) (Event a)
+    -- all but the first n
+    """
+    stateful((left, e) => (left - (1 if e else 0), e if left <= 0 else noEvent), n)
+
+
+#: once :: SF (Event a) (Event a)
+once: SF[MaybeEvent[T.Any], MaybeEvent[T.Any]] = takeEvents(1)
+
+#: snap :: SF a (Event a)
+#: -- the first input, in an event at the start
+snap: SF[T.Any, MaybeEvent[T.Any]] = SF(x => now(x).sfTF(x))
+
+
+def snapAfter[A](wait: float) -> SF[A, MaybeEvent[A]] =
+    """
+    snapAfter :: Time -> SF a (Event a)
+    -- the input after that long, in an event then
+    """
+    _tagged(after(wait, ()))
+
+
+def _tagged(events: AnySF[T.Any, MaybeEvent[T.Any]]) -> SF[T.Any, MaybeEvent[T.Any]] =
+    """events, with the input in each of them."""
+    fanout(events, identity) `andThen` (pair => pair[0] `tag` pair[1])
+
+
+def sample[A](period: float) -> SF[A, MaybeEvent[A]] =
+    """
+    sample :: Time -> SF a (Event a)
+    -- the input, in an event every period
+    """
+    _tagged(repeatedly(period, ()))
+
+
+def sampleWindow[A](size: int, period: float) -> SF[A, MaybeEvent[T.List[A]]] =
+    """
+    sampleWindow :: Int -> Time -> SF a (Event [a])
+    -- the last inputs, up to size of them, in an event every period
+    """
+    fanout(identity, afterEachCat(_repeat((period, ())))) `andThen` stateful(
+        (def (window, (x, e)) => _windowed(size, window, x, e)), ()
+    )
+
+
+def _windowed(size: int, window: T.Tuple[T.Any, ...], x: T.Any, e: MaybeEvent[T.List[T.Any]]) -> T.Any:
+    if not e `isinstance` Event:
+        return (window, e)
+    wider = (*window, *([x] * len(e.x)))
+    new = wider$[max(len(wider) - size, 0) :] |> tuple
+    return (new, Event(list(new)))
+
+
+def recur[A, B](sf: AnySF[A, MaybeEvent[B]]) -> SF[A, MaybeEvent[B]] =
+    """
+    recur :: SF a (Event b) -> SF a (Event b)
+    -- starts again whenever its event happens
+    """
+    switch(fanout(never, sf), x => startingWith(Event(x), recur(startingWith(noEvent, sf))))
+
+
+def andThenE[A, B](first: AnySF[A, MaybeEvent[B]], second: AnySF[A, MaybeEvent[B]]) -> SF[A, MaybeEvent[B]] =
+    """
+    andThen :: SF a (Event b) -> SF a (Event b) -> SF a (Event b)
+    -- the first event of one, and then the other's (andThen is (>>>) here)
+    """
+    dSwitch(asSF(first) `andThen` (e => (e, e)), const(second))
+
+
+__all__ = [
+    "never",
+    "now",
+    "after",
+    "repeatedly",
+    "afterEach",
+    "afterEachCat",
+    "delayEvent",
+    "delayEventCat",
+    "iEdge",
+    "edge",
+    "edgeTag",
+    "edgeBy",
+    "edgeJust",
+    "notYet",
+    "takeEvents",
+    "dropEvents",
+    "once",
+    "snap",
+    "snapAfter",
+    "sample",
+    "sampleWindow",
+    "recur",
+    "andThenE",
+]

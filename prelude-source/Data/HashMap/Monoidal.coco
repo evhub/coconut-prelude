@@ -1,0 +1,81 @@
+"""
+Data.HashMap.Monoidal: Data.Map.Monoidal's maps (a HashMap is a Map here), with
+a function to change what's at a key as if there were a mempty wherever there
+isn't anything.
+"""
+
+import typing as T
+
+from prelude.base.classes import mempty, mempty_as
+from prelude.Data.Map.Monoidal import (
+    delete,
+    elems,
+    filterWithKey,
+    fromList,
+    fromListWith,
+    getMonoidalMap,
+    insert,
+    insertWith,
+    keys,
+    lookup,
+    \map,
+    mapKeys,
+    member,
+    MonoidalMap,
+    notMember,
+    singleton,
+    size,
+    toList,
+)  # NOQA (re-exported)
+
+MonoidalHashMap = MonoidalMap
+getMonoidalHashMap = getMonoidalMap
+
+
+def lookupM[K, V](k: K, m: T.Mapping[K, V]) -> V =
+    """
+    lookupM :: (Eq k, Hashable k, Monoid v) => k -> MonoidalHashMap k v -> v
+    -- what's at a key, or mempty (Mempty, if there's nothing in the map to
+    --  tell its type from)
+    """
+    m[k] if k in m else T.cast(V, mempty_as(next(iter(m.values()))) if m else mempty)
+
+
+def modify[K, V](func: V -> V, k: K, m: T.Mapping[K, V]) -> MonoidalMap[K, V] =
+    """
+    modify :: (Monoid a, Hashable k, Eq k) => (a -> a) -> k -> MonoidalHashMap k a -> MonoidalHashMap k a
+    """
+    insert(k, func(lookupM(k, m)), m)
+
+
+def modifyDef[K, V](default: V, func: V -> V, k: K, m: T.Mapping[K, V]) -> MonoidalMap[K, V] =
+    """
+    modifyDef :: (Hashable k, Eq k) => a -> (a -> a) -> k -> MonoidalHashMap k a -> MonoidalHashMap k a
+    -- default is what's put there if there's nothing yet
+    """
+    insert(k, func(m[k]) if k in m else default, m)
+
+
+__all__ = [
+    "delete",
+    "elems",
+    "filterWithKey",
+    "fromList",
+    "fromListWith",
+    "insert",
+    "insertWith",
+    "keys",
+    "lookup",
+    "map",
+    "mapKeys",
+    "member",
+    "notMember",
+    "singleton",
+    "size",
+    "toList",
+    "MonoidalHashMap",
+    "getMonoidalHashMap",
+    "lookupM",
+    "modify",
+    "modifyDef",
+]

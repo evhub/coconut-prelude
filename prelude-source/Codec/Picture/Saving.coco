@@ -1,0 +1,124 @@
+"""
+Codec.Picture.Saving: any image, as a file of any format.
+
+    imageToPng(img)  # bytes
+    imageToGif(img)  # Right(bytes)
+
+Images whose pixels a format doesn't have are converted to the most similar
+ones that it does.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Right
+from prelude.Codec.Picture.Bitmap import encodeBitmap
+from prelude.Codec.Picture.ColorQuant import defaultPaletteOptions, palettize
+from prelude.Codec.Picture.Gif import encodeGifImage, encodeGifImageWithPalette
+from prelude.Codec.Picture.HDR import encodeHDR
+from prelude.Codec.Picture.Jpg import encodeDirectJpegAtQualityWithMetadata
+from prelude.Codec.Picture.Metadata import Metadatas
+from prelude.Codec.Picture.Png import encodePng
+from prelude.Codec.Picture.Tga import encodeTga
+from prelude.Codec.Picture.Tiff import encodeTiff
+from prelude.Codec.Picture.Types import (
+    convertImage,
+    Image,
+    Pixel16,
+    Pixel32,
+    Pixel8,
+    PixelCMYK16,
+    PixelF,
+    PixelRGB16,
+    PixelRGB8,
+    PixelRGBA16,
+    PixelRGBA8,
+    PixelRGBF,
+    PixelYA16,
+    PixelYA8,
+    PixelYCbCr8,
+    PixelYCbCrK8,
+)
+
+_GREYS = (Pixel8, Pixel16, Pixel32, PixelF)
+_GREYS_WITH_ALPHA = (PixelYA8, PixelYA16)
+_WITH_ALPHA = (PixelRGBA8, PixelRGBA16)
+
+
+def _simple(img: Image[T.Any]) -> Image[T.Any]:
+    """An image of Pixel8s, PixelRGB8s, or PixelRGBA8s."""
+    has_alpha = img.pixelType in _WITH_ALPHA or img.pixelType in _GREYS_WITH_ALPHA
+    return convertImage(Pixel8 if img.pixelType in _GREYS else PixelRGBA8 if has_alpha else PixelRGB8, img)
+
+
+def imageToPng(img: Image[T.Any]) -> bytes:
+    """
+    imageToPng :: DynamicImage -> ByteString
+    """
+    if img.pixelType is PixelF or img.pixelType is PixelRGBF:
+        return encodePng(_simple(img))
+    if img.pixelType is Pixel32 or img.pixelType is PixelCMYK16:
+        return encodePng(convertImage(Pixel16 if img.pixelType is Pixel32 else PixelRGB16, img))
+    is_kept = img.pixelType in (Pixel8, Pixel16, PixelRGB8, PixelRGB16, *_WITH_ALPHA, *_GREYS_WITH_ALPHA)
+    return encodePng(img if is_kept else convertImage(PixelRGB8, img))
+
+
+def imageToBitmap(img: Image[T.Any]) -> bytes =
+    """
+    imageToBitmap :: DynamicImage -> ByteString
+    """
+    encodeBitmap(_simple(img))
+
+
+def imageToTga(img: Image[T.Any]) -> bytes =
+    """
+    imageToTga :: DynamicImage -> ByteString
+    """
+    encodeTga(_simple(img))
+
+
+def imageToTiff(img: Image[T.Any]) -> bytes =
+    """
+    imageToTiff :: DynamicImage -> ByteString
+    -- which can have any pixels (so they aren't made into PixelRGB8s, as Haskell's are, if they're
+    --  floats, and alphas are kept)
+    """
+    encodeTiff(convertImage(PixelRGB8, img) if img.pixelType is PixelYCbCrK8 else img)
+
+
+def imageToRadiance(img: Image[T.Any]) -> bytes =
+    """
+    imageToRadiance :: DynamicImage -> ByteString
+    """
+    encodeHDR(convertImage(PixelRGBF, img))
+
+
+def imageToJpg(quality: int, img: Image[T.Any]) -> bytes:
+    """
+    imageToJpg :: Int -> DynamicImage -> ByteString
+    -- at a quality up to 100
+    """
+    is_grey = img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA
+    return encodeDirectJpegAtQualityWithMetadata(
+        quality, Metadatas(), convertImage(Pixel8 if is_grey else PixelYCbCr8, img)
+    )
+
+
+def imageToGif(img: Image[T.Any]) -> Either[str, bytes]:
+    """
+    imageToGif :: DynamicImage -> Either String ByteString
+    -- with at most 256 colors
+    """
+    if img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA:
+        return Right(encodeGifImage(convertImage(Pixel8, img)))
+    return encodeGifImageWithPalette(*palettize(defaultPaletteOptions, convertImage(PixelRGB8, img)))
+
+
+__all__ = [
+    "imageToPng",
+    "imageToBitmap",
+    "imageToTga",
+    "imageToTiff",
+    "imageToRadiance",
+    "imageToJpg",
+    "imageToGif",
+]

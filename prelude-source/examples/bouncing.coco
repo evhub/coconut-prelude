@@ -1,0 +1,93 @@
+"""
+Balls that bounce in a box, as an animated GIF: what they do is a signal
+function, whose outputs are drawn.
+
+    python -m prelude.examples.bouncing balls.gif
+"""
+
+from prelude import *  # NOQA
+from prelude.Codec.Picture import generateImage, Image, LoopingForever, PixelRGB8, writeGifAnimation
+from prelude.FRP.Yampa import constant, deltaEncode, edge, embed, integral, proc, SF, switch, tagWith
+from prelude.System.Environment import getArgs
+
+type Point = (float; float)
+
+# (in meters and seconds)
+GRAVITY = -9.8
+WIDTH, HEIGHT = 4.0, 3.0
+RADIUS = 0.2
+
+COLORS = [PixelRGB8(225, 87, 89), PixelRGB8(78, 121, 167), PixelRGB8(242, 142, 43)]
+SKY, SHADOW = PixelRGB8(245, 247, 250), PixelRGB8(205, 210, 218)
+
+
+def bouncing(height: float, speed: float) -> SF[(;), float]:
+    """How high a ball is, which loses some of its speed each time that it lands."""
+    # (from its energy, which is exact, since the ground is between two of the moments)
+    rebound = 0.8 * sqrt(speed**2 - 2 * GRAVITY * height)
+
+    @proc
+    async def falling(_: (;)):
+        new_speed = speed + await integral(GRAVITY)
+        new_height = height + await integral(new_speed)
+        landed = await edge(new_height <= 0 and new_speed < 0)
+        return (max(0.0, new_height), landed)
+
+    return switch(falling, _ => bouncing(0.0, rebound) if rebound > 0.3 else constant(0.0))
+
+
+def crossing(place: float, speed: float) -> SF[(;), float]:
+    """How far along a ball is, which turns around at the walls."""
+
+    @proc
+    async def moving(_: (;)):
+        new_place = place + await integral(speed)
+        hit = await edge(not 0 <= new_place <= WIDTH - 2 * RADIUS)
+        return (min(max(0, new_place), WIDTH - 2 * RADIUS), hit |> tagWith$(new_place))
+
+    return switch(moving, at => crossing(min(max(0, at), WIDTH - 2 * RADIUS), -speed))
+
+
+@proc
+async def balls(_: (;)) -> Point[]:
+    return [
+        (await crossing(0.2, 1.1)(()), await bouncing(2.4, 0)(())),
+        (await crossing(2.0, -1.7)(()), await bouncing(1.2, 2.5)(())),
+        (await crossing(3.0, 0.6)(()), await bouncing(0.3, 5)(())),
+    ]
+
+
+def drawn(scale: int, places: Point[]) -> Image[PixelRGB8]:
+    """The box from the front, with that many pixels for each meter."""
+
+    def pixel(i: int, j: int) -> PixelRGB8:
+        x, y = (i + 0.5) / scale - RADIUS, HEIGHT - (j + 0.5) / scale - RADIUS
+        for_ball = [
+            color for color, (at, height) in zip(COLORS, places) if (x - at) ** 2 + (y - height) ** 2 < RADIUS**2
+        ]
+        # (a shadow gets smaller as its ball goes up)
+        is_shaded = y < 0.04 - RADIUS and any(abs(x - at) < RADIUS * (1.2 - height / HEIGHT) for at, height in places)
+        return for_ball[0] if for_ball else SHADOW if is_shaded else SKY
+
+    return generateImage(pixel, int(WIDTH * scale), int(HEIGHT * scale))
+
+
+def frames(seconds: float, scale: int) -> Image[PixelRGB8]$[] =
+    """25 pictures for each second."""
+    embed(balls, deltaEncode(1 / 25, [()] * int(seconds * 25))) |> map$(drawn$(scale))
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    path = args[0] if args else "balls.gif"
+    match writeGifAnimation(path, 4, LoopingForever(), frames(6, 30) |> list):
+        case Left(problem):
+            return putStrLn(problem)
+        case Right(write):
+            await write
+            return putStrLn(f"Wrote {path}")
+
+
+if __name__ == "__main__":
+    main() |> unIO

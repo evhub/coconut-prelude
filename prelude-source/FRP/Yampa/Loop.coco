@@ -1,0 +1,41 @@
+"""
+FRP.Yampa.Loop: signal functions that get some of their own output back.
+
+(Control.Arrow's loop does that for the same moment, with a thunk. These give
+back what's from the last one.)
+"""
+
+import typing as T
+
+from prelude.FRP.Yampa.Integration import plus, times
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, SF, Step
+
+
+def loopPre[A, B, C](initial: C, sf: AnySF[(A; C), (B; C)]) -> SF[A, B] =
+    """
+    loopPre :: c -> SF (a, c) (b, c) -> SF a b
+    -- sf's second output is its second input the next time, and initial is at first
+    """
+    SF(_feeding$(initial, (_, pair) => asSF(sf).sfTF(pair), 0))
+
+
+def _feeding(fed: T.Any, step: Step, dt: float, x: T.Any) -> T.Any:
+    (y, fed_back), after = step(dt, (x, fed))
+    return (y, _feeding$(fed_back, after))
+
+
+def loopIntegral[A, B, C](sf: AnySF[(A; C), (B; C)]) -> SF[A, B] =
+    """
+    loopIntegral :: (Fractional s, VectorSpace c s) => SF (a, c) (b, c) -> SF a b
+    -- the integral of sf's second output is its second input (0 at first)
+    """
+    SF(_integrating$(0, 0, (_, pair) => asSF(sf).sfTF(pair), 0))
+
+
+def _integrating(total: T.Any, rate: T.Any, step: Step, dt: float, x: T.Any) -> T.Any:
+    after_total = plus(total, times(dt, rate))
+    (y, new_rate), after = step(dt, (x, after_total))
+    return (y, _integrating$(after_total, new_rate, after))
+
+
+__all__ = ["loopPre", "loopIntegral"]

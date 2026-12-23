@@ -1,0 +1,179 @@
+"""
+Codec.Picture.Jpg.Scan: reading the coefficients of an image.
+
+A file has them in scans. Each has some of the components, and either all of
+their coefficients or, in a progressive file, a part: some of the
+coefficients, without their lowest bits, or one more bit of them.
+"""
+
+import re
+import typing as T
+
+from prelude.Codec.Picture.Jpg.Tables import Lookup, ZIGZAG
+
+# its 64 coefficients, which scans fill in
+type Block = T.List[int]
+
+
+data Component(
+    name: int, across: int, down: int, table: int, width: int, height: int, columns: int, blocks: T.List[Block]
+):
+    """
+    What a file has of one component: its blocks, row by row, with columns in
+    each row, of which the image needs only width. In each group of blocks that
+    have the same part of the image, across by down are this component's.
+    """
+
+
+data Scan(
+    parts: (Component; Lookup; Lookup)[],  # with the codes of its first coefficients, and of the others
+    first: int,
+    last: int,
+    high: int,
+    low: int,
+)
+
+
+# where the next bit is, and how many of the next blocks this scan has nothing for
+type _Place = (int; int)
+
+# a function that reads what a scan has for a block
+type _Reader = (bytes, _Place, int, Block) -> _Place
+
+
+def read_scan(it: Scan, contents: bytes, groups: (int; int), restart: int) -> None:
+    """Add what a scan has to its components' blocks. groups is how many groups there are across and down."""
+    order = _in_turn([part for part, _, _ in it.parts], groups)
+    if not restart:
+        _read_part(it, contents, order)
+        return
+    # (what's between these marks can be read without what's before it)
+    parts = re.split(rb"\xff+[\xd0-\xd7]", contents)
+    consume(_read_part(it, part, order[i * restart : (i + 1) * restart]) for i, part in enumerate(parts))
+
+
+case def _in_turn:
+    """The groups of blocks that a scan has, with which of its components each block is of."""
+    type(parts: Component[], groups: (int; int)) -> T.List[T.List[(int; Block)]]
+    case([part], _) = [
+        [(0, part.blocks[y * part.columns + x])] for y in range(part.height) for x in range(part.width)
+    ]
+    case(parts, (columns, rows)) = [
+        [
+            (i, part.blocks[(row * part.down + y) * part.columns + column * part.across + x])
+            for i, part in enumerate(parts)
+            for y in range(part.down)
+            for x in range(part.across)
+        ]
+        for row in range(rows)
+        for column in range(columns)
+    ]
+
+
+def _read_part(it: Scan, contents: bytes, groups: T.List[T.List[(int; Block)]]) -> None:
+    # (there are zeros after the end, for files that are cut off)
+    bits = contents.replace(b"\xff\x00", b"\xff") + bytes(300)
+    end = len(bits) * 8 - 2400
+    read = _reader(it)
+    reduce(
+        (def (place, (i, block)) => read(bits, place, i, block) if place[0] <= end else place), flatten(groups), (0, 0)
+    )
+
+
+case def _reader:
+    """How to read a block, which starts knowing nothing about the ones before."""
+    type(it: Scan) -> _Reader
+    case(Scan(parts, 0, last, 0, low)):
+        # each component's last first coefficient, which the next is a difference from
+        before = [0] * len(parts)
+
+        def read(bits, (at, _), i, block):
+            _, firsts, others = parts[i]
+            change, after = _number(bits, firsts, at)
+            before[i] += change  # NOQA (only while a scan is being read)
+            block[0] = before[i] << low  # NOQA (only while the scans are being read)
+            return _others(bits, others, block, after, 1, last, low) if last else (after, 0)
+
+        return read
+    case(Scan(_, 0, _, _, low)):
+        def read_bit(bits, (at, _), _, block):
+            block[0] |= (bits[at >> 3] >> 7 - (at & 7) & 1) << low  # NOQA (only while the scans are being read)
+            return (at + 1, 0)
+
+        return read_bit
+    case(Scan([(_, _, others)], first, last, 0, low)) = (
+        def (bits, (at, run), _, block) =>
+        (at, run - 1) if run else _others(bits, others, block, at, first, last, low)
+    )
+    case(Scan([(_, _, others)], first, last, _, low)) = (
+        def (bits, (at, run), _, block) =>
+        (_refined(bits, block, at, first, last, low, 64)[0], run - 1) if run
+        else _refine(bits, others, block, at, first, last, low)
+    )
+    case(_):
+        raise ValueError("the scan has too many components")
+
+
+def _number(bits: bytes, lookup: Lookup, at: int) -> (int; int):
+    """A number, and where what's after it starts."""
+    word, left = int.from_bytes(bits[at >> 3 : (at >> 3) + 5], "big"), 40 - (at & 7)
+    length, _, size = lookup[word >> left - 16 & 0xFFFF]
+    return (_signed(word >> left - length - size, size), at + length + size)
+
+
+def _signed(word: int, size: int) -> int:
+    """The number that the last size bits stand for: those that start with a 0 are negative."""
+    n = word & (1 << size) - 1
+    return n if not size or n >> size - 1 else n + 1 - (1 << size)
+
+
+recursive def _others(bits: bytes, lookup: Lookup, block: Block, at: int, i: int, last: int, low: int) -> _Place:
+    """Read the coefficients from i on."""
+    if i > last:
+        return (at, 0)
+    word, left = int.from_bytes(bits[at >> 3 : (at >> 3) + 5], "big"), 40 - (at & 7)
+    length, zeros, size = lookup[word >> left - 16 & 0xFFFF]
+    if size:
+        n = word >> left - length - size & (1 << size) - 1
+        block[ZIGZAG[i + zeros]] = (n if n >> size - 1 else n + 1 - (1 << size)) << low  # NOQA (the same)
+        return _others(bits, lookup, block, at + length + size, i + zeros + 1, last, low)
+    if zeros == 15:
+        return _others(bits, lookup, block, at + length, i + 16, last, low)
+    # the rest of the block is zeros, and so are this many more blocks
+    run = (1 << zeros) - 1 + (word >> left - length - zeros & (1 << zeros) - 1)
+    return (at + length + zeros, run)
+
+
+recursive def _refine(bits: bytes, lookup: Lookup, block: Block, at: int, i: int, last: int, low: int) -> _Place:
+    """Read one more bit of the coefficients from i on."""
+    if i > last:
+        return (at, 0)
+    word, left = int.from_bytes(bits[at >> 3 : (at >> 3) + 5], "big"), 40 - (at & 7)
+    length, zeros, size = lookup[word >> left - 16 & 0xFFFF]
+    if not size and zeros < 15:
+        run = (1 << zeros) - 1 + (word >> left - length - zeros & (1 << zeros) - 1)
+        return (_refined(bits, block, at + length + zeros, i, last, low, 64)[0], run)
+    after, place = _refined(bits, block, at + length + bool(size), i, last, low, zeros)
+    if size and place <= last:
+        block[ZIGZAG[place]] = 1 << low if word >> left - length - 1 & 1 else -1 << low  # NOQA (the same)
+    return _refine(bits, lookup, block, after, place + 1, last, low)
+
+
+recursive def _refined(bits: bytes, block: Block, at: int, i: int, last: int, low: int, zeros: int) -> (int; int):
+    """Read a bit for each coefficient that isn't zero, up to the one after that many zeros."""
+    if i > last:
+        return (at, i)
+    before = block[ZIGZAG[i]]
+    if before:
+        if bits[at >> 3] >> 7 - (at & 7) & 1 and not before >> low & 1:
+            block[ZIGZAG[i]] = before + (1 << low if before > 0 else -1 << low)  # NOQA (the same)
+        return _refined(bits, block, at + 1, i + 1, last, low, zeros)
+    return _refined(bits, block, at, i + 1, last, low, zeros - 1) if zeros else (at, i)
+
+
+__all__ = [
+    "Block",
+    "Component",
+    "Scan",
+    "read_scan",
+]

@@ -1,0 +1,47 @@
+"""FRP.Yampa.Random: noise, and events at random."""
+
+import typing as T
+from math import exp
+
+from prelude.FRP.Yampa.Event import Event, MaybeEvent, noEvent
+from prelude.FRP.Yampa.InternalCore import SF
+from prelude.FRP.Yampa.Scan import stateful
+from prelude.System.Random import random, randomR
+from prelude.typevars import TypeForm
+
+
+def noise[A](tp: TypeForm[A], g: T.Any) -> SF[T.Any, A] =
+    """
+    noise :: (RandomGen g, Random b) => g -> SF a b
+    -- a random value of the type for each input
+    """
+    stateful((gen, _) => _swapped(random(tp, gen)), g)
+
+
+def noiseR[A](bounds: (A; A), g: T.Any) -> SF[T.Any, A] =
+    """
+    noiseR :: (RandomGen g, Random b) => (b, b) -> g -> SF a b
+    -- one in a range
+    """
+    stateful((gen, _) => _swapped(randomR(bounds, gen)), g)
+
+
+def occasionally[B](g: T.Any, average: float, x: B) -> SF[T.Any, MaybeEvent[B]]:
+    """
+    occasionally :: RandomGen g => g -> Time -> b -> SF a (Event b)
+    -- events at random, with this much time between them on average
+    """
+    if average <= 0:
+        raise ValueError(f"occasionally: Non-positive average interval ({average}).")
+    return SF(_ => (noEvent, _chancing$(g, average, x)))
+
+
+def _swapped[A](drawn: (A; T.Any)) -> (T.Any; A) = (drawn[1], drawn[0])
+
+
+def _chancing(g: T.Any, average: float, x: T.Any, dt: float, _: T.Any) -> T.Any:
+    number, after = random(float, g)
+    return (Event(x) if number < 1 - exp(-dt / average) else noEvent, _chancing$(after, average, x))
+
+
+__all__ = ["noise", "noiseR", "occasionally"]

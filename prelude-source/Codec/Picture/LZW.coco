@@ -1,0 +1,74 @@
+"""Codec.Picture.LZW: the compression that GIF files have, and some TIFF files."""
+
+import typing as T
+
+
+def lzw_decode(
+    contents: bytes, key_size: int, size: int, order: T.Literal["little", "big"] = "little", early: int = 0
+) -> bytes:
+    """Up to size bytes. TIFF files have their bits in the other order, and codes get longer one early."""
+    clear, end = 1 << key_size, (1 << key_size) + 1
+    # what each code stands for, to which every code but the first after a clear adds something
+    table = [*map(bytes, zip(range(clear))), b"", b""]
+    padded = contents + bytes(4)
+    bits = len(contents) * 8
+
+    def code_at(at: int, width: int) -> int:
+        word = int.from_bytes(padded[at >> 3 : (at >> 3) + 3], order)
+        return (word >> (at & 7) if order == "little" else word >> (24 - width - (at & 7))) & ((1 << width) - 1)
+
+    def next_run((at, width, previous, left)):
+        if left <= 0 or at + width > bits:
+            return None
+        code = code_at(at, width)
+        if code == end:
+            return None
+        if code == clear:
+            del table[end + 1 :]  # NOQA (only while it's being read)
+            return (b"", (at + width, key_size + 1, b"", left))
+        run = table[code] if code < len(table) else previous + previous[:1]
+        if previous and len(table) < 4096:
+            table.append(previous + run[:1])  # NOQA (only while it's being read)
+        wider = len(table) + early >= 1 << width and width < 12
+        return (run, (at + width, width + 1 if wider else width, run, left - len(run)))
+
+    return b"".join(unfold(next_run, (0, key_size + 1, b"", size)))[:size]
+
+
+def lzw_encode(contents: bytes, key_size: int) -> bytes:
+    """lzw_decode in reverse, for GIF files."""
+    clear, end = 1 << key_size, (1 << key_size) + 1
+    # (the codes of the runs that have been seen, from the code of all but the last byte, and that byte)
+    seen: T.Dict[(int; int), int] = {}
+    total = len(contents)
+
+    def longest(code: int, at: int) -> (int; int):
+        """The code of the longest run that's been seen, and where it ends."""
+        if at < total and (code, contents[at]) in seen:
+            return longest(seen[code, contents[at]], at + 1)
+        return (code, at)
+
+    def next_code((at, width, free)):
+        if at is None:
+            return None
+        if at >= total:
+            return ([(end, width)], (None, width, free))
+        code, until = longest(contents[at], at + 1)
+        if free == 4095:
+            # there's no room for more
+            seen.clear()
+            return ([(code, width), (clear, 12)], (until, key_size + 1, end + 1))
+        if until < total:
+            seen[code, contents[until]] = free  # NOQA (only while it's being written)
+        return ([(code, width)], (until, width + 1 if free == 1 << width else width, free + 1))
+
+    codes = [(clear, key_size + 1), *flatten(unfold(next_code, (0, key_size + 1, end + 1)))]
+    # (the first code is in the lowest bits)
+    digits = "".join(f"{code:0{width}b}" for code, width in codes[::-1])
+    return int(digits, 2).to_bytes((len(digits) + 7) // 8, "little")
+
+
+__all__ = [
+    "lzw_decode",
+    "lzw_encode",
+]

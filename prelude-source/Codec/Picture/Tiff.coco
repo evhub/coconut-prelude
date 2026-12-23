@@ -1,0 +1,441 @@
+"""
+Codec.Picture.Tiff: TIFF files, which can have many kinds of pixels.
+
+    decodeTiff(contents)  # Right(img)
+    writeTiff("deep.tiff", convertImage(PixelRGB16, img))
+
+They're read with any number of bits, in strips or tiles, with their
+components together or apart, and with any of the usual kinds of compression
+but those for faxes.
+"""
+
+import typing as T
+from array import array
+from struct import pack
+
+import prelude.Codec.Compression.Zlib as _Zlib
+from prelude.base.classes import mappend
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Codec.Picture.Directory import Entries, metadata_of, read_directory, read_header, write_directory
+from prelude.Codec.Picture.Internal import (
+    decoded_array,
+    decoding,
+    encoded_bytes,
+    ImageError,
+    interleaved,
+    row_size,
+    unpacked,
+)
+from prelude.Codec.Picture.Jpg import decodeJpeg
+from prelude.Codec.Picture.LZW import lzw_decode
+from prelude.Codec.Picture.Metadata import basicMetadata, Metadatas, SourceTiff
+from prelude.Codec.Picture.Metadata.Exif import (
+    ExifData,
+    ExifLong,
+    ExifLongs,
+    ExifShort,
+    ExifShorts,
+    ExifTag,
+    ExifUndefined,
+)
+from prelude.Codec.Picture.Types import (
+    Image,
+    IndexedImage,
+    palettedToTrueColor,
+    PalettedImage,
+    Pixel16,
+    Pixel32,
+    Pixel8,
+    PixelCMYK16,
+    PixelCMYK8,
+    PixelF,
+    PixelRGB16,
+    PixelRGB8,
+    PixelRGBA16,
+    PixelRGBA8,
+    PixelRGBF,
+    PixelYA16,
+    PixelYA8,
+    PixelYCbCr8,
+    TrueColorImage,
+)
+from prelude.Data.ByteString import writeFile
+
+# (what TIFF calls the kinds of colors)
+_WHITE_IS_ZERO, _BLACK_IS_ZERO, _RGB, _PALETTE, _CMYK, _YCBCR = 0, 1, 2, 3, 5, 6
+
+# a tag that Haskell's package has no name for: the tables that the JPEG files in a TIFF file share
+_JPEG_TABLES = 347
+
+
+data _Layout(
+    order: str,
+    width: int,
+    height: int,
+    colors: int,
+    samples: int,  # for each pixel
+    bits: int,  # in each sample
+    is_float: bool,
+    is_apart: bool,  # whether each component is by itself
+    compression: int,
+    is_changes: bool,  # whether samples are kept as their differences from the ones before
+    is_reversed: bool,  # whether the first pixel is in the lowest bits
+    piece: (int; int),  # the size of a strip or tile
+    halves: (int; int),  # how many pixels across and down share their colors, if they're PixelYCbCr8s
+)
+
+
+# Reading:
+
+
+case def _numbers:
+    type(value: ExifData) -> int[]
+    case(ExifShort(n)) = [n]
+    case(ExifLong(n)) = [n]
+    case(ExifShorts(ns)) = ns
+    case(ExifLongs(ns)) = ns
+    case(ExifUndefined(contents)) = list(contents)
+    case(_) = []
+
+
+def _layout(order: str, entries: Entries) -> _Layout:
+    def all_of(tag: int, default: int[]) -> int[] = (_numbers(entries[tag]) if tag in entries else []) or default
+    def one(tag: int, default: int) -> int = all_of(tag, [default])[0]
+
+    width, height = one(ExifTag.TagImageWidth, 0), one(ExifTag.TagImageLength, 0)
+    if not width or not height:
+        raise ImageError("Can't find width or height")
+    samples, bits = one(ExifTag.TagSamplesPerPixel, 1), all_of(ExifTag.TagBitsPerSample, [1])
+    if len(set(bits)) != 1:
+        raise ImageError("The components have different numbers of bits")
+    kind, predictor = one(ExifTag.TagSampleFormat, 1), one(ExifTag.TagPredictor, 1)
+    if kind not in (1, 3, 4):
+        raise ImageError(f"Undefined data format ({kind})")
+    if predictor not in (1, 2):
+        raise ImageError(f"Unknown predictor ({predictor})")
+    if kind == 3 and bits[0] != 32:
+        raise ImageError("Floating point numbers have to be 32 bits")
+    colors = one(ExifTag.TagPhotometricInterpretation, _BLACK_IS_ZERO)
+    halves = all_of(ExifTag.TagYCbCrSubsampling, [2, 2])
+    return _Layout(
+        order,
+        width,
+        height,
+        colors,
+        samples,
+        bits[0],
+        kind == 3,
+        one(ExifTag.TagPlanarConfiguration, 1) == 2 and samples > 1,
+        one(ExifTag.TagCompression, 1),
+        predictor == 2,
+        one(ExifTag.TagFillOrder, 1) == 2,
+        (
+            one(ExifTag.TagTileWidth, width),
+            one(ExifTag.TagTileLength, min(height, one(ExifTag.TagRowPerStrip, height))),
+        ),
+        (halves[0], halves[-1]) if colors == _YCBCR else (1, 1),
+    )
+
+
+def _decompressed(contents: bytes, layout: _Layout, size: int) -> bytes =
+    """A strip or tile, which should have size bytes."""
+    match layout.compression:
+        case 0 or 1 = contents[:size]
+        case 5 if contents[:1] == b"\0" and contents[1:2] and contents[1] & 1 = lzw_decode(contents, 8, size)
+        case 5 = lzw_decode(contents, 8, size, "big", 1)
+        case 8 or 32946 = _Zlib.decompress(contents)
+        case 32773 = b"".join(_unfolded_runs(contents, size))
+        case n = _unknown(f"Unknown compression scheme {n}")
+
+
+def _unknown(said: str) -> T.NoReturn:
+    raise ImageError(said)
+
+
+def _unfolded_runs(contents: bytes, size: int) -> bytes$[]:
+    """The runs of PackBits, whose lengths are negative if they're of the same byte."""
+
+    def next_run((at, left)):
+        if left <= 0 or at >= len(contents):
+            return None
+        code = contents[at]
+        if code < 128:
+            return (contents[at + 1 : at + 2 + code], (at + 2 + code, left - code - 1))
+        times = (257 - code) % 129
+        return (contents[at + 1 : at + 2] * times, (at + (1 if code == 128 else 2), left - times))
+
+    return unfold(next_run, (0, size))
+
+
+def _code(layout: _Layout) -> str =
+    """array's name for the numbers that samples are read as."""
+    "f" if layout.is_float else "B" if layout.bits <= 8 else "H" if layout.bits <= 16 else "I"
+
+
+def _numbers_in(code: str, numbers: T.Any$[]) -> T.Any = bytes(numbers) if code == "B" else array(code, numbers)
+
+
+def _rows_of(contents: bytes, layout: _Layout, samples: int, jpeg_tables: bytes) -> T.List[T.Any]:
+    """The rows of samples in a strip or tile."""
+    width, height = layout.piece
+    if layout.compression == 7:
+        # (it's a JPEG file, maybe without its tables)
+        match decodeJpeg(jpeg_tables[:-2] + contents[2:] if jpeg_tables else contents):
+            case Left(problem):
+                raise ImageError(problem)
+            case Right(img):
+                each = img.imageWidth * samples
+                return [img.imageData[i : i + each] for i in range(0, len(img.imageData), each)]
+    if layout.halves != (1, 1) and not layout.is_apart:
+        return _shared_colors(contents, layout)
+    size = row_size(width * samples, layout.bits)
+    plain = _decompressed(contents, layout, size * height)
+    lines = (plain[i : i + size].ljust(size, b"\0") for i in range(0, min(len(plain), size * height), size))
+    return [
+        _samples(line.translate(_REVERSED) if layout.is_reversed else line, layout, width, samples) for line in lines
+    ]
+
+
+_REVERSED = bytes(int(f"{byte:08b}"[::-1], 2) for byte in range(256))
+
+
+def _samples(line: bytes, layout: _Layout, width: int, samples: int) -> T.Any:
+    row = _undone(line, layout, width * samples)
+    return _summed(_code(layout), row, samples, layout.bits) if layout.is_changes and not layout.is_float else row
+
+
+def _undone(line: bytes, layout: _Layout, size: int) -> T.Any:
+    """That many samples, from their bits."""
+    code, bits = _code(layout), layout.bits
+    if layout.is_float or bits in (16, 32):
+        return decoded_array(code, line, "little" if layout.order == "<" else "big")
+    if bits in (1, 2, 4, 8):
+        return unpacked(line, size, bits)
+    # (samples whose size isn't one that computers have)
+    digits = f"{int.from_bytes(line, 'big'):0{len(line) * 8}b}"
+    return _numbers_in(code, (int(digits[i : i + bits], 2) for i in range(0, size * bits, bits)))
+
+
+def _summed(code: str, row: T.Any, samples: int, bits: int) -> T.Any:
+    """A row from the changes in it."""
+    top = (1 << bits) - 1
+    planes = [scan((left, x) => left + x & top, row[i::samples], 0)$[1:] for i in range(samples)]
+    return _numbers_in(code, flatten(zip(*planes)))
+
+
+def _shared_colors(contents: bytes, layout: _Layout) -> T.List[bytes]:
+    """The rows of an image whose colors are kept once for a few pixels, after how bright each of those is."""
+    width, height = layout.piece
+    across, down = layout.halves
+    unit = across * down + 2
+    size = -(-width // across) * unit
+    plain = _decompressed(contents, layout, size * -(-height // down))
+
+    def rows(at: int) -> T.List[bytes]:
+        part = plain[at : at + size].ljust(size, b"\0")
+        blue, red = [interleaved([part[across * down + i :: unit]] * across)[:width] for i in (0, 1)]
+        return [
+            interleaved([interleaved(part[y * across + x :: unit] for x in range(across))[:width], blue, red])
+            for y in range(down)
+        ]
+
+    return list(flatten(map(rows, range(0, len(plain), size))))[:height]
+
+
+def _joined(layout: _Layout, pieces: T.List[T.List[T.Any]], samples: int) -> T.Any:
+    """All of the samples, from the rows of the strips or tiles."""
+    code, width = _code(layout), layout.width * samples
+    size = width * array(code).itemsize
+    across = -(-layout.width // layout.piece[0])
+    rows = [
+        b"".join(map(bytes, parts))[:size].ljust(size, b"\0")
+        for i in range(0, len(pieces), across)
+        for parts in zip(*pieces[i : i + across])
+    ][: layout.height]
+    whole = b"".join(rows).ljust(size * layout.height, b"\0")
+    return whole if code == "B" else array(code, whole)
+
+
+def _all_samples(contents: bytes, layout: _Layout, entries: Entries) -> T.Any:
+    is_tiled = ExifTag.TagTileOffset in entries
+    starts = _numbers(entries.get(ExifTag.TagTileOffset if is_tiled else ExifTag.TagStripOffsets, ExifShorts([])))
+    sizes = _numbers(entries.get(ExifTag.TagTileByteCount if is_tiled else ExifTag.TagStripByteCounts, ExifShorts([])))
+    if not starts:
+        raise ImageError("Can't find the pixels")
+    tables = entries.get(_JPEG_TABLES)
+    samples = 1 if layout.is_apart else layout.samples
+    pieces = [
+        _rows_of(
+            contents[start : start + size] if size else contents[start:],
+            layout,
+            samples,
+            tables.contents if tables `isinstance` ExifUndefined else b"",
+        )
+        for start, size in zip_longest(starts, sizes[: len(starts)], fillvalue=0)
+    ]
+    if not layout.is_apart:
+        return _joined(layout, pieces, samples)
+    each = len(pieces) // layout.samples
+    return _woven(_code(layout), [_joined(layout, pieces[i * each :][:each], 1) for i in range(layout.samples)])
+
+
+def _woven(code: str, planes: T.List[T.Any]) -> T.Any = (
+    interleaved(planes) if code == "B" else array(code, flatten(zip(*planes)))
+)
+
+
+def _full(layout: _Layout, numbers: T.Any) -> T.Any:
+    """Samples, whose largest number is as large as numbers of their type can be."""
+    code, top = _code(layout), (1 << layout.bits) - 1
+    if layout.is_float or layout.bits in (8, 16, 32):
+        return numbers
+    if code == "B":
+        return numbers.translate(bytes(min(n, top) * 255 // top for n in range(256)))
+    most = 65535 if code == "H" else 0xFFFFFFFF
+    return array(code, (n * most // top for n in numbers))
+
+
+# (the type of an image, for each kind of colors, how many components there are, and the type of their numbers)
+_TYPES: T.Mapping[(int; int; str), T.Any] = frozendict({
+    (_BLACK_IS_ZERO, 1, "B"): Pixel8,
+    (_BLACK_IS_ZERO, 1, "H"): Pixel16,
+    (_BLACK_IS_ZERO, 1, "I"): Pixel32,
+    (_BLACK_IS_ZERO, 1, "f"): PixelF,
+    (_BLACK_IS_ZERO, 2, "B"): PixelYA8,
+    (_BLACK_IS_ZERO, 2, "H"): PixelYA16,
+    (_RGB, 3, "B"): PixelRGB8,
+    (_RGB, 3, "H"): PixelRGB16,
+    (_RGB, 3, "f"): PixelRGBF,
+    (_RGB, 4, "B"): PixelRGBA8,
+    (_RGB, 4, "H"): PixelRGBA16,
+    (_CMYK, 4, "B"): PixelCMYK8,
+    (_CMYK, 4, "H"): PixelCMYK16,
+    (_YCBCR, 3, "B"): PixelYCbCr8,
+})
+
+
+def _colored(layout: _Layout, entries: Entries, numbers: T.Any) -> PalettedImage:
+    width, height, code = layout.width, layout.height, _code(layout)
+    if layout.colors == _PALETTE:
+        table = _numbers(entries.get(ExifTag.TagColorMap, ExifShorts([])))
+        size = len(table) // 3
+        colors = array("H", flatten(zip(table[:size], table[size : 2 * size], table[2 * size :])))
+        if code == "B" and size:
+            return IndexedImage(Image(width, height, numbers, Pixel8), Image(size, 1, colors, PixelRGB16))
+        if any(n >= size for n in numbers):
+            raise ImageError("Image contains indexes absent from the palette")
+        planes = [array("H", (colors[n * 3 + i] for n in numbers)) for i in range(3)]
+        return TrueColorImage(Image(width, height, _woven("H", planes), PixelRGB16))
+    whole = _full(layout, numbers)
+    is_white_zero = layout.colors == _WHITE_IS_ZERO and code != "f"
+    top = (1 << 8 * array(code).itemsize) - 1
+    found = _numbers_in(code, (top - n for n in whole)) if is_white_zero else whole
+    kind = _BLACK_IS_ZERO if layout.colors == _WHITE_IS_ZERO else layout.colors
+    most = {_BLACK_IS_ZERO: 2, _RGB: 4, _CMYK: 4, _YCBCR: 3}.get(kind, 0)
+    # (there can be more components than have a meaning, and numbers can have more bits than images do)
+    kept = min(layout.samples, most if (kind, most, code) in _TYPES else most - 1)
+    fewer = found if kept == layout.samples else _woven(code, [found[i :: layout.samples] for i in range(kept)])
+    if code == "I" and kept > 1:
+        return _colored_as(kind, kept, "H", width, height, array("H", (n >> 16 for n in fewer)))
+    is_multiplied = (
+        kept in (2, 4) and kind != _CMYK and 1 in _numbers(entries.get(ExifTag.TagExtraSample, ExifShorts([])))
+    )
+    return _colored_as(kind, kept, code, width, height, _divided(code, fewer, kept) if is_multiplied else fewer)
+
+
+def _divided(code: str, numbers: T.Any, samples: int) -> T.Any:
+    """Components that aren't already multiplied by the alpha after them."""
+    top = 255 if code == "B" else 65535
+    *planes, alphas = (numbers[i::samples] for i in range(samples))
+    return _woven(code, [
+        *(_numbers_in(code, (min(top, n * top // a) if a else n for n, a in zip(plane, alphas))) for plane in planes),
+        alphas
+    ])
+
+
+def _colored_as(kind: int, samples: int, code: str, width: int, height: int, numbers: T.Any) -> PalettedImage:
+    if (kind, samples, code) not in _TYPES:
+        raise ImageError(f"Unsupported color type in TIFF file: {kind}, with {samples} components")
+    return TrueColorImage(Image(width, height, numbers, _TYPES[kind, samples, code]))
+
+
+def _decode(contents: bytes) -> (PalettedImage; Metadatas):
+    order, at = read_header(contents)
+    entries = read_directory(order, contents, at)
+    layout = _layout(order, entries)
+    metas = mappend(metadata_of(entries), basicMetadata(SourceTiff(), layout.width, layout.height))
+    return (_colored(layout, entries, _all_samples(contents, layout, entries)), metas)
+
+
+def decodeTiff(contents: bytes) -> Either[str, Image[T.Any]] =
+    """
+    decodeTiff :: ByteString -> Either String DynamicImage
+    -- the first image
+    """
+    decodeTiffWithMetadata(contents).__fmap__(.[0])
+
+
+def decodeTiffWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadatas)] =
+    """
+    decodeTiffWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
+    """
+    decodeTiffWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+
+
+def decodeTiffWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+    """
+    decodeTiffWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
+    """
+    decoding(_decode, contents)
+
+
+# Writing:
+
+
+_WRITTEN: T.Mapping[T.Any, (int; int; str)] = frozendict({tp: kind for kind, tp in _TYPES.items()})
+
+
+def encodeTiff(img: Image[T.Any]) -> bytes:
+    """
+    encodeTiff :: TiffSaveable px => Image px -> ByteString
+    -- of any pixels but PixelYCbCrK8s, not compressed
+    """
+    if img.pixelType not in _WRITTEN:
+        raise TypeError(f"TIFF files can't have {img.pixelType.__name__}s (convertImage changes their type)")
+    kind, samples, code = _WRITTEN[img.pixelType]
+    contents = img.imageData if code == "B" else encoded_bytes(img.imageData, "little")
+    even = contents + bytes(len(contents) % 2)
+    entries: Entries = {
+        ExifTag.TagImageWidth: ExifLong(img.imageWidth),
+        ExifTag.TagImageLength: ExifLong(img.imageHeight),
+        ExifTag.TagBitsPerSample: ExifShorts([8 * array(code).itemsize] * samples),
+        ExifTag.TagCompression: ExifShort(1),
+        ExifTag.TagPhotometricInterpretation: ExifShort(kind),
+        ExifTag.TagStripOffsets: ExifLong(8),
+        ExifTag.TagSamplesPerPixel: ExifShort(samples),
+        ExifTag.TagRowPerStrip: ExifLong(img.imageHeight),
+        ExifTag.TagStripByteCounts: ExifLong(len(contents)),
+        ExifTag.TagPlanarConfiguration: ExifShort(1),
+        ExifTag.TagSampleFormat: ExifShorts([3 if code == "f" else 1] * samples),
+        **({ExifTag.TagExtraSample: ExifShort(2)} if samples == 2 or (kind, samples) == (_RGB, 4) else {}),
+        **({ExifTag.TagYCbCrSubsampling: ExifShorts([1, 1])} if kind == _YCBCR else {}),
+    }
+    at = 8 + len(even)
+    return b"".join([b"II\x2a\0", pack("<I", at), even, write_directory(entries, at)])
+
+
+def writeTiff(path: str, img: Image[T.Any]) -> IO[Unit] =
+    """
+    writeTiff :: TiffSaveable pixel => FilePath -> Image pixel -> IO ()
+    """
+    writeFile(path, encodeTiff(img))
+
+
+__all__ = [
+    "decodeTiff",
+    "decodeTiffWithMetadata",
+    "decodeTiffWithPaletteAndMetadata",
+    "encodeTiff",
+    "writeTiff",
+]

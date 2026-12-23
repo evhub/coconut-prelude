@@ -1,0 +1,30 @@
+"""FRP.Yampa.Arrow: functions of several arguments as signal functions of a tuple."""
+
+import typing as T
+
+from prelude.FRP.Yampa.InternalCore import SF
+
+
+def dup[A](x: A) -> (A; A) =
+    """
+    dup :: a -> (a, a)
+    """
+    (x, x)
+
+
+def arr2[A, B, C](func: (A, B) -> C) -> SF[(A; B), C] =
+    """
+    arr2 :: Arrow a => (b -> c -> d) -> a (b, c) d
+    """
+    SF.__arr__(xs => func(*xs))
+
+
+#: arr3 :: Arrow a => (b -> c -> d -> e) -> a (b, c, d) e
+arr3: ((T.Any, T.Any, T.Any) -> T.Any) -> SF[T.Any, T.Any] = arr2  # type: ignore
+#: arr4 :: Arrow a => (b -> c -> d -> e -> f) -> a (b, c, d, e) f
+arr4: ((T.Any, T.Any, T.Any, T.Any) -> T.Any) -> SF[T.Any, T.Any] = arr2  # type: ignore
+#: arr5 :: Arrow a => (b -> c -> d -> e -> f -> g) -> a (b, c, d, e, f) g
+arr5: ((T.Any, T.Any, T.Any, T.Any, T.Any) -> T.Any) -> SF[T.Any, T.Any] = arr2  # type: ignore
+
+
+__all__ = ["dup", "arr2", "arr3", "arr4", "arr5"]

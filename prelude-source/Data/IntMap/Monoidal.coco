@@ -1,0 +1,16 @@
+"""
+Data.IntMap.Monoidal: see Data.Map.Monoidal (an IntMap is a Map whose keys are
+ints).
+"""
+
+import prelude.Data.Map.Monoidal as _Monoidal
+from prelude.Data.Map.Monoidal import *  # type: ignore  # NOQA (re-exported)
+
+MonoidalIntMap = MonoidalMap
+getMonoidalIntMap = getMonoidalMap
+
+__all__ = [
+    "MonoidalIntMap",
+    "getMonoidalIntMap",
+]
+__all__.extend(_Monoidal.__all__)  # NOQA (re-exported; pyright reads this form)

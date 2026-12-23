@@ -1,0 +1,97 @@
+"""FRP.Yampa.Basic: the simplest signal functions, and changing what one starts with."""
+
+import typing as T
+
+from prelude.FRP.Yampa.InternalCore import AnySF, asSF, SF
+
+#: identity :: SF a a
+identity: SF[T.Any, T.Any] = SF.__arr__(ident)
+
+
+def constant[B](x: B) -> SF[T.Any, B] =
+    """
+    constant :: b -> SF a b
+    """
+    SF.__pure__(x)
+
+
+operator -->
+operator >--
+operator -=>
+operator >=-
+
+
+def startingWith[A, B](y: B, sf: AnySF[A, B]) -> SF[A, B] =
+    """
+    (-->) :: b -> SF a b -> SF a b
+    -- with y as its first output, rather than its own
+    """
+    SF(x => (y, asSF(sf).sfTF(x)[1]))
+
+
+def startingBefore[A, B](y: B, sf: AnySF[A, B]) -> SF[A, B] =
+    """
+    (-:>) :: b -> SF a b -> SF a b
+    -- y as the first output, and sf only starts at the next input (an
+    --  operator can't have a colon in it here)
+    """
+    SF(_ => (y, (_, x) => asSF(sf).sfTF(x)))
+
+
+def startingFrom[A, B](x: A, sf: AnySF[A, B]) -> SF[A, B] =
+    """
+    (>--) :: a -> SF a b -> SF a b
+    -- with x as its first input
+    """
+    SF(_ => asSF(sf).sfTF(x))
+
+
+def changingFirst[A, B](func: B -> B, sf: AnySF[A, B]) -> SF[A, B]:
+    """
+    (-=>) :: (b -> b) -> SF a b -> SF a b
+    -- with func applied to its first output
+    """
+
+    def start(x: A) -> T.Any =
+        (func(y), step) where:
+            y, step = asSF(sf).sfTF(x)
+
+    return SF(start)
+
+
+def changingFirstInput[A, B](func: A -> A, sf: AnySF[A, B]) -> SF[A, B] =
+    """
+    (>=-) :: (a -> a) -> SF a b -> SF a b
+    -- with func applied to its first input
+    """
+    SF(x => asSF(sf).sfTF(func(x)))
+
+
+(-->) = startingWith
+(>--) = startingFrom
+(-=>) = changingFirst
+(>=-) = changingFirstInput
+
+
+def initially[A](x: A) -> SF[A, A] =
+    """
+    initially :: a -> SF a a
+    -- x, and then the input
+    """
+    startingWith(x, identity)
+
+
+__all__ = [
+    "identity",
+    "constant",
+    (-->).__name__,
+    (>--).__name__,
+    (-=>).__name__,
+    (>=-).__name__,
+    "startingWith",
+    "startingBefore",
+    "startingFrom",
+    "changingFirst",
+    "changingFirstInput",
+    "initially",
+]

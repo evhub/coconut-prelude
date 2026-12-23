@@ -1,0 +1,478 @@
+"""
+Codec.Picture.Gif: GIF files, which can be animations.
+
+    frames = [(palette, 10, circle(n)) for n in range(20)]  # images of indices into the palette
+    writeGifImages("circle.gif", LoopingForever(), frames)
+
+(encodeGifAnimation, in Codec.Picture, picks the palettes.)
+"""
+
+import typing as T
+from struct import pack, unpack_from
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit
+from prelude.Codec.Picture.Bitmap import greyPalette
+from prelude.Codec.Picture.Internal import big_endian, decoding, ImageError, interleaved, take_bytes
+from prelude.Codec.Picture.LZW import lzw_decode, lzw_encode
+from prelude.Codec.Picture.Metadata import basicMetadata, Metadatas, SourceGif
+from prelude.Codec.Picture.Types import (
+    Image,
+    IndexedImage,
+    palettedToTrueColor,
+    PalettedImage,
+    Pixel8,
+    PixelRGB8,
+    PixelRGBA8,
+    TrueColorImage,
+)
+from prelude.Data.ByteString import writeFile
+
+#: type GifDelay = Int
+#: -- in hundredths of a second
+type GifDelay = int
+
+
+union GifDisposalMethod:
+    """
+    data GifDisposalMethod
+    -- what happens to a frame before the next one is drawn
+    """
+    data DisposalAny()
+    data DisposalDoNot()
+    data DisposalRestoreBackground()
+    data DisposalRestorePrevious()
+    data DisposalUnknown(code: int)
+
+
+union GifLooping:
+    """
+    data GifLooping
+    """
+    data LoopingNever()
+    data LoopingForever()
+    data LoopingRepeat(times: int)
+
+
+data GifFrame(
+    gfXOffset: int,
+    gfYOffset: int,
+    gfPalette: Maybe[Image[PixelRGB8]],
+    gfTransparent: Maybe[int],
+    gfDelay: int,
+    gfDisposal: GifDisposalMethod,
+    gfPixels: Image[Pixel8],
+):
+    """
+    data GifFrame
+    -- the palette can be left out if the whole file has one, and
+    --  gfTransparent is the index of a color that isn't drawn
+    """
+
+
+data GifEncode(
+    geWidth: int,
+    geHeight: int,
+    gePalette: Maybe[Image[PixelRGB8]],
+    geBackground: Maybe[int],
+    geLooping: GifLooping,
+    geFrames: GifFrame[],
+):
+    """
+    data GifEncode
+    -- everything that a GIF file can have, for encodeComplexGifImage
+    """
+
+
+# Reading:
+
+
+data _Control(disposal: int = 0, transparent: int? = None, delay: int = 0)
+
+
+data _Frame(control: _Control, left: int, top: int, width: int, height: int, palette: bytes?, indices: bytes)
+
+
+data _Gif(width: int, height: int, palette: bytes?, background: int, frames: _Frame[])
+
+
+def _sub_blocks(contents: bytes, at: int) -> (bytes; int):
+    """The contents of blocks that each start with their sizes, and where they end."""
+
+    def next_block(start: int?) -> ((int; int); int?)?:
+        if start is None:
+            return None
+        size = take_bytes(contents, start, 1)[0]
+        return ((start, size), start + 1 + size if size else None)
+
+    blocks = list(unfold(next_block, at))
+    return (b"".join(contents[start + 1 : start + 1 + size] for start, size in blocks), blocks[-1][0] + 1)
+
+
+def _colors(contents: bytes, at: int, flags: int) -> (bytes?; int):
+    """A palette, if the flags say that there is one, and where it ends."""
+    size = 3 << (flags & 7) + 1
+    return (take_bytes(contents, at, size), at + size) if flags & 128 else (None, at)
+
+
+def _read(contents: bytes) -> _Gif:
+    if contents[:6] not in (b"GIF87a", b"GIF89a"):
+        raise ImageError(f"Invalid Gif signature : {contents[:6].decode('latin-1')}")
+    width, height, flags, background = unpack_from("<HHBB", contents, 6)
+    palette, start = _colors(contents, 13, flags)
+
+    def next_frames((at, control)):
+        """The frames in a block, and what goes on after it."""
+        match tuple(contents[at : at + 2]):
+            case (0x21, 0xF9):
+                inside, after = _sub_blocks(contents, at + 2)
+                bits, delay, index = unpack_from("<BHB", inside)
+                return ([], (after, _Control(bits >> 2 & 7, index if bits & 1 else None, delay)))
+            case (0x21, _):
+                return ([], (_sub_blocks(contents, at + 2)[1], control))
+            case (0x2C, _):
+                frame, end = _frame(contents, at + 1, control)
+                return ([frame], (end, _Control()))
+            case () or (0x3B, *_) or (0,) or (0, 0x3B):
+                return None
+            case (kind, *_):
+                raise ImageError(f"Unrecognized gif block {kind} @{at}")
+
+    return _Gif(width, height, palette, background, list(flatten(unfold(next_frames, (start, _Control())))))
+
+
+def _frame(contents: bytes, at: int, control: _Control) -> (_Frame; int):
+    left, top, width, height, flags = unpack_from("<HHHHB", contents, at)
+    palette, start = _colors(contents, at + 9, flags)
+    squeezed, after = _sub_blocks(contents, start + 1)
+    key_size = contents[start]
+    if key_size > 11:
+        raise ImageError("Invalid size of codes")
+    plain = lzw_decode(squeezed, key_size, width * height).ljust(width * height, b"\0")
+    indices = _in_order(plain, width, height) if flags & 64 else plain
+    return (_Frame(control, left, top, width, height, palette, indices), after)
+
+
+def _in_order(contents: bytes, width: int, height: int) -> bytes:
+    """The rows of an interlaced image: every eighth, then those between them, and so on."""
+    stored = [y for start, step in ((0, 8), (4, 8), (2, 4), (1, 2)) for y in range(start, height, step)]
+    rows = sorted(enumerate(stored), key=.[1])
+    return b"".join(contents[i * width : (i + 1) * width] for i, _ in rows)
+
+
+def _images(gif: _Gif) -> PalettedImage$[]:
+    """What's on the screen after each frame. (Only an image that's alone on the screen keeps its palette.)"""
+    if not gif.frames:
+        return []
+    first = gif.frames[0]
+    clear = first.control.transparent is not None
+    pixel_type, each = (PixelRGBA8, 4) if clear else (PixelRGB8, 3)
+    shared = gif.palette or greyPalette.imageData
+    behind = gif.palette[gif.background * 3 : gif.background * 3 + 3] if gif.palette else b""
+    background = bytes(4) if clear else behind.ljust(3, b"\0")
+
+    def draw((under, _), frame):
+        """What the next frame is drawn over, and what this one shows, as rows of pixels."""
+        painted, kept = _painted(frame, frame.palette or shared, each)
+        start, size = frame.left * each, frame.width * each
+
+        def drawn(y: int, row: bytes) -> bytes:
+            at = (y - frame.top) * size
+            old = row[start : start + size]
+            line = painted[at : at + len(old)]
+            return row[:start] + (_over(old, line, kept[at : at + len(old)]) if kept else line) + row[start + size :]
+
+        def cleared(row: bytes) -> bytes =
+            row[:start] + (background * frame.width)[: len(row) - start] + row[start + size :]
+
+        inside = range(frame.top, frame.top + frame.height)
+        shown = [drawn(y, row) if y in inside else row for y, row in enumerate(under)]
+        match frame.control.disposal:
+            case 2:
+                return ([cleared(row) if y in inside else row for y, row in enumerate(shown)], shown)
+            case 3:
+                return (under, shown)
+            case _:
+                return (shown, shown)
+
+    def screens(start: T.List[bytes], frames: _Frame[]) -> PalettedImage$[] = (
+        TrueColorImage(Image(gif.width, gif.height, b"".join(shown), pixel_type))
+        for _, shown in scan(draw, frames, (start, start))$[1:]
+    )
+
+    if clear or (first.left, first.top, first.width, first.height) != (0, 0, gif.width, gif.height):
+        return screens([background * gif.width] * gif.height, gif.frames)
+    colors = first.palette or shared
+    indexed = IndexedImage(
+        Image(gif.width, gif.height, first.indices, Pixel8), Image(len(colors) // 3, 1, colors, PixelRGB8)
+    )
+    if len(gif.frames) == 1:
+        return [indexed]
+    return [indexed] :: screens([background * gif.width] * gif.height, gif.frames)$[1:]
+
+
+def _painted(frame: _Frame, palette: bytes, each: int) -> (bytes; bytes):
+    """A frame's pixels, and which of their bits are to come from what's under them (or nothing, if none are)."""
+    transparent = frame.control.transparent
+    # (indices outside of the palette are its first color)
+    tables = [
+        (plane + plane[:1] * 256)[:256] for plane in (palette[0::3], palette[1::3], palette[2::3], b"\xff")[:each]
+    ]
+    seen = table => table if transparent is None else table[:transparent] + b"\0" + table[transparent + 1 :]
+    painted = interleaved(frame.indices.translate(seen(table)) for table in tables)
+    if transparent is None or transparent not in frame.indices:
+        return (painted, b"")
+    hidden = frame.indices.translate(bytes(transparent) + b"\xff" + bytes(255 - transparent))
+    return (painted, interleaved([hidden] * each))
+
+
+def _over(old: bytes, line: bytes, kept: bytes) -> bytes =
+    """A row over another, some of whose bits are kept."""
+    (big_endian(old) & big_endian(kept) | big_endian(line)).to_bytes(len(old), "big")
+
+
+def _decode(contents: bytes) -> (PalettedImage; Metadatas):
+    gif = _read(contents)
+    if not gif.frames:
+        raise ImageError("No image in gif file")
+    return (_images(gif._replace(frames=gif.frames[:1]))$[0], basicMetadata(SourceGif(), gif.width, gif.height))
+
+
+def decodeGif(contents: bytes) -> Either[str, Image[T.Any]] =
+    """
+    decodeGif :: ByteString -> Either String DynamicImage
+    -- the first image
+    """
+    decodeGifWithMetadata(contents).__fmap__(.[0])
+
+
+def decodeGifWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadatas)] =
+    """
+    decodeGifWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
+    """
+    decodeGifWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+
+
+def decodeGifWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+    """
+    decodeGifWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
+    """
+    decoding(_decode, contents)
+
+
+def decodeGifImages(contents: bytes) -> Either[str, T.List[Image[T.Any]]] =
+    """
+    decodeGifImages :: ByteString -> Either String [DynamicImage]
+    -- everything that an animation shows
+    """
+    decoding(_read ..> _images ..> map$(palettedToTrueColor) ..> list, contents)
+
+
+def getDelaysGifImages(contents: bytes) -> Either[str, T.List[GifDelay]] =
+    """
+    getDelaysGifImages :: ByteString -> Either String [GifDelay]
+    """
+    decoding(contents => [frame.control.delay for frame in _read(contents).frames], contents)
+
+
+# Writing:
+
+
+case def _checked:
+    """What's wrong with what's to be written, if anything is."""
+    type(spec: GifEncode) -> str?
+    case(GifEncode(width, height, shared, background, _, frames)) = next(problems, None) where:
+        numbers = wrong => [i for i, frame in enumerate(frames) if wrong(frame)]
+        sized = n => 0 < n <= 0xFFFF
+        length = palette => palette.x.imageWidth if palette `isinstance` Just else 0
+        valid = palette => palette `isinstance` Nothing or (
+            palette.x.imageHeight == 1 and 0 < palette.x.imageWidth <= 256
+        )
+        size_of = palette => length(palette) or length(shared)
+        checks = [
+            (not frames, "No GIF frames"),
+            (not (sized(width) and sized(height)), "Invalid screen bounds"),
+            (
+                numbers(f => not (sized(f.gfPixels.imageWidth) and sized(f.gfPixels.imageHeight))),
+                "GIF frames with invalid bounds: ",
+            ),
+            (
+                numbers(f => not (
+                    0 <= f.gfXOffset <= width - f.gfPixels.imageWidth
+                    and 0 <= f.gfYOffset <= height - f.gfPixels.imageHeight
+                )),
+                "GIF frames out of screen bounds: ",
+            ),
+            (not valid(shared), "Invalid global palette size"),
+            (numbers(f => not valid(f.gfPalette)), "Invalid palette size in GIF frames: "),
+            (
+                background `isinstance` Just and not background.x < size_of(shared),
+                "GIF background index absent from global palette",
+            ),
+            (
+                numbers(f => f.gfTransparent `isinstance` Just and not f.gfTransparent.x < size_of(f.gfPalette)),
+                "GIF transparent index absent from palettes for frames: ",
+            ),
+            (
+                numbers(f => max(f.gfPixels.imageData) >= size_of(f.gfPalette)),
+                "GIF image frames with color indexes missing from palette: ",
+            ),
+        ]
+        problems = (said + (str(wrong) if wrong `isinstance` list else "") for wrong, said in checks if wrong)
+
+
+def _table_bits(palette: Image[T.Any]) -> int = max(1, (palette.imageWidth - 1).bit_length())
+
+
+def _table(palette: Image[T.Any]) -> bytes = palette.imageData.ljust(3 << _table_bits(palette), b"\0")
+
+
+case def _looping:
+    type(looping: GifLooping) -> bytes
+    case(LoopingNever()) = b""
+    case(LoopingForever()) = _looping(LoopingRepeat(0))
+    case(LoopingRepeat(times)) = b"\x21\xff\x0bNETSCAPE2.0\x03\x01" + pack("<HB", times, 0)
+
+
+case def _disposal_code:
+    type(method: GifDisposalMethod) -> int
+    case(DisposalAny()) = 0
+    case(DisposalDoNot()) = 1
+    case(DisposalRestoreBackground()) = 2
+    case(DisposalRestorePrevious()) = 3
+    case(DisposalUnknown(code)) = code & 7
+
+
+def _written_frame(shared: Maybe[Image[T.Any]], frame: GifFrame) -> bytes:
+    img, clear = frame.gfPixels, frame.gfTransparent
+    own = frame.gfPalette.x if frame.gfPalette `isinstance` Just else None
+    disposal = _disposal_code(frame.gfDisposal)
+    plain = clear `isinstance` Nothing and disposal == 0 and frame.gfDelay == 0
+    index = clear.x if clear `isinstance` Just else None
+    control = pack("<BBBBHBB", 0x21, 0xF9, 4, disposal << 2 | (index is not None), frame.gfDelay, index ?? 0, 0)
+    key_size = max(2, _table_bits(own ?? (shared.x if shared `isinstance` Just else greyPalette)))
+    squeezed = lzw_encode(img.imageData, key_size)
+    return b"".join([
+        b"" if plain else control,
+        pack("<BHHHH", 0x2C, frame.gfXOffset, frame.gfYOffset, img.imageWidth, img.imageHeight),
+        b"\0" if own is None else bytes([128 | _table_bits(own) - 1]) + _table(own),
+        bytes([key_size]),
+        *(bytes([len(part)]) + part for part in (squeezed[i : i + 255] for i in range(0, len(squeezed), 255))),
+        b"\0",
+    ])
+
+
+def encodeComplexGifImage(spec: GifEncode) -> Either[str, bytes]:
+    """
+    encodeComplexGifImage :: GifEncode -> Either String ByteString
+    """
+    problem = _checked(spec)
+    if problem is not None:
+        return Left(problem)
+    shared = spec.gePalette
+    flags = 128 | 7 << 4 | _table_bits(shared.x) - 1 if shared `isinstance` Just else 7 << 4 | 7
+    background = spec.geBackground.x if spec.geBackground `isinstance` Just else 0
+    return Right(b"".join([
+        b"GIF87a" if len(spec.geFrames) == 1 else b"GIF89a",
+        pack("<HHBBB", spec.geWidth, spec.geHeight, flags, background, 0),
+        _table(shared.x) if shared `isinstance` Just else b"",
+        _looping(spec.geLooping),
+        *map(_written_frame$(shared), spec.geFrames),
+        b"\x3b",
+    ]))
+
+
+def encodeGifImages(
+    looping: GifLooping, frames: (Image[PixelRGB8]; GifDelay; Image[Pixel8])[]
+) -> Either[str, bytes]:
+    """
+    encodeGifImages :: GifLooping -> [(Palette, GifDelay, Image Pixel8)] -> Either String ByteString
+    """
+    if not frames:
+        return Left("No image in list")
+    first_palette, _, first = frames[0]
+    if any((img.imageWidth, img.imageHeight) != (first.imageWidth, first.imageHeight) for _, _, img in frames):
+        return Left("Gif images have different size")
+    return encodeComplexGifImage(GifEncode(first.imageWidth, first.imageHeight, Just(first_palette), Nothing(), looping, [
+        GifFrame(0, 0, Nothing() if palette == first_palette else Just(palette), Nothing(), delay, DisposalAny(), img)
+        for palette, delay, img in frames
+    ]))
+
+
+def encodeGifImage(img: Image[Pixel8]) -> bytes:
+    """
+    encodeGifImage :: Image Pixel8 -> ByteString
+    -- in greys
+    """
+    match encodeGifImageWithPalette(img, greyPalette):
+        case Right(contents):
+            return contents
+        case Left(problem):
+            raise ValueError(problem)
+
+
+def encodeGifImageWithPalette(img: Image[Pixel8], palette: Image[PixelRGB8]) -> Either[str, bytes] =
+    """
+    encodeGifImageWithPalette :: Image Pixel8 -> Palette -> Either String ByteString
+    """
+    encodeGifImages(LoopingNever(), [(palette, 0, img)])
+
+
+def writeGifImage(path: str, img: Image[Pixel8]) -> IO[Unit] =
+    """
+    writeGifImage :: FilePath -> Image Pixel8 -> IO ()
+    """
+    writeFile(path, encodeGifImage(img))
+
+
+def writeGifImages(
+    path: str, looping: GifLooping, frames: (Image[PixelRGB8]; GifDelay; Image[Pixel8])[]
+) -> Either[str, IO[Unit]] =
+    """
+    writeGifImages :: FilePath -> GifLooping -> [(Palette, GifDelay, Image Pixel8)] -> Either String (IO ())
+    """
+    encodeGifImages(looping, frames).__fmap__(writeFile$(path))
+
+
+def writeGifImageWithPalette(path: str, img: Image[Pixel8], palette: Image[PixelRGB8]) -> Either[str, IO[Unit]] =
+    """
+    writeGifImageWithPalette :: FilePath -> Image Pixel8 -> Palette -> Either String (IO ())
+    """
+    encodeGifImageWithPalette(img, palette).__fmap__(writeFile$(path))
+
+
+def writeComplexGifImage(path: str, spec: GifEncode) -> Either[str, IO[Unit]] =
+    """
+    writeComplexGifImage :: FilePath -> GifEncode -> Either String (IO ())
+    """
+    encodeComplexGifImage(spec).__fmap__(writeFile$(path))
+
+
+__all__ = [
+    "GifDelay",
+    "DisposalAny",
+    "DisposalDoNot",
+    "DisposalRestoreBackground",
+    "DisposalRestorePrevious",
+    "DisposalUnknown",
+    "LoopingNever",
+    "LoopingForever",
+    "LoopingRepeat",
+    "GifDisposalMethod",
+    "GifLooping",
+    "GifFrame",
+    "GifEncode",
+    "decodeGif",
+    "decodeGifWithMetadata",
+    "decodeGifWithPaletteAndMetadata",
+    "decodeGifImages",
+    "getDelaysGifImages",
+    "encodeComplexGifImage",
+    "encodeGifImages",
+    "encodeGifImage",
+    "encodeGifImageWithPalette",
+    "writeGifImage",
+    "writeGifImages",
+    "writeGifImageWithPalette",
+    "writeComplexGifImage",
+]
