@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93ab055a
+# __coconut_hash__ = 0xc1551f13
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ some of their methods.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -107,8 +107,7 @@ from prelude.base.instances import noInstance  #22 (line in Coconut source)
 from prelude.base.types import Just  #23 (line in Coconut source)
 from prelude.base.types import Maybe  #23 (line in Coconut source)
 from prelude.base.types import error  #23 (line in Coconut source)
-from prelude.Numeric.Sum import kbn  #24 (line in Coconut source)
-from prelude.Numeric.Sum import sum as _sum  #24 (line in Coconut source)
+from prelude.Statistics.Internal import _total  #24 (line in Coconut source)
 from prelude.System.Random.Stateful import uniformDouble01M  #25 (line in Coconut source)
 
 
@@ -535,7 +534,7 @@ def sumProbabilities(d: T.Any, low: int, high: int) -> float:  #275 (line in Coc
     """
     sumProbabilities :: DiscreteDistr d => d -> Int -> Int -> Double
     """  #278 (line in Coconut source)
-    return min(1.0, _sum(kbn, map(_coconut_partial(probability, d), range(low, high + 1))))  #279 (line in Coconut source)
+    return min(1.0, _total(map(_coconut_partial(probability, d), range(low, high + 1))))  #279 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumProbabilities)  #275 (line in Coconut source)
@@ -558,7 +557,7 @@ def summedEntropy(d: DiscreteDistr, low: int, high: float) -> float:  #282 (line
     _coconut_where_term_0 = (_coconut_lambda_0)  #290 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_sum)(kbn, map(_coconut_where_term_0, range(max(low, _coconut_where_start_0), int(min(high, _coconut_where_end_0)) + 1)))  #287 (line in Coconut source)
+    return _coconut_tail_call_of(_total)(map(_coconut_where_term_0, range(max(low, _coconut_where_start_0), int(min(high, _coconut_where_end_0)) + 1)))  #287 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(summedEntropy)  #282 (line in Coconut source)
 

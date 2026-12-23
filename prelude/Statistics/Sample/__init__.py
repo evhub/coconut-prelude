@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4808bd
+# __coconut_hash__ = 0xa5baace8
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../../prelude-source/Statistics/Sample/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ sequence of floats.
     xs = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]
     S.mean(xs), S.variance(xs), S.stdDev(xs)      # 5.0, 4.0, 2.138...
 
-They add with Numeric.Sum's kbn, and those that start with fast don't, but
+They add exactly, and those that start with fast don't, but
 take only one pass.
 """
 
@@ -24,7 +24,7 @@ take only one pass.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -93,8 +93,7 @@ import math as _math  #14 (line in Coconut source)
 
 from prelude.base.types import error  #16 (line in Coconut source)
 from prelude.Data.Vector import Vector  #17 (line in Coconut source)
-from prelude.Numeric.Sum import kbn  #18 (line in Coconut source)
-from prelude.Numeric.Sum import sum as _sum  #18 (line in Coconut source)
+from prelude.Statistics.Internal import _total  #18 (line in Coconut source)
 from prelude.Statistics.Function import minMax  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
@@ -127,7 +126,7 @@ def mean(xs: Sample) -> float:  #34 (line in Coconut source)
     mean :: Vector v Double => v Double -> Double
     -- (nan if there aren't any)
     """  #38 (line in Coconut source)
-    return _sum(kbn, xs) / len(xs) if xs else _math.nan  #39 (line in Coconut source)
+    return _total(xs) / len(xs) if xs else _math.nan  #39 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mean)  #34 (line in Coconut source)
@@ -310,7 +309,7 @@ def centralMoment(k: int, xs: Sample) -> float:  #100 (line in Coconut source)
     elif k < 2:  #107 (line in Coconut source)
         return 1.0 - k  #108 (line in Coconut source)
     m = mean(xs)  #109 (line in Coconut source)
-    return _sum(kbn, [(x - m)**k for x in xs]) / len(xs)  #110 (line in Coconut source)
+    return _total([(x - m)**k for x in xs]) / len(xs)  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoment)  #100 (line in Coconut source)
@@ -350,7 +349,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(kurtosis)  #128 (line in Coconu
 
 @_coconut_tco  #136 (line in Coconut source)
 def _square_errors(m: float, xs: Sample) -> float:  #136 (line in Coconut source)
-    return _coconut_tail_call_of(_sum)(kbn, [(x - m)**2 for x in xs])  #136 (line in Coconut source)
+    return _coconut_tail_call_of(_total)([(x - m)**2 for x in xs])  #136 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_square_errors)  #136 (line in Coconut source)

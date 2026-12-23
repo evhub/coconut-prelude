@@ -1,0 +1,451 @@
+"""
+System.Console.Haskeline.Term: the terminal: what it sends for each key,
+and what to send it to show a line and then another one in its place.
+
+(This knows the escape sequences that nearly every terminal has, rather
+than looking them up in terminfo; the preferences file can add others.
+A dumb terminal, and any on Windows, is read as a file would be.)
+"""
+
+import codecs as _codecs
+import os as _os
+import queue as _queue
+import select as _select
+import signal as _signal
+import threading as _threading
+import typing as T
+
+from prelude.base.masking import _interruptible_point
+from prelude.base.types import Maybe, Just, Nothing, Unit
+from prelude.System.Console.Haskeline.Command import (
+    ClearScreen,
+    CmdM,
+    Complete,
+    DoEffect,
+    Edit,
+    Editor,
+    Effect,
+    GetKey,
+    KeyMap,
+    LineChange,
+    PrintLines,
+    Result,
+    RingBell,
+)
+from prelude.System.Console.Haskeline.Key import (
+    Backspace,
+    Delete,
+    DownKey,
+    End,
+    FunKey,
+    Home,
+    Key,
+    KillLine,
+    LeftKey,
+    PageDown,
+    PageUp,
+    RightKey,
+    UpKey,
+    ctrlKey,
+    metaKey,
+    simpleChar,
+    simpleKey,
+)
+from prelude.System.Console.Haskeline.LineState import Graphemes, LineChars, Prefix, graphemeWidth, graphemesToString
+from prelude.System.Console.Haskeline.Prefs import AudibleBell, Prefs, VisualBell, lookupKeyBinding
+
+try:
+    import termios as \_termios
+except ImportError:
+    \_termios = T.cast(T.Any, None)  # (there isn't one on Windows)
+
+
+#: Can keys be read one at a time?
+hasTermios = _termios is not None
+
+
+class Interrupt(Exception):
+    """
+    data Interrupt = Interrupt deriving (Show, Eq); instance Exception Interrupt
+    -- control-C was pressed, in withInterrupt
+    """
+
+
+# Drawing. Where everything is on the screen follows from the line that's
+#  shown and the terminal's width, so all of this is functions of those.
+
+type _Position = (int; int)
+
+
+def _advance(width: int, position: _Position, grapheme: str) -> _Position:
+    """Where the next grapheme goes, after one (which goes on the next row if it doesn't fit)."""
+    row, column = position
+    size = graphemeWidth(grapheme)
+    after = column + size
+    return (row + 1, size) if after > width else (row + 1, 0) if after == width and size else (row, after)
+
+
+def _position(width: int, graphemes: str$[]) -> _Position = reduce(_advance$(width), graphemes, (0, 0))
+
+
+def _move(start: _Position, end: _Position) -> str:
+    down, right = end[0] - start[0], end[1] - start[1]
+    if not down:
+        return f"\x1b[{right}C" if right > 0 else f"\x1b[{-right}D" if right else ""
+    return "\r" + (f"\x1b[{-down}A" if down < 0 else "\n" * down) + (f"\x1b[{end[1]}C" if end[1] else "")
+
+
+def _written(width: int, before: Graphemes, graphemes: Graphemes) -> str:
+    """Graphemes, after others; if they end at the right margin, this goes on to the next row, as _position does."""
+    ends_at_margin = graphemes and _position(width, before + graphemes)[1] == 0
+    return graphemesToString(graphemes) + (" \r" if ends_at_margin else "")
+
+
+def _common(xs: Graphemes, ys: Graphemes) -> int =
+    next((i for i, (x, y) in enumerate(zip(xs, ys)) if x != y), min(len(xs), len(ys)))
+
+
+def drawLineDiff(width: int, old: LineChars, new: LineChars) -> str:
+    """
+    drawLineDiff :: Term m => LineChars -> LineChars -> m ()
+    -- what to send to the terminal to show a line in place of another
+    """
+    before, line = old[0], old[0] + old[1]
+    new_before, new_line = new[0], new[0] + new[1]
+    if line == new_line:
+        return _move(_position(width, before), _position(width, new_before))
+    same = min(_common(line, new_line), len(before))
+    end, new_end = _position(width, line), _position(width, new_line)
+    return "".join((
+        _move(_position(width, before), _position(width, new_line[:same])),
+        _written(width, new_line[:same], new_line[same:]),
+        "\x1b[J" if new_end < end else "",
+        _move(new_end, _position(width, new_before)),
+    ))
+
+
+_no_line: LineChars = ((), ())
+
+
+def _next_line(width: int, shown: LineChars) -> str =
+    """What moves the cursor to the row after the line."""
+    "\r" + "\n" * (_position(width, shown[0] + shown[1])[0] - _position(width, shown[0])[0] + 1)
+
+
+# Keys:
+
+
+_sequences: T.Dict[str, Key] = {
+    **{
+        start + end: simpleKey(key)
+        for start in ("\x1b[", "\x1bO")
+        for end, key in {
+            "A": UpKey(), "B": DownKey(), "C": RightKey(), "D": LeftKey(), "H": Home(), "F": End(),
+        }.items()
+    },
+    **{
+        f"\x1b[{n}~": simpleKey(key)
+        for n, key in {
+            1: Home(), 3: Delete(), 4: End(), 5: PageUp(), 6: PageDown(), 7: Home(), 8: End(),
+            **dict(zip((11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24), map(FunKey, count(1)))),
+        }.items()
+    },
+    **{f"\x1bO{c}": simpleKey(FunKey(i)) for i, c in enumerate("PQRS", 1)},
+    **{
+        f"\x1b[{modifier}{end}": ctrlKey(simpleKey(key))
+        for modifier in ("1;5", "5", "O")
+        for end, key in {"C": RightKey(), "D": LeftKey()}.items()
+    },
+    "\b": simpleKey(Backspace()),
+    "\x7f": simpleKey(Backspace()),
+    "\x15": simpleKey(KillLine()),
+}
+
+
+def _peel(sequences: T.Mapping[str, Key], text: str) -> Maybe[(Key; str)] =
+    """The longest sequence that text starts with, and the rest of it."""
+    next(
+        (
+            Just((sequences[text[:n]], text[n:]))
+            for n in range(max(map(len, sequences)), 0, -1)
+            if text[:n] in sequences
+        ),
+        Nothing(),
+    )
+
+
+def _is_partial(sequences: T.Mapping[str, Key], text: str) -> bool =
+    any(len(sequence) > len(text) and sequence.startswith(text) for sequence in sequences)
+
+
+def _with_meta(keys: T.Tuple[Key, ...]) -> T.Tuple[Key, ...] = (metaKey(keys[0]), *keys[1:])
+
+
+def lexKeys(sequences: T.Mapping[str, Key], text: str, keys: T.Tuple[Key, ...] = ()) -> T.Tuple[Key, ...] =
+    """
+    lexKeys :: TreeMap Char Key -> [Char] -> [Key]
+    -- (escape and then a key is what terminals send for the meta key and it)
+    """
+    match _peel(sequences, text):
+        case Just((key, rest)) = lexKeys(sequences, rest, (*keys, key))
+        case _ if len(text) > 1 and text[0] == "\x1b" =
+            (*keys, *_with_meta(lexKeys(sequences, text[1:])))
+        case _ if text = lexKeys(sequences, text[1:], (*keys, simpleChar(text[0])))
+        case _ = keys
+
+
+# Terminals:
+
+
+union _Event:
+    data _Print(text: str)
+    data _Resize()
+
+
+class Terminal:
+    """
+    A terminal whose keys are read one at a time. (Other threads can put
+    events in its queue, and then write to its pipe, to wake up the one
+    that's waiting for a key.)
+    """
+    __slots__ = ("source", "target", "events", "saved", "sequences", "decoder", "_wake")
+
+    def __init__(self, source: T.Any, target: T.Any) -> None:
+        self.source = source  # NOQA (a terminal's state)
+        self.target = target  # NOQA (a terminal's state)
+        self.events: _queue.SimpleQueue[_Event] = _queue.SimpleQueue()  # NOQA (a terminal's state)
+        self.saved: T.Tuple[Key, ...] = ()  # NOQA (a terminal's state)
+        self.sequences: T.Mapping[str, Key] = _sequences  # NOQA (a terminal's state)
+        self.decoder = _codecs.getincrementaldecoder("utf-8")("replace")  # NOQA (a terminal's state)
+        self._wake = _os.pipe()  # NOQA (a terminal's state)
+
+    def size(self) -> (int; int):
+        """Its width and height."""
+        try:
+            width, height = _os.get_terminal_size(self.target.fileno())
+        except (OSError, ValueError):
+            return (80, 24)
+        return (width, height) if width > 2 and height > 2 else (80, 24)
+
+    def write(self, text: str) -> None:
+        self.target.write(text)
+        self.target.flush()
+
+    def printAbove(self, text: str) -> Unit:
+        """Print something above the line that's being edited, or once one is; any thread can."""
+        self.tell(_Print(text))
+        return ()
+
+    def tell(self, event: _Event) -> None:
+        self.events.put(event)
+        _os.write(self._wake[1], b"\0")
+
+    def _ready(self, timeout: float?) -> T.List[int] =
+        _select.select([self.source.fileno(), self._wake[0]], [], [], timeout)[0]
+
+    def _has_input(self, timeout: float) -> bool = self.source.fileno() in self._ready(timeout)
+
+    def _read(self) -> str:
+        data = _os.read(self.source.fileno(), 4096)
+        if not data:
+            raise EOFError("the terminal was closed")
+        return self.decoder.decode(data)
+
+    def _wait(self) -> None:
+        while _interruptible_point() or not self._ready(0.05):
+            pass
+        if self._wake[0] in self._ready(0):
+            _os.read(self._wake[0], 4096)
+
+    def _keys_from(self, text: str, timeout: float) -> T.Tuple[Key, ...]:
+        """The keys in text and whatever comes right after it, waiting for the rest of an escape sequence."""
+        if self._has_input(timeout if self._is_unfinished(text) else 0):
+            return self._keys_from(text + self._read(), timeout)
+        return lexKeys(self.sequences, text)
+
+    def _is_unfinished(self, text: str) -> bool =
+        not text or any(_is_partial(self.sequences, text[i:]) for i in [text.rfind("\x1b")] if i >= 0)
+
+    def next_event(self, prefs: Prefs) -> _Event | T.Tuple[Key, ...]:
+        """The next keys, or the next event."""
+        if self.saved:
+            keys = self.saved
+            self.saved = ()  # NOQA (a terminal's state)
+            return keys
+        if not self.events.empty():
+            return self.events.get()
+        self._wait()
+        return tuple(
+            key for pressed in self._keys_from(self._read(), prefs.keyseqTimeoutMs / 1000)
+            for key in lookupKeyBinding(pressed, prefs)
+        ) if self.events.empty() and self._has_input(0) else self.next_event(prefs)
+
+    def close(self) -> None:
+        """Print what's still waiting to be."""
+        while not self.events.empty():
+            self._flush(self.events.get())
+        consume(map(_os.close, self._wake))
+
+    case def _flush:
+        type(self, event: _Event) -> None
+        case(self, _Print(text)) = self.write(text + "\n")
+        case(_, _) = None
+
+    def enter(self, prefs: Prefs) -> T.Any:
+        """Read keys as they're pressed, without showing them; returns what leave needs to undo that."""
+        fd = self.source.fileno()
+        before = _termios.tcgetattr(fd)
+        iflag, oflag, cflag, lflag, ispeed, ospeed, chars = _termios.tcgetattr(fd)
+        local = lflag & ~(_termios.ECHO | _termios.ICANON | _termios.IEXTEN)
+        special = [{_termios.VMIN: 1, _termios.VTIME: 0}.get(i, c) for i, c in enumerate(chars)]
+        _termios.tcsetattr(fd, _termios.TCSADRAIN, T.cast(T.Any, [
+            (iflag | _termios.ICRNL) & ~_termios.IXON, oflag, cflag, local, ispeed, ospeed, special,
+        ]))
+        self.sequences = {  # NOQA (a terminal's state)
+            **_sequences,
+            **{chars[_termios.VERASE].decode("latin-1"): simpleKey(Backspace())},
+            **{chars[_termios.VKILL].decode("latin-1"): simpleKey(KillLine())},
+            **{
+                sequence: key for term, sequence, key in prefs.customKeySequences
+                if term in (Nothing(), Just(_os.environ.get("TERM", "")))
+            },
+        }
+        return (before, self._watch_size())
+
+    def _watch_size(self) -> T.Any =
+        """Python only lets the main thread have handlers for signals."""
+        _signal.signal(_signal.SIGWINCH, (_signum, _frame) => self.tell(_Resize())) if (
+            _threading.current_thread() is _threading.main_thread()
+        ) else None
+
+    def leave(self, state: T.Any) -> None:
+        before, handler = state
+        if handler is not None:
+            _signal.signal(_signal.SIGWINCH, handler)
+        _termios.tcsetattr(self.source.fileno(), _termios.TCSADRAIN, before)
+
+
+# Running commands:
+
+
+data Waiting(shown: LineChars, editor: Editor, line: (str; str), next: T.Any -> CmdM[T.Any], keys: T.Tuple[Key, ...]):
+    """A command that needs to know how the line can be completed."""
+
+
+data Done(value: T.Any, editor: Editor):
+    """What a command returned, once the cursor is after the line."""
+
+
+case def _ring:
+    type(prefs: Prefs) -> str
+    case(Prefs(bellStyle=AudibleBell(), **_)) = "\a"
+    case(Prefs(bellStyle=VisualBell(), **_)) = "\x1b[?5h\x1b[?5l"
+    case(_) = ""
+
+
+case def _drawn:
+    """What to send to the terminal for an effect, and the line that's shown after it."""
+    type(effect: Effect, prefix: Prefix, shown: LineChars, editor: Editor) -> (str; LineChars)
+    case(LineChange(change), prefix, shown, editor):
+        line = change(prefix)
+        return (drawLineDiff(editor.size[0], shown, line), line)
+    case(ClearScreen(), _, shown, editor) =
+        ("\x1b[H\x1b[2J" + drawLineDiff(editor.size[0], _no_line, shown), shown)
+    case(PrintLines(lines), _, shown, editor) = ("".join((
+        _next_line(editor.size[0], shown) if shown != _no_line else "",
+        *(line + "\n" for line in lines),
+        drawLineDiff(editor.size[0], _no_line, shown),
+    )), shown)
+    case(RingBell(), _, shown, editor) = (_ring(editor.prefs), shown)
+
+
+case def _handle:
+    """Handle what happened while the line was shown; returns the editor, which knows the terminal's size."""
+    type(event: _Event, terminal: Terminal, shown: LineChars, editor: Editor) -> Editor
+    case(_Print(text), terminal, shown, editor):
+        width = editor.size[0]
+        terminal.write("".join((
+            drawLineDiff(width, shown, _no_line),
+            *(line + "\n" for line in text.splitlines()),
+            drawLineDiff(width, _no_line, shown),
+        )))
+        return editor
+    case(_Resize(), terminal, shown, editor):
+        size = terminal.size()
+        if size != editor.size:
+            terminal.write(drawLineDiff(editor.size[0], shown, _no_line) + drawLineDiff(size[0], _no_line, shown))
+        return editor._replace(size=size)
+
+
+def runCommand(
+    terminal: Terminal,
+    prefix: Prefix,
+    shown: LineChars,
+    command: CmdM[T.Any],
+    editor: Editor,
+    keys: T.Tuple[Key, ...] = (),
+) -> Done | Waiting:
+    """
+    Run a command until it's done, or needs a completion. The keys are ones
+    that were pressed, but haven't been used, which are kept for the next
+    line if it's done before it uses them.
+    """
+
+    def go_on(next_: CmdM[T.Any], now: LineChars, then: Editor, left: T.Tuple[Key, ...]) -> Done | Waiting =
+        runCommand(terminal, prefix, now, next_, then, left)
+
+    match command:
+        case Result(value):
+            terminal.saved = keys + terminal.saved  # NOQA (a terminal's state)
+            terminal.write(_next_line(editor.size[0], shown))
+            return Done(value, editor)
+        case DoEffect(LineChange(_), DoEffect(LineChange(_), _) as latest):
+            return go_on(latest, shown, editor, keys)
+        case DoEffect(what, next_):
+            text, line = _drawn(what, prefix, shown, editor)
+            terminal.write(text)
+            return go_on(next_, line, editor, keys)
+        case Edit(func):
+            edited, changed = func(editor)
+            return go_on(edited, shown, changed, keys)
+        case Complete(partly, cont):
+            return Waiting(shown, editor, partly, cont, keys)
+        case GetKey(actions) if keys:
+            return _press(actions, keys, command, (action, left) => go_on(action, shown, editor, left))
+        case GetKey(_):
+            event = _next_event(terminal, shown, editor)
+            return go_on(command, shown, editor, event) if event `isinstance` tuple and not event `isinstance` _Event else (
+                go_on(command, shown, _handle(event, terminal, shown, editor), ())
+            )
+
+
+def _next_event(terminal: Terminal, shown: LineChars, editor: Editor) -> T.Any:
+    """The next event; if there's an exception instead, it's shown below the line."""
+    try:
+        return terminal.next_event(editor.prefs)
+    except BaseException:
+        terminal.write(_next_line(editor.size[0], shown))
+        raise
+
+
+def _press(
+    actions: KeyMap[CmdM[T.Any]],
+    keys: T.Tuple[Key, ...],
+    command: CmdM[T.Any],
+    go_on: (CmdM[T.Any], T.Tuple[Key, ...]) -> Done | Waiting,
+) -> Done | Waiting =
+    match actions.lookupKM(keys[0]):
+        case Just((consumed, action)) = go_on(action, keys[1:] if consumed else keys)
+        case _ = go_on(DoEffect(RingBell(), command), keys[1:])
+
+
+__all__ = [
+    "hasTermios",
+    "Interrupt",
+    "drawLineDiff",
+    "lexKeys",
+    "Terminal",
+    "Waiting",
+    "Done",
+    "runCommand",
+]

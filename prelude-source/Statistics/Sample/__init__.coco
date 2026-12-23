@@ -7,7 +7,7 @@ sequence of floats.
     xs = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]
     S.mean(xs), S.variance(xs), S.stdDev(xs)      # 5.0, 4.0, 2.138...
 
-They add with Numeric.Sum's kbn, and those that start with fast don't, but
+They add exactly, and those that start with fast don't, but
 take only one pass.
 """
 
@@ -15,7 +15,7 @@ import math as _math
 
 from prelude.base.types import error
 from prelude.Data.Vector import Vector
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 from prelude.Statistics.Function import minMax
 
 type Sample = float[]
@@ -36,7 +36,7 @@ def mean(xs: Sample) -> float =
     mean :: Vector v Double => v Double -> Double
     -- (nan if there aren't any)
     """
-    _sum(kbn, xs) / len(xs) if xs else _math.nan
+    _total(xs) / len(xs) if xs else _math.nan
 
 
 def expectation[A](func: A -> float, xs: A[]) -> float =
@@ -107,7 +107,7 @@ def centralMoment(k: int, xs: Sample) -> float:
     elif k < 2:
         return 1.0 - k
     m = mean(xs)
-    return _sum(kbn, [(x - m) ** k for x in xs]) / len(xs)
+    return _total([(x - m) ** k for x in xs]) / len(xs)
 
 
 def centralMoments(j: int, k: int, xs: Sample) -> (float; float) =
@@ -133,7 +133,7 @@ def kurtosis(xs: Sample) -> float =
     centralMoment(4, xs) / centralMoment(2, xs) ** 2 - 3
 
 
-def _square_errors(m: float, xs: Sample) -> float = _sum(kbn, [(x - m) ** 2 for x in xs])
+def _square_errors(m: float, xs: Sample) -> float = _total([(x - m) ** 2 for x in xs])
 
 
 def variance(xs: Sample) -> float =

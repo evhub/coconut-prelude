@@ -1,0 +1,61 @@
+"""Text.HTML.TagSoup.Options (from the tagsoup package): how pages are parsed."""
+
+from prelude.base.types import Just, Maybe
+from prelude.Text.HTML.TagSoup.Entity import lookupEntity
+from prelude.Text.HTML.TagSoup.Type import Tag, TagText, TagWarning
+
+
+data ParseOptions(
+    optTagPosition: bool = False,
+    optTagWarning: bool = False,
+    optEntityData: (str, bool) -> Tag[str][] = (name, ended) => _entity_data(lookupEntity, name, ended),
+    optEntityAttrib: (str, bool) -> (str; Tag[str][]) = (name, ended) => _entity_attrib(lookupEntity, name, ended),
+    optTagTextMerge: bool = True,
+):
+    """
+    data ParseOptions str = ParseOptions {
+        optTagPosition :: Bool,  -- whether to say where tags are, with a TagPosition before each
+        optTagWarning :: Bool,  -- whether to have a TagWarning for what's wrong
+        optEntityData :: (str, Bool) -> [Tag str],
+        optEntityAttrib :: (str, Bool) -> (str, [Tag str]),
+        -- what an entity stands for, in text and in an attribute, given its
+        --  name and whether there was a ; after it
+        optTagTextMerge :: Bool  -- whether to put adjacent text together
+    }
+    -- the functions are of strs, for pages that are bytes too
+    """
+
+
+def _entity_attrib(lookup: str -> Maybe[str], name: str, ended: bool) -> (str; Tag[str][]):
+    whole = name + (";" if ended else "")
+    found = lookup(whole)
+    return (found.x, []) if found `isinstance` Just else ("&" + whole, [TagWarning("Unknown entity: " + name)])
+
+
+def _entity_data(lookup: str -> Maybe[str], name: str, ended: bool) -> Tag[str][]:
+    text, warnings = _entity_attrib(lookup, name, ended)
+    return [TagText(text), *warnings]
+
+
+def parseOptionsEntities(lookup: str -> Maybe[str]) -> ParseOptions =
+    """
+    parseOptionsEntities :: StringLike str => (str -> Maybe str) -> ParseOptions str
+    -- entities stand for what a function says, given their names with the ; if there is one
+    """
+    ParseOptions(optEntityData=_entity_data$(lookup), optEntityAttrib=_entity_attrib$(lookup))
+
+
+#: parseOptions :: StringLike str => ParseOptions str
+#: -- the entities of HTML
+parseOptions = ParseOptions()
+
+#: parseOptionsFast :: StringLike str => ParseOptions str
+parseOptionsFast = ParseOptions(optTagTextMerge=False)
+
+
+__all__ = [
+    "ParseOptions",
+    "parseOptionsEntities",
+    "parseOptions",
+    "parseOptionsFast",
+]

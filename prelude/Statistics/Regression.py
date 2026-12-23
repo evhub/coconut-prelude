@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb53ff33d
+# __coconut_hash__ = 0xa07a7230
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../prelude-source/Statistics/Regression.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Statistics.Regression (the statistics package): multiple linear regression.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -89,34 +89,34 @@ else:  #7 (line in Coconut source)
         T = _coconut.typing  #7 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+import math as _math  #8 (line in Coconut source)
 
-from prelude.base.classes import bind  #9 (line in Coconut source)
-from prelude.base.io import IO  #10 (line in Coconut source)
-from prelude.base.types import error  #11 (line in Coconut source)
-from prelude.Control.Concurrent import getNumCapabilities  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import forConcurrently  #13 (line in Coconut source)
-from prelude.Control.Monad import replicateM  #14 (line in Coconut source)
-from prelude.Data.Vector import Vector  #15 (line in Coconut source)
-from prelude.Numeric.Sum import kbn  #16 (line in Coconut source)
-from prelude.Numeric.Sum import sum as _sum  #16 (line in Coconut source)
-from prelude.Statistics.Matrix import Matrix  #17 (line in Coconut source)
-from prelude.Statistics.Matrix import dimension  #17 (line in Coconut source)
-from prelude.Statistics.Matrix import fromColumns  #17 (line in Coconut source)
-from prelude.Statistics.Matrix import multiplyV  #17 (line in Coconut source)
-from prelude.Statistics.Matrix import row  #17 (line in Coconut source)
-from prelude.Statistics.Matrix import transpose  #17 (line in Coconut source)
-from prelude.Statistics.Matrix import unsafeIndex  #17 (line in Coconut source)
-from prelude.Statistics.Matrix.Algorithms import qr  #18 (line in Coconut source)
-from prelude.Statistics.Resampling.Internal import _balance  #19 (line in Coconut source)
-from prelude.Statistics.Resampling.Internal import splitGen  #19 (line in Coconut source)
-from prelude.Statistics.Resampling.Bootstrap import _middle  #20 (line in Coconut source)
-from prelude.Statistics.Sample import mean  #21 (line in Coconut source)
-from prelude.Statistics.Types import CL  #22 (line in Coconut source)
-from prelude.Statistics.Types import ConfInt  #22 (line in Coconut source)
-from prelude.Statistics.Types import Estimate  #22 (line in Coconut source)
-from prelude.Statistics.Types import estimateFromInterval  #22 (line in Coconut source)
-from prelude.System.Random.MWC import Gen  #23 (line in Coconut source)
-from prelude.System.Random.Stateful import uniformListRM  #24 (line in Coconut source)
+from prelude.base.classes import bind  #10 (line in Coconut source)
+from prelude.base.io import IO  #11 (line in Coconut source)
+from prelude.base.types import error  #12 (line in Coconut source)
+from prelude.Control.Concurrent import getNumCapabilities  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import forConcurrently  #14 (line in Coconut source)
+from prelude.Control.Monad import replicateM  #15 (line in Coconut source)
+from prelude.Data.Vector import Vector  #16 (line in Coconut source)
+from prelude.Statistics.Internal import _total  #17 (line in Coconut source)
+from prelude.Statistics.Matrix import Matrix  #18 (line in Coconut source)
+from prelude.Statistics.Matrix import dimension  #18 (line in Coconut source)
+from prelude.Statistics.Matrix import fromColumns  #18 (line in Coconut source)
+from prelude.Statistics.Matrix import multiplyV  #18 (line in Coconut source)
+from prelude.Statistics.Matrix import row  #18 (line in Coconut source)
+from prelude.Statistics.Matrix import transpose  #18 (line in Coconut source)
+from prelude.Statistics.Matrix import unsafeIndex  #18 (line in Coconut source)
+from prelude.Statistics.Matrix.Algorithms import qr  #19 (line in Coconut source)
+from prelude.Statistics.Resampling.Internal import _balance  #20 (line in Coconut source)
+from prelude.Statistics.Resampling.Internal import _indices  #20 (line in Coconut source)
+from prelude.Statistics.Resampling.Internal import splitGen  #20 (line in Coconut source)
+from prelude.Statistics.Resampling.Bootstrap import _middle  #21 (line in Coconut source)
+from prelude.Statistics.Sample import mean  #22 (line in Coconut source)
+from prelude.Statistics.Types import CL  #23 (line in Coconut source)
+from prelude.Statistics.Types import ConfInt  #23 (line in Coconut source)
+from prelude.Statistics.Types import Estimate  #23 (line in Coconut source)
+from prelude.Statistics.Types import estimateFromInterval  #23 (line in Coconut source)
+from prelude.System.Random.MWC import Gen  #24 (line in Coconut source)
 
 
 @_coconut_tco  #27 (line in Coconut source)
@@ -159,7 +159,7 @@ def _solve(r: Matrix, b: _coconut.typing.Sequence[float]) -> Vector[float]:  #51
     _coconut_where_no_results_0: Vector[float] = ()  #54 (line in Coconut source)
 
     def _coconut_where_prepended_0(xs: Vector[float], i: int) -> Vector[float]:  #56 (line in Coconut source)
-        return ((b[i] - _sum(kbn, map((_coconut.operator.mul), row(r, i)[i + 1:], xs))) / unsafeIndex(r, i, i), *xs)  #57 (line in Coconut source)
+        return ((b[i] - _total(map((_coconut.operator.mul), row(r, i)[i + 1:], xs))) / unsafeIndex(r, i, i), *xs)  #57 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_prepended_0, None, {"Vector": lambda: Vector, "float": lambda: float, "int": lambda: int})  #56 (line in Coconut source)
@@ -173,111 +173,113 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_solve)  #51 (line in Coconut s
 def rSquare(a: Matrix, b: _coconut.typing.Sequence[float], x: _coconut.typing.Sequence[float]) -> float:  #60 (line in Coconut source)
     """
     rSquare :: Matrix -> Vector -> Vector -> Double
-    -- how much of b's variance a @ x accounts for, at most 1
-    """  #64 (line in Coconut source)
-    _coconut_where_m_0 = mean(b)  #66 (line in Coconut source)
+    -- how much of b's variance a @ x accounts for, at most 1. If it doesn't
+    --  have any, that's NaN
+    """  #65 (line in Coconut source)
+    _coconut_where_m_0 = mean(b)  #67 (line in Coconut source)
+    _coconut_where_total_0 = _total([(y - _coconut_where_m_0)**2 for y in b])  #68 (line in Coconut source)
 
 
-    return 1 - _sum(kbn, [(y - p)**2 for y, p in zip(b, multiplyV(a, x))]) / _sum(kbn, [(y - _coconut_where_m_0)**2 for y in b])  #65 (line in Coconut source)
+    return 1 - _total([(y - p)**2 for y, p in zip(b, multiplyV(a, x))]) / _coconut_where_total_0 if _coconut_where_total_0 else _math.nan  #66 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rSquare)  #60 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #69 (line in Coconut source)
-    _Regression: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]'  #69 (line in Coconut source)
-else:  #69 (line in Coconut source)
-    _Regression = _coconut_type_alias('_Regression', '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]', _coconut.globals())  #69 (line in Coconut source)
+if TYPE_CHECKING:  #71 (line in Coconut source)
+    _Regression: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]'  #71 (line in Coconut source)
+else:  #71 (line in Coconut source)
+    _Regression = _coconut_type_alias('_Regression', '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]', _coconut.globals())  #71 (line in Coconut source)
 
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def bootstrapRegress(  #72 (line in Coconut source)
-    gen: Gen, n: int, cl: CL[float], regress: _Regression, preds: _coconut.typing.Sequence[_coconut.typing.Sequence[float]], resps: _coconut.typing.Sequence[float]  #73 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[Vector[Estimate[ConfInt[float], float]], Estimate[ConfInt[float], float]])]:  #74 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def bootstrapRegress(  #74 (line in Coconut source)
+    gen: Gen, n: int, cl: CL[float], regress: _Regression, preds: _coconut.typing.Sequence[_coconut.typing.Sequence[float]], resps: _coconut.typing.Sequence[float]  #75 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Vector[Estimate[ConfInt[float], float]], Estimate[ConfInt[float], float]])]:  #76 (line in Coconut source)
     """
     bootstrapRegress :: GenIO -> Int -> CL Double -> ([Vector] -> Vector -> (Vector, Double)) -> [Vector] -> Vector -> IO (Vector (Estimate ConfInt Double), Estimate ConfInt Double)
     -- confidence intervals of a regression's coefficients and rSquare, from n
     --  samples of the points
-    """  #79 (line in Coconut source)
-    if n < 1:  #80 (line in Coconut source)
-        return _coconut_tail_call_of(error)("bootstrapRegress: number of resamples must be positive")  #81 (line in Coconut source)
-    elif any((len(xs) != len(resps) for xs in preds)):  #82 (line in Coconut source)
-        return _coconut_tail_call_of(error)("bootstrapRegress: every vector must have the same length")  #83 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    if n < 1:  #82 (line in Coconut source)
+        return _coconut_tail_call_of(error)("bootstrapRegress: number of resamples must be positive")  #83 (line in Coconut source)
+    elif any((len(xs) != len(resps) for xs in preds)):  #84 (line in Coconut source)
+        return _coconut_tail_call_of(error)("bootstrapRegress: every vector must have the same length")  #85 (line in Coconut source)
 
-    @_coconut_tco  #85 (line in Coconut source)
-    def again(ks: _coconut.typing.Sequence[int]) -> (_coconut.typing.Tuple[Vector[float], float]):  #85 (line in Coconut source)
-        return _coconut_tail_call_of(regress)([[xs[k] for k in ks] for xs in preds], [resps[k] for k in ks])  #86 (line in Coconut source)
+    @_coconut_tco  #87 (line in Coconut source)
+    def again(ks: _coconut.typing.Sequence[int]) -> (_coconut.typing.Tuple[Vector[float], float]):  #87 (line in Coconut source)
+        return _coconut_tail_call_of(regress)([[xs[k] for k in ks] for xs in preds], [resps[k] for k in ks])  #88 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(again, None, {"_coconut": lambda: _coconut, "int": lambda: int, "Vector": lambda: Vector, "float": lambda: float})  #85 (line in Coconut source)
-
-
-    @_coconut_tco  #88 (line in Coconut source)
-    def estimated(x: float, xs: _coconut.typing.Sequence[float]) -> Estimate[ConfInt[float], float]:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(estimateFromInterval)(x, _middle(cl, xs), cl)  #89 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimated, None, {"float": lambda: float, "_coconut": lambda: _coconut, "Estimate": lambda: Estimate, "ConfInt": lambda: ConfInt})  #88 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(again, None, {"_coconut": lambda: _coconut, "int": lambda: int, "Vector": lambda: Vector, "float": lambda: float})  #87 (line in Coconut source)
 
 
-    def summarized(results: _coconut.typing.Sequence[(_coconut.typing.Tuple[Vector[float], float])]) -> T.Any:  #91 (line in Coconut source)
-        _coconut_where_coefficients_0, _coconut_where_r2_0 = regress(preds, resps)  #93 (line in Coconut source)
+    @_coconut_tco  #90 (line in Coconut source)
+    def estimated(x: float, xs: _coconut.typing.Sequence[float]) -> Estimate[ConfInt[float], float]:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(estimateFromInterval)(x, _middle(cl, xs), cl)  #91 (line in Coconut source)
 
-        return (tuple((estimated(c, [cs[i] for cs, _ in results]) for i, c in enumerate(_coconut_where_coefficients_0))), estimated(_coconut_where_r2_0, [r for _, r in results]))  #92 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(summarized, None, {"_coconut": lambda: _coconut, "Vector": lambda: Vector, "float": lambda: float, "T": lambda: T})  #91 (line in Coconut source)
-
-
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #95 (line in Coconut source)
-        if TYPE_CHECKING:  #95 (line in Coconut source)
-            gens = _coconut.typing.cast(_coconut.typing.Any, None)  #95 (line in Coconut source)
-        else:  #95 (line in Coconut source)
-            try: gens = _coconut_lambda_locals_0['gens'] if 'gens' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #95 (line in Coconut source)
-            except _coconut.NameError: pass  #95 (line in Coconut source)
-        if TYPE_CHECKING:  #95 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(replicateM(m, (fmap)(again, uniformListRM(len(resps), (0, len(resps) - 1), g)))) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #100 (line in Coconut source)
-        else:  #95 (line in Coconut source)
-            @_coconut_tco  #95 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #95 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
-                _coconut_match_check_0 = False  #95 (line in Coconut source)
-                if TYPE_CHECKING:  #95 (line in Coconut source)
-                    _coconut_match_set_name_g = _coconut_sentinel  #95 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_sentinel  #95 (line in Coconut source)
-                    g = _coconut_sentinel  #95 (line in Coconut source)
-                    m = _coconut_sentinel  #95 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #100 (line in Coconut source)
-
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #95 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #95 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #95 (line in Coconut source)
-                        _coconut_match_set_name_g = _coconut_match_temp_0[0]  #95 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_match_temp_0[1]  #95 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                            _coconut_match_check_0 = True  #95 (line in Coconut source)
-                if _coconut_match_check_0:  #95 (line in Coconut source)
-                    g = _coconut_match_set_name_g  #95 (line in Coconut source)
-                    m = _coconut_match_set_name_m  #95 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #95 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((g, m)) => replicateM(m, uniformListRM(len(resps), (0, len(resps) - 1), g) |> fmap$(again))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #95 (line in Coconut source)
-                if _coconut_match_check_0 is False:  #95 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((g, m)) => replicateM(m, uniformListRM(len(resps), (0, len(resps) - 1), g) |> fmap$(again))),', _coconut_match_args)  #95 (line in Coconut source)
-                return _coconut_tail_call_of(replicateM)(m, (fmap)(again, uniformListRM(len(resps), (0, len(resps) - 1), g)))  #100 (line in Coconut source)
-
-        return _coconut_lambda_0  #95 (line in Coconut source)
-    return (  #95 (line in Coconut source)
-        (fmap)(_coconut_base_compose(flatten, (list, 0, False), (summarized, 0, False)),  #102 (line in Coconut source)
-        (bind)(  #98 (line in Coconut source)
-        (bind)(getNumCapabilities, (lambda k: splitGen(k, gen))),  #97 (line in Coconut source)
-        (lambda gens: forConcurrently(  #98 (line in Coconut source)
-            list(zip(gens, _balance(len(gens), n))),  #99 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([(replicateM(m, (fmap)(again, uniformListRM(len(resps), (0, len(resps) - 1), g)))) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: gens, ))))))))))  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimated, None, {"float": lambda: float, "_coconut": lambda: _coconut, "Estimate": lambda: Estimate, "ConfInt": lambda: ConfInt})  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bootstrapRegress)  #72 (line in Coconut source)
+    def summarized(results: _coconut.typing.Sequence[(_coconut.typing.Tuple[Vector[float], float])]) -> T.Any:  #93 (line in Coconut source)
+        _coconut_where_coefficients_0, _coconut_where_r2_0 = regress(preds, resps)  #95 (line in Coconut source)
+
+        return (tuple((estimated(c, [cs[i] for cs, _ in results]) for i, c in enumerate(_coconut_where_coefficients_0))), estimated(_coconut_where_r2_0, [r for _, r in results]))  #94 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(summarized, None, {"_coconut": lambda: _coconut, "Vector": lambda: Vector, "float": lambda: float, "T": lambda: T})  #93 (line in Coconut source)
 
 
-__all__ = [  #106 (line in Coconut source)
-    "olsRegress",  #107 (line in Coconut source)
-    "ols",  #108 (line in Coconut source)
-    "rSquare",  #109 (line in Coconut source)
-    "bootstrapRegress"]  #110 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #97 (line in Coconut source)
+        if TYPE_CHECKING:  #97 (line in Coconut source)
+            gens = _coconut.typing.cast(_coconut.typing.Any, None)  #97 (line in Coconut source)
+        else:  #97 (line in Coconut source)
+            try: gens = _coconut_lambda_locals_0['gens'] if 'gens' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #97 (line in Coconut source)
+            except _coconut.NameError: pass  #97 (line in Coconut source)
+        if TYPE_CHECKING:  #97 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(replicateM(m, (fmap)(again, _indices(g, len(resps))))) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #102 (line in Coconut source)
+        else:  #97 (line in Coconut source)
+            @_coconut_tco  #97 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #97 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
+                _coconut_match_check_0 = False  #97 (line in Coconut source)
+                if TYPE_CHECKING:  #97 (line in Coconut source)
+                    _coconut_match_set_name_g = _coconut_sentinel  #97 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut_sentinel  #97 (line in Coconut source)
+                    g = _coconut_sentinel  #97 (line in Coconut source)
+                    m = _coconut_sentinel  #97 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #102 (line in Coconut source)
+
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #97 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #97 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #97 (line in Coconut source)
+                        _coconut_match_set_name_g = _coconut_match_temp_0[0]  #97 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_0[1]  #97 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #97 (line in Coconut source)
+                            _coconut_match_check_0 = True  #97 (line in Coconut source)
+                if _coconut_match_check_0:  #97 (line in Coconut source)
+                    g = _coconut_match_set_name_g  #97 (line in Coconut source)
+                    m = _coconut_match_set_name_m  #97 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #97 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((g, m)) => replicateM(m, _indices(g, len(resps)) |> fmap$(again))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #97 (line in Coconut source)
+                if _coconut_match_check_0 is False:  #97 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('(def ((g, m)) => replicateM(m, _indices(g, len(resps)) |> fmap$(again))),', _coconut_match_args)  #97 (line in Coconut source)
+                return _coconut_tail_call_of(replicateM)(m, (fmap)(again, _indices(g, len(resps))))  #102 (line in Coconut source)
+
+        return _coconut_lambda_0  #97 (line in Coconut source)
+    return (  #97 (line in Coconut source)
+        (fmap)(_coconut_base_compose(flatten, (list, 0, False), (summarized, 0, False)),  #104 (line in Coconut source)
+        (bind)(  #100 (line in Coconut source)
+        (bind)(getNumCapabilities, (lambda k: splitGen(k, gen))),  #99 (line in Coconut source)
+        (lambda gens: forConcurrently(  #100 (line in Coconut source)
+            list(zip(gens, _balance(len(gens), n))),  #101 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(replicateM(m, (fmap)(again, _indices(g, len(resps))))) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: gens, ))))))))))  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bootstrapRegress)  #74 (line in Coconut source)
+
+
+__all__ = [  #108 (line in Coconut source)
+    "olsRegress",  #109 (line in Coconut source)
+    "ols",  #110 (line in Coconut source)
+    "rSquare",  #111 (line in Coconut source)
+    "bootstrapRegress"]  #112 (line in Coconut source)

@@ -1,0 +1,115 @@
+"""
+System.Console.Haskeline.History: the lines that have been entered, latest
+first, which can be kept in a file.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Nothing, Unit
+from prelude.base.classes import pure
+from prelude.Control.Exception import handle
+
+
+data History(histLines: T.Tuple[str, ...] = (), stifleAmount: Maybe[int] = Nothing()):
+    """
+    data History deriving Show
+    -- its lines, and how many of them to keep
+    """
+
+    def __show__(self) -> str =
+        from prelude.base.show import show
+        show(list(self.histLines))
+
+
+#: emptyHistory :: History
+emptyHistory = History()
+
+
+def historyLines(history: History) -> T.List[str] =
+    """
+    historyLines :: History -> [String]
+    -- latest first
+    """
+    [*history.histLines]
+
+
+def stifleAmount(history: History) -> Maybe[int] =
+    """
+    stifleAmount :: History -> Maybe Int
+    """
+    history.stifleAmount
+
+
+case def stifleHistory:
+    """
+    stifleHistory :: Maybe Int -> History -> History
+    -- set how many lines to keep
+    """
+    type(amount: Maybe[int], history: History) -> History
+    case(Just(n), History(lines, _)) = History(lines[: max(n, 0)], Just(n))
+    case(Nothing(), History(lines, _)) = History(lines, Nothing())
+
+
+def addHistory(line: str, history: History) -> History =
+    """
+    addHistory :: String -> History -> History
+    """
+    stifleHistory(history.stifleAmount, history._replace(histLines=(line, *history.histLines)))
+
+
+def addHistoryUnlessConsecutiveDupe(line: str, history: History) -> History =
+    """
+    addHistoryUnlessConsecutiveDupe :: String -> History -> History
+    -- unless it's the same as the latest one
+    """
+    history if history.histLines[:1] == (line,) else addHistory(line, history)
+
+
+def addHistoryRemovingAllDupes(line: str, history: History) -> History =
+    """
+    addHistoryRemovingAllDupes :: String -> History -> History
+    -- in place of any earlier lines that are the same
+    """
+    addHistory(line, history._replace(histLines=tuple(x for x in history.histLines if x != line)))
+
+
+def _read(path: str) -> History:
+    with open(path, encoding="utf-8", errors="replace", newline="\n") as file:
+        return History(tuple(file.read().removesuffix("\n").split("\n")) |> lines => () if lines == ("",) else lines)
+
+
+def readHistory(path: str) -> IO[History] =
+    """
+    readHistory :: FilePath -> IO History
+    -- empty if the file can't be read
+    """
+    handle((def (_: OSError) => pure(emptyHistory)), IO(() => _read(path)))
+
+
+def _write(path: str, history: History) -> Unit:
+    with open(path, "w", encoding="utf-8", errors="replace", newline="\n") as file:
+        file.write("".join(line + "\n" for line in history.histLines))
+    return ()
+
+
+def writeHistory(path: str, history: History) -> IO[Unit] =
+    """
+    writeHistory :: FilePath -> History -> IO ()
+    -- (which does nothing if the file can't be written)
+    """
+    handle((def (_: OSError) => pure(())), IO(() => _write(path, history)))
+
+
+__all__ = [
+    "History",
+    "emptyHistory",
+    "historyLines",
+    "stifleAmount",
+    "stifleHistory",
+    "addHistory",
+    "addHistoryUnlessConsecutiveDupe",
+    "addHistoryRemovingAllDupes",
+    "readHistory",
+    "writeHistory",
+]

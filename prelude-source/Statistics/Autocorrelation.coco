@@ -6,7 +6,7 @@ itself some steps later.
 import math as _math
 
 from prelude.Data.Vector import Vector
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 from prelude.Statistics.Sample import mean
 
 
@@ -15,7 +15,7 @@ def autocovariance(xs: float[]) -> Vector[float] =
     autocovariance :: (Vector v Double, Vector v Int) => v Double -> v Double
     -- with itself 0, 1, ... steps later
     """
-    tuple(_sum(kbn, map((*), centered, centered[k:])) / len(xs) for k in range(len(xs) - 1)) where:
+    tuple(_total(map((*), centered, centered[k:])) / len(xs) for k in range(len(xs) - 1)) where:
         m = mean(xs)
         centered = [x - m for x in xs]
 

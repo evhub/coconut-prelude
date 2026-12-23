@@ -4,7 +4,7 @@ test, of whether counts are what they were expected to be.
 """
 
 from prelude.base.types import Just, Maybe, error, nothing
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 from prelude.Statistics.Distribution import complCumulative
 from prelude.Statistics.Distribution.ChiSquared import ChiSquared, chiSquared
 from prelude.Statistics.Types import Estimate, NormalErr, mkPValue
@@ -20,7 +20,7 @@ def _tested(fitted: int, terms: float[]) -> Maybe[Test[ChiSquared]]:
         return error(f"chi2test: negative NDF {fitted}")
     elif n <= 0:
         return nothing
-    d, chi2 = chiSquared(n), _sum(kbn, terms)
+    d, chi2 = chiSquared(n), _total(terms)
     return Just(Test(mkPValue(complCumulative(d, chi2)), chi2, d))
 
 

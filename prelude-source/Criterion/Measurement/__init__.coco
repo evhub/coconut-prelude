@@ -1,0 +1,206 @@
+"""
+Criterion.Measurement: how long something takes (the criterion-measurement
+package). Criterion has what most programs need.
+"""
+
+import typing as T
+import gc as _gc
+import operator as _op
+import sys as _sys
+import time as _time
+
+from importlib.util import find_spec as _find_spec
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Applicative import liftA2
+from prelude.Control.Exception import evaluate, bracket_, finally_
+from prelude.Control.DeepSeq import rnf
+from prelude.Control.Monad import foldM
+from prelude.Criterion.Measurement.Types import Benchmarkable, Measured
+from prelude.Data.Vector import Vector, fromList
+from prelude.Numeric import showGFloat
+from prelude.System.Mem import performGC, performMinorGC
+
+
+#: initializeTime :: IO ()
+#: -- Python's clocks don't need it
+initializeTime: IO[Unit] = IO.__pure__(())
+
+#: getTime :: IO Double
+#: -- in seconds, since some time or other
+getTime: IO[float] = IO(_time.perf_counter)
+
+#: getCPUTime :: IO Double
+#: -- how long the program has been computing, in seconds
+getCPUTime: IO[float] = IO(_time.process_time)
+
+
+def secs(t: float) -> str:
+    """
+    secs :: Double -> String
+    -- a time with a unit: secs(0.00123) == "1.230 ms"
+    """
+    if t < 0:
+        return "-" + secs(-t)
+    match [(t / size, unit) for size, unit in _units if t >= size]:
+        case [(x, unit_)] :: _:
+            return f"{_digits(x)} {unit_}"
+        case _:
+            return f"{t:g} s"
+
+
+_units = [(1, "s"), (1e-3, "ms"), (1e-6, "μs"), (1e-9, "ns"), (1e-12, "ps"), (1e-15, "fs"), (1e-18, "as")]
+
+
+case def _digits:
+    """At least four of them."""
+    type(x: float) -> str
+    case(x if x >= 1e9) = showGFloat(Just(4), x)("")
+    case(x if x >= 1e3) = f"{x:.0f}"
+    case(x if x >= 1e2) = f"{x:.1f}"
+    case(x if x >= 1e1) = f"{x:.2f}"
+    case(x) = f"{x:.3f}"
+
+
+def _num_gcs() -> int = sum(generation["collections"] for generation in _gc.get_stats())
+
+
+def _peak_megabytes() -> Maybe[int]:
+    # (Windows doesn't have it)
+    if _find_spec("resource") is None:
+        return nothing
+    import resource
+    # (in kilobytes, except on a Mac)
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return Just(peak // (1024 * 1024 if _sys.platform == "darwin" else 1024))
+
+
+def measure(run: Benchmarkable, iters: int) -> IO[(Measured; float)] =
+    """
+    measure :: Benchmarkable -> Int64 -> IO (Measured, Double)
+    -- what doing something that many times took, and when it was done
+    """
+    runBenchmarkable(run, iters, _add_measured, _measure_once)
+
+
+@do
+async def _measure_once(n: int, act: IO[T.Any]) -> IO[(Measured; float)]:
+    await performMinorGC
+    # (the times when garbage collections start and end)
+    times: T.List[(float; float)] = []
+
+    def note_time(_phase: str, _info: T.Any) -> None:
+        times.append((_time.perf_counter(), _time.process_time()))  # NOQA (what a callback is told)
+
+    measured = await bracket_(
+        IO(() => _gc.callbacks.append(note_time)),
+        IO(() => _gc.callbacks.remove(note_time)),
+        IO(() => _timed(n, act, times)),
+    )
+    now = await getTime
+    return pure((measured, now))
+
+
+def _timed(n: int, act: IO[T.Any], times: T.List[(float; float)]) -> Measured:
+    """What act takes, with nothing else between looking at the clock and running it."""
+    gcs = _num_gcs()
+    start_cpu, start = _time.process_time(), _time.perf_counter()
+    unIO(act)
+    end, end_cpu = _time.perf_counter(), _time.process_time()
+    wall, cpu = max(0.0, end - start), max(0.0, end_cpu - start_cpu)
+    gc_wall, gc_cpu = [sum(done[i] - began[i] for began, done in zip(times[::2], times[1::2])) for i in range(2)]
+    return Measured(
+        measTime=wall, measCpuTime=cpu, measCycles=nothing, measIters=n,
+        measPeakMbAllocated=_peak_megabytes(), measNumGcs=Just(_num_gcs() - gcs),
+        measMutatorWallSeconds=Just(max(0.0, wall - gc_wall)), measMutatorCpuSeconds=Just(max(0.0, cpu - gc_cpu)),
+        measGcWallSeconds=Just(gc_wall), measGcCpuSeconds=Just(gc_cpu),
+    )
+
+
+def _add_measured(x: (Measured; float), y: (Measured; float)) -> (Measured; float) =
+    (Measured(*[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]), y[1])
+
+
+case def _combined:
+    """Two values of one of the fields together."""
+    type(name: str, a: T.Any, b: T.Any) -> T.Any
+    case("measPeakMbAllocated", a, b) = liftA2(max, a, b)
+    case(_, a, b if a `isinstance` Maybe) = liftA2(_op.add, a, b)
+    case(_, a, b) = a + b
+
+
+#: threshold :: Double
+#: -- the least time that's long enough to say something, in seconds
+threshold = 0.03
+
+
+@do
+async def runBenchmarkable[A](
+    bm: Benchmarkable, iters: int, comb: (A, A) -> A, func: (int, IO[T.Any]) -> IO[A]
+) -> IO[A]:
+    """
+    runBenchmarkable :: Benchmarkable -> Int64 -> (a -> a -> a) -> (Int64 -> IO () -> IO a) -> IO a
+    -- gives func what does something a number of times, once its environment
+    --  is there, and combines the results if each time needs its own
+    """
+    size = 1 if bm.perRun else iters
+
+    @do
+    async def work() -> IO[A]:
+        environment = await bm.allocEnv(size)
+        await evaluate(rnf(environment))
+        return func(size, bm.runRepeatedly(environment, size)) `finally_` bm.cleanEnv(size, environment)
+
+    first = await work()
+    return foldM((so_far, _) => \fmap(comb$(so_far), work()), first, range(iters - 1 if bm.perRun else 0))
+
+
+def runBenchmarkable_(bm: Benchmarkable, iters: int) -> IO[Unit] =
+    """
+    runBenchmarkable_ :: Benchmarkable -> Int64 -> IO ()
+    """
+    runBenchmarkable(bm, iters, (_x, _y) => (), (_, act) => \fmap(const(()), act))
+
+
+@do
+async def runBenchmark(bm: Benchmarkable, time_limit: float) -> IO[(Vector[Measured]; float)]:
+    """
+    runBenchmark :: Benchmarkable -> Double -> IO (Vector Measured, Double)
+    -- does something once, twice, and so on, more and more times, until there
+    --  are enough measurements and it has taken long enough
+    """
+    await runBenchmarkable_(bm, 1)
+    await performGC
+    start = await getTime
+
+    @do
+    async def loop(size: float, over: float, so_far: Measured[]) -> IO[(Vector[Measured]; float)]:
+        m, end = await measure(bm, int(size))
+        now_over = over + max(0.0, m.measTime - threshold)
+        if end - start >= time_limit and now_over > threshold * 10 and len(so_far) >= 4:
+            return pure((fromList(so_far), end - start))
+        return loop(_next_size(size), now_over, (*so_far, m))
+
+    return loop(1.0, 0.0, ())
+
+
+def _next_size(size: float) -> float =
+    """5% more iterations, or however many are at least one more."""
+    larger if int(larger) > int(size) else _next_size(larger) where:
+        larger = size * 1.05
+
+
+__all__ = [
+    "initializeTime",
+    "getTime",
+    "getCPUTime",
+    "secs",
+    "measure",
+    "threshold",
+    "runBenchmarkable",
+    "runBenchmarkable_",
+    "runBenchmark",
+]

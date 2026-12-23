@@ -1,5 +1,6 @@
 """Tests for the parallel and monad-par packages."""
 
+import threading
 import time
 import typing as T
 
@@ -52,6 +53,24 @@ def test_par_runs_in_parallel() -> None:
     assert runPar(parMap(slow, list(range(20)))) == list(range(20))
     assert time.monotonic() - start < 0.7
     assert runPar(spawnP(() => slow(3)) `bind` get) == 3
+
+
+def test_par_errors_among_threads() -> None:
+    # (a thread that has nothing to do with it, so that this isn't a deadlock)
+    done = threading.Event()
+    threading.Thread(target=done.wait, daemon=True).start()
+
+    def boom() -> T.Any:
+        raise KeyError("boom")
+
+    # the main thread waits for the fork that fails, or one of the others does
+    assert raised(() => runPar(spawnP(boom) `bind` get)) `isinstance` KeyError
+    waiting = new `bind` (ivar => fork(get(ivar) `bind` (_ => pure(()))) `seqM` spawnP(boom) `seqM` pure(1))
+    assert raised(() => runPar(waiting)) `isinstance` KeyError
+    # or the main thread does
+    failing = new `bind` (ivar => fork(get(ivar) `bind` (_ => pure(()))) `seqM` newFull(1) `bind` put$(?, 2))
+    assert "already full" in str(raised(() => runPar(failing)))
+    done.set()
 
 
 def test_par_errors() -> None:

@@ -28,6 +28,10 @@ def _is_lazy(x: T.Any) -> bool =
     )
 
 
+_atoms = frozenset((str, bytes, int, float, complex, bool, type(None)))
+_containers = frozenset((list, tuple, set, frozenset))
+
+
 case def force:
     """
     force :: NFData a => a -> a
@@ -37,6 +41,8 @@ case def force:
     case(x if x `defines` "__force__") = method(x, "__force__")()
     case(x if x `defines` "__rnf__") = ident(x, side_effect=_ => method(x, "__rnf__")())
     case(x `isinstance` (str, bytes, int, float, complex)) = x
+    # (a container of nothing else, which is common and can be large, is done already)
+    case(x if type(x) in _containers and {*map(type, x)} <= _atoms) = x
     case(x if x `hasattr` "_fields") = type(x)._make(map(force, x))
     case(x `isinstance` _abc.Mapping) = T.cast(T.Any, type(x))({k: force(v) for k, v in x.items()})
     case(x `isinstance` (tuple, list, frozenset, set)) = T.cast(T.Any, type(x))(map(force, x))

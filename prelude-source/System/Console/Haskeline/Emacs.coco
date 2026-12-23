@@ -1,0 +1,196 @@
+"""System.Console.Haskeline.Emacs: the keys that Emacs users expect, which are the default ones."""
+
+import typing as T
+
+from prelude.base.operators import operator >=>  # NOQA (used)
+from prelude.base.types import Maybe, Nothing
+from prelude.System.Console.Haskeline.Command import (
+    CmdM,
+    KeyMap,
+    Result,
+    SimpleMove,
+    change,
+    changeFromChar,
+    choiceCmd,
+    clearScreenCmd,
+    commandUndo,
+    completionCmd,
+    doAfter,
+    finish,
+    gets,
+    historyBack,
+    historyEnd,
+    historyForward,
+    historyStart,
+    keyChoiceCmd,
+    keyMap,
+    killFromHelper,
+    searchForPrefix,
+    searchHistory,
+    setState,
+    try_,
+)
+from prelude.System.Console.Haskeline.Key import (
+    Backspace,
+    Delete,
+    DownKey,
+    End,
+    Home,
+    KillLine,
+    LeftKey,
+    RightKey,
+    SearchForward,
+    SearchReverse,
+    UpKey,
+    ctrlChar,
+    ctrlKey,
+    metaChar,
+    metaKey,
+    simpleChar,
+    simpleKey,
+)
+from prelude.System.Console.Haskeline.LineState import (
+    Graphemes,
+    InsertMode,
+    atStart,
+    deleteNext,
+    deletePrev,
+    emptyIM,
+    goLeft,
+    goLeftUntil,
+    goRight,
+    goRightUntil,
+    insertChar,
+    insertGraphemes,
+    mapBaseChars,
+    moveToEnd,
+    moveToStart,
+    skipRight,
+    transposeChars,
+)
+
+
+def _is_alphanumeric(c: str) -> bool = c.isalnum()
+
+
+def _isnt_alphanumeric(c: str) -> bool = not c.isalnum()
+
+
+wordRight = goRightUntil$(atStart$(_isnt_alphanumeric))
+wordLeft = goLeftUntil$(atStart$(_is_alphanumeric))
+bigWordLeft = goLeftUntil$(atStart$(c => not c.isspace()))
+
+
+def modifyWord(func: Graphemes -> Graphemes, im: InsertMode) -> InsertMode:
+    """
+    modifyWord :: ([Grapheme] -> [Grapheme]) -> InsertMode -> InsertMode
+    -- the word after the cursor, which moves past it
+    """
+    start = skipRight(_isnt_alphanumeric, im)
+    end = skipRight(_is_alphanumeric, start)
+    return InsertMode(start.before + func(end.before[len(start.before) :]), end.after)
+
+
+def capitalize(word: Graphemes) -> Graphemes =
+    """
+    capitalize :: [Grapheme] -> [Grapheme]
+    """
+    mapBaseChars(.upper(), word[:1]) + word[1:]
+
+
+def rotatePaste(im: InsertMode) -> CmdM[InsertMode]:
+    """
+    rotatePaste :: InputCmd InsertMode InsertMode
+    -- paste what was killed last or, with meta-y after it, what was before that
+    """
+
+    def loop(ring: T.Tuple[Graphemes, ...]) -> CmdM[InsertMode] =
+        setState(insertGraphemes(ring[0], im)).__bind__(try_(keyMap({
+            metaChar("y"): (def (_: InsertMode) => loop((*ring[1:], ring[0]))),
+        })))
+
+    return gets(.killRing).__bind__(ring => loop(ring) if ring else Result(im))
+
+
+simpleActions: KeyMap[InsertMode -> CmdM[InsertMode]] = choiceCmd([
+    keyMap({
+        simpleKey(LeftKey()): change(goLeft),
+        simpleKey(RightKey()): change(goRight),
+        simpleKey(Backspace()): change(deletePrev),
+        simpleKey(Delete()): change(deleteNext),
+        simpleKey(UpKey()): historyBack,
+        simpleKey(DownKey()): historyForward,
+        simpleKey(SearchReverse()): searchForPrefix$(False),
+        simpleKey(SearchForward()): searchForPrefix$(True),
+    }),
+    changeFromChar(insertChar),
+    completionCmd(simpleChar("\t")),
+    searchHistory,
+])
+
+controlActions: KeyMap[InsertMode -> CmdM[InsertMode]] = keyMap({
+    ctrlChar("a"): change(moveToStart),
+    ctrlChar("e"): change(moveToEnd),
+    ctrlChar("b"): change(goLeft),
+    ctrlChar("f"): change(goRight),
+    ctrlChar("l"): clearScreenCmd,
+    metaChar("f"): change(wordRight),
+    metaChar("b"): change(wordLeft),
+    ctrlKey(simpleKey(LeftKey())): change(wordLeft),
+    ctrlKey(simpleKey(RightKey())): change(wordRight),
+    metaChar("c"): change(modifyWord$(capitalize)),
+    metaChar("l"): change(modifyWord$(mapBaseChars$(.lower()))),
+    metaChar("u"): change(modifyWord$(mapBaseChars$(.upper()))),
+    ctrlChar("_"): commandUndo,
+    ctrlChar("x"): try_(keyMap({ctrlChar("u"): commandUndo, simpleKey(KillLine()): commandUndo})),
+    ctrlChar("t"): change(transposeChars),
+    ctrlChar("p"): historyBack,
+    ctrlChar("n"): historyForward,
+    metaChar("<"): historyStart,
+    metaChar(">"): historyEnd,
+    simpleKey(Home()): change(moveToStart),
+    simpleKey(End()): change(moveToEnd),
+    ctrlChar("w"): killFromHelper(SimpleMove(bigWordLeft)),
+    metaKey(simpleKey(Backspace())): killFromHelper(SimpleMove(wordLeft)),
+    metaChar("d"): killFromHelper(SimpleMove(wordRight)),
+    ctrlChar("k"): killFromHelper(SimpleMove(moveToEnd)),
+    simpleKey(KillLine()): killFromHelper(SimpleMove(moveToStart)),
+    ctrlChar("y"): rotatePaste,
+})
+
+
+def _delete_or_end(im: InsertMode) -> CmdM[Maybe[str]] =
+    """What ctrl-d does: delete a character, or, if there aren't any and it isn't held down, end the input."""
+    Result(Nothing()) if im == emptyIM else change(deleteNext)(im).__bind__(_just_delete)
+
+
+def _just_delete(im: InsertMode) -> CmdM[Maybe[str]] = keyChoiceCmd([
+    keyMap({ctrlChar("d"): change(deleteNext) >=> _just_delete}),
+    _emacs_keys,
+])(im)
+
+
+def emacsCommands(im: InsertMode) -> CmdM[Maybe[str]] =
+    """
+    emacsCommands :: InputKeyCmd InsertMode (Maybe String)
+    """
+    keyChoiceCmd([_emacs_keys])(im)
+
+
+_emacs_keys: KeyMap[InsertMode -> CmdM[Maybe[str]]] = choiceCmd([
+    doAfter(choiceCmd([simpleActions, controlActions]), emacsCommands),
+    keyMap({simpleChar("\n"): finish, ctrlChar("d"): _delete_or_end}),
+])
+
+
+__all__ = [
+    "wordRight",
+    "wordLeft",
+    "bigWordLeft",
+    "modifyWord",
+    "capitalize",
+    "rotatePaste",
+    "simpleActions",
+    "controlActions",
+    "emacsCommands",
+]

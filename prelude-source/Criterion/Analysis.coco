@@ -1,0 +1,217 @@
+"""
+Criterion.Analysis: what a benchmark's measurements say.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import foldMap
+from prelude.base.types import Either, Left, Maybe, Nothing, Right, Unit
+from prelude.Control.Monad import mapM, when
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Control.Monad.Trans.Except import ExceptT, except_, throwE
+from prelude.Criterion.IO.Printf import note, prolix
+from prelude.Criterion.Measurement import secs, threshold
+from prelude.Criterion.Monad import Criterion, getConfig, getGen
+from prelude.Criterion.Types import (
+    KDE, Estimated, Measured, Moderate, OutlierEffect, Outliers, OutlierVariance, Regression, Report, SampleAnalysis,
+    Severe, Slight, Unaffected, measure, measureAccessors, measureKeys, rescale,
+)
+from prelude.Statistics.Quantile import weightedAvg
+from prelude.Statistics.Regression import bootstrapRegress, olsRegress
+from prelude.Statistics.Resampling import Mean, StdDev, resample
+from prelude.Statistics.Resampling.Bootstrap import bootstrapBCA
+from prelude.Statistics.Sample import mean
+from prelude.Statistics.Sample.KernelDensity import kde
+from prelude.Statistics.Types import scale as _scale
+
+
+type _Accessor = Measured -> Maybe[float]
+
+
+def classifyOutliers(sample: float[]) -> Outliers:
+    """
+    classifyOutliers :: Sample -> Outliers
+    -- the boxplot technique
+    """
+    if not sample:
+        return Outliers()
+    q1, q3 = weightedAvg(1, 4, sample), weightedAvg(3, 4, sample)
+    size = q3 - q1
+    low_severe, low_mild, high_mild, high_severe = q1 - size * 3, q1 - size * 1.5, q3 + size * 1.5, q3 + size * 3
+    return foldMap(x => Outliers(
+        1, int(x <= low_severe and x < high_mild), int(low_severe < x <= low_mild),
+        int(high_mild <= x < high_severe), int(x >= high_severe and x > low_mild),
+    ), sample)
+
+
+def outlierVariance(mean_: Estimated, stdev: Estimated, n: float) -> OutlierVariance:
+    """
+    outlierVariance :: Estimate ConfInt Double -> Estimate ConfInt Double -> Double -> OutlierVariance
+    -- how much of the variance of n samples is because of outliers, given
+    --  estimates of the mean and the standard deviation
+    """
+    variance = stdev.estPoint**2
+    if not variance:
+        return OutlierVariance(Unaffected(), "no", 0.0)
+    mean_n = mean_.estPoint / n
+    least = mean_n / 2
+    group_variance = min(least / 4, stdev.estPoint / _math.sqrt(n)) ** 2
+
+    def var_out(c: float) -> float = ((n - c) / n) * (variance - (n - c) * group_variance)
+
+    def c_max(x: float) -> float:
+        d = n * (mean_n - x) ** 2
+        k0, k1 = -n * d, variance - n * group_variance + d
+        return _math.floor(-2 * k0 / (k1 + _math.sqrt(k1**2 - 4 * group_variance * k0)))
+
+    fraction = min(map(var_out, (1, min(c_max(0), c_max(least))))) / variance
+    effect, description = _effect_of(fraction)
+    return OutlierVariance(effect, description, fraction)
+
+
+case def _effect_of:
+    type(fraction: float) -> (OutlierEffect; str)
+    case(x if x < 0.01) = (Unaffected(), "no")
+    case(x if x < 0.1) = (Slight(), "a slight")
+    case(x if x < 0.5) = (Moderate(), "a moderate")
+    case(_) = (Severe(), "a severe")
+
+
+def countOutliers(outliers: Outliers) -> int =
+    """
+    countOutliers :: Outliers -> Int64
+    """
+    sum(outliers[1:])
+
+
+@do
+async def analyseMean(sample: float[], iters: int) -> Criterion[float]:
+    """
+    analyseMean :: Sample -> Int -> Criterion Double
+    -- says what the mean is, and about outliers
+    """
+    m = mean(sample)
+    await note("mean is %s (%d iterations)\n", secs(m), iters)
+    await noteOutliers(classifyOutliers(sample))
+    return pure(m)
+
+
+@do
+async def noteOutliers(outliers: Outliers) -> Criterion[Unit]:
+    """
+    noteOutliers :: Outliers -> Criterion ()
+    """
+    def percent(n: int) -> float = 100 * n / outliers.samplesSeen
+    count_ = countOutliers(outliers)
+    kinds = [
+        (outliers.lowSevere, 0, "low severe"), (outliers.lowMild, 1, "low mild"),
+        (outliers.highMild, 1, "high mild"), (outliers.highSevere, 0, "high severe"),
+    ]
+    await when(count_ > 0, note(
+        "found %d outliers among %d samples (%.1f%%)\n%s", count_, outliers.samplesSeen,
+        percent(count_) if count_ else 0.0,
+        "".join(f"  {n} ({percent(n):.1f}%) {kind}\n" for n, least, kind in kinds if n and percent(n) > least),
+    ))
+    return pure(())
+
+
+def scale(factor: float, analysis: SampleAnalysis) -> SampleAnalysis =
+    """
+    scale :: Double -> SampleAnalysis -> SampleAnalysis
+    -- the mean and the standard deviation, multiplied by a number
+    """
+    analysis._replace(anMean=_scale(factor, analysis.anMean), anStdDev=_scale(factor, analysis.anStdDev))
+
+
+type _Analysis[A] = ExceptT[str, Criterion[T.Any], A]
+
+
+@do
+async def analyseSample(number: int, name: str, measured: Measured[]) -> _Analysis[Report]:
+    """
+    analyseSample :: Int -> String -> Vector Measured -> ExceptT String Criterion Report
+    """
+    config = await lift(getConfig)
+    # (what's too short to say anything still counts for the regressions)
+    times = measure((.measTime), [rescale(m) for m in measured if m.measTime >= threshold])
+    if not times:
+        await throwE("every measurement was too short")
+    await lift(prolix(
+        "bootstrapping with %d of %d samples (%d%%)\n", len(times), len(measured), len(times) * 100 // len(measured)
+    ))
+    gen = await lift(getGen)
+    regressions = await mapM(
+        (def ((predictors, responder)) => regress(gen, predictors, responder, measured)),
+        [(["iters"], "time"), *config.regressions],
+    )
+    resamples = await liftIO(resample(gen, [Mean(), StdDev()], config.resamples, times))
+    mean_, stdev = bootstrapBCA(config.confInterval, times, resamples)
+    xs, density = kde(128, times)
+    return pure(Report(
+        number, name, measureKeys, list(measured),
+        SampleAnalysis(regressions, mean_, stdev, outlierVariance(mean_, stdev, len(measured))),
+        classifyOutliers(times), [KDE("time", list(xs), list(density))],
+    ))
+
+
+@do
+async def regress(gen: T.Any, predictors: str[], responder: str, measured: Measured[]) -> _Analysis[Regression]:
+    """
+    regress :: GenIO -> [String] -> String -> Vector Measured -> ExceptT String Criterion Regression
+    """
+    if not measured:
+        await throwE("no measurements")
+    accessors = await except_(validateAccessors(predictors, responder))
+    missing = [name for name, get in accessors if get(measured[0]) == Nothing()]
+    if missing:
+        await throwE(f"no data available for {_names(missing)}")
+    config = await lift(getConfig)
+    responses, *values = [
+        [x for m in measured for x in get(m)] for _, get in accessors
+    ]
+    coefficients, r2 = await liftIO(
+        bootstrapRegress(gen, config.resamples, config.confInterval, olsRegress, values, responses)
+    )
+    return pure(Regression(responder, dict(zip([*predictors, "y"], coefficients)), r2))
+
+
+def resolveAccessors(names: str[]) -> Either[str, T.List[(str; _Accessor)]] =
+    """
+    resolveAccessors :: [String] -> Either String [(String, Measured -> Maybe Double)]
+    """
+    Left(f"unknown metric {_names(unknown)}") if unknown else Right([(x, measureAccessors[x][0]) for x in names]) where:
+        unknown = [name for name in names if name not in measureAccessors]
+
+
+def validateAccessors(predictors: str[], responder: str) -> Either[str, T.List[(str; _Accessor)]] =
+    """
+    validateAccessors :: [String] -> String -> Either String [(String, Measured -> Maybe Double)]
+    -- the responder's is first
+    """
+    (
+        Left("no predictors specified") if not predictors
+        else Left(f"duplicated metric {_names(repeated)}") if repeated
+        else resolveAccessors(names)
+    ) where:
+        names = [responder, *predictors]
+        repeated = sorted({name for name in names if names.count(name) > 1})
+
+
+def _names(names: str[]) -> str = ", ".join(f'"{name}"' for name in names)
+
+
+__all__ = [
+    "classifyOutliers",
+    "outlierVariance",
+    "countOutliers",
+    "analyseMean",
+    "noteOutliers",
+    "scale",
+    "analyseSample",
+    "regress",
+    "resolveAccessors",
+    "validateAccessors",
+]

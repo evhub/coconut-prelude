@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, and a chat room over WebSockets.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, and a chat room over WebSockets.
 
 ## Modules
 
@@ -243,6 +243,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
 | `prelude.Test.Hspec` (`.QuickCheck`, `.Runner`, `.Formatters`, `.Megaparsec`) | Tests that read as a description (the hspec package): `describe`, `it`, `prop`, expectations (`shouldBe`, `shouldSatisfy`, `shouldThrow`, …) that say what went wrong with a colored diff, hooks (`before`, `around`, `beforeAll`, …) that can give examples an argument, `focus`, `pending`, `parallel`, and hspec's command line (`--match`, `--fail-fast`, `--rerun`, …) |
 | `prelude.Test.Tasty.Bench` | Benchmarks (the tasty-bench package): `bench("tenth", nf(fibo, 10))`, `bgroup`, `bcompare`, `env`, and `--csv`, `--svg`, and `--baseline` |
+| `prelude.Test.Tasty.Golden` | Tests that compare output with files of the right output (the tasty-golden package): `goldenVsString("page", "tests/page.html", fmap(render, readFile("page.md")))`, `--accept` to update them, and any diff command to show what changed |
+| `prelude.Criterion` (`.Main`, `.Report`, …) | Benchmarks with statistics (the criterion package): `defaultMain([bench("sort", nf(sorted, xs)), ...])` fits a line to how long more and more iterations take, says how sure it is, and with `--output report.html` draws it all on a page |
 | `prelude.Test.Tasty` (`.HUnit`, `.QuickCheck`, `.Hedgehog`, `.Options`, `.Patterns`, `.Providers`, `.Ingredients`, `.Runners`) | Test suites made of a tree of tests of any kind (the tasty, tasty-hunit, tasty-quickcheck, and tasty-hedgehog packages): `testGroup`, `testCase`, `testProperty`, resources that tests share (`withResource`), tests that depend on others (`sequentialTestGroup`, `after`), timeouts, options for part of a tree (`localOption`), awk patterns to choose tests (`-p '$2 == "Unit"'`), and tasty's command line and output. New kinds of tests, options, and reporters can be added |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
@@ -256,6 +258,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Lucid` (`.Base`, `.Html5`, `.Bootstrap`) | The lucid package: HTML written as functions, `ul_([class_("menu")], li_("a"), li_("b"))`, joined with `<>` or in a `do` block, and escaped; `renderText`, `renderBS`, `renderToFile`, and `HtmlT`, to do a monad's effects while making it |
 | `prelude.Text.XML` (`.Cursor`, `.Stream.Parse`, `.Stream.Render`, `.Unresolved`), `prelude.Data.XML.Types` | The xml-conduit and xml-types packages: documents, with namespaces, entities, and doctypes, `parseText`, `readFile`, `renderText`, parsers and renderers of events for documents of any size, and cursors, whose axes find things as XPath does: `page \|> descendant >=> element("a") >=> attribute("href")` |
 | `prelude.Text.HTML.DOM`, `.TagStream` | HTML as it's found on the web, valid or not, as `Text.XML`'s documents (the html-conduit package) |
+| `prelude.Text.HTML.TagSoup` (`.Tree`, `.Match`, `.Entity`) | Pages as a list of tags, however broken they are (the tagsoup package): `[tag for tag in parseTags(page) if tag ~== "<a href>"]`, `sections`, `partitions`, `innerText`, `renderTags`, and trees of them |
+| `prelude.Text.HTML.Scalpel` | Getting values out of web pages (the scalpel package): `scrapeURL(url, chroots("div" @ hasClass("comment"), text("span" @ hasClass("author"))))`. Scrapers are monads with `<\|>`, so they go together as parsers do, and `inSerial` is for siblings that belong together |
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
@@ -284,6 +288,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, `createPipe`, `runInteractiveProcess`, process groups and sessions, … |
 | `prelude.System.Process.Typed` | Running programs, with what's connected to them in the type (the typed-process package): `proc("sort", []) \|> setStdin$(b"b\na\n") \|> readProcess_`, `withProcessWait`, `createPipe`, and `ExitCodeException`s that say what the program wrote |
 | `prelude.System.Console.ANSI` (`.Codes`, `.Types`) | A terminal's colors, cursor, and screen (the ansi-terminal package): `setSGR`, `setCursorPosition`, `clearLine`, `hyperlink`, `getTerminalSize`, `getCursorPosition` |
+| `prelude.System.Console.Haskeline` (`.Completion`, `.History`, `.IO`) | Reading lines that can be edited (the haskeline package): `getInputLine("> ")`, with a history, completion, and keys as in Emacs or vi, set in `~/.haskeline`; `getPassword`, `withInterrupt` for control-C, and `getExternalPrint` for output from other threads |
 | `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
 | `prelude.Data.Colour` (`.SRGB`, `.Names`, `.RGBSpace.HSL`, `.RGBSpace.HSV`) | Colors that blend as light does (the colour package): `blend(0.5, lime, red)`, `withOpacity`, `over`, `sRGB24show` |
 | `prelude.Data.DList`, `prelude.Data.List.Ordered` | Lists with a cheap append (the dlist package), and sorted lists as sets and bags, lazily enough for infinite ones (the data-ordlist package): `union`, `minus`, `mergeAll`, `nubSort` |
@@ -412,6 +417,19 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.33.0
+
+- New: `System.Console.Haskeline` (the **haskeline** package): prompts whose lines can be edited, with a history that can be searched and kept in a file, completion as a list or a menu, Emacs's and vi's keys, passwords, and wide characters. `InputT` goes on top of any monad, and other threads can print without disturbing the line.
+- New: `Criterion` (the **criterion** package): benchmarks with confidence intervals, regressions, and outliers, and a report with charts that needs nothing from the internet. `Test.Tasty.Bench` is still there for benchmarks among tests.
+- New: `Text.HTML.TagSoup` (the **tagsoup** package): any page as a list of tags, and patterns to find some of them with. `Text.StringLike` came with it.
+- New: `Text.HTML.Scalpel` (the **scalpel** package): web scraping with selectors like `"ul" @ hasClass("menu") // "li"`, and scrapers that fail, choose, and repeat like parsers.
+- New: `Test.Tasty.Golden` (the **tasty-golden** package): tests whose expected output is in files, which `--accept` writes.
+- In a `do` block, a pattern that a result doesn't match makes the block fail in its monad, as in Haskell: `Just(x) = await m` gives `Nothing` in `Maybe`, goes on to the next element in a list, and makes a parser try its alternatives. (It used to raise a `MatchError`, which it still does in a monad that can't fail, like `State`.)
+- `Control.Monad.Par`: when a fork raises an exception, `get` stops waiting. A program with other threads could hang before.
+- `python -m prelude.examples.language` is now a prompt for the example language, whose names tab completes.
+- `State`, `IO`, and the other effects run 15% to 30% faster, `rnf` and `force` 30 times faster for lists of numbers, and `Statistics`' regressions and bootstraps up to four times.
+- `rSquare` is NaN, as in Haskell, rather than an error if all of the responses are the same. JSON has NaN and infinities as aeson writes them: `null`, `"+inf"`, and `"-inf"`.
 
 ## Changes in 0.32.0
 

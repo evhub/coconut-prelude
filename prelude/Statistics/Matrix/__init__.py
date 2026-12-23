@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa56441da
+# __coconut_hash__ = 0x4f60f0c6
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../../prelude-source/Statistics/Matrix/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ in row-major order.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -92,8 +92,7 @@ else:  #7 (line in Coconut source)
 
 from prelude.base.types import error  #9 (line in Coconut source)
 from prelude.Data.Vector import Vector as _Vector  #10 (line in Coconut source)
-from prelude.Numeric.Sum import kbn  #11 (line in Coconut source)
-from prelude.Numeric.Sum import sum as _sum  #11 (line in Coconut source)
+from prelude.Statistics.Internal import _total  #11 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #14 (line in Coconut source)
@@ -306,7 +305,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #130 (line in Coconut 
 
 @_coconut_tco  #138 (line in Coconut source)
 def _dot(xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> float:  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_sum)(kbn, [x * y for x, y in zip(xs, ys)])  #138 (line in Coconut source)
+    return _coconut_tail_call_of(_total)([x * y for x, y in zip(xs, ys)])  #138 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dot)  #138 (line in Coconut source)

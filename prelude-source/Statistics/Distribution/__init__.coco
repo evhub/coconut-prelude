@@ -21,7 +21,7 @@ import typing as T
 from prelude.base.instances import method
 from prelude.base.instances import noInstance
 from prelude.base.types import Just, Maybe, error
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 from prelude.System.Random.Stateful import uniformDouble01M
 
 
@@ -276,7 +276,7 @@ def sumProbabilities(d: T.Any, low: int, high: int) -> float =
     """
     sumProbabilities :: DiscreteDistr d => d -> Int -> Int -> Double
     """
-    min(1.0, _sum(kbn, map(probability$(d), range(low, high + 1))))
+    min(1.0, _total(map(probability$(d), range(low, high + 1))))
 
 
 def summedEntropy(d: DiscreteDistr, low: int, high: float) -> float =
@@ -284,7 +284,7 @@ def summedEntropy(d: DiscreteDistr, low: int, high: float) -> float =
     The entropy of a discrete distribution between two numbers, by adding up
     the terms of all of those it's at all likely to be.
     """
-    _sum(kbn, map(term, range(max(low, start), int(min(high, end)) + 1))) where:
+    _total(map(term, range(max(low, start), int(min(high, end)) + 1))) where:
         spread = 40 * stdDev(d)
         start, end = _math.floor(mean(d) - spread), mean(d) + spread + 60
         term = (def (n: int) -> float => (p => -p * _math.log(p) if p > 0 else 0.0)(probability(d, n)))

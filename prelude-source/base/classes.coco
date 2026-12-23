@@ -613,10 +613,6 @@ def _foldable_items(xs: T.Any) -> T.Any$[] =
     method(xs, "__toList__")() if xs `defines` "__toList__" else xs
 
 
-def _is_polymorphic_monad(m: T.Any) -> bool =
-    m `isinstance` Polymorphic and m `defines` "__bind__"
-
-
 def _resolving(func: T.Any, m: T.Any) -> T.Any =
     """func, with the placeholders that it returns resolved against m (a lambda is quicker to make than a composition)."""
     x => func(x) `asTypeOf` m
@@ -634,7 +630,7 @@ case def bind[A, B, R, F]:
     type(m: A[], func: A -> B[]) -> B[]
     type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
     type(m: T.Any, func: T.Any) -> T.Any
-    case(m `_is_polymorphic_monad`, func) = method(m, "__bind__")(func)
+    case(m `isinstance` Polymorphic, func if m `defines` "__bind__") = method(m, "__bind__")(func)
     # (these resolve func's placeholders themselves, since func might return an
     #  action of a monad transformer)
     case(m `isinstance` Generalizable, func) = m.__bind__(func)

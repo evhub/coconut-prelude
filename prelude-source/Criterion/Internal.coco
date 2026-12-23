@@ -1,0 +1,215 @@
+"""
+Criterion.Internal: running benchmarks.
+"""
+
+import typing as T
+from xml.sax.saxutils import escape as _escape
+
+from prelude.base.classes import \fmap, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, writeFile
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit
+from prelude.Control.DeepSeq import rnf
+from prelude.Control.Exception import evaluate
+from prelude.Control.Monad import foldM, forM_, mapM_, when
+from prelude.Control.Monad.Catch import \finally_ as finallyM
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Criterion.Analysis import analyseSample, noteOutliers
+from prelude.Criterion.IO import writeJSONReports, writeRecords
+from prelude.Criterion.IO.Printf import note, printError, prolix, writeCsv
+from prelude.Criterion.Measurement import runBenchmark, runBenchmarkable_, secs
+from prelude.Criterion.Monad import Criterion, getConfig
+from prelude.Criterion.Measurement.Types import fakeEnvironment
+from prelude.Criterion.Report import report
+from prelude.Criterion.Types import (
+    Bench,
+    BenchGroup,
+    Benchmark,
+    Benchmarkable,
+    Config,
+    DataRecord,
+    Environment,
+    Estimated,
+    Measured,
+    Measurement,
+    Moderate,
+    OutlierEffect,
+    Quiet,
+    Report,
+    Severe,
+    Slight,
+    Unaffected,
+    Verbose,
+    addPrefix,
+    benchNames,
+)
+from prelude.Statistics.Types import cl95, confidenceInterval, confidenceLevel
+
+
+@do
+async def _measure(bm: Benchmarkable) -> Criterion[Measured[]]:
+    config = await getConfig
+    measured, taken = await liftIO(runBenchmark(bm, config.timeLimit))
+    await when(taken > config.timeLimit * 1.25, prolix("measurement took %s\n", secs(taken)))
+    return pure(measured)
+
+
+def runOne(number: int, name: str, bm: Benchmarkable) -> Criterion[DataRecord] =
+    """
+    runOne :: Int -> String -> Benchmarkable -> Criterion DataRecord
+    -- only measures it
+    """
+    _measure(bm) |> fmap$(measured => Measurement(number, name, list(measured)))
+
+
+@do
+async def _analyse(number: int, name: str, measured: Measured[]) -> Criterion[Maybe[Report]]:
+    """Says what was found, or what's wrong."""
+    config = await getConfig
+    await prolix("analysing with %d resamples\n", config.resamples)
+    result: Either[str, Report] = await runExceptT(analyseSample(number, name, measured))
+    match result:
+        case Left(err):
+            await liftIO(printError("*** Error: %s\n", err))
+            return pure(Nothing())
+        case Right(found):
+            await _describe(config, found)
+            return pure(Just(found))
+
+
+@do
+async def _describe(config: Config, found: Report) -> Criterion[Unit]:
+    analysis = found.reportAnalysis
+    first, *others = analysis.anRegress
+    await note("%s%s", _estimate(secs, "time", first.regCoeffs["iters"]), _estimate(_r2, "", first.regRSquare))
+    await note("%s%s", _estimate(secs, "mean", analysis.anMean), _estimate(secs, "std dev", analysis.anStdDev))
+    await forM_(others, regression => note("%s%s", (
+        _estimate(_r2, regression.regResponder + ":", regression.regRSquare)
+    ), "".join(_estimate((format$(?, ".3g")), "  " + name, x) for name, x in sorted(regression.regCoeffs.items()))))
+    await writeCsv((
+        found.reportName, analysis.anMean.estPoint, *confidenceInterval(analysis.anMean),
+        analysis.anStdDev.estPoint, *confidenceInterval(analysis.anStdDev),
+    ))
+    is_verbose = config.verbosity == Verbose()
+    await when(is_verbose, noteOutliers(found.reportOutliers))
+    variance = analysis.anOutlierVar
+    await when(is_verbose or (variance.ovEffect > Slight() and config.verbosity > Quiet()), note(
+        "variance introduced by outliers: %d%% (%s)\n", round(variance.ovFraction * 100), _inflated(variance.ovEffect)
+    ))
+    return note("\n")
+
+
+def _r2(x: float) -> str = f"{x:.3f} R²"
+
+
+def _estimate(shown: float -> str, name: str, e: Estimated) -> str =
+    """A line of the output."""
+    f"{name:20} {shown(e.estPoint):10} ({shown(low)} .. {shown(high)}{level})\n" where:
+        low, high = confidenceInterval(e)
+        cl = e.estError.confIntCL
+        level = "" if cl == cl95 else f", ci {confidenceLevel(cl):.3f}"
+
+
+case def _inflated:
+    type(effect: OutlierEffect) -> str
+    case(Unaffected()) = "unaffected"
+    case(Slight()) = "slightly inflated"
+    case(Moderate()) = "moderately inflated"
+    case(Severe()) = "severely inflated"
+
+
+@do
+async def runAndAnalyseOne(number: int, name: str, bm: Benchmarkable) -> Criterion[Maybe[Report]]:
+    """
+    runAndAnalyseOne :: Int -> String -> Benchmarkable -> Criterion DataRecord
+    -- Nothing if there was something wrong, which has been printed
+    """
+    measured = await _measure(bm)
+    return _analyse(number, name, measured)
+
+
+@do
+async def runAndAnalyse(select: str -> bool, benchmark: Benchmark) -> Criterion[Unit]:
+    """
+    runAndAnalyse :: (String -> Bool) -> Benchmark -> Criterion ()
+    -- the benchmarks whose names are selected, one after another, and then
+    --  the files that the configuration asks for
+    """
+
+    @do
+    async def run(reports: Report[], name: str, bm: Benchmarkable) -> Criterion[Report[]]:
+        await note("benchmarking %s\n", name)
+        found = await runAndAnalyseOne(len(reports), name, bm)
+        return pure((*reports, *found))
+
+    reports = await _for_each(select, run, (), "", benchmark)
+    config = await getConfig
+    await liftIO(mapM_(write => write, [
+        write(path) for write, file in [
+            (writeRecords$(?, reports), config.rawDataFile),
+            (writeJSONReports$(?, reports), config.jsonFile),
+            (writeFile$(?, _junit(reports)), config.junitFile),
+        ] for path in file
+    ]))
+    return report(reports)
+
+
+def runFixedIters(iters: int, select: str -> bool, benchmark: Benchmark) -> Criterion[Unit]:
+    """
+    runFixedIters :: Int64 -> (String -> Bool) -> Benchmark -> Criterion ()
+    -- does each a number of times, without measuring it
+    """
+
+    @do
+    async def run(_done: Unit, name: str, bm: Benchmarkable) -> Criterion[Unit]:
+        await note("benchmarking %s\n", name)
+        return liftIO(runBenchmarkable_(bm, iters))
+
+    return _for_each(select, run, (), "", benchmark)
+
+
+type _Step = (T.Any, str, Benchmarkable) -> Criterion[T.Any]
+
+
+case def _for_each:
+    """Folds over the benchmarks that are selected, making the environments of those that need one."""
+    type(select: str -> bool, step: _Step, so_far: T.Any, prefix: str, benchmark: Benchmark) -> Criterion[T.Any]
+    case(select, step, so_far, prefix, Bench(name, run)) =
+        step(so_far, addPrefix(prefix, name), run) if select(addPrefix(prefix, name)) else pure(so_far)
+    case(select, step, so_far, prefix, BenchGroup(name, benchmarks)) =
+        foldM((done, b) => _for_each(select, step, done, addPrefix(prefix, name), b), so_far, benchmarks)
+    case(select, step, so_far, prefix, Environment(setup, cleanup, func)) =
+        _in_environment(setup, cleanup, x => _for_each(select, step, so_far, prefix, func(x))) if any(
+            select(addPrefix(prefix, name)) for name in benchNames(func(fakeEnvironment))
+        ) else pure(so_far)
+
+
+@do
+async def _in_environment(
+    setup: IO[T.Any], cleanup: T.Any -> IO[T.Any], use: T.Any -> Criterion[T.Any]
+) -> Criterion[T.Any]:
+    environment = await liftIO(setup)
+    await liftIO(evaluate(rnf(environment)))
+    return finallyM(use(environment), liftIO(cleanup(environment)))
+
+
+def _junit(reports: Report[]) -> str = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + f'<testsuite name="Criterion benchmarks" tests="{len(reports)}">\n'
+    + "".join(
+        f'  <testcase name="{_escape(r.reportName, _quotes)}" time="{r.reportAnalysis.anMean.estPoint:f}" />\n'
+        for r in reports
+    )
+    + "</testsuite>\n"
+)
+
+
+_quotes = {'"': "&quot;", "'": "&apos;"}
+
+
+__all__ = [
+    "runOne",
+    "runAndAnalyseOne",
+    "runAndAnalyse",
+    "runFixedIters",
+]

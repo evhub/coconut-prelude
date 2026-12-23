@@ -1,0 +1,158 @@
+"""
+Text.HTML.TagSoup.Tree (from the tagsoup package): tags as trees, whose branches are the
+elements that both begin and end.
+"""
+
+import typing as T
+
+from prelude.Text.HTML.TagSoup.Parser import ParseOptions, parseOptions, parseTagsOptions
+from prelude.Text.HTML.TagSoup.Render import RenderOptions, renderOptions, renderTagsOptions
+from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagOpen
+from prelude.util import deriving
+
+
+union TagTree[S]:
+    """
+    data TagTree str = TagBranch str [Attribute str] [TagTree str] | TagLeaf (Tag str)
+    -- an element with what's in it, or anything else (which can be a
+    --  TagOpen or a TagClose, if the other one isn't there)
+    """
+    data TagBranch(name: S, attributes: Attribute[S][], inside: TagTree[S][])
+    data TagLeaf(tag: Tag[S])
+
+    with:
+        case def __fmap__[R]:
+            type(self, func: S -> R) -> TagTree[R]
+            case(TagBranch(name, attributes, inside), func) = TagBranch(
+                func(name),
+                [(func(key), func(value)) for key, value in attributes],
+                [tree.__fmap__(func) for tree in inside],
+            )
+            case(TagLeaf(tag), func) = TagLeaf(tag.__fmap__(func))
+
+
+deriving("Ord", "Read")(TagTree)
+
+
+def tagTree[S](tags: Tag[S]$[]) -> T.List[TagTree[S]]:
+    """
+    tagTree :: Eq str => [Tag str] -> [TagTree str]
+    -- an element that doesn't end before something that it's in does is a leaf
+    """
+    given = list(tags)
+    ends = _matching(given)
+
+    def trees(begin: int, end: int) -> T.List[TagTree[S]]:
+        starts = unfold(i => (i, ends.get(i, i) + 1) if i < end else None, begin)
+        return [
+            TagBranch(tag.name, tag.attributes, trees(i + 1, ends[i])) if tag `isinstance` TagOpen and i in ends
+            else TagLeaf(tag)
+            for i in starts for tag in [given[i]]
+        ]
+
+    return trees(0, len(given))
+
+
+def _matching[S](tags: Tag[S][]) -> T.Dict[int, int]:
+    """
+    Where the element that begins at an index ends. An end goes with the
+    last element of its name that's open, and those that began after that
+    one are leaves. If there isn't one, everything that's open is a leaf.
+    """
+    opened: T.List[int] = []
+    ends: T.Dict[int, int] = {}
+
+    def place(i: int, tag: Tag[S]) -> None:
+        if tag `isinstance` TagOpen:
+            opened.append(i)  # NOQA (a stack of what's open)
+        elif tag `isinstance` TagClose:
+            names = takewhile(j => T.cast(T.Any, tags[j]).name != tag.name, reversed(opened))
+            begin = len(opened) - 1 - sum(1 for _ in names)
+            if begin >= 0:
+                ends[opened[begin]] = i  # NOQA (what this is all for)
+            del opened[max(0, begin) :]  # NOQA (as above)
+
+    consume(starmap(place, enumerate(tags)))
+    return ends
+
+
+def parseTree[S: (str, bytes)](text: S) -> T.List[TagTree[S]] =
+    """
+    parseTree :: StringLike str => str -> [TagTree str]
+    """
+    parseTreeOptions(parseOptions, text)
+
+
+def parseTreeOptions[S: (str, bytes)](options: ParseOptions, text: S) -> T.List[TagTree[S]] =
+    """
+    parseTreeOptions :: StringLike str => ParseOptions str -> str -> [TagTree str]
+    """
+    tagTree(parseTagsOptions(options, text))
+
+
+case def _flattened[S]:
+    type(tree: TagTree[S]) -> Tag[S]$[]
+    case(TagBranch(name, attributes, inside)) =
+        [TagOpen(name, attributes)] :: flatten(map(_flattened, inside)) :: [TagClose(name)]
+    case(TagLeaf(tag)) = [tag]
+
+
+def flattenTree[S](trees: TagTree[S]$[]) -> T.List[Tag[S]] =
+    """
+    flattenTree :: [TagTree str] -> [Tag str]
+    """
+    list(flatten(map(_flattened, trees)))
+
+
+def renderTree[S: (str, bytes)](trees: TagTree[S]$[]) -> S =
+    """
+    renderTree :: StringLike str => [TagTree str] -> str
+    """
+    renderTreeOptions(renderOptions, trees)
+
+
+def renderTreeOptions[S: (str, bytes)](options: RenderOptions, trees: TagTree[S]$[]) -> S =
+    """
+    renderTreeOptions :: StringLike str => RenderOptions str -> [TagTree str] -> str
+    """
+    renderTagsOptions(options, flattenTree(trees))
+
+
+def universeTree[S](trees: TagTree[S]$[]) -> T.List[TagTree[S]] =
+    """
+    universeTree :: [TagTree str] -> [TagTree str]
+    -- these trees and all the ones inside of them, from first to last
+    """
+    [
+        found for tree in trees
+        for found in ([tree, *universeTree(tree.inside)] if tree `isinstance` TagBranch else [tree])
+    ]
+
+
+def transformTree[S](func: TagTree[S] -> TagTree[S]$[], trees: TagTree[S]$[]) -> T.List[TagTree[S]] =
+    """
+    transformTree :: (TagTree str -> [TagTree str]) -> [TagTree str] -> [TagTree str]
+    -- puts any number of trees in the place of each one, from the inside out
+    """
+    [
+        new for tree in trees
+        for new in func(
+            TagBranch(tree.name, tree.attributes, transformTree(func, tree.inside)) if tree `isinstance` TagBranch
+            else tree
+        )
+    ]
+
+
+__all__ = [
+    "TagTree",
+    "tagTree",
+    "parseTree",
+    "parseTreeOptions",
+    "flattenTree",
+    "renderTree",
+    "renderTreeOptions",
+    "universeTree",
+    "transformTree",
+    "TagBranch",
+    "TagLeaf",
+]

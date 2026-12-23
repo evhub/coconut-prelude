@@ -1,0 +1,109 @@
+"""Text.HTML.TagSoup.Render (from the tagsoup package): writing tags as HTML."""
+
+import typing as T
+
+from prelude.Text.HTML.TagSoup.Entity import escapeXML
+from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagComment, TagOpen, TagText
+from prelude.Text.StringLike import castString, toString
+
+
+def escapeHTML[S: (str, bytes)](text: S) -> S =
+    """
+    escapeHTML :: StringLike str => str -> str
+    -- escapeHTML("a < b") == "a &lt; b"
+    """
+    escapeXML(text) if text `isinstance` str else _in_str(escapeXML, text)
+
+
+def _in_str(func: str -> str, text: bytes) -> bytes =
+    (
+        text
+        |> toString
+        |> func
+        |> castString$(bytes)
+    )
+
+
+data RenderOptions(
+    optEscape: str -> str = escapeXML,
+    optMinimize: str -> bool = (.=="br"),
+    optRawTag: str -> bool = (.=="script"),
+):
+    """
+    data RenderOptions str = RenderOptions {
+        optEscape :: str -> str,  -- what to do to text
+        optMinimize :: str -> Bool,  -- which elements to write as <br /> if they're empty
+        optRawTag :: str -> Bool  -- which elements' text isn't escaped
+    }
+    -- the functions are of strs, for tags with bytes too
+    """
+
+
+#: renderOptions :: StringLike str => RenderOptions str
+renderOptions = RenderOptions()
+
+
+case def _attribute:
+    type(escape: str -> str, attribute: Attribute[str]) -> str
+    case(_, ("", "")) = ' ""'
+    case(_, (name, "")) = " " + name
+    case(escape, ("", value)) = f' "{escape(value)}"'
+    case(escape, (name, value)) = f' {name}="{escape(value)}"'
+
+
+def _opened(options: RenderOptions, tag: TagOpen[str], end: str) -> str =
+    "<" + tag.name + "".join(map(_attribute$(options.optEscape), tag.attributes)) + end
+
+
+data _Rendering(waiting: TagOpen[str]? = None, raw: str? = None):
+    """An empty element that might have to be minimized, and the element whose text isn't escaped."""
+
+
+case def _render:
+    """The HTML of a tag (or of what's left at the end), given what came before it."""
+    type(options: RenderOptions, state: _Rendering, tag: Tag[str]?) -> (_Rendering; str)
+    case(options, _Rendering(waiting, raw) and state, tag if waiting is not None):
+        if tag == TagClose(waiting.name):
+            return (_Rendering(), _opened(options, waiting, " />"))
+        new_state, after = _render(options, state._replace(waiting=None), tag)
+        return (new_state, _opened(options, waiting, ">") + after)
+    case(options, state, TagOpen(name, _) as tag):
+        if state.raw is None and options.optMinimize(name):
+            return (_Rendering(tag), "")
+        if name.startswith("?") and state.raw is None:
+            return (state, _opened(options, tag, " ?>"))
+        raw = name if state.raw is None and options.optRawTag(name) else state.raw
+        return (_Rendering(None, raw), _opened(options, tag, ">"))
+    case(_, state, TagClose(name)) = (_Rendering() if name == state.raw else state, f"</{name}>")
+    case(options, state, TagText(text)) = (state, text if state.raw is not None else options.optEscape(text))
+    case(_, state, TagComment(text)) = (state, f"<!--{text.replace('-->', '-- >')}-->")
+    case(_, state, _) = (state, "")
+
+
+def renderTagsOptions[S: (str, bytes)](options: RenderOptions, tags: Tag[S]$[]) -> S:
+    """
+    renderTagsOptions :: StringLike str => RenderOptions str -> [Tag str] -> str
+    """
+    given = list(tags)
+    is_bytes = any(tag[0] `isinstance` bytes for tag in given)
+    strs: T.Any = [tag.__fmap__(toString) for tag in given] if is_bytes else given
+    pieces = scan((at, tag) => _render(options, at[0], tag), [*strs, None], (_Rendering(), ""))
+    html = "".join(piece for _, piece in pieces)
+    return T.cast(T.Any, castString(bytes, html) if is_bytes else html)
+
+
+def renderTags[S: (str, bytes)](tags: Tag[S]$[]) -> S =
+    """
+    renderTags :: StringLike str => [Tag str] -> str
+    -- warnings and positions are left out
+    """
+    renderTagsOptions(renderOptions, tags)
+
+
+__all__ = [
+    "escapeHTML",
+    "RenderOptions",
+    "renderOptions",
+    "renderTagsOptions",
+    "renderTags",
+]

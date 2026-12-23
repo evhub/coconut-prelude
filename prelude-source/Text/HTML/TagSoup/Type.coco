@@ -1,0 +1,217 @@
+"""
+Text.HTML.TagSoup.Type (from the tagsoup package): the tags that a page is a list of.
+
+The text of a tag is a str, or bytes if the page was.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.base.show import show
+from prelude.util import deriving
+
+
+type Attribute[S] = (S; S)
+type Row = int
+type Column = int
+
+
+union Tag[S]:
+    """
+    data Tag str = TagOpen str [Attribute str] | TagClose str | TagText str
+                 | TagComment str | TagWarning str | TagPosition Row Column
+    -- a warning is about something wrong in the page, and a position is
+    --  where the next tag is; those only come if a ParseOptions asks
+    """
+    data TagOpen(name: S, attributes: Attribute[S][] = ())
+    data TagClose(name: S)
+    data TagText(text: S)
+    data TagComment(text: S)
+    data TagWarning(text: S)
+    data TagPosition(row: Row, column: Column)
+
+    with:
+        case def __fmap__[R]:
+            type(self, func: S -> R) -> Tag[R]
+            case(TagOpen(name, attributes), func) =
+                TagOpen(func(name), [(func(key), func(value)) for key, value in attributes])
+            case(TagPosition(row, column), _) = TagPosition(row, column)
+            case(TagClose(name), func) = TagClose(func(name))
+            case(TagText(text), func) = TagText(func(text))
+            case(TagComment(text), func) = TagComment(func(text))
+            case(TagWarning(text), func) = TagWarning(func(text))
+
+
+deriving("Ord", "Read")(Tag)
+
+
+data Position(row: Row, column: Column):
+    """
+    data Position = Position Row Column
+    -- a place in a page, whose first is Position(1, 1)
+    """
+
+
+nullPosition = Position(1, 1)
+
+
+case def positionChar:
+    """
+    positionChar :: Position -> Char -> Position
+    -- where the character after this one is
+    """
+    type(position: Position, char: str) -> Position
+    case(Position(row, _), "\n") = Position(row + 1, 1)
+    case(Position(row, column), "\t") = Position(row, column + 8 - (column - 1) % 8)
+    case(Position(row, column), _) = Position(row, column + 1)
+
+
+def positionString(position: Position, text: str) -> Position =
+    """
+    positionString :: Position -> String -> Position
+    """
+    reduce(positionChar, text, position)
+
+
+def tagPosition(position: Position) -> Tag[T.Any] =
+    """
+    tagPosition :: Position -> Tag str
+    """
+    TagPosition(position.row, position.column)
+
+
+def isTagOpen(tag: Tag[T.Any]) -> bool =
+    """
+    isTagOpen :: Tag str -> Bool
+    """
+    tag `isinstance` TagOpen
+
+
+def isTagClose(tag: Tag[T.Any]) -> bool =
+    """
+    isTagClose :: Tag str -> Bool
+    """
+    tag `isinstance` TagClose
+
+
+def isTagText(tag: Tag[T.Any]) -> bool =
+    """
+    isTagText :: Tag str -> Bool
+    """
+    tag `isinstance` TagText
+
+
+def isTagComment(tag: Tag[T.Any]) -> bool =
+    """
+    isTagComment :: Tag str -> Bool
+    """
+    tag `isinstance` TagComment
+
+
+def isTagWarning(tag: Tag[T.Any]) -> bool =
+    """
+    isTagWarning :: Tag str -> Bool
+    """
+    tag `isinstance` TagWarning
+
+
+def isTagPosition(tag: Tag[T.Any]) -> bool =
+    """
+    isTagPosition :: Tag str -> Bool
+    """
+    tag `isinstance` TagPosition
+
+
+def isTagOpenName[S](name: S, tag: Tag[S]) -> bool =
+    """
+    isTagOpenName :: Eq str => str -> Tag str -> Bool
+    """
+    tag `isinstance` TagOpen and tag.name == name
+
+
+def isTagCloseName[S](name: S, tag: Tag[S]) -> bool =
+    """
+    isTagCloseName :: Eq str => str -> Tag str -> Bool
+    """
+    tag `isinstance` TagClose and tag.name == name
+
+
+case def maybeTagText[S]:
+    """
+    maybeTagText :: Tag str -> Maybe str
+    """
+    type(tag: Tag[S]) -> Maybe[S]
+    case(TagText(text)) = Just(text)
+    case(_) = nothing
+
+
+case def maybeTagWarning[S]:
+    """
+    maybeTagWarning :: Tag str -> Maybe str
+    """
+    type(tag: Tag[S]) -> Maybe[S]
+    case(TagWarning(text)) = Just(text)
+    case(_) = nothing
+
+
+case def fromTagText[S]:
+    """
+    fromTagText :: Show str => Tag str -> str
+    -- the text of a TagText, and an error for any other tag
+    """
+    type(tag: Tag[S]) -> S
+    case(TagText(text)) = text
+    case(tag) = error(f"({show(tag)}) is not a TagText")
+
+
+case def fromAttrib[S]:
+    """
+    fromAttrib :: (Show str, Eq str, StringLike str) => str -> Tag str -> str
+    -- the value of an attribute of a TagOpen, and "" if it doesn't have it
+    """
+    type(name: S, tag: Tag[S]) -> S
+    case(name, TagOpen(_, attributes)) = (def ((key, _)) => key == name) |> filter$(?, attributes) |> list |> found => (
+        found[0][1] if found else name[:0]
+    )
+    case(_, tag) = error(f"({show(tag)}) is not a TagOpen")
+
+
+def innerText[S: (str, bytes)](tags: Tag[S]$[]) -> S:
+    """
+    innerText :: StringLike str => [Tag str] -> str
+    -- all of the text in some tags (and "" if there isn't any, for bytes too)
+    """
+    texts = [tag.text for tag in tags if tag `isinstance` TagText]
+    return T.cast(T.Any, texts[0][:0]).join(texts) if texts else T.cast(T.Any, "")
+
+
+__all__ = [
+    "Tag",
+    "Position",
+    "nullPosition",
+    "positionChar",
+    "positionString",
+    "tagPosition",
+    "isTagOpen",
+    "isTagClose",
+    "isTagText",
+    "isTagComment",
+    "isTagWarning",
+    "isTagPosition",
+    "isTagOpenName",
+    "isTagCloseName",
+    "maybeTagText",
+    "maybeTagWarning",
+    "fromTagText",
+    "fromAttrib",
+    "innerText",
+    "Attribute",
+    "Row",
+    "Column",
+    "TagOpen",
+    "TagClose",
+    "TagText",
+    "TagComment",
+    "TagWarning",
+    "TagPosition",
+]

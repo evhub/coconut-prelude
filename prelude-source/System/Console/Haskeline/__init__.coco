@@ -1,0 +1,411 @@
+"""
+System.Console.Haskeline: reading lines that the user can edit, with a
+history and completion (the haskeline package).
+
+    @do
+    async def repl() -> InputT[IO, Unit]:
+        line = await getInputLine("% ")
+        match line:
+            case Nothing() | Just("quit"):
+                return pure(())
+            case Just(text):
+                await outputStrLn("Input was: " + text)
+                return repl()
+
+    unsafePerformIO(runInputT(defaultSettings, repl()))
+
+InputT is a monad transformer, so the lines can be read in any monad over
+IO, and so can what's done with them: await lift(modify(.+1)). The user's
+preferences, such as vi's keys, come from ~/.haskeline (see Prefs).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO as _IO  # (System.Console.Haskeline.IO hides an IO here)
+from prelude.base.types import Maybe, Just, Nothing, Unit, maybe
+from prelude.Control.Monad.Catch import bracket, handle
+from prelude.Data.IORef import modifyIORef, readIORef, writeIORef
+from prelude.System.IO import hGetChar, hGetEcho, hGetLine, hIsEOF, hIsTerminalDevice, hLookAhead, hReady, hSetEcho
+from prelude.System.Console.Haskeline.Command import (
+    CmdM,
+    Editor,
+    KeyMap,
+    Result,
+    change,
+    clearScreenCmd,
+    doAfter,
+    failCmd,
+    finish,
+    histLog,
+    keyChoiceCmd,
+    keyMap,
+    useChar,
+)
+from prelude.System.Console.Haskeline.Completion import (
+    Completion,
+    CompletionFunc,
+    completeFilename,
+    completeQuotedWord,
+    completeWord,
+    completeWord_,
+    completeWordWithPrev,
+    completeWordWithPrev_,
+    fallbackCompletion,
+    filenameWordBreakChars,
+    listFiles,
+    noCompletion,
+    simpleCompletion,
+)  # NOQA (re-exported)
+from prelude.System.Console.Haskeline.Emacs import emacsCommands
+from prelude.System.Console.Haskeline.History import (
+    History,
+    addHistory,
+    addHistoryRemovingAllDupes,
+    addHistoryUnlessConsecutiveDupe,
+)
+from prelude.System.Console.Haskeline.InputT import (
+    Behavior,
+    Env,
+    InputT,
+    Settings,
+    asInputT,
+    defaultBehavior,
+    defaultSettings,
+    inputT,
+    mapInputT,
+    preferTerm,
+    runInputT,
+    runInputTBehavior,
+    runInputTBehaviorWithPrefs,
+    runInputTWithPrefs,
+    setComplete,
+    useFile,
+    useFileHandle,
+    useTermHandles,
+    useTermHandlesWith,
+    withInterrupt,
+    withRunInBase,
+)  # NOQA (re-exported)
+from prelude.System.Console.Haskeline.Key import Backspace, ctrlChar, simpleChar, simpleKey
+from prelude.System.Console.Haskeline.LineState import (
+    Graphemes,
+    InsertMode,
+    LineState,
+    Password,
+    addPasswordChar,
+    deletePasswordChar,
+    emptyIM,
+    insertChar,
+    insertString,
+    lineChars,
+    stringToGraphemes,
+)
+from prelude.System.Console.Haskeline.Prefs import (
+    AlwaysAdd,
+    IgnoreConsecutive,
+    Prefs,
+    Vi as _Vi,
+    defaultPrefs,
+    readPrefs,
+)  # NOQA (re-exported)
+from prelude.System.Console.Haskeline.Term import (
+    Done,
+    Interrupt,
+    Terminal,
+    Waiting,
+    drawLineDiff,
+    runCommand,
+)
+from prelude.System.Console.Haskeline.Vi import emptyViState, viCommands
+
+
+# Output:
+
+
+def outputStr(text: str) -> InputT[T.Any, Unit] =
+    """
+    outputStr :: MonadIO m => String -> InputT m ()
+    -- print something where the lines are being read
+    """
+    inputT(env => liftIO(env.term.putStrOut(text)))
+
+
+def outputStrLn(text: str) -> InputT[T.Any, Unit] =
+    """
+    outputStrLn :: MonadIO m => String -> InputT m ()
+    """
+    outputStr(text + "\n")
+
+
+def _external_print(env: Env) -> (str -> _IO[Unit]) =
+    maybe(env.term.putStrOut, terminal => (text => _IO(() => terminal.printAbove(text))), env.term.terminal)
+
+
+#: getExternalPrint :: MonadIO m => InputT m (String -> IO ())
+#: -- a function that other threads can print with while a line is being
+#: --  edited: what it prints goes above the line
+getExternalPrint: InputT[T.Any, str -> _IO[Unit]] = inputT(_external_print ..> pure)
+
+#: haveTerminalUI :: Monad m => InputT m Bool
+#: -- is it a terminal, rather than a file, that the lines come from?
+haveTerminalUI: InputT[T.Any, bool] = inputT(env => pure(env.term.terminal `isinstance` Just))
+
+
+# History:
+
+
+#: getHistory :: MonadIO m => InputT m History
+getHistory: InputT[T.Any, History] = inputT(env => liftIO(readIORef(env.history)))
+
+
+def putHistory(history: History) -> InputT[T.Any, Unit] =
+    """
+    putHistory :: MonadIO m => History -> InputT m ()
+    """
+    inputT(env => liftIO(writeIORef(env.history, history)))
+
+
+def modifyHistory(func: History -> History) -> InputT[T.Any, Unit] =
+    """
+    modifyHistory :: MonadIO m => (History -> History) -> InputT m ()
+    """
+    inputT(env => liftIO(modifyIORef(env.history, func)))
+
+
+case def _adder:
+    type(prefs: Prefs) -> ((str, History) -> History)
+    case(Prefs(historyDuplicates=AlwaysAdd(), **_)) = addHistory
+    case(Prefs(historyDuplicates=IgnoreConsecutive(), **_)) = addHistoryUnlessConsecutiveDupe
+    case(_) = addHistoryRemovingAllDupes
+
+
+case def _add_line:
+    type(env: Env, result: Maybe[str]) -> _IO[T.Any]
+    case(env, Just(line) if env.settings.autoAddHistory and line.strip()) =
+        modifyIORef(env.history, _adder(env.prefs)$(line))
+    case(_, _) = _IO.__pure__(())
+
+
+# Input:
+
+
+def _prompted(
+    on_terminal: (Env, Terminal, Graphemes) -> T.Any, on_file: T.Any -> _IO[T.Any], prompt: str,
+) -> InputT:
+    """Ask for something. The lines of the prompt but its last are only printed."""
+    *_, last = prompt.replace("\r", "\n").split("\n")
+
+    def run(env: Env) -> T.Any =
+        match env.term.terminal:
+            case Just(terminal) = liftIO(env.term.putStrOut(prompt[: len(prompt) - len(last)])) `bind` (
+                _ => on_terminal(env, terminal, stringToGraphemes(last))
+            )
+            case _ = liftIO(env.term.putStrOut(prompt).__bind__(_ => on_file(env.term.source)))
+
+    return inputT(run)
+
+
+def _editing(env: Env, terminal: Terminal, prefix: Graphemes, command: CmdM[T.Any], state: LineState) -> T.Any:
+    """Run a command, which starts from a state, on a terminal, in the monad under InputT."""
+
+    def start(lines: History, ring: T.Any) -> Done | Waiting:
+        shown = lineChars(prefix, state)
+        editor = Editor(env.prefs, terminal.size(), histLog(lines.histLines), killRing=ring, vi=emptyViState)
+        terminal.write(drawLineDiff(editor.size[0], ((), ()), shown))
+        return runCommand(terminal, prefix, shown, command, editor)
+
+    case def go_on:
+        type(result: Done | Waiting) -> T.Any
+        case(Done(value, editor)) = liftIO(writeIORef(env.killRing, editor.killRing)) `bind` (_ => pure(value))
+        case(Waiting(shown, editor, line, next_, keys)) = env.settings.complete(line) `bind` (
+            found => liftIO(_IO(() => runCommand(terminal, prefix, shown, next_(found), editor, keys))) `bind` go_on
+        )
+
+    started = readIORef(env.history).__bind__(
+        lines => readIORef(env.killRing).__bind__(ring => _IO(() => start(lines, ring)))
+    )
+    return bracket(
+        liftIO(_IO(() => terminal.enter(env.prefs))),
+        before => liftIO(_IO(() => terminal.leave(before))),
+        _ => liftIO(started) `bind` go_on,
+    )
+
+
+def _file_line(source: T.Any) -> _IO[Maybe[str]] =
+    hIsEOF(source).__bind__(ended => _IO.__pure__(Nothing()) if ended else hGetLine(source).__fmap__(Just))
+
+
+def _edited_line(initial: InsertMode, env: Env, terminal: Terminal, prefix: Graphemes) -> T.Any =
+    _editing(env, terminal, prefix, (viCommands if env.prefs.editMode == _Vi() else emacsCommands)(initial), initial)
+
+
+def _line(prompt: str, initial: InsertMode) -> InputT[T.Any, Maybe[str]] =
+    _prompted(_edited_line$(initial), _file_line, prompt).__bind__(
+        line => inputT(env => liftIO(_add_line(env, line)) `bind` (_ => pure(line)))
+    )
+
+
+def getInputLine(prompt: str) -> InputT[T.Any, Maybe[str]] =
+    """
+    getInputLine :: (MonadIO m, MonadMask m) => String -> InputT m (Maybe String)
+    -- read a line, or Nothing if control-D is pressed (or the file ends)
+    """
+    _line(prompt, emptyIM)
+
+
+def getInputLineWithInitial(prompt: str, initial: (str; str)) -> InputT[T.Any, Maybe[str]] =
+    """
+    getInputLineWithInitial :: (MonadIO m, MonadMask m) => String -> (String, String) -> InputT m (Maybe String)
+    -- a line that starts with some text, to the left of the cursor and to
+    --  the right of it, that can be edited (unless it's from a file)
+    """
+    _line(prompt, insertString(initial[0], InsertMode((), stringToGraphemes(initial[1]))))
+
+
+def _one_char(im: InsertMode) -> CmdM[Maybe[str]] = keyChoiceCmd([
+    useChar(c => (def (im_: InsertMode) => change(insertChar$(c))(im_).__bind__(_ => Result(Just(c))))),
+    keyMap(
+        {ctrlChar("l"): (def (im_: InsertMode) => clearScreenCmd(im_).__bind__(_one_char)), ctrlChar("d"): failCmd}
+    ),
+])(im)
+
+
+@do
+async def _file_char(source: T.Any) -> _IO[Maybe[str]]:
+    ended = await hIsEOF(source)
+    if ended:
+        return _IO.__pure__(Nothing())
+    c = await hGetChar(source)
+    if not c.isprintable():
+        return _file_char(source)
+    ready = await handle((def (_: EOFError) => _IO.__pure__(False)), hReady(source))
+    following = await (hLookAhead(source) if ready else _IO.__pure__(""))
+    if following == "\n":
+        await hGetChar(source)
+    return pure(Just(c))
+
+
+def getInputChar(prompt: str) -> InputT[T.Any, Maybe[str]] =
+    """
+    getInputChar :: (MonadIO m, MonadMask m) => String -> InputT m (Maybe Char)
+    -- read one printable character, without waiting for a newline (though
+    --  one that's after it in a file is skipped)
+    """
+    _prompted(
+        (env, terminal, prefix) => _editing(env, terminal, prefix, _one_char(emptyIM), emptyIM), _file_char, prompt,
+    )
+
+
+def waitForAnyKey(prompt: str) -> InputT[T.Any, bool] =
+    """
+    waitForAnyKey :: (MonadIO m, MonadMask m) => String -> InputT m Bool
+    -- False if it's control-D, or the end of the file
+    """
+    _prompted(
+        (env, terminal, prefix) => _editing(env, terminal, prefix, keyChoiceCmd([
+            keyMap({ctrlChar("d"): (_ => Result(False))}),
+            KeyMap(_ => Just((True, _ => Result(True)))),
+        ])(emptyIM), emptyIM),
+        source => hIsEOF(source).__bind__(
+            ended => _IO.__pure__(False) if ended else hGetChar(source).__fmap__(const(True))
+        ),
+        prompt,
+    )
+
+
+def _password_keys(password: Password) -> CmdM[Maybe[str]] = keyChoiceCmd([
+    keyMap({
+        simpleChar("\n"): finish,
+        ctrlChar("d"): failCmd if not password.passwordState else finish,
+    }),
+    doAfter(keyMap({
+        simpleKey(Backspace()): change(deletePasswordChar),
+        ctrlChar("l"): clearScreenCmd,
+    }), _password_keys),
+    doAfter(useChar(c => change(addPasswordChar$(c))), _password_keys),
+])(password)
+
+
+@do
+async def _without_echo(source: T.Any) -> _IO[Maybe[str]]:
+    is_terminal = await hIsTerminalDevice(source)
+    if not is_terminal:
+        return _file_line(source)
+    return bracket(
+        hGetEcho(source), hSetEcho$(source), _ => hSetEcho(source, False).__bind__(_ => _file_line(source)),
+    )
+
+
+def getPassword(mask: Maybe[str], prompt: str) -> InputT[T.Any, Maybe[str]] =
+    """
+    getPassword :: (MonadIO m, MonadMask m) => Maybe Char -> String -> InputT m (Maybe String)
+    -- a line that's not shown: Just("*") shows a * for each character of
+    --  it, and Nothing doesn't show anything
+    """
+    _prompted(
+        (env, terminal, prefix) => _editing(env, terminal, prefix, _password_keys(empty), empty), _without_echo, prompt,
+    ) where:
+        empty = Password("", mask)
+
+
+def handleInterrupt[M, A](handler: T.Any, m: InputT[M, A]) -> InputT[M, A] =
+    """
+    handleInterrupt :: MonadMask m => m a -> m a -> m a
+    -- run handler if m throws an Interrupt (see withInterrupt)
+    """
+    handle((def (_: Interrupt) => handler), m)
+
+
+__all__ = [
+    "InputT",
+    "asInputT",
+    "runInputT",
+    "runInputTWithPrefs",
+    "runInputTBehavior",
+    "runInputTBehaviorWithPrefs",
+    "mapInputT",
+    "withRunInBase",
+    "Behavior",
+    "defaultBehavior",
+    "preferTerm",
+    "useFile",
+    "useFileHandle",
+    "useTermHandles",
+    "useTermHandlesWith",
+    "Settings",
+    "defaultSettings",
+    "setComplete",
+    "Prefs",
+    "defaultPrefs",
+    "readPrefs",
+    "Completion",
+    "CompletionFunc",
+    "noCompletion",
+    "simpleCompletion",
+    "fallbackCompletion",
+    "completeWord",
+    "completeWord_",
+    "completeWordWithPrev",
+    "completeWordWithPrev_",
+    "completeQuotedWord",
+    "completeFilename",
+    "listFiles",
+    "filenameWordBreakChars",
+    "outputStr",
+    "outputStrLn",
+    "getExternalPrint",
+    "haveTerminalUI",
+    "getHistory",
+    "putHistory",
+    "modifyHistory",
+    "getInputLine",
+    "getInputLineWithInitial",
+    "getInputChar",
+    "waitForAnyKey",
+    "getPassword",
+    "Interrupt",
+    "withInterrupt",
+    "handleInterrupt",
+]

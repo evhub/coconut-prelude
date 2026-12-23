@@ -4,6 +4,10 @@ evaluator in a stack of monads: the variables are read, the steps are counted,
 and there can be an error.
 
     python -m prelude.examples.language "let double = \\x -> x * 2 in double (double 5)"
+
+Without a program, it reads lines, which can be edited, and in which tab
+completes names (Haskeline): expressions, and definitions such as
+double = \\x -> x * 2.
 """
 
 import sys
@@ -15,8 +19,15 @@ from prelude.base.io import unsafePerformIO
 from prelude.Control.Monad.Combinators.Expr import InfixL, InfixN, makeExprParser
 from prelude.Control.Monad.Except import throwError
 from prelude.Control.Monad.RWS import RWST, ask, local, modify, runRWST
+from prelude.Control.Monad.State import StateT, evalStateT, gets
+import prelude.Control.Monad.State as State
+from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Data.Char import isAlpha
 import prelude.Data.Map as Map
+from prelude.System.Console.Haskeline import (
+    InputT, Settings, completeWord_, getInputLine, handleInterrupt, outputStrLn, runInputT, simpleCompletion,
+    withInterrupt,
+)
 from prelude.Text.Megaparsec import (
     Parsec, between, eof as end, errorBundlePretty, lazy, notFollowedBy, parse, some, takeWhile1P, try_ as attempt,
 )
@@ -135,16 +146,75 @@ async def ev(e: Expr) -> Eval[Value]:
             return local(Map.insert$(name_, val), ev(body))
 
 
+def evaluate(env: Env, e: Expr) -> Either[str, (Value; int)] =
+    """The value of an expression, and how many steps it took."""
+    either(Left, Right, fmap((def ((v, steps, _)) => (v, steps)), runRWST(ev(e), env, 0)))
+
+
 def run(source: str) -> Either[str, (Value; int)] =
     """The value of a program, and how many steps it took, or what's wrong with it."""
     match parse(sc *> expr <* end, "input", source):
         case Left(err) = Left(errorBundlePretty(err))
-        case Right(e) = either(Left, Right, fmap((def ((v, steps, _)) => (v, steps)), runRWST(ev(e), Map.empty, 0)))
+        case Right(e) = evaluate(Map.empty, e)
 
 
 def report(source: str) -> str =
     either(ident, (def ((v, steps)) => f"= {v}, in {steps} steps"), run(source))
 
 
+# Reading lines
+
+
+type Repl[A] = InputT[StateT[Env, IO, T.Any], A]
+
+definition: Parsec[(str; Expr)] = liftA2((,), attempt(identifier <* symbol("=") <* notFollowedBy(string("="))), expr)
+statement: Parsec[(str; Expr)] = definition <|> ((e => ("it", e)) <$> expr)
+
+
+def names(word: str) -> T.Any =
+    """The names that start with word."""
+    gets(def (env: Env) => [simpleCompletion(x) for x in sorted({*keywords, *env}) if x.startswith(word)])
+
+
+@do
+async def repl() -> Repl[Unit]:
+    # (control-C abandons a line)
+    line = await handleInterrupt(pure(Just("")), withInterrupt(getInputLine("> ")))
+    match line:
+        case Nothing():
+            return pure(())
+        case Just(source) if not source.strip():
+            return repl()
+        case Just(source_):
+            answer = await lift(define(source_))
+            await outputStrLn(answer)
+            return repl()
+
+
+def defined(env: Env, source: str) -> Either[str, (str; Value; int)] =
+    """What a line defines."""
+    match parse(sc *> statement <* end, "input", source):
+        case Left(err) = Left(errorBundlePretty(err))
+        case Right((name_, e)) = fmap((def ((value, steps)) => (name_, value, steps)), evaluate(env, e))
+
+
+@do
+async def define(source: str) -> StateT[Env, IO, str]:
+    """Evaluate a line, and give its value a name (which is "it" if the line doesn't)."""
+    env = await State.get
+    match defined(env, source):
+        case Left(message):
+            return pure(message)
+        case Right((name_, value, steps)):
+            await State.put(Map.insert(name_, value, env))
+            return pure(f"{name_} = {'a function' if callable(value) else value}, in {steps} steps")
+
+
+settings = Settings(completeWord_(Nothing(), c => not isAlpha(c), names))
+
+interactive = evalStateT(runInputT(settings, repl()), T.cast(Env, Map.empty))
+
+
 if __name__ == "__main__":
-    unsafePerformIO(putStrLn(report(" ".join(sys.argv[1:]))))
+    program = " ".join(sys.argv[1:])
+    unsafePerformIO(putStrLn(report(program)) if program else interactive)

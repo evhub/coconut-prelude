@@ -1,0 +1,206 @@
+"""
+System.Console.Haskeline.Prefs: how a user likes to edit lines, which is
+read from the file ~/.haskeline, or haskeline/haskeline in the XDG
+configuration directory:
+
+    editMode: Vi
+    completionType: MenuCompletion
+    maxHistorySize: Just 500
+    bind: ctrl-o up return
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Nothing, maybe
+from prelude.base.classes import pure
+from prelude.Control.Exception import handle
+from prelude.System.Directory import XdgConfig, doesFileExist, getHomeDirectory, getXdgDirectory
+from prelude.System.Console.Haskeline.Key import Key, parseKey
+from prelude.Text.Read import readMaybe
+from prelude.util import deriving
+
+
+union CompletionType:
+    """
+    data CompletionType = ListCompletion | MenuCompletion deriving (Read, Show)
+    -- does tab list the completions, or go through them?
+    """
+    data ListCompletion()
+    data MenuCompletion()
+
+
+deriving("Read")(CompletionType)
+
+
+union BellStyle:
+    """
+    data BellStyle = NoBell | VisualBell | AudibleBell deriving (Show, Read)
+    """
+    data NoBell()
+    data VisualBell()
+    data AudibleBell()
+
+
+deriving("Read")(BellStyle)
+
+
+union EditMode:
+    """
+    data EditMode = Vi | Emacs deriving (Show, Read)
+    """
+    data Vi()
+    data Emacs()
+
+
+deriving("Read")(EditMode)
+
+
+union HistoryDuplicates:
+    """
+    data HistoryDuplicates = AlwaysAdd | IgnoreConsecutive | IgnoreAll deriving (Show, Read)
+    """
+    data AlwaysAdd()
+    data IgnoreConsecutive()
+    data IgnoreAll()
+
+
+deriving("Read")(HistoryDuplicates)
+
+
+data Prefs(
+    bellStyle: BellStyle = AudibleBell(),
+    editMode: EditMode = Emacs(),
+    maxHistorySize: Maybe[int] = Just(100),
+    historyDuplicates: HistoryDuplicates = AlwaysAdd(),
+    completionType: CompletionType = ListCompletion(),
+    completionPaging: bool = True,
+    completionPromptLimit: Maybe[int] = Just(100),
+    listCompletionsImmediately: bool = True,
+    customBindings: T.Mapping[Key, T.Tuple[Key, ...]] = frozendict(),
+    customKeySequences: T.Tuple[(Maybe[str]; str; Key), ...] = (),
+    keyseqTimeoutMs: int = 50,
+):
+    """
+    data Prefs = Prefs { ... } deriving Show
+    -- - completionPaging: show the completions a screen at a time?
+    --  - completionPromptLimit: ask before showing more than this many
+    --  - listCompletionsImmediately: or only if tab is pressed twice?
+    --  - customBindings: the keys that a key stands for
+    --  - customKeySequences: what a terminal (or, for Nothing, any one)
+    --     sends for a key
+    --  - keyseqTimeoutMs: how long to wait for the rest of an escape
+    --     sequence, after which "\\x1b" is the escape key
+    """
+
+
+#: defaultPrefs :: Prefs
+defaultPrefs = Prefs()
+
+type _MaybeInt = Maybe[int]
+
+_field_types = {
+    "bellstyle": ("bellStyle", BellStyle),
+    "editmode": ("editMode", EditMode),
+    "maxhistorysize": ("maxHistorySize", _MaybeInt),
+    "completiontype": ("completionType", CompletionType),
+    "completionpaging": ("completionPaging", bool),
+    "completionpromptlimit": ("completionPromptLimit", _MaybeInt),
+    "listcompletionsimmediately": ("listCompletionsImmediately", bool),
+    "historyduplicates": ("historyDuplicates", HistoryDuplicates),
+    "keyseqtimeoutms": ("keyseqTimeoutMs", int),
+}
+
+
+def _all_keys(names: str[]) -> Key[] =
+    [parsed.x for parsed in map(parseKey, names) if parsed `isinstance` Just]
+
+
+def _key_sequence(term: Maybe[str], shown: str, name: str, prefs: Prefs) -> Prefs =
+    match (readMaybe(shown, str), parseKey(name)):
+        case (Just(sequence), Just(key)) =
+            prefs._replace(customKeySequences=((term, sequence, key), *prefs.customKeySequences))
+        case _ = prefs
+
+
+case def _set_field:
+    type(name: str, value: str, prefs: Prefs) -> Prefs
+    case(name, value, prefs if name in _field_types):
+        field, tp = _field_types[name]
+        return maybe(prefs, x => prefs._replace(**{field: x}), readMaybe(value, tp))
+    case("bind", value, prefs):
+        names = value.split()
+        keys = _all_keys(names)
+        return prefs if len(keys) < len(names) or len(keys) < 2 else prefs._replace(
+            customBindings=frozendict({**prefs.customBindings, keys[0]: tuple(keys[1:])}),
+        )
+    case("keyseq", value, prefs) =
+        match value.split():
+            case [shown, key] = _key_sequence(Nothing(), shown, key, prefs)
+            case [term, shown, key] = _key_sequence(Just(term), shown, key, prefs)
+            case _ = prefs
+    case(_, _, prefs) = prefs
+
+
+def _parse_prefs(contents: str) -> Prefs =
+    reduce(
+        (def (prefs, (name, _, value)) => _set_field(name.strip().lower(), value, prefs)),
+        map(.partition(":"), contents.splitlines()),
+        defaultPrefs,
+    )
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def readPrefs(path: str) -> IO[Prefs] =
+    """
+    readPrefs :: FilePath -> IO Prefs
+    -- lines that don't make sense are ignored, and so is a file that
+    --  can't be read
+    """
+    handle((def (_: OSError) => pure(defaultPrefs)), IO(() => _parse_prefs(_read(path))))
+
+
+@do
+async def _read_user_prefs() -> IO[Prefs]:
+    xdg = await getXdgDirectory(XdgConfig(), "haskeline/haskeline")
+    exists = await doesFileExist(xdg)
+    home = await getHomeDirectory
+    return readPrefs(xdg if exists else f"{home}/.haskeline")
+
+
+readUserPrefs = handle((def (_: OSError) => pure(defaultPrefs)), _read_user_prefs())
+
+
+def lookupKeyBinding(key: Key, prefs: Prefs) -> T.Tuple[Key, ...] =
+    """
+    lookupKeyBinding :: Key -> Prefs -> [Key]
+    """
+    prefs.customBindings.get(key, (key,))
+
+
+__all__ = [
+    "CompletionType",
+    "BellStyle",
+    "EditMode",
+    "HistoryDuplicates",
+    "Prefs",
+    "defaultPrefs",
+    "readPrefs",
+    "readUserPrefs",
+    "lookupKeyBinding",
+    "ListCompletion",
+    "MenuCompletion",
+    "NoBell",
+    "VisualBell",
+    "AudibleBell",
+    "Vi",
+    "Emacs",
+    "AlwaysAdd",
+    "IgnoreConsecutive",
+    "IgnoreAll",
+]

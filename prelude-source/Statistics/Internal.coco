@@ -1,12 +1,15 @@
 """
 Statistics.Internal (the statistics package): how a type whose constructor
-checks its arguments is shown and read, as a call of the function that makes it.
+checks its arguments is shown and read, as a call of the function that makes it; and how the other
+modules add numbers.
 """
 
 import typing as T
+import math as _math
 
 from prelude.base.show import ShowS, showParen, showString, showsPrec
 from prelude.base.types import Just, Maybe, Nothing, error
+from prelude.Numeric.Sum import kbn, \sum as _sum
 
 
 def shown(con: str, *fields: T.Any) -> int -> ShowS =
@@ -28,6 +31,13 @@ case def required[A]:
     type(message: str, m: Maybe[A]) -> A
     case(_, Just(x)) = x
     case(message, Nothing()) = error(message)
+
+
+def _total(xs: float$[]) -> float =
+    """The sum of numbers, exactly, and many times faster than Numeric.Sum's."""
+    # (fsum raises an error for infinities of both signs, or if it's too large on the way)
+    safe_call(_math.fsum, items).result_or_else(_ => _sum(kbn, items)) where:
+        items = [*xs]
 
 
 __all__ = [

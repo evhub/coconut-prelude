@@ -1,0 +1,87 @@
+"""
+System.Console.Haskeline.IO: using InputT a line at a time from IO, for
+programs that can't run in it. A thread runs it, until it's told to end:
+
+    inputs = await initializeInput(defaultSettings)
+    name = await onException(queryInput(inputs, getInputLine("Name: ")), cancelInput(inputs))
+    await closeInput(inputs)
+
+(In Python, only the main thread gets control-C, so it won't end a
+queryInput.)
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Nothing, Unit
+from prelude.Control.Concurrent import ThreadId, forkIO, killThread
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import finally_
+from prelude.System.Console.Haskeline.InputT import InputT, Settings, asInputT, runInputT
+
+
+data InputState(forkedThread: ThreadId, requestVar: MVar[T.Any], subthreadFinished: MVar[Unit]):
+    """
+    data InputState
+    """
+
+
+@do
+async def _serve(requests: MVar[T.Any]) -> InputT[IO, Unit]:
+    request = await liftIO(takeMVar(requests))
+    match request:
+        case Just((m, answer)):
+            x = await asInputT(m)
+            await liftIO(putMVar(answer, x))
+            return _serve(requests)
+        case _:
+            return pure(())
+
+
+@do
+async def initializeInput(settings: Settings) -> IO[InputState]:
+    """
+    initializeInput :: Settings IO -> IO InputState
+    """
+    requests: MVar[T.Any] = await newEmptyMVar
+    finished: MVar[Unit] = await newEmptyMVar
+    thread = await forkIO(finally_(runInputT(settings, _serve(requests)), putMVar(finished, ())))
+    return pure(InputState(thread, requests, finished))
+
+
+def closeInput(state: InputState) -> IO[Unit] =
+    """
+    closeInput :: InputState -> IO ()
+    -- wait for the lines that have been asked for, and then stop
+    """
+    putMVar(state.requestVar, Nothing()).__bind__(_ => takeMVar(state.subthreadFinished))
+
+
+def cancelInput(state: InputState) -> IO[Unit] =
+    """
+    cancelInput :: InputState -> IO ()
+    -- stop, even if a line is being read
+    """
+    killThread(state.forkedThread).__bind__(_ => takeMVar(state.subthreadFinished))
+
+
+@do
+async def queryInput(state: InputState, m: T.Any) -> IO[T.Any]:
+    """
+    queryInput :: InputState -> InputT IO a -> IO a
+    -- run something, such as getInputLine
+    """
+    answer: MVar[T.Any] = await newEmptyMVar
+    await putMVar(state.requestVar, Just((m, answer)))
+    return takeMVar(answer)
+
+
+__all__ = [
+    "queryInput",
+    "InputState",
+    "initializeInput",
+    "closeInput",
+    "cancelInput",
+]

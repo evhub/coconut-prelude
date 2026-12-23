@@ -1,0 +1,75 @@
+"""
+Criterion.IO.Printf: output that depends on how much is wanted.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, appendFile
+from prelude.base.types import Just, Unit
+from prelude.Control.Monad import when
+from prelude.Criterion.Monad import Criterion, getConfig
+from prelude.Criterion.Types import Normal, Verbose, Verbosity
+from prelude.Data.Csv import encode
+from prelude.System.IO import hFlush, hPutStr, stderr, stdout
+from prelude.Text.Printf import printfString
+
+
+@do
+async def _print_from(level: Verbosity, text: str) -> Criterion[Unit]:
+    config = await getConfig
+    await when(config.verbosity >= level, liftIO(_put(stdout, text)))
+    return pure(())
+
+
+@do
+async def _put(handle: T.Any, text: str) -> IO[Unit]:
+    await hPutStr(handle, text)
+    return hFlush(handle)
+
+
+def note(fmt: str, *args: T.Any) -> Criterion[Unit] =
+    """
+    note :: CritHPrintfType r => String -> r
+    -- a printf that prints nothing if the verbosity is Quiet
+    """
+    _print_from(Normal(), printfString(fmt, *args))
+
+
+def prolix(fmt: str, *args: T.Any) -> Criterion[Unit] =
+    """
+    prolix :: CritHPrintfType r => String -> r
+    -- a printf that only prints something if the verbosity is Verbose
+    """
+    _print_from(Verbose(), printfString(fmt, *args))
+
+
+def printError(fmt: str, *args: T.Any) -> IO[Unit] =
+    """
+    printError :: CritHPrintfType r => String -> r
+    """
+    _put(stderr, printfString(fmt, *args))
+
+
+@do
+async def writeCsv(row: T.Tuple[T.Any, ...]) -> Criterion[Unit]:
+    """
+    writeCsv :: ToRecord a => a -> Criterion ()
+    -- adds a row to the csvFile, if there is one
+    """
+    config = await getConfig
+    match config.csvFile:
+        case Just(path):
+            await liftIO(appendFile(path, encode([row]).decode()))
+            return pure(())
+        case _:
+            return pure(())
+
+
+__all__ = [
+    "note",
+    "prolix",
+    "printError",
+    "writeCsv",
+]

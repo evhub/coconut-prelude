@@ -1,0 +1,346 @@
+"""System.Console.Haskeline.InputT: the monad transformer that lines are read in, and where they're read from."""
+
+import os as _os
+import signal as _signal
+import sys as _sys
+import threading as _threading
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf, bind, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Nothing, Unit, maybe
+from prelude.Control.Monad.Catch import bracket, finally_
+from prelude.Control.Monad.Trans.Reader import ReaderT, mapReaderT, runReaderT
+from prelude.Data.IORef import IORef, newIORef, readIORef
+from prelude.System.Console.Haskeline.Completion import CompletionFunc, completeFilename
+from prelude.System.Console.Haskeline.History import History, emptyHistory, readHistory, stifleHistory, writeHistory
+from prelude.System.Console.Haskeline.LineState import Graphemes
+from prelude.System.Console.Haskeline.Prefs import Prefs, defaultPrefs, readUserPrefs
+from prelude.System.Console.Haskeline.Term import Interrupt, Terminal, hasTermios
+
+
+data Settings(complete: CompletionFunc, historyFile: Maybe[str] = Nothing(), autoAddHistory: bool = True):
+    """
+    data Settings m = Settings {complete :: CompletionFunc m, historyFile :: Maybe FilePath, autoAddHistory :: Bool}
+    -- how to complete a word when tab is pressed, where to keep the
+    --  history, and whether to add each line that's read to it
+    """
+
+
+#: defaultSettings :: MonadIO m => Settings m
+#: -- which complete the names of files, and don't keep the history
+defaultSettings = Settings(completeFilename)
+
+
+def setComplete(complete: CompletionFunc, settings: Settings) -> Settings =
+    """
+    setComplete :: CompletionFunc m -> Settings m -> Settings m
+    """
+    settings._replace(complete=complete)
+
+
+# Where lines are read from:
+
+
+data RunTerm(terminal: Maybe[Terminal], source: T.Any, target: T.Any, closeTerm: IO[T.Any]):
+    """
+    data RunTerm
+    -- a terminal, unless the lines come from a file; the files to read
+    --  from and write to; and what to do at the end
+    """
+    def putStrOut(self, text: str) -> IO[Unit] = IO(() => self._put(text))
+
+    def _put(self, text: str) -> Unit:
+        self.target.write(text)
+        self.target.flush()
+        return ()
+
+
+data Behavior(run: IO[RunTerm]):
+    """
+    data Behavior
+    -- how to choose between reading keys from a terminal and lines from a file
+    """
+
+
+def _is_terminal(source: T.Any, term: str?) -> bool:
+    try:
+        return hasTermios and term not in (None, "", "dumb") and source.isatty()
+    except ValueError:
+        return False
+
+
+def _tty(mode: str) -> T.Any?:
+    """The terminal that controls this program, if there's one."""
+    try:
+        return open("/dev/tty", mode, encoding="utf-8")
+    except OSError:
+        return None
+
+
+def _on_file(source: T.Any, close: IO[T.Any]) -> RunTerm = RunTerm(Nothing(), source, _sys.stdout, close)
+
+
+def _on_terminal(source: T.Any, target: T.Any, opened: T.Any[]) -> RunTerm:
+    terminal = Terminal(source, target)
+
+    def close() -> Unit:
+        terminal.close()
+        consume(map(.close(), opened))
+        return ()
+
+    return RunTerm(Just(terminal), source, target, IO(close))
+
+
+def _default() -> RunTerm:
+    target = _tty("w") if _is_terminal(_sys.stdin, _os.environ.get("TERM")) else None
+    return _on_file(_sys.stdin, IO(() => ())) if target is None else _on_terminal(_sys.stdin, target, [target])
+
+
+#: defaultBehavior :: Behavior
+#: -- a terminal, if standard input is one
+defaultBehavior = Behavior(IO(_default))
+
+
+def _prefer_term() -> RunTerm:
+    source, target = (_tty("r"), _tty("w")) if _is_terminal(_sys.stderr, "any") or hasTermios else (None, None)
+    return _default() if source is None or target is None or _os.environ.get("TERM", "dumb") == "dumb" else (
+        _on_terminal(source, target, [source, target])
+    )
+
+
+#: preferTerm :: Behavior
+#: -- the user's terminal, even if standard input and output aren't one
+preferTerm = Behavior(IO(_prefer_term))
+
+
+def useFileHandle(handle: T.Any) -> Behavior =
+    """
+    useFileHandle :: Handle -> Behavior
+    """
+    Behavior(IO(() => _on_file(handle, IO(() => ()))))
+
+
+def _open(path: str) -> RunTerm:
+    file = open(path, encoding="utf-8")
+    return _on_file(file, IO(file.close))
+
+
+def useFile(path: str) -> Behavior =
+    """
+    useFile :: FilePath -> Behavior
+    """
+    Behavior(IO(() => _open(path)))
+
+
+def useTermHandlesWith(term: str, source: T.Any, target: T.Any) -> Behavior =
+    """
+    useTermHandlesWith :: String -> Handle -> Handle -> Behavior
+    -- useTermHandles, for a type of terminal, such as "xterm"
+    """
+    Behavior(IO(() => (
+        _on_terminal(source, target, []) if _is_terminal(source, term)
+        else RunTerm(Nothing(), source, target, IO(() => ()))
+    )))
+
+
+def useTermHandles(source: T.Any, target: T.Any) -> Behavior =
+    """
+    useTermHandles :: Handle -> Handle -> Behavior
+    -- a terminal other than the one that the program was started from
+    """
+    useTermHandlesWith(_os.environ.get("TERM", ""), source, target)
+
+
+# The transformer:
+
+
+data Env(
+    term: RunTerm,
+    history: IORef[History],
+    killRing: IORef[T.Tuple[Graphemes, ...]],
+    prefs: Prefs,
+    settings: Settings,
+):
+    """What an InputT can use."""
+
+
+data InputT[M, A](reader: ReaderT) from Monadic[A]:
+    """
+    newtype InputT m a
+    -- a Monad, MonadTrans, and MonadIO; get, ask, catch, etc. work in it if
+    --  they do in m
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> InputT[T.Any, B] = InputT(ReaderT.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> InputT[M, B] = InputT(self.reader.__fmap__(func))
+
+    def __bind__[B](self, func: A -> InputT[M, B]) -> InputT[M, B] = InputT(
+        self.reader.__bind__(x => asInputT(func(x)).reader)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> InputT = InputT(ReaderT.__fail__(msg))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> InputT = InputT(ReaderT.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> InputT = InputT(ReaderT.__liftIO__(io))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> InputT = inputT(env => func(runWithEnv$(?, env)))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    def __hoist__(self, nat: T.Any -> T.Any) -> InputT = mapInputT(nat, self)
+
+    def __repr__(self) -> str = "<InputT>"
+
+
+_nullInputT: InputT = InputT.__pure__(None)
+
+
+def asInputT(m: T.Any) -> InputT =
+    """
+    asInputT :: InputT m a -> InputT m a
+    -- resolves placeholders like pure(x), lift(m), and liftIO(io) to InputT
+    """
+    m `asActionOf` _nullInputT
+
+
+def inputT(func: Env -> T.Any) -> InputT =
+    """An InputT from a function of what it can use."""
+    InputT(ReaderT(func))
+
+
+def runWithEnv(m: T.Any, env: Env) -> T.Any = runReaderT(asInputT(m).reader, env)
+
+
+def withRunInBase(inner: (T.Any -> T.Any) -> T.Any) -> InputT =
+    """
+    withRunInBase :: Monad m => ((forall a. InputT m a -> m a) -> m b) -> InputT m b
+    -- inner gets a function that runs an InputT in the monad under it
+    """
+    InputT.__controlT__(inner)
+
+
+def mapInputT(func: T.Any -> T.Any, m: T.Any) -> InputT =
+    """
+    mapInputT :: (forall b. m b -> m b) -> InputT m a -> InputT m a
+    """
+    InputT(mapReaderT(func, asInputT(m).reader))
+
+
+@do
+async def _new_env(term: RunTerm, prefs: Prefs, settings: Settings) -> IO[Env]:
+    saved = await maybe(IO.__pure__(emptyHistory), readHistory, settings.historyFile)
+    history = await newIORef(
+        stifleHistory(prefs.maxHistorySize, saved) if settings.historyFile.__toList__() else saved
+    )
+    ring = await newIORef(T.cast(T.Tuple[Graphemes, ...], ()))
+    return pure(Env(term, history, ring, prefs, settings))
+
+
+def _save_history(env: Env) -> IO[Unit] =
+    maybe(IO.__pure__(()), path => readIORef(env.history).__bind__(writeHistory$(path)), env.settings.historyFile)
+
+
+def _with_behavior(behavior: Behavior, prefs: RunTerm -> IO[Prefs], settings: Settings, m: T.Any) -> T.Any =
+    bracket(liftIO(behavior.run), term => liftIO(term.closeTerm), term => (
+        liftIO(prefs(term).__bind__(_new_env$(term, ?, settings))) `bind` (
+            env => finally_(runWithEnv(m, env), liftIO(_save_history(env)))
+        )
+    ))
+
+
+def runInputTBehaviorWithPrefs(behavior: Behavior, prefs: Prefs, settings: Settings, m: T.Any) -> T.Any =
+    """
+    runInputTBehaviorWithPrefs :: (MonadIO m, MonadMask m) => Behavior -> Prefs -> Settings m -> InputT m a -> m a
+    """
+    _with_behavior(behavior, _ => IO.__pure__(prefs), settings, m)
+
+
+def runInputTWithPrefs(prefs: Prefs, settings: Settings, m: T.Any) -> T.Any =
+    """
+    runInputTWithPrefs :: (MonadIO m, MonadMask m) => Prefs -> Settings m -> InputT m a -> m a
+    """
+    runInputTBehaviorWithPrefs(defaultBehavior, prefs, settings, m)
+
+
+def runInputTBehavior(behavior: Behavior, settings: Settings, m: T.Any) -> T.Any =
+    """
+    runInputTBehavior :: (MonadIO m, MonadMask m) => Behavior -> Settings m -> InputT m a -> m a
+    """
+    _with_behavior(
+        behavior,
+        term => readUserPrefs if term.terminal `isinstance` Just else IO.__pure__(defaultPrefs),
+        settings, m,
+    )
+
+
+def runInputT(settings: Settings, m: T.Any) -> T.Any =
+    """
+    runInputT :: (MonadIO m, MonadMask m) => Settings m -> InputT m a -> m a
+    -- read lines from standard input, with the preferences in the user's
+    --  file (see Prefs) if it's a terminal
+    """
+    runInputTBehavior(defaultBehavior, settings, m)
+
+
+# Interrupts:
+
+
+def _interrupted(signal: int, frame: T.Any) -> None:
+    raise Interrupt()
+
+
+def _catching() -> T.Any =
+    """Python only lets the main thread have handlers for signals (and it's the one that gets them)."""
+    _signal.signal(_signal.SIGINT, _interrupted) if _threading.current_thread() is _threading.main_thread() else None
+
+
+def _stop_catching(before: T.Any) -> Unit:
+    if before is not None:
+        _signal.signal(_signal.SIGINT, before)
+    return ()
+
+
+def withInterrupt[M, A](m: InputT[M, A]) -> InputT[M, A] =
+    """
+    withInterrupt :: (MonadIO m, MonadMask m) => InputT m a -> InputT m a
+    -- if control-C is pressed while m runs, it throws an Interrupt
+    """
+    InputT.__controlT__(run => bracket(
+        liftIO(IO(_catching)), before => liftIO(IO(() => _stop_catching(before))), _ => run(m),
+    ))
+
+
+__all__ = [
+    "Settings",
+    "defaultSettings",
+    "setComplete",
+    "RunTerm",
+    "Behavior",
+    "defaultBehavior",
+    "preferTerm",
+    "useFileHandle",
+    "useFile",
+    "useTermHandlesWith",
+    "useTermHandles",
+    "Env",
+    "InputT",
+    "asInputT",
+    "inputT",
+    "runWithEnv",
+    "withRunInBase",
+    "mapInputT",
+    "runInputTBehaviorWithPrefs",
+    "runInputTWithPrefs",
+    "runInputTBehavior",
+    "runInputT",
+    "withInterrupt",
+]

@@ -8,7 +8,7 @@ import functools as _functools
 import inspect as _inspect
 import re as _re
 
-from prelude.base.classes import Monadic, Polymorphic, asTypeOf, bind, pure
+from prelude.base.classes import Monadic, Polymorphic, asTypeOf, bind, fail, pure
 from prelude.base.instances import defines
 from prelude.base.types import Just, Right
 
@@ -19,12 +19,19 @@ def _advance(gen: T.Any, value: T.Any) -> (bool; T.Any):
         return (True, gen.send(value))
     except StopIteration as err:
         return (False, err.value)
+    except MatchError as err:
+        # (the pattern of an await in the block itself, and not one in what it calls)
+        if not _binding.search(err.pattern or "") or err.__traceback__?.tb_next?.tb_next is not None:
+            raise
+        return (True, err)
     except TypeError as err:
         found = _bad_await.fullmatch(str(err))
         if found is None:
             raise
         raise TypeError(f"{err} in a do block{_await_hint(found[1] or found[2])}") from err
 
+
+_binding = _re.compile(r"=\s*\(*(await|yield)\b")
 
 # (3.14 changed the message)
 _bad_await = _re.compile(r"object (\S+) can't be used in 'await' expression|'(\S+)' object can't be awaited")
@@ -76,6 +83,15 @@ def _check_ending(last: T.Any, val: T.Any) -> None:
         )
 
 
+case def _unmatched:
+    """What a block does if the result of the action last doesn't match its pattern, which is to fail."""
+    type(err: MatchError, last: T.Any) -> T.Any
+    case(err, last if last `isinstance` Polymorphic or type(last) in (list, tuple) or last `defines` "__fail__") =
+        fail(f"Pattern match failure in a do block: {err}") `asTypeOf` last
+    case(err, _):
+        raise err
+
+
 # the actions whose result is already there:
 _HOLDING = (Just, Right)
 
@@ -86,6 +102,8 @@ def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bo
         result = block.finish(found)
         _check_ending(last, result)
         return result `asTypeOf` last if last `isinstance` _HOLDING else result
+    if found `isinstance` MatchError:
+        return _unmatched(found, last)
     val = found `asTypeOf` last if last `isinstance` _HOLDING else found
     if val `isinstance` _HOLDING:
         # binding these is only passing on what's inside, which a loop (this
@@ -134,6 +152,10 @@ case def do[M, **P]:
     return it in the monad (return pure(a + b), or Just(a + b) here). A
     type checker knows the type of each awaited result and checks the block
     against its return type.
+
+    A pattern on the left, as in Just(x) = await m, makes the block fail (as
+    fail does in its monad) if the result doesn't match it. In a monad that
+    can't fail, like State, that's a MatchError.
 
     Any type with Monadic as a base class can be awaited; for a list (or
     any of Python's own types), use await among(xs).

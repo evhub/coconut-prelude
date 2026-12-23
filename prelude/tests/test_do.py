@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8ec3763
+# __coconut_hash__ = 0x825b68ef
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -600,4 +600,124 @@ def test_long_block() -> None:  #251 (line in Coconut source)
 
     assert digits() == [(a, b, c) for a in (1, 2) for b in (3, 4) for c in (5, 6)]  #280 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_long_block)  #251 (line in Coconut source)
+
+
+def test_failing_patterns() -> None:  #283 (line in Coconut source)
+    _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #284 (line in Coconut source)
+
+    @do  #284 (line in Coconut source)
+    async def first(m: T.Any, like: (_coconut.typing.Callable[[T.Any], _coconut_typevar_M_0])=pure) -> _coconut_typevar_M_0:  #285 (line in Coconut source)
+        _coconut_match_to_0 = await m  #286 (line in Coconut source)
+        _coconut_match_check_0 = False  #286 (line in Coconut source)
+        if TYPE_CHECKING:  #286 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #286 (line in Coconut source)
+            x = _coconut_sentinel  #286 (line in Coconut source)
+        if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Iterable)):  #286 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut.iter(_coconut_match_to_0)  #286 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut.tuple(_coconut_iter_getitem(_coconut_match_temp_0, _coconut.slice(None, 1)))  #286 (line in Coconut source)
+            if _coconut.len(_coconut_match_temp_1) == 1:  #286 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_1[0]  #286 (line in Coconut source)
+                _coconut_match_check_0 = True  #286 (line in Coconut source)
+        if _coconut_match_check_0:  #286 (line in Coconut source)
+            x = _coconut_match_set_name_x  #286 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #286 (line in Coconut source)
+            raise _coconut_MatchError('[x] :: _ = await m', _coconut_match_to_0)  #286 (line in Coconut source)
+
+        return like(x)  #287 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first, None, {"T": lambda: T, "_coconut": lambda: _coconut, "_coconut_typevar_M_0": lambda: _coconut_typevar_M_0})  #284 (line in Coconut source)
+
+
+    assert first(Just([1, 2]), Just) == Just(1) and first(Just([]), Just) == nothing  #289 (line in Coconut source)
+    assert first(Right([1,]), Right) == Right(1)  #290 (line in Coconut source)
+    assert "[x] :: _ = await m" in first(Right([]), Right).x  #291 (line in Coconut source)
+    assert (isinstance)((raised(lambda: unIO(first(IO.__pure__([]))))), OSError)  #292 (line in Coconut source)
+    assert unIO(evalStateT(first(StateT.__pure__([3,])), 0)) == 3  #293 (line in Coconut source)
+    assert evalStateT(first(lift(Just([]))), 0) == nothing  #294 (line in Coconut source)
+# (State can't fail)
+    assert (isinstance)(raised(lambda: evalState(first(get), [])), MatchError)  #296 (line in Coconut source)
+
+    @do  #298 (line in Coconut source)
+    async def ones() -> T.List[str]:  #299 (line in Coconut source)
+        _coconut_match_to_1 = await among([(1, "a"), (2, "b"), (1, "c")])  #300 (line in Coconut source)
+        _coconut_match_check_1 = False  #300 (line in Coconut source)
+        if TYPE_CHECKING:  #300 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #300 (line in Coconut source)
+            x = _coconut_sentinel  #300 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 2) and (_coconut_match_to_1[0] == 1):  #300 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_to_1[1]  #300 (line in Coconut source)
+            _coconut_match_check_1 = True  #300 (line in Coconut source)
+        if _coconut_match_check_1:  #300 (line in Coconut source)
+            x = _coconut_match_set_name_x  #300 (line in Coconut source)
+        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_match_to_1, _coconut.str_like_types)):  #300 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(1, x) = await among([(1, "a"), (2, "b"), (1, "c")])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #300 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #300 (line in Coconut source)
+            raise _coconut_MatchError('(1, x) = await among([(1, "a"), (2, "b"), (1, "c")])', _coconut_match_to_1)  #300 (line in Coconut source)
+
+        return [x,]  #301 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ones, None, {"T": lambda: T, "str": lambda: str})  #298 (line in Coconut source)
+
+
+    assert ones() == ["a", "c"]  #303 (line in Coconut source)
+
+    @do  #305 (line in Coconut source)
+    def yielded() -> T.Any:  #306 (line in Coconut source)
+        _coconut_match_to_2 = yield [Just(1), nothing, Just(3)]  #307 (line in Coconut source)
+        _coconut_match_check_2 = False  #307 (line in Coconut source)
+        if TYPE_CHECKING:  #307 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #307 (line in Coconut source)
+            x = _coconut_sentinel  #307 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_to_2, Just):  #307 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_to_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #307 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #307 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_2[0]  #307 (line in Coconut source)
+                _coconut_match_check_2 = True  #307 (line in Coconut source)
+        if _coconut_match_check_2:  #307 (line in Coconut source)
+            x = _coconut_match_set_name_x  #307 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #307 (line in Coconut source)
+            raise _coconut_MatchError('Just(x) = yield [Just(1), nothing, Just(3)]', _coconut_match_to_2)  #307 (line in Coconut source)
+
+        return x  #308 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(yielded, None, {"T": lambda: T})  #305 (line in Coconut source)
+
+
+    assert yielded() == [1, 3]  #310 (line in Coconut source)
+
+# (only what's awaited, and not other patterns, or those of other functions)
+    def inner(x: T.Any) -> T.Any:  #313 (line in Coconut source)
+        [y] = x  #314 (line in Coconut source)
+        return y  #315 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inner, None, {"T": lambda: T})  #313 (line in Coconut source)
+
+
+    @do  #317 (line in Coconut source)
+    async def others(m: T.Any) -> T.Any:  #318 (line in Coconut source)
+        x = await m  #319 (line in Coconut source)
+        _coconut_match_to_3 = x  #320 (line in Coconut source)
+        _coconut_match_check_3 = False  #320 (line in Coconut source)
+        if _coconut_match_to_3 == "a":  #320 (line in Coconut source)
+            _coconut_match_check_3 = True  #320 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #320 (line in Coconut source)
+            raise _coconut_MatchError('"a" = x', _coconut_match_to_3)  #320 (line in Coconut source)
+        elif TYPE_CHECKING:  #320 (line in Coconut source)
+            try: assert x is not None  #320 (line in Coconut source)
+            finally: pass  #320 (line in Coconut source)
+
+        return Just(inner(x))  #321 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(others, None, {"T": lambda: T})  #317 (line in Coconut source)
+
+
+    assert (isinstance)(raised(lambda: others(Just("b"))), MatchError)  #323 (line in Coconut source)
+    assert (isinstance)(raised(lambda: others(Just("aa"))), MatchError)  #324 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failing_patterns)  #283 (line in Coconut source)

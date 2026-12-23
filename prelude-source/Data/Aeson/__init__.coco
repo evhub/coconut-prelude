@@ -44,6 +44,7 @@ functions field, fieldMaybe, and pair; (.!=) is an operator.
 """
 
 import json as _json
+import math as _math
 import re as _re
 import typing as T
 import collections.abc as _abc
@@ -270,6 +271,8 @@ case def toJSON:
     case(x if x `defines` "__toJSON__") = method(x, "__toJSON__")()
     case(None) = Null()
     case(x `isinstance` bool) = Bool(x)
+    case(x if x `isinstance` float and _math.isnan(x)) = Null()
+    case(x if x `isinstance` float and _math.isinf(x)) = String("+inf" if x > 0 else "-inf")
     case(x `isinstance` (int, float)) = Number(x)
     case(x `isinstance` str) = String(x)
     case(Just(y)) = toJSON(y)
@@ -539,6 +542,9 @@ case def _parse_as:
     case(==int, _, _, Number(m)) = Left(f"parsing Int failed, unexpected floating number {m}")
     case(==int, _, _, v) = _mismatch("Int", "Number", v)
     case(==float, _, _, Number(f)) = Right(float(f))
+    # (as toJSON writes the ones that JSON doesn't have)
+    case(==float, _, _, Null()) = Right(float("nan"))
+    case(==float, _, _, String("+inf" | "-inf" as s)) = Right(float(s))
     case(==float, _, _, v) = _mismatch("Double", "Number", v)
     case(==str, _, _, String(text)) = Right(text)
     case(==str, _, _, v) = _mismatch("Text", "String", v)

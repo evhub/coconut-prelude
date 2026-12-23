@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef16a77b
+# __coconut_hash__ = 0x5e2e725a
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../prelude-source/Statistics/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
 Statistics.Internal (the statistics package): how a type whose constructor
-checks its arguments is shown and read, as a call of the function that makes it.
+checks its arguments is shown and read, as a call of the function that makes it; and how the other
+modules add numbers.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -16,7 +17,7 @@ checks its arguments is shown and read, as a call of the function that makes it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -81,115 +82,130 @@ else:
 
 
 
-if TYPE_CHECKING:  #6 (line in Coconut source)
-    import typing as T  #6 (line in Coconut source)
-else:  #6 (line in Coconut source)
-    try:  #6 (line in Coconut source)
-        T = _coconut.typing  #6 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+import math as _math  #8 (line in Coconut source)
 
-from prelude.base.show import ShowS  #8 (line in Coconut source)
-from prelude.base.show import showParen  #8 (line in Coconut source)
-from prelude.base.show import showString  #8 (line in Coconut source)
-from prelude.base.show import showsPrec  #8 (line in Coconut source)
-from prelude.base.types import Just  #9 (line in Coconut source)
-from prelude.base.types import Maybe  #9 (line in Coconut source)
-from prelude.base.types import Nothing  #9 (line in Coconut source)
-from prelude.base.types import error  #9 (line in Coconut source)
+from prelude.base.show import ShowS  #10 (line in Coconut source)
+from prelude.base.show import showParen  #10 (line in Coconut source)
+from prelude.base.show import showString  #10 (line in Coconut source)
+from prelude.base.show import showsPrec  #10 (line in Coconut source)
+from prelude.base.types import Just  #11 (line in Coconut source)
+from prelude.base.types import Maybe  #11 (line in Coconut source)
+from prelude.base.types import Nothing  #11 (line in Coconut source)
+from prelude.base.types import error  #11 (line in Coconut source)
+from prelude.Numeric.Sum import kbn  #12 (line in Coconut source)
+from prelude.Numeric.Sum import sum as _sum  #12 (line in Coconut source)
 
 
-def shown(con: str, *fields: T.Any) -> _coconut.typing.Callable[[int], ShowS]:  #12 (line in Coconut source)
+def shown(con: str, *fields: T.Any) -> _coconut.typing.Callable[[int], ShowS]:  #15 (line in Coconut source)
     """
     defaultShow1, defaultShow2, defaultShow3 :: (Show a, Show b, Show c) => String -> a -> b -> c -> Int -> ShowS
-    """  #15 (line in Coconut source)
-    return lambda d: showParen(d > 10, _coconut_base_compose(_fields(fields), (showString(con), 0, False)))  #16 (line in Coconut source)
+    """  #18 (line in Coconut source)
+    return lambda d: showParen(d > 10, _coconut_base_compose(_fields(fields), (showString(con), 0, False)))  #19 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown)  #12 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown)  #15 (line in Coconut source)
 
 
-def _fields(fields: _coconut.typing.Sequence[T.Any]) -> ShowS:  #19 (line in Coconut source)
-    return lambda rest: reduce(lambda s, x: " " + showsPrec(11, x)(s), reversed(fields), rest)  #20 (line in Coconut source)
+def _fields(fields: _coconut.typing.Sequence[T.Any]) -> ShowS:  #22 (line in Coconut source)
+    return lambda rest: reduce(lambda s, x: " " + showsPrec(11, x)(s), reversed(fields), rest)  #23 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fields)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fields)  #22 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #23 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #23 (line in Coconut source)
-    @_coconut_tco  #23 (line in Coconut source)
-    def required(message: str, m: Maybe[_coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #23 (line in Coconut source)
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
+    @_coconut_tco  #26 (line in Coconut source)
+    def required(message: str, m: Maybe[_coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #26 (line in Coconut source)
         """
     What a Maybe holds, or an error that says what's wrong with a function's
     arguments.
-    """  #23 (line in Coconut source)
+    """  #26 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #23 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(message: str, m: Maybe[_coconut_typevar_A_0]) -> None:  #23 (line in Coconut source)
-        if _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #23 (line in Coconut source)
-            pass  #23 (line in Coconut source)
-        else:  #23 (line in Coconut source)
-            _coconut.match_must_be_total(m)  #23 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #26 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_0(message: str, m: Maybe[_coconut_typevar_A_0]) -> None:  #26 (line in Coconut source)
+        if _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #26 (line in Coconut source)
+            pass  #26 (line in Coconut source)
+        else:  #26 (line in Coconut source)
+            _coconut.match_must_be_total(m)  #26 (line in Coconut source)
 
-else:  #23 (line in Coconut source)
-    @_coconut_tco  #23 (line in Coconut source)
-    @_coconut_match_params('2 message, m', {"message": 'str'})  #27 (line in Coconut source)
-    def required(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #23 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    @_coconut_tco  #26 (line in Coconut source)
+    @_coconut_match_params('2 message, m', {"message": 'str'})  #30 (line in Coconut source)
+    def required(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #26 (line in Coconut source)
         """
     What a Maybe holds, or an error that says what's wrong with a function's
     arguments.
-    """  #23 (line in Coconut source)
+    """  #26 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #23 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #23 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #26 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #26 (line in Coconut source)
 
-        if TYPE_CHECKING:  #23 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #23 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #23 (line in Coconut source)
-        if not _coconut_match_check_0:  #29 (line in Coconut source)
-            if TYPE_CHECKING:  #29 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #29 (line in Coconut source)
-                x = _coconut_sentinel  #29 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #29 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #29 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #29 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #29 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #29 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #29 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #29 (line in Coconut source)
-                            _coconut_match_check_0 = True  #29 (line in Coconut source)
-            if _coconut_match_check_0:  #29 (line in Coconut source)
-                x = _coconut_match_set_name_x  #29 (line in Coconut source)
+        if TYPE_CHECKING:  #26 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #26 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #26 (line in Coconut source)
+        if not _coconut_match_check_0:  #32 (line in Coconut source)
+            if TYPE_CHECKING:  #32 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #32 (line in Coconut source)
+                x = _coconut_sentinel  #32 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #32 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #32 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #32 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #32 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #32 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #32 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                            _coconut_match_check_0 = True  #32 (line in Coconut source)
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+                x = _coconut_match_set_name_x  #32 (line in Coconut source)
 
-                return x  #29 (line in Coconut source)
+                return x  #32 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #30 (line in Coconut source)
-            if TYPE_CHECKING:  #30 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #30 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_sentinel  #30 (line in Coconut source)
-                message = _coconut_sentinel  #30 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("message" not in _coconut_match_kwargs):  #30 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_match_args[0]  #30 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #30 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #30 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #30 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #30 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #30 (line in Coconut source)
-                            _coconut_match_check_0 = True  #30 (line in Coconut source)
-            if _coconut_match_check_0:  #30 (line in Coconut source)
-                message = _coconut_match_set_name_message  #30 (line in Coconut source)
+        if not _coconut_match_check_0:  #33 (line in Coconut source)
+            if TYPE_CHECKING:  #33 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #33 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_sentinel  #33 (line in Coconut source)
+                message = _coconut_sentinel  #33 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("message" not in _coconut_match_kwargs):  #33 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_match_args[0]  #33 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #33 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #33 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #33 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #33 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #33 (line in Coconut source)
+                            _coconut_match_check_0 = True  #33 (line in Coconut source)
+            if _coconut_match_check_0:  #33 (line in Coconut source)
+                message = _coconut_match_set_name_message  #33 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)(message)  #30 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #23 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def required[A]:', _coconut_match_args)  #23 (line in Coconut source)
+                return _coconut_tail_call_of(error)(message)  #33 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #26 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def required[A]:', _coconut_match_args)  #26 (line in Coconut source)
 
-__all__ = [  #33 (line in Coconut source)
-    "shown",  #34 (line in Coconut source)
-    "required"]  #35 (line in Coconut source)
+
+
+
+@_coconut_tco  #36 (line in Coconut source)
+def _total(xs: _coconut.typing.Iterable[float]) -> float:  #36 (line in Coconut source)
+    """The sum of numbers, exactly, and many times faster than Numeric.Sum's."""  #37 (line in Coconut source)
+# (fsum raises an error for infinities of both signs, or if it's too large on the way)
+    _coconut_where_items_0 = [*xs,]  #40 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(safe_call(_math.fsum, _coconut_where_items_0).result_or_else)(lambda _: _sum(kbn, _coconut_where_items_0))  #39 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_total)  #36 (line in Coconut source)
+
+
+__all__ = [  #43 (line in Coconut source)
+    "shown",  #44 (line in Coconut source)
+    "required"]  #45 (line in Coconut source)

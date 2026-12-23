@@ -1,0 +1,43 @@
+"""
+Criterion.Monad: what benchmarks run in.
+"""
+
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
+from prelude.Criterion.Types import Config
+from prelude.System.Random.MWC import Gen, createSystemRandom
+
+
+data Crit(config: Config, gen: Gen):
+    """
+    data Crit = Crit {config :: !Config, gen :: !(IORef (Maybe GenIO))}
+    """
+
+
+#: newtype Criterion a = Criterion {runCriterion :: ReaderT Crit IO a}
+type Criterion[A] = ReaderT[Crit, IO, A]
+
+#: ask :: Criterion Config
+getConfig: Criterion[Config] = asks(def (crit: Crit) => crit.config)
+
+#: getGen :: Criterion GenIO
+#: -- the random numbers that every benchmark's analysis uses
+getGen: Criterion[Gen] = asks(def (crit: Crit) => crit.gen)
+
+
+def withConfig[A](config: Config, m: Criterion[A]) -> IO[A] =
+    """
+    withConfig :: Config -> Criterion a -> IO a
+    """
+    createSystemRandom `bind` (gen => runReaderT(m, Crit(config, gen)))
+
+
+__all__ = [
+    "Crit",
+    "getConfig",
+    "getGen",
+    "withConfig",
+    "Criterion",
+]

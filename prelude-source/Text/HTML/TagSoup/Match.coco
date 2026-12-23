@@ -1,0 +1,149 @@
+"""
+Text.HTML.TagSoup.Match (from the tagsoup package): checks of tags, made out of checks of
+their parts. (See also (~==), in Text.HTML.TagSoup, which is often shorter.)
+"""
+
+from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagComment, TagOpen, TagText
+
+
+def tagOpen[S](name: S -> bool, attributes: (Attribute[S][]) -> bool, tag: Tag[S]) -> bool =
+    """
+    tagOpen :: (str -> Bool) -> ([Attribute str] -> Bool) -> Tag str -> Bool
+    """
+    tag `isinstance` TagOpen and name(tag.name) and attributes(tag.attributes)
+
+
+def tagClose[S](name: S -> bool, tag: Tag[S]) -> bool =
+    """
+    tagClose :: (str -> Bool) -> Tag str -> Bool
+    """
+    tag `isinstance` TagClose and name(tag.name)
+
+
+def tagText[S](text: S -> bool, tag: Tag[S]) -> bool =
+    """
+    tagText :: (str -> Bool) -> Tag str -> Bool
+    """
+    tag `isinstance` TagText and text(tag.text)
+
+
+def tagComment[S](text: S -> bool, tag: Tag[S]) -> bool =
+    """
+    tagComment :: (str -> Bool) -> Tag str -> Bool
+    """
+    tag `isinstance` TagComment and text(tag.text)
+
+
+def tagOpenLit[S](name: S, attributes: (Attribute[S][]) -> bool, tag: Tag[S]) -> bool =
+    """
+    tagOpenLit :: Eq str => str -> ([Attribute str] -> Bool) -> Tag str -> Bool
+    """
+    tagOpen((.==name), attributes, tag)
+
+
+def tagCloseLit[S](name: S, tag: Tag[S]) -> bool =
+    """
+    tagCloseLit :: Eq str => str -> Tag str -> Bool
+    """
+    tagClose((.==name), tag)
+
+
+def tagOpenAttrLit[S](name: S, attribute: Attribute[S], tag: Tag[S]) -> bool =
+    """
+    tagOpenAttrLit :: Eq str => str -> Attribute str -> Tag str -> Bool
+    """
+    tagOpenLit(name, anyAttrLit$(attribute), tag)
+
+
+def tagOpenAttrNameLit[S](name: S, attribute: S, value: S -> bool, tag: Tag[S]) -> bool =
+    """
+    tagOpenAttrNameLit :: Eq str => str -> str -> (str -> Bool) -> Tag str -> Bool
+    """
+    tagOpenLit(name, attributes => any(key == attribute and value(x) for key, x in attributes), tag)
+
+
+def tagOpenNameLit[S](name: S, tag: Tag[S]) -> bool =
+    """
+    tagOpenNameLit :: Eq str => str -> Tag str -> Bool
+    """
+    tagOpenLit(name, const(True), tag)
+
+
+def tagCloseNameLit[S](name: S, tag: Tag[S]) -> bool =
+    """
+    tagCloseNameLit :: Eq str => str -> Tag str -> Bool
+    """
+    tagCloseLit(name, tag)
+
+
+def anyAttr[S](check: Attribute[S] -> bool, attributes: Attribute[S][]) -> bool =
+    """
+    anyAttr :: ((str, str) -> Bool) -> [Attribute str] -> Bool
+    """
+    any(map(check, attributes))
+
+
+def anyAttrName[S](check: S -> bool, attributes: Attribute[S][]) -> bool =
+    """
+    anyAttrName :: (str -> Bool) -> [Attribute str] -> Bool
+    """
+    any(check(name) for name, _ in attributes)
+
+
+def anyAttrValue[S](check: S -> bool, attributes: Attribute[S][]) -> bool =
+    """
+    anyAttrValue :: (str -> Bool) -> [Attribute str] -> Bool
+    """
+    any(check(value) for _, value in attributes)
+
+
+def anyAttrLit[S](attribute: Attribute[S], attributes: Attribute[S][]) -> bool =
+    """
+    anyAttrLit :: Eq str => (str, str) -> [Attribute str] -> Bool
+    """
+    attribute in attributes
+
+
+def anyAttrNameLit[S](name: S, attributes: Attribute[S][]) -> bool =
+    """
+    anyAttrNameLit :: Eq str => str -> [Attribute str] -> Bool
+    """
+    anyAttrName((.==name), attributes)
+
+
+def anyAttrValueLit[S](value: S, attributes: Attribute[S][]) -> bool =
+    """
+    anyAttrValueLit :: Eq str => str -> [Attribute str] -> Bool
+    """
+    anyAttrValue((.==value), attributes)
+
+
+def getTagContent[S](name: S, attributes: (Attribute[S][]) -> bool, tags: Tag[S][]) -> Tag[S][]:
+    """
+    getTagContent :: Eq str => str -> ([Attribute str] -> Bool) -> [Tag str] -> [Tag str]
+    -- what's between the first of these elements' tags (nothing, if it's not there)
+    """
+    begins = [i for i, tag in enumerate(tags) if tagOpenLit(name, attributes, tag)]
+    inside = tags[begins[0] + 1 :] if begins else []
+    return list(takewhile(tag => not tagCloseLit(name, tag), inside))
+
+
+__all__ = [
+    "tagOpen",
+    "tagClose",
+    "tagText",
+    "tagComment",
+    "tagOpenLit",
+    "tagCloseLit",
+    "tagOpenAttrLit",
+    "tagOpenAttrNameLit",
+    "tagOpenNameLit",
+    "tagCloseNameLit",
+    "anyAttr",
+    "anyAttrName",
+    "anyAttrValue",
+    "anyAttrLit",
+    "anyAttrNameLit",
+    "anyAttrValueLit",
+    "getTagContent",
+]

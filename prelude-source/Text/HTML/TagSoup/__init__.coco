@@ -1,0 +1,184 @@
+"""
+Text.HTML.TagSoup (the tagsoup package): getting things out of web pages, however broken they
+are, as a list of tags.
+
+    tags = parseTags(page)
+    [fromAttrib("href", tag) for tag in tags if tag ~== "<a href>"]
+    # the addresses of every link
+    [innerText(takewhile(tag => tag ~/= "</li>", section)) for section in sections((. ~== "<li class=new>"), tags)]
+    # the text of every list item of class new
+
+A page is a str or bytes, and so is everything in its tags. (Bytes are read as UTF-8, which
+is also what entities turn into, and bytes that aren't UTF-8 stay as they are.)
+
+Text.HTML.TagSoup.Tree has tags as trees, and Text.HTML.DOM parses a page into a document.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Text.HTML.TagSoup.Parser import (
+    ParseOptions,
+    parseOptions,
+    parseOptionsEntities,
+    parseOptionsFast,
+    parseTags,
+    parseTagsOptions,
+)  # NOQA (re-exported)
+from prelude.Text.HTML.TagSoup.Render import (
+    RenderOptions,
+    escapeHTML,
+    renderOptions,
+    renderTags,
+    renderTagsOptions,
+)  # NOQA (re-exported)
+from prelude.Text.HTML.TagSoup.Type import (
+    Attribute,
+    Column,
+    Row,
+    Tag,
+    TagClose,
+    TagComment,
+    TagOpen,
+    TagPosition,
+    TagText,
+    TagWarning,
+    fromAttrib,
+    fromTagText,
+    innerText,
+    isTagClose,
+    isTagCloseName,
+    isTagComment,
+    isTagOpen,
+    isTagOpenName,
+    isTagPosition,
+    isTagText,
+    isTagWarning,
+    maybeTagText,
+    maybeTagWarning,
+)  # NOQA (re-exported)
+from prelude.Text.StringLike import toString
+
+operator ~==
+operator ~/=
+
+
+def canonicalizeTags[S: (str, bytes)](tags: Tag[S]$[]) -> T.List[Tag[S]] =
+    """
+    canonicalizeTags :: StringLike str => [Tag str] -> [Tag str]
+    -- the names of tags and attributes in lower case, and those of declarations in upper case
+    """
+    [_canonical(tag) for tag in tags]
+
+
+case def _canonical[S: (str, bytes)]:
+    type(tag: Tag[S]) -> Tag[S]
+    case(TagOpen(name, attributes) if toString(name).startswith("!")) = TagOpen(name.upper(), attributes)
+    case(TagOpen(name, attributes)) = TagOpen(name.lower(), [(key.lower(), value) for key, value in attributes])
+    case(TagClose(name)) = TagClose(name.lower())
+    case(tag) = tag
+
+
+case def toTagRep:
+    """
+    toTagRep :: (TagRep a, StringLike str) => a -> Tag str
+    -- a tag, or the one that a str has the HTML of
+    """
+    type(tag: Tag[T.Any] | str) -> Tag[str]
+    case(str(html)) =
+        match parseTags(html):
+            case [tag] = tag
+            case _ = error("When using a TagRep it must be exactly one tag, you gave: " + html)
+    case(tag) = tag.__fmap__(toString)
+
+
+case def _matches:
+    """Whether a tag has what's in another one, in which anything that's empty stands for whatever's there."""
+    type(tag: Tag[str], wanted: Tag[str]) -> bool
+    case(TagOpen(name, attributes), TagOpen(wanted, wanted_attributes)) =
+        wanted in ("", name) and all(
+            any(key in ("", k) and value in ("", v) for k, v in attributes) for key, value in wanted_attributes
+        )
+    case(TagPosition(_, _) as tag, wanted) = tag == wanted
+    case(tag, wanted) = type(tag) is type(wanted) and wanted[0] in ("", tag[0])
+
+
+def (tag: Tag[T.Any]) ~== (wanted: Tag[T.Any] | str) -> bool =
+    """
+    (~==) :: (StringLike str, TagRep t) => Tag str -> t -> Bool
+    -- whether a tag is like another one, or the HTML of one, which only has
+    --  to say what's wanted: tag ~== "<a>" for any link, tag ~== "<a href>"
+    --  for one with an address, tag ~== '<p class="x">', tag ~== "</p>", or
+    --  tag ~== TagText("") for any text
+    """
+    _matches(toTagRep(tag), toTagRep(wanted))
+
+
+def (tag: Tag[T.Any]) ~/= (wanted: Tag[T.Any] | str) -> bool =
+    """
+    (~/=) :: (StringLike str, TagRep t) => Tag str -> t -> Bool
+    """
+    not (tag ~== wanted)
+
+
+def sections[A](check: A -> bool, xs: A[]) -> T.List[A[]] =
+    """
+    sections :: (a -> Bool) -> [a] -> [[a]]
+    -- what there is from each one that passes the check to the end:
+    --  sections((.=="c"), "abcbcde") == ["cbcde", "cde"]
+    """
+    [xs[i:] for i, x in enumerate(xs) if check(x)]
+
+
+def partitions[A](check: A -> bool, xs: A[]) -> T.List[A[]]:
+    """
+    partitions :: (a -> Bool) -> [a] -> [[a]]
+    -- what there is from each one that passes the check to the next:
+    --  partitions((.=="c"), "abcbcde") == ["cb", "cde"]
+    """
+    begins = [i for i, x in enumerate(xs) if check(x)]
+    return [xs[begin:end] for begin, end in zip(begins, [*begins[1:], len(xs)])]
+
+
+__all__ = [
+    "ParseOptions",
+    "parseOptions",
+    "parseOptionsEntities",
+    "parseOptionsFast",
+    "parseTags",
+    "parseTagsOptions",
+    "RenderOptions",
+    "escapeHTML",
+    "renderOptions",
+    "renderTags",
+    "renderTagsOptions",
+    "Attribute",
+    "Column",
+    "Row",
+    "Tag",
+    "TagClose",
+    "TagComment",
+    "TagOpen",
+    "TagPosition",
+    "TagText",
+    "TagWarning",
+    "fromAttrib",
+    "fromTagText",
+    "innerText",
+    "isTagClose",
+    "isTagCloseName",
+    "isTagComment",
+    "isTagOpen",
+    "isTagOpenName",
+    "isTagPosition",
+    "isTagText",
+    "isTagWarning",
+    "maybeTagText",
+    "maybeTagWarning",
+    "canonicalizeTags",
+    "toTagRep",
+    "sections",
+    "partitions",
+    (~==).__name__,
+    (~/=).__name__,
+]

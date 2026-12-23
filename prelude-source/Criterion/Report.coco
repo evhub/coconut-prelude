@@ -1,0 +1,131 @@
+"""
+Criterion.Report: a page with charts of the results, or whatever else a
+Mustache template makes of them.
+
+A template has {{{json}}}, which is all of the reports, and {{{criterion-css}}}
+and {{{js-criterion}}}, which are the default page's. {{#include}}path{{/include}}
+puts in another file.
+"""
+
+import os.path as _path
+import re as _re
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, ioError, readFile, userError, writeFile
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Right, Unit
+from prelude.Criterion.EmbeddedData import criterion_css, criterion_js, templates
+from prelude.Criterion.Monad import Criterion, getConfig
+from prelude.Criterion.Types import KDE, Report
+from prelude.Data.Aeson import encode
+from prelude.System.FilePath import isPathSeparator
+from prelude.Text.Mustache import compileTemplate, substitute
+
+
+class TemplateException(Exception):
+    """
+    data TemplateException = TemplateNotFound FilePath
+    """
+
+
+class TemplateNotFound(TemplateException):
+    """No template has this name."""
+
+
+def tidyTails(kde: KDE) -> KDE =
+    """
+    tidyTails :: KDE -> KDE
+    -- without the ends that are too low to see
+    """
+    kde._replace(kdeValues=kde.kdeValues[first : last + 1], kdePDF=kde.kdePDF[first : last + 1]) where:
+        tiny = (max(kde.kdePDF) - min(kde.kdePDF)) * 0.005
+        shown = [i for i, x in enumerate(kde.kdePDF) if abs(x) > tiny] or [0]
+        first, last = shown[0], shown[-1]
+
+
+@do
+async def report(reports: Report[]) -> Criterion[Unit]:
+    """
+    report :: [Report] -> Criterion ()
+    -- writes the reportFile, if there is one
+    """
+    config = await getConfig
+    match config.reportFile:
+        case Just(path):
+            template = await liftIO(loadTemplate(["."], config.template))
+            page = await liftIO(formatReport(reports, template))
+            return liftIO(writeFile(path, page))
+        case _:
+            return pure(())
+
+
+def _json(reports: Report[]) -> str =
+    """The reports, in a form that can be anywhere on a page."""
+    _re.sub(r"[<>&+\u2028\u2029]", m => f"\\u{ord(m[0]):04x}", encode(tidy).decode()) where:
+        tidy = [r._replace(reportKDEs=[tidyTails(kde) for kde in r.reportKDEs]) for r in reports]
+
+
+@do
+async def formatReport(reports: Report[], template: str) -> IO[str]:
+    """
+    formatReport :: [Report] -> Text -> IO Text
+    -- fills in a Mustache template
+    """
+    included = await _including(template)
+    match compileTemplate("template", included):
+        case Left(err):
+            return ioError(userError(show(err)))
+        case Right(compiled):
+            return pure(substitute(compiled, {
+                "json": _json(reports), "criterion-css": criterion_css, "js-criterion": criterion_js,
+            }))
+
+
+@do
+async def _including(template: str) -> IO[str]:
+    start, found, rest = template.partition("{{#include}}")
+    if not found:
+        return pure(template)
+    path, _, end = rest.partition("{{/include}}")
+    contents = await includeFile(["."], path.strip())
+    others = await _including(end)
+    return pure(start + contents + others)
+
+
+def includeFile(directories: str[], name: str) -> IO[str] =
+    """
+    includeFile :: MonadIO m => [FilePath] -> FilePath -> m Text
+    -- the first one there is, or nothing
+    """
+    _first_file([_path.join(directory, name) for directory in directories], pure(""))
+
+
+def loadTemplate(directories: str[], name: str) -> IO[str] =
+    """
+    loadTemplate :: [FilePath] -> FilePath -> IO Text
+    -- a file, if it has a slash in it; or name.tpl in one of the directories,
+    --  or one of Criterion's, "default" and "json"
+    """
+    (
+        readFile(name) if any(map(isPathSeparator, name))
+        else _first_file([_path.join(directory, name + ".tpl") for directory in directories], own)
+    ) where:
+        own: IO[str] = pure(templates[name]) if name in templates else ioError(TemplateNotFound(name))
+
+
+def _first_file(paths: str[], otherwise: IO[str]) -> IO[str] =
+    IO(() => [path for path in paths if _path.isfile(path)]).__bind__(def (found: str[]) =>
+        readFile(found[0]) if found else otherwise
+    )
+
+
+__all__ = [
+    "TemplateException",
+    "TemplateNotFound",
+    "tidyTails",
+    "report",
+    "formatReport",
+    "includeFile",
+    "loadTemplate",
+]

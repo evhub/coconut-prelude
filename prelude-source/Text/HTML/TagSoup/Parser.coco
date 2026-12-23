@@ -1,0 +1,564 @@
+"""
+Text.HTML.TagSoup.Parser (from the tagsoup package): parsing a page into its tags.
+
+Parsing is in two steps, as in Haskell. First a state machine, which is the tokenizer of HTML 5,
+goes through the text; each of its states is a function from where it is to some symbols, the
+next state, and where that one starts. Then the symbols are put together into tags.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.show import show
+from prelude.Text.HTML.TagSoup.Options import (
+    ParseOptions,
+    parseOptions,
+    parseOptionsEntities,
+    parseOptionsFast,
+)
+from prelude.Text.StringLike import castString
+from prelude.Text.HTML.TagSoup.Type import (
+    Attribute,
+    Position,
+    Tag,
+    TagClose,
+    TagComment,
+    TagOpen,
+    TagPosition,
+    TagText,
+    TagWarning,
+    isTagWarning,
+    nullPosition,
+    positionString,
+)
+
+
+union _Symbol:
+    """What the state machine gives, for the text between two of these to be put together."""
+    data _Chars(text: str)
+    data _Tag()  # <
+    data _TagShut()  # </
+    data _AttName()
+    data _AttVal()
+    data _TagEnd()  # >
+    data _TagEndClose()  # />
+    data _Comment()  # <!--
+    data _CommentEnd()  # -->
+    data _Entity(name: str, ended: bool)  # &name;
+    data _Character(char: str)  # &#65;
+    data _Warn(text: str)
+
+
+#: where a symbol is, and it
+type _Symbols = T.List[(int; _Symbol)]
+
+#: a state of the machine, which is None at the end
+type _State = int -> (_Symbols; _Next)
+type _Next = (T.Any; int)
+
+
+def _seen(at: int, text: str) -> (int; _Symbol) = (at, _Warn("Unexpected " + show(text)))
+
+
+def _want(at: int, text: str) -> (int; _Symbol) = (at, _Warn("Expected " + show(text)))
+
+
+def _symbols(text: str) -> _Symbols:
+    """All of a page's symbols."""
+    steps = unfold((def ((state, i)) => None if state is None else state(i)), (_text$(text), 0))
+    return list(flatten(steps))
+
+
+# The kinds of tags, which end differently:
+_NORMAL, _XML, _DECLARATION, _SCRIPT = range(4)
+
+_plain = _re.compile(r"[^&<]+")
+_white = _re.compile(r"[ \t\n\f\r]*")
+_script = _re.compile(r"script(?=[ \t\n\f\r/>?]|\Z)", _re.IGNORECASE)
+_script_end = _re.compile(r"</script(?=[ \t\n\f\r/>?]|\Z)", _re.IGNORECASE)
+_names = [_re.compile(pattern) for pattern in (r"[^ \t\n\f\r/>]*", r"[^ \t\n\f\r/>?]*")]
+_attribute_names = [_re.compile(pattern) for pattern in (r"[^ \t\n\f\r/=>\"'<]*", r"[^ \t\n\f\r/=>\"'<?]*")]
+_unquoted = [_re.compile(pattern) for pattern in (r"[^ \t\n\f\r&>\"'<=]*", r"[^ \t\n\f\r&>\"'<=?]*")]
+_quoted = {'"': _re.compile(r'[^"&]*'), "'": _re.compile(r"[^'&]*")}
+_number = _re.compile(r"#(?:[xX]([0-9a-fA-F]+)|([0-9]+))(;?)")
+_entity = _re.compile(r"([^\W\d_][\w:-]*)(;?)")
+
+
+def _run(pattern: T.Any, text: str, i: int) -> str = pattern.match(text, i)[0]
+
+
+def _chars(at: int, text: str) -> _Symbols = [(at, _Chars(text))] if text else []
+
+
+def _text(text: str, i: int) -> (_Symbols; _Next):
+    """Outside of any tag."""
+    found = _plain.match(text, i)
+    if found:
+        return (_chars(i, found[0]), (_text$(text), found.end()))
+    if i >= len(text):
+        return ([], (None, i))
+    return _reference(text, _text$(text), False, "", i + 1) if text[i] == "&" else _tag_open(text, i)
+
+
+def _tag_open(text: str, i: int) -> (_Symbols; _Next):
+    """At a <."""
+    start, char = i + 1, text[i + 1 : i + 2]
+    if char == "!":
+        return _declaration(text, i)
+    if char == "/":
+        return _close(text, i)
+    if char.isalpha():
+        kind = _SCRIPT if _script.match(text, start) else _NORMAL
+        return ([(i, _Tag())], (_tag_name$(text, kind), start))
+    if char == ">":
+        return ([_seen(i, "<>"), (i, _Chars("<>"))], (_text$(text), start + 1))
+    if char == "?" and text[start + 1 : start + 2].isalpha():
+        return ([(i, _Tag()), (i, _Chars("?"))], (_tag_name$(text, _XML), start + 1))
+    if char == "?":
+        return ([_seen(i, "<?"), (i, _Chars("<?"))], (_text$(text), start + 1))
+    return ([_seen(i, "<"), (i, _Chars("<"))], (_text$(text), start))
+
+
+def _close(text: str, i: int) -> (_Symbols; _Next):
+    """At a </."""
+    start, char = i + 2, text[i + 2 : i + 3]
+    if char.isalpha() or char in ("?", "!"):
+        return ([(i, _TagShut())], (_tag_name$(text, _NORMAL), start))
+    if char == ">":
+        return ([_seen(i, "</>"), (i, _Chars("</>"))], (_text$(text), start + 1))
+    if not char:
+        return ([(i, _Chars("</"))], (_text$(text), start))
+    return ([_want(i, "tag name")], (_bogus_comment$(text), start))
+
+
+def _declaration(text: str, i: int) -> (_Symbols; _Next):
+    """At a <!."""
+    start = i + 2
+    if text.startswith("--", start):
+        return ([(i, _Comment())], (_comment_start$(text), start + 2))
+    if text[start : start + 1].isalpha():
+        return ([(i, _Tag()), (i, _Chars("!"))], (_tag_name$(text, _DECLARATION), start))
+    if text.startswith("[CDATA[", start):
+        return ([], (_cdata$(text), start + 7))
+    return ([_want(i, "tag name")], (_bogus_comment$(text), start))
+
+
+def _cdata(text: str, i: int) -> (_Symbols; _Next):
+    end = text.find("]]>", i)
+    return (
+        (_chars(i, text[i:]), (None, len(text))) if end < 0
+        else (_chars(i, text[i:end]), (_text$(text), end + 3))
+    )
+
+
+# In a tag. What these states share is what ends a tag, or the part of it that they're in:
+
+
+def _missing_end(kind: int, i: int) -> (_Symbols; _Next) = ([_want(i, "?>" if kind == _XML else ">")], (None, i))
+
+
+def _end(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    """After a >."""
+    if kind == _XML:
+        return ([_want(i, "?>"), (i, _TagEnd())], (_text$(text), i))
+    if kind != _SCRIPT:
+        return ([(i, _TagEnd())], (_text$(text), i))
+    # (nothing in a script is a tag, other than its end)
+    found = _script_end.search(text, i)
+    end = found.start() if found else len(text)
+    return ([(i, _TagEnd()), *_chars(i, text[i:end])], (_text$(text), end))
+
+
+def _xml_end(text: str, i: int) -> (_Symbols; _Next):
+    """After a ? in <?...?>."""
+    if text.startswith(">", i):
+        return ([(i, _TagEnd())], (_text$(text), i + 1))
+    return ([_seen(i, "?")], (_before_name$(text, _XML), i))
+
+
+def _self_closing(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    """After a /."""
+    if kind != _XML and text.startswith(">", i):
+        return ([(i, _TagEndClose())], (_text$(text), i + 1))
+    if kind != _XML and i >= len(text):
+        return ([_want(i, ">")], (None, i))
+    return ([_seen(i, "/")], (_before_name$(text, kind), i))
+
+
+def _ending(text: str, kind: int, i: int) -> (_Symbols; _Next)?:
+    """What comes after a part of a tag, if what ends it is what ends the tag."""
+    char = text[i : i + 1]
+    if char == "/":
+        return _self_closing(text, kind, i + 1)
+    if char == ">":
+        return _end(text, kind, i + 1)
+    if char == "?" and kind == _XML:
+        return _xml_end(text, i + 1)
+    return None if char else _missing_end(kind, i)
+
+
+def _after(before: _Symbols, step: (_Symbols; _Next)) -> (_Symbols; _Next) = ([*before, *step[0]], step[1])
+
+
+def _tag_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    name = _run(_names[kind == _XML], text, i)
+    end = i + len(name)
+    return _after(_chars(i, name), _ending(text, kind, end) ?? ([], (_before_name$(text, kind), end + 1)))
+
+
+def _new_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    """At the first character of an attribute's name, whatever it is."""
+    return ([(i, _AttName()), (i, _Chars(text[i]))], (_attribute_name$(text, kind), i + 1))
+
+
+def _before_name(text: str, kind: int, start: int) -> (_Symbols; _Next):
+    i = start + len(_run(_white, text, start))
+    char = text[i : i + 1]
+    if kind != _NORMAL and char in ("'", '"'):
+        return _before_value(text, kind, i)
+    if char and char in "\"'<=":
+        return _after([_seen(i, char)], _new_name(text, kind, i))
+    return _ending(text, kind, i) ?? _new_name(text, kind, i)
+
+
+def _attribute_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    name = _run(_attribute_names[kind == _XML], text, i)
+    end = i + len(name)
+    char = text[end : end + 1]
+    return _after(_chars(i, name), (
+        ([], (_before_value$(text, kind), end + 1)) if char == "="
+        else (
+            [_seen(end, char), (end, _Chars(char))], (_attribute_name$(text, kind), end + 1)
+        ) if char and char in "\"'<"
+        else _ending(text, kind, end) ?? ([], (_after_name$(text, kind), end + 1))
+    ))
+
+
+def _after_name(text: str, kind: int, start: int) -> (_Symbols; _Next):
+    i = start + len(_run(_white, text, start))
+    char = text[i : i + 1]
+    if char == "=":
+        return ([], (_before_value$(text, kind), i + 1))
+    if kind != _NORMAL and char in ("'", '"'):
+        return _after([(i, _AttVal())], _before_value(text, kind, i))
+    if char and char in "\"'<":
+        return _after([_seen(i, char)], _new_name(text, kind, i))
+    return _ending(text, kind, i) ?? _new_name(text, kind, i)
+
+
+def _before_value(text: str, kind: int, start: int) -> (_Symbols; _Next):
+    i = start + len(_run(_white, text, start))
+    char = text[i : i + 1]
+    if char in _quoted:
+        return ([(i, _AttVal())], (_quoted_value$(text, kind, char), i + 1))
+    if char == ">":
+        return _after([_seen(i, "=")], _end(text, kind, i + 1))
+    if char == "?" and kind == _XML:
+        return _xml_end(text, i + 1)
+    if not char:
+        return _missing_end(kind, i)
+    if char == "&":
+        return ([(i, _AttVal())], (_unquoted_value$(text, kind), i))
+    warnings = [_seen(i, char)] if char in "<=" else []
+    return ([*warnings, (i, _AttVal()), (i, _Chars(char))], (_unquoted_value$(text, kind), i + 1))
+
+
+def _quoted_value(text: str, kind: int, quote: str, i: int) -> (_Symbols; _Next):
+    value = _run(_quoted[quote], text, i)
+    end = i + len(value)
+    return _after(_chars(i, value), (
+        ([_want(end, quote)], (None, end)) if end >= len(text)
+        else ([], (_after_value$(text, kind), end + 1)) if text[end] == quote
+        else _reference(text, _quoted_value$(text, kind, quote), True, quote, end + 1)
+    ))
+
+
+def _unquoted_value(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    value = _run(_unquoted[kind == _XML], text, i)
+    end = i + len(value)
+    char = text[end : end + 1]
+    return _after(_chars(i, value), (
+        _reference(text, _unquoted_value$(text, kind), True, "", end + 1) if char == "&"
+        else (
+            [_seen(end, char), (end, _Chars(char))], (_unquoted_value$(text, kind), end + 1)
+        ) if char and char in "\"'<="
+        else _ending(text, kind, end) ?? ([], (_before_name$(text, kind), end + 1))
+    ))
+
+
+def _after_value(text: str, kind: int, i: int) -> (_Symbols; _Next):
+    """After a value's quote."""
+    char = text[i : i + 1]
+    if not char:
+        return ([], (None, i))
+    if char in " \t\n\f\r":
+        return ([], (_before_name$(text, kind), i + 1))
+    return _ending(text, kind, i) ?? ([_seen(i, char)], (_before_name$(text, kind), i))
+
+
+# Comments:
+
+
+def _bogus_comment(text: str, i: int) -> (_Symbols; _Next):
+    """What's after a </ or a <!, if it can't be there."""
+    found = text.find(">", i)
+    end = found if found >= 0 else len(text)
+    return ([(i - 2, _Comment()), *_chars(i, text[i:end]), (end, _CommentEnd())], (_text$(text), end + 1))
+
+
+def _comment_ends(text: str, i: int, char: str) -> (_Symbols; _Next)?:
+    """What a comment's > does, or the end of the page."""
+    if char == ">":
+        return ([(i, _CommentEnd())], (_text$(text), i + 1))
+    return None if char else ([_want(i, "-->"), (i, _CommentEnd())], (None, i))
+
+
+def _comment_start(text: str, i: int) -> (_Symbols; _Next):
+    char = text[i : i + 1]
+    if char == "-":
+        return ([], (_comment_start_dash$(text), i + 1))
+    ends = _comment_ends(text, i, char)
+    return _after([_seen(i, "<!-->")] if char else [], ends) if ends is not None else ([], (_comment$(text), i))
+
+
+def _comment_start_dash(text: str, i: int) -> (_Symbols; _Next):
+    char = text[i : i + 1]
+    if char == "-":
+        return ([], (_comment_end$(text), i + 1))
+    ends = _comment_ends(text, i, char)
+    if ends is not None:
+        return _after([_seen(i, "<!--->")] if char else [], ends)
+    return ([(i, _Chars("-" + char))], (_comment$(text), i + 1))
+
+
+def _comment(text: str, i: int) -> (_Symbols; _Next):
+    found = text.find("-", i)
+    if found < 0:
+        return _after(_chars(i, text[i:]), T.cast(T.Any, _comment_ends(text, len(text), "")))
+    return (_chars(i, text[i:found]), (_comment_end_dash$(text), found + 1))
+
+
+def _comment_end_dash(text: str, i: int) -> (_Symbols; _Next):
+    char = text[i : i + 1]
+    if char == "-":
+        return ([], (_comment_end$(text), i + 1))
+    if not char:
+        return T.cast(T.Any, _comment_ends(text, i, char))
+    return ([(i, _Chars("-" + char))], (_comment$(text), i + 1))
+
+
+def _comment_end(text: str, i: int) -> (_Symbols; _Next):
+    """After a --."""
+    char = text[i : i + 1]
+    if char == "-":
+        return ([_want(i, "-->"), (i, _Chars("-"))], (_comment_end$(text), i + 1))
+    if char == "!":
+        return ([_seen(i, "!")], (_comment_end_bang$(text), i + 1))
+    ends = _comment_ends(text, i, char)
+    if ends is not None:
+        return ends
+    following = _comment_end_space if char in " \t\n\f\r" else _comment
+    return ([_seen(i, "--"), (i, _Chars("--" + char))], (following$(text), i + 1))
+
+
+def _comment_end_bang(text: str, i: int) -> (_Symbols; _Next):
+    char = text[i : i + 1]
+    if char == "-":
+        return ([(i, _Chars("--!"))], (_comment_end_dash$(text), i + 1))
+    return _comment_ends(text, i, char) ?? ([(i, _Chars("--!" + char))], (_comment$(text), i + 1))
+
+
+def _comment_end_space(text: str, i: int) -> (_Symbols; _Next):
+    spaces = _run(_white, text, i)
+    end = i + len(spaces)
+    char = text[end : end + 1]
+    return _after(_chars(i, spaces), (
+        ([], (_comment_end_dash$(text), end + 1)) if char == "-"
+        else _comment_ends(text, end, char) ?? ([], (_comment$(text), end))
+    ))
+
+
+# Entities:
+
+
+def _reference(text: str, resume: T.Any, in_attribute: bool, quote: str, i: int) -> (_Symbols; _Next):
+    """After an &, in something that resume goes on with."""
+    at, char = i - 1, text[i : i + 1]
+    if not char or char in "\t\n\f <&" or char == quote:
+        return ([(at, _Chars("&"))], (resume, i))
+    number = _number.match(text, i)
+    if number:
+        code = int(number[1], 16) if number[1] else int(number[2])
+        found = (at, _Character(chr(code) if code < 0x110000 else "?"))
+        return ([found] if number[3] else [found, _want(at, ";")], (resume, number.end()))
+    name = _entity.match(text, i)
+    if name:
+        return (
+            [(at, _Entity(name[1], bool(name[2]))), *([] if name[2] or in_attribute else [_want(at, ";")])],
+            (resume, name.end()),
+        )
+    return ([_seen(at, "&"), (at, _Chars("&"))], (resume, i))
+
+
+# Putting symbols together. Whatever's wrong inside of something comes after it:
+
+
+data _Reader(options: ParseOptions, symbols: _Symbols, position: int -> Tag[str][]):
+    """What tags are made from; position gives the TagPosition for a place, if they're wanted."""
+
+    def at(self, i: int) -> (int; _Symbol?) = self.symbols[i] if i < len(self.symbols) else (0, None)
+
+    def warning(self, at: int, text: str) -> T.List[Tag[str]] =
+        [*self.position(at), TagWarning(text)] if self.options.optTagWarning else []
+
+
+type _Linked = T.Any
+
+
+def _in_order(linked: _Linked) -> T.List[T.Any] = [*unfold(cell => cell or None, linked)][::-1]
+
+
+def _characters(
+    reader: _Reader, i: int, in_attribute: bool, found: _Linked = (), warnings: _Linked = ()
+) -> (str; T.List[Tag[str]]; int):
+    """The text from here on, what's wrong in it, and where the symbol after it is."""
+    at, symbol = reader.at(i)
+    match symbol:
+        case _Chars(text):
+            return _characters(reader, i + 1, in_attribute, (text, found), warnings)
+        case _Warn(message):
+            return _characters(reader, i + 1, in_attribute, found, (reader.warning(at, message), warnings))
+        case _Character(char) if in_attribute:
+            return _characters(reader, i + 1, in_attribute, (char, found), warnings)
+        case _Entity(name, ended) if in_attribute:
+            meant, wrong = reader.options.optEntityAttrib(name, ended)
+            placed = [
+                tag for warning in wrong if reader.options.optTagWarning
+                for tag in [*reader.position(at), warning]
+            ]
+            return _characters(reader, i + 1, in_attribute, (meant, found), (placed, warnings))
+        case _:
+            return ("".join(_in_order(found)), list(flatten(_in_order(warnings))), i)
+
+
+def _attributes(
+    reader: _Reader, i: int, found: _Linked = (), warnings: _Linked = ()
+) -> (T.List[Attribute[str]]; T.List[Tag[str]]; int):
+    _, symbol = reader.at(i)
+    if symbol `isinstance` _AttName:
+        name, wrong, after_name = _characters(reader, i + 1, False)
+        has_value = reader.at(after_name)[1] `isinstance` _AttVal
+        value, wrong_value, after = _characters(reader, after_name + 1, True) if has_value else ("", [], after_name)
+        return _attributes(reader, after, ((name, value), found), (wrong_value, (wrong, warnings)))
+    if symbol `isinstance` _AttVal:
+        lone, odd, after_lone = _characters(reader, i + 1, True)
+        return _attributes(reader, after_lone, (("", lone), found), (odd, warnings))
+    return (_in_order(found), list(flatten(_in_order(warnings))), i)
+
+
+case def _tag_at:
+    """The tags that a symbol begins, and where the symbol after them is."""
+    type(reader: _Reader, i: int, at: int, symbol: _Symbol?) -> (T.List[Tag[str]]; int)
+    case(reader, i, at, _Chars(_)):
+        text, warnings, after = _characters(reader, i, False)
+        return ([*reader.position(at), TagText(text), *warnings], after)
+    case(reader, i, at, _Tag()):
+        name, wrong, after_name = _characters(reader, i + 1, False)
+        attributes, warnings, after = _attributes(reader, after_name)
+        closed = [*reader.position(at), TagClose(name)] if reader.at(after)[1] `isinstance` _TagEndClose else []
+        return ([*reader.position(at), TagOpen(name, attributes), *closed, *wrong, *warnings], after + 1)
+    case(reader, i, at, _TagShut()):
+        name, wrong, after_name = _characters(reader, i + 1, False)
+        attributes, warnings, after = _attributes(reader, after_name)
+        odd = reader.warning(at, "Unexpected attributes in close tag") if attributes else []
+        closed = reader.at(after)[1] `isinstance` _TagEndClose
+        odder = reader.warning(at, "Unexpected self-closing in close tag") if closed else []
+        return ([*reader.position(at), TagClose(name), *odd, *odder, *wrong, *warnings], after + 1)
+    case(reader, i, at, _Comment()):
+        text, warnings, after = _characters(reader, i + 1, False)
+        return ([*reader.position(at), TagComment(text), *warnings], after + 1)
+    case(reader, i, at, _Entity(name, ended)):
+        tags = reader.options.optEntityData(name, ended)
+        wanted = [tag for tag in tags if reader.options.optTagWarning or not isTagWarning(tag)]
+        return ([placed for tag in wanted for placed in [*reader.position(at), tag]], i + 1)
+    case(reader, i, at, _Character(char)) = ([*reader.position(at), TagText(char)], i + 1)
+    case(reader, i, at, _Warn(text)) = (reader.warning(at, text), i + 1)
+    case(_, i, _, _) = ([], i + 1)
+
+
+data _Merging(
+    texts: T.Tuple[str, ...] = (), position: T.Tuple[Tag[str], ...] = (), waiting: T.Tuple[Tag[str], ...] = ()
+):
+    """Some text that might go on, the position after it, and the warnings since it began."""
+
+    def tags(self) -> T.List[Tag[str]] =
+        [*([TagText("".join(self.texts))] if self.texts else []), *self.waiting, *self.position]
+
+
+case def _merge:
+    """Puts text together with the text before it, and warnings that are between them after both."""
+    type(state: _Merging, tag: Tag[str]?) -> (_Merging; T.List[Tag[str]])
+    case(state, TagText(text) if state.texts) = (state._replace(texts=(*state.texts, text), position=()), [])
+    case(state, TagText(text)) = (_Merging((text,)), state.tags())
+    case(state, TagWarning(_) as tag if state.texts) =
+        (state._replace(position=(), waiting=(*state.waiting, *state.position, tag)), [])
+    case(state, TagPosition(_, _) as tag) = (state._replace(position=(tag,)), [])
+    case(state, None) = (_Merging(), state.tags())
+    case(state, tag) = (_Merging(), [*state.tags(), tag])
+
+
+def _positions(text: str) -> int -> T.List[Tag[str]]:
+    """Where a place in the text is, for places in the order that they're in, more or less."""
+    known: T.List[(int; Position)] = [(0, nullPosition)]
+
+    def place(at: int) -> T.List[Tag[str]]:
+        last, position = known[0]
+        there = positionString(position, text[last:at]) if at >= last else positionString(nullPosition, text[:at])
+        known[0] = (at, there)  # NOQA (so that the next place only has to count from here)
+        return [TagPosition(there.row, there.column)]
+
+    return place
+
+
+def _parse(options: ParseOptions, text: str) -> T.List[Tag[str]]:
+    symbols = _symbols(text)
+    reader = _Reader(options, symbols, _positions(text) if options.optTagPosition else const([]))
+    tags = list(flatten(unfold(
+        i => _tag_at(reader, i, *symbols[i]) if i < len(symbols) else None, 0
+    )))
+    if not options.optTagTextMerge:
+        return tags
+    merged = scan((at, tag) => _merge(at[0], tag), [*tags, None], (_Merging(), []))
+    return [tag for _, done in merged for tag in done]
+
+
+def parseTagsOptions[S: (str, bytes)](options: ParseOptions, text: S) -> T.List[Tag[S]]:
+    """
+    parseTagsOptions :: StringLike str => ParseOptions str -> str -> [Tag str]
+    """
+    if text `isinstance` str:
+        return _parse(options, text)
+    # (bytes that aren't UTF-8 stay as they are)
+    tags = _parse(options, castString(str, text))
+    return T.cast(T.Any, [tag.__fmap__(castString$(bytes)) for tag in tags])
+
+
+def parseTags[S: (str, bytes)](text: S) -> T.List[Tag[S]] =
+    """
+    parseTags :: StringLike str => str -> [Tag str]
+    -- the tags of any page at all, whether or not it's valid HTML:
+    --  parseTags("<p class=a>1 &lt; 2") == [
+    --      TagOpen("p", [("class", "a")]), TagText("1 < 2")
+    --  ]
+    """
+    parseTagsOptions(parseOptions, text)
+
+
+__all__ = [
+    "parseTags",
+    "parseTagsOptions",
+    "ParseOptions",
+    "parseOptions",
+    "parseOptionsFast",
+    "parseOptionsEntities",
+]

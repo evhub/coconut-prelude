@@ -4,7 +4,7 @@ decomposition.
 """
 
 from prelude.Data.Vector import Vector
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 from prelude.Statistics.Matrix import Matrix, fromColumns, fromRows, norm, toColumns
 
 
@@ -27,7 +27,7 @@ def _orthogonalize(
     first, *rest = columns
     size = norm(first)
     q = tuple(x / size for x in first)
-    parts = [_sum(kbn, map((*), q, xs)) for xs in rest]
+    parts = [_total(map((*), q, xs)) for xs in rest]
     left = [tuple(x - p * y for x, y in zip(xs, q)) for xs, p in zip(rest, parts)]
     return _orthogonalize(left, (*qs, q), (*rs, (*((0.0,) * len(qs)), size, *parts)))
 

@@ -1,0 +1,99 @@
+"""
+Criterion.IO: files of results, which `--json` and `--raw` write.
+"""
+
+import typing as T
+import struct as _struct
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit, either
+from prelude.Control.Monad import when
+from prelude.Criterion.Types import Report
+from prelude.Data.Aeson import eitherDecodeFileStrict, encodeFile
+from prelude.Data.Binary import encode as _encode
+from prelude.Data.Binary.Get import Get, isEmpty, runGetOrFail
+from prelude.Data.Binary import get as _get
+from prelude.Data.ByteString import readFile as _readFile, writeFile as _writeFile
+from prelude.System.IO import hPutStrLn, stderr
+
+
+#: headerRoot :: String
+headerRoot = "criterion"
+
+_version = (1, 6, 5, 0)
+
+#: critVersion :: String
+#: -- of the Haskell package that the files are like
+critVersion = ".".join(map(str, _version))
+
+#: header :: ByteString
+#: -- what a file of records starts with
+header = headerRoot.encode() + _struct.pack(">4H", *_version)
+
+type ReportFileContents = (str; str; T.List[Report])
+
+
+def writeRecords(path: str, records: T.Any$[]) -> IO[Unit] =
+    """
+    writeRecords :: Binary a => FilePath -> [a] -> IO ()
+    """
+    _writeFile(path, header + b"".join(map(_encode, records)))
+
+
+def readRecords(tp: T.Any, path: str) -> IO[Either[str, T.List[T.Any]]] =
+    """
+    readRecords :: Binary a => FilePath -> IO (Either String [a])
+    -- given their type, such as Report
+    """
+    _readFile(path) |> fmap$(_records$(tp))
+
+
+case def _records:
+    type(tp: T.Any, contents: bytes) -> Either[str, T.List[T.Any]]
+    case(tp, contents if contents.startswith(header)) =
+        either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))
+    case(_, _) = Left(f"unexpected header, expected criterion version: {critVersion}")
+
+
+@do
+async def _all_of(tp: T.Any, so_far: T.Tuple[T.Any, ...] = ()) -> Get[T.List[T.Any]]:
+    done = await isEmpty
+    if done:
+        return pure(list(so_far))
+    x = await _get(tp)
+    return _all_of(tp, (*so_far, x))
+
+
+def writeJSONReports(path: str, reports: Report[]) -> IO[Unit] =
+    """
+    writeJSONReports :: FilePath -> [Report] -> IO ()
+    """
+    encodeFile(path, (headerRoot, critVersion, reports))
+
+
+@do
+async def readJSONReports(path: str) -> IO[Either[str, ReportFileContents]]:
+    """
+    readJSONReports :: FilePath -> IO (Either String ReportFileContents)
+    -- warns if they're from another version
+    """
+    contents = await eitherDecodeFileStrict(ReportFileContents, path)
+    found = either(const((headerRoot, critVersion)), (.[:2]), contents)
+    await when(found != (headerRoot, critVersion), hPutStrLn(
+        stderr, f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}"
+    ))
+    return pure(contents)
+
+
+__all__ = [
+    "headerRoot",
+    "critVersion",
+    "header",
+    "writeRecords",
+    "readRecords",
+    "writeJSONReports",
+    "readJSONReports",
+    "ReportFileContents",
+]

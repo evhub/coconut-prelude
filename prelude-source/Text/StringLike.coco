@@ -1,0 +1,109 @@
+"""
+Text.StringLike (from the tagsoup package): what text can be, which is a str, or bytes (as UTF-8).
+
+A function of these gives back the type that it's given; those that make something out of
+nothing take that type first.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+def castString[S: (str, bytes)](tp: type[S], text: str | bytes) -> S:
+    """
+    castString :: (StringLike a, StringLike b) => a -> b
+    -- castString(bytes, "é") == b"\\xc3\\xa9"
+    """
+    if text `isinstance` tp:
+        return text
+    if text `isinstance` str:
+        return T.cast(T.Any, text.encode("utf-8", "surrogateescape"))
+    return T.cast(T.Any, text.decode("utf-8", "surrogateescape"))
+
+
+def toString(text: str | bytes) -> str =
+    """
+    toString :: StringLike a => a -> String
+    """
+    castString(str, text)
+
+
+def fromString[S: (str, bytes)](tp: type[S], text: str) -> S =
+    """
+    fromString :: IsString a => String -> a
+    """
+    castString(tp, text)
+
+
+def fromChar[S: (str, bytes)](tp: type[S], char: str) -> S =
+    """
+    fromChar :: StringLike a => Char -> a
+    """
+    castString(tp, char)
+
+
+def empty[S: (str, bytes)](tp: type[S]) -> S =
+    """
+    empty :: StringLike a => a
+    """
+    tp()
+
+
+def cons[S: (str, bytes)](char: str, text: S) -> S =
+    """
+    cons :: StringLike a => Char -> a -> a
+    """
+    castString(type(text), char) + text
+
+
+def uncons[S: (str, bytes)](text: S) -> Maybe[(str; S)]:
+    """
+    uncons :: StringLike a => a -> Maybe (Char, a)
+    """
+    whole = toString(text)
+    return Just((whole[0], castString(type(text), whole[1:]))) if whole else nothing
+
+
+def strConcat[S: (str, bytes)](texts: S[]) -> S =
+    """
+    strConcat :: StringLike a => [a] -> a
+    -- (and "" for no texts, whatever type was meant)
+    """
+    texts[0][:0].join(texts) if texts else T.cast(T.Any, "")
+
+
+def strNull(text: str | bytes) -> bool =
+    """
+    strNull :: StringLike a => a -> Bool
+    """
+    not text
+
+
+def append[S: (str, bytes)](text: S, other: S) -> S =
+    """
+    append :: StringLike a => a -> a -> a
+    """
+    text + other
+
+
+def strMap[S: (str, bytes)](func: str -> str, text: S) -> S =
+    """
+    strMap :: StringLike a => (Char -> Char) -> a -> a
+    """
+    castString(type(text), "".join(map(func, toString(text))))
+
+
+__all__ = [
+    "castString",
+    "toString",
+    "fromString",
+    "fromChar",
+    "empty",
+    "cons",
+    "uncons",
+    "strConcat",
+    "strNull",
+    "append",
+    "strMap",
+]

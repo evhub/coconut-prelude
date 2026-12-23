@@ -1,0 +1,231 @@
+"""Text.HTML.Scalpel, whose cases are mostly scalpel-core's own tests."""
+
+import typing as T
+import pytest
+
+from prelude import IO, Just, Nothing, do, empty, liftA2, \map, mapM, pure, sequence, unIO
+from prelude import operator <|>, operator *>
+from prelude.Control.Applicative import many
+from prelude.base.classes import liftIO
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Network.HTTP.Client import newManager, defaultManagerSettings
+from prelude.Network.HTTP.Types import status200
+from prelude.Network.Wai import responseLBS
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Text.HTML.Scalpel import (
+    AnyAttribute,
+    AnyTag,
+    Config,
+    ScraperT,
+    TagSpec,
+    anySelector,
+    atDepth,
+    attr,
+    attrs,
+    chroot,
+    chroots,
+    hasClass,
+    html,
+    htmls,
+    inSerial,
+    innerHTML,
+    innerHTMLs,
+    \match,
+    matches,
+    notP,
+    position,
+    scrapeStringLike,
+    scrapeT,
+    scrapeURL,
+    scrapeURLWithConfig,
+    seekBack,
+    seekNext,
+    stepBack,
+    stepNext,
+    tagSelector,
+    text,
+    textSelector,
+    texts,
+    untilBack,
+    untilNext,
+    utf8Decoder,
+)
+from prelude.Text.HTML.Scalpel import operator @==, operator @=~
+from prelude.Text.HTML.TagSoup import parseTags
+from prelude.Text.Regex.TDFA import makeRegex
+
+type Got = ScraperT[TagSpec, T.Any, T.Any]
+
+
+@pytest.mark.parametrize("page, scraper, expected", [
+    ("<a>foo</a><a>bar</a>", htmls("a"), ["<a>foo</a>", "<a>bar</a>"]),
+    ("<b><a>foo</a></b>", htmls("a"), ["<a>foo</a>"]),
+    ("<a><a>foo</a></a>", htmls("a"), ["<a><a>foo</a></a>", "<a>foo</a>"]),
+    ("<a>foo</a>", htmls("b"), []),
+    ("<a>foo", htmls("a"), ["<a>"]),
+    ('<a>foo</a><a key="value">bar</a>', htmls("a" @ ("key" @== "value")), ['<a key="value">bar</a>']),
+    ("<a><b><c>foo</c></b></a>", htmls(tagSelector("a") // "b" // "c"), ["<c>foo</c>"]),
+    (
+        "<c><a><b>foo</b></a></c><c><a><d><b>bar</b></d></a></c><b>baz</b>",
+        htmls(tagSelector("a") // "b"),
+        ["<b>foo</b>", "<b>bar</b>"],
+    ),
+    ('<a class="a b">foo</a>', htmls("a" @ hasClass("a")), ['<a class="a b">foo</a>']),
+    ('<a class="a b">foo</a>', htmls("a" @ hasClass("c")), []),
+    ('<a>foo</a><a class="a b">bar</a><a class="b">baz</a>', texts("a" @ notP(hasClass("a"))), ["foo", "baz"]),
+    ('<a key="value">foo</a>', texts("a" @ ("key" @=~ makeRegex("va(foo|bar|lu)e"))), ["foo"]),
+    ('<a foo="other">foo</a><a bar="value">bar</a>', texts("a" @ (AnyAttribute() @== "value")), ["bar"]),
+    ('<a foo="value">foo</a><b bar="value">bar</b>', texts(AnyTag @ (AnyAttribute() @== "value")), ["foo", "bar"]),
+    ('<a foo="bar">1</a><a foo="foo">2</a><a bar="bar">3</a>', texts(AnyTag @ match((==))), ["2", "3"]),
+    ("<a>foo</a><a>bar</a>", text("a"), "foo"),
+    ("<a>foo</a><a>bar</a>", texts("a").__fmap__(map$(.=="foo") ..> list), [True, False]),
+    ("<a key1=foo/><b key1=bar key2=foo /><a key1=bar key2=baz />", attr("key2", "a" @ ("key1" @== "bar")), "baz"),
+    ("<a><b>foo</b></a><b>bar</b>", chroot("a", texts("b")), ["foo"]),
+    ("<a><b>foo</b></a><a>none</a><a><b>bar</b></a>", chroots("a", text("b")), ["foo", "bar"]),
+    ("<a><b>foo</b></a><a><c>bar</c></a>", text(tagSelector("a") // "d") <|> text(tagSelector("a") // "c"), "bar"),
+    ("<img src='foobar'>", attr("src", "img"), "foobar"),
+    ("<a>foo</a><A>bar</A>", texts("A"), ["foo", "bar"]),
+    ("<a B=C>foo</a>", texts("A" @ ("b" @== "C")), ["foo"]),
+    ("<a B=C>foo</a>", texts("A" @ ("b" @== "c")), []),
+    ("<body><div></div></body>", html("div"), "<div></div>"),
+    ("<a>1<b>2</b>3</a>", innerHTML(anySelector), "1<b>2</b>3"),
+    ("<a>", innerHTML(anySelector), ""),
+    ("<a>foo</a><a>bar</a>", innerHTMLs("a"), ["foo", "bar"]),
+    ('<div id="a"><div id="b"><div id="c"></div></div></div>', attrs("id", tagSelector("div") // "div"), ["b", "c"]),
+    ("<a>1<b>2<c>3</c>4</b>5</a>", text(anySelector), "12345"),
+    ("<div><p>p1</p><p>p2</p><blockquote><p>p3</p></blockquote><p>p4</p>", texts("p"), ["p1", "p2", "p3", "p4"]),
+    ("<a><b>1</b><c><b>2</b></c></a>", texts(tagSelector("a") // "b" `atDepth` 1), ["1"]),
+    ("<a><b>1</b><c><b>2</b></c></a>", texts(tagSelector("a") // "b" `atDepth` 2), ["2"]),
+    (
+        "<a><b class='foo'>1</b><c><b class='foo'>2</b></c></a>",
+        texts(tagSelector("a") // "b" @ hasClass("foo") `atDepth` 1),
+        ["1"],
+    ),
+    # (tags that are closed out of order)
+    ("<a><b><c><d>1</d></b></c></a>", texts(tagSelector("a") // "d" `atDepth` 3), ["1"]),
+    ("<a><b><c><d>2</d></b></c></a>", texts(tagSelector("b") // "d" `atDepth` 1), ["2"]),
+    ("<a><b><c><d>2</d></b></c></a>", texts(tagSelector("b") // "d"), ["2"]),
+    ("<b><c><d>2</d></b></c>", texts(tagSelector("b") // "d"), ["2"]),
+    ("<b><c><d>2</d></b></c>", texts(tagSelector("c") // "d"), ["2"]),
+    ("<a><b><c><d>2</d></c></a></b>", texts(tagSelector("a") // "d" `atDepth` 2), ["2"]),
+    ("<a>1<b>2</a>3</b>4", texts(textSelector), ["1", "2", "3", "4"]),
+    ("1<a>2</a>3<b>4<c>5</c>6</b>7", texts(textSelector), list("1234567")),
+    ("1<a>2</a>3<b>4<c>5</c>6</b>7", texts(anySelector `atDepth` 0), ["1", "2", "3", "456", "7"]),
+    ("<a>1</a>", matches("b"), None),
+    ("<a>1</a>", matches("a"), ()),
+    ("<a>1</a>", attr("href", "a"), ""),
+    ("text", attr("href", anySelector), None),
+])  # NOQA (matmul)
+def test_scrape(page: str, scraper: Got, expected: T.Any) -> None:
+    found = scrapeStringLike(page, scraper)
+    assert found == (Nothing() if expected is None else Just(expected))
+    assert scrapeStringLike(page.encode(), scraper) == found
+
+
+def test_do() -> None:
+    @do
+    async def with_a_b() -> ScraperT[TagSpec, T.Any, str]:
+        words = await text(anySelector)
+        _ = await (pure(()) if "b" in words else empty)
+        return html(anySelector)
+
+    assert scrapeStringLike("<a>foo</a><a>bar</a><a>baz</a>", chroot("a", with_a_b())) == Just("<a>bar</a>")
+
+    @do
+    async def numbered() -> ScraperT[TagSpec, T.Any, (int; str)]:
+        i = await position
+        return pure((i, await text(anySelector)))
+
+    page = "<article><p>A</p></article><article><p>B</p><p>C</p></article>"
+    assert scrapeStringLike(page, chroots("article", chroots("p", numbered()))) == Just(
+        [[(0, "A")], [(0, "B"), (1, "C")]]
+    )
+
+    @do
+    async def only_one() -> ScraperT[TagSpec, T.Any, str]:
+        "1" = await text("a")
+        return pure("OK")
+
+    assert scrapeStringLike("<a>1</a>", only_one()) == Just("OK")
+    assert scrapeStringLike("<a>2</a>", only_one()) == Nothing()
+
+
+@pytest.mark.parametrize("page, scraper, expected", [
+    ("<a>1</a><b>2</b><a>3</a>", liftA2((,), stepNext(text("a")), stepNext(text("b"))), ("1", "2")),
+    ("<a>1</a><b>2</b>", sequence([stepNext(text(anySelector))] * 3), None),
+    ("<a>1</a><b>2</b><a>3</a>", liftA2((,), seekNext(text("b")), seekNext(text("a"))), ("2", "3")),
+    ("<a>1</a><b>2</b><a>3</a>", seekNext(text("c")), None),
+    ("<a>1</a><b>2</b><c>3</c>", liftA2((,), seekNext(text("c")), seekBack(text("a"))), ("3", "1")),
+    (
+        "1<a foo=bar>2</a>3",
+        many(stepNext(text(textSelector `atDepth` 0)) <|> stepNext(attr("foo", "a" `atDepth` 0))),
+        ["1", "bar", "3"],
+    ),
+    (
+        "<h2>A</h2><p>1</p><p>2</p><h2>B</h2><h2>C</h2><br><p>3</p>",
+        many(liftA2((,), seekNext(text("h2")), untilNext(matches("h2"), many(seekNext(text("p")))))),
+        [("A", ["1", "2"]), ("B", []), ("C", ["3"])],
+    ),
+    (
+        "<a>0</a><b>1</b><b>2</b><b>3</b><a>4</a>",
+        seekNext(matches("b")) *> seekNext(text("a")) *> untilBack(matches("a"), many(stepBack(text("b")))),
+        ["3", "2", "1"],
+    ),
+])  # NOQA (matmul)
+def test_serial(page: str, scraper: T.Any, expected: T.Any) -> None:
+    found = Nothing() if expected is None else Just(expected)
+    assert scrapeStringLike(page, inSerial(scraper)) == found
+    assert scrapeStringLike(f"<x>before</x><div>{page}</div>", chroot("div", inSerial(scraper))) == found
+
+
+def test_transformer() -> None:
+    seen = unIO(newIORef([]))
+
+    @do
+    async def noted() -> ScraperT[TagSpec, IO, str]:
+        found = await text(anySelector)
+        _ = await lift(modifyIORef(seen, xs => [*xs, found]))
+        _ = await liftIO(modifyIORef(seen, xs => [*xs, found.upper()]))
+        return pure(found)
+
+    tags = parseTags("<a>x</a><b></b><a>y</a>")
+    assert unIO(scrapeT(chroots("a", noted()), tags)) == Just(["x", "y"])
+    assert unIO(readIORef(seen)) == ["x", "X", "y", "Y"]
+
+
+def test_large() -> None:
+    # (none of these use Python's stack for each tag, or take quadratic time)
+    n = 5000
+    deep = "<div>" * n + "x" + "</div>" * n
+    assert scrapeStringLike(deep, texts(textSelector)) == Just(["x"])
+    assert scrapeStringLike(deep, texts(anySelector `atDepth` n)) == Just(["x"])
+    wide = "<ul>" + "<li>x</li>" * n + "</ul>"
+    assert scrapeStringLike(wide, texts(tagSelector("ul") // "li" `atDepth` 1)) == Just(["x"] * n)
+    assert scrapeStringLike(wide, chroot("ul", inSerial(many(stepNext(text("li")))))) == Just(["x"] * n)
+    assert scrapeStringLike("<b>1</b>" + "<i>2</i>" * n, inSerial(seekNext(text("u")))) == Nothing()
+    # (each of these is closed after the next one starts)
+    crossed = "<x0>" + "".join(f"<x{i + 1}>{i}</x{i}>" for i in range(500))
+    assert scrapeStringLike(crossed, texts(textSelector)) == Just([str(i) for i in range(500)])
+
+
+def test_urls() -> None:
+    page = "<p class=a>é</p>"
+    answer = request => (
+        ("text/html; Charset=UTF-8", page.encode())
+        if request.rawPathInfo == b"/utf8"
+        else ("text/html", page.encode("latin-1"))
+    )
+    app = (request, respond) => (def ((kind, body)) => respond(responseLBS(status200, [("Content-Type", kind.encode())], body)))(
+        answer(request)
+    )
+
+    def scraped(port: int) -> IO[T.Any] =
+        mapM(path => scrapeURL(f"http://127.0.0.1:{port}/{path}", text("p" @ hasClass("a"))), ["utf8", "latin1"])
+
+    assert unIO(withApplication(pure(app), scraped)) == [Just("é"), Just("é")]
+    manager = unIO(newManager(defaultManagerSettings))
+    config = Config(decoder=utf8Decoder, manager=Just(manager))
+    assert unIO(withApplication(
+        pure(app), port => scrapeURLWithConfig(config, f"http://127.0.0.1:{port}/latin1", text("p"))
+    )) == Just("\ufffd")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfe1b91fd
+# __coconut_hash__ = 0xbcf7a723
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../../prelude-source/Statistics/Test/ChiSquared.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ test, of whether counts are what they were expected to be.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -85,8 +85,7 @@ from prelude.base.types import Just  #6 (line in Coconut source)
 from prelude.base.types import Maybe  #6 (line in Coconut source)
 from prelude.base.types import error  #6 (line in Coconut source)
 from prelude.base.types import nothing  #6 (line in Coconut source)
-from prelude.Numeric.Sum import kbn  #7 (line in Coconut source)
-from prelude.Numeric.Sum import sum as _sum  #7 (line in Coconut source)
+from prelude.Statistics.Internal import _total  #7 (line in Coconut source)
 from prelude.Statistics.Distribution import complCumulative  #8 (line in Coconut source)
 from prelude.Statistics.Distribution.ChiSquared import ChiSquared  #9 (line in Coconut source)
 from prelude.Statistics.Distribution.ChiSquared import chiSquared  #9 (line in Coconut source)
@@ -112,7 +111,7 @@ def _tested(fitted: int, terms: _coconut.typing.Sequence[float]) -> Maybe[Test[C
         return _coconut_tail_call_of(error)(f"chi2test: negative NDF {fitted}")  #20 (line in Coconut source)
     elif n <= 0:  #21 (line in Coconut source)
         return nothing  #22 (line in Coconut source)
-    d, chi2 = chiSquared(n), _sum(kbn, terms)  #23 (line in Coconut source)
+    d, chi2 = chiSquared(n), _total(terms)  #23 (line in Coconut source)
     return _coconut_tail_call_of(Just)(Test(mkPValue(complCumulative(d, chi2)), chi2, d))  #24 (line in Coconut source)
 
 

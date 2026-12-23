@@ -1,0 +1,226 @@
+"""
+Criterion.Main.Options: what a program of benchmarks can be asked to do.
+"""
+
+import typing as T
+
+from prelude import operator <$>, operator <*>, operator <|>, operator <**>, operator <>  # NOQA (operators)
+from prelude.base.classes import \fmap, asTypeOf, liftA2, mempty, pure
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe
+from prelude.Control.Applicative import many, optional
+from prelude.Criterion.Analysis import validateAccessors
+from prelude.Criterion.IO import critVersion
+from prelude.Criterion.Types import Config, Verbosity, measureAccessors, measureKeys
+from prelude.base.enum import fromEnum, toEnum
+from prelude.Options.Applicative import (
+    Parser,
+    ParserInfo,
+    ReadM,
+    auto,
+    eitherReader,
+    flag_,
+    footerDoc,
+    fullDesc,
+    header,
+    \help,
+    helper,
+    info,
+    long,
+    metavar,
+    option,
+    short,
+    strArgument,
+    strOption,
+    value,
+)
+from prelude.Options.Applicative.Help.Chunk import tabulate
+from prelude.Prettyprinter import Doc, pretty, vsep
+from prelude.Statistics.Types import mkCL
+from prelude.Text.Read import readMaybe
+from prelude.util import curried, deriving
+
+
+union MatchType:
+    """
+    data MatchType = Prefix | Glob | Pattern | IPattern
+    -- how to look for a benchmark: by the start of its name, by a pattern
+    --  with wildcards, or by any part of it, whatever its case if it's
+    --  IPattern
+    """
+    data Prefix()
+    data Glob()
+    data Pattern()
+    data IPattern()
+
+
+deriving("Ord", "Bounded", "Enum", "Read")(MatchType)
+
+
+union Mode:
+    """
+    data Mode
+      = List | Version | RunIters Config Int64 MatchType [String]
+      | Run Config MatchType [String]
+    """
+    data List()
+    data Version()
+    data RunIters(config: Config, iters: int, matchType: MatchType, names: T.List[str])
+    data Run(config: Config, matchType: MatchType, names: T.List[str])
+
+
+#: defaultConfig :: Config
+defaultConfig = Config()
+
+#: versionInfo :: String
+versionInfo = f"built with criterion {critVersion}"
+
+
+def config(defaults: Config) -> Parser[Config] =
+    """
+    config :: Config -> Parser Config
+    """
+    reduce(
+        liftA2$(def (c: Config, changes: T.Any) => c._replace(**changes)),
+        options,
+        pure(defaults) `asTypeOf` options[0],
+    ) where:
+        options = [\fmap((def (x) => {name: x}), parser) for name, parser in _options(defaults)]
+
+
+def _options(defaults: Config) -> (str; Parser[T.Any])[] = [
+    ("confInterval", option(_between(0.001, 0.999) |> fmap$(mkCL), (
+        long("ci") <> short("I") <> metavar("CI") <> value(defaults.confInterval) <> help("Confidence interval")
+    ))),
+    ("timeLimit", option(_between(0.1, 86400.0), (
+        long("time-limit") <> short("L") <> metavar("SECS") <> value(defaults.timeLimit)
+        <> help("Time limit to run a benchmark")
+    ))),
+    ("resamples", option(_between(1, 1_000_000), (
+        long("resamples") <> metavar("COUNT") <> value(defaults.resamples)
+        <> help("Number of bootstrap resamples to perform")
+    ))),
+    ("regressions", many(option(eitherReader(_regression), (
+        long("regress") <> metavar("RESP:PRED..") <> help("Regressions to perform")
+    ))) |> fmap$(xs => xs or defaults.regressions)),
+    ("rawDataFile", _output(defaults.rawDataFile, long("raw") <> help("File to write raw data to"))),
+    ("reportFile", _output(defaults.reportFile, long("output") <> short("o") <> help("File to write report to"))),
+    ("csvFile", _output(defaults.csvFile, long("csv") <> help("File to write CSV summary to"))),
+    ("jsonFile", _output(defaults.jsonFile, long("json") <> help("File to write JSON summary to"))),
+    ("junitFile", _output(defaults.junitFile, long("junit") <> help("File to write JUnit summary to"))),
+    ("verbosity", option(_between(0, 2), (
+        long("verbosity") <> short("v") <> metavar("LEVEL") <> value(fromEnum(defaults.verbosity))
+        <> help("Verbosity level")
+    )) |> fmap$(n => toEnum(n, Verbosity))),
+    ("template", strOption(
+        long("template") <> short("t") <> metavar("FILE") <> value(defaults.template)
+        <> help("Template to use for report")
+    )),
+]
+
+
+def _output(default: Maybe[str], mod: T.Any) -> Parser[Maybe[str]] =
+    optional(strOption(mod <> metavar("FILE") <> maybe(mempty, value, default)))
+
+
+def _between(low: T.Any, high: T.Any) -> ReadM[T.Any] =
+    """A number in a range, of the same type as its ends."""
+    eitherReader(read) where:
+        def read(s: str) -> Either[str, T.Any]:
+            match readMaybe(s, type(low)):
+                case Just(x) if low <= x <= high:
+                    return Right(x)
+                case Just(y):
+                    return Left(f"{y} is outside range {(low, high)}")
+                case _:
+                    return Left(f"{s!r} is not a number")
+
+
+def _regression(s: str) -> Either[str, (T.List[str]; str)]:
+    """RESPONDER:PREDICTOR,PREDICTOR"""
+    responder, _, rest = s.partition(":")
+    predictors = rest.replace(",", " ").split()
+    return (
+        Left("no responder specified") if not responder else Left("no predictors specified") if not rest
+        else validateAccessors(predictors, responder.strip()) |> fmap$(const((predictors, responder.strip())))
+    )
+
+
+def _match_type(s: str) -> Either[str, MatchType]:
+    match [t for name, t in _match_types if name.startswith(s.lower())]:
+        case [found] :: _:
+            return Right(found)
+        case _:
+            return Left(f'{s!r} is not a known match type. Try "prefix", "pattern", "ipattern" or "glob".')
+
+
+_match_types: (str; MatchType)[] = [
+    ("pfx", Prefix()), ("prefix", Prefix()), ("glob", Glob()), ("pattern", Pattern()), ("ipattern", IPattern()),
+]
+
+
+def parseWith(defaults: Config) -> Parser[Mode] =
+    """
+    parseWith :: Config -> Parser Mode
+    """
+    (
+        (
+            curried(mode) <$> config(defaults)
+            <*> optional(option(auto, (
+                long("iters") <> short("n") <> metavar("ITERS") <> help("Run benchmarks, don't analyse")
+            )))
+            <*> option(eitherReader(_match_type), (
+                long("match") <> short("m") <> metavar("MATCH") <> value(Prefix())
+                <> help('How to match benchmark names ("prefix", "glob", "pattern", or "ipattern")')
+            ))
+            <*> many(strArgument(metavar("NAME...")))
+        )
+        <|> \fmap(const(List()), flag_true("list", "List benchmarks", short("l")))
+        <|> \fmap(const(Version()), flag_true("version", "Show version info", mempty))
+    ) where:
+        def mode(c: Config, iters: Maybe[int], match_type: MatchType, names: T.List[str]) -> Mode =
+            maybe(Run(c, match_type, names), n => RunIters(c, n, match_type, names), iters)
+
+        def flag_true(name: str, description: str, mod: T.Any) -> Parser[T.Any] =
+            flag_((), long(name) <> mod <> help(description))
+
+
+def describeWith[A](parser: Parser[A]) -> ParserInfo[A] =
+    """
+    describeWith :: Parser a -> ParserInfo a
+    """
+    info(parser <**> helper, (
+        header(f"Microbenchmark suite - {versionInfo}") <> fullDesc <> footerDoc(Just(_regression_help))
+    ))
+
+
+def describe(defaults: Config) -> ParserInfo[Mode] =
+    """
+    describe :: Config -> ParserInfo Mode
+    """
+    describeWith(parseWith(defaults))
+
+
+_regression_help: Doc = vsep([
+    pretty("Regression metrics (for use with --regress):"),
+    *tabulate(24, [(pretty(name), pretty(measureAccessors[name][1])) for name in measureKeys]).unChunk,
+])
+
+
+__all__ = [
+    "MatchType",
+    "Mode",
+    "defaultConfig",
+    "versionInfo",
+    "config",
+    "parseWith",
+    "describeWith",
+    "describe",
+    "Prefix",
+    "Glob",
+    "Pattern",
+    "IPattern",
+    "List",
+    "Version",
+    "RunIters",
+    "Run",
+]

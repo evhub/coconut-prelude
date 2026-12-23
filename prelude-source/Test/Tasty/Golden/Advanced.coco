@@ -1,0 +1,40 @@
+"""Test.Tasty.Golden.Advanced (from the tasty-golden package): golden tests of any value, however it's kept."""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe
+from prelude.Test.Tasty.Golden.Internal import Golden
+from prelude.Test.Tasty.Providers import TestName, TestTree, singleTest
+
+
+def goldenTest[A](
+    name: TestName, golden: IO[A], tested: IO[A], compared: (A, A) -> IO[Maybe[str]], update: A -> IO[T.Any]
+) -> TestTree =
+    """
+    goldenTest :: TestName -> IO a -> IO a -> (a -> a -> IO (Maybe String)) -> (a -> IO ()) -> TestTree
+    -- how to get the golden value and the tested one, what's wrong (if
+    --  anything), and how to save a new golden value
+    """
+    goldenTest2(name, golden, tested, compared, update, IO.__pure__(()))
+
+
+def goldenTest2[A](
+    name: TestName,
+    golden: IO[A],
+    tested: IO[A],
+    compared: (A, A) -> IO[Maybe[str]],
+    update: A -> IO[T.Any],
+    delete: IO[T.Any],
+) -> TestTree =
+    """
+    goldenTest2 :: TestName -> IO a -> IO a -> (a -> a -> IO (Maybe String)) -> (a -> IO ()) -> IO () -> TestTree
+    -- also with how to delete the output of the test, for --delete-output
+    """
+    singleTest(name, Golden(golden, tested, compared, update, delete))
+
+
+__all__ = [
+    "goldenTest",
+    "goldenTest2",
+]

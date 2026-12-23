@@ -8,7 +8,7 @@ import typing as T
 
 from prelude.base.types import error
 from prelude.Data.Vector import Vector as _Vector
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 
 
 type Vector = _Vector[float]
@@ -135,7 +135,7 @@ def center(m: Matrix) -> float =
     unsafeIndex(m, m.rows // 2, m.cols // 2)
 
 
-def _dot(xs: float[], ys: float[]) -> float = _sum(kbn, [x * y for x, y in zip(xs, ys)])
+def _dot(xs: float[], ys: float[]) -> float = _total([x * y for x, y in zip(xs, ys)])
 
 
 def multiply(m1: Matrix, m2: Matrix) -> Matrix =

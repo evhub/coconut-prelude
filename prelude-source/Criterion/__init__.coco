@@ -1,0 +1,82 @@
+"""
+Criterion: how long something takes (the criterion package), for trying things
+out. Criterion.Main is for programs of benchmarks.
+
+    unIO(benchmark(whnf(sorted, words)))
+"""
+
+from prelude.base.classes import \fmap, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, ioError, userError
+from prelude.base.types import Unit, maybe
+from prelude.Criterion.Internal import runAndAnalyseOne
+from prelude.Criterion.IO.Printf import note
+from prelude.Criterion.Main.Options import defaultConfig
+from prelude.Criterion.Monad import Criterion, withConfig
+from prelude.Criterion.Types import (
+    Benchmark, Benchmarkable, Config, Report, bench, bgroup, env, envWithCleanup, nf, nfAppIO, nfIO, perBatchEnv,
+    perBatchEnvWithCleanup, perRunEnv, perRunEnvWithCleanup, toBenchmarkable, whnf, whnfAppIO, whnfIO,
+)  # NOQA (re-exported)
+
+
+@do
+async def _run(bm: Benchmarkable) -> Criterion[Report]:
+    await note("benchmarking...\n")
+    found = await runAndAnalyseOne(0, "function", bm)
+    return maybe(liftIO(ioError(userError("the benchmark couldn't be analysed"))), pure, found)
+
+
+def benchmarkWith_(config: Config, bm: Benchmarkable) -> IO[Report] =
+    """
+    benchmarkWith' :: Config -> Benchmarkable -> IO Report
+    """
+    withConfig(config, _run(bm))
+
+
+def benchmark_(bm: Benchmarkable) -> IO[Report] =
+    """
+    benchmark' :: Benchmarkable -> IO Report
+    -- prints what it finds, and returns it
+    """
+    benchmarkWith_(defaultConfig, bm)
+
+
+def benchmarkWith(config: Config, bm: Benchmarkable) -> IO[Unit] =
+    """
+    benchmarkWith :: Config -> Benchmarkable -> IO ()
+    """
+    \fmap(const(()), benchmarkWith_(config, bm))
+
+
+def benchmark(bm: Benchmarkable) -> IO[Unit] =
+    """
+    benchmark :: Benchmarkable -> IO ()
+    """
+    benchmarkWith(defaultConfig, bm)
+
+
+__all__ = [
+    "Benchmark",
+    "Benchmarkable",
+    "Config",
+    "Report",
+    "bench",
+    "bgroup",
+    "env",
+    "envWithCleanup",
+    "nf",
+    "nfAppIO",
+    "nfIO",
+    "perBatchEnv",
+    "perBatchEnvWithCleanup",
+    "perRunEnv",
+    "perRunEnvWithCleanup",
+    "toBenchmarkable",
+    "whnf",
+    "whnfAppIO",
+    "whnfIO",
+    "benchmarkWith_",
+    "benchmark_",
+    "benchmarkWith",
+    "benchmark",
+]

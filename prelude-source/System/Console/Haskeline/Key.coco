@@ -1,0 +1,213 @@
+"""
+System.Console.Haskeline.Key: the keys that commands are bound to, and their
+names in the preferences file.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, Nothing
+from prelude.Text.Read import readMaybe
+from prelude.util import deriving
+
+
+data Modifier(hasControl: bool, hasMeta: bool, hasShift: bool):
+    """
+    data Modifier = Modifier {hasControl, hasMeta, hasShift :: Bool} deriving (Eq, Ord, Show)
+    """
+
+    def __show__(self) -> str =
+        "-".join(name for name, held in zip(("ctrl", "meta", "shift"), self) if held)
+
+
+deriving("Ord")(Modifier)
+
+#: noModifier :: Modifier
+noModifier = Modifier(False, False, False)
+
+
+union BaseKey:
+    """
+    data BaseKey = KeyChar Char | FunKey Int | LeftKey | RightKey | DownKey | UpKey
+                 | KillLine | Home | End | PageDown | PageUp | Backspace | Delete
+                 | SearchReverse | SearchForward deriving (Eq, Ord, Show)
+    """
+    data KeyChar(char: str)
+    data FunKey(number: int)
+    data LeftKey()
+    data RightKey()
+    data DownKey()
+    data UpKey()
+    data KillLine()
+    data Home()
+    data End()
+    data PageDown()
+    data PageUp()
+    data Backspace()
+    data Delete()
+    data SearchReverse()
+    data SearchForward()
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(KeyChar("\n")) = "Return"
+            case(KeyChar("\t")) = "Tab"
+            case(KeyChar("\x1b")) = "Esc"
+            case(KeyChar(c) if c.isprintable()) = c
+            case(KeyChar(c) if c < " ") = f"ctrl-{chr(ord(c) | _CONTROL_BITS)}"
+            case(KeyChar(c)) = repr(c)
+            case(FunKey(n)) = f"f{n}"
+            case(key) = type(key).__name__.removesuffix("Key") if key != KillLine() else "KillLine"
+
+
+deriving("Ord")(BaseKey)
+
+
+data Key(modifier: Modifier, base: BaseKey):
+    """
+    data Key = Key Modifier BaseKey deriving (Eq, Ord, Show)
+    """
+    def __show__(self) -> str = (
+        self.base.__show__() if self.modifier == noModifier
+        else f"{self.modifier.__show__()}-{self.base.__show__()}"
+    )
+
+
+deriving("Ord")(Key)
+
+_CONTROL_BITS = 0b1100000
+
+
+def simpleKey(base: BaseKey) -> Key =
+    """
+    simpleKey :: BaseKey -> Key
+    """
+    Key(noModifier, base)
+
+
+def metaKey(key: Key) -> Key =
+    """
+    metaKey :: Key -> Key
+    """
+    Key(key.modifier._replace(hasMeta=True), key.base)
+
+
+def ctrlKey(key: Key) -> Key =
+    """
+    ctrlKey :: Key -> Key
+    """
+    Key(key.modifier._replace(hasControl=True), key.base)
+
+
+def simpleChar(c: str) -> Key =
+    """
+    simpleChar :: Char -> Key
+    """
+    simpleKey(KeyChar(c))
+
+
+def metaChar(c: str) -> Key =
+    """
+    metaChar :: Char -> Key
+    """
+    metaKey(simpleChar(c))
+
+
+def ctrlChar(c: str) -> Key =
+    """
+    ctrlChar :: Char -> Key
+    """
+    simpleChar(setControlBits(c))
+
+
+case def setControlBits:
+    """
+    setControlBits :: Char -> Char
+    -- the character that a terminal sends for c with the control key held
+    """
+    type(c: str) -> str
+    case("?") = "\x7f"
+    case(c) = chr(ord(c) & ~_CONTROL_BITS)
+
+
+_special: T.Dict[str, BaseKey] = {
+    "left": LeftKey(),
+    "right": RightKey(),
+    "down": DownKey(),
+    "up": UpKey(),
+    "killline": KillLine(),
+    "home": Home(),
+    "end": End(),
+    "pagedown": PageDown(),
+    "pageup": PageUp(),
+    "backspace": Backspace(),
+    "delete": Delete(),
+    "return": KeyChar("\n"),
+    "enter": KeyChar("\n"),
+    "tab": KeyChar("\t"),
+    "esc": KeyChar("\x1b"),
+    "escape": KeyChar("\x1b"),
+    "reversesearchhistory": SearchReverse(),
+    "forwardsearchhistory": SearchForward(),
+}
+
+
+case def _base_key:
+    type(name: str) -> Maybe[BaseKey]
+    case(name if name.lower() in _special) = Just(_special[name.lower()])
+    case("f" + n if n) = \fmap(FunKey, readMaybe(n, int))
+    case("F" + n if n) = \fmap(FunKey, readMaybe(n, int))
+    case(c if len(c) == 1 and c.isprintable()) = Just(KeyChar(c))
+    case(_) = Nothing()
+
+
+case def _canonical:
+    type(key: Key) -> Key
+    case(Key(Modifier(True, meta, shift), KeyChar(c))) =
+        Key(Modifier(False, meta, shift), KeyChar(setControlBits(c)))
+    case(Key(Modifier(_, meta, True), KeyChar(c))) = Key(Modifier(False, meta, False), KeyChar(c.upper()))
+    case(key) = key
+
+
+def parseKey(name: str) -> Maybe[Key]:
+    """
+    parseKey :: String -> Maybe Key
+    -- e.g. "a", "ctrl-a", "meta-left", or "f5"
+    """
+    *modifiers, last = name.split("-")
+    held = {modifier.lower() for modifier in modifiers}
+    return \fmap(
+        base => _canonical(Key(Modifier(bool(held & {"ctrl", "control"}), "meta" in held, "shift" in held), base)),
+        _base_key(last),
+    )
+
+
+__all__ = [
+    "Modifier",
+    "noModifier",
+    "BaseKey",
+    "Key",
+    "simpleKey",
+    "metaKey",
+    "ctrlKey",
+    "simpleChar",
+    "metaChar",
+    "ctrlChar",
+    "setControlBits",
+    "parseKey",
+    "KeyChar",
+    "FunKey",
+    "LeftKey",
+    "RightKey",
+    "DownKey",
+    "UpKey",
+    "KillLine",
+    "Home",
+    "End",
+    "PageDown",
+    "PageUp",
+    "Backspace",
+    "Delete",
+    "SearchReverse",
+    "SearchForward",
+]

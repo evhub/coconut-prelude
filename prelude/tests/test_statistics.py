@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdfc5ca0d
+# __coconut_hash__ = 0xb3965414
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../prelude-source/tests/test_statistics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -525,49 +525,51 @@ def test_regression():  #300 (line in Coconut source)
     coefficients, r2 = olsRegress([xs, ys], [2 * x - 3 * y + 5 for x, y in zip(xs, ys)])  #302 (line in Coconut source)
     assert coefficients == near((2, -3, 5))  #303 (line in Coconut source)
     assert r2 == near(1)  #304 (line in Coconut source)
-    gen = unIO(create)  #305 (line in Coconut source)
-    estimates, _ = unIO(bootstrapRegress(gen, 50, cl95, olsRegress, [xs_b,], [3 * x for x in xs_b]))  #306 (line in Coconut source)
-    assert [e.estPoint for e in estimates] == pytest.approx([3, 0], abs=1e-9)  #307 (line in Coconut source)
-    low, high = confidenceInterval(estimates[0])  #308 (line in Coconut source)
-    assert (low, high) == pytest.approx((3, 3), abs=1e-6)  #309 (line in Coconut source)
-    with pytest.raises(Exception, match="mismatch"):  #310 (line in Coconut source)
-        olsRegress([[1.0,],], [1.0, 2.0])  #311 (line in Coconut source)
+# (there's no variance to account for)
+    assert olsRegress([xs,], [2, 2, 2, 2])[1] != olsRegress([xs,], [2, 2, 2, 2])[1]  #306 (line in Coconut source)
+    gen = unIO(create)  #307 (line in Coconut source)
+    estimates, _ = unIO(bootstrapRegress(gen, 50, cl95, olsRegress, [xs_b,], [3 * x for x in xs_b]))  #308 (line in Coconut source)
+    assert [e.estPoint for e in estimates] == pytest.approx([3, 0], abs=1e-9)  #309 (line in Coconut source)
+    low, high = confidenceInterval(estimates[0])  #310 (line in Coconut source)
+    assert (low, high) == pytest.approx((3, 3), abs=1e-6)  #311 (line in Coconut source)
+    with pytest.raises(Exception, match="mismatch"):  #312 (line in Coconut source)
+        olsRegress([[1.0,],], [1.0, 2.0])  #313 (line in Coconut source)
 
 
 
-def test_resampling():  #314 (line in Coconut source)
-    without = [[*xs_a[:i], *xs_a[i + 1:]] for i in range(6)]  #315 (line in Coconut source)
-    ests = [Mean(), Variance(), VarianceUnbiased(), StdDev(), Function(max)]  #316 (line in Coconut source)
-    assert [jackknife(e, xs_a) for e in ests] == [near(tuple((estimate(e, xs) for xs in without))) for e in ests]  #317 (line in Coconut source)
-    results = unIO(resample(unIO(create), [Mean(), StdDev()], 500, xs_a))  #318 (line in Coconut source)
-    assert [len(b.resamples) for _, b in results] == [500, 500]  #319 (line in Coconut source)
-    bca = bootstrapBCA(cl95, xs_a, results)[0]  #320 (line in Coconut source)
-    low, high = confidenceInterval(bca)  #321 (line in Coconut source)
-    assert bca.estPoint == S.mean(xs_a)  #322 (line in Coconut source)
-    assert 2.2 < low < 3 < 4 < high < 4.9  #323 (line in Coconut source)
-    low1, high1 = confidenceInterval(basicBootstrap(cl95, results[0][1]))  #324 (line in Coconut source)
-    assert 2.2 < low1 < 3 < 4 < high1 < 4.9  #325 (line in Coconut source)
+def test_resampling():  #316 (line in Coconut source)
+    without = [[*xs_a[:i], *xs_a[i + 1:]] for i in range(6)]  #317 (line in Coconut source)
+    ests = [Mean(), Variance(), VarianceUnbiased(), StdDev(), Function(max)]  #318 (line in Coconut source)
+    assert [jackknife(e, xs_a) for e in ests] == [near(tuple((estimate(e, xs) for xs in without))) for e in ests]  #319 (line in Coconut source)
+    results = unIO(resample(unIO(create), [Mean(), StdDev()], 500, xs_a))  #320 (line in Coconut source)
+    assert [len(b.resamples) for _, b in results] == [500, 500]  #321 (line in Coconut source)
+    bca = bootstrapBCA(cl95, xs_a, results)[0]  #322 (line in Coconut source)
+    low, high = confidenceInterval(bca)  #323 (line in Coconut source)
+    assert bca.estPoint == S.mean(xs_a)  #324 (line in Coconut source)
+    assert 2.2 < low < 3 < 4 < high < 4.9  #325 (line in Coconut source)
+    low1, high1 = confidenceInterval(basicBootstrap(cl95, results[0][1]))  #326 (line in Coconut source)
+    assert 2.2 < low1 < 3 < 4 < high1 < 4.9  #327 (line in Coconut source)
 
 
 
-def test_density_estimates():  #328 (line in Coconut source)
-    gen = unIO(create)  #329 (line in Coconut source)
-    xs = [unIO(genContVar(standard, gen)) for _ in range(500)]  #330 (line in Coconut source)
-    points, heights = kde(64, xs)  #331 (line in Coconut source)
-    step = points[1] - points[0]  #332 (line in Coconut source)
-    assert len(points) == len(heights) == 64  #333 (line in Coconut source)
-    assert sum(heights) * step == near(1, rel=0.05)  #334 (line in Coconut source)
-    assert max(heights) == near(density(standard, 0), rel=0.2)  #335 (line in Coconut source)
-    points1, heights1 = gaussianPDF(50, xs)  #336 (line in Coconut source)
-    assert sum(heights1) * (points1.fromPoints[1] - points1.fromPoints[0]) == near(1, rel=0.01)  #337 (line in Coconut source)
+def test_density_estimates():  #330 (line in Coconut source)
+    gen = unIO(create)  #331 (line in Coconut source)
+    xs = [unIO(genContVar(standard, gen)) for _ in range(500)]  #332 (line in Coconut source)
+    points, heights = kde(64, xs)  #333 (line in Coconut source)
+    step = points[1] - points[0]  #334 (line in Coconut source)
+    assert len(points) == len(heights) == 64  #335 (line in Coconut source)
+    assert sum(heights) * step == near(1, rel=0.05)  #336 (line in Coconut source)
+    assert max(heights) == near(density(standard, 0), rel=0.2)  #337 (line in Coconut source)
+    points1, heights1 = gaussianPDF(50, xs)  #338 (line in Coconut source)
+    assert sum(heights1) * (points1.fromPoints[1] - points1.fromPoints[0]) == near(1, rel=0.01)  #339 (line in Coconut source)
 
 
 
-def test_generating():  #340 (line in Coconut source)
-    gen = unIO(create)  #341 (line in Coconut source)
-    mean_of = lambda act: S.mean([unIO(act) for _ in range(2000)])  #342 (line in Coconut source)
-    assert [mean_of(genDiscreteVar(d, gen)) for d in (poisson(3), poisson(40), negativeBinomial(3, 0.4), binomial(9, 0.4))] == near(  #343 (line in Coconut source)
-        [3, 40, 4.5, 3.6], rel=0.1)  #344 (line in Coconut source)
-    d = gammaDistr(2, 3)  #346 (line in Coconut source)
-    assert mean_of(genContVar(d, gen)) == near(6, rel=0.1)  #347 (line in Coconut source)
-    assert stdDev(d) == near(math.sqrt(18))  #348 (line in Coconut source)
+def test_generating():  #342 (line in Coconut source)
+    gen = unIO(create)  #343 (line in Coconut source)
+    mean_of = lambda act: S.mean([unIO(act) for _ in range(2000)])  #344 (line in Coconut source)
+    assert [mean_of(genDiscreteVar(d, gen)) for d in (poisson(3), poisson(40), negativeBinomial(3, 0.4), binomial(9, 0.4))] == near(  #345 (line in Coconut source)
+        [3, 40, 4.5, 3.6], rel=0.1)  #346 (line in Coconut source)
+    d = gammaDistr(2, 3)  #348 (line in Coconut source)
+    assert mean_of(genContVar(d, gen)) == near(6, rel=0.1)  #349 (line in Coconut source)
+    assert stdDev(d) == near(math.sqrt(18))  #350 (line in Coconut source)

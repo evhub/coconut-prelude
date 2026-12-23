@@ -1,0 +1,725 @@
+"""
+System.Console.Haskeline.Command: what a key does. A command is a function
+from the state of the line (see LineState) to a CmdM: a description, which
+the terminal's loop interprets, of what to show, which key to wait for, and
+what to do with it. Commands are put together with >=>, and a KeyMap says
+which command each key is for.
+"""
+
+import typing as T
+from functools import partial
+
+from prelude.base.classes import Monadic, bind
+from prelude.base.operators import operator >=>  # NOQA (used)
+from prelude.base.types import Maybe, Just, Nothing, Ordering, maybe
+from prelude.System.Console.Haskeline.Completion import Completion
+from prelude.System.Console.Haskeline.Key import (
+    Backspace,
+    DownKey,
+    Key,
+    KeyChar,
+    ctrlChar,
+    metaChar,
+    noModifier,
+    simpleChar,
+    simpleKey,
+)
+from prelude.System.Console.Haskeline.LineState import (
+    ArgMode,
+    Graphemes,
+    InsertMode,
+    LineChars,
+    LineState,
+    Message,
+    Prefix,
+    applyArg,
+    emptyIM,
+    graphemeWidth,
+    graphemesToString,
+    insertChar,
+    insertString,
+    lineChars,
+    listRestore,
+    listSave,
+    stringToGraphemes,
+)
+from prelude.System.Console.Haskeline.Prefs import MenuCompletion, Prefs
+
+
+# Commands:
+
+
+union Effect:
+    """
+    data Effect = LineChange (Prefix -> LineChars) | PrintLines [String] | ClearScreen | RingBell
+    """
+    data LineChange(change: Prefix -> LineChars)
+    data PrintLines(lines: T.List[str])
+    data ClearScreen()
+    data RingBell()
+
+
+data KeyMap[A](lookupKM: Key -> Maybe[(bool; A)]):
+    """
+    newtype KeyMap a = KeyMap {lookupKM :: Key -> Maybe (KeyConsumed a)}
+    -- what each key does, and whether that uses it up, rather than leaving
+    --  it to what's next
+    """
+
+    def __fmap__[B](self, func: A -> B) -> KeyMap[B] =
+        KeyMap(key => self.lookupKM(key).__fmap__((def ((consumed, x)) => (consumed, func(x)))))
+
+
+union CmdM[A] from Monadic[A]:
+    """
+    data CmdM m a = GetKey (KeyMap (CmdM m a)) | DoEffect Effect (CmdM m a) | CmdM (m (CmdM m a)) | Result a
+    -- (in place of CmdM's m, there's Edit, for what depends on the Editor,
+    --  and Complete, which runs the user's completion function)
+    """
+    data Result(value: T.Any)
+    data GetKey(keys: KeyMap[T.Any])
+    data DoEffect(effect: Effect, next: T.Any)
+    data Edit(func: Editor -> (T.Any; Editor))
+    data Complete(line: (str; str), next: T.Any -> T.Any)
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> CmdM[B] = Result(x)
+
+        def __fmap__[B](self, func: A -> B) -> CmdM[B] = self.__bind__(x => Result(func(x)))
+
+        case def __bind__[B]:
+            type(self, func: A -> CmdM[B]) -> CmdM[B]
+            case(Result(x), func) = func(x)
+            case(GetKey(keys), func) = GetKey(keys.__fmap__(next_ => next_.__bind__(func)))
+            case(DoEffect(effect, next_), func) = DoEffect(effect, next_.__bind__(func))
+            case(Edit(edit), func):
+                def edited(editor: Editor) -> (T.Any; Editor):
+                    next_, new = edit(editor)
+                    return (next_.__bind__(func), new)
+
+                return Edit(edited)
+            case(Complete(line, next_), func) = Complete(line, found => next_(found).__bind__(func))
+
+
+type Command[S, B] = S -> CmdM[B]
+type KeyCommand[S, B] = KeyMap[S -> CmdM[B]]
+
+
+def keyMap[A](actions: T.Mapping[Key, A]) -> KeyMap[A] =
+    """
+    keyMap :: [(Key, a)] -> KeyMap a
+    -- the keys that do something, each of which is used up by it
+    """
+    KeyMap(key => Just((True, actions[key])) if key in actions else Nothing())
+
+
+case def _is_printable:
+    type(key: Key) -> bool
+    case(Key(modifier, KeyChar(c))) = modifier == noModifier and c.isprintable()
+    case(_) = False
+
+
+def useChar[A](func: str -> A) -> KeyMap[A] =
+    """
+    useChar :: (Char -> Command m s t) -> KeyCommand m s t
+    -- any printable character
+    """
+    KeyMap(key => Just((True, func(T.cast(KeyChar, key.base).char))) if _is_printable(key) else Nothing())
+
+
+def withoutConsuming[A](action: A) -> KeyMap[A] =
+    """
+    withoutConsuming :: Command m s t -> KeyCommand m s t
+    -- any key at all, which is left to what's next
+    """
+    KeyMap(_ => Just((False, action)))
+
+
+def choiceCmd[A](choices: KeyMap[A][]) -> KeyMap[A] =
+    """
+    choiceCmd :: [KeyMap a] -> KeyMap a
+    -- the first of them that has something for the key
+    """
+    KeyMap(key => next(
+        (found for found in map(.lookupKM(key), choices) if found `isinstance` Just),
+        T.cast(Maybe[T.Any], Nothing()),
+    ))
+
+
+def keyCommand[S, B](keys: KeyMap[S -> CmdM[B]]) -> (S -> CmdM[B]) =
+    """
+    keyCommand :: KeyCommand m s t -> Command m s t
+    -- wait for a key
+    """
+    state => GetKey(keys.__fmap__(command => command(state)))
+
+
+def keyChoiceCmd[S, B](choices: KeyMap[S -> CmdM[B]][]) -> (S -> CmdM[B]) =
+    """
+    keyChoiceCmd :: [KeyCommand m s t] -> Command m s t
+    """
+    keyCommand(choiceCmd(choices))
+
+
+def doAfter[S, B, C](keys: KeyMap[S -> CmdM[B]], after: B -> CmdM[C]) -> KeyMap[S -> CmdM[C]] =
+    """
+    (>+>) :: Monad m => KeyCommand m s t -> Command m t u -> KeyCommand m s u
+    """
+    keys.__fmap__(command => (state => command(state).__bind__(after)))
+
+
+def doBefore[S, B, C](before: S -> CmdM[B], keys: KeyMap[B -> CmdM[C]]) -> KeyMap[S -> CmdM[C]] =
+    """
+    doBefore :: Monad m => Command m s t -> KeyCommand m t u -> KeyCommand m s u
+    """
+    keys.__fmap__(command => (state => before(state).__bind__(command)))
+
+
+def try_[S](keys: KeyMap[S -> CmdM[S]]) -> (S -> CmdM[S]) =
+    """
+    try :: Monad m => KeyCommand m s s -> Command m s s
+    -- if the next key is one of these, do what it does
+    """
+    keyChoiceCmd([keys, withoutConsuming(Result)])
+
+
+def effect(what: Effect) -> CmdM[None] =
+    """
+    effect :: Effect -> CmdM m ()
+    """
+    DoEffect(what, Result(None))
+
+
+def setState[S](state: S) -> CmdM[S] =
+    """
+    setState :: (Monad m, LineState s) => Command m s s
+    -- show the line
+    """
+    DoEffect(LineChange(lineChars$(?, T.cast(LineState, state))), Result(state))
+
+
+def change[S, B](func: S -> B) -> (S -> CmdM[B]) =
+    """
+    change :: (LineState t, Monad m) => (s -> t) -> Command m s t
+    """
+    state => setState(func(state))
+
+
+def changeFromChar[S, B](func: (str, S) -> B) -> KeyMap[S -> CmdM[B]] =
+    """
+    changeFromChar :: (LineState t, Monad m) => (Char -> s -> t) -> KeyCommand m s t
+    """
+    useChar(c => change(partial(func, c)))
+
+
+def clearScreenCmd[S](state: S) -> CmdM[S] =
+    """
+    clearScreenCmd :: Command m s s
+    """
+    DoEffect(ClearScreen(), Result(state))
+
+
+def finish(state: T.Any) -> CmdM[Maybe[str]] =
+    """
+    finish :: (Monad m, Result s) => Command m s (Maybe String)
+    """
+    Result(Just(state.toResult()))
+
+
+def failCmd(state: T.Any) -> CmdM[Maybe[T.Any]] =
+    """
+    failCmd :: Monad m => Command m s (Maybe a)
+    """
+    Result(Nothing())
+
+
+def _shown_or_bell[S](state: S, result: Maybe[S]) -> CmdM[S] =
+    maybe(DoEffect(RingBell(), Result(state)), setState, result)
+
+
+# The editor's state, apart from the line:
+
+
+data HistLog(past: T.Tuple[Graphemes, ...] = (), future: T.Tuple[Graphemes, ...] = ()):
+    """
+    data HistLog = HistLog {pastHistory, futureHistory :: [[Grapheme]]}
+    -- the lines before the one that's shown (latest first), and after it
+    """
+
+
+data Undo(past: T.Tuple[InsertMode, ...] = (emptyIM,), future: T.Tuple[InsertMode, ...] = ()):
+    """
+    data Undo = Undo {pastUndo, futureRedo :: [InsertMode]}
+    """
+
+
+data Editor(
+    prefs: Prefs,
+    size: (int; int),
+    history: HistLog = HistLog(),
+    undo: Undo = Undo(),
+    killRing: T.Tuple[Graphemes, ...] = (),
+    vi: T.Any = None,
+):
+    """
+    data Editor
+    -- the state that commands can use: the size of the terminal is its
+    --  width and height, and vi is what vi's commands remember
+    """
+
+
+def gets[A](func: Editor -> A) -> CmdM[A] =
+    """
+    gets :: (Editor -> a) -> CmdM a
+    """
+    Edit(editor => (Result(func(editor)), editor))
+
+
+def modify(func: Editor -> Editor) -> CmdM[None] =
+    """
+    modify :: (Editor -> Editor) -> CmdM ()
+    """
+    Edit(editor => (Result(None), func(editor)))
+
+
+# Undoing:
+
+
+def _saved(im: InsertMode, undo: Undo) -> Undo = undo if undo.past[:1] == (im,) else Undo((im, *undo.past), ())
+
+
+def saveForUndo[S](state: S) -> CmdM[S] =
+    """
+    saveForUndo :: (Save s, MonadState Undo m) => Command m s s
+    """
+    Edit(editor => (
+        Result(state),
+        editor._replace(undo=_saved(T.cast(T.Any, state).save(), editor.undo)),
+    ))
+
+
+case def _undone:
+    type(state: T.Any, editor: Editor) -> (CmdM[T.Any]; Editor)
+    case(state, Editor(undo=Undo((last, *past), future), **_) as editor) = (
+        setState(state.restore(last)),
+        editor._replace(undo=Undo(tuple(past), (state.save(), *future))),
+    )
+    case(state, editor) = (setState(state), editor)
+
+
+case def _redone:
+    type(state: T.Any, editor: Editor) -> (CmdM[T.Any]; Editor)
+    case(state, Editor(undo=Undo(past, (following, *future)), **_) as editor) = (
+        setState(state.restore(following)),
+        editor._replace(undo=Undo((state.save(), *past), tuple(future))),
+    )
+    case(state, editor) = (setState(state), editor)
+
+
+def commandUndo[S](state: S) -> CmdM[S] =
+    """
+    commandUndo :: (MonadState Undo m, Save s) => Command m s s
+    """
+    Edit(_undone$(T.cast(T.Any, state)))
+
+
+def commandRedo[S](state: S) -> CmdM[S] =
+    """
+    commandRedo :: (MonadState Undo m, Save s) => Command m s s
+    """
+    Edit(_redone$(T.cast(T.Any, state)))
+
+
+# Killing (cutting) and pasting:
+
+
+def _between(im: InsertMode, moved: InsertMode) -> (Graphemes; InsertMode):
+    n, m = len(im.before), len(moved.before)
+    return (im.after[: m - n], InsertMode(im.before, moved.after)) if m >= n else (
+        moved.after[: n - m], InsertMode(moved.before, im.after)
+    )
+
+
+union KillHelper:
+    """
+    data KillHelper = SimpleMove (InsertMode -> InsertMode) | GenericKill (InsertMode -> ([Grapheme], InsertMode))
+    -- kill what's between the cursor and where a function moves it (as many
+    --  times as a command's argument says), or what a function removes
+    """
+    data SimpleMove(move: InsertMode -> InsertMode)
+    data GenericKill(kill: InsertMode -> (Graphemes; InsertMode))
+
+
+case def applyArgHelper:
+    """
+    applyArgHelper :: KillHelper -> ArgMode InsertMode -> ([Grapheme], InsertMode)
+    """
+    type(helper: KillHelper, state: ArgMode[InsertMode]) -> (Graphemes; InsertMode)
+    case(SimpleMove(move), state) = _between(state.argState, applyArg(move, state))
+    case(GenericKill(kill), state) = kill(state.argState)
+
+
+#: killAll :: KillHelper
+killAll = GenericKill(im => (im.before + im.after, emptyIM))
+
+
+def push(killed: Graphemes) -> CmdM[None] =
+    """
+    push :: [Grapheme] -> CmdM ()
+    -- puts it in the kill ring
+    """
+    modify(editor => editor._replace(killRing=(killed, *editor.killRing)))
+
+
+def _kill[S](helper: KillHelper, state: S) -> CmdM[S]:
+    saver = T.cast(T.Any, state)
+    killed, im = applyArgHelper(helper, ArgMode(1, saver.save()))
+    return push(killed).__bind__(_ => setState(saver.restore(im)))
+
+
+def killFromHelper[S](helper: KillHelper) -> (S -> CmdM[S]) =
+    """
+    killFromHelper :: (MonadState KillRing m, MonadState Undo m, Save s) => KillHelper -> Command m s s
+    """
+    saveForUndo >=> _kill$(helper)
+
+
+def pasteCommand[S](paste: (Graphemes, S) -> S) -> (ArgMode[S] -> CmdM[S]):
+    """
+    pasteCommand :: (Save s, MonadState KillRing m, MonadState Undo m)
+        => ([Grapheme] -> s -> s) -> Command m (ArgMode s) s
+    """
+
+    def pasted(state: ArgMode[S], ring: T.Tuple[Graphemes, ...]) -> CmdM[S] =
+        saveForUndo(state.argState).__bind__(
+            _ => setState(applyArg(partial(paste, ring[0]), state))
+        ) if ring else Result(state.argState)
+
+    return state => gets(.killRing).__bind__(ring => pasted(state, ring))
+
+
+# History:
+
+
+type Direction = Ordering
+
+
+def histLog(lines: str$[]) -> HistLog =
+    """
+    histLog :: History -> HistLog
+    """
+    HistLog(tuple(map(stringToGraphemes, lines)))
+
+
+def _reversed(log: HistLog) -> HistLog = HistLog(log.future, log.past)
+
+
+case def _previous:
+    type(state: (Graphemes; HistLog)) -> Maybe[(Graphemes; HistLog)]
+    case((_, HistLog((), _))) = Nothing()
+    case((line, HistLog((last, *past), future))) = Just((last, HistLog(tuple(past), (line, *future))))
+
+
+def _all_previous(line: Graphemes, log: HistLog) -> T.Iterator[(Graphemes; HistLog)]:
+    """The lines before one, each with the log for when it's shown."""
+    match Just(found) in _previous((line, log)):
+        yield found
+        yield from _all_previous(*found)
+
+
+def _in_history[S](forward: bool, state: S, find: (Graphemes, HistLog) -> Maybe[(S; HistLog)]) -> CmdM[Maybe[S]]:
+    """Look through the history, backwards or forwards, from the line that's shown."""
+
+    def look(editor: Editor) -> (CmdM[Maybe[S]]; Editor) =
+        turn = _reversed if forward else ident
+        match find(listSave(state), turn(editor.history)):
+            case Just((found, log)) = (Result(Just(found)), editor._replace(history=turn(log)))
+            case Nothing() = (Result(Nothing()), editor)
+
+    return Edit(look)
+
+
+def _step[S](forward: bool, all_the_way: bool, state: S) -> CmdM[S]:
+    def find(line: Graphemes, log: HistLog) -> Maybe[(S; HistLog)]:
+        *_, (found, new) = [(line, log), *_all_previous(line, log)$[: None if all_the_way else 1]]
+        return Just((listRestore(state, found), new))
+
+    return _in_history(forward, state, find).__bind__(found => maybe(Result(state), setState, found))
+
+
+def historyBack[S](state: S) -> CmdM[S] =
+    """
+    historyBack :: (Save s, MonadState HistLog m) => Command m s s
+    """
+    _step(False, False, state)
+
+
+def historyForward[S](state: S) -> CmdM[S] =
+    """
+    historyForward :: (Save s, MonadState HistLog m) => Command m s s
+    """
+    _step(True, False, state)
+
+
+def historyStart[S](state: S) -> CmdM[S] =
+    """
+    historyStart :: (Save s, MonadState HistLog m) => Command m s s
+    """
+    _step(False, True, state)
+
+
+def historyEnd[S](state: S) -> CmdM[S] =
+    """
+    historyEnd :: (Save s, MonadState HistLog m) => Command m s s
+    """
+    _step(True, True, state)
+
+
+# Searching it:
+
+
+data SearchMode(searchTerm: Graphemes, foundHistory: InsertMode, forward: bool):
+    """
+    data SearchMode = SearchMode {searchTerm :: [Grapheme], foundHistory :: InsertMode, direction :: Direction}
+    """
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = self.foundHistory.beforeCursor((
+        *("(i-search)`" if self.forward else "(reverse-i-search)`"), *self.searchTerm, *"': ",
+    ))
+
+    def afterCursor(self) -> Graphemes = self.foundHistory.afterCursor()
+
+    def save(self) -> InsertMode = self.foundHistory
+
+
+def _find_in_line(term: Graphemes, line: Graphemes) -> Maybe[InsertMode] = next(
+    (Just(InsertMode(line[:i], line[i:])) for i in range(len(line)) if line[i : i + len(term)] == term),
+    Nothing(),
+)
+
+
+def searchHistories(use_current: bool, search: SearchMode) -> CmdM[Maybe[SearchMode]] =
+    """
+    doSearch :: MonadState HistLog m => Bool -> SearchMode -> m (Either Effect SearchMode)
+    -- the first line that has the term in it, after (or, if use_current,
+    --  including) the one that's shown
+    """
+    _in_history(search.forward, search, (line, log) => next(
+        (
+            Just((search._replace(foundHistory=found.x), new))
+            for before, new in ([(line, log)] * use_current :: _all_previous(line, log))
+            for found in [_find_in_line(search.searchTerm, before)]
+            if found `isinstance` Just
+        ),
+        Nothing(),
+    ))
+
+
+def _searching(use_current: bool, search: SearchMode, was: SearchMode) -> CmdM[SearchMode] =
+    searchHistories(use_current, search).__bind__(partial(_shown_or_bell, was))
+
+
+def _keep_searching(search: SearchMode) -> CmdM[InsertMode] =
+    keyChoiceCmd([
+        doAfter(choiceCmd([
+            useChar(c => (def (s: SearchMode) => _searching(
+                True, s._replace(searchTerm=listSave(insertChar(c, InsertMode(s.searchTerm)))), s,
+            ))),
+            keyMap({
+                ctrlChar("r"): (def (s: SearchMode) => _searching(False, s._replace(forward=False), s)),
+                ctrlChar("s"): (def (s: SearchMode) => _searching(False, s._replace(forward=True), s)),
+                simpleKey(Backspace()): change(def (s: SearchMode) => s._replace(searchTerm=s.searchTerm[:-1])),
+            }),
+        ]), _keep_searching),
+        withoutConsuming(change(def (s: SearchMode) => s.foundHistory)),
+    ])(search)
+
+
+def searchForPrefix(forward: bool, im: InsertMode) -> CmdM[InsertMode] =
+    """
+    searchForPrefix :: MonadState HistLog m => Direction -> Command m InsertMode InsertMode
+    -- the next line that starts with what's before the cursor
+    """
+    _in_history(forward, im, (line, log) => next(
+        (
+            Just((InsertMode(im.before, found[len(im.before) :]), new))
+            for found, new in _all_previous(line, log)
+            if found[: len(im.before)] == im.before
+        ),
+        Nothing(),
+    )).__bind__(found => maybe(Result(im), setState, found))
+
+
+#: searchHistory :: MonadState HistLog m => KeyCommand m InsertMode InsertMode
+searchHistory: KeyMap[InsertMode -> CmdM[InsertMode]] = keyMap({
+    metaChar("j"): searchForPrefix$(True),
+    metaChar("k"): searchForPrefix$(False),
+    ctrlChar("r"): change(def (im: InsertMode) => SearchMode((), im, False)) >=> _keep_searching,
+    ctrlChar("s"): change(def (im: InsertMode) => SearchMode((), im, True)) >=> _keep_searching,
+})
+
+
+# Completion:
+
+
+def _with(im: InsertMode, completion: Completion) -> InsertMode =
+    insertString(completion.replacement + " " * completion.isFinished, im)
+
+
+case def _common_prefix:
+    type(a: str, b: str) -> str
+    case(a, b if b.startswith(a)) = a
+    case(a, b) = _common_prefix(a[:-1], b)
+
+
+def completionCmd(key: Key) -> KeyMap[InsertMode -> CmdM[InsertMode]] =
+    """
+    completionCmd :: (MonadState Undo m, CommandMonad m) => Key -> KeyCommand m InsertMode InsertMode
+    """
+    keyMap({key: saveForUndo >=> partial(_complete, key)})
+
+
+def _complete(key: Key, im: InsertMode) -> CmdM[InsertMode]:
+    def found(result: (str; Completion[])) -> CmdM[InsertMode]:
+        left, completions = result
+        rest = InsertMode(stringToGraphemes(left[::-1]), im.after)
+        match list(completions):
+            case []:
+                return _shown_or_bell(im, Nothing())
+            case [completion]:
+                return setState(_with(rest, completion))
+            case several:
+                return gets(.prefs).__bind__(prefs => _choose(key, prefs, im, rest, several))
+
+    return Complete((graphemesToString(im.before)[::-1], graphemesToString(im.after)), found)
+
+
+def _choose(key: Key, prefs: Prefs, im: InsertMode, rest: InsertMode, completions: Completion[]) -> CmdM[InsertMode]:
+    if prefs.completionType == MenuCompletion():
+        return _menu(key, [_with(rest, x) for x in completions], im)
+    partly = insertString(reduce(_common_prefix, map(.replacement, completions)), rest)
+    return setState(partly).__bind__(
+        shown => Result(shown) if shown != im else _list_completions(key, prefs, completions, shown)
+    )
+
+
+case def _menu:
+    """Go through the choices, each time that the key is pressed, and back to how it was."""
+    type(key: Key, choices: InsertMode[], im: InsertMode) -> CmdM[InsertMode]
+    case(_, [], im) = setState(im)
+    case(key, [choice] + rest, im) = setState(choice).__bind__(try_(keyMap({key: _ => _menu(key, rest, im)})))
+
+
+def _list_completions(key: Key, prefs: Prefs, completions: Completion[], im: InsertMode) -> CmdM[InsertMode]:
+    def show_all(size: (int; int)) -> CmdM[InsertMode]:
+        lines = _columns([x.display for x in completions], size[0])
+        listing = _print_page(lines, size[1]) if prefs.completionPaging else effect(PrintLines(lines))
+        return _ask_first(prefs, len(completions), listing).__bind__(_ => setState(im))
+
+    shown = gets(.size).__bind__(show_all)
+    return shown if prefs.listCompletionsImmediately else (
+        DoEffect(RingBell(), Result(im)).__bind__(try_(keyMap({key: _ => shown})))
+    )
+
+
+def _ask_first(prefs: Prefs, n: int, listing: CmdM[None]) -> CmdM[None] =
+    setState(Message(f"Display all {n} possibilities? (y or n)")) `bind` keyChoiceCmd([keyMap({
+        simpleChar("y"): (def (_: Message) => listing),
+        simpleChar("n"): (def (_: Message) => Result(None)),
+    })]) if maybe(False, (.<n), prefs.completionPromptLimit) else listing
+
+
+def _print_page(lines: str[], height: int) -> CmdM[None] =
+    effect(PrintLines([*lines[: height - 1]])) `bind` (_ => _more(lines[height - 1 :], height))
+
+
+def _more(lines: str[], height: int) -> CmdM[None]:
+    if not lines:
+        return Result(None)
+    cleared = effect(LineChange(_ => ((), ())))
+    one_line = def (_: Message) => cleared `bind` (_ => effect(PrintLines([lines[0]]))) `bind` (
+        _ => _more(lines[1:], height)
+    )
+    return setState(Message("----More----")) `bind` keyChoiceCmd([keyMap({
+        simpleChar("\n"): one_line,
+        simpleKey(DownKey()): one_line,
+        simpleChar("q"): (def (_: Message) => Result(None)),
+        simpleChar(" "): (def (_: Message) => cleared `bind` (_ => _print_page(lines, height))),
+    })])
+
+
+def _width(text: str) -> int = sum(map(graphemeWidth, stringToGraphemes(text)))
+
+
+def _columns(words: str[], width: int) -> T.List[str]:
+    """The words in as many columns as fit, in order down each one."""
+    column = min(width, max(map(_width, words)) + 2)
+    if column >= width:
+        return [*words]
+    height = -(-len(words) // (width // column))
+    return [
+        "".join(word + " " * (column - _width(word)) for word in row[:-1]) + row[-1]
+        for i in range(height)
+        for row in [words[i::height]]
+    ]
+
+
+__all__ = [
+    "Effect",
+    "KeyMap",
+    "CmdM",
+    "keyMap",
+    "useChar",
+    "withoutConsuming",
+    "choiceCmd",
+    "keyCommand",
+    "keyChoiceCmd",
+    "doAfter",
+    "doBefore",
+    "try_",
+    "effect",
+    "setState",
+    "change",
+    "changeFromChar",
+    "clearScreenCmd",
+    "finish",
+    "failCmd",
+    "HistLog",
+    "Undo",
+    "Editor",
+    "gets",
+    "modify",
+    "saveForUndo",
+    "commandUndo",
+    "commandRedo",
+    "KillHelper",
+    "applyArgHelper",
+    "killAll",
+    "push",
+    "killFromHelper",
+    "pasteCommand",
+    "histLog",
+    "historyBack",
+    "historyForward",
+    "historyStart",
+    "historyEnd",
+    "SearchMode",
+    "searchHistories",
+    "searchForPrefix",
+    "searchHistory",
+    "completionCmd",
+    "Command",
+    "KeyCommand",
+    "Direction",
+    "LineChange",
+    "PrintLines",
+    "ClearScreen",
+    "RingBell",
+    "Result",
+    "GetKey",
+    "DoEffect",
+    "Edit",
+    "Complete",
+    "SimpleMove",
+    "GenericKill",
+]

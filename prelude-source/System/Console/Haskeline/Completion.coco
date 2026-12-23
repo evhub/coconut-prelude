@@ -1,0 +1,215 @@
+"""
+System.Console.Haskeline.Completion: functions that complete what's to the
+left of the cursor, when tab is pressed.
+
+A completion function gets the parts of the line that are to the left of
+the cursor, *reversed*, and to the right of it. It returns what's left of
+the left part, still reversed, once the word that's being completed is taken
+off of it, and the ways to complete the word:
+
+    commands = ["help", "history", "quit"]
+    completeCommand = completeWord(Nothing(), " ", word => pure(
+        [simpleCompletion(command) for command in commands if command.startswith(word)]
+    ))
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import \fmap, bind, liftIO, pure
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Nothing
+from prelude.System.FilePath import addTrailingPathSeparator, isPathSeparator, replaceFileName, splitFileName
+from prelude.util import deriving
+
+
+data Completion(replacement: str, display: str, isFinished: bool = True):
+    """
+    data Completion = Completion {replacement, display :: String, isFinished :: Bool} deriving (Eq, Ord, Show)
+    -- what to put in the line, what to show in a list of completions, and
+    --  whether to put a space after it (or a quote, if there's one before it)
+    """
+
+
+deriving("Ord", "Read")(Completion)
+
+# (T.Any is M Completion[] or M (str; Completion[]), for a monad M)
+type CompletionFunc = (str; str) -> T.Any
+
+
+def simpleCompletion(text: str) -> Completion =
+    """
+    simpleCompletion :: String -> Completion
+    """
+    Completion(text, text)
+
+
+def noCompletion(line: (str; str)) -> T.Any =
+    """
+    noCompletion :: Monad m => CompletionFunc m
+    """
+    pure((line[0], []))
+
+
+def fallbackCompletion(first: CompletionFunc, second: CompletionFunc) -> CompletionFunc =
+    """
+    fallbackCompletion :: Monad m => CompletionFunc m -> CompletionFunc m -> CompletionFunc m
+    -- what second gives, if first gives nothing
+    """
+    line => first(line) `bind` (def ((rest, found)) => pure((rest, found)) if found else second(line))
+
+
+# Words:
+
+
+case def _escaped_break:
+    """The word that the reversed line starts with, still reversed, without its escapes, and the rest of the line."""
+    type(esc: Maybe[str], is_space: str -> bool, line: str, found: str = ...) -> (str; str)
+    case(Just(e), is_space, line, found="" if line[1:2] == e and (line[0] == e or is_space(line[0]))) =
+        _escaped_break(Just(e), is_space, line[2:], found + line[0])
+    case(esc, is_space, line, found="" if line and not is_space(line[0])) =
+        _escaped_break(esc, is_space, line[1:], found + line[0])
+    case(_, _, line, found="") = (found, line)
+
+
+case def _escape:
+    type(esc: Maybe[str], is_special: str -> bool, completion: Completion) -> Completion
+    case(Just(e), is_special, completion) = completion._replace(
+        replacement="".join(e + c if c == e or is_special(c) else c for c in completion.replacement),
+    )
+    case(_, _, completion) = completion
+
+
+def completeWordWithPrev_(esc: Maybe[str], isSpace: str -> bool, func: (str, str) -> T.Any) -> CompletionFunc:
+    """
+    completeWordWithPrev' :: Monad m => Maybe Char -> (Char -> Bool) -> (String -> String -> m [Completion]) -> CompletionFunc m
+    -- completeWord_, but func also gets what's before the word, reversed
+    """
+
+    def complete(line: (str; str)) -> T.Any:
+        word, rest = _escaped_break(esc, isSpace, line[0])
+        return \fmap(found => (rest, [_escape(esc, isSpace, x) for x in found]), func(rest, word[::-1]))
+
+    return complete
+
+
+def completeWordWithPrev(esc: Maybe[str], spaces: str, func: (str, str) -> T.Any) -> CompletionFunc =
+    """
+    completeWordWithPrev :: Monad m => Maybe Char -> [Char] -> (String -> String -> m [Completion]) -> CompletionFunc m
+    """
+    completeWordWithPrev_(esc, (. in spaces), func)
+
+
+def completeWord_(esc: Maybe[str], isSpace: str -> bool, func: str -> T.Any) -> CompletionFunc =
+    """
+    completeWord' :: Monad m => Maybe Char -> (Char -> Bool) -> (String -> m [Completion]) -> CompletionFunc m
+    """
+    completeWordWithPrev_(esc, isSpace, (_, word) => func(word))
+
+
+def completeWord(esc: Maybe[str], spaces: str, func: str -> T.Any) -> CompletionFunc =
+    """
+    completeWord :: Monad m => Maybe Char -> [Char] -> (String -> m [Completion]) -> CompletionFunc m
+    -- complete the word before the cursor with func; words are separated by
+    --  the characters in spaces, unless they come after the escape character
+    """
+    completeWord_(esc, (. in spaces), func)
+
+
+# Quoted words:
+
+
+case def _split_at_quote:
+    """What's after the last quote (which the reversed line has first), and what's before it."""
+    type(esc: Maybe[str], quotes: str, line: str, found: str = ...) -> Maybe[(str; str)]
+    case(Just(e), quotes, line, found="" if line[1:2] == e and line[0] in quotes + e) =
+        _split_at_quote(Just(e), quotes, line[2:], found + line[0])
+    case(_, _, "", found="") = Nothing()
+    case(esc, quotes, line, found="") =
+        Just((found, line[1:])) if line[0] in quotes else _split_at_quote(esc, quotes, line[1:], found + line[0])
+
+
+def _is_unquoted(esc: Maybe[str], quotes: str, line: str) -> bool =
+    match _split_at_quote(esc, quotes, line):
+        case Just((_, rest)) = not _is_unquoted(esc, quotes, rest)
+        case _ = True
+
+
+def _add_quotes(completion: Completion) -> Completion =
+    completion._replace(replacement='"' + completion.replacement + ('"' if completion.isFinished else ""))
+
+
+def completeQuotedWord(
+    esc: Maybe[str], quotes: str, func: str -> T.Any, alternative: CompletionFunc,
+) -> CompletionFunc:
+    """
+    completeQuotedWord :: Monad m => Maybe Char -> [Char] -> (String -> m [Completion]) -> CompletionFunc m -> CompletionFunc m
+    -- complete what's after an open quote with func, or, if there isn't
+    --  one, use alternative
+    """
+
+    case def complete:
+        type(line: (str; str), split: Maybe[(str; str)]) -> T.Any
+        case(_, Just((word, rest)) if _is_unquoted(esc, quotes, rest)) = \fmap(
+            found => (rest, [_add_quotes(_escape(esc, (. in quotes), x)) for x in found]),
+            func(word[::-1]),
+        )
+        case(line, _) = alternative(line)
+
+    return line => complete(line, _split_at_quote(esc, quotes, line[0]))
+
+
+# File names:
+
+
+case def _fixed:
+    type(directory: str) -> str
+    case("") = "."
+    case("~" + rest if rest and isPathSeparator(rest[0])) = _os.path.expanduser("~") + rest
+    case(directory) = directory
+
+
+def _list_files(path: str) -> T.List[Completion]:
+    directory, start = splitFileName(path)
+    place = _fixed(directory)
+    return [
+        Completion(addTrailingPathSeparator(full) if is_directory else full, name, not is_directory)
+        for name in sorted(_os.listdir(place) if _os.path.isdir(place) else [])
+        if name.startswith(start)
+        for full, is_directory in [(replaceFileName(path, name), _os.path.isdir(_os.path.join(place, name)))]
+    ]
+
+
+def listFiles(path: str) -> T.Any =
+    """
+    listFiles :: MonadIO m => FilePath -> m [Completion]
+    -- the files whose paths start with path
+    """
+    liftIO(IO(() => _list_files(path)))
+
+
+#: filenameWordBreakChars :: String
+filenameWordBreakChars = " \t\n`@$><=;|&{("
+
+#: completeFilename :: MonadIO m => CompletionFunc m
+completeFilename: CompletionFunc = completeQuotedWord(
+    Just("\\"), "\"'", listFiles,
+    completeWord(Just("\\"), "\"'" + filenameWordBreakChars, listFiles),
+)
+
+
+__all__ = [
+    "Completion",
+    "simpleCompletion",
+    "noCompletion",
+    "fallbackCompletion",
+    "completeWordWithPrev_",
+    "completeWordWithPrev",
+    "completeWord_",
+    "completeWord",
+    "completeQuotedWord",
+    "listFiles",
+    "filenameWordBreakChars",
+    "completeFilename",
+    "CompletionFunc",
+]

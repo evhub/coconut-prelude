@@ -1,0 +1,553 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x4068ce8b
+
+# Compiled with Coconut version 3.4.0-post_dev25
+# This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Render.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Text.HTML.TagSoup.Render (from the tagsoup package): writing tags as HTML."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #3 (line in Coconut source)
+    import typing as T  #3 (line in Coconut source)
+else:  #3 (line in Coconut source)
+    try:  #3 (line in Coconut source)
+        T = _coconut.typing  #3 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+
+from prelude.Text.HTML.TagSoup.Entity import escapeXML  #5 (line in Coconut source)
+from prelude.Text.HTML.TagSoup.Type import Attribute  #6 (line in Coconut source)
+from prelude.Text.HTML.TagSoup.Type import Tag  #6 (line in Coconut source)
+from prelude.Text.HTML.TagSoup.Type import TagClose  #6 (line in Coconut source)
+from prelude.Text.HTML.TagSoup.Type import TagComment  #6 (line in Coconut source)
+from prelude.Text.HTML.TagSoup.Type import TagOpen  #6 (line in Coconut source)
+from prelude.Text.HTML.TagSoup.Type import TagText  #6 (line in Coconut source)
+from prelude.Text.StringLike import castString  #7 (line in Coconut source)
+from prelude.Text.StringLike import toString  #7 (line in Coconut source)
+
+
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", 'str', 'bytes', infer_variance=True)  #10 (line in Coconut source)
+
+@_coconut_tco  #10 (line in Coconut source)
+def escapeHTML(text: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #10 (line in Coconut source)
+    """
+    escapeHTML :: StringLike str => str -> str
+    -- escapeHTML("a < b") == "a &lt; b"
+    """  #14 (line in Coconut source)
+    if (isinstance)(text, str):  #15 (line in Coconut source)
+        return _coconut_tail_call_of(escapeXML)(text)  #15 (line in Coconut source)
+    return _coconut_tail_call_of(_in_str)(escapeXML, text)  #15 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeHTML)  #10 (line in Coconut source)
+
+
+@_coconut_tco  #18 (line in Coconut source)
+def _in_str(func: _coconut.typing.Callable[[str], str], text: bytes) -> bytes:  #18 (line in Coconut source)
+    return _coconut_tail_call_of((castString))(bytes,  #19 (line in Coconut source)
+        (func)(  #22 (line in Coconut source)
+        (toString)(text)))  #21 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_str)  #18 (line in Coconut source)
+
+
+class RenderOptions(_coconut.typing.NamedTuple("RenderOptions", [("optEscape", '_coconut.typing.Callable[[str], str]'), ("optMinimize", '_coconut.typing.Callable[[str], bool]'), ("optRawTag", '_coconut.typing.Callable[[str], bool]')])):  #27 (line in Coconut source)
+    """
+    data RenderOptions str = RenderOptions {
+        optEscape :: str -> str,  -- what to do to text
+        optMinimize :: str -> Bool,  -- which elements to write as <br /> if they're empty
+        optRawTag :: str -> Bool  -- which elements' text isn't escaped
+    }
+    -- the functions are of strs, for tags with bytes too
+    """  #39 (line in Coconut source)
+
+
+#: renderOptions :: StringLike str => RenderOptions str
+    __slots__ = ()  #27 (line in Coconut source)
+    _coconut_is_data = True  #27 (line in Coconut source)
+    __match_args__ = ('optEscape', 'optMinimize', 'optRawTag')  #27 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
+    def __eq__(self, other):  #27 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
+    def __hash__(self):  #27 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        optEscape: _coconut.typing.Callable[[str], str]  #27 (line in Coconut source)
+        optMinimize: _coconut.typing.Callable[[str], bool]  #27 (line in Coconut source)
+        optRawTag: _coconut.typing.Callable[[str], bool]  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (optEscape, optMinimize, optRawTag,) = _coconut.data_field_getters(3)  #27 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
+    def __new__(cls,  #27 (line in Coconut source)
+        optEscape: _coconut.typing.Callable[[str], str]=escapeXML,  #28 (line in Coconut source)
+        optMinimize: _coconut.typing.Callable[[str], bool]=(_coconut_complex_partial(_coconut.operator.eq, {1: "br"}, 2, ())),  #29 (line in Coconut source)
+        optRawTag: _coconut.typing.Callable[[str], bool]=(_coconut_complex_partial(_coconut.operator.eq, {1: "script"}, 2, ()))):  #30 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (optEscape, optMinimize, optRawTag))  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #27 (line in Coconut source)
+        _field_defaults = {"optEscape": __new__.__defaults__[0], "optMinimize": __new__.__defaults__[1], "optRawTag": __new__.__defaults__[2]}  #27 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('optEscape', 'optMinimize', 'optRawTag'))  #27 (line in Coconut source)
+
+renderOptions = RenderOptions()  #43 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #46 (line in Coconut source)
+    def _attribute(escape: _coconut.typing.Callable[[str], str], attribute: Attribute[str]) -> str:  #46 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #46 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_0(escape: _coconut.typing.Callable[[str], str], attribute: Attribute[str]) -> None:  #46 (line in Coconut source)
+        if _coconut.isinstance(attribute, _coconut.tuple) and _coconut.len(attribute) == 2:  #46 (line in Coconut source)
+            pass  #46 (line in Coconut source)
+        else:  #46 (line in Coconut source)
+            _coconut.match_must_be_total(_coconut.tuple_leftover(attribute, attribute if not _coconut.isinstance(attribute, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #46 (line in Coconut source)
+
+else:  #46 (line in Coconut source)
+    @_coconut_match_params('2 escape, attribute', {"escape": '_coconut.typing.Callable[[str], str]', "attribute": 'Attribute[str]', "return": 'str'})  #46 (line in Coconut source)
+    def _attribute(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #46 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #46 (line in Coconut source)
+
+        if TYPE_CHECKING:  #46 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #46 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #46 (line in Coconut source)
+        if not _coconut_match_check_0:  #48 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #48 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #48 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2) and (_coconut_match_temp_0[0] == "") and (_coconut_match_temp_0[1] == ""):  #48 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                        _coconut_match_check_0 = True  #48 (line in Coconut source)
+            if _coconut_match_check_0:  #48 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #48 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _attribute:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #48 (line in Coconut source)
+
+                return ' ""'  #48 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #49 (line in Coconut source)
+            if not TYPE_CHECKING:  #49 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[1]) if (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list) or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence)) else -1) if _coconut_match_args_len == 2 else -1  #49 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #49 (line in Coconut source)
+                if TYPE_CHECKING:  #49 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #49 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_sentinel  #49 (line in Coconut source)
+                    name = _coconut_sentinel  #49 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #49 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1]  #49 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2) and (_coconut_match_temp_1[1] == ""):  #49 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_1[0]  #49 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                            _coconut_match_check_0 = True  #49 (line in Coconut source)
+                if _coconut_match_check_0:  #49 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #49 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #49 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _attribute:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #49 (line in Coconut source)
+
+                    return " " + name  #49 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #50 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #50 (line in Coconut source)
+                if TYPE_CHECKING:  #50 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #50 (line in Coconut source)
+                    _coconut_match_set_name_escape = _coconut_sentinel  #50 (line in Coconut source)
+                    _coconut_match_set_name_value = _coconut_sentinel  #50 (line in Coconut source)
+                    escape = _coconut_sentinel  #50 (line in Coconut source)
+                    value = _coconut_sentinel  #50 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("escape" not in _coconut_match_kwargs):  #50 (line in Coconut source)
+                    _coconut_match_set_name_escape = _coconut_match_args[0]  #50 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[1]  #50 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2) and (_coconut_match_temp_2[0] == ""):  #50 (line in Coconut source)
+                        _coconut_match_set_name_value = _coconut_match_temp_2[1]  #50 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                            _coconut_match_check_0 = True  #50 (line in Coconut source)
+                if _coconut_match_check_0:  #50 (line in Coconut source)
+                    escape = _coconut_match_set_name_escape  #50 (line in Coconut source)
+                    value = _coconut_match_set_name_value  #50 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #50 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _attribute:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #50 (line in Coconut source)
+
+                    return f' "{escape(value)}"'  #50 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #51 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #51 (line in Coconut source)
+                if TYPE_CHECKING:  #51 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #51 (line in Coconut source)
+                    _coconut_match_set_name_escape = _coconut_sentinel  #51 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_sentinel  #51 (line in Coconut source)
+                    _coconut_match_set_name_value = _coconut_sentinel  #51 (line in Coconut source)
+                    escape = _coconut_sentinel  #51 (line in Coconut source)
+                    name = _coconut_sentinel  #51 (line in Coconut source)
+                    value = _coconut_sentinel  #51 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("escape" not in _coconut_match_kwargs):  #51 (line in Coconut source)
+                    _coconut_match_set_name_escape = _coconut_match_args[0]  #51 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1]  #51 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #51 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_3[0]  #51 (line in Coconut source)
+                        _coconut_match_set_name_value = _coconut_match_temp_3[1]  #51 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                            _coconut_match_check_0 = True  #51 (line in Coconut source)
+                if _coconut_match_check_0:  #51 (line in Coconut source)
+                    escape = _coconut_match_set_name_escape  #51 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #51 (line in Coconut source)
+                    value = _coconut_match_set_name_value  #51 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #51 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _attribute:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #51 (line in Coconut source)
+
+                    return f' {name}="{escape(value)}"'  #51 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #46 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _attribute:', _coconut_match_args)  #46 (line in Coconut source)
+
+
+
+
+def _opened(options: RenderOptions, tag: TagOpen[str], end: str) -> str:  #54 (line in Coconut source)
+    return "<" + tag.name + "".join(map(_coconut_partial(_attribute, options.optEscape), tag.attributes)) + end  #55 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_opened)  #54 (line in Coconut source)
+
+
+class _Rendering(_coconut.typing.NamedTuple("_Rendering", [("waiting", '_coconut.typing.Optional[TagOpen[str]]'), ("raw", '_coconut.typing.Optional[str]')])):  #58 (line in Coconut source)
+    """An empty element that might have to be minimized, and the element whose text isn't escaped."""  #59 (line in Coconut source)
+
+
+    __slots__ = ()  #58 (line in Coconut source)
+    _coconut_is_data = True  #58 (line in Coconut source)
+    __match_args__ = ('waiting', 'raw')  #58 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
+    def __eq__(self, other):  #58 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
+    def __hash__(self):  #58 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #58 (line in Coconut source)
+    if not TYPE_CHECKING:  #58 (line in Coconut source)
+        waiting: _coconut.typing.Optional[TagOpen[str]]  #58 (line in Coconut source)
+        raw: _coconut.typing.Optional[str]  #58 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #58 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #58 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #58 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #58 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #58 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (waiting, raw,) = _coconut.data_field_getters(2)  #58 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #58 (line in Coconut source)
+    def __new__(cls, waiting: _coconut.typing.Optional[TagOpen[str]]=None, raw: _coconut.typing.Optional[str]=None):  #58 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (waiting, raw))  #58 (line in Coconut source)
+    if not TYPE_CHECKING:  #58 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #58 (line in Coconut source)
+        _field_defaults = {"waiting": __new__.__defaults__[0], "raw": __new__.__defaults__[1]}  #58 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('waiting', 'raw'))  #58 (line in Coconut source)
+
+if TYPE_CHECKING:  #62 (line in Coconut source)
+    def _render(options: RenderOptions, state: _Rendering, tag: _coconut.typing.Optional[Tag[str]]) -> (_coconut.typing.Tuple[_Rendering, str]):  #62 (line in Coconut source)
+        """The HTML of a tag (or of what's left at the end), given what came before it."""  #62 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #62 (line in Coconut source)
+else:  #62 (line in Coconut source)
+    @_coconut_match_params('0 options, state, tag', {"options": 'RenderOptions', "state": '_Rendering', "tag": '_coconut.typing.Optional[Tag[str]]', "return": '(_coconut.typing.Tuple[_Rendering, str])'})  #62 (line in Coconut source)
+    def _render(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
+        """The HTML of a tag (or of what's left at the end), given what came before it."""  #62 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #62 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
+
+        if TYPE_CHECKING:  #62 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #62 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #62 (line in Coconut source)
+        if not _coconut_match_check_1:  #65 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
+            if TYPE_CHECKING:  #65 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_sentinel  #65 (line in Coconut source)
+                _coconut_match_set_name_waiting = _coconut_sentinel  #65 (line in Coconut source)
+                _coconut_match_set_name_raw = _coconut_sentinel  #65 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_sentinel  #65 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut_sentinel  #65 (line in Coconut source)
+                options = _coconut_sentinel  #65 (line in Coconut source)
+                waiting = _coconut_sentinel  #65 (line in Coconut source)
+                raw = _coconut_sentinel  #65 (line in Coconut source)
+                state = _coconut_sentinel  #65 (line in Coconut source)
+                tag = _coconut_sentinel  #65 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("options" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("state" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("tag" in _coconut_match_kwargs)):  #65 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("options")  #65 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("state")  #65 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("tag")  #65 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, _Rendering):  #65 (line in Coconut source)
+                    _coconut_match_set_name_options = _coconut_match_temp_4  #65 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is _Rendering and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, _Rendering, '_Rendering', 2)  #65 (line in Coconut source)
+                    _coconut_match_set_name_state = _coconut_match_temp_5  #65 (line in Coconut source)
+                    _coconut_match_set_name_tag = _coconut_match_temp_6  #65 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #65 (line in Coconut source)
+                        _coconut_match_set_name_waiting = _coconut_match_temp_7[0]  #65 (line in Coconut source)
+                        _coconut_match_set_name_raw = _coconut_match_temp_7[1]  #65 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #65 (line in Coconut source)
+                            _coconut_match_check_1 = True  #65 (line in Coconut source)
+            if _coconut_match_check_1:  #65 (line in Coconut source)
+                options = _coconut_match_set_name_options  #65 (line in Coconut source)
+                waiting = _coconut_match_set_name_waiting  #65 (line in Coconut source)
+                raw = _coconut_match_set_name_raw  #65 (line in Coconut source)
+                state = _coconut_match_set_name_state  #65 (line in Coconut source)
+                tag = _coconut_match_set_name_tag  #65 (line in Coconut source)
+                if waiting is not None:  #65 (line in Coconut source)
+
+                    if tag == TagClose(waiting.name):  #66 (line in Coconut source)
+                        return (_Rendering(), _opened(options, waiting, " />"))  #67 (line in Coconut source)
+                    new_state, after = _render(options, state._replace(waiting=None), tag)  #68 (line in Coconut source)
+                    return (new_state, _opened(options, waiting, ">") + after)  #69 (line in Coconut source)
+                else:  #65 (line in Coconut source)
+                    _coconut_match_check_1 = False  #65 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #70 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #70 (line in Coconut source)
+            if TYPE_CHECKING:  #70 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #70 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_sentinel  #70 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_sentinel  #70 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut_sentinel  #70 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_sentinel  #70 (line in Coconut source)
+                options = _coconut_sentinel  #70 (line in Coconut source)
+                state = _coconut_sentinel  #70 (line in Coconut source)
+                tag = _coconut_sentinel  #70 (line in Coconut source)
+                name = _coconut_sentinel  #70 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("options" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("state" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("tag" in _coconut_match_kwargs)):  #70 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("options")  #70 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("state")  #70 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("tag")  #70 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, TagOpen):  #70 (line in Coconut source)
+                    _coconut_match_set_name_options = _coconut_match_temp_8  #70 (line in Coconut source)
+                    _coconut_match_set_name_state = _coconut_match_temp_9  #70 (line in Coconut source)
+                    _coconut_match_set_name_tag = _coconut_match_temp_10  #70 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, TagOpen, 'TagOpen', 2)  # type: _coconut.matched_fields  #70 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #70 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_11[0]  #70 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
+                            _coconut_match_check_1 = True  #70 (line in Coconut source)
+            if _coconut_match_check_1:  #70 (line in Coconut source)
+                options = _coconut_match_set_name_options  #70 (line in Coconut source)
+                state = _coconut_match_set_name_state  #70 (line in Coconut source)
+                tag = _coconut_match_set_name_tag  #70 (line in Coconut source)
+                name = _coconut_match_set_name_name  #70 (line in Coconut source)
+
+                if state.raw is None and options.optMinimize(name):  #71 (line in Coconut source)
+                    return (_Rendering(tag), "")  #72 (line in Coconut source)
+                if name.startswith("?") and state.raw is None:  #73 (line in Coconut source)
+                    return (state, _opened(options, tag, " ?>"))  #74 (line in Coconut source)
+                raw = name if state.raw is None and options.optRawTag(name) else state.raw  #75 (line in Coconut source)
+                return (_Rendering(None, raw), _opened(options, tag, ">"))  #76 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #77 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #77 (line in Coconut source)
+            if TYPE_CHECKING:  #77 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #77 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_sentinel  #77 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_sentinel  #77 (line in Coconut source)
+                state = _coconut_sentinel  #77 (line in Coconut source)
+                name = _coconut_sentinel  #77 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("state" not in _coconut_match_kwargs):  #77 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[1]  #77 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[2]  #77 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_12, TagClose):  #77 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, TagClose, 'TagClose', 1)  # type: _coconut.matched_fields  #77 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #77 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_13[0]  #77 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #77 (line in Coconut source)
+                            _coconut_match_check_1 = True  #77 (line in Coconut source)
+            if _coconut_match_check_1:  #77 (line in Coconut source)
+                state = _coconut_match_set_name_state  #77 (line in Coconut source)
+                name = _coconut_match_set_name_name  #77 (line in Coconut source)
+
+                return (_Rendering() if name == state.raw else state, f"</{name}>")  #77 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #78 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #78 (line in Coconut source)
+            if TYPE_CHECKING:  #78 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #78 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_sentinel  #78 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_sentinel  #78 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #78 (line in Coconut source)
+                options = _coconut_sentinel  #78 (line in Coconut source)
+                state = _coconut_sentinel  #78 (line in Coconut source)
+                text = _coconut_sentinel  #78 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("state" not in _coconut_match_kwargs):  #78 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #78 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[1]  #78 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[2]  #78 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_14, TagText):  #78 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, TagText, 'TagText', 1)  # type: _coconut.matched_fields  #78 (line in Coconut source)
+                    if _coconut_match_temp_15 is not None:  #78 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_15[0]  #78 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
+                            _coconut_match_check_1 = True  #78 (line in Coconut source)
+            if _coconut_match_check_1:  #78 (line in Coconut source)
+                options = _coconut_match_set_name_options  #78 (line in Coconut source)
+                state = _coconut_match_set_name_state  #78 (line in Coconut source)
+                text = _coconut_match_set_name_text  #78 (line in Coconut source)
+
+                return (state, text if state.raw is not None else options.optEscape(text))  #78 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #79 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #79 (line in Coconut source)
+            if TYPE_CHECKING:  #79 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #79 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_sentinel  #79 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #79 (line in Coconut source)
+                state = _coconut_sentinel  #79 (line in Coconut source)
+                text = _coconut_sentinel  #79 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("state" not in _coconut_match_kwargs):  #79 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[1]  #79 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[2]  #79 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, TagComment):  #79 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_fields(_coconut_match_temp_16, TagComment, 'TagComment', 1)  # type: _coconut.matched_fields  #79 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #79 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_17[0]  #79 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #79 (line in Coconut source)
+                            _coconut_match_check_1 = True  #79 (line in Coconut source)
+            if _coconut_match_check_1:  #79 (line in Coconut source)
+                state = _coconut_match_set_name_state  #79 (line in Coconut source)
+                text = _coconut_match_set_name_text  #79 (line in Coconut source)
+
+                return (state, f"<!--{text.replace('-->', '-- >')}-->")  #79 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #80 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #80 (line in Coconut source)
+            if TYPE_CHECKING:  #80 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #80 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_sentinel  #80 (line in Coconut source)
+                state = _coconut_sentinel  #80 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("state" not in _coconut_match_kwargs):  #80 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[1]  #80 (line in Coconut source)
+                if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                    _coconut_match_check_1 = True  #80 (line in Coconut source)
+            if _coconut_match_check_1:  #80 (line in Coconut source)
+                state = _coconut_match_set_name_state  #80 (line in Coconut source)
+
+                return (state, "")  #80 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #62 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _render:', _coconut_match_args)  #62 (line in Coconut source)
+
+
+
+
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", 'str', 'bytes', infer_variance=True)  #83 (line in Coconut source)
+
+@_coconut_tco  #83 (line in Coconut source)
+def renderTagsOptions(options: RenderOptions, tags: _coconut.typing.Iterable[Tag[_coconut_typevar_S_1]]) -> _coconut_typevar_S_1:  #83 (line in Coconut source)
+    """
+    renderTagsOptions :: StringLike str => RenderOptions str -> [Tag str] -> str
+    """  #86 (line in Coconut source)
+    given = list(tags)  #87 (line in Coconut source)
+    is_bytes = any(((isinstance)(tag[0], bytes) for tag in given))  #88 (line in Coconut source)
+    strs: T.Any = [tag.__fmap__(toString) for tag in given] if is_bytes else given  #89 (line in Coconut source)
+    pieces = scan(lambda at, tag: _render(options, at[0], tag), [*strs, None], (_Rendering(), ""))  #90 (line in Coconut source)
+    html = "".join((piece for _, piece in pieces))  #91 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, castString(bytes, html) if is_bytes else html)  #92 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderTagsOptions)  #83 (line in Coconut source)
+
+
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", 'str', 'bytes', infer_variance=True)  #95 (line in Coconut source)
+
+@_coconut_tco  #95 (line in Coconut source)
+def renderTags(tags: _coconut.typing.Iterable[Tag[_coconut_typevar_S_2]]) -> _coconut_typevar_S_2:  #95 (line in Coconut source)
+    """
+    renderTags :: StringLike str => [Tag str] -> str
+    -- warnings and positions are left out
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(renderTagsOptions)(renderOptions, tags)  #100 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderTags)  #95 (line in Coconut source)
+
+
+__all__ = [  #103 (line in Coconut source)
+    "escapeHTML",  #104 (line in Coconut source)
+    "RenderOptions",  #105 (line in Coconut source)
+    "renderOptions",  #106 (line in Coconut source)
+    "renderTagsOptions",  #107 (line in Coconut source)
+    "renderTags"]  #108 (line in Coconut source)

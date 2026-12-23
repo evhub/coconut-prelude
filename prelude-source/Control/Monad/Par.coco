@@ -14,25 +14,43 @@ always give the same result.
 
 Each fork runs in its own thread. Threads communicate through IVars, which can
 only be filled once, and which can only be read by waiting until they're full, so
-the result doesn't depend on which thread runs first.
+the result doesn't depend on which thread runs first. If one of them raises an
+exception, so does the whole computation, and get stops waiting for the others.
 """
 
 import typing as T
 
-from prelude.base.classes import Monadic, asTypeOf, \fmap, bind, pure
+from prelude.base.classes import Monadic, asTypeOf, \fmap, bind, liftA2, pure
 from prelude.base.io import IO, unIO
 from prelude.base.foldable import foldlM, traverse
-from prelude.base.types import Either, Left, Unit, either
+from prelude.base.types import Either, Left, Maybe, Just, Unit, either, maybe, nothing, Right
+from prelude.base.operators import operator <|>
 from prelude.Control.Concurrent.Async import Async, async_, waitCatch
-from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, newMVar, readMVar, tryPutMVar
+from prelude.Control.Concurrent.STM.TMVar import TMVar, newEmptyTMVarIO, newTMVarIO, readTMVar, tryPutTMVar
 from prelude.Control.Exception import mask, throwIO, try_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    modifyTVar,
+    newTVarIO,
+    orElse,
+    readTVar,
+    readTVarIO,
+    retry,
+    throwSTM,
+)
 from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
 
 
-data Par[A](run: IORef[T.List[Async]] -> IO[A]) from Monadic[A]:
+data Forks(started: IORef[T.List[Async]], failure: TVar[Maybe[Exception]]):
+    """The forks that nothing has waited for yet, and the first exception in any thread, if there was one."""
+
+
+data Par[A](run: Forks -> IO[A]) from Monadic[A]:
     """
     data Par a
-    -- run gets a reference to the forks that nothing has waited for yet
+    -- run gets what all of the threads share
     """
 
     def __fmap__[B](self, func: A -> B) -> Par[B] = Par(forks => self.run(forks) |> fmap$(func))
@@ -47,7 +65,7 @@ data Par[A](run: IORef[T.List[Async]] -> IO[A]) from Monadic[A]:
         Par(forks => self.run(forks) `bind` (x => (func(x) `asTypeOf` self).run(forks)))
 
 
-data IVar[A](var: MVar[A]):
+data IVar[A](var: TMVar[A]):
     """
     data IVar a
     -- a variable that's filled once
@@ -69,36 +87,47 @@ def runParIO[A](p: Par[A]) -> IO[A] =
     """
     runParIO :: Par a -> IO a
     """
-    newIORef([]) `bind` (forks => try_(p.run(forks)) `bind` (_finish$(forks, []))) `bind` either$(throwIO, pure)
+    liftA2(Forks, newIORef([]), newTVarIO(nothing)) `bind` (
+        forks => _noting(forks, p) `bind` (_finish$(forks)) `bind` either$(throwIO, pure)
+    )
 
 
-def _finish(forks: IORef, failures: T.List[T.Any], result: Either) -> IO[Either] =
+def _noting[A](forks: Forks, p: Par[A]) -> IO[Either[Exception, A]] =
+    """What p gives, or the exception that it raises, which is noted if it's the first."""
+    try_(p.run(forks)) `bind` either$(
+        err => atomically(modifyTVar(forks.failure, first => first <|> Just(err))) |> fmap$(const(Left(err))),
+        Right ..> pure,
+    )
+
+
+def _finish[A](forks: Forks, result: Either[Exception, A]) -> IO[Either[Exception, A]] =
     # (waits for all of the forks, and any that they start in the meantime)
-    atomicModifyIORef(forks, started => ([], started)) `bind` (started => (
-        traverse(waitCatch, started) `bind` (
-            results => _finish(forks, failures + [r for r in results if r `isinstance` Left], result)
+    atomicModifyIORef(forks.started, started => ([], started)) `bind` (
+        started => traverse(waitCatch, started) `bind` (_ => _finish(forks, result)) if started
+        else readTVarIO(forks.failure) |> fmap$(
+            (def (first: Maybe[Exception]) -> Either[Exception, A] => maybe(result, Left, first))
         )
-        if started
-        else pure((failures :: [result])$[0])
-    ))
+    )
 
 
 def fork(p: Par[T.Any]) -> Par[Unit] =
     """
     fork :: Par () -> Par ()
     """
-    Par(forks => mask(_ => async_(p.run(forks)) `bind` (a => atomicModifyIORef(forks, others => (others + [a], ())))))
+    Par(forks => mask(
+        _ => async_(_noting(forks, p)) `bind` (a => atomicModifyIORef(forks.started, others => (others + [a], ())))
+    ))
 
 
 #: new :: Par (IVar a)
-new: Par[IVar[T.Any]] = _lift(newEmptyMVar |> fmap$(IVar))
+new: Par[IVar[T.Any]] = _lift(newEmptyTMVarIO |> fmap$(IVar))
 
 
 def newFull[A](x: A) -> Par[IVar[A]] =
     """
     newFull :: a -> Par (IVar a)
     """
-    _lift(newMVar(x) |> fmap$(IVar))
+    _lift(newTMVarIO(x) |> fmap$(IVar))
 
 
 def get[A](ivar: IVar[A]) -> Par[A] =
@@ -106,7 +135,12 @@ def get[A](ivar: IVar[A]) -> Par[A] =
     get :: IVar a -> Par a
     -- waits until ivar is full
     """
-    _lift(readMVar(ivar.var))
+    Par(forks => atomically(readTMVar(ivar.var) `orElse` _failure(forks)))
+
+
+def _failure(forks: Forks) -> STM[T.Any] =
+    # (what would have filled an IVar may not come, or not matter)
+    readTVar(forks.failure) `bind` maybe$(retry, throwSTM)
 
 
 def put[A](ivar: IVar[A], x: A) -> Par[Unit] =
@@ -114,7 +148,7 @@ def put[A](ivar: IVar[A], x: A) -> Par[Unit] =
     put :: IVar a -> a -> Par ()
     -- an error if ivar is full already
     """
-    _lift(tryPutMVar(ivar.var, x) `bind` (def (ok: bool) =>
+    _lift(atomically(tryPutTMVar(ivar.var, x)) `bind` (def (ok: bool) =>
         pure(()) if ok else throwIO(ValueError("Control.Monad.Par.put: the IVar is already full"))
     ))
 

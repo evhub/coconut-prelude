@@ -1,0 +1,360 @@
+"""
+Criterion.Measurement.Types: benchmarks, and what's measured of them (from the
+criterion-measurement package).
+"""
+
+import typing as T
+import itertools as _it
+
+from prelude.base.classes import \fmap, bind
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.DeepSeq import rnf
+from prelude.Control.Monad import replicateM_
+from prelude.Data.Aeson import parseJSON, toJSON
+from prelude.Data.Vector import Vector, fromList
+from prelude.util import deriving
+
+
+# Benchmarks:
+
+
+data Benchmarkable(
+    allocEnv: int -> IO[T.Any], cleanEnv: (int, T.Any) -> IO[T.Any],
+    runRepeatedly: (T.Any, int) -> IO[T.Any], perRun: bool = False,
+):
+    """
+    data Benchmarkable = forall a. NFData a => Benchmarkable
+      { allocEnv :: Int64 -> IO a, cleanEnv :: Int64 -> a -> IO ()
+      , runRepeatedly :: a -> Int64 -> IO (), perRun :: Bool }
+    -- something to run a number of times. Make one with nf, whnf, nfIO, ...
+    """
+
+
+def _nothing_to_do(*_: T.Any) -> IO[Unit] = IO.__pure__(())
+
+
+def toBenchmarkable(run: int -> IO[T.Any]) -> Benchmarkable =
+    """
+    toBenchmarkable :: (Int64 -> IO ()) -> Benchmarkable
+    -- run(n) has to do it n times
+    """
+    Benchmarkable(_nothing_to_do, _nothing_to_do, (_, n) => run(n))
+
+
+def whnf[A](func: A -> T.Any, x: A) -> Benchmarkable =
+    """
+    whnf :: (a -> b) -> a -> Benchmarkable
+    -- func(x), which might return something lazy
+    """
+    # (map and repeat call it without any of the interpreter's steps in between)
+    toBenchmarkable(n => IO(() => consume(map(func, _it.repeat(x, n)))))
+
+
+def nf[A](func: A -> T.Any, x: A) -> Benchmarkable =
+    """
+    nf :: NFData b => (a -> b) -> a -> Benchmarkable
+    -- func(x), and evaluating all of what it returns (see Control.DeepSeq)
+    """
+    whnf(func ..> rnf, x)
+
+
+def whnfIO(io: IO[T.Any]) -> Benchmarkable =
+    """
+    whnfIO :: IO a -> Benchmarkable
+    """
+    toBenchmarkable(n => replicateM_(n, io))
+
+
+def nfIO(io: IO[T.Any]) -> Benchmarkable =
+    """
+    nfIO :: NFData a => IO a -> Benchmarkable
+    """
+    whnfIO(io |> fmap$(rnf))
+
+
+def whnfAppIO[A](func: A -> IO[T.Any], x: A) -> Benchmarkable =
+    """
+    whnfAppIO :: (a -> IO b) -> a -> Benchmarkable
+    """
+    whnfIO(IO.__pure__(x) `bind` func)
+
+
+def nfAppIO[A](func: A -> IO[T.Any], x: A) -> Benchmarkable =
+    """
+    nfAppIO :: NFData b => (a -> IO b) -> a -> Benchmarkable
+    -- nfIO(func(x)), calling func each time
+    """
+    nfIO(IO.__pure__(x) `bind` func)
+
+
+def perBatchEnvWithCleanup[A](
+    alloc: int -> IO[A], clean: (int, A) -> IO[T.Any], work: A -> IO[T.Any]
+) -> Benchmarkable =
+    """
+    perBatchEnvWithCleanup :: (NFData env, NFData b)
+      => (Int64 -> IO env) -> (Int64 -> env -> IO ()) -> (env -> IO b) -> Benchmarkable
+    """
+    Benchmarkable(alloc, clean, (x, n) => replicateM_(n, work(x) |> fmap$(rnf)))
+
+
+def perBatchEnv[A](alloc: int -> IO[A], work: A -> IO[T.Any]) -> Benchmarkable =
+    """
+    perBatchEnv :: (NFData env, NFData b) => (Int64 -> IO env) -> (env -> IO b) -> Benchmarkable
+    -- something that uses up what alloc makes for a number of runs, whose
+    --  time isn't counted:
+    --  perBatchEnv(n => newQueue(range(n)), queue => pop(queue))
+    """
+    perBatchEnvWithCleanup(alloc, _nothing_to_do, work)
+
+
+def perRunEnvWithCleanup[A](alloc: IO[A], clean: A -> IO[T.Any], work: A -> IO[T.Any]) -> Benchmarkable =
+    """
+    perRunEnvWithCleanup :: (NFData env, NFData b)
+      => IO env -> (env -> IO ()) -> (env -> IO b) -> Benchmarkable
+    """
+    perBatchEnvWithCleanup(_ => alloc, (_, x) => clean(x), work)._replace(perRun=True)
+
+
+def perRunEnv[A](alloc: IO[A], work: A -> IO[T.Any]) -> Benchmarkable =
+    """
+    perRunEnv :: (NFData env, NFData b) => IO env -> (env -> IO b) -> Benchmarkable
+    -- something that uses up what alloc makes each time. Only for what takes
+    --  much longer than looking at the clock:
+    --  perRunEnv(shuffled(10**5), xs => sort(xs))
+    """
+    perRunEnvWithCleanup(alloc, _nothing_to_do, work)
+
+
+class FakeEnvironment:
+    """
+    What the function given to env gets while only the benchmarks' names are
+    looked for: its attributes, items, and results are all the same.
+    """
+
+    def __getattr__(self, name: str) -> FakeEnvironment:
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
+        return self
+
+    def __getitem__(self, i: T.Any) -> FakeEnvironment = self
+
+    def __call__(self, *_: T.Any, **_kwargs: T.Any) -> FakeEnvironment = self
+
+    def __iter__(self) -> T.Any:
+        raise TypeError(
+            "an environment isn't there yet when its benchmarks are listed, so it can't be taken apart: get its parts"
+            + " where they're used, with e[0] or e.name"
+        )
+
+    def __repr__(self) -> str = "Criterion attempted to retrieve a non-existent environment!"
+
+
+fakeEnvironment: T.Any = FakeEnvironment()
+
+
+union Benchmark:
+    """
+    data Benchmark where
+      Environment :: NFData env => IO env -> (env -> IO a) -> (env -> Benchmark) -> Benchmark
+      Benchmark :: String -> Benchmarkable -> Benchmark
+      BenchGroup :: String -> [Benchmark] -> Benchmark
+    -- one or more of them (whose second kind is called Bench here)
+    """
+    data Environment(setup: IO[T.Any], cleanup: T.Any -> IO[T.Any], func: T.Any -> Benchmark)
+    data Bench(name: str, run: Benchmarkable)
+    data BenchGroup(name: str, benchmarks: T.Tuple[Benchmark, ...])
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(Environment(_, _, func)) = "Environment _ _" + func(fakeEnvironment).__show__()
+            case(Bench(name, _)) = f'Benchmark "{name}"'
+            case(BenchGroup(name, _)) = f'BenchGroup "{name}"'
+
+
+def bench(name: str, run: Benchmarkable) -> Benchmark =
+    """
+    bench :: String -> Benchmarkable -> Benchmark
+    """
+    Bench(name, run)
+
+
+def bgroup(name: str, benchmarks: Benchmark$[]) -> Benchmark =
+    """
+    bgroup :: String -> [Benchmark] -> Benchmark
+    """
+    BenchGroup(name, tuple(benchmarks))
+
+
+def envWithCleanup[A](setup: IO[A], cleanup: A -> IO[T.Any], func: A -> Benchmark) -> Benchmark =
+    """
+    envWithCleanup :: NFData env => IO env -> (env -> IO a) -> (env -> Benchmark) -> Benchmark
+    """
+    Environment(setup, cleanup, func)
+
+
+def env[A](setup: IO[A], func: A -> Benchmark) -> Benchmark =
+    """
+    env :: NFData env => IO env -> (env -> Benchmark) -> Benchmark
+    -- benchmarks that need something that shouldn't be timed:
+
+        env(readFile("words"), words => bgroup("words", [
+            bench("sort", nf(sorted, words)),
+            bench("length", nf(len, words)),
+        ]))
+
+    -- func is also called without it, to find out the benchmarks' names (which
+    --  is why it's a lazy pattern in Haskell), with something whose attributes
+    --  and items are more of the same: so the names can't depend on it, and it
+    --  should only be used in the benchmarks
+    """
+    envWithCleanup(setup, _nothing_to_do, func)
+
+
+def addPrefix(prefix: str, name: str) -> str =
+    """
+    addPrefix :: String -> String -> String
+    """
+    f"{prefix}/{name}" if prefix else name
+
+
+case def benchNames:
+    """
+    benchNames :: Benchmark -> [String]
+    -- with their groups' names: ["fib/10", "fib/20"]
+    """
+    type(benchmark: Benchmark) -> T.List[str]
+    case(Environment(_, _, func)) = benchNames(func(fakeEnvironment))
+    case(Bench(name, _)) = [name]
+    case(BenchGroup(name, benchmarks)) = [addPrefix(name, x) for b in benchmarks for x in benchNames(b)]
+
+
+# Measurements:
+
+
+data Measured(
+    measTime: float,
+    measCpuTime: float,
+    measCycles: Maybe[int],
+    measIters: int,
+    measAllocated: Maybe[int] = nothing,
+    measPeakMbAllocated: Maybe[int] = nothing,
+    measNumGcs: Maybe[int] = nothing,
+    measBytesCopied: Maybe[int] = nothing,
+    measMutatorWallSeconds: Maybe[float] = nothing,
+    measMutatorCpuSeconds: Maybe[float] = nothing,
+    measGcWallSeconds: Maybe[float] = nothing,
+    measGcCpuSeconds: Maybe[float] = nothing,
+):
+    """
+    data Measured = Measured
+      { measTime, measCpuTime :: Double, measCycles, measIters, measAllocated
+      , measPeakMbAllocated, measNumGcs, measBytesCopied :: Int64
+      , measMutatorWallSeconds, measMutatorCpuSeconds, measGcWallSeconds
+      , measGcCpuSeconds :: Double }
+    -- what running something measIters times took. What Python can't tell
+    --  (cycles, and how much was allocated and copied) is Nothing, for which
+    --  Haskell has special numbers
+    """
+
+    def __toJSON__(self) -> T.Any = toJSON(tuple(self))
+
+    @staticmethod
+    def __parseJSON__(value: T.Any) -> T.Any =
+        parseJSON(_Fields, value) |> fmap$(def (fields: _Fields) => Measured(*fields))
+
+
+type _Fields = (
+    float; float; Maybe[int]; int; Maybe[int]; Maybe[int]; Maybe[int]; Maybe[int];
+    Maybe[float]; Maybe[float]; Maybe[float]; Maybe[float]
+)
+
+deriving("Read")(Measured)
+
+
+#: measureAccessors_ :: [(String, (Measured -> Maybe Double, String))]
+measureAccessors_: ((str; (Measured -> Maybe[float]; str)))[] = [
+    ("time", ((.measTime) ..> Just, "wall-clock time")),
+    ("cpuTime", ((.measCpuTime) ..> Just, "CPU time")),
+    ("cycles", ((.measCycles), "CPU cycles")),
+    ("iters", ((.measIters) ..> float ..> Just, "loop iterations")),
+    ("allocated", ((.measAllocated), "bytes allocated")),
+    ("peakMbAllocated", ((.measPeakMbAllocated), "peak megabytes allocated")),
+    ("numGcs", ((.measNumGcs), "number of garbage collections")),
+    ("bytesCopied", ((.measBytesCopied), "number of bytes copied during GC")),
+    ("mutatorWallSeconds", ((.measMutatorWallSeconds), "wall-clock time outside of GC")),
+    ("mutatorCpuSeconds", ((.measMutatorCpuSeconds), "CPU time spent outside of GC")),
+    ("gcWallSeconds", ((.measGcWallSeconds), "wall-clock time spent doing GC")),
+    ("gcCpuSeconds", ((.measGcCpuSeconds), "CPU time spent doing GC")),
+]
+
+#: measureKeys :: [String]
+#: -- the names of what's measured
+measureKeys: T.List[str] = [name for name, _ in measureAccessors_]
+
+#: measureAccessors :: Map String (Measured -> Maybe Double, String)
+#: -- how to get each of them, and what it is
+measureAccessors: T.Mapping[str, (Measured -> Maybe[float]; str)] = frozendict(measureAccessors_)
+
+
+def rescale(m: Measured) -> Measured =
+    """
+    rescale :: Measured -> Measured
+    -- for one iteration, except for measIters, measAllocated, and
+    --  measPeakMbAllocated
+    """
+    m._replace(
+        measTime=m.measTime / n,
+        measCpuTime=m.measCpuTime / n,
+        measCycles=\fmap(whole, m.measCycles),
+        measNumGcs=\fmap(whole, m.measNumGcs),
+        measBytesCopied=\fmap(whole, m.measBytesCopied),
+        measMutatorWallSeconds=\fmap((./n), m.measMutatorWallSeconds),
+        measMutatorCpuSeconds=\fmap((./n), m.measMutatorCpuSeconds),
+        measGcWallSeconds=\fmap((./n), m.measGcWallSeconds),
+        measGcCpuSeconds=\fmap((./n), m.measGcCpuSeconds),
+    ) where:
+        n = m.measIters
+        def whole(x: int) -> int = round(x / n)
+
+
+def measure[A](func: Measured -> A, measured: Measured$[]) -> Vector[A] =
+    """
+    measure :: Unbox a => (Measured -> a) -> Vector Measured -> Vector a
+    """
+    fromList(map(func, measured))
+
+
+__all__ = [
+    "Benchmarkable",
+    "toBenchmarkable",
+    "whnf",
+    "nf",
+    "whnfIO",
+    "nfIO",
+    "whnfAppIO",
+    "nfAppIO",
+    "perBatchEnvWithCleanup",
+    "perBatchEnv",
+    "perRunEnvWithCleanup",
+    "perRunEnv",
+    "FakeEnvironment",
+    "fakeEnvironment",
+    "Benchmark",
+    "bench",
+    "bgroup",
+    "envWithCleanup",
+    "env",
+    "addPrefix",
+    "benchNames",
+    "Measured",
+    "measureAccessors_",
+    "measureKeys",
+    "measureAccessors",
+    "rescale",
+    "measure",
+    "Environment",
+    "Bench",
+    "BenchGroup",
+]

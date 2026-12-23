@@ -1,0 +1,215 @@
+"""
+Test.Tasty.Golden: tests that compare a program's output with a file that has the right output,
+the golden file (the tasty-golden package).
+
+    main = findByExtension([".md"], "tests/pages") `bind` (paths => defaultMain(testGroup("render", [
+        goldenVsString(takeBaseName(path), replaceExtension(path, ".html"), fmap(render, readFile(path)))
+        for path in paths
+    ])))
+
+A golden file that doesn't exist yet is made, by the first run. After a change that's meant to
+change the output, run the tests with --accept to write it to the golden files, and look at what
+changed with version control. (--accept is for all of the tests that run, so choose them with -p.)
+
+To show how two files differ, give goldenVsFileDiff or goldenVsStringDiff a function that makes a
+command from their names, such as (ref, new) => ["diff", "-u", ref, new].
+"""
+
+import typing as T
+import errno as _errno
+import os as _os
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, error
+from prelude.Control.Monad.Extra import concatMapM, ifM
+from prelude.Data.ByteString import readFile, writeFile
+from prelude.System.Directory import (
+    createDirectoryIfMissing,
+    doesDirectoryExist,
+    doesFileExist,
+    listDirectory,
+    removeFile,
+)
+from prelude.System.Exit import ExitCode, ExitSuccess
+from prelude.System.FilePath import takeBaseName, takeDirectory, takeExtension
+from prelude.System.IO.Temp import withSystemTempFile
+from prelude.System.Process.Typed import closed, proc, readProcessStdout, setStdin
+from prelude.Test.Tasty import askOption
+from prelude.Test.Tasty.Golden.Advanced import goldenTest, goldenTest2
+from prelude.Test.Tasty.Golden.Internal import (
+    AcceptTests, Always, DeleteOutputFile, Never, NoCreateFile, OnPass, SizeCutoff,
+)  # NOQA (re-exported)
+from prelude.Test.Tasty.Providers import TestName, TestTree
+
+type DiffCommand = (str, str) -> str[]
+
+
+def _differ(message: str, golden: bytes, new: bytes) -> IO[Maybe[str]] =
+    IO.__pure__(Nothing() if golden == new else Just(message))
+
+
+def goldenVsFile(name: TestName, ref: str, new: str, action: IO[T.Any]) -> TestTree =
+    """
+    goldenVsFile :: TestName -> FilePath -> FilePath -> IO () -> TestTree
+    -- that the action writes a file, new, that's the same as ref
+    """
+    goldenTest2(
+        name,
+        readFile(ref),
+        action `bind` (_ => readFile(new)),
+        _differ$(f"Files '{ref}' and '{new}' differ"),
+        createDirectoriesAndWriteFile$(ref),
+        removeFile(new),
+    )
+
+
+def goldenVsString(name: TestName, ref: str, action: IO[bytes] | IO[str]) -> TestTree =
+    """
+    goldenVsString :: TestName -> FilePath -> IO ByteString -> TestTree
+    -- that the action gives what's in ref (as UTF-8, if it's a str)
+    """
+    askOption(SizeCutoff, cutoff => goldenTest(
+        name,
+        readFile(ref),
+        fmap(_encoded, action),
+        (golden, new) => _differ(
+            f"Test output was different from '{ref}'. It was:\n" + _shown(truncateLargeOutput(cutoff, new)),
+            golden,
+            new
+        ),
+        createDirectoriesAndWriteFile$(ref),
+    ))
+
+
+def goldenVsFileDiff(name: TestName, command: DiffCommand, ref: str, new: str, action: IO[T.Any]) -> TestTree =
+    """
+    goldenVsFileDiff :: TestName -> (FilePath -> FilePath -> [String]) -> FilePath -> FilePath -> IO () -> TestTree
+    -- goldenVsFile, with a command that compares the files. They're the
+    --  same if it succeeds, and otherwise its output is shown
+    """
+    askOption(SizeCutoff, cutoff => goldenTest2(
+        name,
+        ifM(doesFileExist(ref), pure(()), IO(() => _missing(ref))),
+        fmap(const(()), action),
+        (_golden, _new) => _run_diff(command(ref, new), cutoff),
+        _ => readFile(new) `bind` createDirectoriesAndWriteFile$(ref),
+        removeFile(new),
+    ))
+
+
+def _missing(path: str) -> T.Any:
+    raise FileNotFoundError(_errno.ENOENT, _os.strerror(_errno.ENOENT), path)
+
+
+def goldenVsStringDiff(name: TestName, command: DiffCommand, ref: str, action: IO[bytes] | IO[str]) -> TestTree =
+    """
+    goldenVsStringDiff :: TestName -> (FilePath -> FilePath -> [String]) -> FilePath -> IO ByteString -> TestTree
+    -- goldenVsString, with a command that compares the golden file with a
+    --  temporary one
+    """
+    askOption(SizeCutoff, cutoff => goldenTest(
+        name,
+        readFile(ref),
+        fmap(_encoded, action),
+        (_, new) => withSystemTempFile(takeBaseName(ref) + ".actual", (path, handle) => (
+            IO(() => _write(handle, new))
+            `bind` (_done => _run_diff(command(ref, path), cutoff))
+            |> fmap$(fmap$(
+                out => f"Test output was different from '{ref}'. Output of {list(command(ref, path))}:\n{out}"
+            ))
+        )),
+        createDirectoriesAndWriteFile$(ref),
+    ))
+
+
+def _write(handle: T.Any, contents: bytes) -> Unit:
+    handle.buffer.write(contents)
+    handle.flush()
+    return ()
+
+
+def _run_diff(command: str[], cutoff: SizeCutoff) -> IO[Maybe[str]] =
+    """A command's output, if it failed."""
+    readProcessStdout(setStdin(closed, proc(command[0], command[1:]))) |> fmap$(
+        (def ((code, out)) => _output(code, truncateLargeOutput(cutoff, out)))
+    ) if command else error("tasty-golden: empty diff command")
+
+
+case def _output:
+    type(code: ExitCode, out: bytes) -> Maybe[str]
+    case(ExitSuccess(), _) = Nothing()
+    case(_, out) = Just(_shown(out))
+
+
+def _encoded(text: bytes | str) -> bytes = text.encode() if text `isinstance` str else text
+
+
+def _shown(text: bytes) -> str = text.decode("utf-8", "replace")
+
+
+def truncateLargeOutput(cutoff: SizeCutoff, text: bytes) -> bytes =
+    """
+    truncateLargeOutput :: SizeCutoff -> ByteString -> ByteString
+    """
+    text if len(text) <= cutoff.getSizeCutoff else (
+        text[: cutoff.getSizeCutoff]
+        + b"<truncated>\nUse --accept or increase --size-cutoff to see full output."
+    )
+
+
+def writeBinaryFile(path: str, text: str) -> IO[Unit] =
+    """
+    writeBinaryFile :: FilePath -> String -> IO ()
+    -- without changing the ends of lines, on any system. Each character is
+    --  a byte (use Data.ByteString's writeFile for others)
+    """
+    writeFile(path, text.encode("latin-1"))
+
+
+def findByExtension(extensions: str$[], directory: str) -> IO[T.List[str]] =
+    """
+    findByExtension :: [FilePath] -> FilePath -> IO [FilePath]
+    -- the files in a directory, and those in it, whose names end in one of
+    --  these, as in [".txt", ".md"], in order
+    """
+    listDirectory(directory) `bind` (
+        names => concatMapM(name => _found(frozenset(extensions), f"{directory}/{name}"), sorted(names))
+    )
+
+
+def _found(extensions: frozenset[str], path: str) -> IO[T.List[str]] =
+    ifM(
+        doesDirectoryExist(path),
+        findByExtension(extensions, path),
+        pure([path] if takeExtension(path) in extensions else []),
+    )
+
+
+def createDirectoriesAndWriteFile(path: str, contents: bytes) -> IO[Unit] =
+    """
+    createDirectoriesAndWriteFile :: FilePath -> ByteString -> IO ()
+    """
+    createDirectoryIfMissing(True, takeDirectory(path)) `bind` (_ => writeFile(path, contents))
+
+
+__all__ = [
+    "goldenTest",
+    "goldenTest2",
+    "AcceptTests",
+    "Always",
+    "DeleteOutputFile",
+    "Never",
+    "NoCreateFile",
+    "OnPass",
+    "SizeCutoff",
+    "goldenVsFile",
+    "goldenVsString",
+    "goldenVsFileDiff",
+    "goldenVsStringDiff",
+    "truncateLargeOutput",
+    "writeBinaryFile",
+    "findByExtension",
+    "createDirectoriesAndWriteFile",
+    "DiffCommand",
+]

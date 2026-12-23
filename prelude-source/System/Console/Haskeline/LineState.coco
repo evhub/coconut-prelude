@@ -1,0 +1,552 @@
+"""
+System.Console.Haskeline.LineState: the states that a line can be in while
+it's edited, and functions that edit it.
+
+A line is made of graphemes: characters with the combining characters that
+follow them, which the cursor moves over as one. (A grapheme that's an
+escape sequence, which goes from "\\x1b" to "\\x02" in a prompt, takes up no
+room on the screen.)
+"""
+
+import re as _re
+import typing as T
+import unicodedata as _unicodedata
+from functools import partial
+
+from prelude.base.types import Maybe
+from prelude.Data.List import groupBy
+from prelude.Text.Megaparsec.Unicode import charLength
+
+type Grapheme = str
+type Graphemes = T.Tuple[str, ...]
+type Prefix = Graphemes
+type LineChars = (Graphemes; Graphemes)
+
+
+# Graphemes:
+
+
+def _is_combining(c: str) -> bool = _unicodedata.category(c) == "Mn"
+
+
+def _clusters(text: str) -> str$[] =
+    \map(str, groupBy((_, c) => _is_combining(c), text.lstrip("".join(filter(_is_combining, set(text))))))
+
+
+def stringToGraphemes(text: str) -> Graphemes =
+    """
+    stringToGraphemes :: String -> [Grapheme]
+    """
+    (
+        *_clusters(text),
+    ) if "\x1b" not in text else tuple(
+        cluster
+        for i, piece in enumerate(_re.split(r"(\x1b[^\x02]*)\x02", text.replace("\x01", "")))
+        for cluster in ([piece] if i % 2 else _clusters(piece))
+    )
+
+
+def graphemesToString(graphemes: str$[]) -> str =
+    """
+    graphemesToString :: [Grapheme] -> String
+    """
+    "".join(graphemes)
+
+
+def baseChar(grapheme: str) -> str =
+    """
+    baseChar :: Grapheme -> Char
+    """
+    grapheme[0]
+
+
+def mapBaseChars(func: str -> str, graphemes: str$[]) -> Graphemes =
+    """
+    mapBaseChars :: (Char -> Char) -> [Grapheme] -> [Grapheme]
+    """
+    tuple(func(x[0]) + x[1:] for x in graphemes)
+
+
+case def graphemeWidth:
+    """
+    graphemeWidth :: Grapheme -> Int
+    -- how many columns it takes up
+    """
+    type(grapheme: str) -> int
+    case("\x1b" + _) = 0
+    case(grapheme) = charLength(grapheme[0])
+
+
+# States:
+
+
+class LineState(T.Protocol):
+    """
+    class LineState s where
+        beforeCursor :: Prefix -> s -> [Grapheme]  -- what's to the left of the cursor, after a prefix (the prompt)
+        afterCursor :: s -> [Grapheme]             -- what's under and to the right of it
+    """
+    def beforeCursor(self, prefix: Prefix, /) -> Graphemes: ...
+
+    def afterCursor(self) -> Graphemes: ...
+
+
+def lineChars(prefix: Prefix, state: LineState) -> LineChars =
+    """
+    lineChars :: LineState s => Prefix -> s -> LineChars
+    """
+    (state.beforeCursor(prefix), state.afterCursor())
+
+
+data InsertMode(before: Graphemes = (), after: Graphemes = ()):
+    """
+    data InsertMode = IMode [Grapheme] [Grapheme] deriving (Show, Eq)
+    -- the cursor is between two graphemes (here, both parts of the line
+    --  are in order)
+    """
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = prefix + self.before
+
+    def afterCursor(self) -> Graphemes = self.after
+
+    def toResult(self) -> str = graphemesToString(self.before + self.after)
+
+    def save(self) -> InsertMode = self
+
+    def restore(self, saved: InsertMode) -> InsertMode = saved
+
+    def goLeft(self) -> InsertMode = InsertMode(self.before[:-1], self.before[-1:] + self.after)
+
+    def goRight(self) -> InsertMode = InsertMode(self.before + self.after[:1], self.after[1:])
+
+    def moveToStart(self) -> InsertMode = InsertMode((), self.before + self.after)
+
+    def moveToEnd(self) -> InsertMode = InsertMode(self.before + self.after, ())
+
+
+#: emptyIM :: InsertMode
+emptyIM = InsertMode()
+
+
+data CommandMode(before: Graphemes = (), after: Graphemes = ()):
+    """
+    data CommandMode = CMode [Grapheme] Grapheme [Grapheme] | CEmpty deriving Show
+    -- the cursor is on a grapheme, the first one in after, which is only
+    --  empty if the line is
+    """
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = prefix + self.before
+
+    def afterCursor(self) -> Graphemes = self.after
+
+    def toResult(self) -> str = graphemesToString(self.before + self.after)
+
+    def save(self) -> InsertMode = insertFromCommandMode(self)
+
+    def restore(self, saved: InsertMode) -> CommandMode = enterCommandModeRight(saved)
+
+    def goLeft(self) -> CommandMode = CommandMode(self.before[:-1], self.before[-1:] + self.after)
+
+    def goRight(self) -> CommandMode = (
+        CommandMode(self.before + self.after[:1], self.after[1:]) if len(self.after) > 1 else self
+    )
+
+    def moveToStart(self) -> CommandMode = CommandMode((), self.before + self.after)
+
+    def moveToEnd(self) -> CommandMode = enterCommandModeRight(self.save().moveToEnd())
+
+
+def listSave(state: T.Any) -> Graphemes =
+    """
+    listSave :: Save s => s -> [Grapheme]
+    """
+    state.save() |> im => im.before + im.after
+
+
+def listRestore(state: T.Any, line: Graphemes) -> T.Any =
+    """
+    listRestore :: Save s => [Grapheme] -> s
+    -- a line with the cursor at its end, in the same mode as state
+    """
+    state.restore(InsertMode(line))
+
+
+def goLeft[S](state: S) -> S =
+    """
+    goLeft :: Move s => s -> s
+    """
+    T.cast(T.Any, state).goLeft()
+
+
+def goRight[S](state: S) -> S =
+    """
+    goRight :: Move s => s -> s
+    """
+    T.cast(T.Any, state).goRight()
+
+
+def moveToStart[S](state: S) -> S =
+    """
+    moveToStart :: Move s => s -> s
+    """
+    T.cast(T.Any, state).moveToStart()
+
+
+def moveToEnd[S](state: S) -> S =
+    """
+    moveToEnd :: Move s => s -> s
+    """
+    T.cast(T.Any, state).moveToEnd()
+
+
+# Editing in InsertMode:
+
+
+def insertGraphemes(graphemes: Graphemes, im: InsertMode) -> InsertMode =
+    """
+    insertGraphemes :: [Grapheme] -> InsertMode -> InsertMode
+    """
+    InsertMode(im.before + graphemes, im.after)
+
+
+def insertString(text: str, im: InsertMode) -> InsertMode =
+    """
+    insertString :: String -> InsertMode -> InsertMode
+    """
+    insertGraphemes(stringToGraphemes(text), im)
+
+
+case def insertChar:
+    """
+    insertChar :: Char -> InsertMode -> InsertMode
+    -- (a combining character goes on the grapheme before it)
+    """
+    type(c: str, im: InsertMode) -> InsertMode
+    case(c, InsertMode((*xs, x), ys) if _is_combining(c)) = InsertMode((*xs, x + c), ys)
+    case(c, im if _is_combining(c)) = im
+    case(c, InsertMode(xs, ys)) = InsertMode((*xs, c), ys)
+
+
+case def replaceCharIM:
+    """
+    replaceCharIM :: Char -> InsertMode -> InsertMode
+    """
+    type(c: str, im: InsertMode) -> InsertMode
+    case(c, InsertMode((), (y, *ys)) if _is_combining(c)) = InsertMode((), (y + c, *ys))
+    case(c, im if _is_combining(c)) = insertChar(c, im)
+    case(c, InsertMode(xs, ys)) = InsertMode((*xs, c), ys[1:])
+
+
+def deleteNext(im: InsertMode) -> InsertMode =
+    """
+    deleteNext :: InsertMode -> InsertMode
+    """
+    InsertMode(im.before, im.after[1:])
+
+
+def deletePrev(im: InsertMode) -> InsertMode =
+    """
+    deletePrev :: InsertMode -> InsertMode
+    """
+    InsertMode(im.before[:-1], im.after)
+
+
+def skipRight(pred: str -> bool, im: InsertMode) -> InsertMode =
+    """
+    skipRight :: (Char -> Bool) -> InsertMode -> InsertMode
+    """
+    skipRight(pred, im.goRight()) if im.after and pred(baseChar(im.after[0])) else im
+
+
+def skipLeft(pred: str -> bool, im: InsertMode) -> InsertMode =
+    """
+    skipLeft :: (Char -> Bool) -> InsertMode -> InsertMode
+    """
+    skipLeft(pred, im.goLeft()) if im.before and pred(baseChar(im.before[-1])) else im
+
+
+case def transposeChars:
+    """
+    transposeChars :: InsertMode -> InsertMode
+    """
+    type(im: InsertMode) -> InsertMode
+    case(InsertMode((*xs, x), (y, *ys))) = InsertMode((*xs, y, x), tuple(ys))
+    case(InsertMode((*xs, x, y), ())) = InsertMode((*xs, y, x), ())
+    case(im) = im
+
+
+def goRightUntil(pred: InsertMode -> bool, im: InsertMode) -> InsertMode:
+    """
+    goRightUntil :: (InsertMode -> Bool) -> InsertMode -> InsertMode
+    -- (which moves at least once)
+    """
+    moved = im.goRight()
+    return moved if not moved.after or pred(moved) else goRightUntil(pred, moved)
+
+
+def goLeftUntil(pred: InsertMode -> bool, im: InsertMode) -> InsertMode:
+    """
+    goLeftUntil :: (InsertMode -> Bool) -> InsertMode -> InsertMode
+    """
+    moved = im.goLeft()
+    return moved if not moved.before or pred(moved) else goLeftUntil(pred, moved)
+
+
+case def atStart:
+    """
+    atStart :: (Char -> Bool) -> InsertMode -> Bool
+    -- is the cursor at the start of a run of characters that satisfy pred?
+    """
+    type(pred: str -> bool, im: InsertMode) -> bool
+    case(pred, InsertMode((*_, x), (y, *_))) = not pred(baseChar(x)) and pred(baseChar(y))
+    case(_, _) = False
+
+
+case def atEnd:
+    """
+    atEnd :: (Char -> Bool) -> InsertMode -> Bool
+    -- is it on the last character of one?
+    """
+    type(pred: str -> bool, im: InsertMode) -> bool
+    case(pred, InsertMode(_, (x, y, *_))) = pred(baseChar(x)) and not pred(baseChar(y))
+    case(_, _) = False
+
+
+def overChar(pred: str -> bool, im: InsertMode) -> bool =
+    """
+    overChar :: (Char -> Bool) -> InsertMode -> Bool
+    """
+    any(pred(baseChar(x)) for x in im.after[:1])
+
+
+def beforeChar(pred: str -> bool, im: InsertMode) -> bool =
+    """
+    beforeChar :: (Char -> Bool) -> InsertMode -> Bool
+    """
+    any(pred(baseChar(x)) for x in im.after[1:2])
+
+
+def afterChar(pred: str -> bool, im: InsertMode) -> bool =
+    """
+    afterChar :: (Char -> Bool) -> InsertMode -> Bool
+    """
+    any(pred(baseChar(x)) for x in im.before[-1:])
+
+
+# Editing in CommandMode:
+
+
+def enterCommandModeRight(im: InsertMode) -> CommandMode =
+    """
+    enterCommandModeRight :: InsertMode -> CommandMode
+    -- on the grapheme that's after the cursor, if there's one
+    """
+    CommandMode(im.before, im.after) if im.after else CommandMode(im.before[:-1], im.before[-1:])
+
+
+def enterCommandMode(im: InsertMode) -> CommandMode =
+    """
+    enterCommandMode :: InsertMode -> CommandMode
+    -- on the grapheme that's before the cursor, if there's one
+    """
+    CommandMode(im.before[:-1], im.before[-1:] + im.after)
+
+
+def insertFromCommandMode(cm: CommandMode) -> InsertMode =
+    """
+    insertFromCommandMode :: CommandMode -> InsertMode
+    """
+    InsertMode(cm.before, cm.after)
+
+
+def appendFromCommandMode(cm: CommandMode) -> InsertMode =
+    """
+    appendFromCommandMode :: CommandMode -> InsertMode
+    """
+    InsertMode(cm.before, cm.after).goRight()
+
+
+def withCommandMode(func: InsertMode -> InsertMode, cm: CommandMode) -> CommandMode =
+    """
+    withCommandMode :: (InsertMode -> InsertMode) -> CommandMode -> CommandMode
+    """
+    (
+        cm
+        |> insertFromCommandMode
+        |> func
+        |> enterCommandModeRight
+    )
+
+
+def deleteChar(cm: CommandMode) -> CommandMode =
+    """
+    deleteChar :: CommandMode -> CommandMode
+    """
+    withCommandMode(deleteNext, cm)
+
+
+case def replaceChar:
+    """
+    replaceChar :: Char -> CommandMode -> CommandMode
+    """
+    type(c: str, cm: CommandMode) -> CommandMode
+    case(c, CommandMode(xs, (x, *ys))) = CommandMode(xs, (x + c if _is_combining(c) else c, *ys))
+    case(_, cm) = cm
+
+
+def pasteGraphemesBefore(graphemes: Graphemes, cm: CommandMode) -> CommandMode =
+    """
+    pasteGraphemesBefore :: [Grapheme] -> CommandMode -> CommandMode
+    """
+    enterCommandMode(insertGraphemes(graphemes, insertFromCommandMode(cm))) if graphemes else cm
+
+
+def pasteGraphemesAfter(graphemes: Graphemes, cm: CommandMode) -> CommandMode =
+    """
+    pasteGraphemesAfter :: [Grapheme] -> CommandMode -> CommandMode
+    """
+    enterCommandMode(insertGraphemes(graphemes, appendFromCommandMode(cm))) if graphemes else cm
+
+
+# Commands with a count, such as vi's 3x:
+
+
+data ArgMode[S](arg: int, argState: S):
+    """
+    data ArgMode s = ArgMode {arg :: Int, argState :: s}
+    """
+
+    def beforeCursor(self, prefix: Prefix) -> Graphemes =
+        T.cast(LineState, self.argState).beforeCursor(tuple(f"(arg: {self.arg}) "))
+
+    def afterCursor(self) -> Graphemes = T.cast(LineState, self.argState).afterCursor()
+
+    def save(self) -> InsertMode = T.cast(T.Any, self.argState).save()
+
+
+def startArg[S](arg: int, state: S) -> ArgMode[S] =
+    """
+    startArg :: Int -> s -> ArgMode s
+    """
+    ArgMode(arg, state)
+
+
+def addNum[S](digit: int, state: ArgMode[S]) -> ArgMode[S] =
+    """
+    addNum :: Int -> ArgMode s -> ArgMode s
+    -- (which stops at four digits)
+    """
+    state if state.arg >= 1000 else ArgMode(state.arg * 10 + digit, state.argState)
+
+
+def _repeated[S](n: int, func: S -> S, state: S) -> S = func(state) if n <= 1 else _repeated(n - 1, func, func(state))
+
+
+def applyArg[S](func: S -> S, state: ArgMode[S]) -> S =
+    """
+    applyArg :: (s -> s) -> ArgMode s -> s
+    """
+    _repeated(state.arg, func, state.argState)
+
+
+def applyCmdArg(func: InsertMode -> InsertMode, state: ArgMode[CommandMode]) -> CommandMode =
+    """
+    applyCmdArg :: (InsertMode -> InsertMode) -> ArgMode CommandMode -> CommandMode
+    """
+    withCommandMode(partial(_repeated, state.arg, func), state.argState)
+
+
+# Other things that are shown in place of the line:
+
+
+data Message(messageText: str):
+    """
+    newtype Message = Message {messageText :: String}
+    """
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = stringToGraphemes(self.messageText)
+
+    def afterCursor(self) -> Graphemes = ()
+
+
+data Password(passwordState: str, passwordChar: Maybe[str]):
+    """
+    data Password = Password {passwordState :: [Char], passwordChar :: Maybe Char}
+    -- (here, what's been typed is in order)
+    """
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = prefix + tuple(
+        mask for mask in self.passwordChar.__toList__() for _ in self.passwordState
+    )
+
+    def afterCursor(self) -> Graphemes = ()
+
+    def toResult(self) -> str = self.passwordState
+
+
+def addPasswordChar(c: str, password: Password) -> Password =
+    """
+    addPasswordChar :: Char -> Password -> Password
+    """
+    Password(password.passwordState + c, password.passwordChar)
+
+
+def deletePasswordChar(password: Password) -> Password =
+    """
+    deletePasswordChar :: Password -> Password
+    """
+    Password(password.passwordState[:-1], password.passwordChar)
+
+
+__all__ = [
+    "stringToGraphemes",
+    "graphemesToString",
+    "baseChar",
+    "mapBaseChars",
+    "graphemeWidth",
+    "LineState",
+    "lineChars",
+    "InsertMode",
+    "emptyIM",
+    "CommandMode",
+    "listSave",
+    "listRestore",
+    "goLeft",
+    "goRight",
+    "moveToStart",
+    "moveToEnd",
+    "insertGraphemes",
+    "insertString",
+    "insertChar",
+    "replaceCharIM",
+    "deleteNext",
+    "deletePrev",
+    "skipRight",
+    "skipLeft",
+    "transposeChars",
+    "goRightUntil",
+    "goLeftUntil",
+    "atStart",
+    "atEnd",
+    "overChar",
+    "beforeChar",
+    "afterChar",
+    "enterCommandModeRight",
+    "enterCommandMode",
+    "insertFromCommandMode",
+    "appendFromCommandMode",
+    "withCommandMode",
+    "deleteChar",
+    "replaceChar",
+    "pasteGraphemesBefore",
+    "pasteGraphemesAfter",
+    "ArgMode",
+    "startArg",
+    "addNum",
+    "applyArg",
+    "applyCmdArg",
+    "Message",
+    "Password",
+    "addPasswordChar",
+    "deletePasswordChar",
+    "Grapheme",
+    "Graphemes",
+    "Prefix",
+    "LineChars",
+]

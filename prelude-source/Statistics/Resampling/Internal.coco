@@ -16,7 +16,7 @@ from prelude.Control.Monad import replicateM
 from prelude.Data.Vector import Vector
 from prelude.Numeric.Sum import add, kbn, KBNSum
 from prelude.Statistics.Sample import mean, stdDev, variance, varianceUnbiased
-from prelude.System.Random.MWC import Gen, initialize, uniformVector
+from prelude.System.Random.MWC import Gen, _int_in, initialize, uniformVector
 from prelude.System.Random.Stateful import uniformListRM
 from prelude.Data.Word import Word32
 
@@ -65,7 +65,15 @@ def resampleVector[A](gen: T.Any, xs: A[]) -> T.Any =
     resampleVector :: (PrimMonad m, Vector v a) => Gen (PrimState m) -> v a -> m (v a)
     -- as many as there are, each of which is any of them
     """
-    uniformListRM(len(xs), (0, len(xs) - 1), gen) |> fmap$(def (ks: int[]) -> Vector[A] => tuple(xs[k] for k in ks))
+    _indices(gen, len(xs)) |> fmap$(def (ks: int[]) -> Vector[A] => tuple(xs[k] for k in ks))
+
+
+case def _indices:
+    """n numbers below n."""
+    type(gen: T.Any, n: int) -> T.Any
+    # (this is the same as below, but several times faster)
+    case(gen `isinstance` Gen, n) = IO(() => [_int_in(gen, 0, n, 32) for _ in range(n)])
+    case(gen, n) = uniformListRM(n, (0, n - 1), gen)
 
 
 def _estimates(gen: T.Any, ests: Estimator[], n: int, xs: float[]) -> T.Any =

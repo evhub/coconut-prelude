@@ -1,0 +1,155 @@
+"""
+Criterion.Main: programs that measure how long things take (the criterion
+package).
+
+    def fib(n: int) -> int = n if n < 2 else fib(n - 1) + fib(n - 2)
+
+    main = defaultMain([
+        bgroup("fib", [bench(str(n), whnf(fib, n)) for n in (1, 5, 9, 11)]),
+    ])
+
+prints something like
+
+    benchmarking fib/1
+    time                 61.36 ns   (61.02 ns .. 61.85 ns)
+                         1.000 R²   (0.999 R² .. 1.000 R²)
+    mean                 61.23 ns   (61.09 ns .. 61.45 ns)
+    std dev              584.1 ps   (386.4 ps .. 893.0 ps)
+
+for each. The time comes from a linear regression over more and more
+iterations, which leaves out what looking at the clock costs, and the ranges
+are 95% confidence intervals, from resampling the measurements. An R² much
+below 0.99 means that something else was going on.
+
+--output report.html also draws all of it on a page, --json and --csv save the
+results, and names (or --match glob "fib/*") choose which benchmarks to run;
+--help has the rest. Test.Tasty.Bench is for benchmarks among a program's
+tests.
+"""
+
+import typing as T
+from sys import stderr as _stderr  # NOQA (so that tests can replace it)
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Monad import mapM, when
+from prelude.Criterion.Internal import runAndAnalyse, runFixedIters
+from prelude.Criterion.IO.Printf import printError, writeCsv
+from prelude.Criterion.Main.Options import (
+    Glob, IPattern, List, MatchType, Mode, Pattern, Prefix, Run, RunIters, Version, defaultConfig, describe,
+    versionInfo,
+)
+from prelude.Criterion.Monad import withConfig
+from prelude.Criterion.Types import (
+    Benchmark, Benchmarkable, Config, bench, benchNames, bgroup, env, envWithCleanup, nf, nfAppIO, nfIO, perBatchEnv,
+    perBatchEnvWithCleanup, perRunEnv, perRunEnvWithCleanup, toBenchmarkable, whnf, whnfAppIO, whnfIO,
+)  # NOQA (re-exported)
+from prelude.Options.Applicative import execParser
+from prelude.System.Environment import getProgName
+from prelude.System.Exit import ExitFailure, exitWith
+from prelude.System.FilePath.Glob import compDefault, \match, tryCompileWith
+
+
+case def makeMatcher:
+    """
+    makeMatcher :: MatchType -> [String] -> Either String (String -> Bool)
+    -- whether a benchmark's name is one of those asked for (all of them, if
+    --  there aren't any)
+    """
+    type(matchType: MatchType, names: str[]) -> Either[str, str -> bool]
+    case(_, []) = Right(const(True))
+    case(Prefix(), names) = Right(name => name.startswith(tuple(names)))
+    case(Pattern(), names) = Right(name => any(part in name for part in names))
+    case(IPattern(), names) = Right(name => any(part.lower() in name.lower() for part in names))
+    case(Glob(), names) = \fmap(
+        patterns => name => any(\match(p, name) for p in patterns),
+        mapM(tryCompileWith$(compDefault._replace(errorRecovery=False)), names),
+    )
+
+
+@do
+async def _select(matchType: MatchType, names: str[], benchmark: Benchmark) -> IO[str -> bool]:
+    match makeMatcher(matchType, names):
+        case Left(err):
+            return _parse_error(err)
+        case Right(is_wanted):
+            await when(
+                bool(names) and not any(map(is_wanted, benchNames(benchmark))),
+                _parse_error("none of the specified names matches a benchmark"),
+            )
+            return pure(is_wanted)
+
+
+@do
+async def _parse_error(message: str) -> IO[T.Any]:
+    await printError("Error: %s\n", message)
+    name = await getProgName
+    await printError("Run \"%s --help\" for usage information\n", name)
+    return exitWith(ExitFailure(64))
+
+
+case def runMode:
+    """
+    runMode :: Mode -> [Benchmark] -> IO ()
+    """
+    type(mode: Mode, benchmarks: Benchmark$[]) -> IO[Unit]
+    case(List(), benchmarks) = mapM_(putStrLn, sorted(name for b in benchmarks for name in benchNames(b)))
+    case(Version(), _) = putStrLn(versionInfo)
+    case(RunIters(config, iters, matchType, names), benchmarks) =
+        _select(matchType, names, group) `bind` (
+            select => withConfig(config, runFixedIters(iters, select, group))
+        ) where:
+            group = bgroup("", benchmarks)
+    case(Run(config, matchType, names), benchmarks) =
+        _select(matchType, names, group) `bind` (select => withConfig(config, (
+            writeCsv(("Name", "Mean", "MeanLB", "MeanUB", "Stddev", "StddevLB", "StddevUB"))
+            `bind` (_ => runAndAnalyse(select, group))
+        ))) where:
+            group = bgroup("", benchmarks)
+
+
+def defaultMainWith(config: Config, benchmarks: Benchmark$[]) -> IO[Unit] =
+    """
+    defaultMainWith :: Config -> [Benchmark] -> IO ()
+    -- with other defaults: defaultConfig._replace(timeLimit=1)
+    """
+    execParser(describe(config)) `bind` (mode => runMode(mode, tuple(benchmarks)))
+
+
+def defaultMain(benchmarks: Benchmark$[]) -> IO[Unit] =
+    """
+    defaultMain :: [Benchmark] -> IO ()
+    -- does what the program's arguments ask for
+    """
+    defaultMainWith(defaultConfig, benchmarks)
+
+
+__all__ = [
+    "Benchmark",
+    "Benchmarkable",
+    "Config",
+    "bench",
+    "benchNames",
+    "bgroup",
+    "env",
+    "envWithCleanup",
+    "nf",
+    "nfAppIO",
+    "nfIO",
+    "perBatchEnv",
+    "perBatchEnvWithCleanup",
+    "perRunEnv",
+    "perRunEnvWithCleanup",
+    "toBenchmarkable",
+    "whnf",
+    "whnfAppIO",
+    "whnfIO",
+    "defaultConfig",
+    "makeMatcher",
+    "runMode",
+    "defaultMainWith",
+    "defaultMain",
+]

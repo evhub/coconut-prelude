@@ -1,0 +1,65 @@
+"""
+Text.HTML.TagSoup.Entity (from the tagsoup package): the characters that entities, like &amp;,
+stand for.
+"""
+
+import html.entities as _entities
+import re as _re
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+#: htmlEntities :: [(String, String)] (as a mapping here)
+#: -- with a ; at the end of those that need it, and both with and without it for the others
+htmlEntities: T.Mapping[str, str] = _entities.html5
+
+#: xmlEntities :: [(String, String)] (as a mapping here)
+xmlEntities: T.Mapping[str, str] = {"quot": '"', "amp": "&", "lt": "<", "gt": ">"}
+
+_escapes = str.maketrans({char: f"&{name};" for name, char in {**xmlEntities, "#39": "'"}.items()})
+
+
+def escapeXML(text: str) -> str =
+    """
+    escapeXML :: String -> String
+    -- escapeXML("a & b") == "a &amp; b"
+    """
+    text.translate(_escapes)
+
+
+def lookupNamedEntity(name: str) -> Maybe[str] =
+    """
+    lookupNamedEntity :: String -> Maybe String
+    -- lookupNamedEntity("amp") == Just("&")
+    """
+    Just(htmlEntities[name]) if name in htmlEntities else nothing
+
+
+def lookupNumericEntity(number: str) -> Maybe[str]:
+    """
+    lookupNumericEntity :: String -> Maybe String
+    -- lookupNumericEntity("65") == lookupNumericEntity("x41") == Just("A")
+    """
+    if _re.fullmatch(r"[xX][0-9a-fA-F]+|[0-9]+", number) is None:
+        return nothing
+    code = int(number[1:], 16) if number[0] in "xX" else int(number)
+    return Just(chr(code)) if code < 0x110000 else nothing
+
+
+def lookupEntity(name: str) -> Maybe[str] =
+    """
+    lookupEntity :: String -> Maybe String
+    -- an entity by its name, or its number after a #
+    """
+    lookupNumericEntity(name[1:]) if name.startswith("#") else lookupNamedEntity(name)
+
+
+__all__ = [
+    "htmlEntities",
+    "xmlEntities",
+    "escapeXML",
+    "lookupNamedEntity",
+    "lookupNumericEntity",
+    "lookupEntity",
+]

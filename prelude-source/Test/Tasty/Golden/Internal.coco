@@ -1,0 +1,175 @@
+"""Test.Tasty.Golden.Internal (from the tasty-golden package): tests that compare with a file, and their options."""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Left, Maybe, Just, Nothing, Right
+from prelude.Control.Exception import displayException, throwIO, try_
+from prelude.Control.Monad import when
+from prelude.Data.Maybe import listToMaybe
+from prelude.Options.Applicative import Parser, idm, metavar
+from prelude.Test.Tasty.Options import (
+    IsOption, Option, OptionSet, lookupOption, mkFlagCLParser, mkOptionCLParser, safeRead, safeReadBool,
+)
+from prelude.Test.Tasty.Providers import IsTest, Progress, Result, testFailed, testPassed
+from prelude.util import deriving
+
+
+data AcceptTests(accepted: bool) from IsOption:
+    """
+    newtype AcceptTests = AcceptTests Bool
+    -- whether to write what the tests give to their files
+    """
+    __optionName__ = "accept"
+    __optionHelp__ = "Accept current results of golden tests"
+
+    @staticmethod
+    def __defaultValue__() -> AcceptTests = AcceptTests(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[AcceptTests] = safeReadBool(text) |> fmap$(AcceptTests)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser[T.Any] = mkFlagCLParser(idm, AcceptTests(True))
+
+
+data NoCreateFile(forbidden: bool) from IsOption:
+    """
+    newtype NoCreateFile = NoCreateFile Bool
+    -- whether it's an error for a golden file not to exist, rather than a reason to make it
+    """
+    __optionName__ = "no-create"
+    __optionHelp__ = "Error when golden file does not exist"
+
+    @staticmethod
+    def __defaultValue__() -> NoCreateFile = NoCreateFile(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[NoCreateFile] = safeReadBool(text) |> fmap$(NoCreateFile)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser[T.Any] = mkFlagCLParser(idm, NoCreateFile(True))
+
+
+data SizeCutoff(getSizeCutoff: int) from IsOption:
+    """
+    newtype SizeCutoff = SizeCutoff {getSizeCutoff :: Int64}
+    -- how many bytes of a test's output to show, 1000 unless it's set
+    """
+    __optionName__ = "size-cutoff"
+    __optionHelp__ = "hide golden test output if it's larger than n bytes"
+
+    @staticmethod
+    def __defaultValue__() -> SizeCutoff = SizeCutoff(1000)
+
+    @staticmethod
+    def __showDefaultValue__(x: SizeCutoff) -> Maybe[str] = Just(str(x.getSizeCutoff))
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[SizeCutoff] = safeRead(int, text.replace("_", "")) |> fmap$(SizeCutoff)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser[T.Any] = mkOptionCLParser(cls, metavar("n"))
+
+
+union DeleteOutputFile from IsOption:
+    """
+    data DeleteOutputFile = Never | OnPass | Always
+    -- when to delete the output file of a test that has one
+    """
+    data Never()
+    data OnPass()
+    data Always()
+
+    with:
+        __optionName__ = "delete-output"
+        __optionHelp__ = "If there is a golden file, when to delete output files"
+
+        @staticmethod
+        def __defaultValue__() -> DeleteOutputFile = Never()
+
+        @staticmethod
+        def __showDefaultValue__(x: DeleteOutputFile) -> Maybe[str] = Just(type(x).__name__.lower())
+
+        @staticmethod
+        def __parseValue__(text: str) -> Maybe[DeleteOutputFile] =
+            listToMaybe(made() for made in (Never, OnPass, Always) if made.__name__.lower() == text.lower())
+
+        @classmethod
+        def __optionCLParser__(cls) -> Parser[T.Any] = mkOptionCLParser(
+            DeleteOutputFile, metavar("never|onpass|always")
+        )
+
+
+deriving("Ord")(DeleteOutputFile)
+
+
+data Golden[A](
+    golden: IO[A],
+    tested: IO[A],
+    compared: (A, A) -> IO[Maybe[str]],
+    update: A -> IO[T.Any],
+    delete: IO[T.Any],
+) from IsTest:
+    """
+    data Golden = forall a. Golden (IO a) (IO a) (a -> a -> IO (Maybe String)) (a -> IO ()) (IO ())
+    -- how to get the right value and the one to test, what's wrong if they
+    --  differ, how to make the second one the right one, and how to delete
+    --  the output that it came from
+    """
+    __testOptions__ = (Option(AcceptTests), Option(NoCreateFile), Option(SizeCutoff), Option(DeleteOutputFile))
+
+    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[Result] = runGolden(self, options)
+
+
+@do
+async def runGolden[A](test: Golden[A], options: OptionSet) -> IO[Result]:
+    """
+    runGolden :: Golden -> OptionSet -> IO Result
+    """
+    delete: DeleteOutputFile = lookupOption(DeleteOutputFile, options)
+
+    def deleted_if(passed: bool, result: Result) -> IO[Result] =
+        when(delete == Always() or (passed and delete == OnPass()), test.delete) |> fmap$(const(result))
+
+    def updated(new: A, message: str) -> IO[Result] =
+        test.update(new) `bind` (_ => deleted_if(True, testPassed(message)))
+
+    match await try_(test.tested):
+        case Left(err):
+            return pure(testFailed(displayException(err)))
+        case Right(new):
+            match await try_(test.golden):
+                case Left(FileNotFoundError()) if lookupOption(NoCreateFile, options).forbidden:
+                    return pure(testFailed("Golden file does not exist; --no-create flag specified"))
+                case Left(FileNotFoundError()):
+                    return updated(new, "Golden file did not exist; created")
+                case Left(problem) if problem `isinstance` OSError:
+                    return throwIO(problem)
+                case Left(other):
+                    return updated(
+                        new, "Accepted the new version. Was failing with exception:\n" + displayException(other)
+                    )
+                case Right(golden):
+                    match await test.compared(golden, new):
+                        case Nothing():
+                            return deleted_if(True, testPassed(""))
+                        case Just(_) if lookupOption(AcceptTests, options).accepted:
+                            return updated(new, "Accepted the new version")
+                        case Just(reason):
+                            return deleted_if(False, testFailed(reason))
+
+
+__all__ = [
+    "Golden",
+    "AcceptTests",
+    "NoCreateFile",
+    "SizeCutoff",
+    "DeleteOutputFile",
+    "runGolden",
+    "Never",
+    "OnPass",
+    "Always",
+]

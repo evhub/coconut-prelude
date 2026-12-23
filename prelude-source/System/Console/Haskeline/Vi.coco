@@ -1,0 +1,642 @@
+"""System.Console.Haskeline.Vi: the keys that vi users expect (with the preference editMode: Vi)."""
+
+import typing as T
+from functools import partial
+
+from prelude.base.operators import operator >=>  # NOQA (used)
+from prelude.base.types import Maybe, Just, Nothing, maybe
+from prelude.System.Console.Haskeline.Command import (
+    CmdM,
+    GenericKill,
+    KeyMap,
+    KillHelper,
+    Result,
+    RingBell,
+    SearchMode,
+    SimpleMove,
+    applyArgHelper,
+    change,
+    changeFromChar,
+    choiceCmd,
+    clearScreenCmd,
+    commandRedo,
+    commandUndo,
+    completionCmd,
+    doAfter,
+    doBefore,
+    effect,
+    finish,
+    gets,
+    historyBack,
+    historyForward,
+    keyChoiceCmd,
+    keyCommand,
+    keyMap,
+    killAll,
+    killFromHelper,
+    modify,
+    pasteCommand,
+    push,
+    saveForUndo,
+    searchForPrefix,
+    searchHistories,
+    searchHistory,
+    setState,
+    try_,
+    useChar,
+    withoutConsuming,
+)
+from prelude.System.Console.Haskeline.Key import (
+    Backspace,
+    Delete,
+    DownKey,
+    End,
+    Home,
+    Key,
+    KillLine,
+    LeftKey,
+    RightKey,
+    SearchForward,
+    SearchReverse,
+    UpKey,
+    ctrlChar,
+    simpleChar,
+    simpleKey,
+)
+from prelude.System.Console.Haskeline.LineState import (
+    ArgMode,
+    CommandMode,
+    Graphemes,
+    InsertMode,
+    Prefix,
+    addNum,
+    afterChar,
+    appendFromCommandMode,
+    applyArg,
+    applyCmdArg,
+    atEnd,
+    atStart,
+    baseChar,
+    beforeChar,
+    deleteChar,
+    deleteNext,
+    deletePrev,
+    emptyIM,
+    enterCommandMode,
+    enterCommandModeRight,
+    goLeft,
+    goLeftUntil,
+    goRight,
+    goRightUntil,
+    insertChar,
+    insertFromCommandMode,
+    insertString,
+    mapBaseChars,
+    moveToEnd,
+    moveToStart,
+    overChar,
+    pasteGraphemesAfter,
+    pasteGraphemesBefore,
+    replaceChar,
+    replaceCharIM,
+    skipRight,
+    startArg,
+    withCommandMode,
+)
+
+type EitherMode = CommandMode | InsertMode
+type Counted = ArgMode[CommandMode]
+
+
+def _nothing_yet(state: Counted) -> CmdM[EitherMode] = Result(state.argState)
+
+
+data InlineSearch(char: str, till: bool, forward: bool):
+    """What f, F, t, or T looked for: a character, or the place next to it."""
+
+
+data ViState(
+    lastCommand: Counted -> CmdM[EitherMode] = _nothing_yet,
+    lastSearch: Graphemes = (),
+    lastInlineSearch: Maybe[InlineSearch] = Nothing(),
+):
+    """
+    data ViState m
+    -- what ., n, and ; repeat
+    """
+
+
+#: emptyViState :: Monad m => ViState m
+emptyViState = ViState()
+
+
+def _remember(**fields: T.Any) -> CmdM[None] =
+    modify(editor => editor._replace(vi=editor.vi._replace(**fields)))
+
+
+def _stored[S <: EitherMode](command: Counted -> CmdM[S]) -> (Counted -> CmdM[S]) =
+    """command, which . then repeats."""
+    state => _remember(lastCommand=command).__bind__(_ => command(state))
+
+
+def _no_arg[S](state: S) -> CmdM[ArgMode[S]] = Result(startArg(1, state))
+
+
+# Movements:
+
+
+def _is_big_word(c: str) -> bool = not c.isspace()
+
+
+def _is_word(c: str) -> bool = c.isalnum() or c == "_"
+
+
+def _is_other(c: str) -> bool = not c.isspace() and not _is_word(c)
+
+
+def _isnt_big_word(c: str) -> bool = c.isspace()
+
+
+def _isnt_word(c: str) -> bool = not _is_word(c)
+
+
+def _isnt_other(c: str) -> bool = not _is_other(c)
+
+
+def _either(edge: (str -> bool, InsertMode) -> bool, first: str -> bool, second: str -> bool) -> (InsertMode -> bool) =
+    im => edge(first, im) or edge(second, im)
+
+
+goToWordDelEnd = goRightUntil$(_either(atStart, _isnt_word, _isnt_other))
+goToBigWordDelEnd = goRightUntil$(atStart$(_isnt_big_word))
+wordErase = SimpleMove(goLeftUntil$(atStart$(_is_big_word)))
+
+_closing = {"(": ")", "[": "]", "{": "}"}
+_opening = {closing: opening for opening, closing in _closing.items()}
+
+
+def _distance(brace: str, other: str, graphemes: Graphemes) -> Maybe[int]:
+    """How many graphemes there are up to, and including, the brace that matches one."""
+    depths = scan((+), ((baseChar(x) == brace) - (baseChar(x) == other) for x in graphemes), 1)
+    return next((Just(i) for i, depth in enumerate(depths) if not depth), Nothing())
+
+
+def _matching_brace(im: InsertMode) -> Maybe[int]:
+    """Where the brace is that matches the one that the cursor is on."""
+    brace, n = "".join(map(baseChar, im.after[:1])), len(im.before)
+    if brace in _closing:
+        return _distance(brace, _closing[brace], im.after[1:]).__fmap__(n+.)
+    if brace in _opening:
+        return _distance(brace, _opening[brace], im.before[::-1]).__fmap__(n-.)
+    return Nothing()
+
+
+def findMatchingBrace(im: InsertMode) -> InsertMode =
+    """
+    findMatchingBrace :: InsertMode -> InsertMode
+    -- if the cursor is on a brace, move it to the one that matches
+    """
+    maybe(im, i => InsertMode(line[:i], line[i:]), _matching_brace(im)) where:
+        line = im.before + im.after
+
+
+def _cut(line: Graphemes, start: int, end: int) -> (Graphemes; InsertMode) =
+    (line[start:end], InsertMode(line[:start], line[end:]))
+
+
+def deleteMatchingBrace(im: InsertMode) -> (Graphemes; InsertMode) =
+    """
+    deleteMatchingBrace :: InsertMode -> ([Grapheme], InsertMode)
+    -- both of them, and what's between them
+    """
+    maybe(
+        ((), im),
+        i => _cut(im.before + im.after, min(i, len(im.before)), max(i, len(im.before)) + 1),
+        _matching_brace(im),
+    )
+
+
+movements: T.Dict[Key, InsertMode -> InsertMode] = {
+    simpleChar("h"): goLeft,
+    simpleChar("l"): goRight,
+    simpleChar(" "): goRight,
+    simpleKey(LeftKey()): goLeft,
+    simpleKey(RightKey()): goRight,
+    simpleChar("0"): moveToStart,
+    simpleChar("$"): moveToEnd,
+    simpleChar("^"): (def (im: InsertMode) => skipRight(.isspace(), moveToStart(im))),
+    simpleChar("%"): findMatchingBrace,
+    simpleChar("w"): goRightUntil$(_either(atStart, _is_word, _is_other)),
+    simpleChar("W"): goRightUntil$(atStart$(_is_big_word)),
+    simpleChar("b"): goLeftUntil$(_either(atStart, _is_word, _is_other)),
+    simpleChar("B"): goLeftUntil$(atStart$(_is_big_word)),
+    simpleChar("e"): goRightUntil$(_either(atEnd, _is_word, _is_other)),
+    simpleChar("E"): goRightUntil$(atEnd$(_is_big_word)),
+}
+
+pureMovements: KeyMap[Counted -> CmdM[CommandMode]] = keyMap({
+    key: change(applyCmdArg$(move)) for key, move in movements.items()
+})
+
+
+# Searching the line:
+
+
+def _is_char(c: str) -> (str -> bool) = x => x == c
+
+
+case def _to_char:
+    """The movement to where a search ends."""
+    type(search: InlineSearch) -> (InsertMode -> InsertMode)
+    case(InlineSearch(c, False, True)) = goRightUntil$(overChar$(_is_char(c)))
+    case(InlineSearch(c, False, False)) = goLeftUntil$(overChar$(_is_char(c)))
+    case(InlineSearch(c, True, True)) = goRightUntil$(beforeChar$(_is_char(c)))
+    case(InlineSearch(c, True, False)) = goLeftUntil$(afterChar$(_is_char(c)))
+
+
+case def _past_char:
+    """The movement to the end of what a search is for deleting."""
+    type(search: InlineSearch) -> (InsertMode -> InsertMode)
+    case(InlineSearch(c, False, True)) = goRightUntil$(afterChar$(_is_char(c)))
+    case(InlineSearch(c, True, True)) = goRightUntil$(overChar$(_is_char(c)))
+    case(search) = _to_char(search)
+
+
+def _flipped(search: InlineSearch) -> InlineSearch = search._replace(forward=not search.forward)
+
+
+def _inline_searches[S](
+    use: (InlineSearch, Counted) -> CmdM[S], otherwise: Counted -> CmdM[S]
+) -> KeyMap[Counted -> CmdM[S]]:
+    """f, F, t, and T, and ; and ,, which repeat the last one of those."""
+
+    def found(search: InlineSearch, state: Counted) -> CmdM[S] =
+        _remember(lastInlineSearch=Just(search)).__bind__(_ => use(search, state))
+
+    def new(till: bool, forward: bool) -> (Counted -> CmdM[S]) =
+        keyCommand(useChar(c => found$(InlineSearch(c, till, forward))))
+
+    def last(turn: InlineSearch -> InlineSearch) -> (Counted -> CmdM[S]) =
+        state => gets(.vi.lastInlineSearch).__bind__(
+            latest => maybe(otherwise(state), search => use(turn(search), state), latest)
+        )
+
+    return keyMap({
+        simpleChar("f"): new(False, True),
+        simpleChar("F"): new(False, False),
+        simpleChar("t"): new(True, True),
+        simpleChar("T"): new(True, False),
+        simpleChar(";"): last(ident),
+        simpleChar(","): last(_flipped),
+    })
+
+
+inlineSearchActions: KeyMap[Counted -> CmdM[CommandMode]] = _inline_searches(
+    (search, state) => setState(applyCmdArg(_to_char(search), state)),
+    state => Result(state.argState),
+)
+
+
+# Counts:
+
+
+def _digits[S](func: (int, S) -> T.Any, digits: str) -> KeyMap[S -> CmdM[T.Any]] =
+    keyMap({simpleChar(digit): change(partial(func, int(digit))) for digit in digits})
+
+
+def _more_digits(state: Counted) -> CmdM[Counted] = keyChoiceCmd([
+    doAfter(_digits(addNum, "0123456789"), _more_digits),
+    withoutConsuming(Result),
+])(state)
+
+
+#: reinputArg :: LineState s => InputKeyCmd (ArgMode s) (ArgMode s)
+#: -- a count between a command and its movement, as in d3w
+reinputArg: KeyMap[Counted -> CmdM[Counted]] = doAfter(
+    _digits((n, state) => startArg(n, state.argState), "123456789"), _more_digits,
+)
+
+
+# Deleting, changing, and copying:
+
+
+def _killed(helper: KillHelper, state: Counted) -> CmdM[InsertMode] =
+    saveForUndo(state).__bind__(_ => push(killed).__bind__(_ => Result(im))) where:
+        killed, im = applyArgHelper(helper, ArgMode(state.arg, state.save()))
+
+
+def killAndStoreC(helper: KillHelper) -> (Counted -> CmdM[CommandMode]) =
+    """
+    killAndStoreC :: MonadIO m => KillHelper -> Command (ViT m) (ArgMode CommandMode) CommandMode
+    """
+    _stored(_killed$(helper) >=> change(enterCommandModeRight))
+
+
+def killAndStoreI(helper: KillHelper) -> (Counted -> CmdM[InsertMode]) =
+    """
+    killAndStoreI :: MonadIO m => KillHelper -> Command (ViT m) (ArgMode CommandMode) InsertMode
+    """
+    _stored(_killed$(helper) >=> setState)
+
+
+def _copied(helper: KillHelper, state: Counted) -> CmdM[CommandMode] =
+    push(copied).__bind__(_ => setState(state.argState)) where:
+        copied, _ = applyArgHelper(helper, ArgMode(state.arg, state.save()))
+
+
+def copyAndStore(helper: KillHelper) -> (Counted -> CmdM[CommandMode]) =
+    """
+    copyAndStore :: MonadIO m => KillHelper -> Command (ViT m) (ArgMode CommandMode) CommandMode
+    """
+    _stored(_copied$(helper))
+
+
+def _with_movement[S](
+    key: str,
+    use: KillHelper -> (Counted -> CmdM[S]),
+    otherwise: Counted -> CmdM[S],
+    special: T.Dict[Key, KillHelper],
+) -> (Counted -> CmdM[S]):
+    """What follows d, c, or y: that key again, for the whole line, or a movement."""
+    helpers: T.Dict[Key, KillHelper] = {
+        **{movement: SimpleMove(move) for movement, move in movements.items()},
+        simpleChar("e"): SimpleMove(goToWordDelEnd),
+        simpleChar("E"): SimpleMove(goToBigWordDelEnd),
+        simpleChar("%"): GenericKill(deleteMatchingBrace),
+        simpleChar(key): killAll,
+        **special,
+    }
+    def command(state: Counted) -> CmdM[S] = keyChoiceCmd([
+        doAfter(reinputArg, command),
+        keyMap({movement: use(helper) for movement, helper in helpers.items()}),
+        _inline_searches((search, state_) => use(SimpleMove(_past_char(search)))(state_), otherwise),
+        withoutConsuming(otherwise),
+    ])(state)
+    return command
+
+
+deletionCmd = _with_movement("d", killAndStoreC, change(.argState), {})
+yankCommand = _with_movement("y", copyAndStore, change(.argState), {})
+deletionToInsertCmd: Counted -> CmdM[EitherMode] = _with_movement("c", T.cast(T.Any, killAndStoreI), _nothing_yet, {
+    simpleChar("w"): SimpleMove(goToWordDelEnd),
+    simpleChar("W"): SimpleMove(goToBigWordDelEnd),
+})
+
+
+# Commands that . repeats, and that take a count:
+
+
+def _change_each(func: CommandMode -> CommandMode) -> (Counted -> CmdM[CommandMode]) =
+    _stored(saveForUndo >=> change(applyArg$(func)))
+
+
+def flipCase(cm: CommandMode) -> CommandMode =
+    """
+    flipCase :: CommandMode -> CommandMode
+    """
+    CommandMode(cm.before, mapBaseChars(.swapcase(), cm.after[:1]) + cm.after[1:])
+
+
+def _run_last(state: Counted) -> CmdM[EitherMode] = gets(.vi.lastCommand).__bind__(command => command(state))
+
+
+repeatableCommands: KeyMap[Counted -> CmdM[EitherMode]] = T.cast(T.Any, choiceCmd([
+    keyMap({
+        simpleChar("c"): T.cast(T.Any, deletionToInsertCmd),
+        simpleChar("x"): _change_each(deleteChar),
+        simpleChar("X"): _change_each(withCommandMode$(deletePrev)),
+        simpleChar("~"): _change_each(flipCase ..> goRight),
+        simpleChar("p"): _stored(pasteCommand(pasteGraphemesAfter)),
+        simpleChar("P"): _stored(pasteCommand(pasteGraphemesBefore)),
+        simpleChar("d"): deletionCmd,
+        simpleChar("y"): yankCommand,
+        ctrlChar("w"): killAndStoreC(wordErase),
+        simpleChar("."): saveForUndo >=> _run_last,
+    }),
+    inlineSearchActions,
+    pureMovements,
+]))
+
+
+def _counting(state: Counted) -> CmdM[EitherMode] = keyChoiceCmd([
+    doAfter(_digits(addNum, "0123456789"), _counting),
+    repeatableCommands,
+    withoutConsuming(change(.argState)),
+])(state)
+
+
+repeatedCommands: KeyMap[CommandMode -> CmdM[EitherMode]] = choiceCmd([
+    doAfter(_digits(startArg, "123456789"), _counting),
+    doBefore(_no_arg, repeatableCommands),
+])
+
+
+# Replacing:
+
+
+def _replacing(im: InsertMode) -> CmdM[InsertMode] = try_(doAfter(choiceCmd([
+    keyMap({
+        simpleKey(LeftKey()): change(goLeft),
+        simpleKey(RightKey()): change(goRight),
+    }),
+    changeFromChar(replaceCharIM),
+]), _replacing))(im)
+
+
+replaceLoop: CommandMode -> CmdM[CommandMode] = (
+    saveForUndo >=> change(insertFromCommandMode) >=> _replacing >=> change(enterCommandModeRight)
+)
+
+
+# Searching the history:
+
+
+data SearchEntry(entryState: InsertMode, searchChar: str):
+    """
+    data SearchEntry = SearchEntry {entryState :: InsertMode, searchChar :: Char}
+    """
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = self.entryState.beforeCursor((*prefix, self.searchChar))
+
+    def afterCursor(self) -> Graphemes = self.entryState.afterCursor()
+
+
+def _edit_entry(func: InsertMode -> InsertMode) -> (SearchEntry -> CmdM[SearchEntry]) =
+    change(entry => entry._replace(entryState=func(entry.entryState)))
+
+
+def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]:
+    """
+    viEnterSearch :: Monad m => Char -> Direction -> Command (ViT m) CommandMode CommandMode
+    -- type what to look for in the history
+    """
+    def loop(entry: SearchEntry) -> CmdM[CommandMode] = keyChoiceCmd([
+        doAfter(choiceCmd([
+            useChar(typed => _edit_entry(insertChar$(typed))),
+            keyMap({
+                simpleKey(LeftKey()): _edit_entry(goLeft),
+                simpleKey(RightKey()): _edit_entry(goRight),
+                simpleKey(Backspace()): _edit_entry(deletePrev),
+                simpleKey(Delete()): _edit_entry(deleteNext),
+            }),
+        ]), loop),
+        keyMap({
+            simpleChar("\n"): (
+                def (e: SearchEntry) => viSearchHist(forward, e.entryState.before + e.entryState.after, cm)
+            ),
+        }),
+        withoutConsuming(change(def (_: SearchEntry) => cm)),
+    ])(entry)
+    return setState(SearchEntry(emptyIM, c)).__bind__(loop)
+
+
+def viSearchHist(forward: bool, term: Graphemes, cm: CommandMode) -> CmdM[CommandMode]:
+    """
+    viSearchHist :: Monad m => Direction -> [Grapheme] -> Command (ViT m) CommandMode CommandMode
+    -- look for a term, or the last one if it's empty
+    """
+
+    def look(wanted: Graphemes) -> CmdM[CommandMode] =
+        searchHistories(False, SearchMode(wanted, cm.save(), forward)).__bind__(found => maybe(
+            effect(RingBell()).__bind__(_ => setState(cm)),
+            result => _remember(lastSearch=wanted).__bind__(
+                _ => setState(enterCommandModeRight(result.foundHistory))
+            ),
+            found,
+        ))
+
+    return look(term) if term else gets(.vi.lastSearch).__bind__(look)
+
+
+# The two modes:
+
+
+_simple_insertions: KeyMap[InsertMode -> CmdM[InsertMode]] = choiceCmd([
+    keyMap({
+        simpleKey(LeftKey()): change(goLeft),
+        simpleKey(RightKey()): change(goRight),
+        simpleKey(Backspace()): change(deletePrev),
+        simpleKey(Delete()): change(deleteNext),
+        simpleKey(Home()): change(moveToStart),
+        simpleKey(End()): change(moveToEnd),
+        ctrlChar("l"): clearScreenCmd,
+        simpleKey(UpKey()): historyBack,
+        simpleKey(DownKey()): historyForward,
+        simpleKey(SearchReverse()): searchForPrefix$(False),
+        simpleKey(SearchForward()): searchForPrefix$(True),
+        simpleKey(KillLine()): killFromHelper(SimpleMove(moveToStart)),
+        ctrlChar("w"): killFromHelper(wordErase),
+    }),
+    useChar(c => _insert_chars$("", c)),
+    searchHistory,
+    completionCmd(simpleChar("\t")),
+])
+
+
+def _insert_chars(typed: str, c: str, im: InsertMode) -> CmdM[InsertMode]:
+    """Insert characters for as long as they're typed, and have . insert them again."""
+    inserted = typed + c
+    again: Counted -> CmdM[EitherMode] = change(applyArg$(withCommandMode$(insertString$(inserted))))
+    return change(insertChar$(c))(im).__bind__(keyChoiceCmd([
+        useChar(following => _insert_chars$(inserted, following)),
+        withoutConsuming(state => _remember(lastCommand=again).__bind__(_ => Result(state))),
+    ]))
+
+
+def _end_if_empty(state: InsertMode | CommandMode) -> CmdM[Maybe[str]] =
+    Result(Nothing()) if state.save() == emptyIM else finish(state)
+
+
+def viCommands(im: InsertMode) -> CmdM[Maybe[str]] =
+    """
+    viKeyCommands :: InputKeyCmd InsertMode (Maybe String)
+    -- insert mode, which is what a line starts in
+    """
+    keyChoiceCmd([
+        keyMap({
+            simpleChar("\n"): finish,
+            ctrlChar("d"): _end_if_empty,
+            simpleChar("\x1b"): change(enterCommandMode) >=> viCommandActions,
+        }),
+        doAfter(_simple_insertions, viCommands),
+    ])(im)
+
+
+_simple_actions: KeyMap[CommandMode -> CmdM[CommandMode]] = keyMap({
+    simpleChar("\x1b"): setState,
+    simpleChar("r"): try_(changeFromChar(replaceChar)),
+    simpleChar("R"): replaceLoop,
+    simpleChar("D"): _no_arg >=> killAndStoreC(SimpleMove(moveToEnd)),
+    ctrlChar("l"): clearScreenCmd,
+    simpleChar("u"): commandUndo,
+    ctrlChar("r"): commandRedo,
+    simpleChar("j"): historyForward >=> change(moveToStart),
+    simpleChar("k"): historyBack >=> change(moveToStart),
+    simpleKey(DownKey()): historyForward >=> change(moveToStart),
+    simpleKey(UpKey()): historyBack >=> change(moveToStart),
+    simpleChar("/"): viEnterSearch$("/", False),
+    simpleChar("?"): viEnterSearch$("?", True),
+    simpleChar("n"): viSearchHist$(False, ()),
+    simpleChar("N"): viSearchHist$(True, ()),
+    simpleKey(KillLine()): _no_arg >=> killAndStoreC(SimpleMove(moveToStart)),
+})
+
+_exiting_commands: KeyMap[CommandMode -> CmdM[InsertMode]] = keyMap({
+    simpleChar("i"): change(insertFromCommandMode),
+    simpleChar("I"): change(insertFromCommandMode ..> moveToStart),
+    simpleKey(Home()): change(insertFromCommandMode ..> moveToStart),
+    simpleChar("a"): change(appendFromCommandMode),
+    simpleChar("A"): change(appendFromCommandMode ..> moveToEnd),
+    simpleKey(End()): change(appendFromCommandMode ..> moveToEnd),
+    simpleChar("s"): change(insertFromCommandMode ..> deleteNext),
+    simpleChar("S"): _no_arg >=> killAndStoreI(killAll),
+    simpleChar("C"): _no_arg >=> killAndStoreI(SimpleMove(moveToEnd)),
+})
+
+
+def _go_on(state: EitherMode) -> CmdM[Maybe[str]] =
+    viCommands(state) if state `isinstance` InsertMode else viCommandActions(state)
+
+
+def viCommandActions(cm: CommandMode) -> CmdM[Maybe[str]] =
+    """
+    viCommandActions :: InputCmd CommandMode (Maybe String)
+    """
+    keyChoiceCmd([
+        keyMap({simpleChar("\n"): finish, ctrlChar("d"): _end_if_empty}),
+        doAfter(_simple_actions, viCommandActions),
+        doAfter(_exiting_commands, viCommands),
+        doAfter(repeatedCommands, _go_on),
+    ])(cm)
+
+
+__all__ = [
+    "InlineSearch",
+    "ViState",
+    "emptyViState",
+    "goToWordDelEnd",
+    "goToBigWordDelEnd",
+    "wordErase",
+    "findMatchingBrace",
+    "deleteMatchingBrace",
+    "movements",
+    "pureMovements",
+    "inlineSearchActions",
+    "reinputArg",
+    "killAndStoreC",
+    "killAndStoreI",
+    "copyAndStore",
+    "deletionCmd",
+    "yankCommand",
+    "deletionToInsertCmd",
+    "flipCase",
+    "repeatableCommands",
+    "repeatedCommands",
+    "replaceLoop",
+    "SearchEntry",
+    "viEnterSearch",
+    "viSearchHist",
+    "viCommands",
+    "viCommandActions",
+    "EitherMode",
+    "Counted",
+]

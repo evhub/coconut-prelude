@@ -5,6 +5,7 @@ Statistics.Regression (the statistics package): multiple linear regression.
 """
 
 import typing as T
+import math as _math
 
 from prelude.base.classes import bind
 from prelude.base.io import IO
@@ -13,15 +14,14 @@ from prelude.Control.Concurrent import getNumCapabilities
 from prelude.Control.Concurrent.Async import forConcurrently
 from prelude.Control.Monad import replicateM
 from prelude.Data.Vector import Vector
-from prelude.Numeric.Sum import kbn, \sum as _sum
+from prelude.Statistics.Internal import _total
 from prelude.Statistics.Matrix import Matrix, dimension, fromColumns, multiplyV, row, transpose, unsafeIndex
 from prelude.Statistics.Matrix.Algorithms import qr
-from prelude.Statistics.Resampling.Internal import _balance, splitGen
+from prelude.Statistics.Resampling.Internal import _balance, _indices, splitGen
 from prelude.Statistics.Resampling.Bootstrap import _middle
 from prelude.Statistics.Sample import mean
 from prelude.Statistics.Types import CL, ConfInt, Estimate, estimateFromInterval
 from prelude.System.Random.MWC import Gen
-from prelude.System.Random.Stateful import uniformListRM
 
 
 def olsRegress(preds: float[][], resps: float[]) -> (Vector[float]; float):
@@ -54,16 +54,18 @@ def _solve(r: Matrix, b: float[]) -> Vector[float] =
         no_results: Vector[float] = ()
 
         def prepended(xs: Vector[float], i: int) -> Vector[float] =
-            ((b[i] - _sum(kbn, map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i), *xs)
+            ((b[i] - _total(map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i), *xs)
 
 
 def rSquare(a: Matrix, b: float[], x: float[]) -> float =
     """
     rSquare :: Matrix -> Vector -> Vector -> Double
-    -- how much of b's variance a @ x accounts for, at most 1
+    -- how much of b's variance a @ x accounts for, at most 1. If it doesn't
+    --  have any, that's NaN
     """
-    1 - _sum(kbn, [(y - p) ** 2 for y, p in zip(b, multiplyV(a, x))]) / _sum(kbn, [(y - m) ** 2 for y in b]) where:
+    1 - _total([(y - p) ** 2 for y, p in zip(b, multiplyV(a, x))]) / total if total else _math.nan where:
         m = mean(b)
+        total = _total([(y - m) ** 2 for y in b])
 
 
 type _Regression = (float[][], float[]) -> (Vector[float]; float)
@@ -97,7 +99,7 @@ def bootstrapRegress(
         `bind` (k => splitGen(k, gen))
         `bind` (gens => forConcurrently(
             list(zip(gens, _balance(len(gens), n))),
-            (def ((g, m)) => replicateM(m, uniformListRM(len(resps), (0, len(resps) - 1), g) |> fmap$(again))),
+            (def ((g, m)) => replicateM(m, _indices(g, len(resps)) |> fmap$(again))),
         ))
         |> fmap$(flatten ..> list ..> summarized)
     )

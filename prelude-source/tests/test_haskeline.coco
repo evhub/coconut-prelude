@@ -1,0 +1,583 @@
+"""Tests for System.Console.Haskeline, on a pseudo-terminal and a small emulator of a screen."""
+
+import io
+import os
+import re
+import signal
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.io import unsafePerformIO
+from prelude.Control.Monad.State import execStateT, modify as modifyState
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Data.IORef import IORef, modifyIORef, readIORef
+from prelude.Data.Maybe import fromJust
+from prelude.System.Console.Haskeline import (
+    Completion, InputT, Interrupt, Prefs, Settings, completeFilename, completeWord, defaultPrefs, defaultSettings,
+    fallbackCompletion, getExternalPrint, getHistory, getInputChar, getInputLine, getInputLineWithInitial, getPassword,
+    handleInterrupt,
+    haveTerminalUI,
+    modifyHistory,
+    noCompletion,
+    outputStrLn,
+    readPrefs,
+    runInputT,
+    runInputTBehaviorWithPrefs,
+    runInputTBehavior, simpleCompletion, useFile, useFileHandle, useTermHandlesWith, waitForAnyKey, withInterrupt,
+)
+from prelude.System.Console.Haskeline.History import (
+    addHistory, addHistoryRemovingAllDupes, addHistoryUnlessConsecutiveDupe, emptyHistory, historyLines, readHistory,
+    stifleHistory, writeHistory,
+)
+from prelude.System.Console.Haskeline.IO import cancelInput, closeInput, initializeInput, queryInput
+from prelude.System.Console.Haskeline.Key import (
+    Backspace, FunKey, LeftKey, ctrlChar, ctrlKey, metaChar, metaKey, parseKey, simpleChar, simpleKey,
+)
+from prelude.System.Console.Haskeline.LineState import graphemeWidth, stringToGraphemes
+from prelude.System.Console.Haskeline.Prefs import (
+    IgnoreAll, IgnoreConsecutive, MenuCompletion, Vi, VisualBell,
+)
+from prelude.System.Console.Haskeline.Term import Terminal, drawLineDiff
+from prelude.tests.helpers import raised
+
+termios = pytest.importorskip("termios")
+import fcntl
+import pty
+import struct
+
+
+# A screen:
+
+
+data Screen(width: int, height: int, rows: T.Tuple[str, ...] = ("",), row: int = 0, column: int = 0):
+    """What a terminal shows, and where its cursor is (column == width if it's about to wrap)."""
+
+
+def put(screen: Screen, text: str) -> Screen =
+    screen._replace(rows=tuple(
+        line.ljust(screen.column)[: screen.column] + text + line[
+            screen.column + len(text) :
+        ] if i == screen.row else line
+        for i, line in enumerate(screen.rows)
+    ), column=screen.column + len(text))
+
+
+def down(screen: Screen) -> Screen =
+    screen._replace(rows=(*screen.rows, "") if screen.row + 1 == len(screen.rows) else screen.rows, row=screen.row + 1)
+
+
+case def show_item:
+    type(screen: Screen, item: str) -> Screen
+    case(screen, "\r") = screen._replace(column=0)
+    case(screen, "\n") = down(screen)
+    case(screen, "\a") = screen
+    case(screen, "\x1b[H") = screen._replace(row=0, column=0)
+    case(screen, "\x1b[2J") = screen._replace(rows=("",) * (screen.row + 1))
+    case(screen, "\x1b[J") = screen._replace(
+        rows=(*screen.rows[: screen.row], screen.rows[screen.row][: screen.column]),
+    )
+    case(screen, "\x1b[" + n + "A") = screen._replace(row=screen.row - int(n))
+    case(screen, "\x1b[" + n + "C") = screen._replace(column=min(screen.column + int(n), screen.width - 1))
+    case(screen, "\x1b[" + n + "D") = screen._replace(column=min(screen.column, screen.width - 1) - int(n))
+    case(screen, "\x1b[?5" + _) = screen
+    case(screen, c if screen.column == screen.width) = put(down(screen)._replace(column=0), c)
+    case(screen, c) = put(screen, c)
+
+
+def show_all(text: str, width: int = 80, screen: Screen? = None) -> Screen =
+    reduce(show_item, re.findall(r"\x1b\[[?0-9]*[A-Za-z]|[\s\S]", text), screen ?? Screen(width, 24))
+
+
+# A session:
+
+
+class Session:
+    """Runs an InputT on a new terminal, in another thread, and collects what it shows."""
+
+    def __init__(self, m: T.Any, prefs: Prefs, settings: Settings, width: int, base: T.Any) -> None:
+        self.main, self.other = pty.openpty()  # NOQA (a session's state)
+        self.resize(width)
+        self.shown = ""  # NOQA (a session's state)
+        self.files = (os.fdopen(self.other, "r", closefd=False), os.fdopen(self.other, "w", closefd=False))  # NOQA (a session's state)
+        self.result = []  # NOQA (a session's state)
+        behavior = useTermHandlesWith("xterm", *self.files)
+
+        def run() -> None:
+            try:
+                self.result.append(unsafePerformIO(base(runInputTBehaviorWithPrefs(behavior, prefs, settings, m))))  # NOQA (a session's state)
+            except BaseException as err:
+                self.result.append(err)  # NOQA (a session's state)
+
+        self.thread = threading.Thread(target=run, daemon=True)  # NOQA (a session's state)
+        self.reader = threading.Thread(target=self.read, daemon=True)  # NOQA (a session's state)
+        self.reader.start()
+        self.thread.start()
+
+    def resize(self, width: int) -> None:
+        fcntl.ioctl(self.main, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
+
+    def read(self) -> None:
+        try:
+            self.shown += os.read(self.main, 4096).decode("utf-8")  # NOQA (a session's state)
+        except OSError:
+            return None
+        return self.read()
+
+    def expect(self, text: str) -> None:
+        """Wait until something has been shown."""
+        deadline = time.monotonic() + 10
+        while text not in self.shown and not self.result and time.monotonic() < deadline:
+            time.sleep(0.005)
+        assert text in self.shown, (text, self.shown, self.result)
+
+    def type(self, text: str) -> None:
+        os.write(self.main, text.encode("utf-8"))
+
+    def finish(self) -> T.Any:
+        self.thread.join(10)
+        assert self.result, self.shown
+        # (closing the terminal is what ends the reader, after it's read everything)
+        os.close(self.other)
+        self.reader.join(10)
+        return self.result[0]
+
+
+def session(
+    m: T.Any,
+    prefs: Prefs = defaultPrefs,
+    settings: Settings = Settings(noCompletion),
+    width: int = 80,
+    base: T.Any = ident,
+) -> Session = Session(m, prefs, settings, width, base)
+
+
+def typed(
+    text: str, history: str$[] = (), prefs: Prefs = defaultPrefs, complete: T.Any = noCompletion, width: int = 80,
+) -> (T.Any; Screen):
+    """The line that comes from typing something, and what's on the screen when it's done."""
+
+    @do
+    async def ask() -> InputT[IO, T.Any]:
+        await mapM_(line => modifyHistory(addHistory$(line)), list(history))
+        return getInputLine("> ")
+
+    running = session(ask(), prefs, Settings(complete), width)
+    running.expect("> ")
+    running.type(text)
+    line = running.finish()
+    return (line, show_all(running.shown.replace("\r\n", "\n\r"), width))
+
+
+# (control-] is for escape, which, with a key right after it, is meta and that key)
+vi = defaultPrefs._replace(editMode=Vi(), customBindings=frozendict({ctrlChar("]"): (simpleChar("\x1b"),)}))
+
+
+def lines_typed(cases: (str; str)[], history: str$[] = (), prefs: Prefs = defaultPrefs) -> T.List[(str; T.Any)] =
+    """The cases that go wrong, each with what's typed in them, and the line that it should make."""
+    [(keys, typed(keys + "\n", history, prefs)[0]) for keys, _ in cases] |> results => [
+        result for result, (_, line) in zip(results, cases) if result[1] != Just(line)
+    ]
+
+
+# Tests:
+
+
+def test_emacs() -> None:
+    assert lines_typed([
+        ("hello", "hello"),
+        ("hello\x7f\x7fp", "help"),
+        ("world\x01hello \x05!", "hello world!"),
+        ("ac\x1b[Db", "abc"),
+        ("ac\x1bODb", "abc"),
+        ("bc\x1b[Ha\x1b[Fd", "abcd"),
+        ("abc\x02\x02\x04", "ac"),
+        ("one two\x1bbzero ", "one zero two"),
+        ("one two\x01\x1bf,", "one, two"),
+        ("one two\x1b[1;5D\x0b", "one "),
+        ("one two\x17", "one "),
+        ("one two\x15", ""),
+        ("one two\x17\x19\x19", "one twotwo"),
+        ("one two\x17three\x17\x19", "one three"),
+        ("one two\x17three\x17\x19\x1by", "one two"),
+        ("ab\x14", "ba"),
+        ("one two\x01\x1bu", "ONE two"),
+        ("one two\x01\x1bc\x1bc", "One Two"),
+        ("one two\x17\x1f", "one two"),
+        ("one two\x1b\x7f", "one "),
+        ("one two\x01\x1bd", " two"),
+        ("e\u0301a\x7f\x7f", ""),
+        ("日本語\x02\x7f", "日語"),
+    ]) == []
+
+
+def test_end() -> None:
+    assert typed("\x04")[0] == Nothing()
+    assert typed("a\x02\x04\x04\n")[0] == Just("")
+
+
+def test_history() -> None:
+    history = ["git log", "ls", "git commit"]
+    assert lines_typed([
+        ("\x1b[A", "git commit"),
+        ("\x10\x10", "ls"),
+        ("\x10\x10\x0e", "git commit"),
+        ("new\x10\x0e", "new"),
+        ("\x1b<", "git log"),
+        ("draft\x1b<\x1b>", "draft"),
+        ("\x12log\x05 -p", "git log -p"),
+        ("\x12git\x12\x05", "git log"),
+        ("\x12git\x12\x13\x05", "git commit"),
+        ("git\x1bk\x1bk", "git log"),
+    ], history) == []
+
+
+def test_vi() -> None:
+    assert lines_typed([
+        ("hello\x1d0iO \x1dA!", "O hello!"),
+        ("one two three\x1dbbx", "one wo three"),
+        ("one two three\x1d0dw", "two three"),
+        ("one two three\x1d02dw", "three"),
+        ("one two three\x1d0d2w", "three"),
+        ("one two three\x1d0dw.", "three"),
+        ("one two three\x1d0wcwTWO\x1dA.", "one TWO three."),
+        ("one two\x1dddp", "one two"),
+        ("one two\x1dcchi", "hi"),
+        ("one two\x1d0yw$p", "one twoone "),
+        ("abc\x1drx", "abx"),
+        ("abc\x1d0Rxy", "xyc"),
+        ("abc\x1d0~~", "ABc"),
+        ("abc\x1d3X", "c"),
+        ("f(a, b)\x1d0f(%x", "f(a, b"),
+        ("f(a, b)c\x1d0f(d%", "fc"),
+        ("a,b,c\x1d0f,;x", "a,bc"),
+        ("a,b,c\x1d0dt,", ",b,c"),
+        ("a,b,c\x1d0df,", "b,c"),
+        ("abc\x1dxxu", "ab"),
+        ("abc\x1dxxuu\x12", "ab"),
+        ("abc\x1dS", ""),
+        ("one two\x1d0C1", "1"),
+        ("ab\x1d0D", ""),
+        ("ab\x1d0sx", "xb"),
+        ("a b\x1d0ea.", "a b."),
+        ("  ab\x1d^x", "  b"),
+    ], prefs=vi) == []
+
+
+def test_vi_history() -> None:
+    assert lines_typed([
+        ("\x1dk", "git commit"),
+        ("\x1dkkj", "git commit"),
+        ("\x1d/log\nA -p", "git log -p"),
+        ("\x1d/git\nn", "git log"),
+        ("\x1d/git\nnN", "git commit"),
+    ], ["git log", "ls", "git commit"], vi) == []
+
+
+def test_insert_again() -> None:
+    # (. repeats what was typed last)
+    assert typed("ab\x1d0ixy\x1d.\n", prefs=vi)[0] == Just("xxyyab")
+
+
+names = ["alpha", "alphabet", "beta"]
+
+
+def complete_name(word: str) -> T.Any = pure([simpleCompletion(name) for name in names if name.startswith(word)])
+
+
+def test_completion() -> None:
+    complete = completeWord(Nothing(), " ", complete_name)
+    line, screen = typed("b\tand al\t\t\x7f!\n", complete=complete)
+    assert line == Just("beta and alph!")
+    assert screen.rows == ("> beta and alpha", "alpha     alphabet", "> beta and alph!", "")
+    menu = defaultPrefs._replace(completionType=MenuCompletion())
+    assert [typed(f"al{tabs}\n", complete=complete, prefs=menu)[0] for tabs in ("\t", "\t\t", "\t\t\t", "\t\t\t\t")] == [
+        Just("alpha "), Just("alphabet "), Just("al"), Just("alpha "),
+    ]
+    assert (
+        typed("x\t\n", complete=fallbackCompletion(complete, line => pure((line[0], [Completion("!", "!", False)]))))[
+            0
+        ]
+        == Just("x!")
+    )
+
+
+def test_paging() -> None:
+    many = Settings(completeWord(Nothing(), " ", _ => pure([simpleCompletion(f"{c}" * 30) for c in "abcdefg"])))
+    prefs = defaultPrefs._replace(completionPromptLimit=Just(5))
+    running = session(getInputLine("> "), prefs, many, 40)
+    running.type("\t")
+    running.expect("Display all 7 possibilities? (y or n)")
+    running.type("y")
+    running.expect("g" * 30)
+    running.type("ok\n")
+    assert running.finish() == Just("ok")
+
+
+def test_completing_files(tmp_path) -> None:
+    (tmp_path / "some file.txt").write_text("")
+    (tmp_path / "folder").mkdir()
+    keys = [f"{tmp_path}/so\t\n", f"{tmp_path}/fo\t\n", f"\"{tmp_path}/so\t\n"]
+    assert [typed(key, complete=completeFilename)[0] for key in keys] == [
+        Just(f"{tmp_path}/some\\ file.txt "),
+        Just(f"{tmp_path}/folder/"),
+        Just(f"\"{tmp_path}/some file.txt\" "),
+    ]
+
+
+def test_drawing() -> None:
+    # typing, moving, and deleting, in a terminal that's narrower than the line:
+    line, screen = typed("abcdefghijklmnop\x02\x02\x02\x02\x02\x02\x02\x02\x7f\x7f-\n", width=8)
+    assert line == Just("abcdef-ijklmnop")
+    assert screen.rows == ("> abcdef", "-ijklmno", "p", "")
+    # for all lines and cursors, one in place of another shows what it would on an empty screen:
+    lines = [
+        (tuple(text[:i]), tuple(text[i:]))
+        for text in ("", "a", "abc", "abcd", "abcde", "abcdefgh", "abXdefghijkl") for i in range(0, len(text) + 1, 2)
+    ]
+    def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen = show_all(drawLineDiff(4, old, new), 4, screen)
+    def seen(screen: Screen) -> T.Any = (
+        "\n".join(row.rstrip() for row in screen.rows).rstrip(), screen.row, screen.column
+    )
+    empty_ = Screen(4, 24)
+    assert [
+        (old, new) for old in lines for new in lines
+        if seen(drawn(drawn(empty_, ((), ()), old), old, new)) != seen(drawn(empty_, ((), ()), new))
+    ] == []
+
+
+def test_wide_characters() -> None:
+    assert [graphemeWidth(x) for x in ("a", "日", "e\u0301", "\x1b[1m")] == [1, 2, 1, 0]
+    assert stringToGraphemes("ae\u0301\x1b[1m\x02b") == ("a", "e\u0301", "\x1b[1m", "b")
+    # one that doesn't fit at the end of a row goes on the next:
+    assert drawLineDiff(4, (("a", "b", "c"), ()), (("a", "b", "c", "日"), ())) == "日"
+    assert drawLineDiff(4, (("a", "b", "c", "日"), ()), (("a", "b", "c"), ("日",))) == "\r\x1b[1A\x1b[3C"
+
+
+def test_several_lines() -> None:
+    @do
+    async def ask() -> InputT[IO, T.Any]:
+        first = await getInputLine("first\nname? ")
+        initial = await getInputLineWithInitial("again? ", ("left ", "right"))
+        char = await getInputChar("char? ")
+        await waitForAnyKey("key? ")
+        password = await getPassword(Just("*"), "password? ")
+        terminal = await haveTerminalUI
+        await outputStrLn("done")
+        history = await getHistory
+        return pure((first, initial, char, password, terminal, historyLines(history)))
+
+    running = session(ask())
+    running.expect("name? ")
+    # (keys that are typed early are kept for later)
+    running.type("Ada\n-\ny.secrex\x7ft\n")
+    assert running.finish() == (
+        Just("Ada"), Just("left -right"), Just("y"), Just("secret"), True, ["left -right", "Ada"]
+    )
+    assert "password? ******" in show_all(running.shown).rows
+    assert "secret" not in running.shown
+
+
+def test_transformer() -> None:
+    @do
+    async def total() -> InputT[T.Any, Unit]:
+        line = await getInputLine("+ ")
+        match line:
+            case Just(n):
+                await lift(modifyState(. + int(n)))
+                return total()
+            case _:
+                return pure(())
+
+    running = session(total(), base=(m => execStateT(m, 0)))
+    running.expect("+ ")
+    running.type("1\n2\n39\n\x04")
+    assert running.finish() == 42
+
+
+def test_external_print() -> None:
+    @do
+    async def ask() -> InputT[IO, T.Any]:
+        tell = await getExternalPrint
+        await liftIO(forkIO(tell("news")))
+        return getInputLine("> ")
+
+    running = session(ask())
+    running.expect("news")
+    running.type("ok\n")
+    assert running.finish() == Just("ok")
+    assert show_all(running.shown.replace("\r\n", "\n\r")).rows == ("news", "> ok", "")
+
+
+def test_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
+    # (however long it takes, waiting for a key doesn't use the stack)
+    asked = IORef(0)
+
+    def ready(self: Terminal, timeout: float?) -> T.List[int]:
+        unsafePerformIO(modifyIORef(asked, (.+1)))
+        return original(self, timeout) if unsafePerformIO(readIORef(asked)) > 5000 else []
+
+    original = Terminal._ready
+    monkeypatch.setattr(Terminal, "_ready", ready)
+    assert typed("ok\n")[0] == Just("ok")
+
+
+def test_unhandled() -> None:
+    # the terminal is as it was, even if there's an exception
+    def failing(line: T.Any) -> T.Any = liftIO(ioError(userError("oops")))
+    running = session(getInputLine("> "), settings=Settings(failing))
+    before = termios.tcgetattr(running.main)
+    running.expect("> ")
+    assert termios.tcgetattr(running.main)[3] != before[3] or not before[3] & termios.ICANON
+    running.type("a\t")
+    assert running.finish() `isinstance` OSError
+    assert termios.tcgetattr(running.main)[3] & termios.ICANON
+
+
+def test_files(tmp_path) -> None:
+    @do
+    async def ask() -> InputT[IO, T.Any]:
+        char = await getInputChar("")
+        first = await getInputLine("")
+        password = await getPassword(Nothing(), "")
+        anything = await waitForAnyKey("")
+        rest = await getInputLine("")
+        end = await getInputLine("")
+        terminal = await haveTerminalUI
+        return pure((char, first, password, anything, rest, end, terminal))
+
+    text = "\tc\nline one\nsecret\nxyz"
+    expected = (Just("c"), Just("line one"), Just("secret"), True, Just("yz"), Nothing(), False)
+    path = tmp_path / "input"
+    path.write_text(text)
+    assert unsafePerformIO(runInputTBehavior(useFile(str(path)), defaultSettings, ask())) == expected
+    assert unsafePerformIO(runInputTBehavior(useFileHandle(io.StringIO(text)), defaultSettings, ask())) == expected
+
+
+def test_history_file(tmp_path) -> None:
+    path = str(tmp_path / "history")
+    settings = Settings(noCompletion, Just(path))
+
+    def enter(line: str) -> None:
+        running = session(getInputLine("> "), settings=settings)
+        running.type(line + "\n")
+        running.finish()
+
+    enter("one")
+    enter("two")
+    enter("  ")
+    assert historyLines(unsafePerformIO(readHistory(path))) == ["two", "one"]
+    assert historyLines(unsafePerformIO(readHistory(path + "?"))) == []
+    kept = (
+        stifleHistory(Just(2), emptyHistory)
+        |> addHistory$("a")
+        |> addHistory$("b")
+        |> addHistory$("c")
+    )
+    assert historyLines(kept) == ["c", "b"]
+    assert historyLines(addHistoryUnlessConsecutiveDupe("c", kept)) == ["c", "b"]
+    assert historyLines(addHistoryRemovingAllDupes("b", kept)) == ["b", "c"]
+    unsafePerformIO(writeHistory(path, kept))
+    assert (tmp_path / "history").read_text() == "c\nb\n"
+
+
+def test_preferences(tmp_path) -> None:
+    path = tmp_path / ".haskeline"
+    path.write_text("""
+        editMode: Vi
+        completionType: MenuCompletion
+        maxhistorysize: Just 5
+        historyDuplicates: IgnoreAll
+        bellStyle: VisualBell
+        completionPaging: False
+        nonsense: 5
+        editMode: Nano
+        bind: ctrl-o up return
+        keyseq: xterm "\\\\ESC[9;5D" ctrl-left
+        keyseq: "\\\\ESC[1;9D" meta-left
+    """.replace("\\\\", "\\"))
+    prefs = unsafePerformIO(readPrefs(str(path)))
+    assert prefs == defaultPrefs._replace(
+        editMode=Vi(), completionType=MenuCompletion(), maxHistorySize=Just(5), historyDuplicates=IgnoreAll(),
+        bellStyle=VisualBell(), completionPaging=False,
+        customBindings=frozendict({ctrlChar("o"): (fromJust(parseKey("up")), simpleChar("\n"))}),
+        customKeySequences=(
+            (Nothing(), "\x1b[1;9D", metaKey(simpleKey(LeftKey()))),
+            (Just("xterm"), "\x1b[9;5D", ctrlKey(simpleKey(LeftKey()))),
+        ),
+    )
+    assert unsafePerformIO(readPrefs(str(path) + "?")) == defaultPrefs
+    # a key that stands for others:
+    assert typed("\x0f", ["again"], defaultPrefs._replace(customBindings=prefs.customBindings))[0] == Just("again")
+
+
+def test_duplicates() -> None:
+    @do
+    async def ask() -> InputT[IO, T.Any]:
+        await mapM_(_ => getInputLine("> "), range(4))
+        history = await getHistory
+        return pure(historyLines(history))
+
+    def kept(prefs: Prefs) -> T.Any:
+        running = session(ask(), prefs)
+        running.expect("> ")
+        running.type("a\nb\nb\na\n")
+        return running.finish()
+
+    assert kept(defaultPrefs) == ["a", "b", "b", "a"]
+    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreConsecutive())) == ["a", "b", "a"]
+    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreAll())) == ["a", "b"]
+
+
+def test_keys() -> None:
+    names_ = ["a", "ctrl-a", "meta-x", "shift-a", "ctrl-left", "f12", "Backspace", "ctrl-meta-a", "", "nope", "meta-"]
+    assert [parseKey(name) for name in names_] == [
+        Just(simpleChar("a")), Just(ctrlChar("a")), Just(metaChar("x")), Just(simpleChar("A")),
+        Just(ctrlKey(simpleKey(LeftKey()))), Just(simpleKey(FunKey(12))), Just(simpleKey(Backspace())),
+        Just(metaKey(ctrlChar("a"))), Nothing(), Nothing(), Nothing(),
+    ]
+    assert [show(key) for key in (ctrlChar("a"), metaChar("b"), simpleKey(LeftKey()), simpleChar("\n"), simpleKey(FunKey(3)))] == [
+        "ctrl-a", "meta-b", "Left", "Return", "f3",
+    ]
+
+
+def test_interrupt() -> None:
+    @do
+    async def ask() -> InputT[IO, T.Any]:
+        await liftIO(IO(() => signal.raise_signal(signal.SIGINT)))
+        return getInputLine("")
+
+    m = handleInterrupt(pure("interrupted"), withInterrupt(ask()))
+    before = signal.getsignal(signal.SIGINT)
+    assert unsafePerformIO(runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, m)) == "interrupted"
+    assert signal.getsignal(signal.SIGINT) is before
+    # it's an exception like any other otherwise:
+    assert raised(() => unsafePerformIO(
+        runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, withInterrupt(ask()))
+    )) `isinstance` Interrupt
+
+
+def test_from_io(monkeypatch) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("Ada\nLovelace\n"))
+
+    @do
+    async def names_() -> IO[T.Any]:
+        inputs = await initializeInput(defaultSettings)
+        first = await queryInput(inputs, getInputLine(""))
+        last = await queryInput(inputs, getInputLine(""))
+        await closeInput(inputs)
+        others = await initializeInput(defaultSettings)
+        await cancelInput(others)
+        return pure((first, last))
+
+    assert unsafePerformIO(names_()) == (Just("Ada"), Just("Lovelace"))
+
+
+def test_from_stdin(monkeypatch) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("Ada\n"))
+    assert unsafePerformIO(runInputT(defaultSettings, getInputLine(""))) == Just("Ada")

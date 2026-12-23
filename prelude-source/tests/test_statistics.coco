@@ -302,6 +302,8 @@ def test_regression():
     coefficients, r2 = olsRegress([xs, ys], [2 * x - 3 * y + 5 for x, y in zip(xs, ys)])
     assert coefficients == near((2, -3, 5))
     assert r2 == near(1)
+    # (there's no variance to account for)
+    assert olsRegress([xs], [2, 2, 2, 2])[1] != olsRegress([xs], [2, 2, 2, 2])[1]
     gen = unIO(create)
     estimates, _ = unIO(bootstrapRegress(gen, 50, cl95, olsRegress, [xs_b], [3 * x for x in xs_b]))
     assert [e.estPoint for e in estimates] == pytest.approx([3, 0], abs=1e-9)

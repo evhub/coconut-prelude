@@ -1,0 +1,141 @@
+"""
+Text.HTML.Scalpel.Serial (from the scalpel-core package): scraping siblings in the order that
+they're in, when what one of them is depends on those around it.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.types import Just, nothing
+from prelude.Control.Monad.Extra import firstJustM
+from prelude.Data.Functor.Identity import Identity
+from prelude.Text.HTML.Scalpel.Scrape import ScraperT, _run, _scraped, _scraper
+from prelude.Text.HTML.Scalpel.Select import TagSpec
+
+
+data Siblings(specs: TagSpec[], i: int):
+    """
+    type SpecZipper str = PointedList (Maybe (TagSpec str))
+    -- the nodes, and which one a serial scraper is at. That can also be just
+    --  before the first or just after the last
+    """
+    def at(self, i: int) -> Siblings = self._replace(i=i)
+
+    def has(self, i: int) -> bool = 0 <= i < len(self.specs)
+
+
+type SerialScraperT[M, A] = ScraperT[Siblings, M, A]
+type SerialScraper[A] = ScraperT[Siblings, Identity, A]
+
+
+def inSerial[M, A](scraper: ScraperT[Siblings, M, A]) -> ScraperT[TagSpec, M, A] =
+    """
+    inSerial :: (StringLike str, Monad m) => SerialScraperT str m a -> ScraperT str m a
+    -- runs a serial scraper on what's directly inside of the tag that chroot
+    --  chose, or on the outermost nodes of a page, starting before the first
+    """
+    _scraper(
+        spec => _scraped(scraper, _siblings(spec)) |> fmap$(fmap$(a => (a, spec))) if spec.forest else pure(nothing)
+    )
+
+
+def _siblings(spec: TagSpec) -> Siblings =
+    Siblings([spec._replace(forest=(node,)) for node in nodes], -1) where:
+        nodes = spec.forest[0].inside if spec.inChroot else spec.forest
+
+
+def _step[M, A](by: int, scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
+    _scraper(def (here) => _at(here.at(here.i + by), scraper))
+
+
+def _at(here: Siblings, scraper: T.Any) -> T.Any =
+    """Runs a scraper at one of the siblings, if there is one."""
+    _scraped(scraper, here.specs[here.i]) |> fmap$(fmap$(a => (a, here))) if here.has(here.i) else pure(nothing)
+
+
+def stepNext[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
+    """
+    stepNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
+    -- goes to the next node, and runs a scraper there
+    """
+    _step(1, scraper)
+
+
+def stepBack[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
+    """
+    stepBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
+    """
+    _step(-1, scraper)
+
+
+def _seek[M, A](by: int, scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
+    _scraper(_sought$(by, ?, scraper))
+
+
+def _sought(by: int, here: Siblings, scraper: T.Any) -> T.Any =
+    """Runs a scraper at each of the siblings on one side of here until it doesn't fail."""
+    firstJustM(i => _at(here.at(i), scraper), others) where:
+        others = range(here.i + 1, len(here.specs)) if by > 0 else range(here.i - 1, -1, -1)
+
+
+def seekNext[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
+    """
+    seekNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
+    -- goes forward to the next node that a scraper doesn't fail for
+    """
+    _seek(1, scraper)
+
+
+def seekBack[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
+    """
+    seekBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
+    """
+    _seek(-1, scraper)
+
+
+def _until(by: int, stop: T.Any, scraper: T.Any) -> ScraperT[Siblings, T.Any, T.Any] =
+    _scraper(def (here) => _sought(by, here, stop) `bind` (found => _between(by, here, found, scraper)))
+
+
+def _between(by: int, here: Siblings, found: T.Any, scraper: T.Any) -> T.Any =
+    """Runs a scraper on the siblings between here and the one that was found, and goes to the last of those."""
+    _run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:
+        end = found.x[1].i if found `isinstance` Just else len(here.specs) if by > 0 else -1
+        inner = Siblings(here.specs[here.i + 1 : end], -1) if by > 0 else (
+            Siblings(here.specs[end + 1 : here.i], here.i - end - 1)
+        )
+
+
+def untilNext[M, A](
+    stop: ScraperT[TagSpec, M, T.Any], scraper: ScraperT[Siblings, M, A]
+) -> ScraperT[Siblings, M, A] =
+    """
+    untilNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m b -> SerialScraperT str m b
+    -- runs a serial scraper on only the nodes up to the next one that stop
+    --  doesn't fail for, or all of the rest if there's none
+    """
+    _until(1, stop, scraper)
+
+
+def untilBack[M, A](
+    stop: ScraperT[TagSpec, M, T.Any], scraper: ScraperT[Siblings, M, A]
+) -> ScraperT[Siblings, M, A] =
+    """
+    untilBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m b -> SerialScraperT str m b
+    -- which starts after the last of those nodes, to go backwards
+    """
+    _until(-1, stop, scraper)
+
+
+__all__ = [
+    "Siblings",
+    "inSerial",
+    "stepNext",
+    "stepBack",
+    "seekNext",
+    "seekBack",
+    "untilNext",
+    "untilBack",
+    "SerialScraperT",
+    "SerialScraper",
+]

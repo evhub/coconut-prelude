@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0fcfe33
+# __coconut_hash__ = 0xca6a4cf4
 
-# Compiled with Coconut version 3.4.0-post_dev24
+# Compiled with Coconut version 3.4.0-post_dev25
 # This file was compiled from ../../prelude-source/Statistics/Autocorrelation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ itself some steps later.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev24', '39', True)
+_coconut_header_info = ('3.4.0-post_dev25', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -84,8 +84,7 @@ else:
 import math as _math  #6 (line in Coconut source)
 
 from prelude.Data.Vector import Vector  #8 (line in Coconut source)
-from prelude.Numeric.Sum import kbn  #9 (line in Coconut source)
-from prelude.Numeric.Sum import sum as _sum  #9 (line in Coconut source)
+from prelude.Statistics.Internal import _total  #9 (line in Coconut source)
 from prelude.Statistics.Sample import mean  #10 (line in Coconut source)
 
 
@@ -98,7 +97,7 @@ def autocovariance(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #13 (
     _coconut_where_centered_0 = [x - _coconut_where_m_0 for x in xs]  #20 (line in Coconut source)
 
 
-    return tuple((_sum(kbn, map((_coconut.operator.mul), _coconut_where_centered_0, _coconut_where_centered_0[k:])) / len(xs) for k in range(len(xs) - 1)))  #18 (line in Coconut source)
+    return tuple((_total(map((_coconut.operator.mul), _coconut_where_centered_0, _coconut_where_centered_0[k:])) / len(xs) for k in range(len(xs) - 1)))  #18 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(autocovariance)  #13 (line in Coconut source)
 

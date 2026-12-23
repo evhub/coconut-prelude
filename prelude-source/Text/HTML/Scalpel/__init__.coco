@@ -1,0 +1,216 @@
+"""
+Text.HTML.Scalpel (the scalpel package): getting values out of web pages.
+
+A selector says which parts of a page to look at, and a scraper what to get from them:
+
+    @do
+    async def comment() -> ScraperT[TagSpec, T.Any, Comment]:
+        author = await text("span" @ hasClass("author"))
+        words = await text("div" @ hasClass("text")) <|> attr("src", "img")
+        return Comment(author, words)
+
+    scrapeURL("http://example.com/article.html", chroots("div" @ hasClass("comment"), comment()))
+    # IO (Maybe [Comment]), without the comments that comment() fails for
+
+`"div" @ hasClass("text")` is a div of this class, and `"ul" @ hasClass("menu") // "li"` is any
+li somewhere in such a ul. attrs, htmls, texts, and chroots are about every match, and attr,
+html, text, and chroot about the first one. A scraper that looks for something that isn't there
+fails, so `<|>`, optional, many, and guard do what they do for parsers. inSerial is for what's
+beside something rather than in it:
+
+    # each heading, and the paragraphs up to the next one
+    inSerial(many(liftA2((,), seekNext(text("h2")), untilNext(matches("h2"), many(seekNext(text("p")))))))
+
+scrapeStringLike is for a page that you already have.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Nothing, maybe
+import prelude.Network.HTTP.Client as HTTP
+from prelude.Network.HTTP.Client.TLS import getGlobalManager
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Text.HTML.TagSoup import Tag, parseTags
+from prelude.Text.HTML.Scalpel.Scrape import (
+    Scraper,
+    ScraperT,
+    asScraperT,
+    attr,
+    attrs,
+    chroot,
+    chroots,
+    html,
+    htmls,
+    innerHTML,
+    innerHTMLs,
+    matches,
+    position,
+    scrape,
+    scrapeStringLike,
+    scrapeStringLikeT,
+    scrapeT,
+    text,
+    texts,
+)  # NOQA (re-exported)
+from prelude.Text.HTML.Scalpel.Select import (
+    AnyAttribute,
+    AnyTag,
+    AttributeName,
+    AttributePredicate,
+    Selector,
+    anySelector,
+    atDepth,
+    hasClass,
+    \match,
+    notP,
+    tagSelector,
+    textSelector,
+    TagSpec,
+    toSelector,
+)  # NOQA (re-exported)
+from prelude.Text.HTML.Scalpel.Select import operator @==, operator @=~  # NOQA (re-exported)
+from prelude.Text.HTML.Scalpel.Serial import (
+    SerialScraper,
+    SerialScraperT,
+    Siblings,
+    inSerial,
+    seekBack,
+    seekNext,
+    stepBack,
+    stepNext,
+    untilBack,
+    untilNext,
+)  # NOQA (re-exported)
+
+
+type URL = str
+type Decoder = HTTP.Response[bytes] -> str
+
+
+def defaultDecoder(response: HTTP.Response[bytes]) -> str =
+    """
+    defaultDecoder :: StringLike str => Decoder str
+    -- as UTF-8 if the response says that it is, and otherwise as Latin-1
+    """
+    utf8Decoder(response) if any("charset=utf-8" in kind for kind in kinds) else iso88591Decoder(response) where:
+        kinds = [
+            value.decode("latin-1").lower()
+            for name, value in response.responseHeaders if name == hContentType
+        ]
+
+
+def utf8Decoder(response: HTTP.Response[bytes]) -> str =
+    """
+    utf8Decoder :: StringLike str => Decoder str
+    """
+    response.responseBody.decode("utf-8", "replace")
+
+
+def iso88591Decoder(response: HTTP.Response[bytes]) -> str =
+    """
+    iso88591Decoder :: StringLike str => Decoder str
+    """
+    response.responseBody.decode("latin-1")
+
+
+data Config(decoder: Decoder = defaultDecoder, manager: Maybe[HTTP.Manager] = Nothing()):
+    """
+    data Config str = Config {decoder :: Decoder str, manager :: Maybe Manager}
+    -- how to get text out of a response, and the manager of the connections
+    --  to use, if it isn't the global one
+    """
+
+
+def fetchTagsWithConfig(config: Config, url: URL) -> IO[T.List[Tag[str]]] =
+    """
+    fetchTagsWithConfig :: StringLike str => Config str -> URL -> IO [Tag str]
+    """
+    (
+        maybe(getGlobalManager, IO.__pure__, config.manager)
+        `bind` (manager => HTTP.httpLbs(HTTP.parseRequest_(url), manager))
+        |> fmap$(config.decoder ..> parseTags)
+    )
+
+
+def fetchTags(url: URL) -> IO[T.List[Tag[str]]] =
+    """
+    fetchTags :: StringLike str => URL -> IO [Tag str]
+    -- the tags of the page at a URL
+    """
+    fetchTagsWithConfig(Config(), url)
+
+
+def scrapeURLWithConfig[A](config: Config, url: URL, scraper: ScraperT[TagSpec, T.Any, A]) -> IO[Maybe[A]] =
+    """
+    scrapeURLWithConfig :: StringLike str => Config str -> URL -> Scraper str a -> IO (Maybe a)
+    """
+    fetchTagsWithConfig(config, url) |> fmap$(scrape$(scraper))
+
+
+def scrapeURL[A](url: URL, scraper: ScraperT[TagSpec, T.Any, A]) -> IO[Maybe[A]] =
+    """
+    scrapeURL :: StringLike str => URL -> Scraper str a -> IO (Maybe a)
+    -- gets a page, and what a scraper gets out of it
+    """
+    scrapeURLWithConfig(Config(), url, scraper)
+
+
+__all__ = [
+    "URL",
+    "Decoder",
+    "defaultDecoder",
+    "utf8Decoder",
+    "iso88591Decoder",
+    "Config",
+    "fetchTagsWithConfig",
+    "fetchTags",
+    "scrapeURLWithConfig",
+    "scrapeURL",
+    "TagSpec",
+    "Siblings",
+    "Scraper",
+    "ScraperT",
+    "asScraperT",
+    "attr",
+    "attrs",
+    "chroot",
+    "chroots",
+    "html",
+    "htmls",
+    "innerHTML",
+    "innerHTMLs",
+    "matches",
+    "position",
+    "scrape",
+    "scrapeStringLike",
+    "scrapeStringLikeT",
+    "scrapeT",
+    "text",
+    "texts",
+    "AnyAttribute",
+    "AnyTag",
+    "AttributeName",
+    "AttributePredicate",
+    "Selector",
+    "anySelector",
+    "atDepth",
+    "hasClass",
+    "match",
+    "notP",
+    "tagSelector",
+    "textSelector",
+    "toSelector",
+    "SerialScraper",
+    "SerialScraperT",
+    "inSerial",
+    "seekBack",
+    "seekNext",
+    "stepBack",
+    "stepNext",
+    "untilBack",
+    "untilNext",
+    (@==).__name__,
+    (@=~).__name__,
+]
