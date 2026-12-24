@@ -1,0 +1,344 @@
+"""
+Clay.Selector (from the clay package): which elements a style is for. Haskell's
+
+    a # hover ? css         is  (a & hover)(css)
+    a ** b, a |> b          is  a ** b, a >> b      (b inside of a, or directly inside)
+    a |+ b, a |~ b          is  a |+ b, a |~ b      (right after, or somewhere after)
+    a <> b                  is  a <> b              (either)
+    "#main" ? css           is  (star & "#main")(css), or selectorFromText("#main")(css)
+    "href" ^= "x"           is  href `attrBegins` "x"
+
+A str can be given in place of a selector or a refinement (such as ".active",
+"#main", ":hover", or "@href").
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+
+
+@deriving(Ord)
+union Predicate:
+    """
+    data Predicate
+    -- one thing that has to be true of an element. (In Haskell's order, in which they're shown)
+    """
+    data Id(name: str)
+    data Class(name: str)
+    data Attr(name: str)
+    data AttrVal(name: str, val: str)
+    data AttrBegins(name: str, val: str)
+    data AttrEnds(name: str, val: str)
+    data AttrContains(name: str, val: str)
+    data AttrSpace(name: str, val: str)
+    data AttrHyph(name: str, val: str)
+    data Pseudo(name: str)
+    data PseudoFunc(name: str, args: str[])
+    data PseudoElem(name: str)
+
+
+data Refinement(unFilter: T.Tuple[Predicate, ...] = ()):
+    """
+    newtype Refinement = Refinement { unFilter :: [Predicate] }
+    -- what has to be true of an element. For a style that's inside of another one, hover(css) is
+    --  Haskell's hover & css: what's outside, when it's hovered over
+    """
+
+    @staticmethod
+    def __mempty__() -> Refinement = Refinement()
+
+    def __mappend__(self, other: Refined) -> Refinement = Refinement(
+        self.unFilter + refinement(other).unFilter
+    )
+
+    __and__ = __mappend__
+
+    def __call__(self, *css: T.Any) -> T.Any =
+        from prelude.Clay.Stylesheet import nested, Self
+        nested(Self(self), css)
+
+
+union Path:
+    """
+    data Path f
+    """
+    data Star()
+    data Elem(name: str)
+    data Child(outer: Selector, inner: Selector)
+    data Deep(outer: Selector, inner: Selector)
+    data Adjacent(before: Selector, after: Selector)
+    data Sibling(before: Selector, after: Selector)
+    data Combined(left: Selector, right: Selector)
+
+
+data Selector(refinement: Refinement, path: Path):
+    """
+    type Selector = Fix SelectorF
+    -- called with styles, it's Haskell's selector ? css
+    """
+
+    def __mappend__(self, other: Selected) -> Selector = _at(
+        Combined(self, selector(other))
+    )
+
+    def __pow__(self, inner: Selected) -> Selector = deep(self, inner)
+
+    def __rpow__(self, outer: Selected) -> Selector = deep(outer, self)
+
+    def __rshift__(self, inner: Selected) -> Selector = child(self, inner)
+
+    def __rrshift__(self, outer: Selected) -> Selector = child(outer, self)
+
+    def __and__(self, more: Refined) -> Selector = with_(self, more)
+
+    def __call__(self, *css: T.Any) -> T.Any =
+        from prelude.Clay.Stylesheet import nested, Sub
+        nested(Sub(self), css)
+
+
+type Selected = Selector | str
+type Refined = Refinement | Selector | str
+
+
+def _at(path: Path) -> Selector = Selector(Refinement(), path)
+
+
+#: star :: Selector
+star = _at(Star())
+
+
+def element(name: str) -> Selector =
+    """
+    element :: Text -> Selector
+    """
+    _at(Elem(name))
+
+
+case def refinementFromText:
+    """
+    refinementFromText :: Text -> Refinement
+    -- from "#id", ".class", ":pseudo", "::pseudo-element", "@attribute", or "attribute"
+    """
+    type(s: str) -> Refinement
+    case("#" + name) = byId(name)
+    case("." + name) = byClass(name)
+    case("::" + name) = Refinement((PseudoElem(name),))
+    case(":" + name) = pseudo(name)
+    case("@" + name) = attr(name)
+    case(name) = attr(name)
+
+
+def selectorFromText(s: str) -> Selector =
+    """
+    selectorFromText :: Text -> Selector
+    -- an element, or star with a refinement
+    """
+    star `with_` refinementFromText(s) if s[:1] in ("#", ".", ":", "@") else element(s)
+
+
+case def selector:
+    """A selector from any of the ways to write one."""
+    type(s: Selected) -> Selector
+    case(s `isinstance` str) = selectorFromText(s)
+    case(s `isinstance` Selector) = s
+    case(s):
+        raise TypeError(f"{s!r} isn't a selector")
+
+
+case def refinement:
+    """
+    A refinement from any of the ways to write one, which includes the elements that are attributes
+    too (abbr, cite, data_, form, label, span, style, and title).
+    """
+    type(r: Refined) -> Refinement
+    case(r `isinstance` str) = refinementFromText(r)
+    case(r `isinstance` Refinement) = r
+    case(Selector(Refinement(()), Elem(name))) = attr(name)
+    case(r):
+        raise TypeError(f"{r!r} isn't a refinement")
+
+
+def deep(outer: Selected, inner: Selected) -> Selector =
+    """
+    deep, (**) :: Selector -> Selector -> Selector
+    -- inner, somewhere inside of outer
+    """
+    _at(Deep(selector(outer), selector(inner)))
+
+
+def child(outer: Selected, inner: Selected) -> Selector =
+    """
+    child, (|>) :: Selector -> Selector -> Selector
+    -- inner, directly inside of outer
+    """
+    _at(Child(selector(outer), selector(inner)))
+
+
+operator |+
+operator |~
+
+
+def (before: Selected) |+ (after: Selected) -> Selector =
+    """
+    (|+) :: Selector -> Selector -> Selector
+    -- after, right after before
+    """
+    _at(Adjacent(selector(before), selector(after)))
+
+
+def (before: Selected) |~ (after: Selected) -> Selector =
+    """
+    (|~) :: Selector -> Selector -> Selector
+    -- after, somewhere after before, with the same parent
+    """
+    _at(Sibling(selector(before), selector(after)))
+
+
+def with_(s: Selected, more: Refined) -> Selector =
+    """
+    with, (#) :: Selector -> Refinement -> Selector
+    """
+    Selector(outer.__mappend__(more), path) where:
+        Selector(outer, path) = selector(s)
+
+
+def byId(name: str) -> Refinement =
+    """
+    byId :: Text -> Refinement
+    """
+    Refinement((Id(name),))
+
+
+def byClass(name: str) -> Refinement =
+    """
+    byClass :: Text -> Refinement
+    """
+    Refinement((Class(name),))
+
+
+def pseudo(name: str) -> Refinement =
+    """
+    pseudo :: Text -> Refinement
+    """
+    Refinement((Pseudo(name),))
+
+
+def func(name: str, args: str[]) -> Refinement =
+    """
+    func :: Text -> [Text] -> Refinement
+    -- a pseudo-class with arguments: func("nth-child", ["2n"])
+    """
+    Refinement((PseudoFunc(name, tuple(args)),))
+
+
+def attr(name: str) -> Refinement =
+    """
+    attr :: Text -> Refinement
+    -- has an attribute
+    """
+    Refinement((Attr(name),))
+
+
+def _name_of(a: Refined) -> str = match refinement(a):
+    case Refinement((Attr(name),)) = name
+    case _ = _not_an_attribute(a)
+
+
+def _not_an_attribute(a: T.Any) -> T.Any:
+    raise TypeError(f"{a!r} isn't an attribute")
+
+
+def attrVal(a: Refined, val: str) -> Refinement =
+    """
+    (@=) :: Text -> Text -> Refinement
+    -- an attribute has this value
+    """
+    Refinement((AttrVal(_name_of(a), val),))
+
+
+def attrBegins(a: Refined, val: str) -> Refinement =
+    """
+    (^=) :: Text -> Text -> Refinement
+    """
+    Refinement((AttrBegins(_name_of(a), val),))
+
+
+def attrEnds(a: Refined, val: str) -> Refinement =
+    """
+    ($=) :: Text -> Text -> Refinement
+    """
+    Refinement((AttrEnds(_name_of(a), val),))
+
+
+def attrContains(a: Refined, val: str) -> Refinement =
+    """
+    (*=) :: Text -> Text -> Refinement
+    """
+    Refinement((AttrContains(_name_of(a), val),))
+
+
+def attrSpace(a: Refined, val: str) -> Refinement =
+    """
+    (~=) :: Text -> Text -> Refinement
+    -- one of the words in an attribute, which has spaces between them, is this
+    """
+    Refinement((AttrSpace(_name_of(a), val),))
+
+
+def attrHyph(a: Refined, val: str) -> Refinement =
+    """
+    (|=) :: Text -> Text -> Refinement
+    -- an attribute is this, or begins with this and a hyphen
+    """
+    Refinement((AttrHyph(_name_of(a), val),))
+
+
+__all__ = [
+    (|+).__name__,
+    (|~).__name__,
+    "star",
+    "Predicate",
+    "Id",
+    "Class",
+    "Attr",
+    "AttrVal",
+    "AttrBegins",
+    "AttrEnds",
+    "AttrContains",
+    "AttrSpace",
+    "AttrHyph",
+    "Pseudo",
+    "PseudoFunc",
+    "PseudoElem",
+    "Refinement",
+    "Path",
+    "Star",
+    "Elem",
+    "Child",
+    "Deep",
+    "Adjacent",
+    "Sibling",
+    "Combined",
+    "Selector",
+    "Selected",
+    "Refined",
+    "element",
+    "refinementFromText",
+    "selectorFromText",
+    "selector",
+    "refinement",
+    "deep",
+    "child",
+    "with_",
+    "byId",
+    "byClass",
+    "pseudo",
+    "func",
+    "attr",
+    "attrVal",
+    "attrBegins",
+    "attrEnds",
+    "attrContains",
+    "attrSpace",
+    "attrHyph",
+]

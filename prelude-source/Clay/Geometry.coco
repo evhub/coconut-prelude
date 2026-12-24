@@ -1,0 +1,106 @@
+"""
+Clay.Geometry (from the clay package): sizes, positions, margins, and paddings.
+"""
+
+from fractions import Fraction
+
+from prelude.Clay.Common import auto
+from prelude.Clay.Property import noCommas, Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: data AspectRatio
+#: -- a width divided by a height, or auto
+type AspectRatio = Fraction | int | float | Value
+
+
+case def _ratio:
+    type(r: AspectRatio) -> Value
+    case(r `isinstance` Value) = r
+    case(r) = Value(f"{exact.numerator}/{exact.denominator}") where:
+        exact = r if r `isinstance` Fraction else Fraction(str(r))
+
+
+#: size, top, left, bottom, right :: Size a -> Css
+size: Length -> Css = key$("size") <.. _length
+top: Length -> Css = key$("top") <.. _length
+left: Length -> Css = key$("left") <.. _length
+bottom: Length -> Css = key$("bottom") <.. _length
+right: Length -> Css = key$("right") <.. _length
+
+#: width, height, minWidth, minHeight, maxWidth, maxHeight :: Size a -> Css
+width: Length -> Css = key$("width") <.. _length
+height: Length -> Css = key$("height") <.. _length
+minWidth: Length -> Css = key$("min-width") <.. _length
+minHeight: Length -> Css = key$("min-height") <.. _length
+maxWidth: Length -> Css = key$("max-width") <.. _length
+maxHeight: Length -> Css = key$("max-height") <.. _length
+
+#: aspectRatio :: AspectRatio -> Css
+aspectRatio: AspectRatio -> Css = key$("aspect-ratio") <.. _ratio
+
+
+def padding(a: Length, b: Length, c: Length, d: Length) -> Css =
+    """
+    padding :: Size a -> Size a -> Size a -> Size a -> Css
+    """
+    key("padding", _length(a), _length(b), _length(c), _length(d))
+
+
+#: paddingTop, paddingLeft, paddingRight, paddingBottom :: Size a -> Css
+paddingTop: Length -> Css = key$("padding-top") <.. _length
+paddingLeft: Length -> Css = key$("padding-left") <.. _length
+paddingRight: Length -> Css = key$("padding-right") <.. _length
+paddingBottom: Length -> Css = key$("padding-bottom") <.. _length
+
+
+def margin(a: Length, b: Length, c: Length, d: Length) -> Css =
+    """
+    margin :: Size a -> Size a -> Size a -> Size a -> Css
+    """
+    key("margin", _length(a), _length(b), _length(c), _length(d))
+
+
+#: marginTop, marginLeft, marginRight, marginBottom :: Size a -> Css
+marginTop: Length -> Css = key$("margin-top") <.. _length
+marginLeft: Length -> Css = key$("margin-left") <.. _length
+marginRight: Length -> Css = key$("margin-right") <.. _length
+marginBottom: Length -> Css = key$("margin-bottom") <.. _length
+
+
+def withFallback(x: AspectRatio, y: AspectRatio) -> Value:
+    """
+    withFallback :: AspectRatio -> AspectRatio -> AspectRatio
+    -- auto and a ratio, in either order: the ratio is for what doesn't have one of its own
+    """
+    if (x == auto) == (y == auto):
+        raise ValueError("withFallback needs auto and a ratio, in either order")
+    return noCommas((_ratio(x), _ratio(y)))
+
+
+__all__ = [
+    "size",
+    "top",
+    "left",
+    "bottom",
+    "right",
+    "width",
+    "height",
+    "minWidth",
+    "minHeight",
+    "maxWidth",
+    "maxHeight",
+    "aspectRatio",
+    "paddingTop",
+    "paddingLeft",
+    "paddingRight",
+    "paddingBottom",
+    "marginTop",
+    "marginLeft",
+    "marginRight",
+    "marginBottom",
+    "AspectRatio",
+    "padding",
+    "margin",
+    "withFallback",
+]

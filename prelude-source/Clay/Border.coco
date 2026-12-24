@@ -1,0 +1,319 @@
+"""
+Clay.Border (from the clay package): borders and outlines.
+"""
+
+from prelude.Clay.Color import Colored
+from prelude.Clay.Display import Visibility
+from prelude.Clay.Property import Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+
+class Stroke(Value):
+    """
+    newtype Stroke = Stroke Value
+    -- it can be inherit, auto, none too
+    """
+
+
+#: solid, dotted, dashed, double, wavy, groove, ridge, inset, outset :: Stroke
+solid: Stroke = Stroke("solid")
+dotted: Stroke = Stroke("dotted")
+dashed: Stroke = Stroke("dashed")
+double: Stroke = Stroke("double")
+wavy: Stroke = Stroke("wavy")
+groove: Stroke = Stroke("groove")
+ridge: Stroke = Stroke("ridge")
+inset: Stroke = Stroke("inset")
+outset: Stroke = Stroke("outset")
+
+
+def border(a: Length, b: Stroke, c: Colored) -> Css =
+    """
+    border :: Size LengthUnit -> Stroke -> Color -> Css
+    """
+    key("border", _length(a), b, c)
+
+
+def borderTop(a: Length, b: Stroke, c: Colored) -> Css =
+    """
+    borderTop :: Size LengthUnit -> Stroke -> Color -> Css
+    """
+    key("border-top", _length(a), b, c)
+
+
+def borderLeft(a: Length, b: Stroke, c: Colored) -> Css =
+    """
+    borderLeft :: Size LengthUnit -> Stroke -> Color -> Css
+    """
+    key("border-left", _length(a), b, c)
+
+
+def borderBottom(a: Length, b: Stroke, c: Colored) -> Css =
+    """
+    borderBottom :: Size LengthUnit -> Stroke -> Color -> Css
+    """
+    key("border-bottom", _length(a), b, c)
+
+
+def borderRight(a: Length, b: Stroke, c: Colored) -> Css =
+    """
+    borderRight :: Size LengthUnit -> Stroke -> Color -> Css
+    """
+    key("border-right", _length(a), b, c)
+
+
+def borderColor4(a: Colored, b: Colored, c: Colored, d: Colored) -> Css =
+    """
+    borderColor4 :: Color -> Color -> Color -> Color -> Css
+    """
+    key("border-color", a, b, c, d)
+
+
+#: borderColor, borderLeftColor, borderRightColor, borderTopColor, borderBottomColor ::
+#:     Color -> Css
+borderColor: Colored -> Css = key$("border-color")
+borderLeftColor: Colored -> Css = key$("border-left-color")
+borderRightColor: Colored -> Css = key$("border-right-color")
+borderTopColor: Colored -> Css = key$("border-top-color")
+borderBottomColor: Colored -> Css = key$("border-bottom-color")
+
+
+def borderStyle4(a: Stroke, b: Stroke, c: Stroke, d: Stroke) -> Css =
+    """
+    borderStyle4 :: Stroke -> Stroke -> Stroke -> Stroke -> Css
+    """
+    key("border-style", a, b, c, d)
+
+
+#: borderStyle, borderLeftStyle, borderRightStyle, borderTopStyle, borderBottomStyle ::
+#:     Stroke -> Css
+borderStyle: Stroke -> Css = key$("border-style")
+borderLeftStyle: Stroke -> Css = key$("border-left-style")
+borderRightStyle: Stroke -> Css = key$("border-right-style")
+borderTopStyle: Stroke -> Css = key$("border-top-style")
+borderBottomStyle: Stroke -> Css = key$("border-bottom-style")
+
+
+def borderWidth4(a: Length, b: Length, c: Length, d: Length) -> Css =
+    """
+    borderWidth4 :: Size LengthUnit -> Size LengthUnit -> Size LengthUnit -> Size LengthUnit -> Css
+    """
+    key("border-width", _length(a), _length(b), _length(c), _length(d))
+
+
+#: borderWidth, borderLeftWidth, borderRightWidth, borderTopWidth, borderBottomWidth ::
+#:     Size LengthUnit -> Css
+borderWidth: Length -> Css = key$("border-width") <.. _length
+borderLeftWidth: Length -> Css = key$("border-left-width") <.. _length
+borderRightWidth: Length -> Css = key$("border-right-width") <.. _length
+borderTopWidth: Length -> Css = key$("border-top-width") <.. _length
+borderBottomWidth: Length -> Css = key$("border-bottom-width") <.. _length
+
+
+def outline(a: Stroke, b: Length, c: Colored) -> Css =
+    """
+    outline :: Stroke -> Size LengthUnit -> Color -> Css
+    """
+    key("outline", a, _length(b), c)
+
+
+def outlineTop(a: Stroke, b: Length, c: Colored) -> Css =
+    """
+    outlineTop :: Stroke -> Size LengthUnit -> Color -> Css
+    """
+    key("outline-top", a, _length(b), c)
+
+
+def outlineLeft(a: Stroke, b: Length, c: Colored) -> Css =
+    """
+    outlineLeft :: Stroke -> Size LengthUnit -> Color -> Css
+    """
+    key("outline-left", a, _length(b), c)
+
+
+def outlineBottom(a: Stroke, b: Length, c: Colored) -> Css =
+    """
+    outlineBottom :: Stroke -> Size LengthUnit -> Color -> Css
+    """
+    key("outline-bottom", a, _length(b), c)
+
+
+def outlineRight(a: Stroke, b: Length, c: Colored) -> Css =
+    """
+    outlineRight :: Stroke -> Size LengthUnit -> Color -> Css
+    """
+    key("outline-right", a, _length(b), c)
+
+
+def outlineColor4(a: Colored, b: Colored, c: Colored, d: Colored) -> Css =
+    """
+    outlineColor4 :: Color -> Color -> Color -> Color -> Css
+    """
+    key("outline-color", a, b, c, d)
+
+
+#: outlineColor, outlineLeftColor, outlineRightColor, outlineTopColor,
+#:     outlineBottomColor :: Color -> Css
+outlineColor: Colored -> Css = key$("outline-color")
+outlineLeftColor: Colored -> Css = key$("outline-left-color")
+outlineRightColor: Colored -> Css = key$("outline-right-color")
+outlineTopColor: Colored -> Css = key$("outline-top-color")
+outlineBottomColor: Colored -> Css = key$("outline-bottom-color")
+
+
+def outlineStyle4(a: Stroke, b: Stroke, c: Stroke, d: Stroke) -> Css =
+    """
+    outlineStyle4 :: Stroke -> Stroke -> Stroke -> Stroke -> Css
+    """
+    key("outline-style", a, b, c, d)
+
+
+#: outlineStyle, outlineLeftStyle, outlineRightStyle, outlineTopStyle,
+#:     outlineBottomStyle :: Stroke -> Css
+outlineStyle: Stroke -> Css = key$("outline-style")
+outlineLeftStyle: Stroke -> Css = key$("outline-left-style")
+outlineRightStyle: Stroke -> Css = key$("outline-right-style")
+outlineTopStyle: Stroke -> Css = key$("outline-top-style")
+outlineBottomStyle: Stroke -> Css = key$("outline-bottom-style")
+
+
+def outlineWidth4(a: Length, b: Length, c: Length, d: Length) -> Css =
+    """
+    outlineWidth4 :: Size LengthUnit -> Size LengthUnit -> Size LengthUnit -> Size LengthUnit -> Css
+    """
+    key("outline-width", _length(a), _length(b), _length(c), _length(d))
+
+
+#: outlineWidth, outlineLeftWidth, outlineRightWidth, outlineTopWidth,
+#:     outlineBottomWidth :: Size LengthUnit -> Css
+outlineWidth: Length -> Css = key$("outline-width") <.. _length
+outlineLeftWidth: Length -> Css = key$("outline-left-width") <.. _length
+outlineRightWidth: Length -> Css = key$("outline-right-width") <.. _length
+outlineTopWidth: Length -> Css = key$("outline-top-width") <.. _length
+outlineBottomWidth: Length -> Css = key$("outline-bottom-width") <.. _length
+
+#: outlineOffset :: Size LengthUnit -> Css
+outlineOffset: Length -> Css = key$("outline-offset") <.. _length
+
+
+def borderRadius(a: Length, b: Length, c: Length, d: Length) -> Css =
+    """
+    borderRadius :: Size a -> Size a -> Size a -> Size a -> Css
+    """
+    key("border-radius", _length(a), _length(b), _length(c), _length(d))
+
+
+def borderTopLeftRadius(a: Length, b: Length) -> Css =
+    """
+    borderTopLeftRadius :: Size a -> Size a -> Css
+    """
+    key("border-top-left-radius", _length(a), _length(b))
+
+
+def borderTopRightRadius(a: Length, b: Length) -> Css =
+    """
+    borderTopRightRadius :: Size a -> Size a -> Css
+    """
+    key("border-top-right-radius", _length(a), _length(b))
+
+
+def borderBottomLeftRadius(a: Length, b: Length) -> Css =
+    """
+    borderBottomLeftRadius :: Size a -> Size a -> Css
+    """
+    key("border-bottom-left-radius", _length(a), _length(b))
+
+
+def borderBottomRightRadius(a: Length, b: Length) -> Css =
+    """
+    borderBottomRightRadius :: Size a -> Size a -> Css
+    """
+    key("border-bottom-right-radius", _length(a), _length(b))
+
+
+#: borderCollapse :: Visibility -> Css
+borderCollapse: Visibility -> Css = key$("border-collapse")
+
+
+def borderSpacing(a: Length) -> Css =
+    """
+    borderSpacing :: Size a -> Css
+    """
+    key("border-spacing", _length(a))
+
+
+def borderSpacing2(a: Length, b: Length) -> Css =
+    """
+    borderSpacing2 :: Size a -> Size a -> Css
+    """
+    key("border-spacing", _length(a), _length(b))
+
+
+__all__ = [
+    "solid",
+    "dotted",
+    "dashed",
+    "double",
+    "wavy",
+    "groove",
+    "ridge",
+    "inset",
+    "outset",
+    "borderColor",
+    "borderLeftColor",
+    "borderRightColor",
+    "borderTopColor",
+    "borderBottomColor",
+    "borderStyle",
+    "borderLeftStyle",
+    "borderRightStyle",
+    "borderTopStyle",
+    "borderBottomStyle",
+    "borderWidth",
+    "borderLeftWidth",
+    "borderRightWidth",
+    "borderTopWidth",
+    "borderBottomWidth",
+    "outlineColor",
+    "outlineLeftColor",
+    "outlineRightColor",
+    "outlineTopColor",
+    "outlineBottomColor",
+    "outlineStyle",
+    "outlineLeftStyle",
+    "outlineRightStyle",
+    "outlineTopStyle",
+    "outlineBottomStyle",
+    "outlineWidth",
+    "outlineLeftWidth",
+    "outlineRightWidth",
+    "outlineTopWidth",
+    "outlineBottomWidth",
+    "outlineOffset",
+    "borderCollapse",
+    "Stroke",
+    "border",
+    "borderTop",
+    "borderLeft",
+    "borderBottom",
+    "borderRight",
+    "borderColor4",
+    "borderStyle4",
+    "borderWidth4",
+    "outline",
+    "outlineTop",
+    "outlineLeft",
+    "outlineBottom",
+    "outlineRight",
+    "outlineColor4",
+    "outlineStyle4",
+    "outlineWidth4",
+    "borderRadius",
+    "borderTopLeftRadius",
+    "borderTopRightRadius",
+    "borderBottomLeftRadius",
+    "borderBottomRightRadius",
+    "borderSpacing",
+    "borderSpacing2",
+]

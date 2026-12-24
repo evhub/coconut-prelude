@@ -1,0 +1,561 @@
+"""
+Haxl.Core.Fetch: requests, the cache of their results, and fetching the ones
+that are waiting.
+"""
+
+import typing as T
+
+
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Unit, Either, Just, Left, Maybe, Nothing, nothing
+from prelude.Control.Monad.STM import atomically, modifyTVar
+from prelude.Haxl.Core.DataCache import _put, CacheEntry, found
+from prelude.Haxl.Core.DataSource import (
+    AsyncFetch, BackgroundFetch, BlockedFetch, DataSource, IgnoredForStatsFailure,
+    PerformFetch,
+    ResultVar,
+    SubmitImmediately,
+    SyncFetch,
+    dataSourceName,
+    setError,
+    sourceOf,
+)
+from prelude.Haxl.Core.Exception import DataSourceError, _attempted
+from prelude.Haxl.Core.Flags import (
+    ReportFetchStack,
+    ReportFetchStats,
+    ReportOutgoneFetches,
+    testReportFlag,
+)
+from prelude.Haxl.Core.Monad import (
+    Blocked,
+    CompleteReq,
+    DataCacheItem,
+    DataCacheLookup,
+    Done,
+    Env,
+    GenHaxl,
+    IVar,
+    IVarEmpty,
+    IVarFull,
+    Result,
+    ResultVal,
+    ThrowHaxl,
+    ThrowIO,
+    atomicModifyRef,
+    done,
+    eitherToResult,
+    eitherToResultThrowIO,
+    getIVar,
+    modifyRef,
+    newRef,
+    nextCallId,
+    nextId,
+    raising,
+    readRef,
+)
+from prelude.Haxl.Core.Profile import addProfileFetch
+from prelude.Haxl.Core.RequestStore import (
+    BlockedFetches, RequestStore, addRequest, addToCountMap, contents, subFromCountMap,
+)
+from prelude.Haxl.Core.StateStore import stateGet
+from prelude.Haxl.Core.Stats import (
+    CallId,
+    FetchBatch,
+    FetchCall,
+    FetchDataSourceStats,
+    FetchStats,
+    Stats,
+    Timestamp,
+    _now,
+)
+
+
+def _reports(e: Env, flag: T.Any) -> bool = testReportFlag(flag, e.flags.report)
+
+
+def _addStats(e: Env, stats: FetchStats) -> Unit =
+    atomicModifyRef(e.statsRef, s => Stats([stats, *s.fetches]))
+
+
+def _resultVar(e: Env, ivar: IVar[T.Any], source: type) -> ResultVar[T.Any] = ResultVar(
+    (result, _) => IO(() => _complete(e, ivar, source, eitherToResult(result)))
+)
+
+
+def _complete(e: Env, ivar: IVar[T.Any], source: type, result: ResultVal[T.Any]) -> Unit:
+    _completed(e, ivar, result)
+    if _reports(e, ReportOutgoneFetches()):
+        atomicModifyRef(e.submittedReqsRef, subFromCountMap$(source, 1))
+    return ()
+
+
+def _completed(e: Env, ivar: IVar[T.Any], result: ResultVal[T.Any]) -> Unit = unIO(atomically(
+    modifyTVar(e.completions, rest => (CompleteReq(result, ivar), rest))
+))
+
+
+def dataFetch[A](req: DataSource[A]) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    dataFetch :: (DataSource u r, Request r a) => r a -> GenHaxl u w a
+    -- the result of a request, which is only fetched the first time, and
+    --  together with all of the others that can be made at the same time
+    """
+    dataFetchWithShow((show, show), req)
+
+
+def dataFetchWithShow[A](
+    shows: (T.Any -> str; T.Any -> str), req: DataSource[A]
+) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    dataFetchWithShow
+        :: (DataSource u r, Eq (r a), Hashable (r a), Typeable (r a))
+        => ShowReq r a -> r a -> GenHaxl u w a
+    -- dataFetch, given functions for showing the request and its result
+    """
+    GenHaxl(e => _fetching(e, req, *shows))
+
+
+def _fetching(
+    e: Env,
+    req: T.Any,
+    showReq: T.Any -> str,
+    showRes: T.Any -> str,
+) -> Result:
+    item: DataCacheItem = found(req, e.dataCache)
+    if item is None:
+        return _fetchingNew(e, req, CacheEntry(
+            req, showReq, showRes, DataCacheItem(IVar(), nextCallId(e))
+        ))
+    addProfileFetch(e, item.callId, True)
+    match item.ivar.contents:
+        case IVarFull(result):
+            if e.flags.trace >= 3:
+                print(
+                    ("Cached error: " if result `isinstance` (ThrowHaxl, ThrowIO)
+                     else "Cached request: ") + showReq(req)
+                )
+            return done(e, result)
+        case IVarEmpty(_):
+            return Blocked(item.ivar, getIVar(item.ivar))
+
+
+def _fetchingNew(e: Env, req: T.Any, entry: CacheEntry) -> Result:
+    ivar, callId = entry.item
+    _put(e.dataCache, entry)
+    if _reports(e, ReportFetchStack()):
+        _addStats(e, FetchCall(
+            entry.showReq(req), list(e.profCurrent.profLabelStack), callId
+        ))
+    addProfileFetch(e, callId, False)
+    match _fallback(e, req):
+        case Just(result):
+            _completed(e, ivar, result)
+            if _reports(e, ReportFetchStats()):
+                _addFallbackStats(e, callId, req, result)
+        case Nothing():
+            _submit(e, req, ivar, callId)
+    return Blocked(ivar, getIVar(ivar))
+
+
+def _submit(e: Env, req: T.Any, ivar: IVar[T.Any], callId: CallId) -> Unit:
+    source = sourceOf(type(req))
+    fetch = BlockedFetch(req, _resultVar(e, ivar, source))
+    match source.__schedulerHint__(stateGet(source, e.states), e.userEnv):
+        case SubmitImmediately():
+            return performFetches(e, [BlockedFetches(source, [fetch], [callId])])
+        case _:
+            return modifyRef(e.reqStoreRef, addRequest$(fetch, callId))
+
+
+case def _lookedUp:
+    type(fallback: Maybe[DataCacheLookup], req: T.Any) -> Maybe[ResultVal[T.Any]]
+    case(Just(DataCacheLookup(look)), req) = unIO(look(req))
+    case(Nothing(), _) = nothing
+
+
+def _fallback(e: Env, req: T.Any) -> Maybe[ResultVal[T.Any]] = _lookedUp(
+    e.dataCacheFetchFallback, req
+)
+
+
+def _addFallbackStats(
+    e: Env,
+    callId: CallId,
+    req: T.Any,
+    result: ResultVal[T.Any],
+) -> Unit =
+    _addStats(e, FetchBatch(
+        dataSourceName(sourceOf(type(req))), 1, _now(), 0, *failures,
+        nextId(e.statsBatchIdRef), [callId],
+    )) where:
+        failures = _failuresOf(e, req, result)
+
+
+case def _failuresOf:
+    """How many failures a result is, and how many ignored ones."""
+    type(e: Env, req: T.Any, result: ResultVal[T.Any]) -> (int; int)
+    case(e, req, ThrowHaxl(exc, _)) = _failureCount(e, req, Left(exc))
+    case(e, req, ThrowIO(exc)) = _failureCount(e, req, Left(exc))
+    case(_, _, _) = (0, 0)
+
+
+case def _failureCount:
+    type(e: Env, req: T.Any, result: Either[BaseException, T.Any]) -> (int; int)
+    case(e, req, Left(exc)) = (
+        (0, 1)
+        if type(req).__classifyFailure__(e.userEnv, req, exc) == IgnoredForStatsFailure()
+        else (1, 0)
+    )
+    case(_, _, _) = (0, 0)
+
+
+def uncachedRequest[A](req: DataSource[A]) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    uncachedRequest :: (DataSource u r, Request r a) => r a -> GenHaxl u w a
+    -- a request that is really made every time, such as one that changes something
+    """
+    GenHaxl(e => dataFetch(req) if e.flags.recording else _uncached(e, req))
+
+
+def _uncached(e: Env, req: T.Any) -> Result:
+    ivar: IVar[T.Any] = IVar()
+    fetch = BlockedFetch(req, _resultVar(e, ivar, sourceOf(type(req))))
+    modifyRef(e.reqStoreRef, addRequest$(fetch, nextCallId(e)))
+    return Blocked(ivar, getIVar(ivar))
+
+
+def cacheResult[A](req: T.Any, io: IO[A]) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    cacheResult :: Request r a => r a -> IO a -> GenHaxl u w a
+    -- does something in IO, and remembers its result as the request's. That
+    --  happens immediately, so it had better not take long
+    """
+    cacheResultWithShow((show, show), req, io)
+
+
+def cacheResultWithShow[A](
+    shows: (T.Any -> str; T.Any -> str), req: T.Any, io: IO[A]
+) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    cacheResultWithShow
+        :: (Eq (r a), Hashable (r a), Typeable (r a))
+        => ShowReq r a -> r a -> IO a -> GenHaxl u w a
+    """
+    GenHaxl(e => _cachingResult(e, shows, req, io))
+
+
+def _cachingResult(
+    e: Env, shows: (T.Any -> str; T.Any -> str), req: T.Any, io: IO[T.Any]
+) -> Result:
+    item: DataCacheItem = found(req, e.dataCache)
+    if item is None:
+        result: ResultVal[T.Any] = _orElse(
+            _fallback(e, req), () => eitherToResultThrowIO(_attempted(io))
+        )
+        _put(e.dataCache, CacheEntry(
+            req, *shows, DataCacheItem(IVar(IVarFull(result)), nextCallId(e))
+        ))
+        return done(e, result)
+    match item.ivar.contents:
+        case IVarFull(known):
+            return done(e, known)
+        case IVarEmpty(_):
+            return raising(e, DataSourceError(
+                shows[0](
+                    req
+                ) + " has a corrupted cache value: these requests are meant to"
+                + " return immediately without an intermediate value. Either"
+                + " the cache was updated incorrectly, or you're calling"
+                + " cacheResult on a query that involves a blocking fetch."
+            ))
+
+
+case def _orElse[A]:
+    type(x: Maybe[A], default: () -> A) -> A
+    case(Just(x), _) = x
+    case(Nothing(), default) = default()
+
+
+def cacheRequest(
+    req: T.Any,
+    result: Either[BaseException, T.Any],
+) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    cacheRequest :: Request req a => req a -> Either SomeException a -> GenHaxl u w ()
+    -- says what a request results in, before it's made: Right(x), or except_(exc)
+    """
+    GenHaxl(
+        e => _caching(e, req, result) if found(req, e.dataCache) is None
+        else raising(
+            e, DataSourceError("cacheRequest: request is already in the cache")
+        )
+    )
+
+
+def dupableCacheRequest(
+    req: T.Any,
+    result: Either[BaseException, T.Any],
+) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    dupableCacheRequest :: Request req a => req a -> Either SomeException a -> GenHaxl u w ()
+    -- cacheRequest, which can also replace what a request resulted in
+    """
+    GenHaxl(e => _caching(e, req, result))
+
+
+def _caching(e: Env, req: T.Any, result: Either[BaseException, T.Any]) -> Result = Done(
+    _put(e.dataCache, CacheEntry(
+        req, show, show,
+        DataCacheItem(IVar(IVarFull(eitherToResult(result))), nextCallId(e)),
+    ))
+)
+
+
+# Fetching:
+
+
+data _FetchToDo(batch: BlockedFetches, perform: PerformFetch):
+    """Some requests to the same data source, and how it will fetch them."""
+
+
+def performRequestStore(e: Env, store: RequestStore) -> Unit =
+    """
+    performRequestStore :: Env u w -> RequestStore u -> IO ()
+    """
+    performFetches(e, contents(store))
+
+
+def performFetches(e: Env, batches: BlockedFetches[]) -> Unit:
+    """
+    performFetches :: Env u w -> [BlockedFetches u] -> IO ()
+    -- asks each data source for a batch of requests
+    """
+    start = _now()
+    if e.flags.trace >= 3:
+        for_each(f => print(show(f.req)), [f for b in batches for f in b.fetches])
+    _scheduleFetches(e, [_FetchToDo(b, _howToFetch(e, b)) for b in batches])
+    if e.flags.trace >= 1:
+        print(f"Batch data fetch done ({(_now() - start) / 1000000:.4f}s)")
+    return ()
+
+
+def for_each(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """Calls a function that does something with each of some values."""
+    consume(map(func, xs))
+
+
+def _howToFetch(e: Env, batch: BlockedFetches) -> PerformFetch:
+    match stateGet(batch.source, e.states):
+        case Just(state):
+            perform = batch.source.__fetch__(state, e.flags, e.userEnv) |> _catching
+            return (
+                _withStats(e, batch, perform)
+                if _reports(e, ReportFetchStats())
+                else perform
+            )
+        case Nothing():
+            return SyncFetch(fetches => IO(() => for_each(
+                fetch => unIO(setError(_notInitialized, fetch)), fetches
+            ) or ()))
+
+
+def _notInitialized(req: T.Any) -> DataSourceError = DataSourceError(
+    f"data source not initialized: {dataSourceName(sourceOf(type(req)))}: {show(req)}"
+)
+
+
+# A data source shouldn't throw exceptions, but if it does, all of its requests fail:
+
+
+case def _catching:
+    type(perform: PerformFetch) -> PerformFetch
+    case(SyncFetch(run)) = SyncFetch(fetches => _failing(fetches, run(fetches)))
+    case(AsyncFetch(run)) = AsyncFetch(
+        (fetches, inner) => _failing(fetches, run(fetches, inner))
+    )
+    case(BackgroundFetch(run)) = BackgroundFetch(
+        fetches => _failing(fetches, run(fetches))
+    )
+
+
+def _failing(fetches: BlockedFetch[T.Any][], io: IO[Unit]) -> IO[Unit] =
+    IO(() => _failAll(fetches, _attempted(io)))
+
+
+case def _failAll:
+    type(fetches: BlockedFetch[T.Any][], result: Either[BaseException, T.Any]) -> Unit
+    case(fetches, Left(exc)) = for_each(
+        fetch => unIO(fetch.result.put(Left(exc), nothing)), fetches
+    ) or ()
+    case(_, _) = ()
+
+
+# Statistics:
+
+
+def _withStats(e: Env, batch: BlockedFetches, perform: PerformFetch) -> PerformFetch:
+    source = dataSourceName(batch.source)
+    size = len(batch.fetches)
+    match perform:
+        case SyncFetch(run):
+            return SyncFetch(fetches => IO(() => _timed(
+                e,
+                source,
+                size,
+                batch,
+                fetches,
+                (watched, _) => run(watched),
+                IO(() => ()),
+            )))
+        case AsyncFetch(run):
+            return AsyncFetch((fetches, inner) => IO(() => _timed(
+                e, source, size, batch, fetches, run, inner
+            )))
+        case BackgroundFetch(run):
+            return BackgroundFetch(fetches => IO(
+                () => unIO(run(_timingEach(e, source, batch, fetches)))
+            ))
+
+
+def _timed(
+    e: Env,
+    source: str,
+    size: int,
+    batch: BlockedFetches,
+    fetches: BlockedFetch[T.Any][],
+    run: T.Any,
+    inner: IO[Unit],
+) -> Unit:
+    """Fetches some things, noting how long it took, without the time for what else happened meanwhile."""
+    batchId = nextId(e.statsBatchIdRef)
+    failures = newRef((0, 0))
+    otherTime = newRef(0)
+    watched = [
+        BlockedFetch(f.req, ResultVar(
+            _counting$(e, source, batchId, callId, failures, f)
+        ))
+        for f, callId in zip(fetches, batch.callIds)
+    ]
+    start = _now()
+    unIO(run(watched, IO(() => _timing(inner, otherTime))))
+    _addStats(e, FetchBatch(
+        source, size, start, _now() - start - readRef(otherTime), *readRef(failures),
+        batchId, batch.callIds,
+    ))
+    return ()
+
+
+def _timing(io: IO[Unit], ref: T.Any) -> Unit:
+    start = _now()
+    unIO(io)
+    return modifyRef(ref, const(_now() - start))
+
+
+def _counting(
+    e: Env,
+    source: str,
+    batchId: int,
+    callId: CallId,
+    failures: T.Any,
+    fetch: BlockedFetch[T.Any],
+    result: Either[BaseException, T.Any],
+    stats: Maybe[T.Any],
+) -> IO[Unit]:
+    standard, ignored = _failureCount(e, fetch.req, result)
+    atomicModifyRef(failures, def ((s, i)) => (s + standard, i + ignored))
+    _addSourceStats(e, source, batchId, callId, stats)
+    return fetch.result.put(result, stats)
+
+
+def _timingEach(
+    e: Env,
+    source: str,
+    batch: BlockedFetches,
+    fetches: BlockedFetch[T.Any][],
+) -> BlockedFetch[T.Any][]:
+    """The requests of a batch that's fetched in the background, each with statistics of its own."""
+    batchId = nextId(e.statsBatchIdRef)
+    start = _now()
+    return [
+        BlockedFetch(f.req, ResultVar(_timedOne$(e, source, batchId, callId, start, f)))
+        for f, callId in zip(fetches, batch.callIds)
+    ]
+
+
+def _timedOne(
+    e: Env,
+    source: str,
+    batchId: int,
+    callId: CallId,
+    start: Timestamp,
+    fetch: BlockedFetch[T.Any],
+    result: Either[BaseException, T.Any],
+    stats: Maybe[T.Any],
+) -> IO[Unit]:
+    _addStats(e, FetchBatch(
+        source, 1, start, _now() - start, *_failureCount(e, fetch.req, result), batchId,
+        [callId],
+    ))
+    _addSourceStats(e, source, batchId, callId, stats)
+    return fetch.result.put(result, stats)
+
+
+case def _addSourceStats:
+    type(e: Env, source: str, batchId: int, callId: CallId, stats: Maybe[T.Any]) -> Unit
+    case(e, source, batchId, callId, Just(stats)) = _addStats(
+        e, FetchDataSourceStats(callId, source, stats, batchId)
+    )
+    case(_, _, _, _, Nothing()) = ()
+
+
+# Doing it, starting with what goes on in the background, so that things happen at the same time:
+
+
+def _scheduleFetches(e: Env, fetches: _FetchToDo[]) -> Unit:
+    if _reports(e, ReportOutgoneFetches()):
+        for_each(
+            f => atomicModifyRef(
+                e.submittedReqsRef, addToCountMap$(f.batch.source, len(f.batch.fetches))
+            ),
+            fetches,
+        )
+    if e.flags.trace >= 1:
+        print("Batch data fetch round: " + ", ".join(
+            f"{len(f.batch.fetches)} {dataSourceName(f.batch.source)} {_kind(f.perform)}"
+            for f in fetches
+        ))
+    for_each(
+        f => unIO(f.perform.run(f.batch.fetches)),
+        [f for f in fetches if f.perform `isinstance` BackgroundFetch],
+    )
+    unIO(reduce(
+        (inner, f) => T.cast(T.Any, f.perform).run(f.batch.fetches, inner),
+        [f for f in reversed(fetches) if f.perform `isinstance` AsyncFetch],
+        IO(() => for_each(
+            f => unIO(f.perform.run(f.batch.fetches)),
+            [f for f in fetches if f.perform `isinstance` SyncFetch],
+        ) or ()),
+    ))
+    return ()
+
+
+case def _kind:
+    type(perform: PerformFetch) -> str
+    case(SyncFetch(_)) = "sync"
+    case(AsyncFetch(_)) = "async"
+    case(BackgroundFetch(_)) = "background"
+
+
+__all__ = [
+    "dataFetch",
+    "dataFetchWithShow",
+    "uncachedRequest",
+    "cacheResult",
+    "cacheResultWithShow",
+    "cacheRequest",
+    "dupableCacheRequest",
+    "performRequestStore",
+    "performFetches",
+]

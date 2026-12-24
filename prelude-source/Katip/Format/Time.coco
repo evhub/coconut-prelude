@@ -1,0 +1,24 @@
+"""
+Katip.Format.Time (from the katip package): times as they are in logs.
+"""
+
+from prelude.Data.Time import defaultTimeLocale, formatTime, UTCTime
+
+
+def formatAsLogTime(t: UTCTime) -> str =
+    """
+    formatAsLogTime :: UTCTime -> Text
+    -- such as "2016-10-20 12:34:56"
+    """
+    formatTime(defaultTimeLocale, "%0Y-%m-%d %H:%M:%S", t)
+
+
+def formatAsIso8601(t: UTCTime) -> str =
+    """
+    formatAsIso8601 :: UTCTime -> Text
+    -- such as "2016-10-20T12:34:56.123456789012Z", with as many digits as it takes
+    """
+    formatTime(defaultTimeLocale, "%0Y-%m-%dT%H:%M:%S%QZ", t)
+
+
+__all__ = ["formatAsLogTime", "formatAsIso8601"]

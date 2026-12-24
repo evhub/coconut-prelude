@@ -1,0 +1,121 @@
+"""
+Clay.Filter (from the clay package): filters, such as blur.
+"""
+
+from prelude.Clay.Color import Colored
+from prelude.Clay.Property import _call, noCommas, Number, Value
+from prelude.Clay.Size import _angle, _length, _percent, Angle, Length, Percent
+from prelude.Clay.Stylesheet import _prefixed, Css
+
+
+class Filter(Value):
+    """
+    newtype Filter = Filter Value
+    -- it can be none, inherit too
+    """
+
+
+#: filter :: Filter -> Css
+\filter: Filter -> Css = _prefixed$("filter")
+
+
+def url(u: str) -> Filter =
+    """
+    url :: Text -> Filter
+    """
+    Filter(_call("url", u).unValue)
+
+
+def blur(i: Length) -> Filter =
+    """
+    blur :: Size LengthUnit -> Filter
+    """
+    Filter(_call("blur", _length(i)).unValue)
+
+
+def brightness(i: Number) -> Filter =
+    """
+    brightness :: Number -> Filter
+    """
+    Filter(_call("brightness", i).unValue)
+
+
+def contrast(i: Percent) -> Filter =
+    """
+    contrast :: Size Percentage -> Filter
+    """
+    Filter(_call("contrast", _percent(i)).unValue)
+
+
+def dropShadow(x: Length, y: Length, s: Length, c: Colored) -> Filter =
+    """
+    dropShadow :: Size LengthUnit -> Size LengthUnit -> Size LengthUnit -> Color -> Filter
+    """
+    Filter(_call("drop-shadow", (_length(x), _length(y), _length(s), c)).unValue)
+
+
+def grayscale(g: Percent) -> Filter =
+    """
+    grayscale :: Size Percentage -> Filter
+    """
+    Filter(_call("grayscale", _percent(g)).unValue)
+
+
+def hueRotate(h: Angle | Number) -> Filter =
+    """
+    hueRotate :: Angle a -> Filter
+    """
+    Filter(_call("hue-rotate", _angle(h)).unValue)
+
+
+def invert(i: Percent) -> Filter =
+    """
+    invert :: Size Percentage -> Filter
+    """
+    Filter(_call("invert", _percent(i)).unValue)
+
+
+def opacity(i: Percent) -> Filter =
+    """
+    opacity :: Size Percentage -> Filter
+    """
+    Filter(_call("opacity", _percent(i)).unValue)
+
+
+def saturate(i: Percent) -> Filter =
+    """
+    saturate :: Size Percentage -> Filter
+    """
+    Filter(_call("saturate", _percent(i)).unValue)
+
+
+def sepia(i: Percent) -> Filter =
+    """
+    sepia :: Size Percentage -> Filter
+    """
+    Filter(_call("sepia", _percent(i)).unValue)
+
+
+def filters(xs: Filter[]) -> Css =
+    """
+    filters :: [Filter] -> Css
+    """
+    _prefixed("filter", noCommas(xs))
+
+
+__all__ = [
+    "filter",
+    "Filter",
+    "url",
+    "blur",
+    "brightness",
+    "contrast",
+    "dropShadow",
+    "grayscale",
+    "hueRotate",
+    "invert",
+    "opacity",
+    "saturate",
+    "sepia",
+    "filters",
+]

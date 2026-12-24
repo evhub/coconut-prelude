@@ -25,13 +25,20 @@ A LoggingT can be anywhere in a stack of transformers. LogStr is str.
 import typing as T
 
 from prelude.base.classes import (
-    ByType, Monadic, asActionOf, bind, \fmap, liftIO, noInstance, pure, seqM,
+    ByType,
+    asActionOf,
+    bind,
+    \fmap,
+    liftIO,
+    noInstance,
+    pure,
+    seqM,
 )
 from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.instances import defines, method
 from prelude.base.io import IO
 from prelude.base.show import show
-from prelude.base.types import Just, Maybe, Unit, maybe
+from prelude.base.types import Unit, maybe
 from prelude.Control.Concurrent.Chan import Chan, readChan, writeChan
 from prelude.Control.Concurrent.STM.TBChan import (
     TBChan, isFullTBChan, newTBChanIO, tryReadTBChan, writeTBChan,
@@ -40,7 +47,9 @@ from prelude.Control.Exception import bracket
 from prelude.Control.Monad import forever, when
 from prelude.Control.Monad.Catch import onException
 from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.Newtype import TransNewtype
 from prelude.Control.Monad.STM import atomically
+from prelude.Control.Monad.Trans.Identity import IdentityT
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT
 from prelude.Data.DList import DList, singleton, toList
@@ -215,39 +224,13 @@ askLoggerIO: T.Any = ByType("askLoggerIO", _ask_logger_at)
 # LoggingT:
 
 
-data LoggingT[M, A](reader: ReaderT) from Monadic[A]:
+data LoggingT[M, A](reader: ReaderT[T.Any, M, A]) from TransNewtype[A]:
     """
     newtype LoggingT m a = LoggingT { runLoggingT :: (Loc -> LogSource -> LogLevel -> LogStr -> IO ()) -> m a }
     -- a Monad, MonadTrans, MonadIO, MonadUnliftIO, and Alternative; get, ask,
     --  catch, etc. work in it if they do in m (loggingT makes one from a
     --  function)
     """
-    @staticmethod
-    def __pure__[B](x: B) -> LoggingT[T.Any, B] = LoggingT(ReaderT.__pure__(x))
-
-    def __fmap__[B](self, func: A -> B) -> LoggingT[M, B] = LoggingT(
-        self.reader.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> LoggingT[M, B]) -> LoggingT[M, B] = LoggingT(
-        self.reader.__bind__(x => asLoggingT(func(x)).reader)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> LoggingT = LoggingT(ReaderT.__fail__(msg))
-
-    @staticmethod
-    def __empty__() -> LoggingT = LoggingT(ReaderT.__empty__())
-
-    def __alt__[B](self, other: LoggingT[M, B]) -> LoggingT[M, A | B] = LoggingT(
-        self.reader.__alt__(other.reader)
-    )
-
-    @staticmethod
-    def __lift__(m: T.Any) -> LoggingT = LoggingT(ReaderT.__lift__(m))
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> LoggingT = LoggingT(ReaderT.__liftIO__(io))
 
     @staticmethod
     def __monadLoggerLog__(
@@ -260,22 +243,6 @@ data LoggingT[M, A](reader: ReaderT) from Monadic[A]:
 
     @staticmethod
     def __askLoggerIO__() -> LoggingT = loggingT(pure)
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> LoggingT = loggingT(
-        logger => func(runLoggingT$(?, logger))
-    )
-
-    @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
-
-    @staticmethod
-    def __withRunInIO__(inner: T.Any) -> LoggingT =
-        LoggingT.__controlT__(run => withRunInIO(run_io => inner(run ..> run_io)))
-
-    def __hoist__(self, nat: T.Any -> T.Any) -> LoggingT = mapLoggingT(nat, self)
-
-    def __repr__(self) -> str = "<LoggingT>"
 
 
 _nullLoggingT: LoggingT = LoggingT.__pure__(None)
@@ -398,37 +365,11 @@ def _dump(chan: TBChan[IO[T.Any]]) -> IO[Unit] =
 # NoLoggingT:
 
 
-data NoLoggingT[M, A](logging: LoggingT) from Monadic[A]:
+data NoLoggingT[M, A](logging: IdentityT[M, A]) from TransNewtype[A]:
     """
     newtype NoLoggingT m a = NoLoggingT { runNoLoggingT :: m a }
     -- throws messages away
     """
-    @staticmethod
-    def __pure__[B](x: B) -> NoLoggingT[T.Any, B] = NoLoggingT(LoggingT.__pure__(x))
-
-    def __fmap__[B](self, func: A -> B) -> NoLoggingT[M, B] = NoLoggingT(
-        self.logging.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> NoLoggingT[M, B]) -> NoLoggingT[M, B] = NoLoggingT(
-        self.logging.__bind__(x => asNoLoggingT(func(x)).logging)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> NoLoggingT = NoLoggingT(LoggingT.__fail__(msg))
-
-    @staticmethod
-    def __empty__() -> NoLoggingT = NoLoggingT(LoggingT.__empty__())
-
-    def __alt__[B](self, other: NoLoggingT[M, B]) -> NoLoggingT[M, A | B] = NoLoggingT(
-        self.logging.__alt__(other.logging)
-    )
-
-    @staticmethod
-    def __lift__(m: T.Any) -> NoLoggingT = noLoggingT(m)
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> NoLoggingT = noLoggingT(liftIO(io))
 
     @staticmethod
     def __monadLoggerLog__(
@@ -441,20 +382,6 @@ data NoLoggingT[M, A](logging: LoggingT) from Monadic[A]:
 
     @staticmethod
     def __askLoggerIO__() -> NoLoggingT = noLoggingT(pure(_no_logger))
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> NoLoggingT = noLoggingT(func(runNoLoggingT))
-
-    @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
-
-    @staticmethod
-    def __withRunInIO__(inner: T.Any) -> NoLoggingT =
-        noLoggingT(withRunInIO(run_io => inner(runNoLoggingT ..> run_io)))
-
-    def __hoist__(self, nat: T.Any -> T.Any) -> NoLoggingT = mapNoLoggingT(nat, self)
-
-    def __repr__(self) -> str = "<NoLoggingT>"
 
 
 _nullNoLoggingT: NoLoggingT = NoLoggingT.__pure__(None)
@@ -479,14 +406,14 @@ def noLoggingT(m: T.Any) -> NoLoggingT =
     """
     NoLoggingT :: m a -> NoLoggingT m a
     """
-    NoLoggingT(LoggingT.__lift__(m))
+    NoLoggingT(IdentityT(m))
 
 
 def runNoLoggingT(m: T.Any) -> T.Any =
     """
     runNoLoggingT :: NoLoggingT m a -> m a
     """
-    runLoggingT(asNoLoggingT(m).logging, _no_logger)
+    asNoLoggingT(m).logging.runIdentityT
 
 
 def mapNoLoggingT(func: T.Any -> T.Any, m: T.Any) -> NoLoggingT =
@@ -499,32 +426,11 @@ def mapNoLoggingT(func: T.Any -> T.Any, m: T.Any) -> NoLoggingT =
 # WriterLoggingT:
 
 
-data WriterLoggingT[M, A](writer: WriterT) from Monadic[A]:
+data WriterLoggingT[M, A](writer: WriterT[T.Any, M, A]) from TransNewtype[A]:
     """
     newtype WriterLoggingT m a = WriterLoggingT { unWriterLoggingT :: m (a, DList LogLine) }
     -- collects messages, for a program with no IO, or a test
     """
-    @staticmethod
-    def __pure__[B](x: B) -> WriterLoggingT[T.Any, B] = WriterLoggingT(
-        WriterT.__pure__(x)
-    )
-
-    def __fmap__[B](self, func: A -> B) -> WriterLoggingT[M, B] = WriterLoggingT(
-        self.writer.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> WriterLoggingT[M, B]) -> WriterLoggingT[M, B] = WriterLoggingT(
-        self.writer.__bind__(x => asWriterLoggingT(func(x)).writer)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> WriterLoggingT = WriterLoggingT(WriterT.__fail__(msg))
-
-    @staticmethod
-    def __lift__(m: T.Any) -> WriterLoggingT = WriterLoggingT(WriterT.__lift__(m))
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> WriterLoggingT = WriterLoggingT(WriterT.__liftIO__(io))
 
     @staticmethod
     def __monadLoggerLog__(
@@ -534,16 +440,6 @@ data WriterLoggingT[M, A](writer: WriterT) from Monadic[A]:
         msg: LogStr,
     ) -> WriterLoggingT =
         WriterLoggingT(WriterT.__writer__(((), singleton((loc, source, level, msg)))))
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> WriterLoggingT = WriterLoggingT(
-        WriterT(func(unWriterLoggingT))
-    )
-
-    @staticmethod
-    def __resultT__(state: (T.Any; T.Any)) -> Maybe[T.Any] = Just(state[0])
-
-    def __repr__(self) -> str = "<WriterLoggingT>"
 
 
 _nullWriterLoggingT: WriterLoggingT = WriterLoggingT.__pure__(None)

@@ -1,0 +1,30 @@
+"""
+Clay.Comments (from the clay package): comments in CSS.
+"""
+
+import typing as T
+
+from prelude.Clay.Stylesheet import _each_rule, Comment, Css, Modifier, Property, Rule
+
+
+def commenting(text: str, *css: T.Any) -> Css =
+    """
+    commenting :: CommentText -> Css -> Css
+    -- with a comment after each property (but not in what's nested)
+    """
+    _each_rule(addComment$(text), css)
+
+
+case def addComment:
+    """
+    addComment :: CommentText -> Rule -> Rule
+    """
+    type(text: str, r: Rule) -> Rule
+    case(text, Property(ms, k, v)) = Property((Comment(whole), *others), k, v) where:
+        others: Modifier[] = [m for m in ms if not (m `isinstance` Comment)]
+        before = "".join(m.text for m in ms if m `isinstance` Comment)
+        whole = before + "; " + text if len(others) < len(ms) else text
+    case(_, r) = r
+
+
+__all__ = ["commenting", "addComment"]

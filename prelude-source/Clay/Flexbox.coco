@@ -1,0 +1,162 @@
+"""
+Clay.Flexbox (from the clay package): flexible boxes.
+"""
+
+import typing as T
+
+from prelude.Clay.Property import Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: flexEnd :: FlexEnd a => a
+flexEnd: T.Any = Value("flex-end")
+
+#: flexStart :: FlexStart a => a
+flexStart: T.Any = Value("flex-start")
+
+#: spaceAround :: SpaceAround a => a
+spaceAround: T.Any = Value("space-around")
+
+#: spaceBetween :: SpaceBetween a => a
+spaceBetween: T.Any = Value("space-between")
+
+#: spaceEvenly :: SpaceEvenly a => a
+spaceEvenly: T.Any = Value("space-evenly")
+
+#: stretch :: Stretch a => a
+stretch: T.Any = Value("stretch")
+
+
+class AlignContentValue(Value):
+    """
+    newtype AlignContentValue = AlignContentValue Value
+    -- it can be inherit, flexStart, flexEnd, center, spaceBetween, spaceAround, spaceEvenly, stretch too
+    """
+
+
+#: alignContent :: AlignContentValue -> Css
+alignContent: AlignContentValue -> Css = key$("align-content")
+
+
+class AlignItemsValue(Value):
+    """
+    newtype AlignItemsValue = AlignItemsValue Value
+    -- it can be inherit, baseline, center, flexEnd, flexStart, stretch too
+    """
+
+
+#: alignItems :: AlignItemsValue -> Css
+alignItems: AlignItemsValue -> Css = key$("align-items")
+
+
+class AlignSelfValue(Value):
+    """
+    newtype AlignSelfValue = AlignSelfValue Value
+    -- it can be inherit, auto, baseline, center, flexEnd, flexStart, stretch too
+    """
+
+
+#: alignSelf :: AlignSelfValue -> Css
+alignSelf: AlignSelfValue -> Css = key$("align-self")
+
+#: flexBasis :: Size a -> Css
+flexBasis: Length -> Css = key$("flex-basis") <.. _length
+
+
+class FlexDirection(Value):
+    """
+    newtype FlexDirection = FlexDirection Value
+    """
+
+
+#: row, rowReverse, column, columnReverse :: FlexDirection
+row: FlexDirection = FlexDirection("row")
+rowReverse: FlexDirection = FlexDirection("row-reverse")
+column: FlexDirection = FlexDirection("column")
+columnReverse: FlexDirection = FlexDirection("column-reverse")
+
+#: flexDirection :: FlexDirection -> Css
+flexDirection: FlexDirection -> Css = key$("flex-direction")
+
+
+def flexFlow(d: FlexDirection, w: FlexWrap) -> Css =
+    """
+    flexFlow :: FlexDirection -> FlexWrap -> Css
+    """
+    key("flex-flow", d, w)
+
+
+class FlexWrap(Value):
+    """
+    newtype FlexWrap = FlexWrap Value
+    """
+
+
+#: nowrap, wrap, wrapReverse :: FlexWrap
+nowrap: FlexWrap = FlexWrap("nowrap")
+wrap: FlexWrap = FlexWrap("wrap")
+wrapReverse: FlexWrap = FlexWrap("wrap-reverse")
+
+#: flexWrap :: FlexWrap -> Css
+flexWrap: FlexWrap -> Css = key$("flex-wrap")
+
+
+class JustifyContentValue(Value):
+    """
+    newtype JustifyContentValue = JustifyContentValue Value
+    -- it can be inherit, center, flexEnd, flexStart, spaceAround, spaceBetween, spaceEvenly, stretch too
+    """
+
+
+#: justifyContent :: JustifyContentValue -> Css
+justifyContent: JustifyContentValue -> Css = key$("justify-content")
+
+
+def flex(grow: int, shrink: int, basis: Length) -> Css =
+    """
+    flex :: Int -> Int -> Size b -> Css
+    """
+    key("flex", grow, shrink, _length(basis))
+
+
+#: flexGrow, flexShrink :: Int -> Css
+flexGrow: int -> Css = key$("flex-grow")
+flexShrink: int -> Css = key$("flex-shrink")
+
+#: order :: Int -> Css
+order: int -> Css = key$("order")
+
+
+__all__ = [
+    "flexEnd",
+    "flexStart",
+    "spaceAround",
+    "spaceBetween",
+    "spaceEvenly",
+    "stretch",
+    "alignContent",
+    "alignItems",
+    "alignSelf",
+    "flexBasis",
+    "row",
+    "rowReverse",
+    "column",
+    "columnReverse",
+    "flexDirection",
+    "nowrap",
+    "wrap",
+    "wrapReverse",
+    "flexWrap",
+    "justifyContent",
+    "flexGrow",
+    "flexShrink",
+    "order",
+    "AlignContentValue",
+    "AlignItemsValue",
+    "AlignSelfValue",
+    "FlexDirection",
+    "flexFlow",
+    "FlexWrap",
+    "JustifyContentValue",
+    "flex",
+]

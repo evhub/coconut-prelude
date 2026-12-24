@@ -1,0 +1,64 @@
+"""
+Clay.FontFace (from the clay package): where fonts come from, for Clay.Stylesheet's fontFace.
+"""
+
+import typing as T
+
+from prelude.Clay.Property import _call, Literal, noCommas, Value
+from prelude.Clay.Stylesheet import Css, key
+
+#: fontFaceSrc :: [FontFaceSrc] -> Css
+fontFaceSrc: FontFaceSrc[] -> Css = xs => key("src", list(xs))
+
+
+union FontFaceFormat:
+    """
+    data FontFaceFormat = WOFF | WOFF2 | TrueType | OpenType | EmbeddedOpenType | SVG
+    """
+    data WOFF()
+    data WOFF2()
+    data TrueType()
+    data OpenType()
+    data EmbeddedOpenType()
+    data SVG()
+
+
+def _name(fmt: FontFaceFormat) -> str = match fmt:
+    case WOFF() = "woff"
+    case WOFF2() = "woff2"
+    case TrueType() = "truetype"
+    case OpenType() = "opentype"
+    case EmbeddedOpenType() = "embedded-opentype"
+    case SVG() = "svg"
+
+
+union FontFaceSrc:
+    """
+    data FontFaceSrc = FontFaceSrcUrl Text (Maybe FontFaceFormat) | FontFaceSrcLocal Text
+    """
+    data FontFaceSrcUrl(url: str, format: FontFaceFormat? = None)
+    data FontFaceSrcLocal(name: str)
+
+    with:
+        def __value__(self) -> Value = match self:
+            case FontFaceSrcLocal(name) = _call("local", Literal(name))
+            case FontFaceSrcUrl(url, None) = _call("url", Literal(url))
+            # (clay leaves the space between the two out)
+            case FontFaceSrcUrl(url, fmt) = noCommas(
+                (_call("url", Literal(url)), _call("format", Literal(_name(T.cast(FontFaceFormat, fmt)))))
+            )
+
+
+__all__ = [
+    "fontFaceSrc",
+    "FontFaceFormat",
+    "WOFF",
+    "WOFF2",
+    "TrueType",
+    "OpenType",
+    "EmbeddedOpenType",
+    "SVG",
+    "FontFaceSrc",
+    "FontFaceSrcUrl",
+    "FontFaceSrcLocal",
+]

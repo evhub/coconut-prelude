@@ -1,0 +1,132 @@
+"""
+Clay.Pseudo (from the clay package): pseudo-classes and pseudo-elements, as refinements: a & hover.
+"""
+
+from prelude.Clay.Render import renderRefinement, renderSelector
+from prelude.Clay.Selector import func, Refined, Refinement, refinementFromText
+
+#: after, before, firstLetter, firstLine, selection, backdrop :: Refinement
+after: Refinement = refinementFromText("::after")
+before: Refinement = refinementFromText("::before")
+firstLetter: Refinement = refinementFromText("::first-letter")
+firstLine: Refinement = refinementFromText("::first-line")
+selection: Refinement = refinementFromText("::selection")
+backdrop: Refinement = refinementFromText("::backdrop")
+
+#: link, visited, active, hover, focus, firstChild, lastChild :: Refinement
+link: Refinement = refinementFromText(":link")
+visited: Refinement = refinementFromText(":visited")
+active: Refinement = refinementFromText(":active")
+hover: Refinement = refinementFromText(":hover")
+focus: Refinement = refinementFromText(":focus")
+firstChild: Refinement = refinementFromText(":first-child")
+lastChild: Refinement = refinementFromText(":last-child")
+
+#: checked, default_, disabled, empty, enabled, firstOfType, indeterminate, inRange,
+#:     invalid, lastOfType, onlyChild, onlyOfType, optional, outOfRange, required, root,
+#:     target, valid :: Refinement
+checked: Refinement = refinementFromText(":checked")
+default_: Refinement = refinementFromText(":default")
+disabled: Refinement = refinementFromText(":disabled")
+empty: Refinement = refinementFromText(":empty")
+enabled: Refinement = refinementFromText(":enabled")
+firstOfType: Refinement = refinementFromText(":first-of-type")
+indeterminate: Refinement = refinementFromText(":indeterminate")
+inRange: Refinement = refinementFromText(":in-range")
+invalid: Refinement = refinementFromText(":invalid")
+lastOfType: Refinement = refinementFromText(":last-of-type")
+onlyChild: Refinement = refinementFromText(":only-child")
+onlyOfType: Refinement = refinementFromText(":only-of-type")
+optional: Refinement = refinementFromText(":optional")
+outOfRange: Refinement = refinementFromText(":out-of-range")
+required: Refinement = refinementFromText(":required")
+root: Refinement = refinementFromText(":root")
+target: Refinement = refinementFromText(":target")
+valid: Refinement = refinementFromText(":valid")
+
+
+def lang(n: str) -> Refinement =
+    """
+    lang :: Text -> Refinement
+    """
+    func("lang", [n])
+
+
+def nthChild(n: str) -> Refinement =
+    """
+    nthChild :: Text -> Refinement
+    -- a & nthChild("2n+1")
+    """
+    func("nth-child", [n])
+
+
+def nthLastChild(n: str) -> Refinement =
+    """
+    nthLastChild :: Text -> Refinement
+    """
+    func("nth-last-child", [n])
+
+
+def nthLastOfType(n: str) -> Refinement =
+    """
+    nthLastOfType :: Text -> Refinement
+    """
+    func("nth-last-of-type", [n])
+
+
+def nthOfType(n: str) -> Refinement =
+    """
+    nthOfType :: Text -> Refinement
+    """
+    func("nth-of-type", [n])
+
+
+case def not_:
+    """
+    not :: Not a => a -> Refinement
+    -- isn't what a selector or a refinement says: input & not_(checked)
+    """
+    type(r: Refined) -> Refinement
+    case(r `isinstance` Refinement) = func("not", renderRefinement(r))
+    case(s) = func("not", [renderSelector(s)])
+
+
+__all__ = [
+    "after",
+    "before",
+    "firstLetter",
+    "firstLine",
+    "selection",
+    "backdrop",
+    "link",
+    "visited",
+    "active",
+    "hover",
+    "focus",
+    "firstChild",
+    "lastChild",
+    "checked",
+    "default_",
+    "disabled",
+    "empty",
+    "enabled",
+    "firstOfType",
+    "indeterminate",
+    "inRange",
+    "invalid",
+    "lastOfType",
+    "onlyChild",
+    "onlyOfType",
+    "optional",
+    "outOfRange",
+    "required",
+    "root",
+    "target",
+    "valid",
+    "lang",
+    "nthChild",
+    "nthLastChild",
+    "nthLastOfType",
+    "nthOfType",
+    "not_",
+]

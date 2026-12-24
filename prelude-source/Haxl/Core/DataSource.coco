@@ -1,0 +1,575 @@
+"""
+Haxl.Core.DataSource: how to fetch things.
+
+A data source is a class of requests, each a data type that says what it
+results in, and which knows how to fetch many of them at once:
+
+    class UserReq[A](DataSource[A]):
+        '''Requests to the database of users.'''
+
+        @staticmethod
+        def __fetch__(state: Connection, flags: Flags, user: T.Any) -> PerformFetch =
+            SyncFetch(fetchAll$(state))
+
+    data NameOf(user: int) from UserReq[str]
+    data FriendsOf(user: int) from UserReq[type int[]]
+
+Here fetchAll gets a list of BlockedFetches, each with a request (which is a
+NameOf or a FriendsOf) and the variable to put its result into, with putSuccess
+or putFailure:
+
+    @do
+    async def fetchAll(conn: Connection, fetches: BlockedFetch[]) -> IO[Unit]:
+        ...
+
+Its static methods are
+
+- __fetch__(state, flags, user), a PerformFetch, given the data source's state
+  (stateSet), and the user's environment
+- __dataSourceName__(), for statistics; it's the class's name if it isn't defined
+- __schedulerHint__(state, user), TryToBatch() unless it's defined
+- __classifyFailure__(user, req, exc), StandardFailure() unless it's defined
+
+Results are cached by request, so requests have to be hashable: use tuples
+rather than lists in them. They are also actions themselves: await FriendsOf(3)
+is the same as await dataFetch(FriendsOf(3)).
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    Monadic, asActionOf, bind, pure,
+)
+from prelude.base.do_notation import \do
+from prelude.base.foldable import mapM, mapM_, sequence_
+from prelude.base.io import IO, asIO
+from prelude.base.types import Unit, Either, Left, Maybe, Right, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, takeMVar
+from prelude.Control.Exception import (
+    \catch, finally_, mask, onException, throwIO,
+)
+from prelude.Haxl.Core.Exception import rethrowAsyncExceptions, tryWithRethrow
+from prelude.Haxl.Core.Flags import Flags
+from prelude.Haxl.Core.Stats import DataSourceStats
+
+
+union SchedulerHint:
+    """
+    data SchedulerHint req
+    -- whether to put requests together in batches, which is a good idea unless
+    --  a data source does that for itself
+    """
+    data TryToBatch()
+    data SubmitImmediately()
+
+
+union FailureClassification:
+    """
+    data FailureClassification
+    -- whether to count a failure in the statistics
+    """
+    data StandardFailure()
+    data IgnoredForStatsFailure()
+
+
+data ResultVar[A](put: (Either[BaseException, A], Maybe[DataSourceStats]) -> IO[Unit]):
+    """
+    newtype ResultVar a
+    -- where a data source puts the result of a request. It can be used from
+    --  any thread (so there's no difference between putResult and Haskell's
+    --  putResultFromChildThread, which has to measure how much was allocated)
+    """
+
+    def __repr__(self) -> str = "<ResultVar>"
+
+
+def mkResultVar[A](
+    put: (Either[BaseException, A], Maybe[DataSourceStats]) -> IO[Unit],
+) -> ResultVar[A] =
+    """
+    mkResultVar :: (Either SomeException a -> Maybe DataSourceStats -> IO ()) -> ResultVar a
+    """
+    ResultVar(put)
+
+
+data BlockedFetch[A](req: T.Any, result: ResultVar[A]):
+    """
+    data BlockedFetch r = forall a. BlockedFetch (r a) (ResultVar a)
+    -- a request, and where to put its result
+    """
+
+
+union PerformFetch:
+    """
+    data PerformFetch req
+    -- how to fetch some requests: a SyncFetch returns when it has them all, an
+    --  AsyncFetch is also given an action, for what else there is to do while
+    --  it waits, and a BackgroundFetch returns immediately, and puts results
+    --  into their ResultVars from some other thread
+    """
+    data SyncFetch(run: BlockedFetch[T.Any][] -> IO[Unit])
+    data AsyncFetch(run: (BlockedFetch[T.Any][], IO[Unit]) -> IO[Unit])
+    data BackgroundFetch(run: BlockedFetch[T.Any][] -> IO[Unit])
+
+
+class Computation[A](Monadic[A]):
+    """
+    What GenHaxl computations and requests have in common: +, -, *, and /, on
+    their results (instance Num a => Num (GenHaxl u w a)).
+    """
+    __slots__ = ()
+
+    def __add__(self, other: T.Any) -> T.Any = _both((+), self, other)
+
+    def __radd__(self, other: T.Any) -> T.Any = _both((+), other, self)
+
+    def __sub__(self, other: T.Any) -> T.Any = _both((-), self, other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = _both((-), other, self)
+
+    def __mul__(self, other: T.Any) -> T.Any = _both((*), self, other)
+
+    def __rmul__(self, other: T.Any) -> T.Any = _both((*), other, self)
+
+    def __truediv__(self, other: T.Any) -> T.Any = _both((/), self, other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = _both((/), other, self)
+
+    def __neg__(self) -> T.Any = fmap((-), T.cast(T.Any, self))
+
+    def __abs__(self) -> T.Any = fmap(abs, T.cast(T.Any, self))
+
+
+def _both(op: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any:
+    from prelude.Haxl.Core.Monad import both
+    return both(op, xs, ys)
+
+
+class DataSource[A](Computation[A]):
+    """
+    class (DataSourceName req, StateKey req, ShowP req) => DataSource u req
+    -- the base class of requests, where A is the type of a request's result
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __fetch__(state: T.Any, flags: Flags, user: T.Any) -> PerformFetch:
+        raise NotImplementedError("a DataSource has to define __fetch__")
+
+    @staticmethod
+    def __schedulerHint__(
+        state: Maybe[T.Any],
+        user: T.Any,
+    ) -> SchedulerHint = TryToBatch()
+
+    @staticmethod
+    def __classifyFailure__(
+        user: T.Any,
+        req: T.Any,
+        exc: BaseException,
+    ) -> FailureClassification = StandardFailure()
+
+    def __action__(self) -> T.Any:
+        from prelude.Haxl.Core.Fetch import dataFetch
+        return dataFetch(self)
+
+    def __fmap__(self, func: T.Any -> T.Any) -> T.Any = self.__action__().__fmap__(func)
+
+    def __bind__(self, func: T.Any -> T.Any) -> T.Any = self.__action__().__bind__(func)
+
+    def __ap__(self, xs: T.Any) -> T.Any = self.__action__().__ap__(xs)
+
+    def __catch__(self, handler: T.Any -> T.Any) -> T.Any = self.__action__().__catch__(
+        handler
+    )
+
+    def __mappend__(self, other: T.Any) -> T.Any = self.__action__().__mappend__(other)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> T.Any:
+        from prelude.Haxl.Core.Monad import nullHaxl
+        return nullHaxl.__pure__(x)
+
+    @staticmethod
+    def __fail__(msg: str) -> T.Any:
+        from prelude.Haxl.Core.Monad import nullHaxl
+        return nullHaxl.__fail__(msg)
+
+    @staticmethod
+    def __throwM__(exc: BaseException) -> T.Any:
+        from prelude.Haxl.Core.Monad import nullHaxl
+        return nullHaxl.__throwM__(exc)
+
+
+def sourceOf(req: type) -> type =
+    """The data source that a type of request belongs to: the class that says how to fetch it."""
+    next((cls for cls in req.__mro__ if "__fetch__" in vars(cls)), req)
+
+
+def dataSourceName(source: type) -> str =
+    """
+    dataSourceName :: DataSourceName req => Proxy req -> Text
+    """
+    named() if named is not None else source.__name__ where:
+        named = getattr(source, "__dataSourceName__", None)
+
+
+# Results:
+
+
+def except_(exc: BaseException) -> Either[BaseException, T.Any] =
+    """
+    except :: Exception e => e -> Either SomeException a
+    """
+    Left(exc)
+
+
+def putResult[A](var: ResultVar[A], result: Either[BaseException, A]) -> IO[Unit] =
+    """
+    putResult :: ResultVar a -> Either SomeException a -> IO ()
+    """
+    var.put(result, nothing)
+
+
+def putSuccess[A](var: ResultVar[A], x: A) -> IO[Unit] =
+    """
+    putSuccess :: ResultVar a -> a -> IO ()
+    """
+    putResult(var, Right(x))
+
+
+def putFailure(var: ResultVar[T.Any], exc: BaseException) -> IO[Unit] =
+    """
+    putFailure :: Exception e => ResultVar a -> e -> IO ()
+    """
+    putResult(var, except_(exc))
+
+
+def putResultWithStats[A](
+    var: ResultVar[A],
+    result: Either[BaseException, A],
+    stats: DataSourceStats,
+) -> IO[Unit] =
+    """
+    putResultWithStats :: ResultVar a -> Either SomeException a -> DataSourceStats -> IO ()
+    """
+    var.put(result, pure(stats) `asActionOf` nothing)
+
+
+putResultFromChildThread = putResult
+putResultWithStatsFromChildThread = putResultWithStats
+
+
+def setError(func: T.Any -> BaseException, fetch: BlockedFetch[T.Any]) -> IO[Unit] =
+    """
+    setError :: Exception e => (forall a. r a -> e) -> BlockedFetch r -> IO ()
+    -- makes a request fail, with the exception that func gives for it
+    """
+    putFailure(fetch.result, func(fetch.req))
+
+
+# Ways of fetching, which Haskell's __fetch__ would pass its three arguments on to:
+
+
+def stubFetch(func: T.Any -> BaseException) -> PerformFetch =
+    """
+    stubFetch :: Exception e => (forall a. r a -> e) -> PerformFetch r
+    -- fetches nothing: every request fails
+    """
+    SyncFetch(mapM_$(setError$(func)))
+
+
+type _Enqueue = (T.Any, T.Any) -> IO[IO[Either[BaseException, T.Any]]]
+
+
+def _submitFetch(
+    service: T.Any,
+    enqueue: _Enqueue,
+    fetch: BlockedFetch[T.Any],
+) -> IO[IO[Unit]] = enqueue(service, fetch.req) `bind` (
+    getResult => IO(() => asIO(getResult) `bind` putResult$(fetch.result))
+)
+
+
+def _submitAll(
+    service: T.Any,
+    enqueue: _Enqueue,
+    fetches: BlockedFetch[T.Any][],
+) -> IO[T.Any] = mapM(_submitFetch$(service, enqueue), list(fetches)) `asActionOf` _unit
+
+
+_unit: IO[T.Any] = IO(() => ())
+
+
+def syncFetch(
+    withService: (T.Any -> IO[Unit]) -> IO[Unit],
+    dispatch: T.Any -> IO[Unit],
+    enqueue: _Enqueue,
+) -> PerformFetch:
+    """
+    syncFetch
+        :: ((service -> IO ()) -> IO ())
+        -> (service -> IO ())
+        -> (forall a. service -> request a -> IO (IO (Either SomeException a)))
+        -> PerformFetch request
+    -- for a service whose requests are put into a queue, which results in the
+    --  action that gets the answer, and which dispatch sends all of
+    """
+
+    @do
+    async def run(fetches: BlockedFetch[T.Any][], service: T.Any) -> IO[Unit]:
+        getResults = await _submitAll(service, enqueue, fetches)
+        await dispatch(service)
+        return sequence_(getResults)
+
+    return SyncFetch(fetches => withService(run$(fetches)))
+
+
+def asyncFetchWithDispatch(
+    withService: (T.Any -> IO[Unit]) -> IO[Unit],
+    dispatch: T.Any -> IO[Unit],
+    wait: T.Any -> IO[Unit],
+    enqueue: _Enqueue,
+) -> PerformFetch:
+    """
+    asyncFetchWithDispatch
+        :: ((service -> IO ()) -> IO ())
+        -> (service -> IO ())
+        -> (service -> IO ())
+        -> (forall a. service -> request a -> IO (IO (Either SomeException a)))
+        -> PerformFetch request
+    -- syncFetch for a service that has to be waited for, for its answers
+    """
+
+    @do
+    async def run(
+        fetches: BlockedFetch[T.Any][],
+        inner: IO[Unit],
+        service: T.Any,
+    ) -> IO[Unit]:
+        getResults = await _submitAll(service, enqueue, fetches)
+        await dispatch(service)
+        await inner
+        await wait(service)
+        return sequence_(getResults)
+
+    return AsyncFetch((fetches, inner) => withService(run$(fetches, inner)))
+
+
+def asyncFetch(
+    withService: (T.Any -> IO[Unit]) -> IO[Unit],
+    wait: T.Any -> IO[Unit],
+    enqueue: _Enqueue,
+) -> PerformFetch =
+    """
+    asyncFetch
+        :: ((service -> IO ()) -> IO ())
+        -> (service -> IO ())
+        -> (forall a. service -> request a -> IO (IO (Either SomeException a)))
+        -> PerformFetch request
+    -- asyncFetchWithDispatch for a service that sends requests as they come
+    """
+    asyncFetchWithDispatch(withService, const(_unit), wait, enqueue)
+
+
+def asyncFetchAcquireRelease(
+    acquire: IO[T.Any],
+    release: T.Any -> IO[Unit],
+    dispatch: T.Any -> IO[Unit],
+    wait: T.Any -> IO[Unit],
+    enqueue: _Enqueue,
+) -> PerformFetch:
+    """
+    asyncFetchAcquireRelease
+        :: IO service
+        -> (service -> IO ())
+        -> (service -> IO ())
+        -> (service -> IO ())
+        -> (forall a. service -> request a -> IO (IO (Either SomeException a)))
+        -> PerformFetch request
+    -- asyncFetchWithDispatch, where everything else still gets done if one of
+    --  the steps fails
+    """
+
+    @do
+    async def submit(fetches: BlockedFetch[T.Any][], service: T.Any) -> IO[T.Any]:
+        getResults = await _submitAll(service, enqueue, fetches)
+        await dispatch(service)
+        return pure(getResults)
+
+    @do
+    async def use(
+        fetches: BlockedFetch[T.Any][],
+        inner: IO[Unit],
+        service: T.Any,
+    ) -> IO[Unit]:
+        submitted = await tryWithRethrow(submit(fetches, service))
+        await inner
+        getResults = await _orThrow(submitted)
+        await wait(service)
+        return sequence_(getResults)
+
+    @do
+    async def run(
+        restore: T.Any,
+        fetches: BlockedFetch[T.Any][],
+        inner: IO[Unit],
+    ) -> IO[Unit]:
+        acquired = await tryWithRethrow(acquire)
+        await (restore(inner) if acquired `isinstance` Left else _unit)
+        service = await _orThrow(acquired)
+        return restore(use(fetches, inner, service)) `finally_` release(service)
+
+    return AsyncFetch((fetches, inner) => mask(restore => run(restore, fetches, inner)))
+
+
+case def _orThrow[A]:
+    type(result: Either[BaseException, A]) -> IO[A]
+    case(Right(x)) = IO(() => x)
+    case(Left(exc)) = throwIO(exc)
+
+
+def _rethrowFromBg(fetches: BlockedFetch[T.Any][], exc: BaseException) -> IO[Unit] =
+    mapM_(fetch => putFailure(fetch.result, exc), fetches) `asActionOf` _unit `bind` (
+        const(rethrowAsyncExceptions(exc))
+    )
+
+
+def _runInBackground(fetches: BlockedFetch[T.Any][], io: IO[T.Any]) -> IO[Unit] =
+    """Runs io in another thread, where the requests fail if it does."""
+    mask(
+        restore => forkIO(
+            restore(io) `catch` (def (e: BaseException) => _rethrowFromBg(fetches, e))
+        ) `bind` const(_unit)
+    )
+
+
+def backgroundFetchSeq(run: T.Any -> IO[Either[BaseException, T.Any]]) -> PerformFetch =
+    """
+    backgroundFetchSeq
+        :: (forall a. request a -> IO (Either SomeException a))
+        -> PerformFetch request
+    -- fetches a batch's requests one after another, in another thread
+    """
+    BackgroundFetch(
+        fetches => _runInBackground(
+            fetches, mapM_(_runOne$(run), fetches) `asActionOf` _unit
+        )
+    )
+
+
+def backgroundFetchPar(run: T.Any -> IO[Either[BaseException, T.Any]]) -> PerformFetch =
+    """
+    backgroundFetchPar
+        :: (forall a. request a -> IO (Either SomeException a))
+        -> PerformFetch request
+    -- fetches a batch's requests all at the same time, each in a thread of its own
+    """
+    BackgroundFetch(
+        fetches => mapM_(
+            fetch => _runInBackground([fetch], _runOne(run, fetch)),
+            fetches,
+        ) `asActionOf` _unit
+    )
+
+
+def _runOne(
+    run: T.Any -> IO[Either[BaseException, T.Any]],
+    fetch: BlockedFetch[T.Any],
+) -> IO[Unit] = run(fetch.req) `bind` putResult$(fetch.result)
+
+
+def backgroundFetchAcquireReleaseMVar(
+    acquire: IO[T.Any],
+    release: T.Any -> IO[Unit],
+    dispatch: (T.Any, MVar[Unit]) -> IO[Unit],
+    process: T.Any -> IO[Unit],
+    enqueue: _Enqueue,
+) -> PerformFetch:
+    """
+    backgroundFetchAcquireReleaseMVar
+        :: IO service
+        -> (service -> IO ())
+        -> (service -> MVar () -> IO ())
+        -> (service -> IO ())
+        -> (forall a. service -> request a -> IO (IO (Either SomeException a)))
+        -> PerformFetch request
+    -- for a service that does its work in the background, and fills the MVar when
+    --  it's done, which is when process and the actions that get the answers are run
+    """
+
+    @do
+    async def submit(
+        fetches: BlockedFetch[T.Any][],
+        restore: T.Any,
+        service: T.Any,
+        done: MVar[Unit],
+    ) -> IO[T.Any]:
+        getResults = await restore(_submitAll(service, enqueue, fetches))
+        await dispatch(service, done)
+        return pure(sequence_(getResults) `asActionOf` _unit)
+
+    @do
+    async def answer(
+        fetches: BlockedFetch[T.Any][],
+        restore: T.Any,
+        service: T.Any,
+        done: MVar[Unit],
+        getResults: IO[Unit],
+    ) -> IO[Unit]:
+        await takeMVar(done)
+        return (
+            (restore(process(service) `bind` const(getResults)) `catch` handler)
+            `finally_` (release(service) `catch` handler)
+        ) where:
+            handler = def (e: BaseException) => _rethrowFromBg(fetches, e)
+
+    @do
+    async def run(fetches: BlockedFetch[T.Any][], restore: T.Any) -> IO[Unit]:
+        done: MVar[Unit] = await newEmptyMVar
+        service = await acquire
+        getResults = await (
+            submit(fetches, restore, service, done) `onException` release(service)
+        )
+        await forkIO(answer(fetches, restore, service, done, getResults))
+        return pure(())
+
+    return BackgroundFetch(fetches => mask(run$(fetches)))
+
+
+__all__ = [
+    "SchedulerHint",
+    "TryToBatch",
+    "SubmitImmediately",
+    "FailureClassification",
+    "StandardFailure",
+    "IgnoredForStatsFailure",
+    "ResultVar",
+    "mkResultVar",
+    "BlockedFetch",
+    "PerformFetch",
+    "SyncFetch",
+    "AsyncFetch",
+    "BackgroundFetch",
+    "Computation",
+    "DataSource",
+    "sourceOf",
+    "dataSourceName",
+    "except_",
+    "putResult",
+    "putSuccess",
+    "putFailure",
+    "putResultWithStats",
+    "putResultFromChildThread",
+    "putResultWithStatsFromChildThread",
+    "setError",
+    "stubFetch",
+    "syncFetch",
+    "asyncFetchWithDispatch",
+    "asyncFetch",
+    "asyncFetchAcquireRelease",
+    "backgroundFetchSeq",
+    "backgroundFetchPar",
+    "backgroundFetchAcquireReleaseMVar",
+]

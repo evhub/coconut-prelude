@@ -6,11 +6,12 @@ import sys as _sys
 import threading as _threading
 import typing as T
 
-from prelude.base.classes import Monadic, asActionOf, bind, liftIO, pure
+from prelude.base.classes import asActionOf, bind, liftIO, pure
 from prelude.base.do_notation import do
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Nothing, Unit, maybe
 from prelude.Control.Monad.Catch import bracket, finally_
+from prelude.Control.Monad.Newtype import TransNewtype
 from prelude.Control.Monad.Trans.Reader import ReaderT, mapReaderT, runReaderT
 from prelude.Data.IORef import IORef, newIORef, readIORef
 from prelude.System.Console.Haskeline.Completion import CompletionFunc, completeFilename
@@ -191,41 +192,12 @@ data Env(
     """What an InputT can use."""
 
 
-data InputT[M, A](reader: ReaderT) from Monadic[A]:
+data InputT[M, A](reader: ReaderT[T.Any, M, A]) from TransNewtype[A]:
     """
     newtype InputT m a
     -- a Monad, MonadTrans, and MonadIO; get, ask, catch, etc. work in it if
     --  they do in m
     """
-    @staticmethod
-    def __pure__[B](x: B) -> InputT[T.Any, B] = InputT(ReaderT.__pure__(x))
-
-    def __fmap__[B](self, func: A -> B) -> InputT[M, B] = InputT(
-        self.reader.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> InputT[M, B]) -> InputT[M, B] = InputT(
-        self.reader.__bind__(x => asInputT(func(x)).reader)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> InputT = InputT(ReaderT.__fail__(msg))
-
-    @staticmethod
-    def __lift__(m: T.Any) -> InputT = InputT(ReaderT.__lift__(m))
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> InputT = InputT(ReaderT.__liftIO__(io))
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> InputT = inputT(env => func(runWithEnv$(?, env)))
-
-    @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
-
-    def __hoist__(self, nat: T.Any -> T.Any) -> InputT = mapInputT(nat, self)
-
-    def __repr__(self) -> str = "<InputT>"
 
 
 _nullInputT: InputT = InputT.__pure__(None)

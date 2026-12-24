@@ -1,0 +1,264 @@
+"""
+Clay.Size (from the clay package): lengths, percentages, and angles. Where a
+length is needed, a number can be given instead, which is one of px (or of
+percent, for things that are measured in those).
+
+Haskell's @+@, @-@, @*, and @/ are +, -, *, and / here, which CSS works out:
+pct(100) - px(20) is calc(100% - 20px).
+"""
+
+import typing as T
+
+from prelude.Clay.Common import browsers
+from prelude.Clay.Property import cssNumberText, merge, Number, plain, Value
+
+
+class LengthUnit:
+    """What a Size measures: px, em, and so on."""
+
+
+class Percentage:
+    """What a Size measures: pct."""
+
+
+class Combination:
+    """What a Size measures: a length and a percentage added together."""
+
+
+union Size[A]:
+    """
+    data Size a
+    """
+    data SimpleSize(text: str)
+    data SumSize(left: Size[T.Any], right: Size[T.Any])
+    data DiffSize(left: Size[T.Any], right: Size[T.Any])
+    data MultSize(times: Number, size: Size[A])
+    data DivSize(by: Number, size: Size[A])
+
+    with:
+        def __value__(self) -> Value = match self:
+            case SimpleSize(text) = Value(text)
+            case size = Value(merge(browsers, "calc" + sizeToText(size)))
+
+        def __add__(self, other: T.Any) -> Size[T.Any] = SumSize(self, _length(other))
+
+        def __radd__(self, other: T.Any) -> Size[T.Any] = SumSize(_length(other), self)
+
+        def __sub__(self, other: T.Any) -> Size[T.Any] = DiffSize(self, _length(other))
+
+        def __rsub__(self, other: T.Any) -> Size[T.Any] = DiffSize(_length(other), self)
+
+        def __mul__(self, times: T.Any) -> Size[A] = MultSize(times, self)
+
+        __rmul__ = __mul__
+
+        def __truediv__(self, by: Number) -> Size[A] = DivSize(by, self)
+
+
+#: a length or a percentage, or a number of px
+type Length = Size[T.Any] | Number
+
+#: a percentage, or a number of percent
+type Percent = Size[Percentage] | Number
+
+
+case def sizeToText:
+    """
+    sizeToText :: Size a -> Text
+    """
+    type(size: Size[T.Any]) -> str
+    case(SimpleSize(text)) = text
+    case(SumSize(x, y)) = f"({sizeToText(x)} + {sizeToText(y)})"
+    case(DiffSize(x, y)) = f"({sizeToText(x)} - {sizeToText(y)})"
+    case(MultSize(n, x)) = f"({cssNumberText(n)} * {sizeToText(x)})"
+    case(DivSize(n, x)) = f"({sizeToText(x)} / {cssNumberText(n)})"
+    case(size `isinstance` Value) = plain(size.unValue)
+    case(n) = sizeToText(px(n))
+
+
+def _is_size(x: T.Any) -> bool = x `isinstance` (
+    SimpleSize, SumSize, DiffSize, MultSize, DivSize, Value, str
+)
+
+
+def _length(x: T.Any) -> T.Any = x if _is_size(x) else px(x)
+
+
+def _percent(x: T.Any) -> T.Any = x if _is_size(x) else pct(x)
+
+
+#: nil :: Size a
+nil: Size[T.Any] = SimpleSize("0")
+
+
+def unitless(n: Number) -> Size[T.Any] =
+    """
+    unitless :: Number -> Size a
+    """
+    SimpleSize(cssNumberText(n))
+
+
+def _unit(name: str, n: Number) -> Size[T.Any] = SimpleSize(cssNumberText(n) + name)
+
+
+#: cm, mm, inches, px, pt, pc, em, ex, ch, rem, lh, rlh, vw,
+#:     vh, vmin, vmax, vb, vi, svw, svh, lvw, lvh, dvw, dvh, fr :: Number -> Size LengthUnit
+cm: Number -> Size[LengthUnit] = _unit$("cm")
+mm: Number -> Size[LengthUnit] = _unit$("mm")
+inches: Number -> Size[LengthUnit] = _unit$("in")
+px: Number -> Size[LengthUnit] = _unit$("px")
+pt: Number -> Size[LengthUnit] = _unit$("pt")
+pc: Number -> Size[LengthUnit] = _unit$("pc")
+em: Number -> Size[LengthUnit] = _unit$("em")
+ex: Number -> Size[LengthUnit] = _unit$("ex")
+ch: Number -> Size[LengthUnit] = _unit$("ch")
+rem: Number -> Size[LengthUnit] = _unit$("rem")
+lh: Number -> Size[LengthUnit] = _unit$("lh")
+rlh: Number -> Size[LengthUnit] = _unit$("rlh")
+vw: Number -> Size[LengthUnit] = _unit$("vw")
+vh: Number -> Size[LengthUnit] = _unit$("vh")
+vmin: Number -> Size[LengthUnit] = _unit$("vmin")
+vmax: Number -> Size[LengthUnit] = _unit$("vmax")
+vb: Number -> Size[LengthUnit] = _unit$("vb")
+vi: Number -> Size[LengthUnit] = _unit$("vi")
+svw: Number -> Size[LengthUnit] = _unit$("svw")
+svh: Number -> Size[LengthUnit] = _unit$("svh")
+lvw: Number -> Size[LengthUnit] = _unit$("lvw")
+lvh: Number -> Size[LengthUnit] = _unit$("lvh")
+dvw: Number -> Size[LengthUnit] = _unit$("dvw")
+dvh: Number -> Size[LengthUnit] = _unit$("dvh")
+fr: Number -> Size[LengthUnit] = _unit$("fr")
+
+#: pct :: Number -> Size Percentage
+pct: Number -> Size[Percentage] = _unit$("%")
+
+#: maxContent, minContent, available, fitContent :: Size LengthUnit
+maxContent: Size[LengthUnit] = SimpleSize("max-content")
+minContent: Size[LengthUnit] = SimpleSize("min-content")
+available: Size[LengthUnit] = SimpleSize("available")
+fitContent: Size[LengthUnit] = SimpleSize("fit-content")
+
+
+def sym[A](prop: (A, A, A, A) -> T.Any, x: A) -> T.Any =
+    """
+    sym :: (a -> a -> a -> a -> Css) -> a -> Css
+    -- the same on every side: sym(padding, px(5))
+    """
+    prop(x, x, x, x)
+
+
+def sym2(prop: (T.Any, T.Any, T.Any, T.Any) -> T.Any, tb: T.Any, lr: T.Any) -> T.Any =
+    """
+    sym2 :: (tb -> lr -> tb -> lr -> Css) -> tb -> lr -> Css
+    -- one size at the top and bottom, and another at the left and right
+    """
+    prop(tb, lr, tb, lr)
+
+
+def sym3(
+    prop: (T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    tb: T.Any,
+    l: T.Any,
+    r: T.Any,
+) -> T.Any =
+    """
+    sym3 :: (tb -> l -> tb -> r -> Css) -> tb -> l -> r -> Css
+    """
+    prop(tb, l, tb, r)
+
+
+# Angles:
+
+
+class Angle(Value):
+    """
+    newtype Angle a = Angle Value
+    -- where one is needed, a number can be given instead, which is one of degrees
+    """
+
+
+def deg(n: Number) -> Angle =
+    """
+    deg :: Number -> Angle Deg
+    """
+    Angle(cssNumberText(n) + "deg")
+
+
+def rad(n: Number) -> Angle =
+    """
+    rad :: Number -> Angle Rad
+    """
+    Angle(cssNumberText(n) + "rad")
+
+
+def grad(n: Number) -> Angle =
+    """
+    grad :: Number -> Angle Grad
+    """
+    Angle(cssNumberText(n) + "grad")
+
+
+def turn(n: Number) -> Angle =
+    """
+    turn :: Number -> Angle Turn
+    """
+    Angle(cssNumberText(n) + "turn")
+
+
+def _angle(x: T.Any) -> T.Any = x if x `isinstance` (Value, str) else deg(x)
+
+
+__all__ = [
+    "Length",
+    "Percent",
+    "cm",
+    "mm",
+    "inches",
+    "px",
+    "pt",
+    "pc",
+    "em",
+    "ex",
+    "ch",
+    "rem",
+    "lh",
+    "rlh",
+    "vw",
+    "vh",
+    "vmin",
+    "vmax",
+    "vb",
+    "vi",
+    "svw",
+    "svh",
+    "lvw",
+    "lvh",
+    "dvw",
+    "dvh",
+    "fr",
+    "pct",
+    "LengthUnit",
+    "Percentage",
+    "Combination",
+    "Size",
+    "SimpleSize",
+    "SumSize",
+    "DiffSize",
+    "MultSize",
+    "DivSize",
+    "sizeToText",
+    "nil",
+    "unitless",
+    "maxContent",
+    "minContent",
+    "available",
+    "fitContent",
+    "sym",
+    "sym2",
+    "sym3",
+    "Angle",
+    "deg",
+    "rad",
+    "grad",
+    "turn",
+]

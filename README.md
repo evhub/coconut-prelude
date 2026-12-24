@@ -230,6 +230,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.FSNotify` | Being told when files change (the fsnotify package): `watchTree(manager, "src", pred, action)`, with inotify on Linux, and by looking twice a second elsewhere |
 | `prelude.Control.Retry` | Trying again (the retry package): `recovering` from exceptions or `retrying` until a result is good, with policies that add up: `exponentialBackoff(50_000) <> limitRetries(5)`, `capDelay`, `fullJitterBackoff`, `simulatePolicy` |
 | `prelude.Control.Monad.Logger` | Logging as an effect (the monad-logger package): `logInfo`, `logWarnS`, … say where they were called from, and `runStderrLoggingT`, `runFileLoggingT`, `runWriterLoggingT`, `filterLogger`, or `withChannelLogger` (which only logs what led up to an exception) say where the messages go |
+| `prelude.Katip` (`.Monadic`, `.Scribes.Handle`, `.Format.Time`) | Structured logging (the katip package): messages with severities, namespaces, and data, written as text or JSON by scribes that each have a thread and a queue of their own: `katipAddContext(sl("user", 3), logFM(InfoS(), "Signed in"))` |
+| `prelude.Haxl.Core`, `prelude.Haxl.Prelude` (`prelude.Haxl.DataSource.ConcurrentIO`) | Fetching data from databases and services (the haxl package): requests that don't depend on each other are put together in batches, made at the same time, and only made once, without the program having to say so |
+| `prelude.Control.Monad.Newtype` | Monads of your own from other ones, in one line (Haskell's `newtype App a = … deriving (Monad, MonadIO, …)`): `data App[A](unApp: ReaderT[Env, IO, A]) from MonadNewtype[A]` |
 | `prelude.System.Log.FastLogger` | Log files (the fast-logger package): messages wait in a buffer and are written together, and a file is replaced by a new one once it's large enough, or each day |
 | `prelude.Control.AutoUpdate`, `.Debounce`, `.Reaper` | Doing something at most once in a while: a value that's computed again when it's old, an action that's asked for often, and a workload that a thread goes through (the auto-update package) |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
@@ -278,6 +281,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Parsec` (`.Char`, `.Combinator`, `.Expr`, `.Token`, `.Language`, `.Perm`, …) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, `buildExpressionParser` for operator tables, and `makeTokenParser` lexers from language definitions (`haskellDef`, `javaStyle`, …); parsers of lists of tokens (`token`, `tokenPrim`), `setInput`, and `permute` for things in any order; `Text.ParserCombinators.Parsec` has Parsec 2's names; stack-safe, with `lazy` for recursive grammars |
 | `prelude.Network.URI` (`.Lens`) | The network-uri package: `parseURI`, `parseURIReference`, `relativeTo`, `relativeFrom`, `escapeURIString`, `unEscapeString`, `normalizePathSegments`, … |
 | `prelude.Lucid` (`.Base`, `.Html5`, `.Bootstrap`) | The lucid package: HTML written as functions, `ul_([class_("menu")], li_("a"), li_("b"))`, joined with `<>` or in a `do` block, and escaped; `renderText`, `renderBS`, `renderToFile`, and `HtmlT`, to do a monad's effects while making it |
+| `prelude.Clay` (`.Media`, `.Render`, `.Property`, …) | CSS as code (the clay package): `nav(display(flex), a(color(red), hover(color(blue))))`, with selectors such as `(ul & ".menu") >> li` and typed values such as `pct(100) - px(20)`; styles are values, and a monad |
 | `prelude.Text.XML` (`.Cursor`, `.Stream.Parse`, `.Stream.Render`, `.Unresolved`), `prelude.Data.XML.Types` | The xml-conduit and xml-types packages: documents, with namespaces, entities, and doctypes, `parseText`, `readFile`, `renderText`, parsers and renderers of events for documents of any size, and cursors, whose axes find things as XPath does: `page \|> descendant >=> element("a") >=> attribute("href")` |
 | `prelude.Text.HTML.DOM`, `.TagStream` | HTML as it's found on the web, valid or not, as `Text.XML`'s documents (the html-conduit package) |
 | `prelude.Text.HTML.TagSoup` (`.Tree`, `.Match`, `.Entity`) | Pages as a list of tags, however broken they are (the tagsoup package): `[tag for tag in parseTags(page) if tag ~== "<a href>"]`, `sections`, `partitions`, `innerText`, `renderTags`, and trees of them |
@@ -455,7 +459,18 @@ assert show(t) == "Node Leaf 1 (Node Leaf 2 Leaf)"
 assert read(show(t)) == t
 ```
 
-If your type is a monad, make `Monadic[A]` one of its base classes (`union Parser[A] from Monadic[A]:`), so that it can be awaited in a `do` block.
+If your type is a monad, make `Monadic[A]` one of its base classes (`union Parser[A] from Monadic[A]:`), so that it can be awaited in a `do` block. If it's a wrapper around another monad, `MonadNewtype` gives it everything that the other one can do, as `deriving (Functor, Applicative, Monad, MonadIO, MonadReader Env)` does in Haskell:
+
+```coconut
+from prelude.Control.Monad.Newtype import MonadNewtype
+
+data App[A](unApp: ReaderT[Env, IO, A]) from MonadNewtype[A]
+
+@do
+async def greet(name: str) -> App[Unit]:
+    env = await ask
+    return liftIO(putStrLn(env.greeting + ", " + name))
+```
 
 For a type that's defined somewhere else, declare an instance, which holds the same methods. It covers the type's subclasses too, and works for types written in C and for unions. Making it a subclass of the type (where Python allows that) isn't required, but tells pyright what `self` is:
 
@@ -494,6 +509,16 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.49.0
+
+- New: `Control.Monad.Newtype`: a monad of your own that's made from other ones takes one line, `data App[A](unApp: ReaderT[Env, IO, A]) from MonadNewtype[A]`, and can do what they can: `ask`, `liftIO`, `catch`, `bracket`, `withRunInIO`, and so on. `TransNewtype` does the same for transformers. The prelude's own `LoggingT`, `ResourceT`, `RIO`, `InputT`, and others are made with them now.
+- A `do` block whose return type is annotated is in that monad, even when everything in it could be in others too: a block with `-> App[int]` that only uses `ask` gives an `App`, not a `Reader`. If an annotation doesn't match how a block is used, this is where it's noticed: annotate a block that's used in several monads with `T.Any`.
+- New: `Katip` (**katip**): structured logging, with contexts and namespaces, to any number of scribes, as text or JSON. `logLoc` and `logLocM` are Haskell's `logT` and `logTM`, without Template Haskell.
+- New: `Clay` (**clay**): CSS as code. An element is called with its styles, where Haskell has `?`; `&` is Haskell's `#`, `>>` is `|>`, and sizes are added with `+`. Where Haskell has overloaded literals, a number is one of px (or percent, or degrees, or seconds), and a `str` is a color or a selector. `toHsla`, `toRgba`, `lighten`, and `darken` take percentages, as `hsl` does.
+
+- New: `Haxl` (**haxl**): a computation asks for data as if that were free, and what it asks for is fetched in as few rounds as possible, each request only once. A data source is a class of requests, `data FriendsOf(user: int) from UserReq[type int[]]`, which are also actions themselves (`await FriendsOf(3)`), and which one method fetches a batch of. All of the package's own tests pass, but Python can't count allocated bytes, so its statistics and profiles have only times. `dumpCacheAsCoconut` writes what was fetched as a program that puts it back into the cache.
+- A new example, `examples/blog.coco`: the front page of a blog, with Haxl, where however many posts there are, SQLite gets four queries. `examples/site.coco` makes its stylesheet with Clay.
 
 ## Changes in 0.48.0
 

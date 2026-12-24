@@ -1,0 +1,234 @@
+"""
+Katip.Scribes.Handle (from the katip package): logging to a handle, such as
+stdout, or to a file, a line for each message.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, maybe, nothing
+from prelude.Control.Concurrent.MVar import newMVar, withMVar
+from prelude.Control.Exception.Safe import finally_
+from prelude.Data.Aeson import Array, Bool, encode, Null, Number, Object, String, Value
+from prelude.Data.Scientific import (
+    _as_scientific, formatScientific, Generic, isFloating, Scientific,
+)
+from prelude.Katip.Core import (
+    AlertS,
+    CriticalS,
+    defaultScribeSettings,
+    EmergencyS,
+    ErrorS,
+    initLogEnv,
+    intercalateNs,
+    Item,
+    itemJson,
+    locationToString,
+    LogEnv,
+    payloadObject,
+    PermitFunc,
+    registerScribe,
+    renderSeverity,
+    Scribe,
+    Severity,
+    Verbosity,
+    WarningS,
+)
+from prelude.Katip.Format.Time import formatAsLogTime
+from prelude.System.IO import (
+    AppendMode,
+    hClose,
+    hFlush,
+    hIsTerminalDevice,
+    hPutStrLn,
+    hSetBuffering,
+    LineBuffering,
+    openFile,
+    stdout,
+)
+
+#: type ItemFormatter a = Bool -> Verbosity -> Item a -> Builder
+#: -- the text of a message, given whether to use colors
+type ItemFormatter = (bool, Verbosity, Item[T.Any]) -> str
+
+
+union ColorStrategy:
+    """
+    data ColorStrategy = ColorLog Bool | ColorIfTerminal
+    -- whether to use colors, or for a terminal only
+    """
+    data ColorLog(colored: bool)
+    data ColorIfTerminal()
+
+
+def brackets(s: str) -> str =
+    """
+    brackets :: Builder -> Builder
+    """
+    f"[{s}]"
+
+
+def _format_number(n: int | float | Scientific) -> str =
+    formatScientific(Generic(), nothing if isFloating(x) else Just(0), x) where:
+        x = _as_scientific(n)
+
+
+case def renderPair:
+    """
+    renderPair :: (Text, Value) -> [Builder]
+    -- "key:value", with the path to each value that's inside of others, like key.0.name
+    """
+    type(key: str, v: Value) -> T.List[str]
+    case(key, Object(items)) = [
+        *flatten(renderPair(f"{key}.{k}", v) for k, v in items.items())
+    ]
+    case(key, Array(elems)) = [
+        *flatten(renderPair(f"{key}.{i}", v) for i, v in enumerate(elems))
+    ]
+    case(key, String(text)) = [f"{key}:{text}"]
+    case(key, Number(n)) = [f"{key}:{_format_number(n)}"]
+    case(key, Bool(b)) = [f"{key}:{b}"]
+    case(key, Null()) = [f"{key}:null"]
+
+
+def getKeys(verb: Verbosity, payload: T.Any) -> T.List[str] =
+    """
+    getKeys :: LogItem s => Verbosity -> s -> [Builder]
+    """
+    [*flatten(starmap(renderPair, payloadObject(verb, payload).items()))]
+
+
+case def colorBySeverity:
+    """
+    colorBySeverity :: Bool -> Severity -> Text -> Text
+    -- red for errors (and what's worse than one), and yellow for warnings
+    """
+    type(colored: bool, severity: Severity, msg: str) -> str
+    case(True, WarningS(), msg) = f"\x1b[33m{msg}\x1b[0m"
+    case(True, _ `isinstance` (ErrorS, CriticalS, AlertS, EmergencyS), msg) = (
+        f"\x1b[31m{msg}\x1b[0m"
+    )
+    case(_, _, msg) = msg
+
+
+def bracketFormat(colored: bool, verb: Verbosity, item: Item[T.Any]) -> str =
+    """
+    bracketFormat :: LogItem a => ItemFormatter a
+    -- [2016-05-11 21:01:15][MyApp][Info][myhost.example.com][PID 1724][ThreadId 1154][main:Helpers.Logging Helpers/Logging.hs:32:7] Started
+    """
+    "".join(map(brackets, parts)) + " " + item.itemMessage where:
+        severity = item.itemSeverity
+        parts = [
+            formatAsLogTime(item.itemTime),
+            "".join(intercalateNs(item.itemNamespace)),
+            colorBySeverity(colored, severity, renderSeverity(severity)),
+            item.itemHost,
+            f"PID {show(item.itemProcess)}",
+            f"ThreadId {item.itemThread}",
+            *getKeys(verb, item.itemPayload),
+            *maybe([], loc => [locationToString(loc)], item.itemLoc),
+        ]
+
+
+formatItem = bracketFormat
+
+
+def jsonFormat(colored: bool, verb: Verbosity, item: Item[T.Any]) -> str =
+    """
+    jsonFormat :: LogItem a => ItemFormatter a
+    -- everything about a message, as an object
+    """
+    (
+        itemJson(verb, item)
+        |> encode
+        |> .decode()
+        |> colorBySeverity$(colored, item.itemSeverity)
+    )
+
+
+@do
+async def mkHandleScribeWithFormatter(
+    formatter: ItemFormatter,
+    colors: ColorStrategy,
+    handle: T.Any,
+    permit: PermitFunc,
+    verb: Verbosity,
+) -> IO[Scribe]:
+    """
+    mkHandleScribeWithFormatter :: (forall a. LogItem a => ItemFormatter a) -> ColorStrategy -> Handle -> PermitFunc -> Verbosity -> IO Scribe
+    -- mkHandleScribe, for messages in some other format, such as jsonFormat
+    """
+    await hSetBuffering(handle, LineBuffering())
+    colored = await _colored(colors, handle)
+    lock = await newMVar(())
+    return pure(Scribe(
+        item => withMVar(lock, _ => hPutStrLn(handle, formatter(colored, verb, item))),
+        hFlush(handle),
+        permit,
+    ))
+
+
+case def _colored:
+    type(colors: ColorStrategy, handle: T.Any) -> IO[bool]
+    case(ColorLog(colored), _) = IO.__pure__(colored)
+    case(ColorIfTerminal(), handle) = hIsTerminalDevice(handle)
+
+
+def mkHandleScribe(
+    colors: ColorStrategy,
+    handle: T.Any,
+    permit: PermitFunc,
+    verb: Verbosity,
+) -> IO[Scribe] =
+    """
+    mkHandleScribe :: ColorStrategy -> Handle -> PermitFunc -> Verbosity -> IO Scribe
+    -- a scribe that writes to a handle, which it doesn't close
+    """
+    mkHandleScribeWithFormatter(bracketFormat, colors, handle, permit, verb)
+
+
+@do
+async def mkFileScribe(path: str, permit: PermitFunc, verb: Verbosity) -> IO[Scribe]:
+    """
+    mkFileScribe :: FilePath -> PermitFunc -> Verbosity -> IO Scribe
+    -- a scribe that adds to a file, and closes it at the end
+    """
+    handle = await openFile(path, AppendMode())
+    scribe = await mkHandleScribe(ColorLog(False), handle, permit, verb)
+    return pure(scribe._replace(
+        scribeFinalizer=scribe.scribeFinalizer `finally_` hClose(handle)
+    ))
+
+
+def ioLogEnv(permit: PermitFunc, verb: Verbosity) -> IO[LogEnv] =
+    """
+    ioLogEnv :: PermitFunc -> Verbosity -> IO LogEnv
+    -- for trying things out, one that only logs to stdout
+    """
+    initLogEnv("io", "io") `bind` (
+        env => mkHandleScribe(ColorIfTerminal(), stdout, permit, verb) `bind` (
+            scribe => registerScribe("stdout", scribe, defaultScribeSettings, env)
+        )
+    )
+
+
+__all__ = [
+    "formatItem",
+    "mkHandleScribeWithFormatter",
+    "mkFileScribe",
+    "ItemFormatter",
+    "ColorStrategy",
+    "ColorLog",
+    "ColorIfTerminal",
+    "brackets",
+    "renderPair",
+    "getKeys",
+    "colorBySeverity",
+    "bracketFormat",
+    "jsonFormat",
+    "mkHandleScribe",
+    "ioLogEnv",
+]

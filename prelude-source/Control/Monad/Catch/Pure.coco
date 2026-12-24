@@ -8,51 +8,27 @@ import typing as T
 
 import prelude.Control.Monad.Catch as _Catch
 from prelude.Control.Monad.Catch import *  # NOQA (re-exported)
-from prelude.base.classes import Monadic, asActionOf, liftIO
-from prelude.base.types import Either, Maybe
+from prelude.base.classes import asActionOf
+from prelude.base.types import Either
+from prelude.Control.Monad.Newtype import TransNewtype
 from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE, catchE
 from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
-data CatchT[M, A](exceptT: ExceptT) from Monadic[A]:
+data CatchT[M, A](exceptT: ExceptT[T.Any, M, A]) from TransNewtype[A]:
     """
     newtype CatchT m a = CatchT {runCatchT :: m (Either SomeException a)}
     -- an ExceptT whose errors are exceptions, and are for Control.Monad.Catch
     --  (so that an ExceptT over it can have errors of its own)
     """
-    @staticmethod
-    def __pure__[B](x: B) -> CatchT[T.Any, B] = CatchT(ExceptT.__pure__(x))
+    @classmethod
+    def __fail__(cls, msg: str) -> CatchT = CatchT(throwE(ValueError(msg)))
 
-    def __fmap__[B](self, func: A -> B) -> CatchT[M, B] = CatchT(
-        self.exceptT.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> CatchT[M, B]) -> CatchT[M, B] = CatchT(
-        self.exceptT.__bind__(x => asCatchT(func(x)).exceptT)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> CatchT = CatchT(throwE(ValueError(msg)))
-
-    @staticmethod
-    def __empty__() -> CatchT = CatchT(throwE(OSError("")))
+    @classmethod
+    def __empty__(cls) -> CatchT = CatchT(throwE(OSError("")))
 
     def __alt__[B](self, other: CatchT[M, B]) -> CatchT[M, A | B] =
         self.__catch__(const(other))
-
-    @staticmethod
-    def __lift__(m: T.Any) -> CatchT = CatchT(ExceptT.__lift__(m))
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> CatchT = CatchT.__lift__(liftIO(io))
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> CatchT = CatchT(ExceptT(func(runCatchT)))
-
-    @staticmethod
-    def __resultT__(
-        state: Either[T.Any, T.Any],
-    ) -> Maybe[T.Any] = ExceptT.__resultT__(state)
 
     @staticmethod
     def __throwM__(exc: BaseException) -> CatchT = CatchT(throwE(exc))
@@ -64,8 +40,6 @@ data CatchT[M, A](exceptT: ExceptT) from Monadic[A]:
     def __mask__(body: T.Any) -> T.Any = body(ident)
 
     __uninterruptibleMask__ = __mask__
-
-    def __repr__(self) -> str = "<CatchT>"
 
 
 def asCatchT(m: T.Any) -> CatchT =

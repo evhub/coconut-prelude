@@ -1,0 +1,410 @@
+"""
+Clay.Display (from the clay package): how and where elements are displayed.
+"""
+
+from prelude.Clay.Common import webkit
+from prelude.Clay.Property import _call, merge, Number, Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: float :: FloatStyle -> Css
+\float: FloatStyle -> Css = key$("float")
+
+
+class FloatStyle(Value):
+    """
+    newtype FloatStyle = FloatStyle Value
+    -- it can be none, inherit too
+    """
+
+
+#: floatLeft, floatRight :: FloatStyle
+floatLeft: FloatStyle = FloatStyle("left")
+floatRight: FloatStyle = FloatStyle("right")
+
+
+class Clear(Value):
+    """
+    newtype Clear = Clear Value
+    -- it can be none, inherit too
+    """
+
+
+#: both :: Clear
+both: Clear = Clear("both")
+
+#: clearLeft :: Clear
+clearLeft: Clear = Clear("left")
+
+#: clearRight :: Clear
+clearRight: Clear = Clear("right")
+
+#: clear :: Clear -> Css
+clear: Clear -> Css = key$("clear")
+
+
+class Position(Value):
+    """
+    newtype Position = Position Value
+    -- it can be inherit too
+    """
+
+
+#: static, absolute, fixed, relative, sticky :: Position
+static: Position = Position("static")
+absolute: Position = Position("absolute")
+fixed: Position = Position("fixed")
+relative: Position = Position("relative")
+sticky: Position = Position(merge(webkit, "sticky"))
+
+#: position :: Position -> Css
+position: Position -> Css = key$("position")
+
+
+class Display(Value):
+    """
+    newtype Display = Display Value
+    -- it can be none, inherit too
+    """
+
+
+#: inline, block, listItem, runIn, inlineBlock, table, displayTable, inlineTable,
+#:     tableRowGroup, tableHeaderGroup, tableFooterGroup, tableRow, tableColumnGroup,
+#:     tableColumn, tableCell, tableCaption, displayNone, displayInherit, flex,
+#:     inlineFlex, grid, inlineGrid :: Display
+inline: Display = Display("inline")
+block: Display = Display("block")
+listItem: Display = Display("list-item")
+runIn: Display = Display("runIn")
+inlineBlock: Display = Display("inline-block")
+displayTable: Display = Display("table")
+table: Display = Display("table")
+inlineTable: Display = Display("inline-table")
+tableRowGroup: Display = Display("table-row-Group")
+tableHeaderGroup: Display = Display("table-header-group")
+tableFooterGroup: Display = Display("table-footer-group")
+tableRow: Display = Display("table-row")
+tableColumnGroup: Display = Display("table-column-group")
+tableColumn: Display = Display("table-column")
+tableCell: Display = Display("table-cell")
+tableCaption: Display = Display("table-caption")
+displayNone: Display = Display("none")
+displayInherit: Display = Display("inherit")
+flex: Display = Display("flex")
+inlineFlex: Display = Display("inline-flex")
+grid: Display = Display("grid")
+inlineGrid: Display = Display("inline-grid")
+
+#: display :: Display -> Css
+display: Display -> Css = key$("display")
+
+
+class Overflow(Value):
+    """
+    newtype Overflow = Overflow Value
+    -- it can be auto, inherit, hidden, visible too
+    """
+
+
+#: scroll :: Overflow
+scroll: Overflow = Overflow("scroll")
+
+#: overflow, overflowX, overflowY :: Overflow -> Css
+overflow: Overflow -> Css = key$("overflow")
+overflowX: Overflow -> Css = key$("overflow-x")
+overflowY: Overflow -> Css = key$("overflow-y")
+
+
+class Overscroll(Value):
+    """
+    newtype Overscroll = Overscroll Value
+    -- it can be none, auto, contain, inherit, initial, unset, revert, revertLayer too
+    """
+
+
+#: overscrollBehavior :: Overscroll -> Css
+overscrollBehavior: Overscroll -> Css = key$("overscroll-behavior")
+
+
+def overscrollBehavior2(x: Overscroll, y: Overscroll) -> Css =
+    """
+    overscrollBehavior2 :: Overscroll -> Overscroll -> Css
+    """
+    key("overscroll-behavior", x, y)
+
+
+#: overscrollBehaviorX :: Overscroll -> Css
+overscrollBehaviorX: Overscroll -> Css = key$("overscroll-behavior-x")
+
+#: overscrollBehaviorY :: Overscroll -> Css
+overscrollBehaviorY: Overscroll -> Css = key$("overscroll-behavior-y")
+
+#: overscrollBehaviorBlock :: Overscroll -> Css
+overscrollBehaviorBlock: Overscroll -> Css = key$("overscroll-behavior-block")
+
+#: overscrollBehaviorInline :: Overscroll -> Css
+overscrollBehaviorInline: Overscroll -> Css = key$("overscroll-behavior-inline")
+
+
+class Visibility(Value):
+    """
+    newtype Visibility = Visibility Value
+    -- it can be inherit, hidden, unset, visible too
+    """
+
+
+#: separate, collapse :: Visibility
+collapse: Visibility = Visibility("collapse")
+separate: Visibility = Visibility("separate")
+
+#: visibility :: Visibility -> Css
+visibility: Visibility -> Css = key$("visibility")
+
+
+class Clip(Value):
+    """
+    newtype Clip = Clip Value
+    -- it can be auto, inherit too
+    """
+
+
+#: clip :: Clip -> Css
+clip: Clip -> Css = key$("clip")
+
+#: opacity :: Number -> Css
+opacity: Number -> Css = key$("opacity")
+
+
+class PointerEvents(Value):
+    """
+    newtype PointerEvents = PointerEvents Value
+    -- it can be auto, visible, none, inherit too
+    """
+
+
+#: visiblePainted, visibleFill, visibleStroke, painted, fillEvents, strokeEvents,
+#:     allEvents :: PointerEvents
+visiblePainted: PointerEvents = PointerEvents("visiblePainted")
+visibleFill: PointerEvents = PointerEvents("visibleFill")
+visibleStroke: PointerEvents = PointerEvents("visibleStroke")
+painted: PointerEvents = PointerEvents("painted")
+fillEvents: PointerEvents = PointerEvents("fill")
+strokeEvents: PointerEvents = PointerEvents("stroke")
+allEvents: PointerEvents = PointerEvents("all")
+
+#: pointerEvents :: PointerEvents -> Css
+pointerEvents: PointerEvents -> Css = key$("pointer-events")
+
+
+class VerticalAlignValue(Value):
+    """
+    newtype VerticalAlignValue = VerticalAlignValue Value
+    -- it can be baseline too
+    """
+
+
+#: middle, vAlignSub, vAlignSuper, textTop, textBottom, vAlignTop, vAlignBottom,
+#:     vAlignBaseline :: VerticalAlignValue
+middle: VerticalAlignValue = VerticalAlignValue("middle")
+vAlignSub: VerticalAlignValue = VerticalAlignValue("sub")
+vAlignSuper: VerticalAlignValue = VerticalAlignValue("super")
+textTop: VerticalAlignValue = VerticalAlignValue("text-top")
+textBottom: VerticalAlignValue = VerticalAlignValue("text-bottom")
+vAlignTop: VerticalAlignValue = VerticalAlignValue("top")
+vAlignBottom: VerticalAlignValue = VerticalAlignValue("bottom")
+
+
+class CursorValue(Value):
+    """
+    newtype CursorValue = CursorValue Value
+    -- it can be inherit, auto, none too
+    """
+
+
+#: cursorDefault, contextMenu, help, pointer, cursorProgress, wait, cell, crosshair,
+#:     cursorText, vText, alias, cursorCopy, move, noDrop, notAllowed, grab, grabbing,
+#:     allScroll, colResize, rowResize, nResize, eResize, sResize, wResize, neResize,
+#:     nwResize, seResize, swResize, ewResize, nsResize, neswResize, nwseResize, zoomIn,
+#:     zoomOut :: CursorValue Value
+cursorDefault: CursorValue = CursorValue("default")
+contextMenu: CursorValue = CursorValue("context-menu")
+\help: CursorValue = CursorValue("help")
+pointer: CursorValue = CursorValue("pointer")
+cursorProgress: CursorValue = CursorValue("progress")
+wait: CursorValue = CursorValue("wait")
+cell: CursorValue = CursorValue("cell")
+crosshair: CursorValue = CursorValue("crosshair")
+cursorText: CursorValue = CursorValue("text")
+vText: CursorValue = CursorValue("vertical-text")
+alias: CursorValue = CursorValue("alias")
+cursorCopy: CursorValue = CursorValue("copy")
+move: CursorValue = CursorValue("move")
+noDrop: CursorValue = CursorValue("no-drop")
+notAllowed: CursorValue = CursorValue("not-allowed")
+grab: CursorValue = CursorValue("grab")
+grabbing: CursorValue = CursorValue("grabbing")
+allScroll: CursorValue = CursorValue("all-scroll")
+colResize: CursorValue = CursorValue("col-resize")
+rowResize: CursorValue = CursorValue("row-resize")
+nResize: CursorValue = CursorValue("n-resize")
+eResize: CursorValue = CursorValue("e-resize")
+sResize: CursorValue = CursorValue("s-resize")
+wResize: CursorValue = CursorValue("w-resize")
+neResize: CursorValue = CursorValue("ne-resize")
+nwResize: CursorValue = CursorValue("nw-resize")
+seResize: CursorValue = CursorValue("se-resize")
+swResize: CursorValue = CursorValue("sw-resize")
+ewResize: CursorValue = CursorValue("ew-resize")
+nsResize: CursorValue = CursorValue("ns-resize")
+neswResize: CursorValue = CursorValue("nesw-resize")
+nwseResize: CursorValue = CursorValue("nwse-resize")
+zoomIn: CursorValue = CursorValue("zoom-in")
+zoomOut: CursorValue = CursorValue("zoom-out")
+
+
+def rect(t: Length, r: Length, b: Length, l: Length) -> Clip =
+    """
+    rect :: Size a -> Size a -> Size a -> Size a -> Clip
+    """
+    Clip(_call("rect", *map(_length, (t, r, b, l))).unValue)
+
+
+#: zIndex :: Integer -> Css
+zIndex: int -> Css = key$("z-index")
+
+#: verticalAlign :: VerticalAlign a => a -> Css
+verticalAlign: (VerticalAlignValue | Length) -> Css = key$("vertical-align") <.. _length
+
+#: vAlignBaseline :: VerticalAlignValue
+vAlignBaseline: VerticalAlignValue = VerticalAlignValue("baseline")
+
+#: cursor :: Cursor a => a -> Css
+cursor: CursorValue -> Css = key$("cursor")
+
+
+def cursorUrl(s: str) -> CursorValue =
+    """
+    cursorUrl :: Text -> CursorValue Value
+    """
+    CursorValue(f'url("{s}")')
+
+
+__all__ = [
+    "float",
+    "floatLeft",
+    "floatRight",
+    "both",
+    "clearLeft",
+    "clearRight",
+    "clear",
+    "static",
+    "absolute",
+    "fixed",
+    "relative",
+    "sticky",
+    "position",
+    "inline",
+    "block",
+    "listItem",
+    "runIn",
+    "inlineBlock",
+    "displayTable",
+    "table",
+    "inlineTable",
+    "tableRowGroup",
+    "tableHeaderGroup",
+    "tableFooterGroup",
+    "tableRow",
+    "tableColumnGroup",
+    "tableColumn",
+    "tableCell",
+    "tableCaption",
+    "displayNone",
+    "displayInherit",
+    "flex",
+    "inlineFlex",
+    "grid",
+    "inlineGrid",
+    "display",
+    "scroll",
+    "overflow",
+    "overflowX",
+    "overflowY",
+    "overscrollBehavior",
+    "overscrollBehaviorX",
+    "overscrollBehaviorY",
+    "overscrollBehaviorBlock",
+    "overscrollBehaviorInline",
+    "collapse",
+    "separate",
+    "visibility",
+    "clip",
+    "opacity",
+    "visiblePainted",
+    "visibleFill",
+    "visibleStroke",
+    "painted",
+    "fillEvents",
+    "strokeEvents",
+    "allEvents",
+    "pointerEvents",
+    "middle",
+    "vAlignSub",
+    "vAlignSuper",
+    "textTop",
+    "textBottom",
+    "vAlignTop",
+    "vAlignBottom",
+    "cursorDefault",
+    "contextMenu",
+    "help",
+    "pointer",
+    "cursorProgress",
+    "wait",
+    "cell",
+    "crosshair",
+    "cursorText",
+    "vText",
+    "alias",
+    "cursorCopy",
+    "move",
+    "noDrop",
+    "notAllowed",
+    "grab",
+    "grabbing",
+    "allScroll",
+    "colResize",
+    "rowResize",
+    "nResize",
+    "eResize",
+    "sResize",
+    "wResize",
+    "neResize",
+    "nwResize",
+    "seResize",
+    "swResize",
+    "ewResize",
+    "nsResize",
+    "neswResize",
+    "nwseResize",
+    "zoomIn",
+    "zoomOut",
+    "zIndex",
+    "verticalAlign",
+    "vAlignBaseline",
+    "cursor",
+    "FloatStyle",
+    "Clear",
+    "Position",
+    "Display",
+    "Overflow",
+    "Overscroll",
+    "overscrollBehavior2",
+    "Visibility",
+    "Clip",
+    "PointerEvents",
+    "VerticalAlignValue",
+    "CursorValue",
+    "rect",
+    "cursorUrl",
+]

@@ -1,0 +1,51 @@
+"""
+Haxl.DataSource.ConcurrentIO: a data source of IO actions, which are all done
+at the same time, each in a thread of its own.
+
+    data Sleep(ms: int) from ConcurrentIO[int]:
+        def __performIO__(self) -> IO[int] = threadDelay(self.ms * 1000) `seqAr` pure(self.ms)
+
+    env = await initEnv(stateSet(ConcurrentIO, ConcurrentIOState(), stateEmpty), ())
+    runHaxl(env, Sleep(100) + Sleep(200))   # takes 200 ms
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Haxl.Core.DataSource import DataSource, PerformFetch, backgroundFetchPar
+from prelude.Haxl.Core.Exception import tryWithRethrow
+from prelude.Haxl.Core.Flags import Flags
+
+
+data ConcurrentIOState():
+    """
+    data State (ConcurrentIOReq tag) = ConcurrentIOState
+    """
+
+
+#: mkConcurrentIOState :: IO (State (ConcurrentIOReq ()))
+mkConcurrentIOState: IO[ConcurrentIOState] = IO(ConcurrentIOState)
+
+
+class ConcurrentIO[A](DataSource[A]):
+    """
+    class ConcurrentIO tag where
+        data ConcurrentIOReq tag a
+        performIO :: ConcurrentIOReq tag a -> IO a
+    -- the base class of requests that say how to do them, in __performIO__
+    """
+    __slots__ = ()
+
+    def __performIO__(self) -> IO[T.Any]:
+        raise NotImplementedError("a ConcurrentIO has to define __performIO__")
+
+    @staticmethod
+    def __fetch__(state: T.Any, flags: Flags, user: T.Any) -> PerformFetch =
+        backgroundFetchPar(req => tryWithRethrow(req.__performIO__()))
+
+
+__all__ = [
+    "ConcurrentIOState",
+    "mkConcurrentIOState",
+    "ConcurrentIO",
+]

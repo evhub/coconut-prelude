@@ -1,0 +1,222 @@
+"""
+Clay.Font (from the clay package): fonts.
+"""
+
+from prelude.Clay.Color import Colored
+from prelude.Clay.Property import Literal, merge, noCommas, plain, value, Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: fontColor :: Color -> Css
+fontColor: Colored -> Css = key$("color")
+
+#: color :: Color -> Css
+color: Colored -> Css = key$("color")
+
+
+class GenericFontFamily(Value):
+    """
+    newtype GenericFontFamily = GenericFontFamily Value
+    -- it can be inherit, auto too
+    """
+
+
+#: sansSerif, serif, monospace, cursive, fantasy :: GenericFontFamily
+sansSerif: GenericFontFamily = GenericFontFamily("sans-serif")
+serif: GenericFontFamily = GenericFontFamily("serif")
+monospace: GenericFontFamily = GenericFontFamily("monospace")
+cursive: GenericFontFamily = GenericFontFamily("cursive")
+fantasy: GenericFontFamily = GenericFontFamily("fantasy")
+
+
+class FontSize(Value):
+    """
+    newtype FontSize = FontSize Value
+    -- it can be inherit, auto too
+    """
+
+
+#: xxSmall, xSmall, small, medium, large, xLarge, xxLarge, smaller, larger :: FontSize
+xxSmall: FontSize = FontSize("xx-small")
+xSmall: FontSize = FontSize("x-small")
+small: FontSize = FontSize("small")
+medium: FontSize = FontSize("medium")
+large: FontSize = FontSize("large")
+xLarge: FontSize = FontSize("x-large")
+xxLarge: FontSize = FontSize("xx-large")
+smaller: FontSize = FontSize("smaller")
+larger: FontSize = FontSize("larger")
+
+#: fontSize :: Size a -> Css
+fontSize: Length -> Css = key$("font-size") <.. _length
+
+#: fontSizeCustom :: FontSize -> Css
+fontSizeCustom: FontSize -> Css = key$("font-size")
+
+
+class FontStyle(Value):
+    """
+    newtype FontStyle = FontStyle Value
+    -- it can be inherit, normal too
+    """
+
+
+#: italic, oblique :: FontStyle
+italic: FontStyle = FontStyle("italic")
+oblique: FontStyle = FontStyle("oblique")
+
+#: fontStyle :: FontStyle -> Css
+fontStyle: FontStyle -> Css = key$("font-style")
+
+
+class FontVariant(Value):
+    """
+    newtype FontVariant = FontVariant Value
+    -- it can be inherit, normal too
+    """
+
+
+#: smallCaps :: FontVariant
+smallCaps: FontVariant = FontVariant("small-caps")
+
+#: fontVariant :: FontVariant -> Css
+fontVariant: FontVariant -> Css = key$("font-variant")
+
+
+class FontWeight(Value):
+    """
+    newtype FontWeight = FontWeight Value
+    -- it can be inherit, normal too
+    """
+
+
+#: bold, bolder, lighter :: FontWeight
+bold: FontWeight = FontWeight("bold")
+bolder: FontWeight = FontWeight("bolder")
+lighter: FontWeight = FontWeight("lighter")
+
+#: fontWeight :: FontWeight -> Css
+fontWeight: FontWeight -> Css = key$("font-weight")
+
+
+class NamedFont(Value):
+    """
+    newtype NamedFont = NamedFont Value
+    """
+
+
+#: caption, icon, menu, messageBox, smallCaption, statusBar :: NamedFont
+caption: NamedFont = NamedFont("caption")
+icon: NamedFont = NamedFont("icon")
+menu: NamedFont = NamedFont("menu")
+messageBox: NamedFont = NamedFont("message-box")
+smallCaption: NamedFont = NamedFont("small-caption")
+statusBar: NamedFont = NamedFont("status-bar")
+
+#: lineHeight :: Size a -> Css
+lineHeight: Length -> Css = key$("line-height") <.. _length
+
+
+data Optional(
+    weight: FontWeight? = None,
+    variant: FontVariant? = None,
+    style: FontStyle? = None,
+):
+    """
+    data Optional = Optional (Maybe FontWeight) (Maybe FontVariant) (Maybe FontStyle)
+    """
+
+    def __value__(self) -> Value = noCommas((self.weight, self.variant, self.style))
+
+
+data Required(
+    size: Length,
+    lineHeight: Length?,
+    families: str[],
+    generic: GenericFontFamily[],
+):
+    """
+    data Required a = Required (Size a) (Maybe (Size a)) [Text] [GenericFontFamily]
+    """
+
+    def __value__(self) -> Value = match self.lineHeight:
+        case None = noCommas((_length(self.size), _families(self.families, self.generic)))
+        case height = noCommas((
+            merge(merge(value(_length(self.size)).unValue, "/"), value(_length(height)).unValue),
+            _families(self.families, self.generic),
+        ))
+
+
+def _families(names: str[], generic: GenericFontFamily[]) -> Value =
+    value([*map(Literal, names), *generic])
+
+
+#: font :: Font a => a -> Css
+#: -- a Required, an Optional and a Required, or a NamedFont
+font: (Required | (Optional; Required) | NamedFont) -> Css = key$("font")
+
+
+def fontFamily(names: str[], generic: GenericFontFamily[]) -> Css =
+    """
+    fontFamily :: [Text] -> [GenericFontFamily] -> Css
+    -- the first of these fonts that there is, or one of these kinds
+    """
+    key("font-family", ", ".join(
+        [plain(value(list(xs)).unValue) for xs in (map(Literal, names), generic) if xs]
+    ))
+
+
+def weight(n: int) -> FontWeight =
+    """
+    weight :: Integer -> FontWeight
+    """
+    FontWeight(str(n))
+
+
+__all__ = [
+    "fontColor",
+    "color",
+    "sansSerif",
+    "serif",
+    "monospace",
+    "cursive",
+    "fantasy",
+    "xxSmall",
+    "xSmall",
+    "small",
+    "medium",
+    "large",
+    "xLarge",
+    "xxLarge",
+    "smaller",
+    "larger",
+    "fontSize",
+    "fontSizeCustom",
+    "italic",
+    "oblique",
+    "fontStyle",
+    "smallCaps",
+    "fontVariant",
+    "bold",
+    "bolder",
+    "lighter",
+    "fontWeight",
+    "caption",
+    "icon",
+    "menu",
+    "messageBox",
+    "smallCaption",
+    "statusBar",
+    "lineHeight",
+    "font",
+    "GenericFontFamily",
+    "FontSize",
+    "FontStyle",
+    "FontVariant",
+    "FontWeight",
+    "NamedFont",
+    "Optional",
+    "Required",
+    "fontFamily",
+    "weight",
+]

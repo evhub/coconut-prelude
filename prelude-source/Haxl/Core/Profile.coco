@@ -1,0 +1,153 @@
+"""
+Haxl.Core.Profile: labels for parts of a computation, and what happened in each.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+
+from prelude.Haxl.Core.Flags import ReportProfiling, testReportFlag
+from prelude.Haxl.Core.Monad import (
+    Blocked, Enter, Env, GenHaxl, ProfileCurrent, Result, asHaxl, atomicModifyRef,
+    modifyRef, readRef, runStep,
+)
+from prelude.Haxl.Core.Stats import (
+    CallId, Profile, ProfileData, ProfileFetch, ProfileKey, ProfileLabel, ProfileMemo,
+    Timestamp, _now, emptyProfileData,
+)
+
+
+def isProfiling(e: Env) -> bool =
+    """Whether a computation should keep track of what happens in its labels."""
+    testReportFlag(ReportProfiling(), e.flags.report)
+
+
+def withLabel(label: ProfileLabel, action: T.Any) -> GenHaxl =
+    """
+    withLabel :: ProfileLabel -> GenHaxl u w a -> GenHaxl u w a
+    -- names a computation, for profiles (ReportProfiling) and for the stacks of
+    --  labels in exceptions (ReportExceptionLabelStack)
+    """
+    GenHaxl(
+        e => collectProfileData(label, asHaxl(action), e) if isProfiling(e) else action
+    )
+
+
+def _keyOf(label: ProfileLabel, e: Env) -> ProfileKey:
+    """The key of a label inside of the current one, making a new one if there isn't any."""
+    position = (label, e.profCurrent.profCurrentKey)
+    atomicModifyRef(e.profRef, _withKey$(position))
+    return readRef(e.profRef).profileTree[position]
+
+
+def _withKey(position: (ProfileLabel; ProfileKey), p: Profile) -> Profile = (
+    p if position in p.profileTree
+    else Profile(
+        p.profile, p.profileTree | {position: p.profileNextKey}, p.profileNextKey + 1
+    )
+)
+
+
+case def collectProfileData:
+    type(label: ProfileLabel, action: GenHaxl, e: Env) -> T.Any
+    case(label, action, e if e.profCurrent.profLabelStack[0] == label) = action
+    case(label, action, e) = _profiling(label, _keyOf(label, e), False, action, e)
+
+
+def _profiling(
+    label: ProfileLabel,
+    key: ProfileKey,
+    isCont: bool,
+    action: GenHaxl,
+    e: Env,
+) -> Result:
+    inner = e.with_(
+        profCurrent=ProfileCurrent(key, [label, *e.profCurrent.profLabelStack])
+    )
+    return Enter(
+        inner,
+        action,
+        _profiled$(label, key, isCont, e.profCurrent.profCurrentKey, e, _now()),
+    )
+
+
+def _profiled(
+    label: ProfileLabel,
+    key: ProfileKey,
+    isCont: bool,
+    caller: ProfileKey,
+    e: Env,
+    start: Timestamp,
+    result: Result,
+) -> Result:
+    time = _now() - start
+    changeProfile(e, key, d => ProfileData(
+        d.profileFetches,
+        d.profileLabelHits + int(not isCont),
+        d.profileMemos,
+        d.profileTime + time,
+    ))
+    # (what a label's time is for doesn't include the labels that are inside of it)
+    _addTime(e, caller, -time)
+    match result:
+        case Blocked(ivar, cont):
+            return Blocked(
+                ivar, GenHaxl(later => _profiling(label, key, True, cont, later))
+            )
+        case _:
+            return result
+
+
+def _addTime(e: Env, key: ProfileKey, time: int) -> Unit = changeProfile(
+    e, key, d => ProfileData(
+        d.profileFetches, d.profileLabelHits, d.profileMemos, d.profileTime + time
+    )
+)
+
+
+def changeProfile(e: Env, key: ProfileKey, func: ProfileData -> ProfileData) -> Unit =
+    """Changes what's known about a label."""
+    modifyRef(e.profRef, p => Profile(
+        p.profile | {key: func(p.profile.get(key, emptyProfileData))},
+        p.profileTree,
+        p.profileNextKey,
+    ))
+
+
+def profileCont(action: T.Any, e: Env) -> Result:
+    """What a computation that was waiting results in, counting the time for the label it's in."""
+    start = _now()
+    result = runStep(e, action)
+    _addTime(e, e.profCurrent.profCurrentKey, _now() - start)
+    return result
+
+
+def incrementMemoHitCounterFor(e: Env, callId: CallId, wasCached: bool) -> Unit =
+    """Notes that a memoized computation was used, if that's being kept track of."""
+    changeProfile(e, e.profCurrent.profCurrentKey, d => ProfileData(
+        d.profileFetches,
+        d.profileLabelHits,
+        [ProfileMemo(callId, wasCached), *d.profileMemos],
+        d.profileTime,
+    )) if isProfiling(e) else ()
+
+
+def addProfileFetch(e: Env, callId: CallId, wasCached: bool) -> Unit =
+    """Notes that something was requested, if that's being kept track of."""
+    changeProfile(e, e.profCurrent.profCurrentKey, d => ProfileData(
+        [ProfileFetch(callId, e.memoKey, wasCached), *d.profileFetches],
+        d.profileLabelHits,
+        d.profileMemos,
+        d.profileTime,
+    )) if isProfiling(e) else ()
+
+
+__all__ = [
+    "isProfiling",
+    "withLabel",
+    "collectProfileData",
+    "changeProfile",
+    "profileCont",
+    "incrementMemoHitCounterFor",
+    "addProfileFetch",
+]

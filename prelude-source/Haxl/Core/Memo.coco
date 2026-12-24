@@ -1,0 +1,273 @@
+"""
+Haxl.Core.Memo: computations that are only run once.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    mempty,
+)
+from prelude.Data.IORef import IORef
+from prelude.Haxl.Core.DataCache import _put, CacheEntry, found, notShowable
+from prelude.Haxl.Core.Exception import CriticalError, InvalidParameter
+from prelude.Haxl.Core.Monad import (
+    Blocked,
+    DataCacheItem,
+    Done,
+    Enter,
+    Env,
+    GenHaxl,
+    IVar,
+    Ok,
+    Raised,
+    Result,
+    Throw,
+    ThrowHaxl,
+    ThrowIO,
+    addJob,
+    getIVarWithWrites,
+    logWrites,
+    newRef,
+    nextCallId,
+    putIVar,
+    raising,
+    readRef,
+    writeRef,
+)
+from prelude.base.types import Unit, Just
+from prelude.Haxl.Core.Profile import (
+    incrementMemoHitCounterFor, isProfiling, withLabel,
+)
+from prelude.Haxl.Core.Fetch import _addStats
+from prelude.Haxl.Core.Stats import CallId, MemoCall
+
+
+def cachedComputation(req: T.Any, action: T.Any) -> GenHaxl =
+    """
+    cachedComputation
+        :: (Eq (req a), Hashable (req a), Typeable (req a), Monoid w)
+        => req a -> GenHaxl u w a -> GenHaxl u w a
+    -- a computation that is the answer to a request, and is only run the first time
+    """
+    GenHaxl(e => _computed(e, req, action))
+
+
+def _computed(e: Env, req: T.Any, action: T.Any) -> T.Any:
+    item: DataCacheItem = found(req, e.memoCache)
+    if item is None:
+        return _computing(e, req, action)
+    incrementMemoHitCounterFor(e, item.callId, True)
+    return getIVarWithWrites(item.ivar)
+
+
+def _computing(e: Env, req: T.Any, action: T.Any) -> T.Any:
+    ivar: IVar[T.Any] = IVar()
+    callId = nextCallId(e)
+    _put(e.memoCache, CacheEntry(
+        req, notShowable, notShowable, DataCacheItem(ivar, callId)
+    ))
+    return _execMemo(e, action, ivar, callId)
+
+
+def preCacheComputation(req: T.Any, action: T.Any) -> GenHaxl =
+    """
+    preCacheComputation
+        :: (Eq (req a), Hashable (req a), Typeable (req a), Monoid w)
+        => req a -> GenHaxl u w a -> GenHaxl u w a
+    -- cachedComputation, where it's a mistake if there's an answer already
+    """
+    GenHaxl(
+        e => _computing(e, req, action) if found(req, e.memoCache) is None
+        else Throw(InvalidParameter("preCacheComputation: key is already cached"))
+    )
+
+
+union _MemoStatus:
+    data _MemoEmpty()
+    data _MemoReady(action: T.Any, callId: CallId)
+    data _MemoRun(ivar: IVar[T.Any], callId: CallId)
+
+
+data MemoVar[A](ref: IORef[T.Any]):
+    """
+    newtype MemoVar u w a
+    -- somewhere for a computation that should only be run once
+    """
+
+    def __repr__(self) -> str = "<MemoVar>"
+
+
+#: newMemo :: GenHaxl u w (MemoVar u w a)
+#: -- a MemoVar with nothing in it, for prepareMemo, so that computations can
+#: --  refer to each other
+newMemo: GenHaxl[T.Any, T.Any, MemoVar[T.Any]] = GenHaxl(
+    _ => Done(MemoVar(newRef(_MemoEmpty())))
+)
+
+
+def prepareMemo(memoVar: MemoVar[T.Any], action: T.Any) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    prepareMemo :: MemoVar u w a -> GenHaxl u w a -> GenHaxl u w ()
+    """
+    GenHaxl(e => Done(writeRef(memoVar.ref, _MemoReady(action, nextCallId(e)))))
+
+
+def newMemoWith(action: T.Any) -> GenHaxl[T.Any, T.Any, MemoVar[T.Any]] =
+    """
+    newMemoWith :: GenHaxl u w a -> GenHaxl u w (MemoVar u w a)
+    """
+    GenHaxl(e => Done(MemoVar(newRef(_MemoReady(action, nextCallId(e))))))
+
+
+def runMemo[A](memoVar: MemoVar[A]) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    runMemo :: Monoid w => MemoVar u w a -> GenHaxl u w a
+    -- the result of a MemoVar's computation, which is run the first time
+    """
+    GenHaxl(e => _runningMemo(e, memoVar))
+
+
+def _runningMemo(e: Env, memoVar: MemoVar[T.Any]) -> T.Any:
+    match readRef(memoVar.ref):
+        case _MemoReady(action, callId):
+            ivar: IVar[T.Any] = IVar()
+            writeRef(memoVar.ref, _MemoRun(ivar, callId))
+            return _execMemo(e, action, ivar, callId)
+        case _MemoRun(known, usedId):
+            incrementMemoHitCounterFor(e, usedId, True)
+            return getIVarWithWrites(known)
+        case _:
+            return raising(e, CriticalError("Attempting to run empty memo."))
+
+
+def _execMemo(e: Env, action: T.Any, ivar: IVar[T.Any], callId: CallId) -> Result:
+    """Runs a computation, and puts its result, and what it writes, into ivar."""
+    if isProfiling(e):
+        incrementMemoHitCounterFor(e, callId, False)
+        _addStats(e, MemoCall(callId))
+    inner = e.with_(writeLogsRef=newRef(mempty), memoKey=callId)
+    return Enter(inner, action, _memoized$(e, inner, ivar))
+
+
+def _memoized(e: Env, inner: Env, ivar: IVar[T.Any], result: Result) -> Result:
+    writes = readRef(inner.writeLogsRef)
+    match result:
+        case Done(x):
+            putIVar(ivar, Ok(x, Just(writes)), e)
+            logWrites(e, writes)
+            return result
+        case Throw(exc):
+            putIVar(ivar, ThrowHaxl(exc, Just(writes)), e)
+            logWrites(e, writes)
+            return result
+        case Raised(exc):
+            putIVar(ivar, ThrowIO(exc), e)
+            return result
+        case Blocked(waitingFor, cont):
+            addJob(inner, cont, ivar, waitingFor)
+            return Blocked(ivar, getIVarWithWrites(ivar))
+        case _:
+            return result
+
+
+data MemoKey(key: T.Any):
+    """What memo's computations are cached by."""
+
+
+def memo(key: T.Any, action: T.Any) -> GenHaxl =
+    """
+    memo :: (Typeable a, Typeable k, Hashable k, Eq k, Monoid w) => k -> GenHaxl u w a -> GenHaxl u w a
+    -- a computation that's only run the first time that there's one with this key.
+    --  The key has to have everything in it that the computation depends on:
+    --
+    --      def friendsOfFriends(user) = memo(("friendsOfFriends", user), ...)
+    """
+    cachedComputation(MemoKey((type(key), key)), action)
+
+
+data MemoFingerprintKey(module: str, name: str):
+    """
+    data MemoFingerprintKey a
+    -- where a computation is in a program: MemoFingerprintKey(__name__, "friends")
+    """
+
+
+def memoFingerprint(key: MemoFingerprintKey, action: T.Any) -> GenHaxl =
+    """
+    memoFingerprint
+        :: (Typeable a, Monoid w) => MemoFingerprintKey a -> GenHaxl u w a -> GenHaxl u w a
+    -- memo by where a computation is, which is its label too
+    """
+    withLabel(f"{key.module}.{key.name}", cachedComputation(key, action))
+
+
+def memoUnique(
+    fingerprint: MemoFingerprintKey,
+    label: str,
+    key: T.Any,
+    action: T.Any,
+) -> GenHaxl =
+    """
+    memoUnique
+        :: (Typeable a, Typeable k, Hashable k, Eq k, Monoid w)
+        => MemoFingerprintKey a -> Text -> k -> GenHaxl u w a -> GenHaxl u w a
+    -- memo by where a computation is and a key, with a label
+    """
+    withLabel(label, memo((fingerprint, key), action))
+
+
+def \memoize(action: T.Any) -> GenHaxl =
+    """
+    memoize :: Monoid w => GenHaxl u w a -> GenHaxl u w (GenHaxl u w a)
+    -- makes a computation into one that's only run once
+    """
+    fmap(runMemo, newMemoWith(action))
+
+
+def _memoizing(func: T.Any) -> T.Any:
+    table = newRef(frozendict())
+    return (*args) => GenHaxl(e => _memoFor(e, table, func, args))
+
+
+def _memoFor(e: Env, table: IORef[T.Any], func: T.Any, args: T.Any) -> T.Any:
+    if args not in readRef(table):
+        writeRef(table, readRef(table) | {
+            args: MemoVar(newRef(_MemoReady(func(*args), nextCallId(e))))
+        })
+    return runMemo(readRef(table)[args])
+
+
+def memoize1[A](func: A -> T.Any) -> GenHaxl[T.Any, T.Any, A -> GenHaxl] =
+    """
+    memoize1 :: (Eq a, Hashable a, Monoid w) => (a -> GenHaxl u w b) -> GenHaxl u w (a -> GenHaxl u w b)
+    -- makes a function into one that's only run once for each argument
+    """
+    GenHaxl(_ => Done(_memoizing(func)))
+
+
+def memoize2[A, B](func: (A, B) -> T.Any) -> GenHaxl[T.Any, T.Any, (A, B) -> GenHaxl] =
+    """
+    memoize2
+        :: (Eq a, Hashable a, Eq b, Hashable b, Monoid w)
+        => (a -> b -> GenHaxl u w c) -> GenHaxl u w (a -> b -> GenHaxl u w c)
+    """
+    GenHaxl(_ => Done(_memoizing(func)))
+
+
+__all__ = [
+    "cachedComputation",
+    "preCacheComputation",
+    "MemoVar",
+    "newMemo",
+    "prepareMemo",
+    "newMemoWith",
+    "runMemo",
+    "MemoKey",
+    "memo",
+    "MemoFingerprintKey",
+    "memoFingerprint",
+    "memoUnique",
+    "memoize",
+    "memoize1",
+    "memoize2",
+]

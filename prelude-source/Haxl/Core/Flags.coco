@@ -1,0 +1,143 @@
+"""
+Haxl.Core.Flags: what a computation keeps track of, and prints.
+"""
+
+import typing as T
+
+from prelude.base.classes import void
+from prelude.base.deriving import deriving
+from prelude.Control.Monad import when
+from prelude.base.enum import Bounded, Enum, enumFrom
+
+
+@deriving(Bounded, Enum)
+union ReportFlag:
+    """
+    data ReportFlag
+    -- what can be reported: which fetches are being waited for (for finding out
+    --  what times out), statistics of fetches, how long each label takes, the
+    --  labels that an exception was thrown under, and what fetched something
+    """
+    data ReportOutgoneFetches()
+    data ReportFetchStats()
+    data ReportProfiling()
+    data ReportExceptionLabelStack()
+    data ReportFetchStack()
+
+
+_profilingDependents: ReportFlag[] = [ReportExceptionLabelStack(), ReportFetchStack()]
+
+
+data ReportFlags(flags: frozenset[T.Any]):
+    """
+    newtype ReportFlags
+    -- a set of ReportFlags
+    """
+
+    def __show__(self) -> str = "".join(
+        "1" if f in self.flags else "0" for f in reversed(_allFlags())
+    )
+
+
+def _allFlags() -> ReportFlag[] = list(enumFrom(ReportOutgoneFetches()))
+
+
+#: nothing is reported by default
+defaultReportFlags: ReportFlags = ReportFlags(frozenset())
+
+
+def setReportFlag(flag: ReportFlag, flags: ReportFlags) -> ReportFlags =
+    """
+    setReportFlag :: ReportFlag -> ReportFlags -> ReportFlags
+    -- also sets the flags that it needs: ReportProfiling for the ones about labels
+    """
+    ReportFlags(
+        flags.flags
+        | {flag}
+        | ({ReportProfiling()} if flag in _profilingDependents else set())
+    )
+
+
+def clearReportFlag(flag: ReportFlag, flags: ReportFlags) -> ReportFlags =
+    """
+    clearReportFlag :: ReportFlag -> ReportFlags -> ReportFlags
+    -- also clears the flags that need it
+    """
+    ReportFlags(
+        flags.flags
+        - {flag}
+        - (set(_profilingDependents) if flag == ReportProfiling() else set())
+    )
+
+
+def testReportFlag(flag: ReportFlag, flags: ReportFlags) -> bool =
+    """
+    testReportFlag :: ReportFlag -> ReportFlags -> Bool
+    """
+    flag in flags.flags
+
+
+profilingReportFlags: ReportFlags = reduce(
+    flip(setReportFlag),
+    [ReportOutgoneFetches(), ReportFetchStats(), ReportProfiling()],
+    defaultReportFlags,
+)
+
+
+data Flags(
+    trace: int = 0,
+    report: ReportFlags = defaultReportFlags,
+    caching: int = 1,
+    recording: int = 0,
+):
+    """
+    data Flags = Flags {trace :: Int, report :: ReportFlags, caching :: Int, recording :: Int}
+    -- trace is how much to print (up to 3), report what to keep track of,
+    --  caching 0 for forgetting results as soon as they've been fetched, and
+    --  recording not 0 for remembering even the results of uncachedRequests
+    """
+
+
+defaultFlags: Flags = Flags()
+
+
+def ifTrace(flags: Flags, level: int, action: T.Any) -> T.Any =
+    """
+    ifTrace :: Monad m => Flags -> Int -> m a -> m ()
+    """
+    when(flags.trace >= level, void(action))
+
+
+def ifReport(flags: Flags, flag: ReportFlag, action: T.Any) -> T.Any =
+    """
+    ifReport :: Monad m => Flags -> ReportFlag -> m a -> m ()
+    """
+    when(testReportFlag(flag, flags.report), void(action))
+
+
+def ifProfiling(flags: Flags, action: T.Any) -> T.Any =
+    """
+    ifProfiling :: Monad m => Flags -> m a -> m ()
+    """
+    ifReport(flags, ReportProfiling(), action)
+
+
+__all__ = [
+    "ReportFlag",
+    "ReportOutgoneFetches",
+    "ReportFetchStats",
+    "ReportProfiling",
+    "ReportExceptionLabelStack",
+    "ReportFetchStack",
+    "ReportFlags",
+    "defaultReportFlags",
+    "setReportFlag",
+    "clearReportFlag",
+    "testReportFlag",
+    "profilingReportFlags",
+    "Flags",
+    "defaultFlags",
+    "ifTrace",
+    "ifReport",
+    "ifProfiling",
+]

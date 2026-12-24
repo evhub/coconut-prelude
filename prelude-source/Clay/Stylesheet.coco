@@ -1,0 +1,300 @@
+"""
+Clay.Stylesheet (from the clay package): styles, which are a monad, so that
+they can be written in a do block, or joined with <>. Anything that takes
+styles can also be given several of them:
+
+    body(margin(px(0), px(0), px(0), px(0)), color(black))
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat, seqM
+from prelude.base.types import Unit
+from prelude.Clay.Common import browsers
+from prelude.Clay.Property import merge, Number, Prefix, value, Value
+from prelude.Clay.Selector import (
+    Refined,
+    refinement,
+    Refinement,
+    Selected,
+    selector,
+    Selector,
+)
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Writer import execWriter, tell, Writer
+
+
+class MediaType(Value):
+    """
+    newtype MediaType = MediaType Value
+    """
+
+
+union NotOrOnly:
+    """
+    data NotOrOnly = Not | Only
+    """
+    data Not()
+    data Only()
+
+
+data Feature(name: str, val: Value? = None):
+    """
+    data Feature = Feature Text (Maybe Value)
+    """
+
+
+data MediaQuery(notOrOnly: NotOrOnly?, mediaType: MediaType, features: Feature[]):
+    """
+    data MediaQuery = MediaQuery (Maybe NotOrOnly) MediaType [Feature]
+    """
+
+
+union Modifier:
+    """
+    data Modifier = Important | Comment CommentText
+    """
+    data Important()
+    data Comment(text: str)
+
+
+union App:
+    """
+    data App
+    -- how a style that's inside of others is for something else than they are
+    """
+    data Self(refinement: Refinement)
+    data Root(selector: Selector)
+    data Pop(count: int)
+    data Child(selector: Selector)
+    data Sub(selector: Selector)
+
+
+data Keyframes(name: str, frames: T.Tuple[(Number; T.Tuple[Rule, ...]), ...]):
+    """
+    data Keyframes = Keyframes Text [(Number, [Rule])]
+    """
+
+
+union Rule:
+    """
+    data Rule
+    """
+    data Property(modifiers: T.Tuple[Modifier, ...], key: Prefix, val: Value)
+    data Nested(app: App, rules: T.Tuple[Rule, ...])
+    data Query(query: MediaQuery, rules: T.Tuple[Rule, ...])
+    data Face(rules: T.Tuple[Rule, ...])
+    data Keyframe(keyframes: Keyframes)
+    data Import(url: str)
+
+
+data StyleM[A](unS: Writer[Rule[], A]) from MonadNewtype[A]:
+    """
+    newtype StyleM a = S (Writer [Rule] a)
+    """
+
+    @classmethod
+    def __mempty__(cls) -> T.Any = cls.__pure__(())
+
+    def __mappend__(self, other: Css) -> Css = self `seqM` other
+
+
+#: type Css = StyleM ()
+type Css = StyleM[Unit]
+
+
+def runS(css: T.Any) -> T.Tuple[Rule, ...] =
+    """
+    runS :: Css -> [Rule]
+    """
+    execWriter(StyleM.resolve(css).unS) |> (rules => tuple(rules) if rules else ())
+
+
+def rule(r: Rule) -> Css =
+    """
+    rule :: Rule -> Css
+    """
+    StyleM.over(tell([r]))
+
+
+def _rules(css: T.Any$[]) -> T.Tuple[Rule, ...] = (*flatten(map(runS, css)),)
+
+
+def nested(app: App, css: T.Any$[]) -> Css =
+    """Some styles inside of others."""
+    rule(Nested(app, _rules(css)))
+
+
+def key(name: Prefix, *values: T.Any) -> Css =
+    """
+    key, prefixed :: Val a => Key a -> a -> Css
+    (-:) :: Key Text -> Text -> Css
+    -- a property. If it's given more than one value, there are spaces between them (Haskell's
+    --  key k (a ! b)). A property that clay doesn't know is key("name", "value")
+    """
+    rule(Property((), name, value(values[0] if len(values) == 1 else values)))
+
+
+def _prefixed(name: str, *values: T.Any) -> Css = key(merge(browsers, name), *values)
+
+
+# Styles inside of others:
+
+
+def root(s: Selected, *css: T.Any) -> Css =
+    """
+    root :: Selector -> Css -> Css
+    -- css, where what's outside is inside of s: root("html.dark", color(white))
+    """
+    nested(Root(selector(s)), css)
+
+
+def pop(n: int, *css: T.Any) -> Css =
+    """
+    pop :: Int -> Css -> Css
+    -- css, for what's n - 1 selectors further out than here
+    """
+    nested(Pop(n), css)
+
+
+def children(s: Selected, *css: T.Any) -> Css =
+    """
+    (<?) :: Selector -> Css -> Css
+    -- css, for what's directly inside of what's outside
+    """
+    nested(Child(selector(s)), css)
+
+
+def itself(more: Refined, *css: T.Any) -> Css =
+    """
+    (&) :: Refinement -> Css -> Css
+    -- css, for what's outside if it's refined (which more(css) is too): itself(".active", color(red))
+    """
+    nested(Self(refinement(more)), css)
+
+
+def _query(which: NotOrOnly?, tp: MediaType, features: Feature[], css: T.Any$[]) -> Css =
+    rule(Query(MediaQuery(which, tp, tuple(features)), _rules(css)))
+
+
+def query(tp: MediaType, features: Feature[], *css: T.Any) -> Css =
+    """
+    query :: MediaType -> [Feature] -> Css -> Css
+    -- css for some media: query(Media.screen, [Media.minWidth(px(600))], css)
+    """
+    _query(None, tp, features, css)
+
+
+def queryNot(tp: MediaType, features: Feature[], *css: T.Any) -> Css =
+    """
+    queryNot :: MediaType -> [Feature] -> Css -> Css
+    """
+    _query(Not(), tp, features, css)
+
+
+def queryOnly(tp: MediaType, features: Feature[], *css: T.Any) -> Css =
+    """
+    queryOnly :: MediaType -> [Feature] -> Css -> Css
+    """
+    _query(Only(), tp, features, css)
+
+
+def keyframes(name: str, frames: (Number; T.Any)$[]) -> Css =
+    """
+    keyframes :: Text -> [(Number, Css)] -> Css
+    -- an animation, from percentages and what the style is then
+    """
+    rule(Keyframe(Keyframes(name, tuple((n, runS(css)) for n, css in frames))))
+
+
+def keyframesFromTo(name: str, start: T.Any, end: T.Any) -> Css =
+    """
+    keyframesFromTo :: Text -> Css -> Css -> Css
+    """
+    keyframes(name, [(0, start), (100, end)])
+
+
+def fontFace(*css: T.Any) -> Css =
+    """
+    fontFace :: Css -> Css
+    """
+    rule(Face(_rules(css)))
+
+
+def importUrl(url: str) -> Css =
+    """
+    importUrl :: Text -> Css
+    """
+    rule(Import(url))
+
+
+# Changing properties:
+
+
+def _each_rule(func: Rule -> Rule, css: T.Any$[]) -> Css =
+    mconcat([StyleM.__mempty__(), *map(func ..> rule, _rules(css))])
+
+
+def important(*css: T.Any) -> Css =
+    """
+    important :: Css -> Css
+    -- with !important after each property (but not in what's nested)
+    """
+    _each_rule(addImportant, css)
+
+
+case def addImportant:
+    """
+    addImportant :: Rule -> Rule
+    """
+    type(r: Rule) -> Rule
+    case(
+        Property(ms, k, v) if Important() not in ms
+    ) = Property((Important(), *ms), k, v)
+    case(r) = r
+
+
+__all__ = [
+    "MediaType",
+    "NotOrOnly",
+    "Not",
+    "Only",
+    "Feature",
+    "MediaQuery",
+    "Modifier",
+    "Important",
+    "Comment",
+    "App",
+    "Self",
+    "Root",
+    "Pop",
+    "Child",
+    "Sub",
+    "Keyframes",
+    "Rule",
+    "Property",
+    "Nested",
+    "Query",
+    "Face",
+    "Keyframe",
+    "Import",
+    "StyleM",
+    "Css",
+    "runS",
+    "rule",
+    "nested",
+    "key",
+    "root",
+    "pop",
+    "children",
+    "itself",
+    "query",
+    "queryNot",
+    "queryOnly",
+    "keyframes",
+    "keyframesFromTo",
+    "fontFace",
+    "importUrl",
+    "important",
+    "addImportant",
+]

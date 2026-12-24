@@ -1,0 +1,304 @@
+"""
+Haxl.Core.Stats: statistics of what was fetched, and how long it took.
+
+(Haskell's also count the bytes that were allocated, which Python doesn't.)
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Aeson import toJSON
+from prelude.Data.Maybe import catMaybes
+
+#: how long something took
+type Microseconds = int
+
+#: microseconds since 1970
+type Timestamp = int
+
+#: what tells one fetch, or memoized computation, from others
+type CallId = int
+
+
+def _now() -> Timestamp = _time.time_ns() // 1000
+
+
+#: getTimestamp :: IO Timestamp
+getTimestamp: IO[Timestamp] = IO(_now)
+
+
+data DataSourceStats(stats: T.Any):
+    """
+    data DataSourceStats = forall a. (Typeable a, Show a, Eq a, ToJSON a) => DataSourceStats a
+    -- whatever a data source has to say about a fetch (putResultWithStats)
+    """
+
+    def __show__(self) -> str = "DataSourceStats " + show(self.stats)
+
+
+union FetchStats:
+    """
+    data FetchStats
+    -- a batch of fetches (FetchStats, which is called FetchBatch here), one
+    --  request and what asked for it (FetchCall, if ReportFetchStack is set), a
+    --  memoized computation (MemoCall), a time of waiting for fetches
+    --  (FetchWait), or what a data source said (FetchDataSourceStats)
+    """
+    data FetchBatch(
+        fetchDataSource: str,
+        fetchBatchSize: int,
+        fetchStart: Timestamp,
+        fetchDuration: Microseconds,
+        fetchFailures: int,
+        fetchIgnoredFailures: int,
+        fetchBatchId: int,
+        fetchIds: CallId[],
+    )
+    data FetchCall(fetchReq: str, fetchStack: str[], fetchStatId: CallId)
+    data MemoCall(memoStatId: CallId)
+    data FetchWait(
+        fetchWaitReqs: T.Mapping[str, int],
+        fetchWaitStart: Timestamp,
+        fetchWaitDuration: Microseconds,
+    )
+    data FetchDataSourceStats(
+        fetchDsStatsCallId: CallId,
+        fetchDsStatsDataSource: str,
+        fetchDsStatsStats: DataSourceStats,
+        fetchDsBatchId: int,
+    )
+
+    with:
+        case def __toJSON__:
+            type(self) -> T.Any
+            case(
+                FetchBatch(source, size, start, duration, failures, ignored, bid, ids),
+            ) = {
+                "type": "FetchStats",
+                "datasource": source,
+                "fetches": size,
+                "start": start,
+                "duration": duration,
+                "failures": failures,
+                "ignoredFailures": ignored,
+                "batchid": bid,
+                "fetchids": list(ids),
+            }
+            case(FetchCall(req, stack, fid)) = {
+                "type": "FetchCall",
+                "request": req,
+                "stack": list(stack),
+                "fetchid": fid,
+            }
+            case(MemoCall(cid)) = {"type": "MemoCall", "callid": cid}
+            case(FetchWait(_, _, duration)) = {"type": "FetchWait", "duration": duration}
+            case(FetchDataSourceStats(_, source, stats, bid)) = {
+                "type": "FetchDataSourceStats",
+                "datasource": source,
+                "stats": toJSON(stats.stats),
+                "batchid": bid,
+            }
+
+
+data Stats(fetches: FetchStats[]):
+    """
+    newtype Stats = Stats [FetchStats]
+    -- what has happened, latest first
+    """
+    @staticmethod
+    def __mempty__() -> Stats = emptyStats
+
+    def __mappend__(self, other: Stats) -> Stats = Stats([*self.fetches, *other.fetches])
+
+
+#: when nothing has happened yet
+emptyStats: Stats = Stats([])
+
+
+def numFetches(stats: Stats) -> int =
+    """
+    numFetches :: Stats -> Int
+    -- how many things were fetched
+    """
+    sum(b.fetchBatchSize for b in _batches(stats))
+
+
+def _batches(stats: Stats) -> FetchBatch[] = [
+    s for s in stats.fetches if s `isinstance` FetchBatch
+]
+
+
+def aggregateFetchBatches[A](func: FetchBatch[] -> A, stats: Stats) -> A[] =
+    """
+    aggregateFetchBatches :: ([FetchStats] -> a) -> Stats -> [a]
+    -- what func makes of each batch, latest first. (A data source that fetches in
+    --  the background can have statistics for each of a batch's requests.)
+    """
+    [func(grouped[bid]) for bid in sorted(grouped, reverse=True)] where:
+        grouped = _batches(stats) |> collectby$(.fetchBatchId)
+
+
+case def _started:
+    """When something started, and when it ended."""
+    type(s: FetchStats) -> Maybe[(Timestamp; Timestamp)]
+    case(s `isinstance` FetchBatch) = Just(
+        (s.fetchStart, s.fetchStart + s.fetchDuration)
+    )
+    case(FetchWait(_, start, duration)) = Just((start, start + duration))
+    case(_) = nothing
+
+
+_DASHES = 50
+
+
+def ppStats(stats: Stats) -> str:
+    """
+    ppStats :: Stats -> String
+    -- a line for each batch of fetches (* while it was going) and for each time
+    --  that there was nothing to do but wait (.), first to last
+    """
+    shown = [
+        s for s in reversed(stats.fetches)
+        if s `isinstance` (FetchBatch, FetchWait, FetchDataSourceStats)
+    ]
+    times = [*catMaybes([_started(s) for s in shown])]
+    first = min((start for start, _ in times), default=0)
+    dash = (max((end for _, end in times), default=0) - first) // _DASHES
+    return "\n".join(
+        f"[{_timeline(s, first, dash)}] {i} - {ppFetchStats(s)}"
+        for i, s in enumerate(shown, 1)
+    )
+
+
+def _timeline(s: FetchStats, first: Timestamp, dash: Microseconds) -> str = "".join(
+    _symbol(s) if _wasRunning(
+        _started(s), first + t * dash, first + (t + 1) * dash
+    ) else "-"
+    for t in range(_DASHES)
+)
+
+
+case def _wasRunning:
+    type(times: Maybe[(Timestamp; Timestamp)], t1: Timestamp, t2: Timestamp) -> bool
+    case(Just((start, end)), t1, t2) = end >= t1 and start < t2
+    case(_, _, _) = False
+
+
+case def _symbol:
+    type(s: FetchStats) -> str
+    case(_ `isinstance` FetchBatch) = "*"
+    case(_ `isinstance` FetchWait) = "."
+    case(_) = "?"
+
+
+case def ppFetchStats:
+    """
+    ppFetchStats :: FetchStats -> String
+    """
+    type(s: FetchStats) -> str
+    case(s `isinstance` FetchBatch) = (
+        f"{s.fetchDataSource}: {s.fetchBatchSize} fetches "
+        + f"({s.fetchDuration / 1000:.2f}ms, {s.fetchFailures} failures)"
+    )
+    case(FetchCall(req, stack, _)) = show(req) + "\n" + show(list(stack))
+    case(MemoCall(_)) = ""
+    case(FetchWait(reqs, _, duration)) = f"{_blockedOn(reqs)} ({duration / 1000:.2f}ms)"
+    case(FetchDataSourceStats(_, source, stats, _)) = f"{source} (stats): {show(stats)}"
+
+
+case def _blockedOn:
+    type(reqs: T.Mapping[str, int]) -> str
+    case(reqs if not reqs) = "unexpected: Blocked on nothing"
+    case(reqs if len(reqs) <= 2) = "Blocked on " + ",".join(
+        f"{source} ({n} reqs)" for source, n in reqs.items()
+    )
+    case(reqs) = f"Blocked on {len(reqs)} sources ({sum(reqs.values())} reqs)"
+
+
+# Profiles:
+
+#: what withLabel names a computation
+type ProfileLabel = str
+
+#: what tells a label from the same one inside of others
+type ProfileKey = int
+
+
+data ProfileFetch(
+    profileFetchFetchId: CallId,
+    profileFetchMemoId: CallId,
+    profileFetchWasCached: bool,
+):
+    """
+    data ProfileFetch
+    -- a request that a computation made, and the memoized computation it was in (or -1)
+    """
+
+
+data ProfileMemo(profileMemoId: CallId, profileMemoWasCached: bool):
+    """
+    data ProfileMemo
+    -- a memoized computation that a computation used
+    """
+
+
+data ProfileData(
+    profileFetches: ProfileFetch[] = (),
+    profileLabelHits: int = 0,
+    profileMemos: ProfileMemo[] = (),
+    profileTime: Microseconds = 0,
+):
+    """
+    data ProfileData
+    -- what happened under a label: the time doesn't include the labels inside of it
+    """
+
+
+emptyProfileData: ProfileData = ProfileData()
+
+
+data Profile(
+    profile: frozendict[ProfileKey, ProfileData],
+    profileTree: frozendict[(ProfileLabel; ProfileKey), ProfileKey],
+    profileNextKey: ProfileKey,
+):
+    """
+    data Profile
+    -- the data for each key, and the key that each label has inside of another
+    """
+
+
+#: with only MAIN, whose key is 0
+emptyProfile: Profile = Profile(frozendict(), frozendict({("MAIN", 0): 0}), 1)
+
+
+__all__ = [
+    "Microseconds",
+    "Timestamp",
+    "CallId",
+    "getTimestamp",
+    "DataSourceStats",
+    "FetchStats",
+    "FetchBatch",
+    "FetchCall",
+    "MemoCall",
+    "FetchWait",
+    "FetchDataSourceStats",
+    "Stats",
+    "emptyStats",
+    "numFetches",
+    "aggregateFetchBatches",
+    "ppStats",
+    "ppFetchStats",
+    "ProfileLabel",
+    "ProfileKey",
+    "ProfileFetch",
+    "ProfileMemo",
+    "ProfileData",
+    "emptyProfileData",
+    "Profile",
+    "emptyProfile",
+]

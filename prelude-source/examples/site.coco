@@ -1,8 +1,9 @@
 r"""
 A website made from notes: a build program (Development.Shake) that turns each
 note in pages/ from Markdown into a page of HTML (Commonmark), with a template
-(Text.Mustache) and an index of all of them. It only makes again what a change affects: a note's text
-only its own page, its title the index too, and the template everything.
+(Text.Mustache), an index of all of them, and a style (Clay). It only makes
+again what a change affects: a note's text only its own page, its title the
+index too, and the template everything.
 
     python -m prelude.examples.site -j
     python -m prelude.examples.site --lint --verbose public/index.html
@@ -15,6 +16,7 @@ A note's first line is its title, as a heading (# Title). A template has
 from prelude import *  # NOQA (everything in the Prelude)
 from prelude import operator <>
 from prelude.base.do_notation import do
+from prelude import Clay as C
 from prelude.Commonmark import Html, commonmarkWith, defaultSyntaxSpec, renderHtml
 from prelude.Commonmark.Extensions import gfmExtensions, smartPunctuationSpec
 from prelude.Development.Shake import (
@@ -24,7 +26,6 @@ from prelude.Development.Shake import (
     addOracleCache,
     askOracle,
     askOracles,
-    copyFileChanged,
     getDirectoryFiles,
     need,
     newCache,
@@ -54,6 +55,19 @@ def title(question: Title) -> Action[str] =
 
 #: Markdown as GitHub has it, with curly quotes
 SYNTAX = smartPunctuationSpec <> gfmExtensions <> defaultSyntaxSpec
+
+
+#: What the pages look like
+STYLE: C.Css = (
+    C.body(
+        C.sym2(C.margin, C.em(2), C.auto),
+        C.maxWidth(C.em(40)),
+        C.fontFamily(["Georgia"], [C.serif]),
+        C.lineHeight(C.unitless(1.5)),
+    )
+    <> C.a(C.textDecoration(C.none), C.hover(C.textDecoration(C.underline)))
+    <> C.code(C.backgroundColor(C.whitesmoke), C.sym(C.borderRadius, C.px(3)))
+)
 
 
 def body(path: str, text: str) -> str =
@@ -102,7 +116,9 @@ async def rules() -> Rules[Unit]:
     # (a file's own rule goes before a pattern's)
     await ("public/index.html" %> index)
     await ("public/*.html" %> page)
-    await ("public/style.css" %> copyFileChanged$("style.css"))
+    await (
+        "public/style.css" %> writeFileChanged$(?, C.renderWith(C.compact, [], STYLE))
+    )
     return withTargetDocs(
         "Removes the website", "clean" ~> removeFilesAfter("public", ["//*"])
     )

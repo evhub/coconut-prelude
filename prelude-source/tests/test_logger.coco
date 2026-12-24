@@ -18,7 +18,6 @@ from prelude.Control.Monad.Logger import (
     LevelInfo,
     LevelOther,
     LevelWarn,
-    LoggingT,
     askLoggerIO,
     defaultLoc,
     execWriterLoggingT,
@@ -39,7 +38,11 @@ from prelude.Control.Monad.Logger import (
     runLoggingT,
     runNoLoggingT,
     runStderrLoggingT,
-    runStdoutLoggingT, runWriterLoggingT, toLogStr, unChanLoggingT, withChannelLogger,
+    runStdoutLoggingT,
+    runWriterLoggingT,
+    toLogStr,
+    unChanLoggingT,
+    withChannelLogger,
 )
 from prelude.Control.Monad.Reader import ask, runReaderT
 from prelude.Control.Monad.State import StateT, get, modify, runStateT
@@ -51,7 +54,7 @@ from prelude.tests.helpers import raised
 
 
 @do
-async def work(n: int) -> LoggingT[IO, int]:
+async def work(n: int) -> T.Any:  # (since it's run as every kind of logger)
     await logInfo(f"working on {n}")
     await logDebugSH({"n": n})
     await logOther("Trace", "traced")

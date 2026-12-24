@@ -1,0 +1,960 @@
+"""
+Katip.Core (from the katip package): what's logged, and where it goes. Most
+programs only need Katip.
+"""
+
+import os as _os
+import re as _re
+import threading as _threading
+import typing as T
+
+from prelude.base.classes import (
+    bind,
+    ByType,
+    Deferred,
+    \fmap,
+    Generalizable,
+    liftIO,
+    mconcat,
+    noInstance,
+    Polymorphic,
+    Pure,
+    pure,
+    seqM,
+)
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.do_notation import do
+from prelude.base.enum import enumFromTo
+from prelude.base.foldable import sequence_
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.newtype import Wrapper
+from prelude.base.show import show, showParen, shows, showString
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right, Unit
+from prelude.Control.AutoUpdate import defaultUpdateSettings, mkAutoUpdate
+from prelude.Control.Concurrent.Async import async_, waitCatch
+from prelude.Control.Concurrent import myThreadId
+from prelude.Control.Concurrent.STM.TBQueue import (
+    isFullTBQueue, newTBQueueIO, readTBQueue, TBQueue, writeTBQueue,
+)
+from prelude.Control.Exception.Safe import catchAny, finally_, throwM, tryAny
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Monad import void, when
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.STM import atomically, STM
+from prelude.Control.Monad.Trans.Control import _lift_op
+from prelude.Control.Monad.Trans.Reader import asks, local, ReaderT, runReaderT
+from prelude.Data.Aeson import (
+    defaultOptions,
+    genericParseJSON,
+    genericToJSON,
+    Number,
+    Object,
+    String,
+    toJSON,
+    Value,
+    withObject,
+    withText,
+)
+from prelude.Data.List import intersperse
+from prelude.Data.Time import getCurrentTime, UTCTime
+from prelude.GHC.Conc import labelThread
+from prelude.GHC.Stack import _called_from, SrcLoc
+from prelude.Network.Socket.Info import getHostName
+
+
+# What a log says about itself:
+
+
+@deriving(Ord, Read)
+data Namespace(unNamespace: str[] = ()) from Wrapper:
+    """
+    newtype Namespace = Namespace { unNamespace :: [Text] }
+    -- the part of a program that a message is from. Where a function takes one,
+    --  it can be given as a str (for one part), or a list of them
+    """
+
+    def __new__(cls, unNamespace: str$[] = ()) = makedata(cls, tuple(unNamespace))
+
+    # (as the list that it is in Haskell)
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10,
+        showString("Namespace {unNamespace = ") <.. shows(
+            list(self.unNamespace)
+        ) <.. showString("}"),
+    )
+
+    @staticmethod
+    def __mempty__() -> Namespace = Namespace()
+
+    def __mappend__(self, other: Namespace) -> Namespace = Namespace(
+        [*self.unNamespace, *other.unNamespace]
+    )
+
+    def __toJSON__(self) -> Value = toJSON(list(self.unNamespace))
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, Namespace] =
+        from prelude.Data.Aeson import parseJSON
+        parseJSON(T.List[str], v) |> fmap$(Namespace)
+
+
+type Namespaced = Namespace | str | str[]
+
+
+case def namespace:
+    """
+    fromString :: String -> Namespace
+    -- a namespace from any of the ways to write one
+    """
+    type(ns: Namespaced) -> Namespace
+    case(ns `isinstance` Namespace) = ns
+    case(ns `isinstance` str) = Namespace([ns])
+    case(ns) = Namespace(ns)
+
+
+def intercalateNs(ns: Namespace) -> str[] =
+    """
+    intercalateNs :: Namespace -> [Text]
+    -- its parts, with dots in between
+    """
+    [*intersperse(".", ns.unNamespace)]
+
+
+#: newtype Environment = Environment { getEnvironment :: Text }
+#: -- where a program runs, such as "production"
+type Environment = str
+
+#: newtype ThreadIdText = ThreadIdText { getThreadIdText :: Text }
+type ThreadIdText = str
+
+#: newtype LogStr = LogStr { unLogStr :: Builder }
+type LogStr = str
+
+
+def _json_text(
+    name: str,
+    meanings: T.Mapping[str, T.Any],
+    v: Value,
+) -> Either[str, T.Any] =
+    withText(
+        name,
+        s => Right(meanings[s.lower()]) if s.lower() in meanings else Left(
+            f"Invalid {name} {s}"
+        ),
+        v,
+    )
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Severity:
+    """
+    data Severity = DebugS | InfoS | NoticeS | WarningS | ErrorS | CriticalS | AlertS | EmergencyS
+    """
+    data DebugS()
+    data InfoS()
+    data NoticeS()
+    data WarningS()
+    data ErrorS()
+    data CriticalS()
+    data AlertS()
+    data EmergencyS()
+
+    with:
+        def __toJSON__(self) -> Value = toJSON(renderSeverity(self))
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, Severity] = _json_text(
+            "Severity", _SEVERITIES, v
+        )
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Verbosity:
+    """
+    data Verbosity = V0 | V1 | V2 | V3
+    -- how much of what comes with a message is logged
+    """
+    data V0()
+    data V1()
+    data V2()
+    data V3()
+
+    with:
+        def __toJSON__(self) -> Value = toJSON(type(self).__name__)
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, Verbosity] = _json_text(
+            "Verbosity", {"v0": V0(), "v1": V1(), "v2": V2(), "v3": V3()}, v
+        )
+
+
+def renderSeverity(severity: Severity) -> str =
+    """
+    renderSeverity :: Severity -> Text
+    -- such as "Info"
+    """
+    type(severity).__name__[:-1]
+
+
+_SEVERITIES: T.Mapping[str, Severity] = {
+    renderSeverity(severity).lower(): severity
+    for severity in enumFromTo(DebugS(), EmergencyS())
+}
+
+
+def textToSeverity(name: str) -> Maybe[Severity] =
+    """
+    textToSeverity :: Text -> Maybe Severity
+    """
+    Just(_SEVERITIES[name.lower()]) if name.lower() in _SEVERITIES else nothing
+
+
+case def ls:
+    """
+    ls :: StringConv a Text => a -> LogStr
+    -- a message, from a str, or bytes in UTF-8
+    """
+    type(msg: str | bytes) -> LogStr
+    case(msg `isinstance` str) = msg
+    case(msg) = msg.decode(errors="replace")
+
+
+logStr = ls
+
+
+def showLS(x: T.Any) -> LogStr =
+    """
+    showLS :: Show a => a -> LogStr
+    """
+    show(x)
+
+
+@deriving(Ord)
+data Loc(
+    loc_filename: str,
+    loc_package: str,
+    loc_module: str,
+    loc_start: (int; int),
+    loc_end: (int; int),
+):
+    """
+    data Loc
+    -- where in a program something was logged: lines and columns. (Python doesn't say which column;
+    --  in locations from the prelude, it's always the first.)
+    """
+
+    def __toJSON__(self) -> Value = toJSON({
+        "loc_fn": self.loc_filename,
+        "loc_pkg": self.loc_package,
+        "loc_mod": self.loc_module,
+        "loc_ln": self.loc_start[0],
+        "loc_col": self.loc_start[1],
+    })
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, Loc] =
+        from prelude.Data.Aeson import field as at
+
+        @do
+        async def parse(o: T.Mapping[str, Value]) -> Either[str, Loc]:
+            line = await at(o, "loc_ln", int)
+            column = await at(o, "loc_col", int)
+            return at(o, "loc_fn", str) `bind` (fn => at(o, "loc_pkg", str) `bind` (
+                pkg => at(o, "loc_mod", str) |> fmap$(
+                    mod => Loc(fn, pkg, mod, (line, column), (line, column))
+                )
+            ))
+
+        withObject("Loc", parse, v)
+
+
+def _loc_of(place: SrcLoc) -> Loc = Loc(
+    place.srcLocFile, "main", place.srcLocModule, start, start
+) where:
+    start = (place.srcLocStartLine, 1)
+
+
+def getLoc() -> Maybe[Loc] =
+    """
+    getLoc :: HasCallStack => Maybe Loc
+    -- where the prelude was called from
+    """
+    _called_from("prelude.Katip") |> fmap$(_loc_of)
+
+
+def locationToString(loc: Loc) -> str =
+    """
+    locationToString :: Loc -> String
+    -- "package:module file:line:column"
+    """
+    line, column = loc.loc_start
+    f"{loc.loc_package}:{loc.loc_module} {loc.loc_filename}:{line}:{column}"
+
+
+# Items:
+
+
+_ITEM_KEYS = {
+    "itemApp": "app",
+    "itemEnv": "env",
+    "itemSeverity": "sev",
+    "itemThread": "thread",
+    "itemHost": "host",
+    "itemProcess": "pid",
+    "itemPayload": "data",
+    "itemMessage": "msg",
+    "itemTime": "at",
+    "itemNamespace": "ns",
+    "itemLoc": "loc",
+}
+
+_item_options = defaultOptions._replace(fieldLabelModifier=_ITEM_KEYS.__getitem__)
+
+
+def processIDToText(pid: int) -> str =
+    """
+    processIDToText :: ProcessID -> Text
+    """
+    str(pid)
+
+
+def textToProcessID(s: str) -> Maybe[int] =
+    """
+    textToProcessID :: Text -> Maybe ProcessID
+    """
+    Just(int(s)) if _re.fullmatch(r"\s*-?\d+\s*", s) else nothing
+
+
+data Item[A](
+    itemApp: Namespace,
+    itemEnv: Environment,
+    itemSeverity: Severity,
+    itemThread: ThreadIdText,
+    itemHost: str,
+    itemProcess: int,
+    itemPayload: A,
+    itemMessage: LogStr,
+    itemTime: UTCTime,
+    itemNamespace: Namespace,
+    itemLoc: Maybe[Loc] = nothing,
+):
+    """
+    data Item a = Item { _itemApp :: Namespace, _itemEnv :: Environment, … }
+    -- what's logged: a message, and where it's from. Its lenses have the same names as its fields
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Item[B] = T.cast(
+        Item[B], self._replace(itemPayload=T.cast(T.Any, func(self.itemPayload)))
+    )
+
+    def __toJSON__(self) -> Value = match genericToJSON(_item_options, self):
+        case Object(items) = Object(
+            frozendict({**items, "pid": String(processIDToText(self.itemProcess))})
+        )
+        case v = v
+
+    @staticmethod
+    def __parseJSON__(v: Value, payload: T.Any = T.Any) -> Either[str, Item[T.Any]] =
+        withObject(
+            "Item",
+            items => _with_pid(items) `bind` (
+                known => genericParseJSON(
+                    _item_options, T.cast(T.Any, Item)[payload], known
+                )
+            ),
+            v,
+        )
+
+
+case def _pid_of:
+    type(v: Value?) -> Maybe[int]
+    case(String(s)) = textToProcessID(s)
+    case(_) = nothing
+
+
+def _with_pid(items: T.Mapping[str, Value]) -> Either[str, Value] =
+    match _pid_of(items.get("pid")):
+        case Just(pid) = Right(Object(frozendict({**items, "pid": Number(pid)})))
+        case _ = Left("Invalid ProcessID")
+
+
+itemApp: Lens = field("itemApp")
+itemEnv: Lens = field("itemEnv")
+itemSeverity: Lens = field("itemSeverity")
+itemThread: Lens = field("itemThread")
+itemHost: Lens = field("itemHost")
+itemProcess: Lens = field("itemProcess")
+itemPayload: Lens = field("itemPayload")
+itemMessage: Lens = field("itemMessage")
+itemTime: Lens = field("itemTime")
+itemNamespace: Lens = field("itemNamespace")
+itemLoc: Lens = field("itemLoc")
+
+
+# What comes with a message:
+
+
+union PayloadSelection:
+    """
+    data PayloadSelection = AllKeys | SomeKeys [Text]
+    -- which parts of a payload are logged
+    """
+    data AllKeys()
+    data SomeKeys(keys: str[])
+
+    with:
+        @staticmethod
+        def __mempty__() -> PayloadSelection = SomeKeys(())
+
+        case def __mappend__:
+            type(self, other: PayloadSelection) -> PayloadSelection
+            case(SomeKeys(xs), SomeKeys(ys)) = SomeKeys((*xs, *ys))
+            case(_, _) = AllKeys()
+
+
+case def equivalentPayloadSelection:
+    """
+    equivalentPayloadSelection :: PayloadSelection -> PayloadSelection -> Bool
+    -- whether they're the same, whatever order the keys are in
+    """
+    type(x: PayloadSelection, y: PayloadSelection) -> bool
+    case(SomeKeys(xs), SomeKeys(ys)) = set(xs) == set(ys)
+    case(x, y) = x == y
+
+
+case def _object_of:
+    type(v: Value) -> T.Mapping[str, Value]
+    case(Object(items)) = items
+    case(_) = fd{}
+
+
+def toObject(x: T.Any) -> T.Mapping[str, Value] =
+    """
+    toObject :: ToObject a => a -> Object
+    -- the __toObject__ method, or else x's JSON (or nothing, if that isn't an object)
+    """
+    method(x, "__toObject__")() if x `defines` "__toObject__" else _object_of(toJSON(x))
+
+
+case def payloadKeys:
+    """
+    payloadKeys :: LogItem a => Verbosity -> a -> PayloadSelection
+    -- which parts of x are logged at a verbosity (and at the higher ones), which is the
+    --  __payloadKeys__ method. Mappings have all of their keys logged, except at V0
+    """
+    type(verb: Verbosity, x: T.Any) -> PayloadSelection
+    case(verb, x if x `defines` "__payloadKeys__") = method(x, "__payloadKeys__")(verb)
+    case(_, ()) = SomeKeys(())
+    case(V0(), _ `isinstance` T.Mapping) = SomeKeys(())
+    case(_, _ `isinstance` T.Mapping) = AllKeys()
+    case(_, x) = noInstance("LogItem", x)
+
+
+data SimpleLogPayload(unSimpleLogPayload: T.Mapping[str, T.Any] = fd{}) from Wrapper:
+    """
+    newtype SimpleLogPayload = SimpleLogPayload { unSimpleLogPayload :: [(Text, AnyLogPayload)] }
+    -- made by sl
+    """
+
+    def __toJSON__(self) -> Value = toJSON(self.unSimpleLogPayload)
+
+    def __payloadKeys__(self, verb: Verbosity) -> PayloadSelection =
+        SomeKeys(()) if verb == V0() else AllKeys()
+
+    @staticmethod
+    def __mempty__() -> SimpleLogPayload = SimpleLogPayload()
+
+    def __mappend__(self, other: SimpleLogPayload) -> SimpleLogPayload = SimpleLogPayload(
+        fd{**self.unSimpleLogPayload, **other.unSimpleLogPayload}
+    )
+
+
+def sl(key: str, value: T.Any) -> SimpleLogPayload =
+    """
+    sl :: ToJSON a => Text -> a -> SimpleLogPayload
+    -- something to log beside a message. sl(k1, v1) <> sl(k2, v2) is both, as the mapping
+    --  {k1: v1, k2: v2} is
+    """
+    SimpleLogPayload(fd{key: value})
+
+
+def payloadObject(verb: Verbosity, x: T.Any) -> T.Mapping[str, Value] =
+    """
+    payloadObject :: LogItem a => Verbosity -> a -> Object
+    -- the parts of x that are logged at a verbosity
+    """
+    match mconcat([payloadKeys(v, x) for v in enumFromTo(V0(), verb)]):
+        case SomeKeys(keys) = fd{k: v for k, v in toObject(x).items() if k in keys}
+        case _ = toObject(x)
+
+
+def itemJson(verb: Verbosity, item: Item[T.Any]) -> Value =
+    """
+    itemJson :: LogItem a => Verbosity -> Item a -> Value
+    """
+    toJSON(fmap(payloadObject$(verb), item))
+
+
+# Scribes:
+
+
+#: type PermitFunc = forall a. Item a -> IO Bool
+type PermitFunc = Item[T.Any] -> IO[bool]
+
+
+def permitItem(severity: Severity, item: Item[T.Any]) -> IO[bool] =
+    """
+    permitItem :: Monad m => Severity -> Item a -> m Bool
+    -- permitItem$(InfoS()) is for a scribe that only gets what's at least that severe
+    """
+    IO.__pure__(item.itemSeverity >= severity)
+
+
+def permitAND(f: PermitFunc, g: PermitFunc) -> PermitFunc =
+    """
+    permitAND :: PermitFunc -> PermitFunc -> PermitFunc
+    """
+    item => f(item) `bind` (yes => g(item) if yes else IO.__pure__(False))
+
+
+def permitOR(f: PermitFunc, g: PermitFunc) -> PermitFunc =
+    """
+    permitOR :: PermitFunc -> PermitFunc -> PermitFunc
+    """
+    item => f(item) `bind` (yes => IO.__pure__(True) if yes else g(item))
+
+
+data Scribe(
+    liPush: Item[T.Any] -> IO[T.Any],
+    scribeFinalizer: IO[T.Any],
+    scribePermitItem: PermitFunc = permitItem$(DebugS()),
+):
+    """
+    data Scribe = Scribe { liPush :: forall a. LogItem a => Item a -> IO ()
+                         , scribeFinalizer :: IO ()
+                         , scribePermitItem :: PermitFunc }
+    -- somewhere to log to. One scribe <> another logs to both
+    """
+
+    @staticmethod
+    def __mempty__() -> Scribe = Scribe(const(IO.__pure__(())), IO.__pure__(()))
+
+    def __mappend__(self, other: Scribe) -> Scribe = Scribe(
+        item => _push_if_permitted(self, item) `seqM` _push_if_permitted(other, item),
+        self.scribeFinalizer `finally_` other.scribeFinalizer,
+        permitOR(self.scribePermitItem, other.scribePermitItem),
+    )
+
+
+def _push_if_permitted(scribe: Scribe, item: Item[T.Any]) -> IO[Unit] =
+    scribe.scribePermitItem(item) `bind` (yes => when(yes, scribe.liPush(item)))
+
+
+#: -- an item to log, or Nothing at the end
+data ScribeHandle(shScribe: Scribe, shChan: TBQueue[Maybe[Item[T.Any]]])
+
+
+data ScribeSettings(scribeBufferSize: int = 4096):
+    """
+    data ScribeSettings = ScribeSettings { _scribeBufferSize :: Int }
+    -- how many items can wait for a scribe to be ready for them, past which more are thrown away
+    """
+
+
+#: defaultScribeSettings :: ScribeSettings
+defaultScribeSettings = ScribeSettings()
+
+scribeBufferSize: Lens = field("scribeBufferSize")
+
+
+data LogEnv(
+    logEnvHost: str,
+    logEnvPid: int,
+    logEnvApp: Namespace,
+    logEnvEnv: Environment,
+    logEnvTimer: IO[UTCTime],
+    logEnvScribes: T.Mapping[str, ScribeHandle] = fd{},
+):
+    """
+    data LogEnv = LogEnv { _logEnvHost :: HostName, _logEnvPid :: ProcessID, … }
+    -- a program's scribes, and what's the same in everything that it logs. Its lenses have the same
+    --  names as its fields
+    """
+
+
+logEnvHost: Lens = field("logEnvHost")
+logEnvPid: Lens = field("logEnvPid")
+logEnvApp: Lens = field("logEnvApp")
+logEnvEnv: Lens = field("logEnvEnv")
+logEnvTimer: Lens = field("logEnvTimer")
+logEnvScribes: Lens = field("logEnvScribes")
+
+
+@do
+async def initLogEnv(app: Namespaced, env: Environment) -> IO[LogEnv]:
+    """
+    initLogEnv :: Namespace -> Environment -> IO LogEnv
+    -- for a program with this name, with no scribes yet
+    """
+    host = await getHostName
+    timer = await mkAutoUpdate(
+        defaultUpdateSettings._replace(updateAction=getCurrentTime, updateFreq=1000)
+    )
+    return pure(
+        LogEnv(host, _os.getpid(), namespace(app), env, T.cast(IO[UTCTime], timer))
+    )
+
+
+@do
+async def registerScribe(
+    name: str,
+    scribe: Scribe,
+    settings: ScribeSettings,
+    env: LogEnv,
+) -> IO[LogEnv]:
+    """
+    registerScribe :: Text -> Scribe -> ScribeSettings -> LogEnv -> IO LogEnv
+    -- starts a thread that gives a scribe what's logged (closeScribes ends it)
+    """
+    queue = await newTBQueueIO(settings.scribeBufferSize)
+    worker = await async_(
+        (myThreadId `bind` labelThread$(?, "Scribe worker (katip)"))
+        `seqM` _work(scribe, queue)
+    )
+    finish = (
+        atomically(writeTBQueue(queue, nothing))
+        `seqM` void(waitCatch(worker))
+        `seqM` scribe.scribeFinalizer
+    )
+    handle = ScribeHandle(scribe._replace(scribeFinalizer=finish), queue)
+    return pure(env._replace(logEnvScribes=fd{**env.logEnvScribes, name: handle}))
+
+
+def _work(scribe: Scribe, queue: TBQueue[Maybe[Item[T.Any]]]) -> IO[Unit] =
+    """Logs what's in a queue until it's Nothing."""
+    atomically(readTBQueue(queue)) `bind` maybe$(
+        IO.__pure__(()), item => tryAny(scribe.liPush(item)) `seqM` _work(scribe, queue)
+    )
+
+
+def unregisterScribe(name: str, env: LogEnv) -> LogEnv =
+    """
+    unregisterScribe :: Text -> LogEnv -> LogEnv
+    -- without a scribe, which isn't closed
+    """
+    env._replace(
+        logEnvScribes=fd{k: v for k, v in env.logEnvScribes.items() if k != name}
+    )
+
+
+def clearScribes(env: LogEnv) -> LogEnv =
+    """
+    clearScribes :: LogEnv -> LogEnv
+    -- without any scribes, which aren't closed
+    """
+    env._replace(logEnvScribes=fd{})
+
+
+def closeScribe(name: str, env: LogEnv) -> IO[LogEnv] =
+    """
+    closeScribe :: Text -> LogEnv -> IO LogEnv
+    -- waits for a scribe to log everything that it has, and then finishes with it
+    """
+    (
+        _finalizer(env.logEnvScribes[name]) if name in env.logEnvScribes
+        else IO.__pure__(())
+    ).__fmap__(_ => unregisterScribe(name, env))
+
+
+def _finalizer(handle: ScribeHandle) -> IO[T.Any] = handle.shScribe.scribeFinalizer
+
+
+def closeScribes(env: LogEnv) -> IO[LogEnv] =
+    """
+    closeScribes :: LogEnv -> IO LogEnv
+    -- closeScribe for each of them, even if one throws an exception (the first one of which is
+    --  thrown again after that)
+    """
+    reduce(
+        (rest, name) => _finalizer(env.logEnvScribes[name]) `finally_` rest,
+        sorted(env.logEnvScribes, reverse=True),
+        IO.__pure__(()),
+    ).__fmap__(_ => clearScribes(env))
+
+
+# Monads that can log:
+
+
+class Katip(T.Protocol):
+    """
+    class MonadIO m => Katip m where
+        getLogEnv :: m LogEnv
+        localLogEnv :: (LogEnv -> LogEnv) -> m a -> m a
+    -- a transformer without the methods uses its inner monad's
+    """
+    @staticmethod
+    def __getLogEnv__() -> T.Any: ...
+
+    def __localLogEnv__(self, func: LogEnv -> LogEnv, /) -> T.Any: ...
+
+
+case def _get_at:
+    """A class's action with this name, in the monad that example is in."""
+    type(cls_name: str, name: str, example: T.Any) -> T.Any
+    case(_, name, example if example `defines` f"__{name}__") = method(
+        example, f"__{name}__"
+    )()
+    case(cls_name, name, example if example `defines` "__lift__") = method(
+        example, "__lift__"
+    )(_getting(cls_name, name))
+    case(cls_name, _, example) = noInstance(cls_name, example)
+
+
+def _getting(cls_name: str, name: str) -> T.Any = ByType(name, _get_at$(cls_name, name))
+
+
+case def _locally:
+    """What a class's method with this name does to an action."""
+    type(cls_name: str, name: str, func: T.Any -> T.Any, m: T.Any) -> T.Any
+    case(_, _, _, m `isinstance` Pure) = m
+    case(cls_name, name, func, m `isinstance` Polymorphic) = Deferred(
+        m, _locally$(cls_name, name, func)
+    )
+    case(_, name, func, m if m `defines` f"__{name}__") = method(m, f"__{name}__")(func)
+    case(cls_name, name, func, m if m `defines` "__controlT__") = _lift_op(
+        m, _locally$(cls_name, name, func), m
+    )
+    case(cls_name, name, func, m `isinstance` Generalizable) = _locally(
+        cls_name, name, func, m.generalize()
+    )
+    case(cls_name, _, _, m) = noInstance(cls_name, m)
+
+
+#: getLogEnv :: Katip m => m LogEnv
+getLogEnv: T.Any = _getting("Katip", "getLogEnv")
+
+
+def localLogEnv(func: LogEnv -> LogEnv, m: T.Any) -> T.Any =
+    """
+    localLogEnv :: Katip m => (LogEnv -> LogEnv) -> m a -> m a
+    """
+    _locally("Katip", "localLogEnv", func, m)
+
+
+def katipNoLogging(m: T.Any) -> T.Any =
+    """
+    katipNoLogging :: Katip m => m a -> m a
+    -- m, with nothing that it logs going anywhere
+    """
+    localLogEnv(clearScribes, m)
+
+
+data KatipT[M, A](unKatipT: ReaderT[LogEnv, M, A]) from TransNewtype[A]:
+    """
+    newtype KatipT m a = KatipT { unKatipT :: ReaderT LogEnv m a }
+    -- a monad that can log, with nothing beside a message but what each function is given
+    """
+
+    @staticmethod
+    def __getLogEnv__() -> KatipT = KatipT(asks(ident))
+
+    def __localLogEnv__(self, func: LogEnv -> LogEnv) -> KatipT[M, A] = KatipT(
+        local(func, self.unKatipT)
+    )
+
+
+def runKatipT(env: LogEnv, m: T.Any) -> T.Any =
+    """
+    runKatipT :: LogEnv -> KatipT m a -> m a
+    """
+    runReaderT(KatipT.resolve(m).unKatipT, env)
+
+
+# Logging:
+
+
+def logItem(
+    payload: T.Any,
+    ns: Namespaced,
+    loc: Maybe[Loc],
+    severity: Severity,
+    msg: LogStr,
+) -> T.Any =
+    """
+    logItem :: (Applicative m, LogItem a, Katip m) => a -> Namespace -> Maybe Loc -> Severity -> LogStr -> m ()
+    """
+    getLogEnv `bind` (env => liftIO(env.logEnvTimer `bind` (time => _send(env, Item(
+        env.logEnvApp,
+        env.logEnvEnv,
+        severity,
+        str(_threading.get_native_id()),
+        env.logEnvHost,
+        env.logEnvPid,
+        payload,
+        msg,
+        time,
+        env.logEnvApp.__mappend__(namespace(ns)),
+        loc,
+    )))))
+
+
+def logKatipItem(item: Item[T.Any]) -> T.Any =
+    """
+    logKatipItem :: (Applicative m, LogItem a, Katip m) => Item a -> m ()
+    -- logs an item just as it is
+    """
+    getLogEnv `bind` (env => liftIO(_send(env, item)))
+
+
+def _send(env: LogEnv, item: Item[T.Any]) -> IO[Unit] =
+    """Gives an item to each scribe that permits it, unless it's too far behind."""
+    sequence_([
+        handle.shScribe.scribePermitItem(item) `bind` (
+            yes => when(yes, atomically(_offer(handle.shChan, item)))
+        )
+        for handle in env.logEnvScribes.values()
+    ]) `seqM` IO.__pure__(())
+
+
+def _offer(queue: TBQueue[T.Any], item: T.Any) -> STM[Unit] =
+    isFullTBQueue(queue) `bind` (full => when(not full, writeTBQueue(queue, Just(item))))
+
+
+def logF(payload: T.Any, ns: Namespaced, severity: Severity, msg: LogStr) -> T.Any =
+    """
+    logF :: (Applicative m, LogItem a, Katip m) => a -> Namespace -> Severity -> LogStr -> m ()
+    -- logs a message with something else, such as sl("user", 3)
+    """
+    logItem(payload, ns, nothing, severity, msg)
+
+
+def logMsg(ns: Namespaced, severity: Severity, msg: LogStr) -> T.Any =
+    """
+    logMsg :: (Applicative m, Katip m) => Namespace -> Severity -> LogStr -> m ()
+    """
+    logF((), ns, severity, msg)
+
+
+def logLoc(payload: T.Any, ns: Namespaced, severity: Severity, msg: LogStr) -> T.Any =
+    """
+    logLoc :: (Applicative m, LogItem a, Katip m, HasCallStack) => a -> Namespace -> Severity -> LogStr -> m ()
+    -- logF, with where it was called (as Haskell's logT, which is Template Haskell)
+    """
+    logItem(payload, ns, getLoc(), severity, msg)
+
+
+logT = logLoc
+
+
+def _exception_message(e: BaseException) -> LogStr = (
+    "An exception has occurred: " + showLS(e)
+)
+
+
+def logException(
+    payload: T.Any,
+    ns: Namespaced,
+    severity: Severity,
+    action: T.Any,
+) -> T.Any =
+    """
+    logException :: (Katip m, LogItem a, MonadCatch m, Applicative m) => a -> Namespace -> Severity -> m b -> m b
+    -- if an action throws an exception, logs that before it goes on
+    """
+    action `catchAny` (
+        e => logF(payload, ns, severity, _exception_message(e)) `seqM` throwM(e)
+    )
+
+
+__all__ = [
+    "itemApp",
+    "itemEnv",
+    "itemSeverity",
+    "itemThread",
+    "itemHost",
+    "itemProcess",
+    "itemPayload",
+    "itemMessage",
+    "itemTime",
+    "itemNamespace",
+    "itemLoc",
+    "logEnvHost",
+    "logEnvPid",
+    "logEnvApp",
+    "logEnvEnv",
+    "logEnvTimer",
+    "logEnvScribes",
+    "scribeBufferSize",
+    "defaultScribeSettings",
+    "getLogEnv",
+    "logT",
+    "logStr",
+    "initLogEnv",
+    "registerScribe",
+    "Namespace",
+    "Namespaced",
+    "namespace",
+    "intercalateNs",
+    "Environment",
+    "ThreadIdText",
+    "LogStr",
+    "Severity",
+    "DebugS",
+    "InfoS",
+    "NoticeS",
+    "WarningS",
+    "ErrorS",
+    "CriticalS",
+    "AlertS",
+    "EmergencyS",
+    "Verbosity",
+    "V0",
+    "V1",
+    "V2",
+    "V3",
+    "renderSeverity",
+    "textToSeverity",
+    "ls",
+    "showLS",
+    "Loc",
+    "getLoc",
+    "locationToString",
+    "processIDToText",
+    "textToProcessID",
+    "Item",
+    "PayloadSelection",
+    "AllKeys",
+    "SomeKeys",
+    "equivalentPayloadSelection",
+    "toObject",
+    "payloadKeys",
+    "SimpleLogPayload",
+    "sl",
+    "payloadObject",
+    "itemJson",
+    "PermitFunc",
+    "permitItem",
+    "permitAND",
+    "permitOR",
+    "Scribe",
+    "ScribeHandle",
+    "ScribeSettings",
+    "LogEnv",
+    "unregisterScribe",
+    "clearScribes",
+    "closeScribe",
+    "closeScribes",
+    "Katip",
+    "localLogEnv",
+    "katipNoLogging",
+    "KatipT",
+    "runKatipT",
+    "logItem",
+    "logKatipItem",
+    "logF",
+    "logMsg",
+    "logLoc",
+    "logException",
+]

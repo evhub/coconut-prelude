@@ -7,9 +7,18 @@ import builtins as _builtins
 import functools as _functools
 import inspect as _inspect
 import re as _re
+import sys as _sys
 
-from prelude.base.classes import Monadic, Polymorphic, asTypeOf, bind, fail, pure
-from prelude.base.instances import defines
+from prelude.base.classes import (
+    Generalizable,
+    Monadic,
+    Polymorphic,
+    asTypeOf,
+    bind,
+    fail,
+    pure,
+)
+from prelude.base.instances import defines, method
 from prelude.base.types import Just, Right
 
 
@@ -151,6 +160,40 @@ def _resume(
     return _continue(block, history, fresh_gen, fresh_step, last)
 
 
+@memoize(4096)
+def _null_of(annotation: T.Any, module: str) -> T.Any:
+    """An action of the monad that a block's annotation says it's in, or None if it doesn't."""
+    from prelude.util import unalias
+    try:
+        written = (
+            eval(annotation, vars(_sys.modules[module])) if annotation `isinstance` str
+            else annotation
+        )
+        tp = unalias(written)
+        monad = T.get_origin(tp) ?? tp
+        if (
+            not monad `isinstance` type
+            or not issubclass(monad, Monadic)
+            or issubclass(monad, Polymorphic)
+        ):
+            return None
+        return method(monad, "__pure__")(None)
+    except Exception:
+        # (a type that's only known inside of a function, or to a type checker, or that isn't a monad after all)
+        return None
+
+
+def _in_its_monad(block: T.Any, action: T.Any) -> T.Any:
+    """
+    What a block comes to, as an action of the monad in its annotation, if it's one that could be
+    in several: pure(x), or what starts with ask or get.
+    """
+    if not action `isinstance` (Polymorphic, Generalizable):
+        return action
+    null = _null_of(block.__annotations__.get("return"), block.__module__)
+    return action if null is None else action `asTypeOf` null
+
+
 case def _do_binds:
     type(monads: T.List[T.Any], func: (...) -> T.Any) -> T.Any
     case([], func) = func()
@@ -175,7 +218,8 @@ case def do[M, **P]:
     As in Haskell, a block ends in an action, so to give back a plain value,
     return it in the monad (return pure(a + b), or Just(a + b) here). A
     type checker knows the type of each awaited result and checks the block
-    against its return type.
+    against its return type, which also says what monad the block is in if
+    its actions could be in several, as ask, get, and pure(x) can.
 
     A pattern on the left, as in Just(x) = await m, makes the block fail (as
     fail does in its monad) if the result doesn't match it. In a monad that
@@ -199,11 +243,15 @@ case def do[M, **P]:
     type(block: T.Any$[], func: (...) -> T.Any) -> T.Any
     case(block if _inspect.iscoroutinefunction(block)) =
         _functools.wraps(block)(
-            (*args, **kwargs) => _Block(block$(*args, **kwargs), ident).run()
+            (*args, **kwargs) => _in_its_monad(
+                block, _Block(block$(*args, **kwargs), ident).run()
+            )
         )
     case(block if _inspect.isgeneratorfunction(block)) =
         _functools.wraps(block)(
-            (*args, **kwargs) => _Block(block$(*args, **kwargs), pure).run()
+            (*args, **kwargs) => _in_its_monad(
+                block, _Block(block$(*args, **kwargs), pure).run()
+            )
         )
     case(monads, func) = _do_binds(list(monads), func)
     case(*_):

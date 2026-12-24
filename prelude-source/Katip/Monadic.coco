@@ -1,0 +1,303 @@
+"""
+Katip.Monadic (from the katip package): logging in monads that remember what
+to log beside every message, and the namespace that they're in.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mconcat, pure, seqM
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Maybe, nothing
+from prelude.Control.Exception.Safe import catchAny, throwM
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Trans.Identity import IdentityT
+from prelude.Control.Monad.Trans.Reader import asks, local, ReaderT, runReaderT
+from prelude.Data.Aeson import toJSON, Value
+from prelude.Katip.Core import (
+    _exception_message,
+    _getting,
+    _locally,
+    AllKeys,
+    getLoc,
+    getLogEnv,
+    initLogEnv,
+    Loc,
+    LogEnv,
+    logF,
+    logItem,
+    LogStr,
+    namespace,
+    Namespace,
+    Namespaced,
+    payloadKeys,
+    PayloadSelection,
+    runKatipT,
+    Severity,
+    SomeKeys,
+    toObject,
+    Verbosity,
+)
+
+
+data LogContexts(unLogContexts: T.Tuple[T.Any, ...] = ()) from Wrapper:
+    """
+    newtype LogContexts = LogContexts (Seq AnyLogContext)
+    -- everything that's to be logged beside a message, where later things replace earlier ones
+    """
+
+    @staticmethod
+    def __mempty__() -> LogContexts = LogContexts()
+
+    def __mappend__(self, other: LogContexts) -> LogContexts = LogContexts(
+        self.unLogContexts + other.unLogContexts
+    )
+
+    def __toObject__(self) -> T.Mapping[str, Value] = reduce(
+        (|), map(toObject, self.unLogContexts), fd{}
+    )
+
+    def __toJSON__(self) -> Value = toJSON(self.__toObject__())
+
+    def __payloadKeys__(self, verb: Verbosity) -> PayloadSelection =
+        mconcat([SomeKeys(()), *map(_keys_of$(verb), self.unLogContexts)])
+
+
+def _keys_of(verb: Verbosity, x: T.Any) -> PayloadSelection:
+    """payloadKeys, by name."""
+    match payloadKeys(verb, x):
+        case AllKeys():
+            return SomeKeys(tuple(toObject(x)))
+        case selection:
+            return selection
+
+
+def liftPayload(x: T.Any) -> LogContexts =
+    """
+    liftPayload :: LogItem a => a -> LogContexts
+    """
+    x if x `isinstance` LogContexts else LogContexts((x,))
+
+
+class KatipContext(T.Protocol):
+    """
+    class Katip m => KatipContext m where
+        getKatipContext :: m LogContexts
+        localKatipContext :: (LogContexts -> LogContexts) -> m a -> m a
+        getKatipNamespace :: m Namespace
+        localKatipNamespace :: (Namespace -> Namespace) -> m a -> m a
+    -- a transformer without the methods uses its inner monad's
+    """
+    @staticmethod
+    def __getKatipContext__() -> T.Any: ...
+
+    def __localKatipContext__(self, func: LogContexts -> LogContexts, /) -> T.Any: ...
+
+    @staticmethod
+    def __getKatipNamespace__() -> T.Any: ...
+
+    def __localKatipNamespace__(self, func: Namespace -> Namespace, /) -> T.Any: ...
+
+
+#: getKatipContext :: KatipContext m => m LogContexts
+getKatipContext: T.Any = _getting("KatipContext", "getKatipContext")
+
+#: getKatipNamespace :: KatipContext m => m Namespace
+getKatipNamespace: T.Any = _getting("KatipContext", "getKatipNamespace")
+
+
+def localKatipContext(func: LogContexts -> LogContexts, m: T.Any) -> T.Any =
+    """
+    localKatipContext :: KatipContext m => (LogContexts -> LogContexts) -> m a -> m a
+    """
+    _locally("KatipContext", "localKatipContext", func, m)
+
+
+def localKatipNamespace(func: Namespace -> Namespace, m: T.Any) -> T.Any =
+    """
+    localKatipNamespace :: KatipContext m => (Namespace -> Namespace) -> m a -> m a
+    """
+    _locally("KatipContext", "localKatipNamespace", func, m)
+
+
+def katipAddNamespace(ns: Namespaced, m: T.Any) -> T.Any =
+    """
+    katipAddNamespace :: KatipContext m => Namespace -> m a -> m a
+    -- m, in a namespace inside of the one it's in
+    """
+    localKatipNamespace(.__mappend__(namespace(ns)), m)
+
+
+def katipAddContext(payload: T.Any, m: T.Any) -> T.Any =
+    """
+    katipAddContext :: (LogItem i, KatipContext m) => i -> m a -> m a
+    -- m, with something more beside everything that it logs
+    """
+    localKatipContext(.__mappend__(liftPayload(payload)), m)
+
+
+# Logging:
+
+
+def logItemM(loc: Maybe[Loc], severity: Severity, msg: LogStr) -> T.Any =
+    """
+    logItemM :: (Applicative m, KatipContext m, HasCallStack) => Maybe Loc -> Severity -> LogStr -> m ()
+    """
+    getKatipContext `bind` (
+        ctx => getKatipNamespace `bind` (ns => logItem(ctx, ns, loc, severity, msg))
+    )
+
+
+def logFM(severity: Severity, msg: LogStr) -> T.Any =
+    """
+    logFM :: (Applicative m, KatipContext m) => Severity -> LogStr -> m ()
+    -- logs a message
+    """
+    logItemM(nothing, severity, msg)
+
+
+def logLocM(severity: Severity, msg: LogStr) -> T.Any =
+    """
+    logLocM :: (Applicative m, KatipContext m, HasCallStack) => Severity -> LogStr -> m ()
+    -- logs a message, with where it was logged (as Haskell's logTM, which is Template Haskell)
+    """
+    logItemM(getLoc(), severity, msg)
+
+
+logTM = logLocM
+
+
+def logExceptionM(action: T.Any, severity: Severity) -> T.Any =
+    """
+    logExceptionM :: (KatipContext m, MonadCatch m, Applicative m) => m a -> Severity -> m a
+    -- if an action throws an exception, logs that before it goes on
+    """
+    action `catchAny` (e => logFM(severity, _exception_message(e)) `seqM` throwM(e))
+
+
+#: askLoggerIO :: (Applicative m, KatipContext m) => m (Severity -> LogStr -> IO ())
+#: -- a function that logs as this monad does, for giving to something that only knows about IO
+askLoggerIO: T.Any = getKatipContext `bind` (ctx => getKatipNamespace `bind` (
+    ns => getLogEnv `bind` (
+        env => pure((severity, msg) => runKatipT(env, logF(ctx, ns, severity, msg)))
+    )
+))
+
+
+# The monads:
+
+
+data KatipContextTState(
+    ltsLogEnv: LogEnv,
+    ltsContext: LogContexts,
+    ltsNamespace: Namespace,
+):
+    """
+    data KatipContextTState = KatipContextTState { ltsLogEnv :: LogEnv, ltsContext :: LogContexts, ltsNamespace :: Namespace }
+    """
+
+
+data KatipContextT[M, A](
+    unKatipContextT: ReaderT[KatipContextTState, M, A],
+) from TransNewtype[A]:
+    """
+    newtype KatipContextT m a = KatipContextT { unKatipContextT :: ReaderT KatipContextTState m a }
+    -- a monad that logs with a context and a namespace
+    """
+
+    def _changed(self, **changes: T.Any -> T.Any) -> KatipContextT[M, A] =
+        """With some parts of the state changed by functions."""
+        KatipContextT(local(
+            s => s._replace(
+                **{name: func(getattr(s, name)) for name, func in changes.items()}
+            ),
+            self.unKatipContextT,
+        ))
+
+    @staticmethod
+    def __getLogEnv__() -> KatipContextT = KatipContextT(asks(.ltsLogEnv))
+
+    def __localLogEnv__(self, func: LogEnv -> LogEnv) -> KatipContextT[M, A] =
+        self._changed(ltsLogEnv=func)
+
+    @staticmethod
+    def __getKatipContext__() -> KatipContextT = KatipContextT(asks(.ltsContext))
+
+    def __localKatipContext__(
+        self,
+        func: LogContexts -> LogContexts,
+    ) -> KatipContextT[M, A] =
+        self._changed(ltsContext=func)
+
+    @staticmethod
+    def __getKatipNamespace__() -> KatipContextT = KatipContextT(asks(.ltsNamespace))
+
+    def __localKatipNamespace__(
+        self,
+        func: Namespace -> Namespace,
+    ) -> KatipContextT[M, A] =
+        self._changed(ltsNamespace=func)
+
+
+def runKatipContextT(env: LogEnv, context: T.Any, ns: Namespaced, m: T.Any) -> T.Any =
+    """
+    runKatipContextT :: LogItem c => LogEnv -> c -> Namespace -> KatipContextT m a -> m a
+    -- starting with a context (such as (), or sl("version", 3)) and a namespace
+    """
+    runReaderT(
+        KatipContextT.resolve(m).unKatipContextT,
+        KatipContextTState(env, liftPayload(context), namespace(ns)),
+    )
+
+
+data NoLoggingT[M, A](unNoLoggingT: IdentityT[M, A]) from TransNewtype[A]:
+    """
+    newtype NoLoggingT m a = NoLoggingT { runNoLoggingT :: m a }
+    -- a monad in which nothing that's logged goes anywhere
+    """
+
+    @staticmethod
+    def __getLogEnv__() -> T.Any =
+        NoLoggingT.__liftIO__(initLogEnv("NoLoggingT", "no-logging"))
+
+    def __localLogEnv__(self, _: T.Any) -> NoLoggingT[M, A] = self
+
+    @staticmethod
+    def __getKatipContext__() -> T.Any = NoLoggingT.__pure__(LogContexts())
+
+    def __localKatipContext__(self, _: T.Any) -> NoLoggingT[M, A] = self
+
+    @staticmethod
+    def __getKatipNamespace__() -> T.Any = NoLoggingT.__pure__(Namespace())
+
+    def __localKatipNamespace__(self, _: T.Any) -> NoLoggingT[M, A] = self
+
+
+def runNoLoggingT(m: T.Any) -> T.Any =
+    """
+    runNoLoggingT :: NoLoggingT m a -> m a
+    """
+    NoLoggingT.resolve(m).unNoLoggingT.runIdentityT
+
+
+__all__ = [
+    "getKatipContext",
+    "getKatipNamespace",
+    "logTM",
+    "askLoggerIO",
+    "LogContexts",
+    "liftPayload",
+    "KatipContext",
+    "localKatipContext",
+    "localKatipNamespace",
+    "katipAddNamespace",
+    "katipAddContext",
+    "logItemM",
+    "logFM",
+    "logLocM",
+    "logExceptionM",
+    "KatipContextTState",
+    "KatipContextT",
+    "runKatipContextT",
+    "NoLoggingT",
+    "runNoLoggingT",
+]

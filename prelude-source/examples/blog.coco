@@ -1,0 +1,196 @@
+"""
+The front page of a blog, whose parts each ask the database for what they need,
+as if that cost nothing. Haxl finds out what can be asked for together, and
+asks for it only once, so all of the page takes four queries, however many
+posts there are.
+
+    python -m prelude.examples.blog
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <>
+from prelude.Control.Applicative import liftA3
+from prelude.Database.SQLite.Simple import (
+    Connection, Only, execute_, executeMany, query, query_, withConnection,
+)
+from prelude.Haxl.Core import (
+    BlockedFetch, DataSource, Env, Flags, NotFound, PerformFetch, ReportFetchStats,
+    SyncFetch, defaultReportFlags, except_, initEnv, ppStats, putResult, runHaxl,
+    setReportFlag, stateEmpty, stateSet,
+)
+from prelude.Haxl.Prelude import GenHaxl
+from prelude.Data.IORef import readIORef
+from prelude.Data.List import sortOn
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.Lucid import (
+    Html, article_, body_, div_, doctypehtml_, h1_, h2_, li_, p_, renderText,
+    title_, toHtml, ul_,
+)
+
+# Requests:
+
+
+data Info(title: str, day: str, topic: str)
+
+
+class BlogReq[A](DataSource[A]):
+    """What there is to ask about a blog."""
+
+    @staticmethod
+    def __fetch__(conn: Connection, flags: Flags, user: T.Any) -> PerformFetch =
+        SyncFetch(fetchAll$(conn))
+
+
+data PostIds() from BlogReq[type int[]]
+data InfoOf(post: int) from BlogReq[Info]
+data BodyOf(post: int) from BlogReq[str]
+data ViewsOf(post: int) from BlogReq[int]
+
+
+#: what to ask the database for each type of request about a post, and what the answer means
+QUERIES: dict[type, (str; T.Any)] = {
+    InfoOf: ("SELECT id, title, day, topic FROM posts WHERE id IN", Info),
+    BodyOf: ("SELECT id, body FROM posts WHERE id IN", str),
+    ViewsOf: ("SELECT post, count(*) FROM views GROUP BY post HAVING post IN", int),
+}
+
+
+def fetchAll(conn: Connection, fetches: BlockedFetch[T.Any][]) -> IO[Unit] =
+    """One query for all of the requests of each type."""
+    sequence_(
+        fetchType(conn, tp, fs)
+        for tp, fs in collectby(f => type(f.req), fetches).items()
+    )
+
+
+@do
+async def fetchType(
+    conn: Connection,
+    tp: type,
+    fetches: BlockedFetch[T.Any][],
+) -> IO[Unit]:
+    if tp is PostIds:
+        ids: Only[int][] = await query_(Only[int], conn, "SELECT id FROM posts")
+        return mapM_(f => putResult(f.result, Right([x.fromOnly for x in ids])), fetches)
+    sql, make = QUERIES[tp]
+    posts = [f.req.post for f in fetches]
+    rows = await query(
+        type T.Any[], conn, f"{sql} ({', '.join('?' for _ in posts)})", posts
+    )
+    answers = {post: make(*answer) for post, *answer in rows}
+    return mapM_(f => putResult(f.result, answered(tp, answers, f.req.post)), fetches)
+
+
+def answered(
+    tp: type,
+    answers: dict[int, T.Any],
+    post: int,
+) -> Either[BaseException, T.Any]:
+    if post in answers:
+        return Right(answers[post])
+    # (a post that nobody has seen isn't in the table of views)
+    return Right(0) if tp is ViewsOf else except_(NotFound(f"no post {post}"))
+
+
+# The page, which doesn't mention any of that:
+
+type Blog[A] = GenHaxl[T.Any, T.Any, A]
+
+
+@do
+async def recentPosts(n: int) -> Blog[(int; Info)[]]:
+    ids = await PostIds()
+    infos = await mapM(InfoOf, ids)
+    return pure(sortOn((.[1].day), zip(ids, infos))[::-1][:n])
+
+
+@do
+async def mainPane() -> Blog[Html]:
+    posts = await recentPosts(3)
+    bodies = await mapM((.[0]) ..> BodyOf, posts)
+    return pure(mconcat([*starmap(renderPost, zip(posts, bodies))]))
+
+
+def renderPost(post: (int; Info), body: str) -> Html = article_(
+    h2_(toHtml(info.title)) <> p_(toHtml(body))
+) where:
+    _, info = post
+
+
+@do
+async def popular() -> Blog[Html]:
+    ids = await PostIds()
+    views = await mapM(ViewsOf, ids)
+    best = sortOn((.[0]), zip(views, ids))[::-1][:3]
+    infos = await mapM((.[1]) ..> InfoOf, best)
+    return pure(section("Popular", [
+        f"{info.title} ({n})" for info, (n, _) in zip(infos, best)
+    ]))
+
+
+@do
+async def topics() -> Blog[Html]:
+    infos = await (PostIds() `bind` mapM$(InfoOf))
+    counts = infos |> collectby$(.topic, value_func=const(1), reduce_func=(+))
+    return pure(section("Topics", [f"{t} ({n})" for t, n in sorted(counts.items())]))
+
+
+def section(title: str, items: str[]) -> Html =
+    div_(h2_(toHtml(title)) <> ul_(foldMap(toHtml ..> li_, items)))
+
+
+blog: Blog[Html] = liftA3(
+    (main, best, all_topics) => doctypehtml_(
+        title_("A blog") <> body_(h1_("A blog") <> main <> best <> all_topics)
+    ),
+    mainPane(), popular(), topics(),
+)
+
+
+# Something to show:
+
+POSTS = [
+    (1, "Monads are not burritos", "2024-01-03", "haskell", "They aren't, honestly."),
+    (2, "Sourdough", "2024-02-11", "baking", "Flour, water, salt, and time."),
+    (3, "Folding", "2024-03-20", "haskell", "From the left, or from the right?"),
+    (4, "Rye", "2024-04-01", "baking", "Sticky."),
+    (5, "Applicative functors", "2024-05-09", "haskell", "Two things at once."),
+]
+VIEWS = [1, 3, 3, 5, 3, 2, 1, 5, 5, 3]
+
+
+@do
+async def fill(conn: Connection) -> IO[Unit]:
+    await execute_(conn, "CREATE TABLE posts (id INTEGER, title, day, topic, body)")
+    await execute_(conn, "CREATE TABLE views (post INTEGER)")
+    await executeMany(conn, "INSERT INTO posts VALUES (?, ?, ?, ?, ?)", POSTS)
+    return executeMany(conn, "INSERT INTO views VALUES (?)", [Only(v) for v in VIEWS])
+
+
+@do
+async def render(conn: Connection) -> IO[(str; Env)]:
+    """The page, and the environment that it was made in."""
+    env = await initEnv(stateSet(BlogReq, conn, stateEmpty), ())
+    counting = env.with_(
+        flags=Flags(report=setReportFlag(ReportFetchStats(), defaultReportFlags))
+    )
+    page = await runHaxl(counting, blog)
+    return pure((renderText(page), env))
+
+
+@do
+async def report(conn: Connection) -> IO[Unit]:
+    await fill(conn)
+    page, env = await render(conn)
+    await putStrLn(page)
+    stats = await readIORef(env.statsRef)
+    return hPutStrLn(stderr, ppStats(stats))
+
+
+main: IO[Unit] = withConnection(":memory:", report)
+
+
+if __name__ == "__main__":
+    unIO(main)

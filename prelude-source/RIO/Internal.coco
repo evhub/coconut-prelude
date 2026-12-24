@@ -6,23 +6,16 @@ that have things in them.
 import typing as T
 import dataclasses as _dataclasses
 
-from prelude.base.classes import (
-    Monadic,
-    asActionOf,
-    liftA2,
-    liftIO,
-    mappend,
-    mempty,
-    noInstance,
-)
+from prelude.base.classes import asActionOf, liftA2, liftIO, mappend, mempty, noInstance
 from prelude.base.instances import defines, method
 from prelude.base.io import IO
-from prelude.base.types import Just, Maybe, Unit
+from prelude.base.types import Unit
 from prelude.Control.Lens import Lens, field, lens
 from prelude.Control.Lens.Getter import view as _view
 from prelude.Control.Lens.Setter import \set as _set
 from prelude.Control.Monad.IO.Unlift import lifted
 from prelude.Control.Monad.Reader.Class import ask, asks
+from prelude.Control.Monad.Newtype import MonadNewtype
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
 
@@ -30,7 +23,7 @@ from prelude.Data.IORef import newIORef, readIORef, writeIORef
 # RIO:
 
 
-data RIO[Env, A](unRIO: ReaderT) from Monadic[A]:
+data RIO[Env, A](unRIO: ReaderT[Env, IO, A]) from MonadNewtype[A]:
     """
     newtype RIO env a = RIO { unRIO :: ReaderT env IO a }
     -- an IO action that can use an environment. What else it can do depends
@@ -38,38 +31,9 @@ data RIO[Env, A](unRIO: ReaderT) from Monadic[A]:
     --  reference it's a MonadState, and with a write reference a MonadWriter
     """
     @staticmethod
-    def __pure__[B](x: B) -> RIO[T.Any, B] = RIO(ReaderT.__pure__(x))
-
-    def __fmap__[B](self, func: A -> B) -> RIO[Env, B] = RIO(self.unRIO.__fmap__(func))
-
-    def __bind__[B](self, func: A -> RIO[Env, B]) -> RIO[Env, B] = RIO(
-        self.unRIO.__bind__(x => asRIO(func(x)).unRIO)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> RIO = RIO(ReaderT.__fail__(msg))
-
-    @staticmethod
     def __mempty__() -> RIO = RIO.__pure__(mempty)
 
     def __mappend__(self, other: T.Any) -> RIO = liftA2(mappend, self, asRIO(other))
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> RIO = RIO(ReaderT.__liftIO__(io))
-
-    @staticmethod
-    def __reader__(func: T.Any) -> RIO = RIO(ReaderT.__reader__(func))
-
-    def __local__(self, func: T.Any) -> RIO = RIO(self.unRIO.__local__(func))
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> RIO = RIO(ReaderT(env => func(runRIO$(env))))
-
-    @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
-
-    @staticmethod
-    def __withRunInIO__(inner: T.Any) -> RIO = RIO(ReaderT(env => inner(runRIO$(env))))
 
     @staticmethod
     def __state__(func: T.Any) -> RIO = _with_ref(stateRefL, ref => _stateful(ref, func))
@@ -91,8 +55,6 @@ data RIO[Env, A](unRIO: ReaderT) from Monadic[A]:
         writeRefL,
         ref => _stateful(ref, seen => (x, func(seen))),
     )))
-
-    def __repr__(self) -> str = "<RIO>"
 
 
 _nullRIO: RIO = RIO.__pure__(None)

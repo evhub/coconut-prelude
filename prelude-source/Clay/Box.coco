@@ -1,0 +1,141 @@
+"""
+Clay.Box (from the clay package): boxes and their shadows.
+"""
+
+from prelude.Clay.Border import Stroke
+from prelude.Clay.Color import Colored
+from prelude.Clay.Property import noCommas, Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import _prefixed, Css
+
+
+class BoxType(Value):
+    """
+    newtype BoxType = BoxType Value
+    -- it can be inherit too
+    """
+
+
+#: paddingBox, borderBox, contentBox :: BoxType
+paddingBox: BoxType = BoxType("padding-box")
+borderBox: BoxType = BoxType("border-box")
+contentBox: BoxType = BoxType("content-box")
+
+#: boxSizing :: BoxType -> Css
+boxSizing: BoxType -> Css = _prefixed$("box-sizing")
+
+
+class BoxShadow(Value):
+    """
+    newtype BoxShadow = BoxShadow Value
+    -- it can be inherit, initial, unset, none too
+    """
+
+
+def boxShadow_(x: Length, y: Length, w: Length, c: Colored) -> Css =
+    """
+    boxShadow' :: Size a -> Size a -> Size a -> Color -> Css
+    """
+    _prefixed("box-shadow", _length(x), _length(y), _length(w), c)
+
+
+def boxShadowWithSpread(
+    x: Length,
+    y: Length,
+    blurRadius: Length,
+    spreadRadius: Length,
+    color: Colored,
+) -> Css =
+    """
+    boxShadowWithSpread :: Size a -> Size a -> Size a -> Size a -> Color -> Css
+    """
+    _prefixed(
+        "box-shadow",
+        _length(x),
+        _length(y),
+        _length(blurRadius),
+        _length(spreadRadius),
+        color,
+    )
+
+
+def insetBoxShadow(x: Stroke, y: Length, w: Length, c: Length, z: Colored) -> Css =
+    """
+    insetBoxShadow :: Stroke -> Size a -> Size a -> Size a -> Color -> Css
+    """
+    _prefixed("box-shadow", x, _length(y), _length(w), _length(c), z)
+
+
+def boxShadow(*shadows: BoxShadow) -> Css =
+    """
+    boxShadow :: NonEmpty BoxShadow -> Css
+    """
+    _prefixed("box-shadow", list(shadows))
+
+
+def shadow(x: Length, y: Length) -> BoxShadow =
+    """
+    shadow :: Size a -> Size a -> BoxShadow
+    -- how far to the right and down it is
+    """
+    _shadow(x, y)
+
+
+def shadowWithBlur(x: Length, y: Length, blur: Length) -> BoxShadow =
+    """
+    shadowWithBlur :: Size a -> Size a -> Size a -> BoxShadow
+    """
+    _shadow(x, y, blur)
+
+
+def shadowWithSpread(x: Length, y: Length, blur: Length, spread: Length) -> BoxShadow =
+    """
+    shadowWithSpread :: Size a -> Size a -> Size a -> Size a -> BoxShadow
+    """
+    _shadow(x, y, blur, spread)
+
+
+def _shadow(*sizes: Length) -> BoxShadow =
+    BoxShadow(noCommas(map(_length, sizes)).unValue)
+
+
+def bsInset(shadow: BoxShadow) -> BoxShadow =
+    """
+    bsInset :: BoxShadow -> BoxShadow
+    -- inside of the box
+    """
+    BoxShadow(noCommas(("inset", shadow)).unValue)
+
+
+def bsColor(c: Colored, shadow: BoxShadow) -> BoxShadow =
+    """
+    bsColor :: Color -> BoxShadow -> BoxShadow
+    """
+    BoxShadow(noCommas((shadow, c)).unValue)
+
+
+def boxShadows(shadows: (Length; Length; Length; Colored)[]) -> Css =
+    """
+    boxShadows :: [(Size a, Size a, Size a, Color)] -> Css
+    """
+    boxShadow(*(bsColor(c, _shadow(x, y, blur)) for x, y, blur, c in shadows))
+
+
+__all__ = [
+    "paddingBox",
+    "borderBox",
+    "contentBox",
+    "boxSizing",
+    "BoxType",
+    "BoxShadow",
+    "boxShadow_",
+    "boxShadowWithSpread",
+    "insetBoxShadow",
+    "boxShadow",
+    "shadow",
+    "shadowWithBlur",
+    "shadowWithSpread",
+    "bsInset",
+    "bsColor",
+    "boxShadows",
+]

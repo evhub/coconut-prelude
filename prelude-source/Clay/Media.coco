@@ -1,0 +1,167 @@
+"""
+Clay.Media (from the clay package): kinds of media and their features, for Clay.Stylesheet's query. Many of its names are
+properties' too, so import it as a module: from prelude.Clay import Media.
+"""
+
+import typing as T
+
+from prelude.Clay.Property import Value, value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Feature, MediaType
+
+#: all, aural, braille, handheld, print, projection, screen, tty, tv, embossed ::
+#:     MediaType
+\all: MediaType = MediaType("all")
+aural: MediaType = MediaType("aural")
+braille: MediaType = MediaType("braille")
+handheld: MediaType = MediaType("handheld")
+\print: MediaType = MediaType("print")
+projection: MediaType = MediaType("projection")
+screen: MediaType = MediaType("screen")
+tty: MediaType = MediaType("tty")
+tv: MediaType = MediaType("tv")
+embossed: MediaType = MediaType("embossed")
+
+
+def _with(name: str, x: T.Any) -> Feature = Feature(name, value(x))
+
+
+def _sized(name: str, x: Length) -> Feature = Feature(name, value(_length(x)))
+
+
+def _ratio(name: str, ratio: (int; int)) -> Feature =
+    Feature(name, Value(f"{ratio[0]}/{ratio[1]}"))
+
+
+#: width, minWidth, maxWidth, height, minHeight, maxHeight, deviceWidth, minDeviceWidth,
+#:     maxDeviceWidth, deviceHeight, minDeviceHeight, maxDeviceHeight :: Size LengthUnit
+#:     -> Feature
+width: Length -> Feature = _sized$("width")
+minWidth: Length -> Feature = _sized$("min-width")
+maxWidth: Length -> Feature = _sized$("max-width")
+height: Length -> Feature = _sized$("height")
+minHeight: Length -> Feature = _sized$("min-height")
+maxHeight: Length -> Feature = _sized$("max-height")
+deviceWidth: Length -> Feature = _sized$("device-width")
+minDeviceWidth: Length -> Feature = _sized$("min-device-width")
+maxDeviceWidth: Length -> Feature = _sized$("max-device-width")
+deviceHeight: Length -> Feature = _sized$("device-height")
+minDeviceHeight: Length -> Feature = _sized$("min-device-height")
+maxDeviceHeight: Length -> Feature = _sized$("max-device-height")
+
+#: aspectRatio, minAspectRatio, maxAspectRatio, deviceAspectRatio, minDeviceAspectRatio,
+#:     maxDeviceAspectRatio :: (Integer, Integer) -> Feature
+aspectRatio: ((int; int)) -> Feature = _ratio$("aspect-ratio")
+minAspectRatio: ((int; int)) -> Feature = _ratio$("min-aspect-ratio")
+maxAspectRatio: ((int; int)) -> Feature = _ratio$("max-aspect-ratio")
+deviceAspectRatio: ((int; int)) -> Feature = _ratio$("device-aspect-ratio")
+minDeviceAspectRatio: ((int; int)) -> Feature = _ratio$("min-device-aspect-ratio")
+maxDeviceAspectRatio: ((int; int)) -> Feature = _ratio$("max-device-aspect-ratio")
+
+#: color, monochrome, scan, grid :: Feature
+color: Feature = Feature("color")
+monochrome: Feature = Feature("monochrome")
+\scan: Feature = Feature("scan")
+grid: Feature = Feature("grid")
+
+#: minColor, maxColor, colorIndex, minColorIndex, maxColorIndex, minMonochrome,
+#:     maxMonochrome :: Integer -> Feature
+minColor: int -> Feature = _with$("min-color")
+maxColor: int -> Feature = _with$("max-color")
+colorIndex: int -> Feature = _with$("color-index")
+minColorIndex: int -> Feature = _with$("min-color-index")
+maxColorIndex: int -> Feature = _with$("max-color-index")
+minMonochrome: int -> Feature = _with$("min-monochrome")
+maxMonochrome: int -> Feature = _with$("max-monochrome")
+
+#: resolution, minResolution, maxResolution :: Val a => a -> Feature
+resolution: Resolution -> Feature = _with$("resolution")
+minResolution: Resolution -> Feature = _with$("min-resolution")
+maxResolution: Resolution -> Feature = _with$("max-resolution")
+
+
+class Resolution(Value):
+    """
+    newtype Resolution = Resolution Value
+    """
+
+
+def dpi(n: int) -> Resolution =
+    """
+    dpi :: Integer -> Resolution
+    """
+    Resolution(f"{n}dpi")
+
+
+def dppx(n: int) -> Resolution =
+    """
+    dppx :: Integer -> Resolution
+    """
+    Resolution(f"{n}dppx")
+
+
+class ColorScheme(Value):
+    """
+    newtype ColorScheme = ColorScheme Value
+    """
+
+
+#: light, dark :: ColorScheme
+light: ColorScheme = ColorScheme("light")
+dark: ColorScheme = ColorScheme("dark")
+
+#: prefersColorScheme :: ColorScheme -> Feature
+prefersColorScheme: ColorScheme -> Feature = _with$("prefers-color-scheme")
+
+
+__all__ = [
+    "all",
+    "aural",
+    "braille",
+    "handheld",
+    "print",
+    "projection",
+    "screen",
+    "tty",
+    "tv",
+    "embossed",
+    "width",
+    "minWidth",
+    "maxWidth",
+    "height",
+    "minHeight",
+    "maxHeight",
+    "deviceWidth",
+    "minDeviceWidth",
+    "maxDeviceWidth",
+    "deviceHeight",
+    "minDeviceHeight",
+    "maxDeviceHeight",
+    "aspectRatio",
+    "minAspectRatio",
+    "maxAspectRatio",
+    "deviceAspectRatio",
+    "minDeviceAspectRatio",
+    "maxDeviceAspectRatio",
+    "color",
+    "monochrome",
+    "scan",
+    "grid",
+    "minColor",
+    "maxColor",
+    "colorIndex",
+    "minColorIndex",
+    "maxColorIndex",
+    "minMonochrome",
+    "maxMonochrome",
+    "resolution",
+    "minResolution",
+    "maxResolution",
+    "light",
+    "dark",
+    "prefersColorScheme",
+    "Resolution",
+    "dpi",
+    "dppx",
+    "ColorScheme",
+]

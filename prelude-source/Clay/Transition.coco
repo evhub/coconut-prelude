@@ -1,0 +1,136 @@
+"""
+Clay.Transition (from the clay package): transitions between styles.
+"""
+
+import typing as T
+
+from prelude.Clay.Common import none
+from prelude.Clay.Property import _call, Number, Value
+from prelude.Clay.Stylesheet import _prefixed, Css, key
+from prelude.Clay.Time import _time, Time
+
+
+def transition(p: str, d: Time | Number, f: TimingFunction, e: Time | Number) -> Css =
+    """
+    transition :: Text -> Time -> TimingFunction -> Time -> Css
+    """
+    _prefixed("transition", p, _time(d), f, _time(e))
+
+
+#: transitionProperty :: Text -> Css
+transitionProperty: str -> Css = key$("transition-property")
+
+
+#: transitionDuration :: Time -> Css
+transitionDuration: (Time | Number) -> Css = key$("transition-duration") <.. _time
+
+
+class TimingFunction(Value):
+    """
+    newtype TimingFunction = TimingFunction Value
+    -- it can be auto too
+    """
+
+
+#: ease, easeIn, easeOut, easeInOut, linear, stepStart, stepEnd, stepStop ::
+#:     TimingFunction
+ease: TimingFunction = TimingFunction("ease")
+easeIn: TimingFunction = TimingFunction("ease-in")
+easeOut: TimingFunction = TimingFunction("ease-out")
+easeInOut: TimingFunction = TimingFunction("ease-in-out")
+linear: TimingFunction = TimingFunction("linear")
+stepStart: TimingFunction = TimingFunction("step-start")
+stepEnd: TimingFunction = TimingFunction("step-end")
+
+
+def cubicBezier(a: Number, b: Number, c: Number, d: Number) -> TimingFunction =
+    """
+    cubicBezier :: Number -> Number -> Number -> Number -> TimingFunction
+    """
+    TimingFunction(_call("cubic-bezier", a, b, c, d).unValue)
+
+
+#: transitionTimingFunction :: TimingFunction -> Css
+transitionTimingFunction: TimingFunction -> Css = key$("transition-timing-function")
+
+
+#: transitionDelay :: Time -> Css
+transitionDelay: (Time | Number) -> Css = key$("transition-delay") <.. _time
+
+#: transitionDelays :: [Time] -> Css
+transitionDelays: ((Time | Number)[]) -> Css = xs => key(
+    "transition-delay", [_time(x) for x in xs]
+)
+
+
+def transitions(xs: (str; Time | Number; TimingFunction; Time | Number)[]) -> Css =
+    """
+    transitions :: [(Text, Time, TimingFunction, Time)] -> Css
+    """
+    _prefixed("transition", [
+        (name, _time(duration), timing, _time(delay))
+        for name, duration, timing, delay in xs
+    ]) if xs else key("transition", none)
+
+
+def _or_none(name: str, xs: T.Any[]) -> Css = key(name, list(xs) if xs else none)
+
+
+#: transitionProperties :: [Text] -> Css
+transitionProperties: str[] -> Css = _or_none$("transition-property")
+
+
+def transitionDurations(xs: (Time | Number)[]) -> Css =
+    """
+    transitionDurations :: [Time] -> Css
+    """
+    _or_none("transition-duration", list(map(_time, xs)))
+
+
+#: transitionTimingFunctions :: [TimingFunction] -> Css
+transitionTimingFunctions: TimingFunction[] -> Css = _or_none$(
+    "transition-timing-function"
+)
+
+#: stepStop :: TimingFunction
+stepStop: TimingFunction = stepEnd
+
+
+def stepsStart(n: int) -> TimingFunction =
+    """
+    stepsStart :: Integer -> TimingFunction
+    """
+    TimingFunction(f"steps({n}, start)")
+
+
+def stepsStop(n: int) -> TimingFunction =
+    """
+    stepsStop :: Integer -> TimingFunction
+    """
+    TimingFunction(f"steps({n}, end)")
+
+
+__all__ = [
+    "transitionProperty",
+    "transitionDuration",
+    "ease",
+    "easeIn",
+    "easeOut",
+    "easeInOut",
+    "linear",
+    "stepStart",
+    "stepEnd",
+    "transitionTimingFunction",
+    "transitionDelay",
+    "transitionDelays",
+    "transitionProperties",
+    "transitionTimingFunctions",
+    "stepStop",
+    "transition",
+    "TimingFunction",
+    "cubicBezier",
+    "transitions",
+    "transitionDurations",
+    "stepsStart",
+    "stepsStop",
+]

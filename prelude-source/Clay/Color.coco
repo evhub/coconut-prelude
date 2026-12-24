@@ -1,0 +1,560 @@
+"""
+Clay.Color (from the clay package): colors. Haskell's c *. n, c +. n, and
+c -. n are c * n, c + n, and c - n, which do that to each of red, green, and
+blue (from 0 to 255).
+
+Where a color is needed, a str can be given instead, which is what CSS gets:
+color("#ff8800"). parse makes a Color of one.
+"""
+
+import math as _math
+import re as _re
+
+from prelude.base.show import show
+from prelude.Clay.Property import Value
+
+
+union Color:
+    """
+    data Color = Rgba Integer Integer Integer Float | Hsla Integer Float Float Float
+    -- Haskell's Other, for a color that isn't one of these, is a Value here
+    """
+    data Rgba(red: int, green: int, blue: int, alpha: float)
+    data Hsla(hue: int, saturation: float, lightness: float, alpha: float)
+
+    with:
+        def __value__(self) -> Value = Value(_shown(self))
+
+        def __mul__(self, n: int) -> Color = _changed(self, (.*n))
+
+        def __add__(self, n: int) -> Color = _changed(self, (.+n))
+
+        def __sub__(self, n: int) -> Color = _changed(self, (.-n))
+
+
+#: a color, or how it's written in CSS
+type Colored = Color | Value | str
+
+
+def _alpha(a: float) -> str = show(float(a))[:6]
+
+
+case def _shown:
+    type(c: Color) -> str
+    case(Rgba(r, g, b, a) if a == 1) = f"#{r:02x}{g:02x}{b:02x}"
+    case(Rgba(r, g, b, a)) = f"rgba({r},{g},{b},{_alpha(a)})"
+    case(Hsla(h, s, l, a) if a == 1) = f"hsl({h},{s:.4f}%,{l:.4f}%)"
+    case(Hsla(h, s, l, a)) = f"hsla({h},{s:.4f}%,{l:.4f}%,{_alpha(a)})"
+
+
+case def _changed:
+    type(c: Color, func: int -> int) -> Color
+    case(Rgba(r, g, b, a), func) =
+        Rgba(_clamp(func(r)), _clamp(func(g)), _clamp(func(b)), a)
+    case(c, _) = c
+
+
+def _clamp(n: int) -> int = max(min(n, 255), 0)
+
+
+def rgba(r: int, g: int, b: int, a: float) -> Color =
+    """
+    rgba :: Integer -> Integer -> Integer -> Float -> Color
+    -- red, green, and blue up to 255, and how opaque it is, up to 1
+    """
+    Rgba(r, g, b, a)
+
+
+def rgb(r: int, g: int, b: int) -> Color =
+    """
+    rgb :: Integer -> Integer -> Integer -> Color
+    """
+    Rgba(r, g, b, 1)
+
+
+def hsla(h: int, s: float, l: float, a: float) -> Color =
+    """
+    hsla :: Integer -> Float -> Float -> Float -> Color
+    -- the hue in degrees, and the saturation and lightness in percent
+    """
+    Hsla(h, s, l, a)
+
+
+def hsl(h: int, s: float, l: float) -> Color =
+    """
+    hsl :: Integer -> Float -> Float -> Color
+    """
+    Hsla(h, s, l, 1)
+
+
+def grayish(n: int) -> Color =
+    """
+    grayish :: Integer -> Color
+    """
+    rgb(n, n, n)
+
+
+#: transparent :: Color
+transparent: Color = Rgba(0, 0, 0, 0)
+
+
+case def setR:
+    """
+    setR :: Integer -> Color -> Color
+    """
+    type(r: int, c: Color) -> Color
+    case(r, Rgba(_, g, b, a)) = Rgba(r, g, b, a)
+    case(_, c) = c
+
+
+case def setG:
+    """
+    setG :: Integer -> Color -> Color
+    """
+    type(g: int, c: Color) -> Color
+    case(g, Rgba(r, _, b, a)) = Rgba(r, g, b, a)
+    case(_, c) = c
+
+
+case def setB:
+    """
+    setB :: Integer -> Color -> Color
+    """
+    type(b: int, c: Color) -> Color
+    case(b, Rgba(r, g, _, a)) = Rgba(r, g, b, a)
+    case(_, c) = c
+
+
+case def setA:
+    """
+    setA :: Float -> Color -> Color
+    """
+    type(a: float, c: Color) -> Color
+    case(a, Rgba(r, g, b, _)) = Rgba(r, g, b, a)
+    case(a, Hsla(h, s, l, _)) = Hsla(h, s, l, a)
+
+
+# (Haskell's toRgba and toHsla take saturations and lightnesses up to 1, although
+#  they're shown as percentages, so that lighten and darken only work for an Hsla
+#  that isn't in percent. Here they're always in percent.)
+
+
+case def toRgba:
+    """
+    toRgba :: Color -> Color
+    """
+    type(c: Color) -> Rgba
+    case(Hsla(h, s, l, a)) = Rgba(part(sextant[0]), part(sextant[1]), part(sextant[2]), a) where:
+        hue = h % 360
+        chroma = s / 100 * (1 - abs(2 * l / 100 - 1))
+        x = chroma * (1 - abs(hue / 60 % 2 - 1))
+        sextant = [
+            (chroma, x, 0), (x, chroma, 0), (0, chroma, x),
+            (0, x, chroma), (x, 0, chroma), (chroma, 0, x),
+        ][hue // 60]
+        def part(y: float) -> int = _math.trunc(255 * (y + l / 100 - chroma / 2) + 1e-9)
+    case(c `isinstance` Rgba) = c
+
+
+case def toHsla:
+    """
+    toHsla :: Color -> Color
+    """
+    type(c: Color) -> Hsla
+    case(Rgba(red, green, blue, a)) = Hsla(
+        _math.trunc(60 * sextant) % 360, round(100 * s, 1), round(100 * l, 1), a
+    ) where:
+        r, g, b = (red / 255, green / 255, blue / 255)
+        low, high = (min(r, g, b), max(r, g, b))
+        delta = high - low
+        l = (low + high) / 2
+        s = 0 if delta == 0 else delta / (1 - abs(2 * l - 1))
+        sextant = (
+            0 if delta == 0
+            else (g - b) / delta % 6 if r == high
+            else (b - r) / delta + 2 if g == high
+            else (r - g) / delta + 4
+        )
+    case(c `isinstance` Hsla) = c
+
+
+def lighten(factor: float, c: Color) -> Color =
+    """
+    lighten :: Float -> Color -> Color
+    -- closer to white: 0 is no change, and 1 is white
+    """
+    lerp(factor, c, Rgba(255, 255, 255, c.alpha))
+
+
+def darken(factor: float, c: Color) -> Color =
+    """
+    darken :: Float -> Color -> Color
+    -- closer to black
+    """
+    lerp(factor, c, Rgba(0, 0, 0, c.alpha))
+
+
+case def lerp:
+    """
+    lerp :: Float -> Color -> Color -> Color
+    -- a color on the way from one to another
+    """
+    type(factor: float, start: Color, end: Color) -> Color
+    case(factor, start `isinstance` Hsla, end) = toHsla(lerp(factor, toRgba(start), end))
+    case(factor, start, end `isinstance` Hsla) = toHsla(lerp(factor, start, toRgba(end)))
+    case(factor, Rgba(r1, g1, b1, a1), Rgba(r2, g2, b2, a2)) = Rgba(
+        part(r1, r2), part(g1, g2), part(b1, b2), a1 + (a2 - a1) * factor
+    ) where:
+        def part(x: int, y: int) -> int = _clamp(x + _math.trunc((y - x) * factor))
+
+
+def parse(s: str) -> Color:
+    """
+    parse :: Text -> Color
+    -- from hexadecimal, with 1 or 2 digits for each of red, green, blue, and (optionally) alpha
+    """
+    if _re.fullmatch("#([0-9a-fA-F]{3,4}|([0-9a-fA-F]{2}){3,4})", s) is None:
+        raise ValueError(f"Invalid color string {s!r}")
+    digits = s[1:] if len(s) > 5 else "".join(2 * d for d in s[1:])
+    parts = [int("".join(pair), 16) for pair in zip(digits[::2], digits[1::2])]
+    return Rgba(parts[0], parts[1], parts[2], parts[3] / 255 if len(parts) == 4 else 1)
+
+
+#: aliceblue, antiquewhite, aqua, aquamarine, azure, beige, bisque, black,
+#:     blanchedalmond, blue, blueviolet, brown, burlywood, cadetblue, chartreuse,
+#:     chocolate, coral, cornflowerblue, cornsilk, crimson, cyan, darkblue, darkcyan,
+#:     darkgoldenrod, darkgray, darkgreen, darkgrey, darkkhaki, darkmagenta,
+#:     darkolivegreen, darkorange, darkorchid, darkred, darksalmon, darkseagreen,
+#:     darkslateblue, darkslategray, darkslategrey, darkturquoise, darkviolet, deeppink,
+#:     deepskyblue, dimgray, dimgrey, dodgerblue, firebrick, floralwhite, forestgreen,
+#:     fuchsia, gainsboro, ghostwhite, gold, goldenrod, gray, green, greenyellow, grey,
+#:     honeydew, hotpink, indianred, indigo, ivory, khaki, lavender, lavenderblush,
+#:     lawngreen, lemonchiffon, lightblue, lightcoral, lightcyan, lightgoldenrodyellow,
+#:     lightgray, lightgreen, lightgrey, lightpink, lightsalmon, lightseagreen,
+#:     lightskyblue, lightslategray, lightslategrey, lightsteelblue, lightyellow, lime,
+#:     limegreen, linen, magenta, maroon, mediumaquamarine, mediumblue, mediumorchid,
+#:     mediumpurple, mediumseagreen, mediumslateblue, mediumspringgreen,
+#:     mediumturquoise, mediumvioletred, midnightblue, mintcream, mistyrose, moccasin,
+#:     navajowhite, navy, oldlace, olive, olivedrab, orange, orangered, orchid,
+#:     palegoldenrod, palegreen, paleturquoise, palevioletred, papayawhip, peachpuff,
+#:     peru, pink, plum, powderblue, purple, red, rosybrown, royalblue, saddlebrown,
+#:     salmon, sandybrown, seagreen, seashell, sienna, silver, skyblue, slateblue,
+#:     slategray, slategrey, snow, springgreen, steelblue, tan, teal, thistle, tomato,
+#:     turquoise, violet, wheat, white, whitesmoke, yellow, yellowgreen :: Color
+aliceblue: Color = Rgba(240, 248, 255, 1)
+antiquewhite: Color = Rgba(250, 235, 215, 1)
+aqua: Color = Rgba(0, 255, 255, 1)
+aquamarine: Color = Rgba(127, 255, 212, 1)
+azure: Color = Rgba(240, 255, 255, 1)
+beige: Color = Rgba(245, 245, 220, 1)
+bisque: Color = Rgba(255, 228, 196, 1)
+black: Color = Rgba(0, 0, 0, 1)
+blanchedalmond: Color = Rgba(255, 235, 205, 1)
+blue: Color = Rgba(0, 0, 255, 1)
+blueviolet: Color = Rgba(138, 43, 226, 1)
+brown: Color = Rgba(165, 42, 42, 1)
+burlywood: Color = Rgba(222, 184, 135, 1)
+cadetblue: Color = Rgba(95, 158, 160, 1)
+chartreuse: Color = Rgba(127, 255, 0, 1)
+chocolate: Color = Rgba(210, 105, 30, 1)
+coral: Color = Rgba(255, 127, 80, 1)
+cornflowerblue: Color = Rgba(100, 149, 237, 1)
+cornsilk: Color = Rgba(255, 248, 220, 1)
+crimson: Color = Rgba(220, 20, 60, 1)
+cyan: Color = Rgba(0, 255, 255, 1)
+darkblue: Color = Rgba(0, 0, 139, 1)
+darkcyan: Color = Rgba(0, 139, 139, 1)
+darkgoldenrod: Color = Rgba(184, 134, 11, 1)
+darkgray: Color = Rgba(169, 169, 169, 1)
+darkgreen: Color = Rgba(0, 100, 0, 1)
+darkgrey: Color = Rgba(169, 169, 169, 1)
+darkkhaki: Color = Rgba(189, 183, 107, 1)
+darkmagenta: Color = Rgba(139, 0, 139, 1)
+darkolivegreen: Color = Rgba(85, 107, 47, 1)
+darkorange: Color = Rgba(255, 140, 0, 1)
+darkorchid: Color = Rgba(153, 50, 204, 1)
+darkred: Color = Rgba(139, 0, 0, 1)
+darksalmon: Color = Rgba(233, 150, 122, 1)
+darkseagreen: Color = Rgba(143, 188, 143, 1)
+darkslateblue: Color = Rgba(72, 61, 139, 1)
+darkslategray: Color = Rgba(47, 79, 79, 1)
+darkslategrey: Color = Rgba(47, 79, 79, 1)
+darkturquoise: Color = Rgba(0, 206, 209, 1)
+darkviolet: Color = Rgba(148, 0, 211, 1)
+deeppink: Color = Rgba(255, 20, 147, 1)
+deepskyblue: Color = Rgba(0, 191, 255, 1)
+dimgray: Color = Rgba(105, 105, 105, 1)
+dimgrey: Color = Rgba(105, 105, 105, 1)
+dodgerblue: Color = Rgba(30, 144, 255, 1)
+firebrick: Color = Rgba(178, 34, 34, 1)
+floralwhite: Color = Rgba(255, 250, 240, 1)
+forestgreen: Color = Rgba(34, 139, 34, 1)
+fuchsia: Color = Rgba(255, 0, 255, 1)
+gainsboro: Color = Rgba(220, 220, 220, 1)
+ghostwhite: Color = Rgba(248, 248, 255, 1)
+gold: Color = Rgba(255, 215, 0, 1)
+goldenrod: Color = Rgba(218, 165, 32, 1)
+gray: Color = Rgba(128, 128, 128, 1)
+green: Color = Rgba(0, 128, 0, 1)
+greenyellow: Color = Rgba(173, 255, 47, 1)
+grey: Color = Rgba(128, 128, 128, 1)
+honeydew: Color = Rgba(240, 255, 240, 1)
+hotpink: Color = Rgba(255, 105, 180, 1)
+indianred: Color = Rgba(205, 92, 92, 1)
+indigo: Color = Rgba(75, 0, 130, 1)
+ivory: Color = Rgba(255, 255, 240, 1)
+khaki: Color = Rgba(240, 230, 140, 1)
+lavender: Color = Rgba(230, 230, 250, 1)
+lavenderblush: Color = Rgba(255, 240, 245, 1)
+lawngreen: Color = Rgba(124, 252, 0, 1)
+lemonchiffon: Color = Rgba(255, 250, 205, 1)
+lightblue: Color = Rgba(173, 216, 230, 1)
+lightcoral: Color = Rgba(240, 128, 128, 1)
+lightcyan: Color = Rgba(224, 255, 255, 1)
+lightgoldenrodyellow: Color = Rgba(250, 250, 210, 1)
+lightgray: Color = Rgba(211, 211, 211, 1)
+lightgreen: Color = Rgba(144, 238, 144, 1)
+lightgrey: Color = Rgba(211, 211, 211, 1)
+lightpink: Color = Rgba(255, 182, 193, 1)
+lightsalmon: Color = Rgba(255, 160, 122, 1)
+lightseagreen: Color = Rgba(32, 178, 170, 1)
+lightskyblue: Color = Rgba(135, 206, 250, 1)
+lightslategray: Color = Rgba(119, 136, 153, 1)
+lightslategrey: Color = Rgba(119, 136, 153, 1)
+lightsteelblue: Color = Rgba(176, 196, 222, 1)
+lightyellow: Color = Rgba(255, 255, 224, 1)
+lime: Color = Rgba(0, 255, 0, 1)
+limegreen: Color = Rgba(50, 205, 50, 1)
+linen: Color = Rgba(250, 240, 230, 1)
+magenta: Color = Rgba(255, 0, 255, 1)
+maroon: Color = Rgba(128, 0, 0, 1)
+mediumaquamarine: Color = Rgba(102, 205, 170, 1)
+mediumblue: Color = Rgba(0, 0, 205, 1)
+mediumorchid: Color = Rgba(186, 85, 211, 1)
+mediumpurple: Color = Rgba(147, 112, 219, 1)
+mediumseagreen: Color = Rgba(60, 179, 113, 1)
+mediumslateblue: Color = Rgba(123, 104, 238, 1)
+mediumspringgreen: Color = Rgba(0, 250, 154, 1)
+mediumturquoise: Color = Rgba(72, 209, 204, 1)
+mediumvioletred: Color = Rgba(199, 21, 133, 1)
+midnightblue: Color = Rgba(25, 25, 112, 1)
+mintcream: Color = Rgba(245, 255, 250, 1)
+mistyrose: Color = Rgba(255, 228, 225, 1)
+moccasin: Color = Rgba(255, 228, 181, 1)
+navajowhite: Color = Rgba(255, 222, 173, 1)
+navy: Color = Rgba(0, 0, 128, 1)
+oldlace: Color = Rgba(253, 245, 230, 1)
+olive: Color = Rgba(128, 128, 0, 1)
+olivedrab: Color = Rgba(107, 142, 35, 1)
+orange: Color = Rgba(255, 165, 0, 1)
+orangered: Color = Rgba(255, 69, 0, 1)
+orchid: Color = Rgba(218, 112, 214, 1)
+palegoldenrod: Color = Rgba(238, 232, 170, 1)
+palegreen: Color = Rgba(152, 251, 152, 1)
+paleturquoise: Color = Rgba(175, 238, 238, 1)
+palevioletred: Color = Rgba(219, 112, 147, 1)
+papayawhip: Color = Rgba(255, 239, 213, 1)
+peachpuff: Color = Rgba(255, 218, 185, 1)
+peru: Color = Rgba(205, 133, 63, 1)
+pink: Color = Rgba(255, 192, 203, 1)
+plum: Color = Rgba(221, 160, 221, 1)
+powderblue: Color = Rgba(176, 224, 230, 1)
+purple: Color = Rgba(128, 0, 128, 1)
+red: Color = Rgba(255, 0, 0, 1)
+rosybrown: Color = Rgba(188, 143, 143, 1)
+royalblue: Color = Rgba(65, 105, 225, 1)
+saddlebrown: Color = Rgba(139, 69, 19, 1)
+salmon: Color = Rgba(250, 128, 114, 1)
+sandybrown: Color = Rgba(244, 164, 96, 1)
+seagreen: Color = Rgba(46, 139, 87, 1)
+seashell: Color = Rgba(255, 245, 238, 1)
+sienna: Color = Rgba(160, 82, 45, 1)
+silver: Color = Rgba(192, 192, 192, 1)
+skyblue: Color = Rgba(135, 206, 235, 1)
+slateblue: Color = Rgba(106, 90, 205, 1)
+slategray: Color = Rgba(112, 128, 144, 1)
+slategrey: Color = Rgba(112, 128, 144, 1)
+snow: Color = Rgba(255, 250, 250, 1)
+springgreen: Color = Rgba(0, 255, 127, 1)
+steelblue: Color = Rgba(70, 130, 180, 1)
+tan: Color = Rgba(210, 180, 140, 1)
+teal: Color = Rgba(0, 128, 128, 1)
+thistle: Color = Rgba(216, 191, 216, 1)
+tomato: Color = Rgba(255, 99, 71, 1)
+turquoise: Color = Rgba(64, 224, 208, 1)
+violet: Color = Rgba(238, 130, 238, 1)
+wheat: Color = Rgba(245, 222, 179, 1)
+white: Color = Rgba(255, 255, 255, 1)
+whitesmoke: Color = Rgba(245, 245, 245, 1)
+yellow: Color = Rgba(255, 255, 0, 1)
+yellowgreen: Color = Rgba(154, 205, 50, 1)
+
+__all__ = [
+    "Colored",
+    "aliceblue",
+    "antiquewhite",
+    "aqua",
+    "aquamarine",
+    "azure",
+    "beige",
+    "bisque",
+    "black",
+    "blanchedalmond",
+    "blue",
+    "blueviolet",
+    "brown",
+    "burlywood",
+    "cadetblue",
+    "chartreuse",
+    "chocolate",
+    "coral",
+    "cornflowerblue",
+    "cornsilk",
+    "crimson",
+    "cyan",
+    "darkblue",
+    "darkcyan",
+    "darkgoldenrod",
+    "darkgray",
+    "darkgreen",
+    "darkgrey",
+    "darkkhaki",
+    "darkmagenta",
+    "darkolivegreen",
+    "darkorange",
+    "darkorchid",
+    "darkred",
+    "darksalmon",
+    "darkseagreen",
+    "darkslateblue",
+    "darkslategray",
+    "darkslategrey",
+    "darkturquoise",
+    "darkviolet",
+    "deeppink",
+    "deepskyblue",
+    "dimgray",
+    "dimgrey",
+    "dodgerblue",
+    "firebrick",
+    "floralwhite",
+    "forestgreen",
+    "fuchsia",
+    "gainsboro",
+    "ghostwhite",
+    "gold",
+    "goldenrod",
+    "gray",
+    "green",
+    "greenyellow",
+    "grey",
+    "honeydew",
+    "hotpink",
+    "indianred",
+    "indigo",
+    "ivory",
+    "khaki",
+    "lavender",
+    "lavenderblush",
+    "lawngreen",
+    "lemonchiffon",
+    "lightblue",
+    "lightcoral",
+    "lightcyan",
+    "lightgoldenrodyellow",
+    "lightgray",
+    "lightgreen",
+    "lightgrey",
+    "lightpink",
+    "lightsalmon",
+    "lightseagreen",
+    "lightskyblue",
+    "lightslategray",
+    "lightslategrey",
+    "lightsteelblue",
+    "lightyellow",
+    "lime",
+    "limegreen",
+    "linen",
+    "magenta",
+    "maroon",
+    "mediumaquamarine",
+    "mediumblue",
+    "mediumorchid",
+    "mediumpurple",
+    "mediumseagreen",
+    "mediumslateblue",
+    "mediumspringgreen",
+    "mediumturquoise",
+    "mediumvioletred",
+    "midnightblue",
+    "mintcream",
+    "mistyrose",
+    "moccasin",
+    "navajowhite",
+    "navy",
+    "oldlace",
+    "olive",
+    "olivedrab",
+    "orange",
+    "orangered",
+    "orchid",
+    "palegoldenrod",
+    "palegreen",
+    "paleturquoise",
+    "palevioletred",
+    "papayawhip",
+    "peachpuff",
+    "peru",
+    "pink",
+    "plum",
+    "powderblue",
+    "purple",
+    "red",
+    "rosybrown",
+    "royalblue",
+    "saddlebrown",
+    "salmon",
+    "sandybrown",
+    "seagreen",
+    "seashell",
+    "sienna",
+    "silver",
+    "skyblue",
+    "slateblue",
+    "slategray",
+    "slategrey",
+    "snow",
+    "springgreen",
+    "steelblue",
+    "tan",
+    "teal",
+    "thistle",
+    "tomato",
+    "turquoise",
+    "violet",
+    "wheat",
+    "white",
+    "whitesmoke",
+    "yellow",
+    "yellowgreen",
+    "Color",
+    "Rgba",
+    "Hsla",
+    "rgba",
+    "rgb",
+    "hsla",
+    "hsl",
+    "grayish",
+    "transparent",
+    "setR",
+    "setG",
+    "setB",
+    "setA",
+    "toRgba",
+    "toHsla",
+    "lighten",
+    "darken",
+    "lerp",
+    "parse",
+]

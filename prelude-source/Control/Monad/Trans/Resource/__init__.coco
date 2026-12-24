@@ -19,7 +19,6 @@ import typing as T
 from prelude.base.instances import defines, method
 from prelude.base.classes import (
     ByType,
-    Monadic,
     asActionOf,
     bind,
     noInstance,
@@ -32,6 +31,7 @@ from prelude.base.io import IO, unIO
 from prelude.base.types import Maybe, Just, Nothing, maybe, nothing, Either, Left, Unit
 from prelude.Control.Concurrent import forkIO
 from prelude.Control.Exception import catch, mask, mask_, throwIO, try_
+from prelude.Control.Monad.Newtype import TransNewtype
 from prelude.Control.Monad.Trans.Control import control
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
 from prelude.Data.Acquire import (
@@ -105,53 +105,14 @@ class ResourceCleanupException(Exception):
 # ResourceT:
 
 
-data ResourceT[M, A](reader: ReaderT) from Monadic[A]:
+data ResourceT[M, A](reader: ReaderT[T.Any, M, A]) from TransNewtype[A]:
     """
     newtype ResourceT m a
     -- a Monad, MonadTrans, MonadIO, and Alternative; get, ask, catch, etc.
     --  work in it if they do in m
     """
     @staticmethod
-    def __pure__[B](x: B) -> ResourceT[T.Any, B] = ResourceT(ReaderT.__pure__(x))
-
-    def __fmap__[B](self, func: A -> B) -> ResourceT[M, B] = ResourceT(
-        self.reader.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> ResourceT[M, B]) -> ResourceT[M, B] = ResourceT(
-        self.reader.__bind__(x => asResourceT(func(x)).reader)
-    )
-
-    @staticmethod
-    def __fail__(msg: str) -> ResourceT = ResourceT(ReaderT.__fail__(msg))
-
-    @staticmethod
-    def __empty__() -> ResourceT = ResourceT(ReaderT.__empty__())
-
-    def __alt__[B](self, other: ResourceT[M, B]) -> ResourceT[M, A | B] = ResourceT(
-        self.reader.__alt__(other.reader)
-    )
-
-    @staticmethod
-    def __lift__(m: T.Any) -> ResourceT = ResourceT(ReaderT.__lift__(m))
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> ResourceT = ResourceT(ReaderT.__liftIO__(io))
-
-    @staticmethod
     def __liftResourceT__(m: T.Any) -> ResourceT = transResourceT(liftIO, m)
-
-    @staticmethod
-    def __controlT__(func: T.Any) -> ResourceT = withInternalState(
-        state => func(runInternalState$(?, state))
-    )
-
-    @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
-
-    def __hoist__(self, nat: T.Any -> T.Any) -> ResourceT = transResourceT(nat, self)
-
-    def __repr__(self) -> str = "<ResourceT>"
 
 
 type ResIO[A] = ResourceT[IO, A]

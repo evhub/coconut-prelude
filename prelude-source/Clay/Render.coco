@@ -1,0 +1,305 @@
+"""
+Clay.Render (from the clay package): styles as text.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.types import Unit
+from prelude.Clay import Stylesheet as _S
+from prelude.Clay.Common import browsers
+from prelude.Clay.Property import cssNumberText, plain, Prefix, Prefixed
+from prelude.Clay.Selector import (
+    Adjacent,
+    Attr,
+    AttrBegins,
+    AttrContains,
+    AttrEnds,
+    AttrHyph,
+    AttrSpace,
+    AttrVal,
+    Child,
+    Class,
+    Combined,
+    Deep,
+    Elem,
+    Id,
+    Predicate,
+    Pseudo,
+    PseudoElem,
+    PseudoFunc,
+    Path,
+    refinement,
+    Refined,
+    Selected,
+    Selector,
+    selector,
+    Sibling,
+    Star,
+    star,
+    with_,
+)
+from prelude.Clay.Stylesheet import (
+    App,
+    Comment,
+    Face,
+    Feature,
+    Import,
+    Important,
+    Keyframe,
+    Keyframes,
+    MediaQuery,
+    Modifier,
+    Nested,
+    Not,
+    Pop,
+    Property,
+    Query,
+    Root,
+    Rule,
+    runS,
+    Self,
+    Sub,
+)
+
+
+data Config(
+    indentation: str = "",
+    newline: str = "",
+    sep: str = "",
+    lbrace: str = "{",
+    rbrace: str = "}",
+    finalSemicolon: bool = False,
+    warn: bool = False,
+    align: bool = False,
+    banner: bool = False,
+    comments: bool = False,
+):
+    """
+    data Config
+    -- how to show styles
+    """
+
+
+#: pretty :: Config
+pretty = Config("  ", "\n", " ", "{", "}", True, True, True, True, True)
+
+#: compact :: Config
+#: -- without anything that isn't needed
+compact = Config()
+
+#: htmlInline :: Config
+#: -- for an element's style attribute, which has no selectors
+htmlInline = Config(lbrace="", rbrace="")
+
+
+def render(*css: T.Any) -> str =
+    """
+    render :: Css -> Text
+    """
+    renderWith(pretty, [], *css)
+
+
+def renderWith(cfg: Config, apps: App[], *css: T.Any) -> str =
+    """
+    renderWith :: Config -> [App] -> Css -> Text
+    -- renderWith(compact, [], css) is short, and renderWith(htmlInline, [], css) is for an attribute
+    """
+    withBanner(text) if cfg.banner else text where:
+        text = _rules(cfg, list(apps), [*flatten(map(runS, css))])
+
+
+def putCss(*css: T.Any) -> IO[Unit] =
+    """
+    putCss :: Css -> IO ()
+    """
+    putStr(render(*css))
+
+
+def renderSelector(s: Selected) -> str =
+    """
+    renderSelector :: Selector -> Text
+    """
+    _selector(compact, selector(s))
+
+
+def renderRefinement(r: Refined) -> str[] =
+    """
+    renderRefinement :: Refinement -> [Text]
+    """
+    [_predicate(p) for p in refinement(r).unFilter]
+
+
+def withBanner(text: str) -> str =
+    """
+    withBanner :: Text -> Text
+    """
+    text + "\n/* Generated with Clay, http://fvisser.nl/clay */"
+
+
+def _rules(cfg: Config, apps: App[], rules: Rule[]) -> str = "".join([
+    _block(cfg, apps, [r for r in rules if r `isinstance` Property]),
+    cfg.newline,
+    *(f"@import url({r.url});{cfg.newline}" for r in rules if r `isinstance` Import),
+    *(_keyframes(cfg, r.keyframes) for r in rules if r `isinstance` Keyframe),
+    *("@font-face" + _rules(cfg, [], r.rules) for r in rules if r `isinstance` Face),
+    *(_rules(cfg, [r.app, *apps], r.rules) for r in rules if r `isinstance` Nested),
+    *(_query(cfg, r.query, apps, r.rules) for r in rules if r `isinstance` Query),
+])
+
+
+def _keyframes(cfg: Config, frames: Keyframes) -> str = "".join(
+    f"@{browser}keyframes {frames.name}{nl}{cfg.lbrace}{nl}{shown}{cfg.rbrace}{nl}{nl}"
+    for browser, _ in T.cast(Prefixed, browsers).unPrefixed
+) where:
+    nl = cfg.newline
+    shown = "".join(
+        f"{cssNumberText(at)}% {_rules(cfg, [], rules)}" for at, rules in frames.frames
+    )
+
+
+def _query(cfg: Config, query: MediaQuery, apps: App[], rules: Rule[]) -> str =
+    nl = cfg.newline
+    f"{_media_query(query)}{nl}{cfg.lbrace}{nl}{_rules(cfg, apps, rules)}{cfg.rbrace}{nl}"
+
+
+def _media_query(query: MediaQuery) -> str = "".join([
+    "@media ",
+    "" if query.notOrOnly is None else "not " if query.notOrOnly == Not() else "only ",
+    plain(query.mediaType.unValue),
+    *(" and " + _feature(f) for f in query.features),
+])
+
+
+def _feature(feature: Feature) -> str =
+    f"({feature.name})" if feature.val is None else (
+        f"({feature.name}: {plain(feature.val.unValue)})"
+    )
+
+
+# Properties:
+
+
+union _Line:
+    """
+    data Representation = Warning Text | KeyValRep [Modifier] Text Text
+    """
+    data _Warning(name: str)
+    data _KeyVal(modifiers: Modifier[], name: str, val: str)
+
+
+def _block(cfg: Config, apps: App[], props: Property[]) -> str = (
+    "" if not props
+    else _selector(cfg, _merged(apps))
+    + cfg.newline + cfg.lbrace + cfg.newline
+    + _lines(cfg, [*flatten(_collect(ms, k, v.unValue) for Property(ms, k, v) in props)])
+    + cfg.rbrace + cfg.newline
+)
+
+
+case def _merged:
+    """What the styles inside of all of these are for."""
+    type(apps: App[]) -> Selector
+    case([]) = selector("")
+    case([Self(r)]) = star `with_` r
+    case([Self(r)] + rest) = _merged(rest) `with_` r
+    case([Root(s)] + rest) = s ** _merged(rest)
+    # (as in Haskell, where the Pop itself is one of those that are left out)
+    case([Pop(n), *_] as apps) = _merged(apps[n:]) if n > 0 else _merged(apps[1:])
+    case([_S.Child(s)] | [Sub(s)]) = s
+    case([_S.Child(s)] + rest) = _merged(rest) >> s
+    case([Sub(s)] + rest) = _merged(rest) ** s
+
+
+case def _collect:
+    """A property, once for each browser that it's different in."""
+    type(ms: Modifier[], k: Prefix, v: Prefix) -> _Line[]
+    case(ms, k `isinstance` str, v `isinstance` str) = [_KeyVal(ms, k, v)]
+    case(ms, Prefixed(ks), v `isinstance` str) = [_KeyVal(ms, p + k, v) for p, k in ks]
+    case(ms, k `isinstance` str, Prefixed(vs)) = [_KeyVal(ms, k, p + v) for p, v in vs]
+    case(ms, Prefixed(ks), Prefixed(vs)) = [
+        _KeyVal(ms, p + k, p + values[p]) if p in values else _Warning(p + k) for p, k in ks
+    ] where:
+        values = dict(vs)
+
+
+def _lines(cfg: Config, lines: _Line[]) -> str =
+    width = 1 + max((len(x.name) for x in lines if x `isinstance` _KeyVal), default=0)
+    (
+        f";{cfg.newline}".join(_line(cfg, width, x) for x in lines)
+        + (";" if cfg.finalSemicolon else "")
+        + cfg.newline
+    )
+
+
+case def _line:
+    type(cfg: Config, width: int, line: _Line) -> str
+    case(cfg, _, _Warning(name)) =
+        f"{cfg.indentation}/* no value for {name} */{cfg.newline}" if cfg.warn else ""
+    case(cfg, width, _KeyVal(ms, name, val)) = "".join([
+        cfg.indentation,
+        name.ljust(width) if cfg.align else name,
+        ":",
+        cfg.sep,
+        val,
+        " !important" if Important() in ms else "",
+        *(f" /* {m.text} */" for m in ms if m `isinstance` Comment and cfg.comments),
+    ])
+
+
+# Selectors:
+
+
+def _selector(cfg: Config, s: Selector) -> str =
+    "" if not cfg.lbrace and not cfg.rbrace else f",{cfg.newline}".join(_alternatives(s))
+
+
+def _alternatives(s: Selector) -> str[] =
+    [x + refined for x in _paths(s.path, bool(refined))] where:
+        refined = "".join(map(_predicate, sorted(s.refinement.unFilter)))
+
+
+def _between(sep: str, xs: Selector, ys: Selector) -> str[] = [
+    x + sep + y for x in _alternatives(xs) for y in _alternatives(ys)
+]
+
+
+case def _paths:
+    type(path: Path, refined: bool) -> str[]
+    case(Star(), refined) = [""] if refined else ["*"]
+    case(Elem(name), _) = [name]
+    case(Child(xs, ys), _) = _between(" > ", xs, ys)
+    case(Deep(xs, ys), _) = _between(" ", xs, ys)
+    case(Adjacent(xs, ys), _) = _between(" + ", xs, ys)
+    case(Sibling(xs, ys), _) = _between(" ~ ", xs, ys)
+    case(Combined(xs, ys), _) = [*_alternatives(xs), *_alternatives(ys)]
+
+
+case def _predicate:
+    type(p: Predicate) -> str
+    case(Id(name)) = "#" + name
+    case(Class(name)) = "." + name
+    case(Attr(name)) = f"[{name}]"
+    case(AttrVal(name, val)) = f"[{name}='{val}']"
+    case(AttrBegins(name, val)) = f"[{name}^='{val}']"
+    case(AttrEnds(name, val)) = f"[{name}$='{val}']"
+    case(AttrContains(name, val)) = f"[{name}*='{val}']"
+    case(AttrSpace(name, val)) = f"[{name}~='{val}']"
+    case(AttrHyph(name, val)) = f"[{name}|='{val}']"
+    case(Pseudo(name)) = ":" + name
+    case(PseudoFunc(name, args)) = f":{name}({','.join(args)})"
+    case(PseudoElem(name)) = "::" + name
+
+
+__all__ = [
+    "Config",
+    "pretty",
+    "compact",
+    "htmlInline",
+    "render",
+    "renderWith",
+    "putCss",
+    "renderSelector",
+    "renderRefinement",
+    "withBanner",
+]

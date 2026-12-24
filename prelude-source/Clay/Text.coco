@@ -1,0 +1,407 @@
+"""
+Clay.Text (from the clay package): how text looks.
+"""
+
+from prelude.Clay.Background import Side
+from prelude.Clay.Border import Stroke
+from prelude.Clay.Color import Colored
+from prelude.Clay.Property import _call, Literal, noCommas, quote, value, Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: letterSpacing :: Size a -> Css
+letterSpacing: Length -> Css = key$("letter-spacing") <.. _length
+
+#: wordSpacing :: Size a -> Css
+wordSpacing: Length -> Css = key$("word-spacing") <.. _length
+
+
+class TextRendering(Value):
+    """
+    newtype TextRendering = TextRendering Value
+    -- it can be auto, inherit too
+    """
+
+
+#: optimizeSpeed, optimizeLegibility, geometricPrecision :: TextRendering
+optimizeSpeed: TextRendering = TextRendering("optimizeSpeed")
+optimizeLegibility: TextRendering = TextRendering("optimizeLegibility")
+geometricPrecision: TextRendering = TextRendering("geometricPrecision")
+
+#: textRendering :: TextRendering -> Css
+textRendering: TextRendering -> Css = key$("text-rendering")
+
+
+def textShadow(x: Length, y: Length, w: Length, c: Colored) -> Css =
+    """
+    textShadow :: Size a -> Size a -> Size a -> Color -> Css
+    """
+    key("text-shadow", _length(x), _length(y), _length(w), c)
+
+
+class TextIndent(Value):
+    """
+    newtype TextIndent = TextIndent Value
+    -- it can be inherit, initial, unset too
+    """
+
+
+#: textIndent :: TextIndent -> Css
+textIndent: TextIndent -> Css = key$("text-indent")
+
+
+class TextDirection(Value):
+    """
+    newtype TextDirection = TextDirection Value
+    -- it can be normal, inherit too
+    """
+
+
+#: ltr :: TextDirection
+ltr: TextDirection = TextDirection("ltr")
+
+#: rtl :: TextDirection
+rtl: TextDirection = TextDirection("rtl")
+
+#: direction :: TextDirection -> Css
+direction: TextDirection -> Css = key$("direction")
+
+
+class TextAlign(Value):
+    """
+    newtype TextAlign = TextAlign Value
+    -- it can be normal, inherit, center too
+    """
+
+
+#: justify, matchParent, start, end :: TextAlign
+justify: TextAlign = TextAlign("justify")
+matchParent: TextAlign = TextAlign("match-parent")
+start: TextAlign = TextAlign("start")
+end: TextAlign = TextAlign("end")
+
+#: textAlign :: TextAlign -> Css
+textAlign: TextAlign -> Css = key$("text-align")
+
+#: textAlignLast :: TextAlign -> Css
+textAlignLast: TextAlign -> Css = key$("text-align-last")
+
+
+class WhiteSpace(Value):
+    """
+    newtype WhiteSpace = WhiteSpace Value
+    -- it can be normal, inherit too
+    """
+
+
+#: whiteSpace :: WhiteSpace -> Css
+whiteSpace: WhiteSpace -> Css = key$("white-space")
+
+#: pre, nowrap, preWrap, preLine :: WhiteSpace
+pre: WhiteSpace = WhiteSpace("pre")
+nowrap: WhiteSpace = WhiteSpace("nowrap")
+preWrap: WhiteSpace = WhiteSpace("pre-wrap")
+preLine: WhiteSpace = WhiteSpace("pre-line")
+
+
+class TextDecoration(Value):
+    """
+    newtype TextDecoration = TextDecoration Value
+    -- it can be none, inherit too
+    """
+
+
+#: underline, overline, lineThrough, blink :: TextDecoration
+underline: TextDecoration = TextDecoration("underline")
+overline: TextDecoration = TextDecoration("overline")
+lineThrough: TextDecoration = TextDecoration("line-through")
+blink: TextDecoration = TextDecoration("blink")
+
+#: textDecorationLine :: TextDecoration -> Css
+textDecorationLine: TextDecoration -> Css = key$("text-decoration-line")
+
+#: textDecorationColor :: Color -> Css
+textDecorationColor: Colored -> Css = key$("text-decoration-color")
+
+#: textDecoration :: TextDecoration -> Css
+textDecoration: TextDecoration -> Css = key$("text-decoration")
+
+#: textDecorationStyle :: Stroke -> Css
+textDecorationStyle: Stroke -> Css = key$("text-decoration-style")
+
+
+class TextTransform(Value):
+    """
+    newtype TextTransform = TextTransform Value
+    -- it can be none, inherit too
+    """
+
+
+#: capitalize, uppercase, lowercase, fullWidth :: TextTransform
+capitalize: TextTransform = TextTransform("capitalize")
+uppercase: TextTransform = TextTransform("uppercase")
+lowercase: TextTransform = TextTransform("lowercase")
+fullWidth: TextTransform = TextTransform("full-width")
+
+#: textTransform :: TextTransform -> Css
+textTransform: TextTransform -> Css = key$("text-transform")
+
+
+class WordBreak(Value):
+    """
+    newtype WordBreak = WordBreak Value
+    -- it can be inherit, initial, unset, normal too
+    """
+
+
+#: breakAll, keepAll :: WordBreak
+breakAll: WordBreak = WordBreak("break-all")
+keepAll: WordBreak = WordBreak("keep-all")
+
+#: wordBreak :: WordBreak -> Css
+wordBreak: WordBreak -> Css = key$("word-break")
+
+
+class OverflowWrap(Value):
+    """
+    newtype OverflowWrap = OverflowWrap Value
+    -- it can be inherit, initial, unset, normal too
+    """
+
+
+#: breakWord :: OverflowWrap
+breakWord: OverflowWrap = OverflowWrap("break-word")
+
+#: overflowWrap, wordWrap :: OverflowWrap -> Css
+wordWrap: OverflowWrap -> Css = key$("word-wrap")
+overflowWrap: OverflowWrap -> Css = key$("overflow-wrap")
+
+
+class TextOverflow(Value):
+    """
+    newtype TextOverflow = TextOverflow Value
+    -- it can be none, inherit, initial too
+    """
+
+
+#: overflowClip, overflowEllipsis :: TextOverflow
+overflowClip: TextOverflow = TextOverflow("clip")
+overflowEllipsis: TextOverflow = TextOverflow("ellipsis")
+
+#: textOverflow :: TextOverflow -> Css
+textOverflow: TextOverflow -> Css = key$("text-overflow")
+
+
+class Hyphens(Value):
+    """
+    newtype Hyphens = Hyphens Value
+    -- it can be none, auto, initial, inherit, unset too
+    """
+
+
+#: hyphens :: Hyphens -> Css
+hyphens: Hyphens -> Css = key$("hyphens")
+
+#: manual :: Hyphens
+manual: Hyphens = Hyphens("manual")
+
+
+class HyphenateCharacter(Value):
+    """
+    newtype HyphenateCharacter = HyphenateCharacter Value
+    -- it can be auto, initial, inherit, unset too
+    """
+
+
+class HyphenateLimit(Value):
+    """
+    newtype HyphenateLimit = HyphenateLimit Value
+    -- it can be auto, initial, inherit, unset too
+    """
+
+
+def hyphenateLimitChars(
+    word: HyphenateLimit | int,
+    before: HyphenateLimit | int,
+    after: HyphenateLimit | int,
+) -> Css =
+    """
+    hyphenateLimitChars :: HyphenateLimit -> HyphenateLimit -> HyphenateLimit -> Css
+    """
+    key("hyphenate-limit-chars", word, before, after)
+
+
+class Content(Value):
+    """
+    newtype Content = Content Value
+    -- it can be none, normal, inherit, initial too
+    """
+
+
+def attrContent(a: str) -> Content =
+    """
+    attrContent :: Text -> Content
+    """
+    Content(_call("attr", a).unValue)
+
+
+def uriContent(u: str) -> Content =
+    """
+    uriContent :: Text -> Content
+    """
+    Content(_call("uri", Literal(u)).unValue)
+
+
+def urlContent(u: str) -> Content =
+    """
+    urlContent :: Text -> Content
+    """
+    Content(_call("url", Literal(u)).unValue)
+
+
+#: openQuote, closeQuote, noOpenQuote, noCloseQuote :: Content
+openQuote: Content = Content("open-quote")
+closeQuote: Content = Content("close-quote")
+noOpenQuote: Content = Content("no-open-quote")
+noCloseQuote: Content = Content("no-close-quote")
+
+#: content :: Content -> Css
+content: Content -> Css = key$("content")
+
+
+def indent(size: Length) -> TextIndent =
+    """
+    indent :: Size a -> TextIndent
+    """
+    TextIndent(value(_length(size)).unValue)
+
+
+def eachLine(x: TextIndent) -> TextIndent =
+    """
+    eachLine :: TextIndent -> TextIndent
+    """
+    TextIndent(noCommas((x, "each-line")).unValue)
+
+
+def hanging(x: TextIndent) -> TextIndent =
+    """
+    hanging :: TextIndent -> TextIndent
+    """
+    TextIndent(noCommas((x, "hanging")).unValue)
+
+
+def alignSide(side: Side) -> TextAlign =
+    """
+    alignSide :: Side -> TextAlign
+    """
+    TextAlign(value(side).unValue)
+
+
+def alignString(char: str) -> TextAlign =
+    """
+    alignString :: Char -> TextAlign
+    """
+    TextAlign(quote(char))
+
+
+def hyphenateCharacter(char: HyphenateCharacter | str) -> Css =
+    """
+    hyphenateCharacter :: HyphenateCharacter -> Css
+    -- a str, or auto
+    """
+    key("hyphenate-character", Literal(char) if char `isinstance` str else char)
+
+
+def stringContent(s: str) -> Content =
+    """
+    stringContent :: Text -> Content
+    """
+    Content(quote(s))
+
+
+def contents(xs: Content[]) -> Css =
+    """
+    contents :: [Content] -> Css
+    """
+    key("content", noCommas(xs))
+
+
+__all__ = [
+    "letterSpacing",
+    "wordSpacing",
+    "optimizeSpeed",
+    "optimizeLegibility",
+    "geometricPrecision",
+    "textRendering",
+    "textIndent",
+    "ltr",
+    "rtl",
+    "direction",
+    "justify",
+    "matchParent",
+    "start",
+    "end",
+    "textAlign",
+    "textAlignLast",
+    "whiteSpace",
+    "pre",
+    "nowrap",
+    "preWrap",
+    "preLine",
+    "underline",
+    "overline",
+    "lineThrough",
+    "blink",
+    "textDecorationLine",
+    "textDecorationColor",
+    "textDecoration",
+    "textDecorationStyle",
+    "capitalize",
+    "uppercase",
+    "lowercase",
+    "fullWidth",
+    "textTransform",
+    "breakAll",
+    "keepAll",
+    "wordBreak",
+    "breakWord",
+    "wordWrap",
+    "overflowWrap",
+    "overflowClip",
+    "overflowEllipsis",
+    "textOverflow",
+    "hyphens",
+    "manual",
+    "openQuote",
+    "closeQuote",
+    "noOpenQuote",
+    "noCloseQuote",
+    "content",
+    "TextRendering",
+    "textShadow",
+    "TextIndent",
+    "TextDirection",
+    "TextAlign",
+    "WhiteSpace",
+    "TextDecoration",
+    "TextTransform",
+    "WordBreak",
+    "OverflowWrap",
+    "TextOverflow",
+    "Hyphens",
+    "HyphenateCharacter",
+    "HyphenateLimit",
+    "hyphenateLimitChars",
+    "Content",
+    "attrContent",
+    "uriContent",
+    "urlContent",
+    "indent",
+    "eachLine",
+    "hanging",
+    "alignSide",
+    "alignString",
+    "hyphenateCharacter",
+    "stringContent",
+    "contents",
+]

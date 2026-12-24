@@ -23,6 +23,7 @@ from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
 from prelude.examples import (
     bank,
+    blog,
     board,
     bouncing,
     canon,
@@ -387,7 +388,6 @@ def test_chat() -> None:
 def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     write("template.html", "<title>{{title}}</title>{{{body}}}")
-    write("style.css", "body { margin: 2em; }")
     write("pages/one.md", "# First\n\n*Hello*, \"you\"\n\nx < y\n")
     write("pages/two.md", "# Second & last\nBye\n")
 
@@ -497,6 +497,18 @@ def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
         runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31)))
     )
     assert (long_ago, said("late")) == (Right(()), ["Bob: Emma, due 2020-01-31"])
+
+
+def test_blog(capsys: pytest.CaptureFixture[str]) -> None:
+    unIO(blog.main)
+    page, stats = capsys.readouterr()
+    assert "<h2>Applicative functors</h2>" in page and "<h2>Sourdough</h2>" not in page
+    assert "<li>Folding (4)</li>" in page and "<li>haskell (3)</li>" in page
+    # everything that's needed is fetched in three rounds, and nothing is fetched twice
+    rounds = stats.splitlines()
+    assert [line.split(" - ")[1].split(" (")[0] for line in rounds] == [
+        "BlogReq: 1 fetches", "BlogReq: 10 fetches", "BlogReq: 3 fetches",
+    ]
 
 
 def test_bouncing(tmp_path: T.Any) -> None:

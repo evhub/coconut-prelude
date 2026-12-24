@@ -1,0 +1,296 @@
+"""
+Clay.Background (from the clay package): backgrounds.
+"""
+
+import typing as T
+
+from prelude.Clay.Box import BoxType
+from prelude.Clay.Color import Colored
+from prelude.Clay.Property import noCommas, Number, value, Value
+from prelude.Clay.Size import _angle, _length, Angle, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: backgroundColor :: Color -> Css
+backgroundColor: Colored -> Css = key$("background-color")
+
+
+class BackgroundPosition(Value):
+    """
+    newtype BackgroundPosition = BackgroundPosition Value
+    -- it can be inherit too
+    """
+
+
+#: backgroundPosition :: BackgroundPosition -> Css
+backgroundPosition: BackgroundPosition -> Css = key$("background-position")
+
+#: backgroundPositions :: [BackgroundPosition] -> Css
+backgroundPositions: BackgroundPosition[] -> Css = xs => key(
+    "background-position", list(xs)
+)
+
+
+class BackgroundSize(Value):
+    """
+    newtype BackgroundSize = BackgroundSize Value
+    -- it can be inherit, contain too
+    """
+
+
+#: cover :: BackgroundSize
+cover: BackgroundSize = BackgroundSize("cover")
+
+#: backgroundSize :: BackgroundSize -> Css
+backgroundSize: BackgroundSize -> Css = key$("background-size")
+
+#: backgroundSizes :: [BackgroundSize] -> Css
+backgroundSizes: BackgroundSize[] -> Css = xs => key("background-size", list(xs))
+
+
+class BackgroundRepeat(Value):
+    """
+    newtype BackgroundRepeat = BackgroundRepeat Value
+    -- it can be inherit, none too
+    """
+
+
+#: repeat, space, round, noRepeat :: BackgroundRepeat
+\repeat: BackgroundRepeat = BackgroundRepeat("repeat")
+space: BackgroundRepeat = BackgroundRepeat("space")
+\round: BackgroundRepeat = BackgroundRepeat("round")
+noRepeat: BackgroundRepeat = BackgroundRepeat("no-repeat")
+
+#: backgroundRepeat :: BackgroundRepeat -> Css
+backgroundRepeat: BackgroundRepeat -> Css = key$("background-repeat")
+
+#: backgroundRepeats :: [BackgroundRepeat] -> Css
+backgroundRepeats: BackgroundRepeat[] -> Css = xs => key("background-repeat", list(xs))
+
+
+class BackgroundImage(Value):
+    """
+    newtype BackgroundImage = BackgroundImage Value
+    -- it can be inherit, none too
+    """
+
+
+#: backgroundImage :: BackgroundImage -> Css
+backgroundImage: BackgroundImage -> Css = key$("background-image")
+
+#: backgroundImages :: [BackgroundImage] -> Css
+backgroundImages: BackgroundImage[] -> Css = xs => key("background-image", list(xs))
+
+
+class BackgroundOrigin(Value):
+    """
+    newtype BackgroundOrigin = BackgroundOrigin Value
+    -- it can be inherit too
+    """
+
+
+#: backgroundOrigin :: BackgroundOrigin -> Css
+backgroundOrigin: BackgroundOrigin -> Css = key$("background-origin")
+
+#: backgroundOrigins :: [BackgroundOrigin] -> Css
+backgroundOrigins: BackgroundOrigin[] -> Css = xs => key("background-origin", list(xs))
+
+
+class BackgroundClip(Value):
+    """
+    newtype BackgroundClip = BackgroundClip Value
+    -- it can be inherit too
+    """
+
+
+#: backgroundClip :: BackgroundClip -> Css
+backgroundClip: BackgroundClip -> Css = key$("background-clip")
+
+#: backgroundClips :: [BackgroundClip] -> Css
+backgroundClips: BackgroundClip[] -> Css = xs => key("background-clip", list(xs))
+
+
+class BackgroundAttachment(Value):
+    """
+    newtype BackgroundAttachment = BackgroundAttachment Value
+    -- it can be inherit too
+    """
+
+
+#: attachFixed, attachScroll :: BackgroundAttachment
+attachFixed: BackgroundAttachment = BackgroundAttachment("fixed")
+attachScroll: BackgroundAttachment = BackgroundAttachment("scroll")
+
+#: backgroundAttachment :: BackgroundAttachment -> Css
+backgroundAttachment: BackgroundAttachment -> Css = key$("background-attachment")
+
+#: backgroundAttachments :: [BackgroundAttachment] -> Css
+backgroundAttachments: BackgroundAttachment[] -> Css = xs => key(
+    "background-attachment", list(xs)
+)
+
+
+class Side(Value):
+    """
+    newtype Side = Side Value
+    -- it can be inherit too
+    """
+
+
+#: sideTop, sideLeft, sideRight, sideBottom, sideCenter, sideMiddle :: Side
+sideTop: Side = Side("top")
+sideLeft: Side = Side("left")
+sideRight: Side = Side("right")
+sideBottom: Side = Side("bottom")
+sideCenter: Side = Side("center")
+sideMiddle: Side = Side("middle")
+
+
+class Direction(Value):
+    """
+    newtype Direction = Direction Value
+    """
+
+
+class Location(Value):
+    """
+    newtype Location = Location Value
+    """
+
+
+#: background :: Background a => a -> Css
+#: -- a color, a position, a size, an image, and so on, a tuple of those, or a list
+background: T.Any -> Css = key$("background")
+
+
+def placed(x: Side, y: Side) -> BackgroundPosition =
+    """
+    placed :: Side -> Side -> BackgroundPosition
+    """
+    BackgroundPosition(noCommas((x, y)).unValue)
+
+
+def positioned(x: Length, y: Length) -> BackgroundPosition =
+    """
+    positioned :: Size a -> Size a -> BackgroundPosition
+    """
+    BackgroundPosition(noCommas((_length(x), _length(y))).unValue)
+
+
+def by(x: Length, y: Length) -> BackgroundSize =
+    """
+    by :: Size a -> Size b -> BackgroundSize
+    """
+    BackgroundSize(noCommas((_length(x), _length(y))).unValue)
+
+
+def xyRepeat(x: BackgroundRepeat, y: BackgroundRepeat) -> BackgroundRepeat =
+    """
+    xyRepeat :: BackgroundRepeat -> BackgroundRepeat -> BackgroundRepeat
+    """
+    BackgroundRepeat(noCommas((x, y)).unValue)
+
+
+#: repeatX, repeatY :: BackgroundRepeat
+repeatX: BackgroundRepeat = xyRepeat(\repeat, noRepeat)
+repeatY: BackgroundRepeat = xyRepeat(noRepeat, \repeat)
+
+
+def url(s: str) -> BackgroundImage =
+    """
+    url :: Text -> BackgroundImage
+    """
+    BackgroundImage(f'url("{s}")')
+
+
+def origin(b: BoxType) -> BackgroundOrigin =
+    """
+    origin :: BoxType -> BackgroundOrigin
+    """
+    BackgroundOrigin(value(b).unValue)
+
+
+def boxClip(b: BoxType) -> BackgroundClip =
+    """
+    boxClip :: BoxType -> BackgroundClip
+    """
+    BackgroundClip(value(b).unValue)
+
+
+def straight(side: Side) -> Direction =
+    """
+    straight :: Side -> Direction
+    """
+    Direction(value(side).unValue)
+
+
+def angular(angle: Angle | Number) -> Direction =
+    """
+    angular :: Angle a -> Direction
+    """
+    Direction(_angle(angle).unValue)
+
+
+case def location:
+    """
+    location :: Loc a => a -> Location
+    -- a side, a length, or a pair of those
+    """
+    type(x: T.Any) -> Location
+    case(x `isinstance` Value) = Location(x.unValue)
+    case((x, y)) = Location(noCommas((location(x), location(y))).unValue)
+    case(x) = Location(value(_length(x)).unValue)
+
+
+__all__ = [
+    "backgroundColor",
+    "backgroundPosition",
+    "backgroundPositions",
+    "cover",
+    "backgroundSize",
+    "backgroundSizes",
+    "repeat",
+    "space",
+    "round",
+    "noRepeat",
+    "backgroundRepeat",
+    "backgroundRepeats",
+    "backgroundImage",
+    "backgroundImages",
+    "backgroundOrigin",
+    "backgroundOrigins",
+    "backgroundClip",
+    "backgroundClips",
+    "attachFixed",
+    "attachScroll",
+    "backgroundAttachment",
+    "backgroundAttachments",
+    "sideTop",
+    "sideLeft",
+    "sideRight",
+    "sideBottom",
+    "sideCenter",
+    "sideMiddle",
+    "background",
+    "repeatX",
+    "repeatY",
+    "BackgroundPosition",
+    "BackgroundSize",
+    "BackgroundRepeat",
+    "BackgroundImage",
+    "BackgroundOrigin",
+    "BackgroundClip",
+    "BackgroundAttachment",
+    "Side",
+    "Direction",
+    "Location",
+    "placed",
+    "positioned",
+    "by",
+    "xyRepeat",
+    "url",
+    "origin",
+    "boxClip",
+    "straight",
+    "angular",
+    "location",
+]

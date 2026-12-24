@@ -1,0 +1,193 @@
+"""
+Haxl.Core.Exception: the exceptions of GenHaxl computations.
+
+They come in kinds, which are classes: a TransientError, such as a
+FetchError, could go away by itself; a LogicError, such as NotFound, is about
+what was asked for; and an InternalError is a mistake, as is a LogicBug, which
+is one of Haxl's own. Catching a kind catches all of the exceptions of that
+kind, and an exception of your own is a subclass of one of them:
+
+    class RateLimited(TransientError):
+        '''The service wants us to slow down.'''
+"""
+
+import copy as _copy
+import typing as T
+
+
+from prelude.base.io import IO, unIO
+from prelude.base.show import show, showParen, showString, shows
+from prelude.base.types import Unit, Either, Just, Left, Maybe, Nothing, Right, nothing
+
+
+class HaxlException(Exception):
+    """
+    data HaxlException = forall e. MiddleException e => HaxlException (Maybe Stack) e
+    -- the base class of Haxl's exceptions. labels is the labels (withLabel)
+    --  that it was thrown under, outermost first, if ReportExceptionLabelStack is set
+    """
+    labels: Maybe[str[]] = nothing
+
+    @property
+    def message(self) -> str = "" if not self.args else str(self.args[0])
+
+    def withLabels(self, labels: str[]) -> T.Self:
+        """The same exception, as thrown under some labels, unless it knows what they were already."""
+        if self.labels `isinstance` Just:
+            return self
+        labelled = _copy.copy(self)
+        labelled.labels = Just(labels)  # NOQA (it's a new exception)
+        return labelled
+
+    def __str__(self) -> str = "\n".join([self.message, *_stackLines(self.labels)])
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10,
+        showString(type(self).__name__ + " ") <.. shows(self.message),
+    )
+
+    def __toJSON__(self) -> T.Any = dict(_stackField(self.labels)) | {
+        "type": _kindOf(type(self).__mro__),
+        "name": type(self).__name__,
+        "txt": show(self),
+    }
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == other.args  # type: ignore
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+def _kindOf(mro: type$[]) -> str =
+    """The kind of exception that a class is: the base class of it that's right below HaxlException."""
+    next(
+        (cls.__name__ for cls in mro if HaxlException in cls.__bases__),
+        HaxlException.__name__,
+    )
+
+
+case def _stackLines:
+    type(labels: Maybe[str[]]) -> str[]
+    case(Just(labels)) = ["  " + label for label in labels]
+    case(Nothing()) = []
+
+
+case def _stackField:
+    type(labels: Maybe[str[]]) -> (str; T.Any)[]
+    case(Just(labels)) = [("stack", list(labels))]
+    case(Nothing()) = []
+
+
+class TransientError(HaxlException):
+    """For failures that may go away: of the network, or of a service."""
+
+
+class LogicError(HaxlException):
+    """For what was asked for being impossible: no result, or a bad one."""
+
+
+class InternalError(HaxlException):
+    """For mistakes in how Haxl is used, which should usually be found by whoever runs it."""
+
+
+class LogicBug(HaxlException):
+    """For mistakes in Haxl itself, or in data sources."""
+
+
+class CriticalError(InternalError):
+    """Something that should never happen."""
+
+
+class NonHaxlException(InternalError):
+    """Some other exception, as a HaxlException (asHaxlException)."""
+
+
+class DataSourceError(InternalError):
+    """Something wrong with a data source, such as it not having been set up."""
+
+
+class NotFound(LogicError):
+    """Generic "not found" exception."""
+
+
+class UnexpectedType(LogicError):
+    """Generic "unexpected type" exception."""
+
+
+class EmptyList(LogicError):
+    """Generic "input list was empty" exception."""
+
+
+class JSONError(LogicError):
+    """Generic "incorrect assumptions about JSON data" exception."""
+
+
+class InvalidParameter(LogicError):
+    """Generic "passing some invalid parameter" exception."""
+
+
+class MonadFail(LogicError):
+    """What fail throws."""
+
+
+class FetchError(TransientError):
+    """Generic transient fetching exceptions."""
+
+
+def asHaxlException(exc: BaseException) -> HaxlException =
+    """
+    asHaxlException :: SomeException -> HaxlException
+    """
+    exc if exc `isinstance` HaxlException else NonHaxlException(show(exc))
+
+
+def rethrowAsyncExceptions(exc: BaseException) -> IO[Unit] =
+    """
+    rethrowAsyncExceptions :: SomeException -> IO ()
+    -- for handlers of everything, which shouldn't stop what's meant to stop a thread
+    """
+    IO(() => _rethrow(exc))
+
+
+def _rethrow(exc: BaseException) -> Unit:
+    if not exc `isinstance` Exception:
+        raise exc
+    return ()
+
+
+def _attempted[A](io: IO[A]) -> Either[BaseException, A]:
+    try:
+        return Right(unIO(io))
+    except Exception as exc:
+        return Left(exc)
+
+
+def tryWithRethrow[A](io: IO[A]) -> IO[Either[BaseException, A]] =
+    """
+    tryWithRethrow :: IO a -> IO (Either SomeException a)
+    -- (asynchronous exceptions aren't caught)
+    """
+    IO(() => _attempted(io))
+
+
+__all__ = [
+    "HaxlException",
+    "TransientError",
+    "LogicError",
+    "InternalError",
+    "LogicBug",
+    "CriticalError",
+    "NonHaxlException",
+    "DataSourceError",
+    "NotFound",
+    "UnexpectedType",
+    "EmptyList",
+    "JSONError",
+    "InvalidParameter",
+    "MonadFail",
+    "FetchError",
+    "asHaxlException",
+    "rethrowAsyncExceptions",
+    "tryWithRethrow",
+]

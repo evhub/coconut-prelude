@@ -1,0 +1,33 @@
+"""
+Haxl (the haxl package): fetching data from elsewhere, where the requests that
+can be made at the same time are, though nothing in the program says so.
+
+    class UserReq[A](DataSource[A]):
+        '''Requests to the database of users.'''
+
+        @staticmethod
+        def __fetch__(state: Connection, flags: Flags, user: T.Any) -> PerformFetch =
+            SyncFetch(fetchAll$(state))
+
+    data NameOf(user: int) from UserReq[str]
+    data FriendsOf(user: int) from UserReq[type int[]]
+
+    @do
+    async def friendNames(user: int) -> GenHaxl[T.Any, T.Any, str[]]:
+        friends = await FriendsOf(user)
+        return mapM(NameOf, friends)
+
+    env = await initEnv(stateSet(UserReq, connection, stateEmpty), ())
+    both = await runHaxl(env, friendNames(1) `pair` friendNames(2))
+
+This asks the database twice: for the friends of both users, and then for the
+names of all of those friends, each only once. What makes the difference is
+whether a computation needs the result of another one: what's inside of mapM,
+liftA2, and the operators of Haxl.Prelude (.+, .==, .&&, ...) doesn't, so all of
+it is run until it's waiting for requests, and those are made together. In a
+do block, everything after an await does.
+
+- Haxl.Core has everything for making data sources, and running computations
+- Haxl.Prelude is for writing them
+- Haxl.DataSource.ConcurrentIO is for requests that are just IO actions
+"""

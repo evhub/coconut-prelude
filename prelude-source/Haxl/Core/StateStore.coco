@@ -1,0 +1,51 @@
+"""
+Haxl.Core.StateStore: the states of data sources, by the class that they're of.
+
+    stateSet(FriendsReq, FriendsState(connection), stateEmpty)
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+data StateStore(states: frozendict[type, T.Any]):
+    """
+    newtype StateStore
+    -- the state of each data source
+    """
+    @staticmethod
+    def __mempty__() -> StateStore = stateEmpty
+
+    def __mappend__(self, other: StateStore) -> StateStore = StateStore(
+        other.states | self.states
+    )
+
+    def __repr__(self) -> str = f"<StateStore of {[tp.__name__ for tp in self.states]}>"
+
+
+#: the states of no data sources
+stateEmpty: StateStore = StateStore(frozendict())
+
+
+def stateSet(source: type, state: T.Any, store: StateStore) -> StateStore =
+    """
+    stateSet :: StateKey f => State f -> StateStore -> StateStore
+    -- the first argument is the data source (in Haskell, it's known from the state's type)
+    """
+    StateStore(store.states | {source: state})
+
+
+def stateGet(source: type, store: StateStore) -> Maybe[T.Any] =
+    """
+    stateGet :: StateKey r => StateStore -> Maybe (State r)
+    """
+    Just(store.states[source]) if source in store.states else nothing
+
+
+__all__ = [
+    "StateStore",
+    "stateEmpty",
+    "stateSet",
+    "stateGet",
+]

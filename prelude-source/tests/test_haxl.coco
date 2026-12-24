@@ -1,0 +1,837 @@
+"""Tests of Haxl, most of which are the haxl package's own."""
+
+import time
+import typing as T
+
+import pytest
+
+from prelude import *
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.MVar import (
+    MVar, modifyMVar_, newEmptyMVar, newMVar, putMVar, swapMVar, takeMVar, tryPutMVar,
+)
+from prelude.Control.Exception import ThreadKilled, throwIO
+from prelude.Data.Aeson import decode, encode
+from prelude.Data.Either import isLeft
+from prelude.Control.Monad import void
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Haxl.Core import *
+from prelude.Haxl.Core import testReportFlag as reports
+from prelude.Haxl.Core.Monad import Done
+from prelude.Haxl.Core.Parallel import biselect
+from prelude.Haxl.DataSource.ConcurrentIO import (
+    ConcurrentIO, ConcurrentIOState, mkConcurrentIOState,
+)
+from prelude.Haxl.Prelude import *
+from prelude.Haxl.Prelude import operator .>, operator .==, operator .&&, operator .||
+from prelude.Haxl.Prelude import operator .++
+from prelude.tests.helpers import raised
+
+
+\testReportFlag = None  # NOQA (pytest would take it for a test)
+
+
+# The data sources of haxl's tests:
+
+
+class ExampleReq[A](DataSource[A]):
+    """An example of a data source."""
+
+    @staticmethod
+    def __dataSourceName__() -> str = "ExampleDataSource"
+
+    @staticmethod
+    def __fetch__(state: T.Any, flags: Flags, user: T.Any) -> PerformFetch =
+        SyncFetch(mapM_$(_fetch1))
+
+    @staticmethod
+    def __classifyFailure__(
+        user: T.Any,
+        req: T.Any,
+        exc: BaseException,
+    ) -> FailureClassification =
+        IgnoredForStatsFailure() if exc `isinstance` NotFound else StandardFailure()
+
+
+data CountAardvarks(text: str) from ExampleReq[int]
+data ListWombats(n: int) from ExampleReq[type int[]]
+
+
+case def _fetch1:
+    type(fetch: BlockedFetch[T.Any]) -> IO[Unit]
+    # (data sources shouldn't throw exceptions, but if they do, their requests get them)
+    case(BlockedFetch(CountAardvarks("BANG"), _)) = throwIO(ValueError("BANG"))
+    case(BlockedFetch(CountAardvarks("BANG2"), var)) =
+        putSuccess(var, 1) `bind` const(throwIO(ValueError("BANG2")))
+    case(BlockedFetch(CountAardvarks("BANG3"), _)) = throwIO(ThreadKilled())
+    case(BlockedFetch(CountAardvarks("BANG4"), var)) = putFailure(var, NotFound("BANG4"))
+    case(BlockedFetch(CountAardvarks(text), var)) = putSuccess(var, text.count("a"))
+    case(BlockedFetch(ListWombats(n), var)) = (
+        putFailure(var, FetchError("too large")) if n > 999999
+        else putSuccess(var, list(range(1, n + 1)))
+    )
+    case(_):
+        raise ValueError(fetch)
+
+
+def exampleEnv() -> Env[Unit, T.Any]:
+    env = unIO(initEnv(stateSet(ExampleReq, (), stateEmpty), ()))
+    return _reporting(env)
+
+
+def _reporting(env: Env[T.Any, T.Any]) -> Env[T.Any, T.Any] = env.with_(
+    flags=Flags(report=setReportFlag(ReportFetchStats(), defaultReportFlags))
+)
+
+
+class TAOReq[A](DataSource[A]):
+    """A graph of friends, that's fetched in the background if its state is True."""
+
+    @staticmethod
+    def __dataSourceName__() -> str = "MockTAO"
+
+    @staticmethod
+    def __fetch__(state: bool, flags: Flags, user: T.Any) -> PerformFetch = (
+        backgroundFetchSeq(req => IO(() => _friends(req))) if state
+        else SyncFetch(mapM_$(f => putResult(f.result, _friends(f.req))))
+    )
+
+
+data FriendsOf(user: int) from TAOReq[type int[]]
+
+_FRIENDS = {
+    1: list(range(5, 11)),
+    2: list(range(7, 13)),
+    3: list(range(10, 16)),
+    4: list(range(15, 20)),
+}
+
+
+def _friends(req: FriendsOf) -> Either[BaseException, int[]] = (
+    Right(_FRIENDS[req.user]) if req.user in _FRIENDS else except_(NotFound(show(req)))
+)
+
+
+def taoEnv(future: bool) -> Env[T.Any, T.Any] = _reporting(unIO(initEnv(
+    stateSet(ConcurrentIO, ConcurrentIOState(), stateSet(TAOReq, future, stateEmpty)),
+    {"A": 1, "B": 2, "C": 3, "D": 4},
+)))
+
+
+def lookupInput(name: str) -> GenHaxl[T.Any, T.Any, int] = env(.userEnv[name])
+
+
+id1 = lookupInput("A")
+id2 = lookupInput("B")
+id3 = lookupInput("C")
+
+
+def friendCount(user: T.Any) -> GenHaxl[T.Any, T.Any, int] = fmap(
+    len, user `bind` FriendsOf
+)
+
+
+@do
+async def batching1() -> GenHaxl[T.Any, T.Any, int]:
+    a = await id1
+    b = await id2
+    return fmap(len, liftA2((+), FriendsOf(a), FriendsOf(b)))
+
+
+@do
+async def batching2() -> GenHaxl[T.Any, T.Any, int]:
+    a = await id1
+    b = await id2
+    fs = await mapM(FriendsOf, [a, b])
+    return pure(sum(map(len, fs)))
+
+
+batching3 = fmap(len, (id1 `bind` FriendsOf) .++ (id2 `bind` FriendsOf))
+batching4 = friendCount(id1) + friendCount(id2)
+batching5 = ifThenElse(friendCount(id1) .> friendCount(id2), pure(1), pure(2))
+batching7 = ifThenElse(
+    friendCount(id1) .> 0, friendCount(id1) + friendCount(id2), pure(0)
+)
+batching8 = ifThenElse(
+    (friendCount(id3) .== 0) .|| ((friendCount(id1) .> 0) .&& (friendCount(id2) .> 0)),
+    friendCount(id1) + friendCount(id2),
+    pure(0),
+)
+
+
+def _fetches(env: Env[T.Any, T.Any]) -> int = numFetches(unIO(readIORef(env.statsRef)))
+
+
+@pytest.mark.parametrize("future", [False, True])
+def test_batching(future) -> None:
+    batchings = [
+        batching1(), batching2(), batching3, batching4, batching5,
+        sequence([batching1(), batching2(), batching3, batching4, batching5]),
+        batching7, batching8,
+        (id1 `bind` FriendsOf) `seqM` friendCount(id2),
+    ]
+    envs = [taoEnv(future) for _ in batchings]
+    assert [unIO(runHaxl(env, b)) for env, b in zip(envs, batchings)] == [
+        12, 12, 12, 12, 2, [12, 12, 12, 12, 2], 12, 12, 6,
+    ]
+    # (that is what needs one after another: 8 looks at friends of C before anything else)
+    if not future:
+        assert [
+            len(
+                [
+                    s
+                    for s in unIO(readIORef(env.statsRef)).fetches
+                    if s `isinstance` FetchBatch
+                ]
+            )
+            for env in envs
+        ] == [1, 1, 1, 1, 1, 1, 2, 3, 2]
+
+
+@pytest.mark.parametrize("future", [False, True])
+def test_caching(future) -> None:
+    nf = friendCount
+    cases = [
+        nf(id1) + nf(id2) + nf(id3) + nf(id3),
+        ifThenElse(nf(id1) .> 0, nf(id2) + nf(id3), pure(0)),
+        ifThenElse(nf(id1) .> 0, nf(id1) + nf(id2) + nf(id3), pure(0)),
+    ]
+    envs = [taoEnv(future) for _ in cases]
+    assert [unIO(runHaxl(env, m)) for env, m in zip(envs, cases)] == [24, 12, 18]
+    assert [_fetches(env) for env in envs] == [3, 3, 3]
+
+    # the caches can be used again, for another environment, even without a data source
+    old = envs[0]
+    new = unIO(initEnvWithData(stateEmpty, old.userEnv, caches(old)))
+    assert unIO(readIORef(new.callIdRef)) > 0
+    assert unIO(runHaxl(new, batching7)) == 12
+
+    # and without caching, things are fetched again
+    forgetful = taoEnv(future)
+    assert unIO(runHaxl(
+        forgetful.with_(flags=forgetful.flags._replace(caching=0)), cases[2]
+    )) == 18
+    assert _fetches(forgetful) == 4
+
+
+@pytest.mark.parametrize("future", [False, True])
+def test_exceptions(future) -> None:
+    run = m => unIO(runHaxl(taoEnv(future), m))
+    assert run(withDefault([], FriendsOf(101))) == []
+    assert run(
+        liftA2((+), withDefault([], FriendsOf(101)), withDefault([], FriendsOf(2)))
+    ) == [7, 8, 9, 10, 11, 12]
+    assert raised(() => run(FriendsOf(101))) == NotFound("FriendsOf 101")
+
+    # which exception comes out doesn't depend on what has been fetched already
+    m = try_(sequence([
+        (id1 `bind` FriendsOf) `bind` const(throw(NotFound("xxx"))),
+        throw(NotFound("yyy")),
+    ]), NotFound)
+    env = taoEnv(future)
+    assert unIO(runHaxl(env, m)) == Left(NotFound("xxx"))
+    assert unIO(runHaxl(env, m)) == Left(NotFound("xxx"))
+
+
+@pytest.mark.parametrize("future", [False, True])
+def test_pOr_pAnd(future) -> None:
+    env = taoEnv(future)
+    run = m => unIO(runHaxl(env, m))
+    bools = [False, True]
+    pairs = [(x, y) for x in bools for y in bools]
+    assert [run(pure(x) `pOr` pure(y)) for x, y in pairs] == [False, True, True, True]
+    assert [run(pure(x) `pAnd` pure(y)) for x, y in pairs] == [False, False, False, True]
+
+    foo = NotFound("foo")
+    cases = [(pOr, True), (pAnd, False)]
+    assert [run(try_(pure(x) `op` throw(foo))) for op, x in cases] == [Right(True), Right(False)]
+    assert [run(try_(throw(foo) `op` pure(x))) for op, x in cases] == [Left(foo)] * 2
+
+    # if one of them has to wait, the other can be what decides
+    late = n => FriendsOf(n) `bind` const(throw(foo))
+    assert [run(try_(late(1) `op` pure(x))) for op, x in cases] == [Right(True), Right(False)]
+    run(FriendsOf(1))
+    assert [run(try_(late(1) `op` pure(x))) for op, x in cases] == [Left(foo)] * 2
+    assert [run(try_(late(2) `op` pure(not x))) for op, x in cases] == [Left(foo)] * 2
+
+    assert (
+        run(biselect(pure(Right(1)), FriendsOf(3) `bind` (xs => pure(Right(len(xs))))))
+        == Right((1, 6))
+    )
+    assert (
+        run(biselect(FriendsOf(4) `bind` const(pure(Right(1))), pure(Left("no"))))
+        == Left("no")
+    )
+    assert run(unsafeChooseFirst(FriendsOf(4), pure(3))) `isinstance` (Left, Right)
+    assert run(unsafeChooseFirst(pure(2), pure(3))) == Left(2)
+
+
+# TestExampleDataSource:
+
+
+def test_example() -> None:
+    env = exampleEnv()
+    assert unIO(runHaxl(env, CountAardvarks("abcabc") + fmap(len, ListWombats(3)))) == 5
+    (stats,) = unIO(readIORef(env.statsRef)).fetches
+    assert stats `isinstance` FetchBatch
+    assert (stats.fetchDataSource, stats.fetchBatchSize) == ("ExampleDataSource", 2)
+    assert len(stats.fetchIds) == 2
+    assert ppStats(unIO(readIORef(env.statsRef))).startswith("[")
+    assert "1 - ExampleDataSource: 2 fetches (" in ppStats(unIO(readIORef(env.statsRef)))
+    assert '"datasource":"ExampleDataSource"' in str(encode(stats))
+
+
+def test_order() -> None:
+    env = exampleEnv()
+    ref = unIO(newIORef([]))
+    tick = n => unsafeLiftIO(modifyIORef(ref, (. + [n])))
+
+    @do
+    async def left() -> GenHaxl[T.Any, T.Any, int]:
+        await tick(1)
+        r = await CountAardvarks("abcabc")
+        await tick(2)
+        return pure(r)
+
+    @do
+    async def right() -> GenHaxl[T.Any, T.Any, int]:
+        await tick(3)
+        r = await ListWombats(3)
+        await tick(4)
+        return pure(len(r))
+
+    assert unIO(runHaxl(env, left() + right())) == 5
+    assert unIO(readIORef(ref)) == [1, 3, 2, 4]
+
+
+def test_cacheRequest() -> None:
+    env = exampleEnv()
+
+    @do
+    async def known() -> GenHaxl[T.Any, T.Any, int]:
+        await cacheRequest(CountAardvarks("xxx"), Right(3))
+        await cacheRequest(ListWombats(1000000), Right([1, 2, 3]))
+        return CountAardvarks("xxx") + fmap(len, ListWombats(1000000))
+
+    assert unIO(runHaxl(env, known())) == 6
+    failing = (
+        cacheRequest(CountAardvarks("yyy"), except_(NotFound("yyy")))
+        `seqM` CountAardvarks("yyy")
+    )
+    assert raised(() => unIO(runHaxl(env, failing))) == NotFound("yyy")
+    assert raised(
+        () => unIO(runHaxl(env, cacheRequest(CountAardvarks("xxx"), Right(4))))
+    ) == DataSourceError("cacheRequest: request is already in the cache")
+    assert unIO(runHaxl(env,
+        dupableCacheRequest(CountAardvarks("xxx"), Right(4)) `seqM` CountAardvarks("xxx")
+    )) == 4
+
+
+@do
+async def _wombats() -> GenHaxl[T.Any, T.Any, int]:
+    a = await ListWombats(10)
+    b = await ListWombats(20)
+    return pure(len(a) + len(b))
+
+
+@pytest.mark.parametrize("cached", [cachedComputation, memo])
+def test_cachedComputation(cached, capsys) -> None:
+    env = exampleEnv()
+    x = cached(CountAardvarks("ababa"), _wombats())
+    tracing = env.with_(flags=env.flags._replace(trace=3))
+    assert unIO(runHaxl(tracing, x + x + CountAardvarks("baba"))) == 62
+    assert _fetches(env) == 3
+    assert "Batch data fetch round: 2 ExampleDataSource sync" in capsys.readouterr().out
+    assert raised(() => unIO(runHaxl(env, preCacheComputation(CountAardvarks("ababa"), pure(1))))) == (
+        InvalidParameter("preCacheComputation: key is already cached")
+        if cached is cachedComputation
+        else None
+    )
+
+
+def test_cacheResult() -> None:
+    env = exampleEnv()
+    ref = unIO(newIORef(0))
+    request = cacheResult(
+        CountAardvarks("ababa"), modifyIORef(ref, (.+1)) `seqM` readIORef(ref)
+    )
+    assert unIO(runHaxl(env, request + request)) == 2
+
+
+def test_failures() -> None:
+    env = exampleEnv()
+    m = try_(liftA2((+), ListWombats(1000000), ListWombats(1000001)), FetchError)
+    assert unIO(runHaxl(env, m)) == Left(FetchError("too large"))
+    assert [
+        s.fetchFailures for s in unIO(readIORef(env.statsRef)).fetches
+        if s `isinstance` FetchBatch
+    ] == [2]
+    unIO(runHaxl(env, try_(CountAardvarks("BANG4"))))
+    (last, *_) = unIO(readIORef(env.statsRef)).fetches
+    assert (
+        last `isinstance` FetchBatch
+        and (last.fetchFailures, last.fetchIgnoredFailures) == (0, 1)
+    )
+
+    results = [unIO(runHaxl(env, try_(CountAardvarks(s)))) for s in ("BANG", "BANG2")]
+    assert [repr(r.x) for r in results] == ["ValueError('BANG')", "ValueError('BANG2')"]
+
+    # an asynchronous exception isn't caught
+    killed = try_(fmap(len, ListWombats(100)) + CountAardvarks("BANG3"))
+    assert raised(() => unIO(runHaxl(exampleEnv(), killed))) `isinstance` ThreadKilled
+
+
+def test_dumpCache() -> None:
+    env = exampleEnv()
+    unIO(
+        runHaxl(
+            env,
+            try_(CountAardvarks("BANG4")) `seqM` (
+                CountAardvarks("xaxaxa") `pair` ListWombats(3)
+            ),
+        )
+    )
+    assert sorted(unIO(runHaxl(env, dumpCacheAsHaskell)).splitlines()) == [
+        '  cacheRequest (CountAardvarks "BANG4") (except (NotFound "BANG4"))',
+        '  cacheRequest (CountAardvarks "xaxaxa") (Right (3))',
+        "  cacheRequest (ListWombats 3) (Right ([1,2,3]))",
+        "loadCache :: GenHaxl u w ()",
+        "loadCache = do",
+    ]
+    program = unIO(runHaxl(env, dumpCacheAsCoconut))
+    load = exec_(program)["loadCache"]
+    empty = unIO(emptyEnv(()))
+    unIO(runHaxl(empty, load()))
+    assert (
+        unIO(runHaxl(empty, CountAardvarks("xaxaxa") + fmap(len, ListWombats(3)))) == 6
+    )
+
+
+def exec_(program: str) -> dict[str, T.Any]:
+    api = pytest.importorskip("coconut.api")
+    state = api.get_state(False)
+    api.setup(state=state, target="sys")
+    scope = globals() | {}
+    exec(api.parse(program, "lenient", state), scope)
+    return scope
+
+
+# MemoizationTests:
+
+
+@do
+async def _twice(m: T.Any) -> GenHaxl[T.Any, T.Any, T.Any]:
+    x = await m
+    y = await m
+    return pure((x, y))
+
+
+def test_memo() -> None:
+    env = exampleEnv()
+    wombats = unIO(runHaxl(env, ListWombats(100)))
+    twice = memoVar => _twice(runMemo(memoVar))
+    assert unIO(runHaxl(env, newMemoWith(ListWombats(100)) `bind` twice)) == (
+        wombats, wombats
+    )
+
+    ref = unIO(newIORef(0))
+    impure = unsafeLiftIO(modifyIORef(ref, (.+1)) `seqM` readIORef(ref))
+    assert unIO(runHaxl(env, newMemoWith(impure) `bind` twice)) == (1, 1)
+    assert unIO(runHaxl(env, memoize(impure) `bind` _twice)) == (2, 2)
+
+    @do
+    async def dependent() -> GenHaxl[T.Any, T.Any, int]:
+        f = await newMemo
+        g = await newMemo
+        await prepareMemo(f, pure(42))
+        await prepareMemo(g, fmap((.+1), runMemo(f)))
+        a = await runMemo(f)
+        b = await runMemo(g)
+        return pure(a + b)
+
+    assert unIO(runHaxl(env, dependent())) == 85
+    assert raised(
+        () => unIO(runHaxl(env, newMemo `bind` runMemo))
+    ) == CriticalError("Attempting to run empty memo.")
+
+
+def test_memoize_functions() -> None:
+    env = exampleEnv()
+    ref = unIO(newIORef([]))
+
+    def noted(*args):
+        return unsafeLiftIO(modifyIORef(ref, (. + [args]))) `seqM` pure(sum(args))
+
+    @do
+    async def both() -> GenHaxl[T.Any, T.Any, T.Any]:
+        f = await memoize1(noted)
+        g = await memoize2(noted)
+        return sequence([f(1), f(2), f(1), g(1, 2), g(2, 1), g(1, 2)])
+
+    assert unIO(runHaxl(env, both())) == [1, 2, 1, 3, 3, 3]
+    assert unIO(readIORef(ref)) == [(1,), (2,), (1, 2), (2, 1)]
+
+
+def test_deep() -> None:
+    env = exampleEnv()
+    # a memoized function that needs itself, many times
+    known = x => GenHaxl(const(Done(x)))
+    fib = n => known(n) if n < 2 else memo(("fib", n), fib(n - 1) + fib(n - 2))
+    lazily = def (n: int) => known(1) `bind` const(fib(n))
+    assert unIO(runHaxl(env, lazily(20))) == 6765
+    counting = def (n: int) => memo(
+        ("count", n), known(()) `bind` (_ => known(0) if n == 0 else counting(n - 1) + 1)
+    )
+    assert unIO(runHaxl(env, counting(5000))) == 5000
+
+    # and many requests, at the same time and one after another
+    wide = unIO(runHaxl(env, mapM(ListWombats, list(range(3000)))))
+    assert [len(xs) for xs in wide] == list(range(3000))
+    assert numFetches(unIO(readIORef(env.statsRef))) == 3000
+    chain = def (n: int) => pure(0) if n == 0 else ListWombats(n + 5000) `bind` (
+        _ => chain(n - 1)
+    )
+    assert unIO(runHaxl(env, chain(1000))) == 0
+
+
+# WriteTests:
+
+
+data SimpleWrite(text: str)
+
+
+@do
+async def innerWrite() -> GenHaxl[T.Any, T.Any, int]:
+    await tellWrite("inner")
+    return pure(0)
+
+
+@do
+async def outerWrite() -> GenHaxl[T.Any, T.Any, int]:
+    await tellWrite("outer1")
+    inner = await newMemoWith(innerWrite())
+    await runMemo(inner)
+    await runMemo(inner)
+    await tellWrite("outer2")
+    return pure(1)
+
+
+@do
+async def nonMemoWrites() -> GenHaxl[T.Any, T.Any, int]:
+    await tellWrite("inner")
+    await tellWriteNoMemo("inner not memo")
+    return pure(0)
+
+
+def _written(m: T.Any, env: T.Any = None) -> (T.Any; str[]):
+    x, writes = unIO(runHaxlWithWrites(env ?? unIO(emptyEnv(())), m))
+    return (x, flattenWT(writes))
+
+
+def _repeated(n: int, m: T.Any) -> T.Any = newMemoWith(m) `bind` (
+    var => sequence([runMemo(var)] * n)
+)
+
+
+def test_writes() -> None:
+    assert _written(sequence([innerWrite()] * 4)) == ([0] * 4, ["inner"] * 4)
+    assert _written(_repeated(4, innerWrite())) == ([0] * 4, ["inner"] * 4)
+    assert _written(
+        newMemoWith(innerWrite())
+        `bind` (v => sequence([innerWrite() `seqAr` runMemo(v)] * 4))
+    ) == ([0] * 4, ["inner"] * 8)
+    assert _written(_repeated(4, outerWrite())) == (
+        [1] * 4, ["outer1", "inner", "inner", "outer2"] * 4
+    )
+    assert _written(sequence([nonMemoWrites()] * 4)) == (
+        [0] * 4, ["inner"] * 4 + ["inner not memo"] * 4
+    )
+    assert _written(_repeated(4, nonMemoWrites())) == (
+        [0] * 4, ["inner"] * 4 + ["inner not memo"]
+    )
+
+    env = unIO(emptyEnv(()))
+    assert _written(nonMemoWrites(), env)[1] == ["inner", "inner not memo"]
+    assert _written(pure(1), env) == (1, [])
+
+
+def test_mapWrites() -> None:
+    loud = mapWrites$(mapWriteTree$(.upper()))
+    assert _written(loud(nonMemoWrites())) == (0, ["INNER", "INNER NOT MEMO"])
+    assert _written(outerWrite() `seqM` loud(outerWrite()))[1] == [
+        "outer1", "inner", "inner", "outer2", "OUTER1", "INNER", "INNER", "OUTER2",
+    ]
+    memoized = newMemoWith(nonMemoWrites())
+    assert _written(memoized `bind` (v => loud(runMemo(v)) `seqM` runMemo(v)))[1] == [
+        "INNER", "inner", "INNER NOT MEMO",
+    ]
+    assert _written(memoized `bind` (v => runMemo(v) `seqM` loud(runMemo(v))))[1] == [
+        "inner", "INNER", "inner not memo",
+    ]
+    assert _written(loud(pure(0))) == (0, [])
+    result, writes = _written(
+        loud(try_(nonMemoWrites() `seqM` throw(NotFound("exception"))))
+    )
+    assert (result, writes) == (Left(NotFound("exception")), ["INNER", "INNER NOT MEMO"])
+    expected = ["INNER", "INNER NOT MEMO"]
+    assert _written(loud(nonMemoWrites() `seqM` CountAardvarks("aa")), exampleEnv()) == (
+        2, expected
+    )
+    assert _written(
+        loud(CountAardvarks("aa") `bind` (n => fmap(const(n), nonMemoWrites()))),
+        exampleEnv(),
+    ) == (2, expected)
+
+
+# ParallelTests, and ways of fetching:
+
+
+data Sleep(ms: int) from ConcurrentIO[int]:
+    def __performIO__(self) -> IO[int] = threadDelay(self.ms * 1000) `seqM` pure(self.ms)
+
+
+def _sleepEnv() -> Env[T.Any, T.Any] = unIO(
+    mkConcurrentIOState
+    `bind` (state => initEnv(stateSet(ConcurrentIO, state, stateEmpty), ()))
+)
+
+
+def test_concurrent() -> None:
+    sleepReturn = (x, ms) => fmap(const(x), Sleep(ms))
+    start = time.monotonic()
+    assert unIO(runHaxl(_sleepEnv(), Sleep(150) + Sleep(200) + Sleep(100))) == 450
+    assert time.monotonic() - start < 0.4
+    assert unIO(runHaxl(
+        _sleepEnv(),
+        sleepReturn(False, 5) `pOr` sleepReturn(False, 10) `pOr` sleepReturn(False, 20),
+    )) is False
+    assert unIO(runHaxl(_sleepEnv(), sequence([
+        sleepReturn(False, 10) `pOr` sleepReturn(False, 11),
+        sleepReturn(False, 12) `pOr` sleepReturn(True, 13),
+        sleepReturn(True, 14) `pOr` sleepReturn(False, 15),
+        sleepReturn(True, 16) `pOr` sleepReturn(True, 17),
+    ]))) == [False, True, True, True]
+    # the first True is enough
+    began = time.monotonic()
+    assert (
+        unIO(runHaxl(_sleepEnv(), sleepReturn(True, 3000) `pOr` sleepReturn(True, 20)))
+        is True
+    )
+    assert time.monotonic() - began < 2
+
+
+class Work[A](DataSource[A]):
+    """Things to work out, whose state is a way of fetching them, given a function."""
+
+    @staticmethod
+    def __fetch__(state: T.Any, flags: Flags, user: T.Any) -> PerformFetch = state
+
+
+data SumTo(n: int) from Work[int]
+
+
+def _answer(req: T.Any) -> IO[int]:
+    if req.n < 0:
+        return throwIO(NotFound(show(req)))
+    return IO(() => sum(range(req.n + 1)))
+
+
+@do
+async def _enqueue(jobs: MVar[T.Any], req: T.Any) -> IO[T.Any]:
+    var = await newEmptyMVar
+    await modifyMVar_(
+        jobs, js => pure([*js, tryWithRethrow(_answer(req)) `bind` putMVar$(var)])
+    )
+    return pure(takeMVar(var))
+
+
+def _process(jobs: MVar[T.Any]) -> IO[T.Any] = swapMVar(jobs, []) `bind` mapM_$(ident)
+
+
+_nothing: IO[T.Any] = pure(()) `asTypeOf` _answer(SumTo(1))
+_withJobs = def (use: T.Any) => newMVar([]) `bind` use
+
+
+def test_ways_of_fetching() -> None:
+    ways: PerformFetch[] = [
+        syncFetch(_withJobs, _process, _enqueue),
+        asyncFetch(_withJobs, _process, _enqueue),
+        asyncFetchWithDispatch(_withJobs, _process, const(_nothing), _enqueue),
+        asyncFetchAcquireRelease(
+            newMVar([]), const(_nothing), _process, const(_nothing), _enqueue
+        ),
+        backgroundFetchSeq(tryWithRethrow .. _answer),
+        backgroundFetchPar(tryWithRethrow .. _answer),
+        backgroundFetchAcquireReleaseMVar(
+            newMVar([]),
+            const(_nothing),
+            (_, var) => void(tryPutMVar(var, ())),
+            _process,
+            _enqueue,
+        ),
+    ]
+    envs = [unIO(initEnv(stateSet(Work, way, stateEmpty), ())) for way in ways]
+    m = mapM(SumTo, [1, 10, 100]) `pair` try_(SumTo(-1))
+    expected = ([1, 55, 5050], Left(NotFound("SumTo (-1)")))
+    assert [unIO(runHaxl(env, m)) for env in envs] == [expected] * len(ways)
+    assert (
+        [unIO(runHaxl(_reporting(env), fmap(sum, mapM(SumTo, [3, 4])))) for env in envs]
+        == [16] * len(ways)
+    )
+    assert [_fetches(env) for env in envs] == [2] * len(ways)
+
+    stub = unIO(initEnv(stateSet(Work, stubFetch(FetchError .. show), stateEmpty), ()))
+    assert raised(() => unIO(runHaxl(stub, SumTo(3)))) == FetchError("SumTo 3")
+    missing = unIO(emptyEnv(()))
+    assert raised(() => unIO(runHaxl(missing, SumTo(3)))) == DataSourceError(
+        "data source not initialized: Work: SumTo 3"
+    )
+
+
+class Forgetful[A](DataSource[A]):
+    """A data source that never answers."""
+
+    @staticmethod
+    def __fetch__(state: T.Any, flags: Flags, user: T.Any) -> PerformFetch =
+        SyncFetch(const(_nothing))
+
+
+data Anything() from Forgetful[int]
+
+
+def test_no_answer() -> None:
+    env = unIO(initEnv(stateSet(Forgetful, (), stateEmpty), ()))
+    assert raised(() => unIO(runHaxl(env, Anything()))) `isinstance` LogicBug
+
+
+# Flags, profiles, and exceptions:
+
+
+def test_flags() -> None:
+    assert show(defaultReportFlags) == "00000"
+    assert show(profilingReportFlags) == "00111"
+    labels = setReportFlag(ReportExceptionLabelStack(), defaultReportFlags)
+    assert reports(ReportProfiling(), labels)
+    assert not reports(
+        ReportExceptionLabelStack(), clearReportFlag(ReportProfiling(), labels)
+    )
+
+
+def test_profile() -> None:
+    env = exampleEnv()
+    flags = env.flags._replace(report=reduce(
+        flip(setReportFlag),
+        [ReportFetchStats(), ReportFetchStack(), ReportExceptionLabelStack()],
+        defaultReportFlags,
+    ))
+    profiled = env.with_(flags=flags)
+    m = withLabel(
+        "outer",
+        withLabel("inner", CountAardvarks("a")) + memo("w", _wombats()) + memo(
+            "w", _wombats()
+        ),
+    )
+    assert unIO(runHaxl(profiled, m)) == 61
+    p = unIO(readIORef(env.profRef))
+    assert p.profileTree == {("MAIN", 0): 0, ("outer", 0): 1, ("inner", 1): 2}
+    assert {key: d.profileLabelHits for key, d in p.profile.items()} == {
+        0: 0, 1: 1, 2: 1
+    }
+    assert len(p.profile[2].profileFetches) == 1
+    assert [m.profileMemoWasCached for m in p.profile[1].profileMemos] == [True, False]
+    calls = [
+        s for s in unIO(readIORef(env.statsRef)).fetches if s `isinstance` FetchCall
+    ]
+    assert ['CountAardvarks "a"', ["inner", "outer", "MAIN"]] in [
+        [c.fetchReq, list(c.fetchStack)] for c in calls
+    ]
+
+    exc = raised(
+        () => unIO(
+            runHaxl(profiled, withLabel("a", withLabel("b", throw(NotFound("x")))))
+        )
+    )
+    assert str(exc) == "x\n  MAIN\n  a\n  b"
+    assert decode(dict[str, T.Any], encode(exc)) == Just({
+        "stack": ["MAIN", "a", "b"],
+        "type": "LogicError",
+        "name": "NotFound",
+        "txt": 'NotFound "x"',
+    })
+
+
+def test_exception_kinds() -> None:
+    run = m => unIO(runHaxl(exampleEnv(), m))
+    assert run(catchAny(throw(NotFound("x")), pure(1))) == 1
+    assert run(catchAny(throw(FetchError("x")), pure(1))) == 1
+    assert (
+        raised(() => run(catchAny(throw(CriticalError("x")), pure(1))))
+        == CriticalError("x")
+    )
+    assert (
+        run(throw(EmptyList("x")) `catch` (def (e: LogicError) => pure(show(e))))
+        == 'EmptyList "x"'
+    )
+    assert raised(() => run(fail("no") `bind` CountAardvarks)) == MonadFail("no")
+
+    # exceptions of IO can only be caught if they're made into ones that can
+    broken = GenHaxl(const(Done(1))) `bind` (x => pure(x // 0))
+    assert (
+        raised(() => run(try_(CountAardvarks("a") `bind` const(broken))))
+        `isinstance` ZeroDivisionError
+    )
+    assert (
+        run(try_(unsafeToHaxlException(CountAardvarks("a") `bind` const(broken))))
+        |> isLeft
+    )
+    assert run(tryToHaxlException(CountAardvarks("a") `bind` const(broken))) == Left(
+        NonHaxlException(repr(raised(() => 1 // 0)))
+    )
+    assert run(tryToHaxlException(CountAardvarks("a"))) == Right(1)
+
+
+def test_fallback_and_uncached() -> None:
+    env = exampleEnv()
+    fallback = DataCacheLookup(
+        req => IO(
+            () => Just(Ok(100, Nothing())) if req == CountAardvarks(
+                "known"
+            ) else Nothing()
+        )
+    )
+    other = env.with_(dataCacheFetchFallback=Just(fallback))
+    assert unIO(runHaxl(other, CountAardvarks("known") + CountAardvarks("aa"))) == 102
+    assert (
+        unIO(
+            runHaxl(
+                env,
+                uncachedRequest(CountAardvarks("b")) + uncachedRequest(
+                    CountAardvarks("b")
+                ),
+            )
+        )
+        == 0
+    )
+    assert _fetches(env) == 4
+
+
+def test_withEnv() -> None:
+    env1 = taoEnv(False)
+    other = env1.with_(userEnv={"A": 4})
+    assert (
+        unIO(runHaxl(env1, friendCount(id1) `pair` withEnv(other, friendCount(id1))))
+        == (6, 5)
+    )
+    assert unIO(sanitizeEnv(env1) `bind` runHaxl$(?, friendCount(id1))) == 6
+
+
+def test_applicative_functions() -> None:
+    run = m => unIO(runHaxl(exampleEnv(), m))
+    assert run(filterM(n => fmap((. > 1), ListWombats(n) |> fmap$(len)), [1, 2, 3])) == [
+        2, 3
+    ]
+    assert run(forM_([1, 2], ListWombats)) == ()
+    assert run(sequence_([ListWombats(1)])) == ()
+    assert run(andThen(ListWombats(1), CountAardvarks("a"))) == 1
+    assert run(2 * CountAardvarks("aa") - 1) == 3
+    assert run(-CountAardvarks("aa") / 4) == -0.5

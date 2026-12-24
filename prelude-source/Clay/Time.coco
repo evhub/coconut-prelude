@@ -1,0 +1,35 @@
+"""
+Clay.Time (from the clay package): times, for animations. Where one is needed,
+a number can be given instead, which is one of seconds.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.Clay.Property import Value
+
+
+class Time(Value):
+    """
+    newtype Time = Time Value
+    """
+
+
+def sec(n: float) -> Time =
+    """
+    sec :: Double -> Time
+    """
+    Time(show(float(n)) + "s")
+
+
+def ms(n: float) -> Time =
+    """
+    ms :: Double -> Time
+    """
+    Time(show(float(n)) + "ms")
+
+
+def _time(x: T.Any) -> T.Any = x if x `isinstance` (Value, str) else sec(x)
+
+
+__all__ = ["Time", "sec", "ms"]

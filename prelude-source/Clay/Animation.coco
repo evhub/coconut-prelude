@@ -1,0 +1,174 @@
+"""
+Clay.Animation (from the clay package): animations, whose frames are Clay.Stylesheet's keyframes.
+"""
+
+from prelude.Clay.Property import cssNumberText, Number, Value
+from prelude.Clay.Stylesheet import _prefixed, Css
+from prelude.Clay.Time import _time, Time
+from prelude.Clay.Transition import TimingFunction
+
+
+def animation(
+    p: AnimationName | str,
+    de: Time | Number,
+    f: TimingFunction,
+    du: Time | Number,
+    i: IterationCount,
+    di: AnimationDirection,
+    fm: FillMode,
+) -> Css =
+    """
+    animation :: AnimationName -> Time -> TimingFunction -> Time -> IterationCount -> AnimationDirection -> FillMode -> Css
+    """
+    _prefixed("animation", p, _time(de), f, _time(du), i, di, fm)
+
+
+#: animationDelay :: Time -> Css
+animationDelay: (Time | Number) -> Css = _prefixed$("animation-delay") <.. _time
+
+#: animationDelays :: [Time] -> Css
+animationDelays: ((Time | Number)[]) -> Css = xs => _prefixed(
+    "animation-delay", [_time(x) for x in xs]
+)
+
+
+class AnimationDirection(Value):
+    """
+    newtype AnimationDirection = AnimationDirection Value
+    -- it can be normal too
+    """
+
+
+#: animationDirection :: AnimationDirection -> Css
+animationDirection: AnimationDirection -> Css = _prefixed$("animation-direction")
+
+#: animationDirections :: [AnimationDirection] -> Css
+animationDirections: AnimationDirection[] -> Css = xs => _prefixed(
+    "animation-direction", list(xs)
+)
+
+#: alternate, reverse, alternateReverse :: AnimationDirection
+alternate: AnimationDirection = AnimationDirection("alternate")
+reverse: AnimationDirection = AnimationDirection("reverse")
+alternateReverse: AnimationDirection = AnimationDirection("alternate-reverse")
+
+#: animationDuration :: Time -> Css
+animationDuration: (Time | Number) -> Css = _prefixed$("animation-duration") <.. _time
+
+#: animationDurations :: [Time] -> Css
+animationDurations: ((Time | Number)[]) -> Css = xs => _prefixed(
+    "animation-duration", [_time(x) for x in xs]
+)
+
+
+class IterationCount(Value):
+    """
+    newtype IterationCount = IterationCount Value
+    -- it can be normal too
+    """
+
+
+#: animationIterationCount :: IterationCount -> Css
+animationIterationCount: IterationCount -> Css = _prefixed$("animation-iteration-count")
+
+#: animationIterationCounts :: [IterationCount] -> Css
+animationIterationCounts: IterationCount[] -> Css = xs => _prefixed(
+    "animation-iteration-count", list(xs)
+)
+
+#: infinite :: IterationCount
+infinite: IterationCount = IterationCount("infinite")
+
+
+class AnimationName(Value):
+    """
+    newtype AnimationName = AnimationName Value
+    -- it can be a str, initial, inherit, unset too
+    """
+
+
+#: animationName :: AnimationName -> Css
+animationName: (AnimationName | str) -> Css = _prefixed$("animation-name")
+
+
+class PlayState(Value):
+    """
+    newtype PlayState = PlayState Value
+    """
+
+
+#: animationPlayState :: PlayState -> Css
+animationPlayState: PlayState -> Css = _prefixed$("animation-play-state")
+
+#: running, paused :: PlayState
+running: PlayState = PlayState("running")
+paused: PlayState = PlayState("paused")
+
+
+class FillMode(Value):
+    """
+    newtype FillMode = FillMode Value
+    -- it can be none too
+    """
+
+
+#: animationFillMode :: FillMode -> Css
+animationFillMode: FillMode -> Css = _prefixed$("animation-fill-mode")
+
+#: forwards, backwards :: FillMode
+forwards: FillMode = FillMode("forwards")
+backwards: FillMode = FillMode("backwards")
+
+#: animationTimingFunction :: TimingFunction -> Css
+animationTimingFunction: TimingFunction -> Css = _prefixed$("animation-timing-function")
+
+
+def animations(
+    xs: (AnimationName | str; Time | Number; TimingFunction; Time | Number; IterationCount; AnimationDirection; FillMode)[],
+) -> Css =
+    """
+    animations :: [(AnimationName, Time, TimingFunction, Time, IterationCount, AnimationDirection, FillMode)] -> Css
+    """
+    _prefixed("animation", [
+        (name, _time(duration), timing, _time(delay), *rest)
+        for name, duration, timing, delay, *rest in xs
+    ])
+
+
+def iterationCount(n: Number) -> IterationCount =
+    """
+    iterationCount :: Number -> IterationCount
+    """
+    IterationCount(cssNumberText(n))
+
+
+__all__ = [
+    "animationDelay",
+    "animationDelays",
+    "animationDirection",
+    "animationDirections",
+    "alternate",
+    "reverse",
+    "alternateReverse",
+    "animationDuration",
+    "animationDurations",
+    "animationIterationCount",
+    "animationIterationCounts",
+    "infinite",
+    "animationName",
+    "animationPlayState",
+    "running",
+    "paused",
+    "animationFillMode",
+    "forwards",
+    "backwards",
+    "animationTimingFunction",
+    "animation",
+    "AnimationDirection",
+    "IterationCount",
+    "AnimationName",
+    "PlayState",
+    "FillMode",
+    "animations",
+    "iterationCount",
+]

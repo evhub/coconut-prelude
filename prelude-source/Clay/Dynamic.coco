@@ -1,0 +1,98 @@
+"""
+Clay.Dynamic (from the clay package): what users can do with an element.
+"""
+
+from prelude.Clay.Property import Value
+from prelude.Clay.Stylesheet import _prefixed, Css
+
+#: userInput :: UserInput -> Css
+userInput: UserInput -> Css = _prefixed$("user-input")
+
+
+class UserInput(Value):
+    """
+    newtype UserInput = UserInput Value
+    -- it can be inherit, none too
+    """
+
+
+#: inputEnabled, inputDisabled :: UserInput
+inputEnabled: UserInput = UserInput("enabled")
+inputDisabled: UserInput = UserInput("disabled")
+
+#: userModify :: UserModify -> Css
+userModify: UserModify -> Css = _prefixed$("user-modify")
+
+
+class UserModify(Value):
+    """
+    newtype UserModify = UserModify Value
+    -- it can be inherit too
+    """
+
+
+#: readOnly, readWrite, writeOnly :: UserModify
+readOnly: UserModify = UserModify("readonly")
+readWrite: UserModify = UserModify("read-write")
+writeOnly: UserModify = UserModify("write-only")
+
+#: userSelect :: UserSelect -> Css
+userSelect: UserSelect -> Css = _prefixed$("user-select")
+
+
+class UserSelect(Value):
+    """
+    newtype UserSelect = UserSelect Value
+    -- it can be inherit, none, all too
+    """
+
+
+#: selectText, selectToggle, selectElement, selectElements :: UserSelect
+selectText: UserSelect = UserSelect("text")
+selectToggle: UserSelect = UserSelect("toggle")
+selectElement: UserSelect = UserSelect("element")
+selectElements: UserSelect = UserSelect("elements")
+
+#: userFocus :: UserFocus -> Css
+userFocus: UserFocus -> Css = _prefixed$("user-focus")
+
+
+class UserFocus(Value):
+    """
+    newtype UserFocus = UserFocus Value
+    -- it can be inherit, none, normal, auto too
+    """
+
+
+#: selectAll, selectBefore, selectAfter, selectSame, selectMenu :: UserFocus
+selectAll: UserFocus = UserFocus("select-all")
+selectBefore: UserFocus = UserFocus("select-before")
+selectAfter: UserFocus = UserFocus("select-after")
+selectSame: UserFocus = UserFocus("select-same")
+selectMenu: UserFocus = UserFocus("select-menu")
+
+
+__all__ = [
+    "userInput",
+    "inputEnabled",
+    "inputDisabled",
+    "userModify",
+    "readOnly",
+    "readWrite",
+    "writeOnly",
+    "userSelect",
+    "selectText",
+    "selectToggle",
+    "selectElement",
+    "selectElements",
+    "userFocus",
+    "selectAll",
+    "selectBefore",
+    "selectAfter",
+    "selectSame",
+    "selectMenu",
+    "UserInput",
+    "UserModify",
+    "UserSelect",
+    "UserFocus",
+]

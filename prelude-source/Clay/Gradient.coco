@@ -1,0 +1,162 @@
+"""
+Clay.Gradient (from the clay package): gradients, which are images for backgrounds.
+"""
+
+import typing as T
+
+from prelude.Clay.Background import (
+    BackgroundImage,
+    Direction,
+    location,
+    sideLeft,
+    sideTop,
+    straight,
+)
+from prelude.Clay.Color import Colored
+from prelude.Clay.Common import browsers
+from prelude.Clay.Property import _call, merge, noCommas, Value
+from prelude.Clay.Size import _length, _percent, Length, Percent
+
+#: type Ramp = [(Color, Size Percentage)]
+#: -- colors, and how far along they are
+type Ramp = (Colored; Percent)[]
+
+
+def _gradient(name: str, *args: T.Any, ramp: Ramp) -> BackgroundImage =
+    BackgroundImage(merge(
+        browsers, _call(name, *args, *((c, _percent(at)) for c, at in ramp)).unValue
+    ))
+
+
+class Radial(Value):
+    """
+    newtype Radial = Radial Value
+    """
+
+
+class Extend(Value):
+    """
+    newtype Extend = Extend Value
+    """
+
+
+#: closestSide, closestCorner, farthestSide, farthestCorner :: Extend
+closestSide: Extend = Extend("closest-side")
+closestCorner: Extend = Extend("closest-corner")
+farthestSide: Extend = Extend("farthest-side")
+farthestCorner: Extend = Extend("farthest-corner")
+
+
+def linearGradient(d: Direction, ramp: Ramp) -> BackgroundImage =
+    """
+    linearGradient :: Direction -> Ramp -> BackgroundImage
+    """
+    _gradient("linear-gradient", d, ramp=ramp)
+
+
+def repeatingLinearGradient(d: Direction, ramp: Ramp) -> BackgroundImage =
+    """
+    repeatingLinearGradient :: Direction -> Ramp -> BackgroundImage
+    """
+    _gradient("repeating-linear-gradient", d, ramp=ramp)
+
+
+def hGradient(start: Colored, end: Colored) -> BackgroundImage =
+    """
+    hGradient :: Color -> Color -> BackgroundImage
+    -- from left to right
+    """
+    linearGradient(straight(sideLeft), [(start, 0), (end, 100)])
+
+
+def vGradient(start: Colored, end: Colored) -> BackgroundImage =
+    """
+    vGradient :: Color -> Color -> BackgroundImage
+    -- from top to bottom
+    """
+    linearGradient(straight(sideTop), [(start, 0), (end, 100)])
+
+
+def hRepeatingGradient(start: Colored, end: Colored) -> BackgroundImage =
+    """
+    hRepeatingGradient :: Color -> Color -> BackgroundImage
+    -- from left to right
+    """
+    repeatingLinearGradient(straight(sideLeft), [(start, 0), (end, 100)])
+
+
+def vRepeatingGradient(start: Colored, end: Colored) -> BackgroundImage =
+    """
+    vRepeatingGradient :: Color -> Color -> BackgroundImage
+    -- from top to bottom
+    """
+    repeatingLinearGradient(straight(sideTop), [(start, 0), (end, 100)])
+
+
+def circle(extend: Extend) -> Radial =
+    """
+    circle :: Extend -> Radial
+    """
+    Radial(noCommas(("circle", extend)).unValue)
+
+
+def ellipse(extend: Extend) -> Radial =
+    """
+    ellipse :: Extend -> Radial
+    """
+    Radial(noCommas(("ellipse", extend)).unValue)
+
+
+def circular(radius: Length) -> Radial =
+    """
+    circular :: Size LengthUnit -> Radial
+    """
+    elliptical(radius, radius)
+
+
+def elliptical(rx: Length, ry: Length) -> Radial =
+    """
+    elliptical :: Size a -> Size a -> Radial
+    """
+    Radial(noCommas((_length(rx), _length(ry))).unValue)
+
+
+def radialGradient(center: T.Any, shape: Radial, ramp: Ramp) -> BackgroundImage =
+    """
+    radialGradient :: Loc l => l -> Radial -> Ramp -> BackgroundImage
+    """
+    _gradient("radial-gradient", location(center), shape, ramp=ramp)
+
+
+def repeatingRadialGradient(
+    center: T.Any,
+    shape: Radial,
+    ramp: Ramp,
+) -> BackgroundImage =
+    """
+    repeatingRadialGradient :: Loc l => l -> Radial -> Ramp -> BackgroundImage
+    """
+    _gradient("repeating-radial-gradient", location(center), shape, ramp=ramp)
+
+
+__all__ = [
+    "closestSide",
+    "closestCorner",
+    "farthestSide",
+    "farthestCorner",
+    "Ramp",
+    "Radial",
+    "Extend",
+    "linearGradient",
+    "repeatingLinearGradient",
+    "hGradient",
+    "vGradient",
+    "hRepeatingGradient",
+    "vRepeatingGradient",
+    "circle",
+    "ellipse",
+    "circular",
+    "elliptical",
+    "radialGradient",
+    "repeatingRadialGradient",
+]

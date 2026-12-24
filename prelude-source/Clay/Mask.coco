@@ -1,0 +1,126 @@
+"""
+Clay.Mask (from the clay package): masks.
+"""
+
+import typing as T
+
+from prelude.Clay.Background import (
+    BackgroundAttachment,
+    BackgroundClip,
+    BackgroundImage,
+    BackgroundOrigin,
+    BackgroundPosition,
+    BackgroundRepeat,
+    BackgroundSize,
+)
+from prelude.Clay.Property import Value
+from prelude.Clay.Stylesheet import _prefixed, Css
+
+
+class MaskComposite(Value):
+    """
+    newtype MaskComposite = MaskComposite Value
+    -- it can be inherit, none too
+    """
+
+
+#: clear, copy, sourceOver, sourceIn, sourceOut, sourceAtop, destinationOver,
+#:     destinationIn, destinationOut, destinationAtop, xor :: MaskComposite
+clear: MaskComposite = MaskComposite("clear")
+copy: MaskComposite = MaskComposite("copy")
+sourceOver: MaskComposite = MaskComposite("source-over")
+sourceIn: MaskComposite = MaskComposite("source-in")
+sourceOut: MaskComposite = MaskComposite("source-out")
+sourceAtop: MaskComposite = MaskComposite("source-atop")
+destinationOver: MaskComposite = MaskComposite("destination-over")
+destinationIn: MaskComposite = MaskComposite("destination-in")
+destinationOut: MaskComposite = MaskComposite("destination-out")
+destinationAtop: MaskComposite = MaskComposite("destination-atop")
+xor: MaskComposite = MaskComposite("xor")
+
+#: maskComposite :: MaskComposite -> Css
+maskComposite: MaskComposite -> Css = _prefixed$("mask-composite")
+
+#: maskComposites :: [MaskComposite] -> Css
+maskComposites: MaskComposite[] -> Css = xs => _prefixed("mask-composite", list(xs))
+
+#: maskPosition :: BackgroundPosition -> Css
+maskPosition: BackgroundPosition -> Css = _prefixed$("mask-position")
+
+#: maskPositions :: [BackgroundPosition] -> Css
+maskPositions: BackgroundPosition[] -> Css = xs => _prefixed("mask-position", list(xs))
+
+#: maskSize :: BackgroundSize -> Css
+maskSize: BackgroundSize -> Css = _prefixed$("mask-size")
+
+#: maskSizes :: [BackgroundSize] -> Css
+maskSizes: BackgroundSize[] -> Css = xs => _prefixed("mask-size", list(xs))
+
+#: maskRepeat :: BackgroundRepeat -> Css
+maskRepeat: BackgroundRepeat -> Css = _prefixed$("mask-repeat")
+
+#: maskRepeats :: [BackgroundRepeat] -> Css
+maskRepeats: BackgroundRepeat[] -> Css = xs => _prefixed("mask-repeat", list(xs))
+
+#: maskImage :: BackgroundImage -> Css
+maskImage: BackgroundImage -> Css = _prefixed$("mask-image")
+
+#: maskImages :: [BackgroundImage] -> Css
+maskImages: BackgroundImage[] -> Css = xs => _prefixed("mask-image", list(xs))
+
+#: maskOrigin :: BackgroundOrigin -> Css
+maskOrigin: BackgroundOrigin -> Css = _prefixed$("mask-origin")
+
+#: maskOrigins :: [BackgroundOrigin] -> Css
+maskOrigins: BackgroundOrigin[] -> Css = xs => _prefixed("mask-origin", list(xs))
+
+#: maskClip :: BackgroundClip -> Css
+maskClip: BackgroundClip -> Css = _prefixed$("mask-clip")
+
+#: maskClips :: [BackgroundClip] -> Css
+maskClips: BackgroundClip[] -> Css = xs => _prefixed("mask-clip", list(xs))
+
+#: maskAttachment :: BackgroundAttachment -> Css
+maskAttachment: BackgroundAttachment -> Css = _prefixed$("mask-attachment")
+
+#: maskAttachments :: [BackgroundAttachment] -> Css
+maskAttachments: BackgroundAttachment[] -> Css = xs => _prefixed(
+    "mask-attachment", list(xs)
+)
+
+
+#: mask :: Mask a => a -> Css
+mask: T.Any -> Css = _prefixed$("mask")
+
+
+__all__ = [
+    "clear",
+    "copy",
+    "sourceOver",
+    "sourceIn",
+    "sourceOut",
+    "sourceAtop",
+    "destinationOver",
+    "destinationIn",
+    "destinationOut",
+    "destinationAtop",
+    "xor",
+    "maskComposite",
+    "maskComposites",
+    "maskPosition",
+    "maskPositions",
+    "maskSize",
+    "maskSizes",
+    "maskRepeat",
+    "maskRepeats",
+    "maskImage",
+    "maskImages",
+    "maskOrigin",
+    "maskOrigins",
+    "maskClip",
+    "maskClips",
+    "maskAttachment",
+    "maskAttachments",
+    "mask",
+    "MaskComposite",
+]

@@ -1,0 +1,87 @@
+"""
+Clay.Common (from the clay package): values that many kinds of property can
+have, and the browsers' prefixes.
+"""
+
+import typing as T
+
+from prelude.Clay.Property import Prefix, Prefixed, Value
+
+#: all :: All a => a
+\all: T.Any = Value("all")
+
+#: auto :: Auto a => a
+auto: T.Any = Value("auto")
+
+#: baseline :: Baseline a => a
+baseline: T.Any = Value("baseline")
+
+#: center :: Center a => a
+center: T.Any = Value("center")
+
+#: inherit :: Inherit a => a
+inherit: T.Any = Value("inherit")
+
+#: none :: None a => a
+none: T.Any = Value("none")
+
+#: normal :: Normal a => a
+normal: T.Any = Value("normal")
+
+#: visible :: Visible a => a
+visible: T.Any = Value("visible")
+
+#: hidden :: Hidden a => a
+hidden: T.Any = Value("hidden")
+
+#: initial :: Initial a => a
+initial: T.Any = Value("initial")
+
+#: unset :: Unset a => a
+unset: T.Any = Value("unset")
+
+#: contain :: Contain a => a
+contain: T.Any = Value("contain")
+
+#: revert :: Revert a => a
+revert: T.Any = Value("revert")
+
+#: revertLayer :: RevertLayer a => a
+revertLayer: T.Any = Value("revert-layer")
+
+
+def other(x: Value | str) -> T.Any =
+    """
+    other :: Other a => Value -> a
+    -- a value of any kind that clay doesn't know
+    """
+    Value(x) if x `isinstance` str else x
+
+
+#: webkit :: Prefixed
+webkit: Prefix = Prefixed((("-webkit-", ""), ("", "")))
+
+#: browsers :: Prefixed
+browsers: Prefix = Prefixed(
+    tuple((prefix, "") for prefix in ("-webkit-", "-moz-", "-ms-", "-o-", ""))
+)
+
+__all__ = [
+    "all",
+    "auto",
+    "baseline",
+    "center",
+    "inherit",
+    "none",
+    "normal",
+    "visible",
+    "hidden",
+    "initial",
+    "unset",
+    "contain",
+    "revert",
+    "revertLayer",
+    "other",
+    "webkit",
+    "browsers",
+]

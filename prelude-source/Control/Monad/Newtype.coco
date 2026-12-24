@@ -1,0 +1,154 @@
+"""
+Control.Monad.Newtype: monads of your own that are wrappers around other
+ones, which in Haskell is a newtype with a deriving clause
+(GeneralizedNewtypeDeriving):
+
+    # newtype App a = App {unApp :: ReaderT Env IO a}
+    #     deriving (Functor, Applicative, Monad, MonadIO, MonadReader Env, ...)
+
+    data App[A](unApp: ReaderT[Env, IO, A]) from MonadNewtype[A]
+
+    @do
+    async def greet(name: str) -> App[Unit]:
+        env = await ask
+        return liftIO(putStrLn(env.greeting + ", " + name))
+
+    runReaderT(greet("Ada").unApp, env)
+
+An App does whatever the monad inside of it does: here, ask, local, liftIO,
+catch, bracket, withRunInIO, and so on. The type of its field has to say what
+monad that is, for turning things like pure(x) into an App.
+
+App.over(m) makes an App from an action of the monad inside, and App.resolve(m)
+one from a placeholder, as a function that runs Apps should do with its
+argument: runReaderT(App.resolve(m).unApp, env). (A do block does that for
+itself if its return type says that it's an App, as greet's does.)
+
+TransNewtype is for monad transformers of your own that are made from other
+ones, where ask, get, and so on are the inner monad's instead:
+
+    data Supply[M, A](unSupply: StateT[int, M, A]) from TransNewtype[A]
+
+    fresh = Supply(StateT(n => pure((n, n + 1))))
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    alt, asActionOf, bind, empty, fail, \fmap, \lift, liftIO, Monadic, Polymorphic, pure,
+)
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Maybe
+from prelude.util import field_types
+
+
+@memoize(None)
+def _null_inside(cls: type) -> T.Any:
+    """An action of the monad that's inside of a newtype, or None if its field's type doesn't say what that is."""
+    inside, = field_types(cls).values()
+    monad = T.get_origin(inside) ?? inside
+    if monad is list:
+        return []
+    if monad `isinstance` type and monad `defines` "__pure__":
+        return method(monad, "__pure__")(None)
+    return None
+
+
+class MonadNewtype[A](Monadic[A]):
+    """
+    The base class of data types with one field, an action of some other
+    monad, that are monads in the same way as it is.
+    """
+    __slots__ = ()
+
+    @classmethod
+    def over(cls, m: T.Any) -> T.Self =
+        """An action of the monad inside (which can be a placeholder, such as ask) as one of this one."""
+        cls(_inside(cls, m))  # type: ignore
+
+    @classmethod
+    def resolve(cls, m: T.Any) -> T.Self =
+        """m itself, or, if it's a placeholder, such as pure(x), the action that it stands for."""
+        m `asActionOf` cls.__pure__(None)
+
+    def unwrap(self) -> T.Any =
+        """The action of the monad inside."""
+        _inside(type(self), tuple.__getitem__(self, 0))  # type: ignore
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> T.Self = cls.over(pure(x))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> T.Any = type(self)(  # type: ignore
+        fmap(func, self.unwrap())
+    )
+
+    def __bind__(self, func: T.Any -> T.Any) -> T.Any = type(self)(  # type: ignore
+        self.unwrap() `bind` (x => (func(x) `asActionOf` self).unwrap())
+    )
+
+    @classmethod
+    def __fail__(cls, msg: str) -> T.Self = cls.over(fail(msg))
+
+    @classmethod
+    def __empty__(cls) -> T.Self = cls.over(empty)
+
+    def __alt__(self, other: T.Any) -> T.Any = self.over(
+        self.unwrap() `alt` self.resolve(other).unwrap()
+    )
+
+    @classmethod
+    def __lift__(cls, m: T.Any) -> T.Self = cls.over(
+        # (ask, get, and the like get here too, on the way to the monad inside)
+        m if m `isinstance` Polymorphic else lift(m)
+    )
+
+    @classmethod
+    def __liftIO__(cls, io: T.Any) -> T.Self = cls.over(liftIO(io))
+
+    @classmethod
+    def __controlT__(cls, func: T.Any) -> T.Self = cls.over(
+        func(m => cls.resolve(m).unwrap())
+    )
+
+    @classmethod
+    def __resultT__(cls, state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    @classmethod
+    def __withRunInIO__(cls, inner: T.Any) -> T.Self =
+        from prelude.Control.Monad.IO.Unlift import withRunInIO
+        cls.__controlT__(run => withRunInIO(run_io => inner(run ..> run_io)))
+
+
+def _inside(cls: type, m: T.Any) -> T.Any =
+    m if null is None else m `asActionOf` null where:
+        null = _null_inside(cls)
+
+
+class TransNewtype[A](MonadNewtype[A]):
+    """
+    The base class of data types with one field, an action of some other
+    monad transformer, that are monad transformers in the same way as it is.
+    """
+    __slots__ = ()
+
+    @classmethod
+    def __lift__(cls, m: T.Any) -> T.Self = cls.over(lift(m))
+
+    @classmethod
+    def __controlT__(cls, func: T.Any) -> T.Self = cls.over(
+        method(_null_inside(cls), "__controlT__")(
+            run => func(m => run(cls.resolve(m).unwrap()))
+        )
+    )
+
+    @classmethod
+    def __resultT__(cls, state: T.Any) -> Maybe[T.Any] = method(
+        _null_inside(cls), "__resultT__"
+    )(state)
+
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Self =
+        from prelude.Control.Monad.Morph import hoist
+        self.over(hoist(nat, self.unwrap()))
+
+
+__all__ = ["MonadNewtype", "TransNewtype"]

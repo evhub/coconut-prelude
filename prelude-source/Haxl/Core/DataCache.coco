@@ -1,0 +1,169 @@
+"""
+Haxl.Core.DataCache: what each request resulted in.
+"""
+
+import typing as T
+
+
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Unit, Either, Just, Left, Maybe, Nothing, Right, nothing
+
+
+data CacheEntry(req: T.Any, showReq: T.Any -> str, showRes: T.Any -> str, item: T.Any):
+    """A request, how to show it and its result, and what is known about it."""
+
+
+# (Haskell has a table for each type of request. In Python, 1 == True, so types are part of the keys)
+data DataCache(table: dict[(type; T.Any), CacheEntry]):
+    """
+    newtype DataCache res
+    -- a mutable table from requests to results
+    """
+
+    def __repr__(self) -> str = f"<DataCache of {len(self.table)}>"
+
+
+def newDataCache() -> DataCache = DataCache({})
+
+
+#: emptyDataCache :: IO (DataCache res)
+emptyDataCache: IO[DataCache] = IO(newDataCache)
+
+
+def _put(cache: DataCache, entry: CacheEntry) -> Unit:
+    cache.table[(type(entry.req), entry.req)] = entry  # NOQA (it's a mutable table)
+    return ()
+
+
+def notShowable(_: T.Any) -> str:
+    raise ValueError("insertNotShowable")
+
+
+def insertWithShow(
+    showReq: T.Any -> str,
+    showRes: T.Any -> str,
+    req: T.Any,
+    item: T.Any,
+    cache: DataCache,
+) -> IO[Unit] =
+    """
+    insertWithShow
+        :: (req a -> String) -> (a -> String) -> req a -> res a -> DataCache res -> IO ()
+    """
+    IO(() => _put(cache, CacheEntry(req, showReq, showRes, item)))
+
+
+def insert(req: T.Any, item: T.Any, cache: DataCache) -> IO[Unit] =
+    """
+    insert :: req a -> res a -> DataCache res -> IO ()
+    """
+    insertWithShow(show, show, req, item, cache)
+
+
+def insertNotShowable(req: T.Any, item: T.Any, cache: DataCache) -> IO[Unit] =
+    """
+    insertNotShowable :: req a -> res a -> DataCache res -> IO ()
+    """
+    insertWithShow(notShowable, notShowable, req, item, cache)
+
+
+def found(req: T.Any, cache: DataCache) -> T.Any =
+    """What's known about a request, or None."""
+    None if entry is None else entry.item where:
+        entry = cache.table.get((type(req), req))
+
+
+def lookup(req: T.Any, cache: DataCache) -> IO[Maybe[T.Any]] =
+    """
+    lookup :: req a -> DataCache res -> IO (Maybe (res a))
+    """
+    IO(() => nothing if (item := found(req, cache)) is None else Just(item))
+
+
+def filtered(pred: T.Any -> bool, cache: DataCache) -> DataCache = DataCache({
+    key: entry for key, entry in cache.table.items() if pred(entry.item)
+})
+
+
+def \filter(pred: T.Any -> IO[bool], cache: DataCache) -> IO[DataCache] =
+    """
+    filter :: (forall a. res a -> IO Bool) -> DataCache res -> IO (DataCache res)
+    -- a new table of only some of the results
+    """
+    IO(() => filtered(item => unIO(pred(item)), cache))
+
+
+def _byType(cache: DataCache) -> T.Mapping[type, CacheEntry[]] =
+    cache.table.values() |> collectby$(entry => type(entry.req))
+
+
+def showCache(
+    cache: DataCache, readRes: T.Any -> IO[Maybe[Either[BaseException, T.Any]]]
+) -> IO[(type; (str; Either[BaseException, str])[])[]] =
+    """
+    showCache
+        :: DataCache res
+        -> (forall a. res a -> IO (Maybe (Either SomeException a)))
+        -> IO [(TypeRep, [(String, Either SomeException String)])]
+    -- all of the requests that have results, and those
+    """
+    IO(() => [
+        (
+            tp,
+            [
+                *flatten(
+                    _showEntry(entry, unIO(readRes(entry.item))) for entry in entries
+                )
+            ],
+        )
+        for tp, entries in _byType(cache).items()
+    ])
+
+
+case def _showEntry:
+    type(
+        entry: CacheEntry, result: Maybe[Either[BaseException, T.Any]]
+    ) -> (str; Either[BaseException, str])[]
+    case(_, Nothing()) = []
+    case(entry, Just(Left(exc))) = [(entry.showReq(entry.req), Left(exc))]
+    case(entry, Just(Right(x))) = [(entry.showReq(entry.req), Right(entry.showRes(x)))]
+
+
+def readCache[A](
+    cache: DataCache, readRes: T.Any -> IO[A]
+) -> IO[(type; Either[BaseException, A][])[]] =
+    """
+    readCache
+        :: DataCache res -> (forall a. res a -> IO ret)
+        -> IO [(TypeRep, [Either SomeException ret])]
+    """
+    IO(() => [
+        (tp, [_attempted(readRes(entry.item)) for entry in entries])
+        for tp, entries in _byType(cache).items()
+    ])
+
+
+def _attempted[A](io: IO[A]) -> Either[BaseException, A]:
+    try:
+        return Right(unIO(io))
+    except Exception as exc:
+        return Left(exc)
+
+
+__all__ = [
+    "CacheEntry",
+    "DataCache",
+    "newDataCache",
+    "emptyDataCache",
+    "notShowable",
+    "insertWithShow",
+    "insert",
+    "insertNotShowable",
+    "found",
+    "lookup",
+    "filtered",
+    "filter",
+    "showCache",
+    "readCache",
+]

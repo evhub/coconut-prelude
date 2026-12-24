@@ -1,0 +1,213 @@
+"""
+Haxl.Core.Run: runs computations, by going on with whichever ones can, and
+fetching everything that they are waiting for when none can.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.io import IO, unIO
+from prelude.Control.Exception import BlockedIndefinitelyOnSTM
+from prelude.Control.Monad.STM import (
+    STM, atomically, readTVar, retry, writeTVar,
+)
+from prelude.Haxl.Core.Exception import CriticalError, LogicBug
+from prelude.Haxl.Core.Fetch import _addStats, performRequestStore
+from prelude.Haxl.Core.Flags import ReportFetchStats, testReportFlag
+from prelude.Haxl.Core.Monad import (
+    Blocked,
+    CompleteReq,
+    Done,
+    Env,
+    IVar,
+    IVarEmpty,
+    IVarFull,
+    JobList,
+    Ok,
+    Raised,
+    Result,
+    ResultVal,
+    Throw,
+    ThrowHaxl,
+    ThrowIO,
+    addJob,
+    appendJobList,
+    asHaxl,
+    modifyRef,
+    readRef,
+    runStep, writeRef, writesOf,
+)
+from prelude.base.types import Just
+from prelude.Haxl.Core.Profile import isProfiling, profileCont
+from prelude.Haxl.Core.RequestStore import getSummaryMapFromRCMap, isEmpty, noRequests
+from prelude.Haxl.Core.Stats import FetchWait, _now
+
+
+class ReadingCompletionsFailed(LogicBug):
+    """Nothing can finish the requests that are being waited for any more."""
+
+
+def runHaxl(e: Env[T.Any, T.Any], action: T.Any) -> IO[T.Any] =
+    """
+    runHaxl :: Monoid w => Env u w -> GenHaxl u w a -> IO a
+    -- runs a computation. An environment remembers everything that was
+    --  fetched, so a new one should be made for each thing that a program does,
+    --  such as answering a request
+    """
+    IO(() => _running(e, action)[0])
+
+
+def runHaxlWithWrites(e: Env[T.Any, T.Any], action: T.Any) -> IO[(T.Any; T.Any)] =
+    """
+    runHaxlWithWrites :: Monoid w => Env u w -> GenHaxl u w a -> IO (a, w)
+    -- also gives everything that was written (which is mempty if nothing was)
+    """
+    IO(() => _running(e, action))
+
+
+def _running(e: Env, action: T.Any) -> (T.Any; T.Any):
+    result: IVar[T.Any] = IVar()
+    _schedule(result, e, asHaxl(action), result, ())
+    writeRef(e.writeLogsRef, mempty)
+    unmemoized = readRef(e.writeLogsRefNoMemo)
+    writeRef(e.writeLogsRefNoMemo, mempty)
+    match result.contents:
+        case IVarFull(Ok(x, _) as ok):
+            return (x, writesOf(ok) `mappend` unmemoized)
+        case IVarFull(ThrowHaxl(exc, _)):
+            raise exc
+        case IVarFull(ThrowIO(exc)):
+            raise exc
+        case _:
+            raise CriticalError("runHaxl: missing result")
+
+
+# Each of these goes on until the result (goal) is known:
+
+
+def _schedule(
+    goal: IVar[T.Any],
+    e: Env,
+    action: T.Any,
+    ivar: IVar[T.Any],
+    jobs: JobList,
+) -> None:
+    """Runs a job, and then the others."""
+    step = profileCont(action, e) if isProfiling(e) else runStep(e, action)
+    match step:
+        case Blocked(waitingFor, cont):
+            addJob(e, cont, ivar, waitingFor)
+            return _reschedule(goal, e, jobs)
+        case _:
+            return _finish(goal, e, ivar, _resultOf(e, step), jobs)
+
+
+case def _resultOf:
+    type(e: Env, step: Result) -> ResultVal[T.Any]
+    case(e, Done(x)) = Ok(x, Just(readRef(e.writeLogsRef)))
+    case(e, Throw(exc)) = ThrowHaxl(exc, Just(readRef(e.writeLogsRef)))
+    case(_, Raised(exc)) = ThrowIO(exc)
+    case(_, _):
+        raise CriticalError("a computation didn't finish")
+
+
+def _finish(
+    goal: IVar[T.Any],
+    e: Env,
+    ivar: IVar[T.Any],
+    result: ResultVal[T.Any],
+    jobs: JobList,
+) -> None:
+    match ivar.contents:
+        case IVarEmpty(waiting):
+            ivar.fill(IVarFull(result))
+            if ivar is goal:
+                # (what's left could go on if the environment is used again)
+                modifyRef(e.runQueueRef, appendJobList$(jobs))
+                return None
+            return _reschedule(goal, e, appendJobList(waiting, jobs))
+        case _:
+            return _reschedule(goal, e, jobs)
+
+
+def _reschedule(goal: IVar[T.Any], e: Env, jobs: JobList) -> None:
+    if jobs:
+        job, rest = jobs
+        return _schedule(goal, job.env, job.action, job.result, rest)
+    queued = readRef(e.runQueueRef)
+    if queued:
+        writeRef(e.runQueueRef, ())
+        return _reschedule(goal, e, queued)
+    return _emptyRunQueue(goal, e)
+
+
+def _emptyRunQueue(goal: IVar[T.Any], e: Env) -> None:
+    """When there's nothing to go on with, looks for results, or else fetches some."""
+    jobs = _checkCompletions(e)
+    if jobs:
+        return _reschedule(goal, e, jobs)
+    requests = readRef(e.reqStoreRef)
+    if isEmpty(requests):
+        _waitCompletions(e)
+    else:
+        writeRef(e.reqStoreRef, noRequests)
+        performRequestStore(e, requests)
+        if not e.flags.caching:
+            e.dataCache.table.clear()  # NOQA (it's a mutable table)
+    return _emptyRunQueue(goal, e)
+
+
+def _checkCompletions(e: Env) -> JobList =
+    """Fills the IVars of what has been fetched, and gives the jobs that were waiting for them."""
+    reduce(
+        (jobs, waiting) => appendJobList(waiting, jobs),
+        reversed([_complete(c) for c in _unlinked(_atomically(_takeCompletions(e)))]),
+        (),
+    )
+
+
+def _unlinked(linked: T.Any) -> CompleteReq[] =
+    [*iterate((.[1]), linked) |> takewhile$(bool) |> map$(.[0])]
+
+
+def _takeCompletions(e: Env) -> STM[T.Any] = readTVar(e.completions).__bind__(
+    done => writeTVar(e.completions, ()).__fmap__(const(done))
+)
+
+
+def _complete(completed: CompleteReq) -> JobList:
+    match completed.ivar.contents:
+        case IVarEmpty(jobs):
+            completed.ivar.fill(IVarFull(completed.result))
+            return jobs
+        case _:
+            return ()
+
+
+def _waitCompletions(e: Env) -> None:
+    waiting = readTVar(e.completions).__bind__(
+        done => STM.__pure__(()) if done else retry
+    )
+    if not testReportFlag(ReportFetchStats(), e.flags.report):
+        _atomically(waiting)
+    elif not _atomically(readTVar(e.completions)):
+        requests = getSummaryMapFromRCMap(readRef(e.submittedReqsRef))
+        start = _now()
+        _atomically(waiting)
+        _addStats(e, FetchWait(requests, start, _now() - start))
+
+
+def _atomically[A](stm: STM[A]) -> A:
+    try:
+        return unIO(atomically(stm))
+    except BlockedIndefinitelyOnSTM as exc:
+        raise ReadingCompletionsFailed(
+            "a data source hasn't answered some of its requests, and now it can't"
+        ) from exc
+
+
+__all__ = [
+    "ReadingCompletionsFailed",
+    "runHaxl",
+    "runHaxlWithWrites",
+]

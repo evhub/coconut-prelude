@@ -1,0 +1,280 @@
+"""
+Clay.Transform (from the clay package): transforming elements.
+"""
+
+from prelude.Clay.Property import _call, noCommas, Number, Value
+from prelude.Clay.Size import _angle, _length, Angle, Length
+from prelude.Clay.Stylesheet import _prefixed, Css
+
+
+class Transformation(Value):
+    """
+    newtype Transformation = Transformation Value
+    -- it can be none too
+    """
+
+
+#: transform :: Transformation -> Css
+transform: Transformation -> Css = _prefixed$("transform")
+
+
+class TransformStyle(Value):
+    """
+    newtype TransformStyle = TransformStyle Value
+    -- it can be inherit, initial, unset too
+    """
+
+
+#: transformStyle :: TransformStyle -> Css
+transformStyle: TransformStyle -> Css = _prefixed$("transform-style")
+
+#: flat, preserve3d :: TransformStyle
+flat: TransformStyle = TransformStyle("flat")
+preserve3d: TransformStyle = TransformStyle("preserve-3d")
+
+
+class TransformBox(Value):
+    """
+    newtype TransformBox = TransformBox Value
+    -- it can be inherit, initial, unset too
+    """
+
+
+#: transformBox :: TransformBox -> Css
+transformBox: TransformBox -> Css = _prefixed$("transform-box")
+
+#: transformContentBox, transformBorderBox, fillBox, strokeBox, viewBox :: TransformBox
+transformContentBox: TransformBox = TransformBox("contentBox")
+transformBorderBox: TransformBox = TransformBox("borderBox")
+fillBox: TransformBox = TransformBox("fillBox")
+strokeBox: TransformBox = TransformBox("strokeBox")
+viewBox: TransformBox = TransformBox("viewBox")
+
+
+def scale(x: Number, y: Number) -> Transformation =
+    """
+    scale :: Number -> Number -> Transformation
+    """
+    Transformation(_call("scale", x, y).unValue)
+
+
+def scaleX(x: Number) -> Transformation =
+    """
+    scaleX :: Number -> Transformation
+    """
+    Transformation(_call("scaleX", x).unValue)
+
+
+def scaleY(y: Number) -> Transformation =
+    """
+    scaleY :: Number -> Transformation
+    """
+    Transformation(_call("scaleY", y).unValue)
+
+
+def scaleZ(z: Number) -> Transformation =
+    """
+    scaleZ :: Number -> Transformation
+    """
+    Transformation(_call("scaleZ", z).unValue)
+
+
+def scale3d(x: Number, y: Number, z: Number) -> Transformation =
+    """
+    scale3d :: Number -> Number -> Number -> Transformation
+    """
+    Transformation(_call("scale3d", x, y, z).unValue)
+
+
+def rotate(x: Angle | Number) -> Transformation =
+    """
+    rotate :: Angle a -> Transformation
+    """
+    Transformation(_call("rotate", _angle(x)).unValue)
+
+
+def rotateX(x: Angle | Number) -> Transformation =
+    """
+    rotateX :: Angle a -> Transformation
+    """
+    Transformation(_call("rotateX", _angle(x)).unValue)
+
+
+def rotateY(y: Angle | Number) -> Transformation =
+    """
+    rotateY :: Angle a -> Transformation
+    """
+    Transformation(_call("rotateY", _angle(y)).unValue)
+
+
+def rotateZ(z: Angle | Number) -> Transformation =
+    """
+    rotateZ :: Angle a -> Transformation
+    """
+    Transformation(_call("rotateZ", _angle(z)).unValue)
+
+
+def rotate3d(x: Number, y: Number, z: Number, a: Angle | Number) -> Transformation =
+    """
+    rotate3d :: Number -> Number -> Number -> Angle a -> Transformation
+    """
+    Transformation(_call("rotate3d", x, y, z, _angle(a)).unValue)
+
+
+def translate(x: Length, y: Length) -> Transformation =
+    """
+    translate :: Size a -> Size b -> Transformation
+    """
+    Transformation(_call("translate", _length(x), _length(y)).unValue)
+
+
+def translateX(x: Length) -> Transformation =
+    """
+    translateX :: Size LengthUnit -> Transformation
+    """
+    Transformation(_call("translateX", _length(x)).unValue)
+
+
+def translateY(y: Length) -> Transformation =
+    """
+    translateY :: Size LengthUnit -> Transformation
+    """
+    Transformation(_call("translateY", _length(y)).unValue)
+
+
+def translateZ(z: Length) -> Transformation =
+    """
+    translateZ :: Size LengthUnit -> Transformation
+    """
+    Transformation(_call("translateZ", _length(z)).unValue)
+
+
+def translate3d(x: Length, y: Length, z: Length) -> Transformation =
+    """
+    translate3d :: Size a -> Size b -> Size LengthUnit -> Transformation
+    """
+    Transformation(_call("translate3d", _length(x), _length(y), _length(z)).unValue)
+
+
+def skew(x: Angle | Number, y: Angle | Number) -> Transformation =
+    """
+    skew :: Angle a -> Angle a -> Transformation
+    """
+    Transformation(_call("skew", _angle(x), _angle(y)).unValue)
+
+
+def skewX(x: Angle | Number) -> Transformation =
+    """
+    skewX :: Angle a -> Transformation
+    """
+    Transformation(_call("skewX", _angle(x)).unValue)
+
+
+def skewY(y: Angle | Number) -> Transformation =
+    """
+    skewY :: Angle a -> Transformation
+    """
+    Transformation(_call("skewY", _angle(y)).unValue)
+
+
+def perspective(p: Number) -> Transformation =
+    """
+    perspective :: Number -> Transformation
+    """
+    Transformation(_call("perspective", p).unValue)
+
+
+def matrix(
+    u: Number,
+    v: Number,
+    w: Number,
+    x: Number,
+    y: Number,
+    z: Number,
+) -> Transformation =
+    """
+    matrix :: Number -> Number -> Number -> Number -> Number -> Number -> Transformation
+    """
+    Transformation(_call("matrix", u, v, w, x, y, z).unValue)
+
+
+def matrix3d(
+    w0: Number,
+    x0: Number,
+    y0: Number,
+    z0: Number,
+    w1: Number,
+    x1: Number,
+    y1: Number,
+    z1: Number,
+    w2: Number,
+    x2: Number,
+    y2: Number,
+    z2: Number,
+    w3: Number,
+    x3: Number,
+    y3: Number,
+    z3: Number,
+) -> Transformation =
+    """
+    matrix3d :: Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Number -> Transformation
+    """
+    Transformation(
+        _call(
+            "matrix3d", w0, x0, y0, z0, w1, x1, y1, z1, w2, x2, y2, z2, w3, x3, y3, z3
+        ).unValue
+    )
+
+
+def transforms(xs: Transformation[]) -> Css =
+    """
+    transforms :: [Transformation] -> Css
+    """
+    _prefixed("transform", noCommas(xs))
+
+
+def transformOrigin(sizes: Length[]) -> Css =
+    """
+    transformOrigin :: [Size a] -> Css
+    """
+    _prefixed("transform-origin", noCommas(map(_length, sizes)))
+
+
+__all__ = [
+    "transform",
+    "transformStyle",
+    "flat",
+    "preserve3d",
+    "transformBox",
+    "transformContentBox",
+    "transformBorderBox",
+    "fillBox",
+    "strokeBox",
+    "viewBox",
+    "Transformation",
+    "TransformStyle",
+    "TransformBox",
+    "scale",
+    "scaleX",
+    "scaleY",
+    "scaleZ",
+    "scale3d",
+    "rotate",
+    "rotateX",
+    "rotateY",
+    "rotateZ",
+    "rotate3d",
+    "translate",
+    "translateX",
+    "translateY",
+    "translateZ",
+    "translate3d",
+    "skew",
+    "skewX",
+    "skewY",
+    "perspective",
+    "matrix",
+    "matrix3d",
+    "transforms",
+    "transformOrigin",
+]

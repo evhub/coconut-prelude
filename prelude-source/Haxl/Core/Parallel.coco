@@ -1,0 +1,133 @@
+"""
+Haxl.Core.Parallel: computations that can be over before all of their parts are.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.Haxl.Core.Exception import CriticalError
+from prelude.Haxl.Core.Monad import (
+    Blocked,
+    Done,
+    Enter,
+    Env,
+    GenHaxl,
+    IVar,
+    Result,
+    addJob,
+    nullHaxl,
+)
+
+
+def biselect(xs: T.Any, ys: T.Any) -> GenHaxl =
+    """
+    biselect
+        :: GenHaxl u w (Either a b) -> GenHaxl u w (Either a c) -> GenHaxl u w (Either a (b, c))
+    -- runs two computations at the same time, until one of them is a Left, or
+    --  both are Right
+    """
+    _selecting(ident, ident, Left, Right, xs, ys)
+
+
+def _selecting(
+    first: T.Any -> Either[T.Any, T.Any],
+    second: T.Any -> Either[T.Any, T.Any],
+    left: T.Any -> T.Any,
+    right: T.Any -> T.Any,
+    xs: T.Any,
+    ys: T.Any,
+) -> GenHaxl:
+    """biselect, given what makes the results into Eithers, and what to make of its result."""
+
+    case def finish:
+        type(x: Either[T.Any, T.Any], y: Either[T.Any, T.Any]) -> Result
+        case(Left(a), _) = Done(left(a))
+        case(_, Left(a)) = Done(left(a))
+        case(Right(b), Right(c)) = Done(right((b, c)))
+
+    def go(xs: T.Any, ys: T.Any) -> GenHaxl = GenHaxl(e => Enter(e, xs, afterX$(e, ys)))
+
+    def afterX(e: Env, ys: T.Any, result: Result) -> T.Any:
+        match result:
+            case Done(x):
+                x_ = first(x)
+                return (
+                    finish(x_, x_) if x_ `isinstance` Left else Enter(e, ys, onlyY$(x_))
+                )
+            case Blocked(ivar, cont):
+                return Enter(e, ys, afterBoth$(e, ivar, cont))
+            case _:
+                return result
+
+    def onlyY(x: Either[T.Any, T.Any], result: Result) -> Result:
+        match result:
+            case Done(y):
+                return finish(x, second(y))
+            case Blocked(ivar, cont):
+                return Blocked(
+                    ivar, cont.__bind__(y => GenHaxl(_ => finish(x, second(y))))
+                )
+            case _:
+                return result
+
+    def afterBoth(e: Env, ivar: IVar[T.Any], cont: GenHaxl, result: Result) -> Result:
+        match result:
+            case Done(y):
+                y_ = second(y)
+                return finish(y_, y_) if y_ `isinstance` Left else Blocked(
+                    ivar, cont.__bind__(x => GenHaxl(_ => finish(first(x), y_)))
+                )
+            case Blocked(ivar2, cont2):
+                # (whichever is filled first makes it go on)
+                either: IVar[T.Any] = IVar()
+                addJob(e, nullHaxl, either, ivar)
+                addJob(e, nullHaxl, either, ivar2)
+                return Blocked(either, go(cont, cont2))
+            case _:
+                return result
+
+    return go(xs, ys)
+
+
+def pOr(xs: T.Any, ys: T.Any) -> GenHaxl[T.Any, T.Any, bool] =
+    """
+    pOr :: GenHaxl u w Bool -> GenHaxl u w Bool -> GenHaxl u w Bool
+    -- (||), where both are run at the same time, so either one can be what
+    --  makes it True (so if the other throws an exception, that may be thrown, or not)
+    """
+    _selecting(_leftIf$(True), _leftIf$(True), const(True), const(False), xs, ys)
+
+
+def pAnd(xs: T.Any, ys: T.Any) -> GenHaxl[T.Any, T.Any, bool] =
+    """
+    pAnd :: GenHaxl u w Bool -> GenHaxl u w Bool -> GenHaxl u w Bool
+    -- (&&), where both are run at the same time
+    """
+    _selecting(_leftIf$(False), _leftIf$(False), const(False), const(True), xs, ys)
+
+
+def _leftIf(stopping: bool, x: bool) -> Either[T.Any, T.Any] =
+    Left(()) if x == stopping else Right(())
+
+
+def unsafeChooseFirst(
+    xs: T.Any,
+    ys: T.Any,
+) -> GenHaxl[T.Any, T.Any, Either[T.Any, T.Any]] =
+    """
+    unsafeChooseFirst :: GenHaxl u w a -> GenHaxl u w b -> GenHaxl u w (Either a b)
+    -- whichever is done first, so it can be different every time
+    """
+    _selecting(Left .. Left, Left .. Right, ident, _neither, xs, ys)
+
+
+def _neither(_: T.Any) -> T.NoReturn:
+    raise CriticalError("unsafeChooseFirst: We should never have a 'Right ()'")
+
+
+__all__ = [
+    "biselect",
+    "pOr",
+    "pAnd",
+    "unsafeChooseFirst",
+]

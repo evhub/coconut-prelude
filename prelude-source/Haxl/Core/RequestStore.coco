@@ -1,0 +1,148 @@
+"""
+Haxl.Core.RequestStore: requests that are waiting to be fetched, together.
+"""
+
+import typing as T
+
+from prelude.Haxl.Core.DataSource import BlockedFetch, dataSourceName, sourceOf
+from prelude.Haxl.Core.Stats import CallId
+
+
+data BlockedFetches(source: type, fetches: T.Any, callIds: T.Any):
+    """
+    data BlockedFetches u
+        = forall r. DataSource u r => BlockedFetches [BlockedFetch r] [BlockedFetchInternal]
+    -- requests to the same data source, latest first, and the numbers that they have
+    """
+
+
+data RequestStore(stored: frozendict[type, BlockedFetches]):
+    """
+    newtype RequestStore u
+    -- the requests to each data source
+    """
+
+
+noRequests: RequestStore = RequestStore(frozendict())
+
+
+def isEmpty(store: RequestStore) -> bool =
+    """
+    isEmpty :: RequestStore u -> Bool
+    """
+    not store.stored
+
+
+def addRequest(
+    fetch: BlockedFetch[T.Any],
+    callId: CallId,
+    store: RequestStore,
+) -> RequestStore =
+    """
+    addRequest
+        :: DataSource u r
+        => BlockedFetch r -> BlockedFetchInternal -> RequestStore u -> RequestStore u
+    """
+    RequestStore(store.stored | {
+        source: BlockedFetches(source, (fetch, before.fetches), (callId, before.callIds))
+    }) where:
+        source = sourceOf(type(fetch.req))
+        before = store.stored.get(source, BlockedFetches(source, (), ()))
+
+
+def _unlinked(linked: T.Any) -> T.Any[] =
+    [*iterate((.[1]), linked) |> takewhile$(bool) |> map$(.[0])]
+
+
+def contents(store: RequestStore) -> BlockedFetches[] =
+    """
+    contents :: RequestStore u -> [BlockedFetches u]
+    """
+    [
+        BlockedFetches(source, _unlinked(fetches), _unlinked(callIds))
+        for source, fetches, callIds in store.stored.values()
+    ]
+
+
+def getSize(store: RequestStore) -> int =
+    """
+    getSize :: RequestStore u -> Int
+    -- how many data sources there are requests to
+    """
+    len(store.stored)
+
+
+#: how many requests of each type each data source is working on
+data ReqCountMap(counts: frozendict[str, frozendict[type, int]]):
+    """
+    newtype ReqCountMap = ReqCountMap (Map Text (Map TypeRep Int))
+    -- how many requests each data source is working on
+    """
+
+
+emptyReqCounts: ReqCountMap = ReqCountMap(frozendict())
+
+
+def addToCountMap(source: type, n: int, counts: ReqCountMap) -> ReqCountMap =
+    """
+    addToCountMap :: Proxy r -> Int -> ReqCountMap -> ReqCountMap
+    """
+    ReqCountMap(counts.counts | {
+        name: before | {source: before.get(source, 0) + n}
+    }) where:
+        name = dataSourceName(source)
+        before: frozendict[type, int] = counts.counts.get(name, frozendict())
+
+
+def subFromCountMap(source: type, n: int, counts: ReqCountMap) -> ReqCountMap =
+    """
+    subFromCountMap :: Proxy r -> Int -> ReqCountMap -> ReqCountMap
+    """
+    addToCountMap(source, -n, counts)
+
+
+def getMapFromRCMap(counts: ReqCountMap) -> frozendict[str, frozendict[type, int]] =
+    """
+    getMapFromRCMap :: ReqCountMap -> Map Text (Map TypeRep Int)
+    -- without what's finished
+    """
+    frozendict({
+        name: working for name, working in (
+            (name, frozendict({tp: n for tp, n in by_type.items() if n > 0}))
+            for name, by_type in counts.counts.items()
+        ) if working
+    })
+
+
+def filterRCMap(counts: ReqCountMap) -> ReqCountMap =
+    """
+    filterRCMap :: ReqCountMap -> ReqCountMap
+    """
+    ReqCountMap(getMapFromRCMap(counts))
+
+
+def getSummaryMapFromRCMap(counts: ReqCountMap) -> frozendict[str, int] =
+    """
+    getSummaryMapFromRCMap :: ReqCountMap -> HashMap Text Int
+    """
+    frozendict({
+        name: sum(by_type.values()) for name, by_type in getMapFromRCMap(counts).items()
+    })
+
+
+__all__ = [
+    "BlockedFetches",
+    "RequestStore",
+    "noRequests",
+    "isEmpty",
+    "addRequest",
+    "contents",
+    "getSize",
+    "ReqCountMap",
+    "emptyReqCounts",
+    "addToCountMap",
+    "subFromCountMap",
+    "getMapFromRCMap",
+    "filterRCMap",
+    "getSummaryMapFromRCMap",
+]

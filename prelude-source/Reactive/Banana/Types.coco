@@ -18,6 +18,7 @@ from prelude.base.io import IO, unIO
 from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
 from prelude.Control.Monad.Fix import mfix
+from prelude.Control.Monad.Newtype import MonadNewtype
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
 import prelude.base.num as _num
 
@@ -294,7 +295,7 @@ def _changes(step: Step, seen: Latch[T.Any][], changes: (Latch[T.Any]; T.Any)[])
 # Moments:
 
 
-data Moment[A](unMoment: ReaderT) from Monadic[A]:
+data Moment[A](unMoment: ReaderT[Step, IO, A]) from MonadNewtype[A]:
     """
     newtype Moment a
     -- something to do at some moment, when behaviors have values, and events
@@ -303,23 +304,9 @@ data Moment[A](unMoment: ReaderT) from Monadic[A]:
     """
 
     @staticmethod
-    def __pure__[B](x: B) -> Moment[B] = Moment(ReaderT.__pure__(x))
-
-    def __fmap__[B](self, func: A -> B) -> Moment[B] = Moment(
-        self.unMoment.__fmap__(func)
-    )
-
-    def __bind__[B](self, func: A -> Moment[B]) -> Moment[B] = Moment(
-        self.unMoment.__bind__(x => asMoment(func(x)).unMoment)
-    )
-
-    @staticmethod
     def __mfix__(func: (() -> T.Any) -> T.Any) -> Moment[T.Any] = atStep(
         step => unIO(mfix(again => runMoment(asMoment(func(again)), step)))
     )
-
-    @staticmethod
-    def __liftIO__(io: T.Any) -> Moment[T.Any] = Moment(ReaderT.__liftIO__(io))
 
     @staticmethod
     def __mempty__() -> Moment[T.Any] = Moment.__pure__(mempty)
@@ -327,8 +314,6 @@ data Moment[A](unMoment: ReaderT) from Monadic[A]:
     def __mappend__(self, other: Moment[T.Any]) -> Moment[T.Any] = liftA2(
         mappend, self, other
     )
-
-    def __repr__(self) -> str = "<Moment>"
 
 
 #: newtype MomentIO a -- a Moment, which can have effects here too

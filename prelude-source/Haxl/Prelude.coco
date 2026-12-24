@@ -1,0 +1,168 @@
+"""
+Haxl.Prelude: what to import, beside the Prelude, for writing computations.
+
+    from prelude import *
+    from prelude.Haxl.Prelude import *
+    from prelude.Haxl.Prelude import operator .==, operator .&&, operator .++
+
+The operators work on the results of computations, whose requests are made
+together: +, -, *, and / do as they are, and the others have a dot. .&& and .||
+only run their second computation if they need it (unlike pAnd and pOr, which
+run both at the same time).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, void
+from prelude.base.foldable import forM, mapM, sequence
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Catch import \catch, try_
+from prelude.Haxl.Core.Exception import (  # NOQA (re-exported)
+    EmptyList, FetchError, HaxlException, InvalidParameter, LogicError, NotFound,
+    TransientError, UnexpectedType,
+)
+from prelude.Haxl.Core.Fetch import dataFetch
+from prelude.Haxl.Core.DataSource import DataSource
+from prelude.Haxl.Core.Memo import memo, \memoize, memoize1, memoize2
+from prelude.Haxl.Core.Monad import GenHaxl, asHaxl, both, throw
+from prelude.Haxl.Core.Parallel import pAnd, pOr
+
+operator .>
+operator .<
+operator .>=
+operator .<=
+operator .==
+operator ./=
+operator .&&
+operator .||
+operator .++
+
+
+def xs .> ys = both((>), xs, ys)
+
+
+def xs .< ys = both((<), xs, ys)
+
+
+def xs .>= ys = both((>=), xs, ys)
+
+
+def xs .<= ys = both((<=), xs, ys)
+
+
+def xs .== ys = both((==), xs, ys)
+
+
+def xs ./= ys = both((!=), xs, ys)
+
+
+def xs .++ ys = both(_append, xs, ys)
+
+
+def xs .&& ys = ifThenElse(xs, ys, pure(False))
+
+
+def xs .|| ys = ifThenElse(xs, pure(True), ys)
+
+
+def _append(xs: T.Any, ys: T.Any) -> T.Any =
+    xs + ys if type(xs) is type(ys) else [*xs, *ys]
+
+
+case def ifThenElse:
+    """
+    ifThenElse :: IfThenElse a b => a -> b -> b -> b
+    -- if, where the condition is a bool or a computation of one
+    """
+    type(cond: T.Any, x: T.Any, y: T.Any) -> T.Any
+    case(cond `isinstance` bool, x, y) = x if cond else y
+    case(cond, x, y) = asHaxl(cond) `bind` (c => asHaxl(x if c else y))
+
+
+def pair(xs: T.Any, ys: T.Any) -> GenHaxl =
+    """
+    pair :: GenHaxl u w a -> GenHaxl u w b -> GenHaxl u w (a, b)
+    """
+    both((,), xs, ys)
+
+
+# These make the requests of every element together, where the Prelude's do one after another:
+
+
+def mapM_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    mapM_ :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f ()
+    """
+    void(mapM(func, xs))
+
+
+def forM_(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    forM_ :: (Traversable t, Applicative f) => t a -> (a -> f b) -> f ()
+    """
+    mapM_(func, xs)
+
+
+def sequence_(xs: T.Any) -> T.Any =
+    """
+    sequence_ :: (Traversable t, Applicative f) => t (f a) -> f ()
+    """
+    void(sequence(xs))
+
+
+def filterM[A](pred: A -> T.Any, xs: A[]) -> T.Any =
+    """
+    filterM :: Applicative f => (a -> f Bool) -> [a] -> f [a]
+    """
+    fmap(keep => [x for x, k in zip(xs, keep) if k], mapM(pred, list(xs)))
+
+
+def andThen(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    andThen :: Monad m => m a -> m b -> m b
+    -- the second computation only starts when the first is over
+    """
+    xs `bind` const(ys)
+
+
+def withDefault(default: T.Any, action: T.Any) -> GenHaxl =
+    """
+    withDefault :: a -> GenHaxl u w a -> GenHaxl u w a
+    -- catchAny, with a value instead of a computation
+    """
+    catchAny(action, pure(default))
+
+
+def catchAny(action: T.Any, handler: T.Any) -> GenHaxl =
+    """
+    catchAny :: GenHaxl u w a -> GenHaxl u w a -> GenHaxl u w a
+    -- runs the second computation if the first throws a LogicError or a
+    --  TransientError. (The others are mistakes, which should be noticed)
+    """
+    action `catch` (def (_: LogicError | TransientError) => handler)
+
+
+__all__ = [
+    "GenHaxl", "DataSource", "dataFetch", "memo", "memoize", "memoize1", "memoize2",
+    "pAnd", "pOr", "throw", "catch", "try_", "mapM", "forM", "sequence", "foldM",
+    "EmptyList", "FetchError", "HaxlException", "InvalidParameter", "LogicError",
+    "NotFound", "TransientError", "UnexpectedType",
+    (.>).__name__,
+    (.<).__name__,
+    (.>=).__name__,
+    (.<=).__name__,
+    (.==).__name__,
+    (./=).__name__,
+    (.&&).__name__,
+    (.||).__name__,
+    (.++).__name__,
+    "ifThenElse",
+    "pair",
+    "mapM_",
+    "forM_",
+    "sequence_",
+    "filterM",
+    "andThen",
+    "withDefault",
+    "catchAny",
+]

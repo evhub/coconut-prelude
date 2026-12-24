@@ -1,0 +1,242 @@
+"""
+Clay.Attributes (from the clay package): the attributes of HTML's elements, as refinements: input & (type_ `attrVal` "text").
+The names of builtins (and of clay's properties) are taken by some of them.
+"""
+
+from prelude.Clay.Selector import attr, Refinement
+
+#: accept, acceptCharset, accesskey, action, alt, async, autocomplete, autofocus,
+#:     autoplay, challenge, charset, checked, class_, cols, colspan, content,
+#:     contenteditable, contextmenu, controls, coords, crossorigin, datetime, default_,
+#:     defer, dir, dirname, disabled, download, draggable, dropzone, enctype, for,
+#:     formaction, formenctype, formmethod, formnovalidate, formtarget, headers, height,
+#:     hidden, high, href, hreflang, httpEquiv, icon, id, inert, inputmode, ismap,
+#:     itemid, itemprop, itemref, itemscope, itemtype, keytype, kind, lang, list, loop,
+#:     low, manifest, max, maxlength, media, mediagroup, method, min, multiple, muted,
+#:     name, novalidate, open, optimum, pattern, ping, placeholder, poster, preload,
+#:     radiogroup, readonly, rel, required, reversed, rows, rowspan, sandbox, scope,
+#:     scoped, seamless, selected, shape, size, sizes, spellcheck, src, srcdoc, srclang,
+#:     srcset, start, step, tabindex, target, translate, type_, typemustmatch, usemap,
+#:     value, width, wrap :: Refinement
+accept: Refinement = attr("accept")
+acceptCharset: Refinement = attr("accept-charset")
+accesskey: Refinement = attr("accesskey")
+action: Refinement = attr("action")
+alt: Refinement = attr("alt")
+async_: Refinement = attr("async")
+autocomplete: Refinement = attr("autocomplete")
+autofocus: Refinement = attr("autofocus")
+autoplay: Refinement = attr("autoplay")
+challenge: Refinement = attr("challenge")
+charset: Refinement = attr("charset")
+checked: Refinement = attr("checked")
+class_: Refinement = attr("class")
+cols: Refinement = attr("cols")
+colspan: Refinement = attr("colspan")
+content: Refinement = attr("content")
+contenteditable: Refinement = attr("contenteditable")
+contextmenu: Refinement = attr("contextmenu")
+controls: Refinement = attr("controls")
+coords: Refinement = attr("coords")
+crossorigin: Refinement = attr("crossorigin")
+datetime: Refinement = attr("datetime")
+default_: Refinement = attr("default")
+defer: Refinement = attr("defer")
+\dir: Refinement = attr("dir")
+dirname: Refinement = attr("dirname")
+disabled: Refinement = attr("disabled")
+download: Refinement = attr("download")
+draggable: Refinement = attr("draggable")
+dropzone: Refinement = attr("dropzone")
+enctype: Refinement = attr("enctype")
+for_: Refinement = attr("for")
+formaction: Refinement = attr("formaction")
+formenctype: Refinement = attr("formenctype")
+formmethod: Refinement = attr("formmethod")
+formnovalidate: Refinement = attr("formnovalidate")
+formtarget: Refinement = attr("formtarget")
+headers: Refinement = attr("headers")
+height: Refinement = attr("height")
+hidden: Refinement = attr("hidden")
+high: Refinement = attr("high")
+href: Refinement = attr("href")
+hreflang: Refinement = attr("hreflang")
+httpEquiv: Refinement = attr("http-equiv")
+icon: Refinement = attr("icon")
+\id: Refinement = attr("id")
+inert: Refinement = attr("inert")
+inputmode: Refinement = attr("inputmode")
+ismap: Refinement = attr("ismap")
+itemid: Refinement = attr("itemid")
+itemprop: Refinement = attr("itemprop")
+itemref: Refinement = attr("itemref")
+itemscope: Refinement = attr("itemscope")
+itemtype: Refinement = attr("itemtype")
+keytype: Refinement = attr("keytype")
+kind: Refinement = attr("kind")
+lang: Refinement = attr("lang")
+\list: Refinement = attr("list")
+loop: Refinement = attr("loop")
+low: Refinement = attr("low")
+manifest: Refinement = attr("manifest")
+\max: Refinement = attr("max")
+maxlength: Refinement = attr("maxlength")
+media: Refinement = attr("media")
+mediagroup: Refinement = attr("mediagroup")
+method: Refinement = attr("method")
+\min: Refinement = attr("min")
+multiple: Refinement = attr("multiple")
+muted: Refinement = attr("muted")
+name: Refinement = attr("name")
+novalidate: Refinement = attr("novalidate")
+\open: Refinement = attr("open")
+optimum: Refinement = attr("optimum")
+pattern: Refinement = attr("pattern")
+ping: Refinement = attr("ping")
+placeholder: Refinement = attr("placeholder")
+poster: Refinement = attr("poster")
+preload: Refinement = attr("preload")
+radiogroup: Refinement = attr("radiogroup")
+readonly: Refinement = attr("readonly")
+rel: Refinement = attr("rel")
+required: Refinement = attr("required")
+\reversed: Refinement = attr("reversed")
+rows: Refinement = attr("rows")
+rowspan: Refinement = attr("rowspan")
+sandbox: Refinement = attr("sandbox")
+scope: Refinement = attr("scope")
+scoped: Refinement = attr("scoped")
+seamless: Refinement = attr("seamless")
+selected: Refinement = attr("selected")
+shape: Refinement = attr("shape")
+size: Refinement = attr("size")
+sizes: Refinement = attr("sizes")
+spellcheck: Refinement = attr("spellcheck")
+src: Refinement = attr("src")
+srcdoc: Refinement = attr("srcdoc")
+srclang: Refinement = attr("srclang")
+srcset: Refinement = attr("srcset")
+start: Refinement = attr("start")
+step: Refinement = attr("step")
+tabindex: Refinement = attr("tabindex")
+target: Refinement = attr("target")
+translate: Refinement = attr("translate")
+type_: Refinement = attr("type")
+typemustmatch: Refinement = attr("typemustmatch")
+usemap: Refinement = attr("usemap")
+value: Refinement = attr("value")
+width: Refinement = attr("width")
+wrap: Refinement = attr("wrap")
+
+
+__all__ = [
+    "accept",
+    "acceptCharset",
+    "accesskey",
+    "action",
+    "alt",
+    "async_",
+    "autocomplete",
+    "autofocus",
+    "autoplay",
+    "challenge",
+    "charset",
+    "checked",
+    "class_",
+    "cols",
+    "colspan",
+    "content",
+    "contenteditable",
+    "contextmenu",
+    "controls",
+    "coords",
+    "crossorigin",
+    "datetime",
+    "default_",
+    "defer",
+    "dir",
+    "dirname",
+    "disabled",
+    "download",
+    "draggable",
+    "dropzone",
+    "enctype",
+    "for_",
+    "formaction",
+    "formenctype",
+    "formmethod",
+    "formnovalidate",
+    "formtarget",
+    "headers",
+    "height",
+    "hidden",
+    "high",
+    "href",
+    "hreflang",
+    "httpEquiv",
+    "icon",
+    "id",
+    "inert",
+    "inputmode",
+    "ismap",
+    "itemid",
+    "itemprop",
+    "itemref",
+    "itemscope",
+    "itemtype",
+    "keytype",
+    "kind",
+    "lang",
+    "list",
+    "loop",
+    "low",
+    "manifest",
+    "max",
+    "maxlength",
+    "media",
+    "mediagroup",
+    "method",
+    "min",
+    "multiple",
+    "muted",
+    "name",
+    "novalidate",
+    "open",
+    "optimum",
+    "pattern",
+    "ping",
+    "placeholder",
+    "poster",
+    "preload",
+    "radiogroup",
+    "readonly",
+    "rel",
+    "required",
+    "reversed",
+    "rows",
+    "rowspan",
+    "sandbox",
+    "scope",
+    "scoped",
+    "seamless",
+    "selected",
+    "shape",
+    "size",
+    "sizes",
+    "spellcheck",
+    "src",
+    "srcdoc",
+    "srclang",
+    "srcset",
+    "start",
+    "step",
+    "tabindex",
+    "target",
+    "translate",
+    "type_",
+    "typemustmatch",
+    "usemap",
+    "value",
+    "width",
+    "wrap",
+]

@@ -1,0 +1,160 @@
+"""
+Clay.Grid (from the clay package): grids.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.Clay.Property import noCommas, plain, value, Value
+from prelude.Clay.Size import _length, Length
+from prelude.Clay.Stylesheet import Css, key
+
+#: gridGap :: Size a -> Css
+gridGap: Length -> Css = key$("grid-gap") <.. _length
+
+
+def gridTemplateColumns(sizes: Length[]) -> Css =
+    """
+    gridTemplateColumns :: [Size a] -> Css
+    """
+    key("grid-template-columns", noCommas(map(_length, sizes)))
+
+
+union GridLine:
+    """
+    data GridLine
+    -- where in a grid something starts or ends. A number or a name can be given instead, or both:
+    --  ("area", 4) is the fourth line with that name
+    """
+    data Coordinate(line: int)
+    data GridLineCustomIdent(name: str, line: int? = None)
+    data Span(name: str? = None, lines: int? = None)
+
+    with:
+        def __value__(self) -> Value = match self:
+            case Coordinate(line) = Value(str(line))
+            case GridLineCustomIdent(name, line) = _spaced(_checked(name), line)
+            case Span(name, lines) =
+                _spaced("span", None if name is None else _checked(name), lines)
+
+
+#: anything that can say where in a grid something is
+type ToGridLine = GridLine | int | str | (str; int) | Value
+
+
+def _spaced(*parts: T.Any) -> Value = Value(
+    " ".join(str(x) for x in parts if x is not None)
+)
+
+
+def _checked(name: str) -> str:
+    """The name of a line, if CSS allows it."""
+    if name == "span" or _re.match("$|[0-9]|--|-[0-9]", name):
+        raise ValueError(f"a line of a grid can't have the name {name!r}")
+    return name
+
+
+case def toGridLine:
+    """
+    toGridLine :: ToGridLine a => a -> GridLine
+    """
+    type(x: ToGridLine) -> GridLine | Value
+    case(0 | Coordinate(0)):
+        raise ValueError("the lines of a grid are counted from 1 (or back from -1)")
+    case(Span(_, lines) if lines is not None and lines < 1):
+        raise ValueError("a span has to be 1 or more")
+    case(x `isinstance` (Coordinate, GridLineCustomIdent, Span, Value)) = x
+    case(x `isinstance` int) = Coordinate(x)
+    case(x `isinstance` str) = GridLineCustomIdent(x)
+    case(
+        (name `isinstance` str, line `isinstance` int),
+    ) = GridLineCustomIdent(name, line)
+
+
+case def span_:
+    """
+    span_ :: ToSpan a => a -> GridLine
+    -- how many lines something takes, or until which one it goes: span_(3), span_("area"), or
+    --  span_(("area", 2))
+    """
+    type(x: int | str | (str; int)) -> GridLine
+    case(x `isinstance` int) = Span(None, x)
+    case(x `isinstance` str) = Span(x, None)
+    case((name, lines)) = Span(name, lines)
+
+
+def _lines(name: str, most: int, lines: ToGridLine[]) -> Css:
+    if not 1 <= len(lines) <= most:
+        raise TypeError(f"{name} takes 1 to {most} lines, not {len(lines)}")
+    return key(name, " / ".join(plain(value(toGridLine(x)).unValue) for x in lines))
+
+
+def gridArea(*lines: ToGridLine) -> Css =
+    """
+    gridArea :: ToGridLines4 a => a -> Css
+    -- where the rows and columns start, and then where they end. Haskell's a // b // c is a, b, c here
+    """
+    _lines("grid-area", 4, lines)
+
+
+def gridColumn(*lines: ToGridLine) -> Css =
+    """
+    gridColumn :: ToGridLines2 a => a -> Css
+    -- where it starts, and maybe where it ends: gridColumn(span_(3), 6)
+    """
+    _lines("grid-column", 2, lines)
+
+
+def gridColumnStart(line: ToGridLine) -> Css =
+    """
+    gridColumnStart :: ToGridLine a => a -> Css
+    """
+    _lines("grid-column-start", 1, [line])
+
+
+def gridColumnEnd(line: ToGridLine) -> Css =
+    """
+    gridColumnEnd :: ToGridLine a => a -> Css
+    """
+    _lines("grid-column-end", 1, [line])
+
+
+def gridRow(*lines: ToGridLine) -> Css =
+    """
+    gridRow :: ToGridLines2 a => a -> Css
+    """
+    _lines("grid-row", 2, lines)
+
+
+def gridRowStart(line: ToGridLine) -> Css =
+    """
+    gridRowStart :: ToGridLine a => a -> Css
+    """
+    _lines("grid-row-start", 1, [line])
+
+
+def gridRowEnd(line: ToGridLine) -> Css =
+    """
+    gridRowEnd :: ToGridLine a => a -> Css
+    """
+    _lines("grid-row-end", 1, [line])
+
+
+__all__ = [
+    "gridGap",
+    "ToGridLine",
+    "gridTemplateColumns",
+    "GridLine",
+    "Coordinate",
+    "GridLineCustomIdent",
+    "Span",
+    "toGridLine",
+    "span_",
+    "gridArea",
+    "gridColumn",
+    "gridColumnStart",
+    "gridColumnEnd",
+    "gridRow",
+    "gridRowStart",
+    "gridRowEnd",
+]

@@ -1,0 +1,151 @@
+"""
+Clay.Property (from the clay package): the keys and values of CSS properties,
+which can be different for each browser.
+"""
+
+import typing as T
+from decimal import Decimal, ROUND_FLOOR
+from fractions import Fraction
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Left, Nothing, Right
+
+#: newtype Number = Number (Fixed E5)
+#: -- a number has up to 5 digits after the point
+type Number = float | Fraction | Decimal
+
+
+data Prefixed(unPrefixed: T.Tuple[(str; str), ...]):
+    """
+    data Prefixed = Prefixed { unPrefixed :: [(Text, Text)] } | Plain { unPlain :: Text }
+    -- text that's not the same after each browser's prefix. Text that is (Plain) is a str
+    """
+
+    def __mappend__(self, other: Prefix) -> Prefix = merge(self, other)
+
+
+type Prefix = str | Prefixed
+
+
+case def merge:
+    """
+    merge :: Prefixed -> Prefixed -> Prefixed
+    """
+    type(x: Prefix, y: Prefix) -> Prefix
+    case(x `isinstance` str, y `isinstance` str) = x + y
+    case(x `isinstance` str, Prefixed(ys)) = Prefixed(tuple((p, x + y) for p, y in ys))
+    case(Prefixed(xs), y `isinstance` str) = Prefixed(tuple((p, x + y) for p, x in xs))
+    case(Prefixed(xs), Prefixed(ys)) = Prefixed(tuple(
+        (p, x + after[p]) for p, x in sorted(xs) if p in after
+    )) where:
+        after = dict(ys)
+
+
+def plain(x: Prefix) -> str =
+    """
+    plain :: Prefixed -> Text
+    -- without any browser's prefix
+    """
+    x if x `isinstance` str else dict(x.unPrefixed).get("", "")
+
+
+def quote(s: str) -> str =
+    """
+    quote :: Text -> Text
+    """
+    '"' + s.replace('"', '\\"') + '"'
+
+
+data Value(unValue: Prefix = ""):
+    """
+    newtype Value = Value { unValue :: Prefixed }
+    -- what a property can be. Each kind of value is a class of its own, so that a type checker
+    --  knows which go with which property
+    """
+
+    @classmethod
+    def __mempty__(cls) -> T.Self = cls("")
+
+    def __mappend__(self, other: Value) -> T.Self = type(self)(
+        merge(self.unValue, other.unValue)
+    )
+
+
+data Literal(literal: str) from Wrapper:
+    """
+    newtype Literal = Literal Text
+    -- text that's in quotes
+    """
+
+    def __value__(self) -> Value = Value(quote(self.literal))
+
+
+def cssNumberText(n: Number) -> str =
+    """
+    cssNumberText :: Number -> Text
+    """
+    "0" if fixed == 0 else f"{fixed.normalize():f}" where:
+        exact = (
+            Decimal(n.numerator) / Decimal(n.denominator) if n `isinstance` Fraction
+            else Decimal(str(n))
+        )
+        fixed = exact.quantize(Decimal("0.00001"), ROUND_FLOOR)
+
+
+case def value:
+    """
+    value :: Val a => a -> Value
+    -- the __value__ method. Text is as it is, a list has commas in between, and a tuple has spaces
+    """
+    type(x: T.Any) -> Value
+    case(x `isinstance` Value) = x
+    case(x if x `defines` "__value__") = method(x, "__value__")()
+    case(x `isinstance` str) = Value(x)
+    case(x `isinstance` (int, float, Fraction, Decimal)) = Value(cssNumberText(x))
+    case(None | Nothing()) = Value("")
+    case(Just(x) | Left(x) | Right(x)) = value(x)
+    case(xs `isinstance` list) = _between(",", xs)
+    case(xs if type(xs) is tuple) = noCommas(xs)
+    case(x) = noInstance("Val", x)
+
+
+def _between(sep: str, xs: T.Any$[]) -> Value =
+    values = [value(x).unValue for x in xs]
+    Value(
+        reduce((a, b) => merge(merge(a, sep), b), values[1:], values[0])
+        if values
+        else ""
+    )
+
+
+def noCommas(xs: T.Any$[]) -> Value =
+    """
+    noCommas :: Val a => [a] -> Value
+    -- with spaces in between (Haskell's a ! b ! c too, which is (a, b, c) here)
+    """
+    _between(" ", xs)
+
+
+def _call(name: str, *args: T.Any) -> Value =
+    """
+    call :: Text -> [Value] -> Value
+    -- a function in CSS: _call("scale", 1, 2) is scale(1,2)
+    """
+    Value(merge(merge(name + "(", _between(",", args).unValue), ")"))
+
+
+__all__ = [
+    "Number",
+    "Prefixed",
+    "Prefix",
+    "merge",
+    "plain",
+    "quote",
+    "Value",
+    "Literal",
+    "cssNumberText",
+    "value",
+    "noCommas",
+]

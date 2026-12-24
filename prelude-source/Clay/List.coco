@@ -1,0 +1,116 @@
+"""
+Clay.List (from the clay package): how lists look.
+"""
+
+from prelude.Clay.Property import _call, Literal, Value
+from prelude.Clay.Stylesheet import Css, key
+
+
+class ListStyleType(Value):
+    """
+    newtype ListStyleType = ListStyleType Value
+    -- it can be initial, inherit, none too
+    """
+
+
+#: disc, armenian, circleListStyle, cjkIdeographic, decimal, decimalLeadingZero,
+#:     georgian, hebrew, hiragana, hiraganaIroha, katakana, katakanaIroha, lowerAlpha,
+#:     lowerGreek, lowerLatin, lowerRoman, square, upperAlpha, upperLatin, upperRoman ::
+#:     ListStyleType
+disc: ListStyleType = ListStyleType("disc")
+armenian: ListStyleType = ListStyleType("armenian")
+circleListStyle: ListStyleType = ListStyleType("circle")
+cjkIdeographic: ListStyleType = ListStyleType("cjk-ideographic")
+decimal: ListStyleType = ListStyleType("decimal")
+decimalLeadingZero: ListStyleType = ListStyleType("decimal-leading-zero")
+georgian: ListStyleType = ListStyleType("georgian")
+hebrew: ListStyleType = ListStyleType("hebrew")
+hiragana: ListStyleType = ListStyleType("hiragana")
+hiraganaIroha: ListStyleType = ListStyleType("hiragana-iroha")
+katakana: ListStyleType = ListStyleType("katakana")
+katakanaIroha: ListStyleType = ListStyleType("katakana-iroha")
+lowerAlpha: ListStyleType = ListStyleType("lower-alpha")
+lowerGreek: ListStyleType = ListStyleType("lower-greek")
+lowerLatin: ListStyleType = ListStyleType("lower-latin")
+lowerRoman: ListStyleType = ListStyleType("lower-roman")
+square: ListStyleType = ListStyleType("square")
+upperAlpha: ListStyleType = ListStyleType("upper-alpha")
+upperLatin: ListStyleType = ListStyleType("upper-latin")
+upperRoman: ListStyleType = ListStyleType("upper-roman")
+
+#: listStyleType :: ListStyleType -> Css
+listStyleType: ListStyleType -> Css = key$("list-style-type")
+
+
+class ListStylePosition(Value):
+    """
+    newtype ListStylePosition = ListStylePosition Value
+    -- it can be initial, inherit too
+    """
+
+
+#: inside, outside :: ListStylePosition
+inside: ListStylePosition = ListStylePosition("inside")
+outside: ListStylePosition = ListStylePosition("outside")
+
+#: listStylePosition :: ListStylePosition -> Css
+listStylePosition: ListStylePosition -> Css = key$("list-style-position")
+
+
+class ListStyleImage(Value):
+    """
+    newtype ListStyleImage = ListStyleImage Value
+    -- it can be initial, inherit, none too
+    """
+
+
+#: listStyleImage :: ListStyleImage -> Css
+listStyleImage: ListStyleImage -> Css = key$("list-style-image")
+
+
+def imageUrl(u: str) -> ListStyleImage =
+    """
+    imageUrl :: Text -> ListStyleImage
+    """
+    ListStyleImage(_call("url", Literal(u)).unValue)
+
+
+def listStyle(a: ListStyleType, b: ListStylePosition, c: ListStyleImage) -> Css =
+    """
+    listStyle :: ListStyleType -> ListStylePosition -> ListStyleImage -> Css
+    """
+    key("list-style", a, b, c)
+
+
+__all__ = [
+    "disc",
+    "armenian",
+    "circleListStyle",
+    "cjkIdeographic",
+    "decimal",
+    "decimalLeadingZero",
+    "georgian",
+    "hebrew",
+    "hiragana",
+    "hiraganaIroha",
+    "katakana",
+    "katakanaIroha",
+    "lowerAlpha",
+    "lowerGreek",
+    "lowerLatin",
+    "lowerRoman",
+    "square",
+    "upperAlpha",
+    "upperLatin",
+    "upperRoman",
+    "listStyleType",
+    "inside",
+    "outside",
+    "listStylePosition",
+    "listStyleImage",
+    "ListStyleType",
+    "ListStylePosition",
+    "ListStyleImage",
+    "imageUrl",
+    "listStyle",
+]

@@ -1,0 +1,549 @@
+"""
+Tests for Katip and Control.Monad.Newtype. The expected lines are from
+katip's own tests.
+"""
+
+import json
+import typing as T
+
+from prelude import *
+from prelude.base.do_notation import do
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Except import catchError, ExceptT, runExceptT, throwError
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.Catch import \catch
+from prelude.Control.Monad.Morph import hoist
+from prelude.Control.Monad.Newtype import MonadNewtype, TransNewtype
+from prelude.Control.Monad.Reader import ask, asks, local, ReaderT, runReaderT
+from prelude.Control.Monad.State import (
+    evalStateT, get, modify, runState, runStateT, State, StateT,
+)
+from prelude.Data.Aeson import fromJSON, parseJSON, Success, toJSON, Value
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Time import fromGregorian, UTCTime, timeOfDayToTime, TimeOfDay
+from prelude.Katip import *
+from prelude.Katip.Core import (
+    equivalentPayloadSelection,
+    locationToString,
+    ScribeSettings,
+    toObject,
+)
+from prelude.Katip.Format.Time import formatAsIso8601, formatAsLogTime
+from prelude.Katip.Monadic import askLoggerIO, NoLoggingT, runNoLoggingT
+from prelude.System.IO import hClose, openFile, WriteMode
+from prelude.tests.helpers import raised
+
+
+# Newtypes of monads:
+
+
+data App[A](unApp: ReaderT[str, IO, A]) from MonadNewtype[A]
+
+
+def runApp(m: T.Any, env: str) -> T.Any = unIO(runReaderT(App.resolve(m).unApp, env))
+
+
+@do
+async def greeting(name: str) -> App[str]:
+    hello = await ask
+    louder = await local((.+"!"), asks(len))
+    same = await liftIO(IO(() => name))
+    return pure(f"{hello} {same} {louder}")
+
+
+def test_newtype_reader() -> None:
+    # (the block starts with ask, but it's an App)
+    assert greeting("Ada") `isinstance` App
+    assert runApp(greeting("Ada"), "Hi") == "Hi Ada 3"
+    assert runApp(fmap(len, greeting("Ada")), "Hi") == 8
+    assert runApp(pure(3), "") == 3
+
+
+def test_newtype_exceptions() -> None:
+    failing: App[str] = App(liftIO(throwIO(ValueError("no"))))
+    handled = failing `catch` (def (e: ValueError) => asks(env => f"{env}: {e}"))
+    assert runApp(handled, "caught") == "caught: no"
+    assert raised(() => runApp(failing, "")) `isinstance` ValueError
+
+
+def test_newtype_unlift() -> None:
+    assert runApp(withRunInIO(run => fmap((.*2), run(App.over(asks(len))))), "abc") == 6
+
+
+def test_newtype_stack_safety() -> None:
+    def countdown(n: int) -> App[int] =
+        App.resolve(pure(0)) if n == 0 else App.over(ask) `bind` (_ => countdown(n - 1))
+
+    assert runApp(countdown(20000), "") == 0
+
+
+def test_newtype_wrong_monad() -> None:
+    wrong: T.Any = App(T.cast(T.Any, IO(() => 3)))
+    assert "expected an action of ReaderT" in str(raised(() => runApp(wrong, "")))
+
+
+data Eval[A](unEval: StateT[int, ExceptT[str, IO, T.Any], A]) from MonadNewtype[A]
+
+
+@do
+async def spend(n: int) -> Eval[int]:
+    await modify((.-n))
+    left = await get
+    if left < 0:
+        await throwError("out of fuel")
+    return pure(left)
+
+
+def _run_eval(m: T.Any, fuel: int) -> T.Any = unIO(
+    runExceptT(runStateT(Eval.resolve(m).unEval, fuel))
+)
+
+
+def test_newtype_of_a_stack() -> None:
+    assert _run_eval(spend(2) `seqM` spend(3), 10) == Right((5, 5))
+    assert _run_eval(spend(2) `seqM` spend(9), 10) == Left("out of fuel")
+    # (the state is inside, so it goes back to what it was)
+    assert _run_eval(spend(2) `seqM` catchError(spend(9), _ => pure(-1)), 10) == Right(
+        (-1, 8)
+    )
+
+
+data Search[A](found: T.List[A]) from MonadNewtype[A]
+
+
+def test_newtype_alternative() -> None:
+    both = Search([1, 2]) `bind` (x => Search([x, x * 10]))
+    assert both.found == [1, 10, 2, 20]
+    assert (Search([1]) `alt` Search([3])).found == [1, 3]
+    assert Search.resolve(empty).found == []
+
+
+data Counter[A](run: State[int, A]) from MonadNewtype[A]
+
+
+def test_newtype_pure_state() -> None:
+    @do
+    async def tick() -> Counter[int]:
+        n = await get
+        await modify((.+1))
+        return pure(n)
+
+    assert runState((tick() `seqM` tick()).run, 3) == (4, 5)
+
+
+data Supply[M, A](unSupply: StateT[int, M, A]) from TransNewtype[A]
+
+fresh: T.Any = Supply(StateT(n => pure((n, n + 1))))
+
+
+def test_newtype_transformer() -> None:
+    @do
+    async def names() -> Supply[T.Any, str]:
+        a = await fresh
+        b = await fresh
+        # (which are the ReaderT's)
+        prefix = await ask
+        prime = await local((.+"'"), ask)
+        c = await local((.+"'"), fresh)
+        return pure(f"{prefix}{a} {prime}{b} {c}")
+
+    supply = names()
+    assert unIO(runReaderT(runStateT(supply.unSupply, 7), "v")) == ("v7 v'8 9", 10)
+    hoisted: T.Any = hoist(m => runReaderT(m, "w"), supply)
+    assert unIO(evalStateT(hoisted.unSupply, 0)) == "w0 w'1 2"
+
+
+# Katip:
+
+
+data Dummy(note: str):
+    def __toJSON__(self) -> Value = toJSON({"note": {"deep": self.note}})
+
+    def __payloadKeys__(self, _: Verbosity) -> PayloadSelection = AllKeys()
+
+
+when_ = UTCTime(fromGregorian(2016, 6, 12), timeOfDayToTime(TimeOfDay(12, 34, 56)))
+
+
+def item(payload: T.Any = Dummy("some note"), **changes: T.Any) -> Item[T.Any] = Item(
+    Namespace(["app"]),
+    "production",
+    InfoS(),
+    "1337",
+    "example",
+    7331,
+    payload,
+    "message",
+    when_,
+    Namespace(["foo"]),
+)._replace(**changes)
+
+
+line = "[2016-06-12 12:34:56][foo][Info][example][PID 7331][ThreadId 1337]"
+
+
+def test_bracket_format() -> None:
+    shown = bracketFormat$(False, V3())
+    loc = Loc("path/Some/Module.hs", "main", "Some.Module", (30, 1), (31, 10))
+    everything = {
+        "text": "text", "num": 1, "float": 5.5, "zero": 0.0, "list": ["a", "b"],
+        "sub": {"note": {"deep": "some note"}}, "none": None, "yes": True,
+    }
+    cases: T.List[(Item[T.Any]; str)] = [
+        (item(), line + "[note.deep:some note] message"),
+        (
+            item(itemSeverity=EmergencyS()),
+            line.replace("Info", "Emergency") + "[note.deep:some note] message",
+        ),
+        (item((), itemNamespace=Namespace()), line.replace("foo", "") + " message"),
+        (
+            item((), itemNamespace=Namespace(["foo", "bar"])),
+            line.replace("foo", "foo.bar") + " message",
+        ),
+        (
+            item((), itemLoc=Just(loc)),
+            line + "[main:Some.Module path/Some/Module.hs:30:1] message",
+        ),
+        (
+            item(everything),
+            line + "[text:text][num:1][float:5.5][zero:0][list.0:a][list.1:b]"
+            + "[sub.note.deep:some note][none:null][yes:True] message",
+        ),
+    ]
+    assert [shown(x) for x, _ in cases] == [text for _, text in cases]
+
+
+def test_colors() -> None:
+    def severity(s: Severity) -> str = bracketFormat(
+        True, V0(), item((), itemSeverity=s)
+    ).split("][")[2]
+    assert severity(InfoS()) == "Info"
+    assert severity(WarningS()) == "\x1b[33mWarning\x1b[0m"
+    assert severity(AlertS()) == "\x1b[31mAlert\x1b[0m"
+
+
+def test_item_json() -> None:
+    shown = json.loads(jsonFormat(False, V3(), item()))
+    assert shown == {
+        "app": ["app"],
+        "env": "production",
+        "sev": "Info",
+        "thread": "1337",
+        "host": "example",
+        "pid": "7331", "data": {"note": {"deep": "some note"}}, "msg": "message",
+        "at": "2016-06-12T12:34:56Z", "ns": ["foo"], "loc": None,
+    }
+
+
+def test_item_json_round_trip() -> None:
+    loc = Loc("a.py", "main", "a", (3, 1), (3, 1))
+    items = [item({"x": 1}), item({}, itemLoc=Just(loc), itemSeverity=AlertS())]
+    assert [fromJSON(Item[T.Dict[str, int]], toJSON(x)) for x in items] == [
+        Success(x) for x in items
+    ]
+    assert parseJSON(Item[T.Any], toJSON({"pid": "x"})) == Left("Invalid ProcessID")
+
+
+def test_severities() -> None:
+    every = enumFromTo(DebugS(), EmergencyS())
+    assert [textToSeverity(renderSeverity(s)) for s in every] == [Just(s) for s in every]
+    assert textToSeverity("INFO") == Just(InfoS())
+    assert textToSeverity("info2") == nothing
+    assert [parseJSON(Severity, toJSON(s)) for s in every] == [Right(s) for s in every]
+    assert [parseJSON(Verbosity, toJSON(v)) for v in enumFromTo(V0(), V3())] == [
+        Right(v) for v in enumFromTo(V0(), V3())
+    ]
+    assert DebugS() < InfoS() < EmergencyS()
+
+
+def test_times() -> None:
+    assert formatAsLogTime(when_) == "2016-06-12 12:34:56"
+    assert formatAsIso8601(when_) == "2016-06-12T12:34:56Z"
+    exact = UTCTime(
+        when_.utctDay, when_.utctDayTime + timeOfDayToTime(TimeOfDay(0, 0, 0)) + 0.25
+    )
+    assert formatAsIso8601(exact) == "2016-06-12T12:34:56.25Z"
+
+
+def test_namespaces() -> None:
+    assert namespace("a") == Namespace(["a"]) == namespace(["a"])
+    assert Namespace(["a"]) `mappend` namespace(["b", "c"]) == Namespace(["a", "b", "c"])
+    assert read(show(Namespace(["a"])), Namespace) == Namespace(["a"])
+
+
+def test_payloads() -> None:
+    @T.final
+    class Quiet:
+        def __toJSON__(self) -> Value = toJSON({"id": 1, "body": "long"})
+
+        def __payloadKeys__(self, verb: Verbosity) -> PayloadSelection =
+            AllKeys() if verb >= V2() else SomeKeys(["id"])
+
+    assert [set(payloadObject(v, Quiet())) for v in enumFromTo(V0(), V2())] == [
+        {"id"}, {"id"}, {"id", "body"},
+    ]
+    both = sl("a", 1) `mappend` sl("b", [2])
+    assert payloadObject(V1(), both) == {"a": toJSON(1), "b": toJSON([2])}
+    assert payloadObject(V0(), both) == {}
+    assert payloadObject(V3(), ()) == {}
+    assert "LogItem" in str(raised(() => payloadObject(V3(), 5)))
+    assert toObject([1, 2]) == {}
+    selections = [SomeKeys(["a"]), SomeKeys(["b"]), AllKeys(), mempty]
+    assert mconcat(selections[:2]) `equivalentPayloadSelection` SomeKeys(["b", "a"])
+    assert mconcat(selections) == AllKeys()
+
+
+@do
+async def _recording(permit: T.Any = permitItem$(DebugS())) -> IO[(T.Any; Scribe)]:
+    seen = await newIORef([])
+    return pure((
+        seen,
+        Scribe(
+            x => modifyIORef(seen, (. + [x])),
+            modifyIORef(seen, (. + ["closed"])),
+            permit,
+        ),
+    ))
+
+
+def _logged(
+    m: T.Any,
+    context: T.Any = (),
+    permit: T.Any = permitItem$(DebugS()),
+) -> T.List[T.Any]:
+    """What a KatipContextT logs."""
+
+    @do
+    async def run() -> IO[T.List[T.Any]]:
+        seen, scribe = await _recording(permit)
+        env = await initLogEnv("app", "test")
+        env2 = await registerScribe("seen", scribe, defaultScribeSettings, env)
+        await runKatipContextT(env2, context, "main", m)
+        env3 = await closeScribes(env2)
+        # (which has nowhere to go)
+        await runKatipContextT(env3, (), "late", m)
+        return readIORef(seen)
+
+    *items, last = unIO(run())
+    assert last == "closed"
+    return items
+
+
+def test_context() -> None:
+    @do
+    async def main_() -> KatipContextT[IO, Unit]:
+        await logFM(InfoS(), "one")
+        await katipAddNamespace(
+            "db", katipAddContext(sl("table", "users"), logFM(DebugS(), "two"))
+        )
+        await katipNoLogging(logFM(ErrorS(), "none"))
+        await katipAddContext({"v": 4}, logLocM(WarningS(), "three"))
+        return logMsg("other", InfoS(), "four")
+
+    one, two, three, four = _logged(main_(), sl("v", 3))
+    assert [x.itemMessage for x in (one, two, three, four)] == [
+        "one", "two", "three", "four"
+    ]
+    assert [x.itemNamespace.unNamespace for x in (one, two, three, four)] == [
+        ("app", "main"), ("app", "main", "db"), ("app", "main"), ("app", "other"),
+    ]
+    assert [payloadObject(V3(), x.itemPayload) for x in (one, two, three, four)] == [
+        {"v": toJSON(3)},
+        {"v": toJSON(3), "table": toJSON("users")},
+        # (later context replaces what was there)
+        {"v": toJSON(4)},
+        {},
+    ]
+    assert payloadObject(V0(), two.itemPayload) == {}
+    assert one.itemApp == Namespace(["app"]) and one.itemEnv == "test"
+    assert one.itemLoc == nothing
+    where_ = locationToString(three.itemLoc.x)
+    assert "test_katip." in where_ and "main:" in where_
+
+
+def test_permit() -> None:
+    logs = logFM(DebugS(), "low") `seqM` logFM(ErrorS(), "high")
+    assert [x.itemMessage for x in _logged(logs, permit=permitItem$(InfoS()))] == [
+        "high"
+    ]
+    odd: PermitFunc = x => IO.__pure__(len(x.itemMessage) % 2 == 1)
+    assert (
+        [
+            x.itemMessage
+            for x in _logged(logs, permit=permitItem$(InfoS()) `permitAND` odd)
+        ]
+        == []
+    )
+    assert (
+        [
+            x.itemMessage
+            for x in _logged(logs, permit=permitItem$(InfoS()) `permitOR` odd)
+        ]
+        == ["low", "high"]
+    )
+
+
+def test_logging_exceptions() -> None:
+    failing = logExceptionM(
+        KatipContextT.over(liftIO(throwIO(ValueError("no")))), ErrorS()
+    )
+    found, = _logged(failing `catch` (def (_: ValueError) => pure(())))
+    assert found.itemSeverity == ErrorS()
+    assert found.itemMessage.startswith("An exception has occurred: ")
+
+
+def test_in_transformers() -> None:
+    @do
+    async def counting() -> StateT[int, KatipContextT[IO, T.Any], int]:
+        await modify((.+1))
+        await katipAddNamespace("inner", logFM(InfoS(), "counted") `seqM` modify((.*2)))
+        total = await get
+        return pure(total)
+
+    result, = _logged(evalStateT(counting(), 1) `bind` (n => logFM(InfoS(), str(n))))[1:]
+    assert result.itemMessage == "4"
+
+
+data Service[A](unService: KatipContextT[IO, A]) from MonadNewtype[A]
+
+
+def test_newtype_that_logs() -> None:
+    @do
+    async def work() -> Service[int]:
+        await logFM(InfoS(), "working")
+        await katipAddNamespace("more", logFM(InfoS(), "harder"))
+        return pure(3)
+
+    logged = _logged(work().unService)
+    assert [x.itemNamespace.unNamespace[1:] for x in logged] == [
+        ("main",), ("main", "more")
+    ]
+
+
+def test_katip_t() -> None:
+    @do
+    async def run() -> IO[T.Any]:
+        seen, scribe = await _recording()
+        env = await initLogEnv("app", "test")
+        env2 = await registerScribe("seen", scribe, defaultScribeSettings, env)
+        await runKatipT(
+            env2, logF(sl("k", 1), "here", NoticeS(), "msg") `seqM` logKatipItem(item())
+        )
+        # (which logs nothing, but keeps the scribe)
+        await runKatipT(unregisterScribe("seen", env2), logMsg("x", ErrorS(), "no"))
+        await runKatipT(clearScribes(env2), logMsg("x", ErrorS(), "no"))
+        env3 = await closeScribe("seen", env2)
+        assert not env3.logEnvScribes
+        return readIORef(seen)
+
+    first, second, last = unIO(run())
+    assert first.itemMessage == "msg" and second == item() and last == "closed"
+
+
+def test_ask_logger_io() -> None:
+    logs = askLoggerIO `bind` (log => liftIO(log(InfoS(), "from IO")))
+    found, = _logged(logs, sl("k", 1))
+    assert found.itemMessage == "from IO"
+    assert payloadObject(V1(), found.itemPayload) == {"k": toJSON(1)}
+
+
+def test_no_logging() -> None:
+    @do
+    async def run() -> NoLoggingT[IO, int]:
+        await logFM(ErrorS(), "nowhere")
+        await katipAddNamespace("x", logMsg("y", ErrorS(), "nowhere"))
+        return pure(3)
+
+    assert unIO(runNoLoggingT(run())) == 3
+
+
+def test_scribes_together() -> None:
+    @do
+    async def run() -> IO[T.Any]:
+        seen1, scribe1 = await _recording(permitItem$(ErrorS()))
+        seen2, scribe2 = await _recording()
+        env = await initLogEnv("app", "test")
+        both = scribe1 `mappend` scribe2
+        env2 = await registerScribe("both", both, ScribeSettings(100), env)
+        await runKatipT(env2, logMsg("", InfoS(), "a") `seqM` logMsg("", ErrorS(), "b"))
+        await closeScribes(env2)
+        return readIORef(seen1) `bind` (xs => fmap(ys => (xs, ys), readIORef(seen2)))
+
+    xs, ys = unIO(run())
+    assert [x.itemMessage for x in xs[:-1]] == ["b"]
+    assert [y.itemMessage for y in ys[:-1]] == ["a", "b"]
+
+
+def test_closing_scribes_that_fail() -> None:
+    @do
+    async def run() -> IO[T.Any]:
+        seen, scribe = await _recording()
+        env = await initLogEnv("app", "test")
+        closed = await newIORef([])
+        def failing(name: str) -> Scribe = Scribe(
+            _ => throwIO(OSError("full")),
+            modifyIORef(closed, (. + [name])) `seqM` throwIO(ValueError(name)),
+        )
+        env2 = await registerScribe("a", failing("a"), defaultScribeSettings, env)
+        env3 = await registerScribe("b", failing("b"), defaultScribeSettings, env2)
+        env4 = await registerScribe("c", scribe, defaultScribeSettings, env3)
+        await runKatipT(env4, logMsg("", InfoS(), "x"))
+        exc = await (closeScribes(env4) `catch` (def (e: ValueError) => pure(e)))
+        names = await readIORef(closed)
+        return readIORef(seen) |> fmap$(xs => (exc, sorted(names), xs[-1]))
+
+    exc, names, last = unIO(run())
+    assert names == ["a", "b"] and last == "closed"
+    assert exc `isinstance` ValueError
+
+
+def test_file_scribe(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "log.txt")
+
+    @do
+    async def run() -> IO[Unit]:
+        scribe = await mkFileScribe(path, permitItem$(DebugS()), V3())
+        env = await initLogEnv("katip-test", "test")
+        env2 = await registerScribe("file", scribe, defaultScribeSettings, env)
+        logging = logItem(Dummy("some note"), "test", nothing, InfoS(), "test message")
+        await runKatipT(env2, logging)
+        await closeScribes(env2)
+        # (since nothing reads what's logged after that)
+        return runKatipT(env2, logging)
+
+    unIO(run())
+    with open(path) as file:
+        text = file.read()
+    assert text.count("\n") == 1
+    assert "[katip-test.test][Info][" in text
+    assert text.endswith("[note.deep:some note] test message\n")
+
+
+def test_json_scribe(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "log.json")
+
+    @do
+    async def run() -> IO[Unit]:
+        handle = await openFile(path, WriteMode())
+        scribe = await mkHandleScribeWithFormatter(
+            jsonFormat, ColorIfTerminal(), handle, permitItem$(DebugS()), V1()
+        )
+        env = await initLogEnv("app", "test")
+        env2 = await registerScribe("json", scribe, defaultScribeSettings, env)
+        await runKatipContextT(
+            env2,
+            {"n": [1, 2]},
+            "ns",
+            logFM(InfoS(), "one") `seqM` logFM(ErrorS(), "two"),
+        )
+        await closeScribes(env2)
+        return hClose(handle)
+
+    unIO(run())
+    with open(path) as file:
+        lines = [json.loads(row) for row in file]
+    assert [(row["msg"], row["sev"], row["data"], row["ns"]) for row in lines] == [
+        ("one", "Info", {"n": [1, 2]}, ["app", "ns"]),
+        ("two", "Error", {"n": [1, 2]}, ["app", "ns"]),
+    ]

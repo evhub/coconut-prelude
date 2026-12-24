@@ -1,0 +1,249 @@
+"""
+Clay.Elements (from the clay package): the elements of HTML, as selectors.
+"""
+
+from prelude.Clay.Selector import element, Selector
+
+#: abbr, cite, command, data_, form, label, span, style, title :: Selector
+abbr: Selector = element("abbr")
+cite: Selector = element("cite")
+command: Selector = element("command")
+data_: Selector = element("data")
+form: Selector = element("form")
+label: Selector = element("label")
+span: Selector = element("span")
+style: Selector = element("style")
+title: Selector = element("title")
+
+#: a, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br,
+#:     button, canvas, caption, code, col, colgroup, datalist, dd, del, details, dfn,
+#:     dialog, div, dl, dt, em, embed, fieldset, figcaption, figure, footer, h1, h2, h3,
+#:     h4, h5, h6, head, header, hgroup, hr, html, i, iframe, img, input, ins, kbd,
+#:     keygen, legend, li, link, main_, map, mark, math, menu, meta, meter, nav,
+#:     noscript, object, ol, optgroup, option, output, p, param, pre, progress, q, rp,
+#:     rt, ruby, s, samp, script, section, select, small, source, strong, sub, summary,
+#:     sup, svg, table, tbody, td, template, textarea, tfoot, th, thead, time, tr,
+#:     track, u, ul, var, video, wbr :: Selector
+a: Selector = element("a")
+address: Selector = element("address")
+area: Selector = element("area")
+article: Selector = element("article")
+aside: Selector = element("aside")
+audio: Selector = element("audio")
+b: Selector = element("b")
+base: Selector = element("base")
+bdi: Selector = element("bdi")
+bdo: Selector = element("bdo")
+blockquote: Selector = element("blockquote")
+body: Selector = element("body")
+br: Selector = element("br")
+button: Selector = element("button")
+canvas: Selector = element("canvas")
+caption: Selector = element("caption")
+code: Selector = element("code")
+col: Selector = element("col")
+colgroup: Selector = element("colgroup")
+datalist: Selector = element("datalist")
+dd: Selector = element("dd")
+del_: Selector = element("del")
+details: Selector = element("details")
+dfn: Selector = element("dfn")
+dialog: Selector = element("dialog")
+div: Selector = element("div")
+dl: Selector = element("dl")
+dt: Selector = element("dt")
+em: Selector = element("em")
+embed: Selector = element("embed")
+fieldset: Selector = element("fieldset")
+figcaption: Selector = element("figcaption")
+figure: Selector = element("figure")
+footer: Selector = element("footer")
+h1: Selector = element("h1")
+h2: Selector = element("h2")
+h3: Selector = element("h3")
+h4: Selector = element("h4")
+h5: Selector = element("h5")
+h6: Selector = element("h6")
+head: Selector = element("head")
+header: Selector = element("header")
+hgroup: Selector = element("hgroup")
+hr: Selector = element("hr")
+html: Selector = element("html")
+i: Selector = element("i")
+iframe: Selector = element("iframe")
+img: Selector = element("img")
+\input: Selector = element("input")
+ins: Selector = element("ins")
+kbd: Selector = element("kbd")
+keygen: Selector = element("keygen")
+legend: Selector = element("legend")
+li: Selector = element("li")
+link: Selector = element("link")
+main_: Selector = element("main")
+\map: Selector = element("map")
+mark: Selector = element("mark")
+menu: Selector = element("menu")
+meta: Selector = element("meta")
+meter: Selector = element("meter")
+math: Selector = element("math")
+nav: Selector = element("nav")
+noscript: Selector = element("noscript")
+\object: Selector = element("object")
+ol: Selector = element("ol")
+optgroup: Selector = element("optgroup")
+option: Selector = element("option")
+output: Selector = element("output")
+p: Selector = element("p")
+param: Selector = element("param")
+pre: Selector = element("pre")
+progress: Selector = element("progress")
+q: Selector = element("q")
+rp: Selector = element("rp")
+rt: Selector = element("rt")
+ruby: Selector = element("ruby")
+s: Selector = element("s")
+samp: Selector = element("samp")
+script: Selector = element("script")
+section: Selector = element("section")
+select: Selector = element("select")
+small: Selector = element("small")
+source: Selector = element("source")
+strong: Selector = element("strong")
+sub: Selector = element("sub")
+summary: Selector = element("summary")
+sup: Selector = element("sup")
+svg: Selector = element("svg")
+table: Selector = element("table")
+tbody: Selector = element("tbody")
+td: Selector = element("td")
+template: Selector = element("template")
+textarea: Selector = element("textarea")
+tfoot: Selector = element("tfoot")
+th: Selector = element("th")
+thead: Selector = element("thead")
+time: Selector = element("time")
+tr: Selector = element("tr")
+track: Selector = element("track")
+u: Selector = element("u")
+ul: Selector = element("ul")
+var: Selector = element("var")
+video: Selector = element("video")
+wbr: Selector = element("wbr")
+
+
+__all__ = [
+    "abbr",
+    "cite",
+    "command",
+    "data_",
+    "form",
+    "label",
+    "span",
+    "style",
+    "title",
+    "a",
+    "address",
+    "area",
+    "article",
+    "aside",
+    "audio",
+    "b",
+    "base",
+    "bdi",
+    "bdo",
+    "blockquote",
+    "body",
+    "br",
+    "button",
+    "canvas",
+    "caption",
+    "code",
+    "col",
+    "colgroup",
+    "datalist",
+    "dd",
+    "del_",
+    "details",
+    "dfn",
+    "dialog",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "embed",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "head",
+    "header",
+    "hgroup",
+    "hr",
+    "html",
+    "i",
+    "iframe",
+    "img",
+    "input",
+    "ins",
+    "kbd",
+    "keygen",
+    "legend",
+    "li",
+    "link",
+    "main_",
+    "map",
+    "mark",
+    "menu",
+    "meta",
+    "meter",
+    "math",
+    "nav",
+    "noscript",
+    "object",
+    "ol",
+    "optgroup",
+    "option",
+    "output",
+    "p",
+    "param",
+    "pre",
+    "progress",
+    "q",
+    "rp",
+    "rt",
+    "ruby",
+    "s",
+    "samp",
+    "script",
+    "section",
+    "select",
+    "small",
+    "source",
+    "strong",
+    "sub",
+    "summary",
+    "sup",
+    "svg",
+    "table",
+    "tbody",
+    "td",
+    "template",
+    "textarea",
+    "tfoot",
+    "th",
+    "thead",
+    "time",
+    "tr",
+    "track",
+    "u",
+    "ul",
+    "var",
+    "video",
+    "wbr",
+]

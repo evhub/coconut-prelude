@@ -1,0 +1,998 @@
+"""
+Haxl.Core.Monad: the GenHaxl monad, and how a computation goes on when it has
+to wait for something.
+
+A computation is run until it's done, or until all that's left of it is
+waiting for IVars, where the results of requests will be put. The
+Applicative's operator is what makes that worthwhile: if the first of two
+computations is blocked, it goes on to run the second one anyway, so that the
+requests of both are made together. A computation that is waiting for an IVar
+is a job, which is kept in the IVar, and scheduled when it's filled (Haxl.Core.Run).
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    Monadic, Mempty, Polymorphic, Pure, asActionOf, liftA2, mappend, mempty, pure,
+)
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.trampoline import Bind
+from prelude.base.types import Unit, Either, Just, Left, Maybe, Right, nothing
+from prelude.Control.Monad.Catch import throwM
+from prelude.Control.Monad.STM import TVar, newTVarIO
+from prelude.Data.IORef import (
+    IORef, atomicModifyIORef_, modifyIORef_, newIORef, readIORef, writeIORef,
+)
+from prelude.Haxl.Core.DataCache import DataCache, filtered, newDataCache, showCache
+from prelude.Haxl.Core.DataSource import Computation, DataSource
+from prelude.Haxl.Core.Exception import (
+    HaxlException, MonadFail, asHaxlException,
+)
+from prelude.Haxl.Core.Flags import (
+    Flags, ReportExceptionLabelStack, defaultFlags, testReportFlag,
+)
+from prelude.Haxl.Core.RequestStore import (
+    ReqCountMap, RequestStore, emptyReqCounts, noRequests,
+)
+from prelude.Haxl.Core.StateStore import StateStore, stateEmpty
+from prelude.Haxl.Core.Stats import (
+    CallId, Profile, ProfileKey, ProfileLabel, Stats, emptyProfile, emptyStats,
+)
+
+
+# Results:
+
+
+union ResultVal[A]:
+    """
+    data ResultVal a w
+        = Ok a (Maybe w) | ThrowHaxl SomeException (Maybe w) | ThrowIO SomeException
+    -- what an IVar holds: a result, or an exception, which either a computation
+    --  threw, or something that it did in IO; and what was written on the way
+    """
+    data Ok(x: A, writes: Maybe[T.Any] = nothing)
+    data ThrowHaxl(exc: BaseException, writes: Maybe[T.Any] = nothing)
+    data ThrowIO(exc: BaseException)
+
+
+case def eitherToResult[A]:
+    """
+    eitherToResult :: Either SomeException a -> ResultVal a w
+    """
+    type(result: Either[BaseException, A]) -> ResultVal[A]
+    case(Right(x)) = Ok(x)
+    case(Left(exc)) = ThrowHaxl(exc)
+
+
+case def eitherToResultThrowIO[A]:
+    """
+    eitherToResultThrowIO :: Either SomeException a -> ResultVal a w
+    -- where only HaxlExceptions are ones that a computation can catch
+    """
+    type(result: Either[BaseException, A]) -> ResultVal[A]
+    case(Left(exc) if not exc `isinstance` HaxlException) = ThrowIO(exc)
+    case(result) = eitherToResult(result)
+
+
+data Job(env: Env, action: GenHaxl[T.Any, T.Any, T.Any], result: IVar[T.Any]):
+    """A computation that was waiting for something, and where its result should go."""
+
+
+#: jobs, as nested pairs: () or (job, jobs)
+type JobList = T.Tuple[T.Any, ...]
+
+
+def appendJobList(xs: JobList, ys: JobList) -> JobList =
+    """
+    appendJobList :: JobList u w -> JobList u w -> JobList u w
+    """
+    xs if not ys else reduce((rest, job) => (job, rest), reversed(jobsOf(xs)), ys)
+
+
+def jobsOf(jobs: JobList) -> Job[] =
+    """The jobs in a JobList, first to last."""
+    [*takewhile((. is not None), iterate(_tail, jobs) |> map$(_head))]
+
+
+def _head(jobs: JobList) -> T.Any = jobs[0] if jobs else None
+
+
+def _tail(jobs: JobList) -> JobList = jobs[1] if jobs else jobs
+
+
+union IVarContents[A]:
+    """
+    data IVarContents u w a = IVarFull (ResultVal a w) | IVarEmpty (JobList u w)
+    """
+    data IVarFull(result: ResultVal[A])
+    data IVarEmpty(jobs: JobList)
+
+
+class IVar[A]:
+    """
+    newtype IVar u w a = IVar {ivarRef :: IORef (IVarContents u w a)}
+    -- something that will have a value, and the jobs that are waiting for it
+    """
+    __slots__ = ("contents",)
+
+    contents: IVarContents[A]
+
+    def __init__(self, contents: IVarContents[A] = IVarEmpty(())) -> None:
+        self.contents = contents  # NOQA (an IVar is mutable)
+
+    def fill(self, contents: IVarContents[A]) -> Unit:
+        self.contents = contents  # NOQA (an IVar is mutable)
+        return ()
+
+    def __repr__(self) -> str = "<IVar>"
+
+
+case def _withJob:
+    type(contents: IVarContents[T.Any], job: Job) -> IVarContents[T.Any]
+    case(IVarEmpty(jobs), job) = IVarEmpty((job, jobs))
+    case(_, _):
+        raise ValueError("addJob: not empty")
+
+
+def addJob(e: Env, action: GenHaxl, result: IVar[T.Any], ivar: IVar[T.Any]) -> Unit =
+    """Makes a computation go on when ivar is full, and put what it results in into another one."""
+    ivar.fill(_withJob(ivar.contents, Job(e, action, result)))
+
+
+def putIVar(ivar: IVar[T.Any], result: ResultVal[T.Any], e: Env) -> Unit:
+    """
+    putIVar :: IVar u w a -> ResultVal a w -> Env u w -> IO ()
+    -- fills it, unless it's full already, and schedules what was waiting for it
+    """
+    match ivar.contents:
+        case IVarEmpty(jobs):
+            ivar.fill(IVarFull(result))
+            modifyRef(e.runQueueRef, appendJobList$(jobs))
+        case _:
+            pass
+    return ()
+
+
+data CompleteReq(result: ResultVal[T.Any], ivar: IVar[T.Any]):
+    """A request that has been fetched, and the IVar that's to have its result."""
+
+
+# Environments:
+
+
+data ProfileCurrent(profCurrentKey: ProfileKey, profLabelStack: ProfileLabel[]):
+    """
+    data ProfileCurrent
+    -- the labels that a computation is in, innermost first
+    """
+
+
+data DataCacheItem(ivar: IVar[T.Any], callId: CallId):
+    """
+    data DataCacheItem u w a = DataCacheItem (IVar u w a) CallId
+    """
+
+
+data DataCacheLookup(lookup: T.Any -> IO[Maybe[ResultVal[T.Any]]]):
+    """
+    newtype DataCacheLookup w
+    -- somewhere else to look for a request's result, before fetching it
+    """
+
+
+#: the cache of requests, and the one of memoized computations
+type Caches = (DataCache; DataCache)
+
+
+data Env[U, W](
+    dataCache: DataCache,
+    memoCache: DataCache,
+    memoKey: CallId,
+    flags: Flags,
+    userEnv: U,
+    statsRef: IORef[Stats],
+    statsBatchIdRef: IORef[int],
+    callIdRef: IORef[CallId],
+    profCurrent: ProfileCurrent,
+    profRef: IORef[Profile],
+    states: StateStore,
+    reqStoreRef: IORef[RequestStore],
+    runQueueRef: IORef[JobList],
+    submittedReqsRef: IORef[ReqCountMap],
+    completions: TVar[T.Any],
+    writeLogsRef: IORef[W],
+    writeLogsRefNoMemo: IORef[W],
+    dataCacheFetchFallback: Maybe[DataCacheLookup],
+):
+    """
+    data Env u w
+    -- what a computation runs in, where u is the type of what you choose to have
+    --  in it (userEnv), and w that of what it can write (tellWrite)
+    """
+
+    def with_(self, **changes: T.Any) -> Env[U, W] =
+        """The same environment, with some of its fields changed (env{flags = ...})."""
+        self._replace(**changes)  # type: ignore
+
+    def __repr__(self) -> str = f"<Env of {self.userEnv!r}>"
+
+
+def caches(e: Env[T.Any, T.Any]) -> Caches =
+    """
+    caches :: Env u w -> Caches u w
+    -- for initEnvWithData, for a new environment that remembers what this one does
+    """
+    (e.dataCache, e.memoCache)
+
+
+def _nextId(cache: DataCache) -> CallId =
+    max((entry.item.callId + 1 for entry in cache.table.values()), default=0)
+
+
+@do
+async def initEnvWithData[U](
+    states: StateStore,
+    userEnv: U,
+    cached: Caches,
+) -> IO[Env[U, T.Any]]:
+    """
+    initEnvWithData :: Monoid w => StateStore -> u -> Caches u w -> IO (Env u w)
+    """
+    dataCache, memoCache = cached
+    statsRef = await newIORef(emptyStats)
+    statsBatchIdRef = await newIORef(0)
+    callIdRef = await newIORef(max(_nextId(dataCache), _nextId(memoCache)))
+    profRef = await newIORef(emptyProfile)
+    reqStoreRef = await newIORef(noRequests)
+    runQueueRef: IORef[JobList] = await newIORef(())
+    submittedReqsRef = await newIORef(emptyReqCounts)
+    completions: TVar[T.Any] = await newTVarIO(())
+    writeLogsRef: IORef[T.Any] = await newIORef(mempty)
+    writeLogsRefNoMemo: IORef[T.Any] = await newIORef(mempty)
+    return pure(Env(
+        dataCache=dataCache,
+        memoCache=memoCache,
+        memoKey=-1,
+        flags=defaultFlags,
+        userEnv=userEnv,
+        statsRef=statsRef,
+        statsBatchIdRef=statsBatchIdRef,
+        callIdRef=callIdRef,
+        profCurrent=ProfileCurrent(0, ("MAIN",)),
+        profRef=profRef,
+        states=states,
+        reqStoreRef=reqStoreRef,
+        runQueueRef=runQueueRef,
+        submittedReqsRef=submittedReqsRef,
+        completions=completions,
+        writeLogsRef=writeLogsRef,
+        writeLogsRefNoMemo=writeLogsRefNoMemo,
+        dataCacheFetchFallback=nothing,
+    ))
+
+
+def initEnv[U](states: StateStore, userEnv: U) -> IO[Env[U, T.Any]] =
+    """
+    initEnv :: Monoid w => StateStore -> u -> IO (Env u w)
+    -- a new environment, given the states of the data sources, and whatever you
+    --  want to have in it
+    """
+    IO(() => unIO(initEnvWithData(states, userEnv, (newDataCache(), newDataCache()))))
+
+
+def emptyEnv[U](userEnv: U) -> IO[Env[U, T.Any]] =
+    """
+    emptyEnv :: Monoid w => u -> IO (Env u w)
+    -- an environment with no data sources
+    """
+    initEnv(stateEmpty, userEnv)
+
+
+def _isFull(item: DataCacheItem) -> bool = item.ivar.contents `isinstance` IVarFull
+
+
+@do
+async def sanitizeEnv[U, W](e: Env[U, W]) -> IO[Env[U, W]]:
+    """
+    sanitizeEnv :: Env u w -> IO (Env u w)
+    -- an environment that can still be used after an exception has stopped a
+    --  computation in the middle of fetching: what wasn't finished is forgotten
+    """
+    reqStoreRef = await newIORef(noRequests)
+    runQueueRef: IORef[JobList] = await newIORef(())
+    submittedReqsRef = await newIORef(emptyReqCounts)
+    completions: TVar[T.Any] = await newTVarIO(())
+    return pure(e.with_(
+        dataCache=filtered(_isFull, e.dataCache),
+        memoCache=filtered(_isFull, e.memoCache),
+        reqStoreRef=reqStoreRef,
+        runQueueRef=runQueueRef,
+        submittedReqsRef=submittedReqsRef,
+        completions=completions,
+    ))
+
+
+def readRef[A](ref: IORef[A]) -> A = unIO(readIORef(ref))
+
+
+def writeRef[A](ref: IORef[A], x: A) -> Unit = unIO(writeIORef(ref, x))
+
+
+def modifyRef[A](ref: IORef[A], func: A -> A) -> Unit = unIO(modifyIORef_(ref, func))
+
+
+def atomicModifyRef[A](ref: IORef[A], func: A -> A) -> Unit =
+    unIO(atomicModifyIORef_(ref, x => (func(x), ())))
+
+
+def nextId(ref: IORef[int]) -> int =
+    """The next of a sequence of numbers."""
+    unIO(atomicModifyIORef_(ref, x => (x + 1, x + 1)))
+
+
+def nextCallId(e: Env[T.Any, T.Any]) -> CallId = nextId(e.callIdRef)
+
+
+# The monad:
+
+
+union Result[A]:
+    """
+    data Result u w a = Done a | Throw SomeException | Blocked (IVar u w b) (Cont u w a)
+    -- how far a computation got: it's done, it has thrown an exception, or it can go
+    --  on with the rest of it once there's something in an IVar. Raised is an
+    --  exception of IO (or of a pure function), which only stops at runHaxl, and
+    --  Enter runs a computation in another environment, and gives what that
+    --  results in to a function
+    """
+    data Done(x: A)
+    data Throw(exc: BaseException)
+    data Raised(exc: BaseException)
+    data Blocked(ivar: IVar[T.Any], cont: GenHaxl[T.Any, T.Any, A])
+    data Enter(env: Env, action: T.Any, after: Result[T.Any] -> T.Any)
+
+
+data GenHaxl[U, W, A](unHaxl: T.Any) from Computation[A]:
+    """
+    newtype GenHaxl u w a = GenHaxl {unHaxl :: Env u w -> IO (Result u w a)}
+    -- a computation that fetches things, where u is the type of its userEnv, and w
+    --  that of what it writes. What it's made from here is either one of the
+    --  nodes below, or a function from an Env to a Result, or to another GenHaxl
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> GenHaxl = GenHaxl(Pure(x))
+
+    def __fmap__[B](self, func: A -> B) -> GenHaxl[U, W, B] = GenHaxl(_Map(func, self))
+
+    def __ap__(self, xs: T.Any) -> GenHaxl = GenHaxl(_Ap(self, asHaxl(xs)))
+
+    def __bind__[B](self, func: A -> GenHaxl[U, W, B]) -> GenHaxl[U, W, B] = GenHaxl(
+        Bind(self, func)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> GenHaxl = GenHaxl.__throwM__(MonadFail(msg))
+
+    @staticmethod
+    def __mempty__() -> GenHaxl = GenHaxl(Pure(mempty))
+
+    def __mappend__(self, other: T.Any) -> GenHaxl = both(mappend, self, other)
+
+    @staticmethod
+    def __throwM__(exc: BaseException) -> GenHaxl = GenHaxl(e => raising(e, exc))
+
+    def __catch__(self, handler: BaseException -> T.Any) -> GenHaxl = GenHaxl(
+        e => Enter(e, self, _handling$(handler))
+    )
+
+    def __repr__(self) -> str = "<GenHaxl>"
+
+
+data _Map(func: T.Any -> T.Any, action: GenHaxl):
+    """fmap(func, action)"""
+
+
+data _Ap(func: GenHaxl, action: GenHaxl):
+    """func `ap` action"""
+
+
+data _GetIVar(ivar: IVar[T.Any]):
+    """The computation that waits for an IVar."""
+
+
+nullHaxl: GenHaxl = GenHaxl(Pure(None))
+
+
+case def asHaxl:
+    """A computation, resolving placeholders such as pure(x), and fetching requests."""
+    type(m: T.Any) -> GenHaxl
+    case(m `isinstance` GenHaxl) = m
+    case(m `isinstance` DataSource) = m.__action__()
+    case(m) = m `asActionOf` nullHaxl
+
+
+def both(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> GenHaxl =
+    """
+    A function of the results of two computations, whose requests are made
+    together. (One of them can be a plain value: x + 1.)
+    """
+    liftA2(func, _operand(xs), _operand(ys))
+
+
+case def _operand:
+    type(x: T.Any) -> GenHaxl
+    case(x `isinstance` (Monadic, Polymorphic)) = asHaxl(x)
+    case(x) = GenHaxl(Pure(x))
+
+
+def getIVar(ivar: IVar[T.Any]) -> GenHaxl =
+    """
+    getIVar :: IVar u w a -> GenHaxl u w a
+    """
+    GenHaxl(_GetIVar(ivar))
+
+
+def _ivarResult(e: Env, ivar: IVar[T.Any]) -> Result:
+    match ivar.contents:
+        case IVarFull(result):
+            return done(e, result)
+        case IVarEmpty(_):
+            return Blocked(ivar, getIVar(ivar))
+
+
+case def done:
+    """
+    done :: Env u w -> ResultVal a w -> IO (Result u w a)
+    """
+    type(e: Env, result: ResultVal[T.Any]) -> Result
+    case(_, Ok(x, _)) = Done(x)
+    case(e, ThrowHaxl(exc, _)) = raising(e, exc)
+    case(_, ThrowIO(exc)) = Raised(exc)
+
+
+def getIVarWithWrites(ivar: IVar[T.Any]) -> GenHaxl =
+    """
+    getIVarWithWrites :: Monoid w => IVar u w a -> GenHaxl u w a
+    -- the result, writing everything that was written while computing it
+    """
+    GenHaxl(e => _ivarWithWrites(e, ivar))
+
+
+def _ivarWithWrites(e: Env, ivar: IVar[T.Any]) -> Result:
+    match ivar.contents:
+        case IVarFull(result):
+            logWrites(e, writesOf(result))
+            return done(e, result)
+        case IVarEmpty(_):
+            return Blocked(ivar, getIVarWithWrites(ivar))
+
+
+case def writesOf:
+    """What was written on the way to a result."""
+    type(result: ResultVal[T.Any]) -> T.Any
+    case(Ok(_, Just(writes))) = writes
+    case(ThrowHaxl(_, Just(writes))) = writes
+    case(_) = mempty
+
+
+def logWrites(e: Env, writes: T.Any) -> Unit =
+    () if writes `isinstance` Mempty else modifyRef(e.writeLogsRef, (. `mappend` writes))
+
+
+def raising(e: Env, exc: BaseException) -> Result =
+    """
+    raise :: Exception e => Env u w -> e -> IO (Result u w a)
+    """
+    Throw(
+        exc.withLabels([*reversed(e.profCurrent.profLabelStack)])
+        if exc `isinstance` HaxlException
+        and testReportFlag(ReportExceptionLabelStack(), e.flags.report)
+        else exc
+    )
+
+
+case def _handling:
+    type(handler: BaseException -> T.Any, result: Result) -> T.Any
+    case(handler, Throw(exc)) = handler(exc)
+    case(handler, Blocked(ivar, cont)) = Blocked(ivar, cont.__catch__(handler))
+    case(_, result) = result
+
+
+# Running a computation as far as it gets, with a stack of what to do with each
+#  result: a function to bind to, or one of these:
+
+
+data _Mapping(func: T.Any -> T.Any):
+    """fmap(func, _)"""
+
+
+data _Argument(action: GenHaxl):
+    """_ `ap` action"""
+
+
+data _BlockedFunction(ivar: IVar[T.Any], cont: GenHaxl):
+    """cont `ap` _, where cont is waiting for ivar"""
+
+
+data _Leave(env: Env, after: Result -> T.Any):
+    """The end of an Enter, and the environment that it was in."""
+
+
+def _asStep(m: T.Any) -> T.Any = (
+    m if m `isinstance` (Done, Throw, Raised, Blocked, Enter) else asHaxl(m)
+)
+
+
+def _calling(func: T.Any, x: T.Any) -> T.Any:
+    """What a computation goes on with, or the exception that finding out raised."""
+    try:
+        return _asStep(func(x))
+    except Exception as exc:
+        return Raised(exc)
+
+
+def _mapping(func: T.Any -> T.Any, x: T.Any) -> Result:
+    try:
+        return Done(func(x))
+    except Exception as exc:
+        return Raised(exc)
+
+
+def runStep(e: Env, m: T.Any) -> Result[T.Any] =
+    """
+    What a computation results in, as far as it can go now.
+    """
+    _run(e, _asStep(m), ())
+
+
+def _run(e: Env, m: T.Any, frames: _Frames) -> Result[T.Any]:
+    if m `isinstance` GenHaxl:
+        match m.unHaxl:
+            case Bind(first, cont):
+                return _run(e, first, (cont, frames))
+            case Pure(x):
+                return _run(e, Done(x), frames)
+            case _Map(func, action):
+                return _run(e, action, (_Mapping(func), frames))
+            case _Ap(function, argument):
+                return _run(e, function, (_Argument(argument), frames))
+            case _GetIVar(ivar):
+                return _run(e, _ivarResult(e, ivar), frames)
+            case step:
+                return _run(e, _calling(step, e), frames)
+    if m `isinstance` Enter:
+        return _run(m.env, asHaxl(m.action), (_Leave(e, m.after), frames))
+    if not frames:
+        return m
+    e_, m_, frames_ = _resume(e, m, frames[0], frames[1])
+    return _run(e_, m_, frames_)
+
+
+type _Frames = T.Tuple[T.Any, ...]
+
+
+def _resume(
+    e: Env, result: Result[T.Any], frame: T.Any, frames: _Frames
+) -> (Env; T.Any; _Frames):
+    """What a frame makes of a result."""
+    match frame:
+        case _Leave(outer, after):
+            return (outer, _calling(after, result), frames)
+        case _Mapping(func):
+            return (e, _mapped(func, result), frames)
+        case _Argument(argument):
+            return _applied(e, result, argument, frames)
+        case _BlockedFunction(ivar, cont):
+            return (e, _appliedLater(e, ivar, cont, result), frames)
+        case _:
+            return (e, _bound(frame, result), frames)
+
+
+case def _bound:
+    type(func: T.Any -> T.Any, result: Result) -> T.Any
+    case(func, Done(x)) = _calling(func, x)
+    case(func, Blocked(ivar, cont)) = Blocked(ivar, cont.__bind__(func))
+    case(_, result) = result
+
+
+case def _applied:
+    """What to do with an argument, given how far its function got."""
+    type(e: Env, result: Result, argument: GenHaxl, frames: _Frames) -> (Env; T.Any; _Frames)
+    case(e, Done(func), argument, frames) = (e, argument, (_Mapping(func), frames))
+    case(e, Blocked(ivar, cont), argument, frames) = (
+        e, argument, (_BlockedFunction(ivar, cont), frames)
+    )
+    case(e, result, _, frames) = (e, result, frames)
+
+
+case def _mapped:
+    type(func: T.Any -> T.Any, result: Result) -> Result
+    case(func, Done(x)) = _mapping(func, x)
+    case(func, Blocked(ivar, cont)) = Blocked(ivar, cont.__fmap__(func))
+    case(_, result) = result
+
+
+case def _appliedLater:
+    """What a function that's blocked makes of an argument."""
+    type(e: Env, ivar: IVar[T.Any], cont: GenHaxl, result: Result) -> Result
+    case(_, ivar, cont, Done(x)) = Blocked(ivar, cont.__fmap__(func => func(x)))
+    # (it might still throw an exception itself, which has to come first)
+    case(_, ivar, cont, Throw(exc)) = Blocked(ivar, cont.__bind__(const(throwM(exc))))
+    case(e, ivar, cont, Blocked(ivar2, cont2)) = _bothBlocked(
+        e, ivar, cont, ivar2, cont2
+    )
+    case(_, _, _, result) = result
+
+
+case def _bothBlocked:
+    """
+    blockedBlocked
+        :: Env u w
+        -> IVar u w c -> Cont u w (a -> b) -> IVar u w d -> Cont u w a
+        -> IO (Result u w b)
+    -- if the function only has to be waited for, that can happen after getting its
+    --  argument, but if there's more of it to run, then it's a job of its own,
+    --  since it might make more requests
+    """
+    type(
+        e: Env,
+        ivar1: IVar[T.Any],
+        func: GenHaxl,
+        ivar2: IVar[T.Any],
+        action: GenHaxl,
+    ) -> Result
+    case(_, _, GenHaxl(_GetIVar(_)) as func, ivar2, action) = Blocked(
+        ivar2, action.__bind__(x => func.__fmap__(f => f(x)))
+    )
+    case(_, _, GenHaxl(_Map(g, GenHaxl(_GetIVar(_)) as inner)), ivar2, action) = Blocked(
+        ivar2, action.__bind__(x => inner.__fmap__(f => g(f)(x)))
+    )
+    case(e, ivar1, func, ivar2, action):
+        ivar: IVar[T.Any] = IVar()
+        addJob(e, func, ivar, ivar1)
+        return Blocked(ivar2, action.__bind__(x => getIVar(ivar).__fmap__(f => f(x))))
+
+
+def env[A](func: Env[T.Any, T.Any] -> A) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    env :: (Env u w -> a) -> GenHaxl u w a
+    -- something from the environment: await env(.userEnv)
+    """
+    GenHaxl(e => Done(func(e)))
+
+
+def withEnv(newEnv: Env[T.Any, T.Any], action: T.Any) -> GenHaxl =
+    """
+    withEnv :: Env u w -> GenHaxl u w a -> GenHaxl u w a
+    -- runs a computation in a different environment
+    """
+    GenHaxl(_ => Enter(newEnv, action, _stillWithEnv$(newEnv)))
+
+
+case def _stillWithEnv:
+    type(newEnv: Env, result: Result) -> Result
+    case(newEnv, Blocked(ivar, cont)) = Blocked(ivar, withEnv(newEnv, cont))
+    case(_, result) = result
+
+
+# Writes:
+
+
+union WriteTree[W]:
+    """
+    data WriteTree w = NilWrites | SomeWrite w | MergeWrites (WriteTree w) (WriteTree w)
+    -- everything that was written, in order, as a tree so that adding to it is fast
+    """
+    data NilWrites()
+    data SomeWrite(write: W)
+    data MergeWrites(first: WriteTree[W], second: WriteTree[W])
+
+    with:
+        @staticmethod
+        def __mempty__() -> WriteTree = NilWrites()
+
+        case def __mappend__:
+            type(self, other: WriteTree[W]) -> WriteTree[W]
+            case(NilWrites(), other) = other
+            case(self, NilWrites()) = self
+            case(self, other) = MergeWrites(self, other)
+
+
+appendWTs = mappend
+
+
+def flattenWT[W](writes: WriteTree[W]) -> W[] =
+    """
+    flattenWT :: WriteTree w -> [w]
+    """
+    _flatten([writes], ()) |> list
+
+
+def _flatten(todo: T.Any, found: T.Any) -> T.Any$[]:
+    """The writes that are in some trees, going through them from the last one."""
+    if not todo:
+        return _unlinked(found)
+    *rest, tree = todo
+    match tree:
+        case MergeWrites(first, second):
+            return _flatten([*rest, first, second], found)
+        case SomeWrite(write):
+            return _flatten(rest, (write, found))
+        case _:
+            # (it's mempty if nothing was written at all)
+            return _flatten(rest, found)
+
+
+def _unlinked(linked: T.Any) -> T.Any$[] =
+    (
+        iterate((.[1]), linked)
+        |> takewhile$(bool)
+        |> map$(.[0])
+    )
+
+
+case def mapWriteTree[W]:
+    """
+    mapWriteTree :: (w -> w) -> WriteTree w -> WriteTree w
+    """
+    type(func: W -> W, writes: WriteTree[W]) -> WriteTree[W]
+    case(func, writes) = reduce(
+        mappend, (SomeWrite(func(w)) for w in flattenWT(writes)), NilWrites()
+    )
+
+
+def write(writes: T.Any) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    write :: Monoid w => w -> GenHaxl u w ()
+    """
+    GenHaxl(e => Done(logWrites(e, writes)))
+
+
+def writeNoMemo(writes: T.Any) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    writeNoMemo :: Monoid w => w -> GenHaxl u w ()
+    """
+    GenHaxl(e => Done(modifyRef(e.writeLogsRefNoMemo, (. `mappend` writes))))
+
+
+def tellWrite(x: T.Any) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    tellWrite :: w -> GenHaxl u (WriteTree w) ()
+    -- writes something, for runHaxlWithWrites. If it's in a memoized computation,
+    --  that's again every time that the computation's result is used
+    """
+    write(SomeWrite(x))
+
+
+def tellWriteNoMemo(x: T.Any) -> GenHaxl[T.Any, T.Any, Unit] =
+    """
+    tellWriteNoMemo :: w -> GenHaxl u (WriteTree w) ()
+    -- writes something only when it really happens, even if it's in a memoized computation
+    """
+    writeNoMemo(SomeWrite(x))
+
+
+def mapWrites(func: T.Any -> T.Any, action: T.Any) -> GenHaxl =
+    """
+    mapWrites :: Monoid w => (w -> w) -> GenHaxl u w a -> GenHaxl u w a
+    -- changes everything that a computation writes: mapWrites(mapWriteTree$(f), action)
+    """
+    GenHaxl(e => _mappingWrites(func, action, e, e.with_(
+        writeLogsRef=newRef(mempty), writeLogsRefNoMemo=newRef(mempty)
+    )))
+
+
+def newRef[A](x: A) -> IORef[A] = unIO(newIORef(x))
+
+
+def _mappingWrites(
+    func: T.Any -> T.Any,
+    action: T.Any,
+    outer: Env,
+    inner: Env,
+) -> Result =
+    Enter(inner, action, _mappedWrites$(func, outer, inner))
+
+
+case def _mappedWrites:
+    type(func: T.Any -> T.Any, outer: Env, inner: Env, result: Result) -> Result
+    case(func, outer, inner, Blocked(ivar, cont)) = Blocked(
+        ivar, GenHaxl(_ => _mappingWrites(func, cont, outer, inner))
+    )
+    case(func, outer, inner, result):
+        _moveWrites(func, inner.writeLogsRef, outer.writeLogsRef)
+        _moveWrites(func, inner.writeLogsRefNoMemo, outer.writeLogsRefNoMemo)
+        return result
+
+
+def _moveWrites(func: T.Any -> T.Any, old: IORef[T.Any], new: IORef[T.Any]) -> Unit =
+    () if writes `isinstance` Mempty else modifyRef(new, (. `mappend` func(writes))) where:
+        writes = readRef(old)
+
+
+# Exceptions:
+
+
+def throw(exc: BaseException) -> GenHaxl =
+    """
+    throw :: Exception e => e -> GenHaxl u w a
+    """
+    GenHaxl.__throwM__(exc)
+
+
+def unsafeLiftIO[A](io: IO[A]) -> GenHaxl[T.Any, T.Any, A] =
+    """
+    unsafeLiftIO :: IO a -> GenHaxl u w a
+    -- does something in IO, which had better not matter to the results: other
+    --  computations can happen before it or after it, or it may never happen
+    """
+    GenHaxl(_ => Done(unIO(io)))
+
+
+def unsafeToHaxlException(action: T.Any) -> GenHaxl =
+    """
+    unsafeToHaxlException :: GenHaxl u w a -> GenHaxl u w a
+    -- turns exceptions of IO into ones that can be caught
+    """
+    GenHaxl(e => Enter(e, action, _toThrow))
+
+
+case def _toThrow:
+    type(result: Result) -> Result
+    case(Raised(exc)) = Throw(exc)
+    case(Blocked(ivar, cont)) = Blocked(ivar, unsafeToHaxlException(cont))
+    case(result) = result
+
+
+def tryToHaxlException(action: T.Any) -> GenHaxl =
+    """
+    tryToHaxlException :: GenHaxl u w a -> GenHaxl u w (Either HaxlException a)
+    -- catches every exception, and even those of IO
+    """
+    unsafeToHaxlException(action).__fmap__(Right).__catch__(
+        exc => pure(Left(asHaxlException(exc)))
+    )
+
+
+# Dumping the cache:
+
+
+def _cachedResult(item: DataCacheItem) -> IO[Maybe[Either[BaseException, T.Any]]] =
+    IO(() => _resultNow(item.ivar.contents))
+
+
+case def _resultNow:
+    type(contents: IVarContents[T.Any]) -> Maybe[Either[BaseException, T.Any]]
+    case(IVarFull(Ok(x, _))) = Just(Right(x))
+    case(IVarFull(ThrowHaxl(exc, _))) = Just(Left(exc))
+    case(IVarFull(ThrowIO(exc))) = Just(Left(exc))
+    case(IVarEmpty(_)) = nothing
+
+
+def dumpCacheAsHaskellFn(
+    name: str,
+    type_: str,
+    cacheFn: str,
+) -> GenHaxl[T.Any, T.Any, str] =
+    """
+    dumpCacheAsHaskellFn :: String -> String -> String -> GenHaxl u w String
+    """
+    GenHaxl(e => Done("\n".join([
+        f"{name} :: {type_}",
+        f"{name} = do",
+        *["  " + line for line in _dumped(e, cacheFn) or ["return ()"]],
+        "",
+    ])))
+
+
+def _dumped(e: Env, cacheFn: str) -> str[] = [
+    f"{cacheFn} ({req}) ({_dumpedResult(result)})"
+    for _, entries in unIO(showCache(e.dataCache, _cachedResult))
+    for req, result in entries
+]
+
+
+case def _dumpedResult:
+    type(result: Either[BaseException, str]) -> str
+    case(Left(exc)) = f"except ({show(exc)})"
+    case(Right(x)) = f"Right ({x})"
+
+
+#: dumpCacheAsHaskell :: GenHaxl u w String
+#: -- a Haskell program that puts everything that was fetched into the cache
+dumpCacheAsHaskell: GenHaxl[T.Any, T.Any, str] = dumpCacheAsHaskellFn(
+    "loadCache", "GenHaxl u w ()", "cacheRequest"
+)
+
+
+#: the same as dumpCacheAsHaskell, but in Coconut: a function called loadCache,
+#:  for running a computation again just as it was, without its data sources
+dumpCacheAsCoconut: GenHaxl[T.Any, T.Any, str] = GenHaxl(e => Done("\n".join([
+    "@do",
+    "async def loadCache() -> GenHaxl:",
+    *[
+        f"    await cacheRequest({entry.req!r}, {result!r})"
+        for entry in e.dataCache.table.values()
+        for result in _resultNow(entry.item.ivar.contents)
+    ],
+    "    return pure(())",
+    "",
+])))
+
+
+__all__ = [
+    "initEnvWithData",
+    "sanitizeEnv",
+    "ResultVal",
+    "Ok",
+    "ThrowHaxl",
+    "ThrowIO",
+    "eitherToResult",
+    "eitherToResultThrowIO",
+    "Job",
+    "JobList",
+    "appendJobList",
+    "jobsOf",
+    "IVarContents",
+    "IVarFull",
+    "IVarEmpty",
+    "IVar",
+    "addJob",
+    "putIVar",
+    "CompleteReq",
+    "ProfileCurrent",
+    "DataCacheItem",
+    "DataCacheLookup",
+    "Caches",
+    "Env",
+    "caches",
+    "initEnv",
+    "emptyEnv",
+    "readRef",
+    "writeRef",
+    "modifyRef",
+    "atomicModifyRef",
+    "nextId",
+    "nextCallId",
+    "Result",
+    "Done",
+    "Throw",
+    "Raised",
+    "Blocked",
+    "Enter",
+    "GenHaxl",
+    "nullHaxl",
+    "asHaxl",
+    "both",
+    "getIVar",
+    "done",
+    "getIVarWithWrites",
+    "writesOf",
+    "logWrites",
+    "raising",
+    "runStep",
+    "env",
+    "withEnv",
+    "WriteTree",
+    "NilWrites",
+    "SomeWrite",
+    "MergeWrites",
+    "appendWTs",
+    "flattenWT",
+    "mapWriteTree",
+    "write",
+    "writeNoMemo",
+    "tellWrite",
+    "tellWriteNoMemo",
+    "mapWrites",
+    "newRef",
+    "throw",
+    "unsafeLiftIO",
+    "unsafeToHaxlException",
+    "tryToHaxlException",
+    "dumpCacheAsHaskellFn",
+    "dumpCacheAsHaskell",
+    "dumpCacheAsCoconut",
+]
