@@ -1,0 +1,100 @@
+"""
+Math.NumberTheory.Prefactored (from arithmoi): numbers that remember which factors they were
+multiplied from, so that a large product can still be factored.
+
+    x = fromValue(2 ** 89 - 1) * fromValue(2 ** 107 - 1)
+    factorise(x)                        # at once, where the product alone could take years
+    totient(x ** 2).prefValue
+"""
+
+import typing as T
+from math import prod as _prod
+
+from prelude.Math.NumberTheory.Euclidean.Coprimes import Coprimes, singleton
+from prelude.Math.NumberTheory.Primes.Types import factorise, isPrime, Prime
+from prelude.base.classes import \fmap, mappend
+from prelude.base.num import signum
+from prelude.base.types import Maybe, nothing
+
+
+data Prefactored[A](prefValue: A, prefFactors: Coprimes[A]):
+    """
+    data Prefactored a = Prefactored { prefValue :: a, prefFactors :: Coprimes a Word }
+    -- a number, and coprime factors of it. Multiplying keeps the factors; adding doesn't.
+    """
+    def _with(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any = fromValue(
+        func(
+            self.prefValue,
+            other.prefValue if other `isinstance` Prefactored else other,
+        )
+    )
+
+    def __add__(self, other: T.Any) -> T.Any = self._with((+), other)  # type: ignore[override]
+
+    __radd__ = __add__
+
+    def __sub__(self, other: T.Any) -> T.Any = self._with((-), other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = self._with(flip((-)), other)
+
+    def __mul__(self, other: T.Any) -> T.Any =  # type: ignore[override]
+        y: T.Any = other if other `isinstance` Prefactored else fromValue(other)
+        Prefactored(
+            self.prefValue * y.prefValue,
+            self.prefFactors `mappend` y.prefFactors,
+        )
+
+    __rmul__ = __mul__
+
+    def __pow__(self, n: int) -> T.Any = Prefactored(
+        self.prefValue**n,  # type: ignore
+        Coprimes([(x, k * n) for x, k in self.prefFactors.unCoprimes] if n else []),
+    )
+
+    def __neg__(self) -> T.Any = Prefactored(-self.prefValue, self.prefFactors)  # type: ignore
+
+    def __abs__(self) -> T.Any = Prefactored(abs(self.prefValue), self.prefFactors)  # type: ignore
+
+    def __signum__(self) -> T.Any = Prefactored(signum(self.prefValue), Coprimes([]))  # type: ignore
+
+    def __plus__(self, other: T.Any) -> T.Any = self + other
+
+    def __times__(self, other: T.Any) -> T.Any = self * other
+
+    def __negate__(self) -> T.Any = -self
+
+    def __fromNatural__(self, n: int) -> T.Any = fromValue(self.prefValue * 0 + n)  # type: ignore
+
+    def __factorise__(self) -> (Prime[T.Any]; int)[] = [
+        (Prime(fromValue(p.unPrime)), k * n)
+        for x, n in self.prefFactors.unCoprimes
+        for p, k in factorise(x)
+    ]
+
+    def __isPrime__(self) -> Maybe[Prime[T.Any]]:
+        match self.prefFactors.unCoprimes:
+            case [(x, 1)]:
+                return \fmap(p => Prime(fromValue(p.unPrime)), isPrime(x))
+            case _:
+                return nothing
+
+
+def fromValue[A](x: A) -> Prefactored[A] =
+    """
+    fromValue :: (Eq a, GcdDomain a) => a -> Prefactored a
+    """
+    Prefactored(x, singleton(x, 1))
+
+
+def fromFactors(factors: Coprimes[T.Any]) -> Prefactored[T.Any] =
+    """
+    fromFactors :: Semiring a => Coprimes a Word -> Prefactored a
+    """
+    Prefactored(_prod(x**k for x, k in factors.unCoprimes), factors)
+
+
+__all__ = [
+    "Prefactored",
+    "fromValue",
+    "fromFactors",
+]

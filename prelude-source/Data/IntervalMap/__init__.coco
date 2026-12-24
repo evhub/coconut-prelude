@@ -1,1 +1,5 @@
-"""Data.IntervalMap: maps from intervals (see Data.IntervalMap.FingerTree)."""
+"""
+Data.IntervalMap: maps from intervals, by two packages: data-interval's
+Data.IntervalMap.Lazy and Strict, where each point has at most one value, and
+fingertree's Data.IntervalMap.FingerTree, where intervals can overlap.
+"""

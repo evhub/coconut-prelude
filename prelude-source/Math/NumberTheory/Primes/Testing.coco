@@ -1,0 +1,99 @@
+"""
+Math.NumberTheory.Primes.Testing (from arithmoi): tests of whether an int is prime.
+"""
+
+from math import isqrt as _isqrt
+
+from prelude.base.types import error
+from prelude.Math.NumberTheory.Primes.Internal import (
+    is_lucas_pseudoprime,
+    is_prime,
+    is_proved_prime,
+    is_strong_pseudoprime,
+    primes_from,
+    SMALL_PRIMES,
+)
+
+
+def isPrime(n: int) -> bool =
+    """
+    isPrime :: Integer -> Bool
+    -- the Baillie-PSW test, after trying small factors: always right about ints with up to 64
+    --  bits, and no larger one is known that it's wrong about. (Unlike Primes' isPrime, this
+    --  gives a bool.)
+    """
+    is_prime(abs(n))
+
+
+def isCertifiedPrime(n: int) -> bool =
+    """
+    isCertifiedPrime :: Integer -> Bool
+    -- with a proof: Miller and Rabin's test with enough bases to be certain for up to 24 digits,
+    --  and Pocklington's theorem for more, for which much of n - 1 has to be factored
+    """
+    is_proved_prime(abs(n))
+
+
+def isFermatPP(n: int, b: int) -> bool =
+    """
+    isFermatPP :: Integer -> Integer -> Bool
+    -- whether b ** (n - 1) is 1 by the modulus n, as it is if n is a prime that doesn't divide b
+    """
+    pow(b, n - 1, n) == 1 % n
+
+
+case def isStrongFermatPP:
+    """
+    isStrongFermatPP :: Integer -> Integer -> Bool
+    -- isStrongFermatPP(n, b) is Miller and Rabin's test of n with the base b
+    """
+    type(n: int, b: int) -> bool
+    case(n, _ if n < 0) = error("isStrongFermatPP: negative argument")
+    case(n, _ if n < 3) = n == 2
+    case(n, _ if n % 2 == 0) = False
+    case(n, b) = is_strong_pseudoprime(n, b)
+
+
+def bailliePSW(n: int) -> bool =
+    """
+    bailliePSW :: Integer -> Bool
+    -- a strong Fermat test with the base 2, and then a strong Lucas test
+    """
+    isStrongFermatPP(n, 2) and (n == 2 or is_lucas_pseudoprime(n))
+
+
+case def millerRabinV:
+    """
+    millerRabinV :: Int -> Integer -> Bool
+    -- tries small factors, and then Miller and Rabin's test with the first k primes as bases
+    """
+    type(k: int, n: int) -> bool
+    case(k, n if n < 0) = millerRabinV(k, -n)
+    case(_, n if n <= SMALL_PRIMES[-1] ** 2) = is_prime(n)
+    case(k, n) = all(n % p for p in SMALL_PRIMES) and all(
+        isStrongFermatPP(n, p) for p in SMALL_PRIMES[:k]
+    )
+
+
+case def trialDivisionPrimeTo:
+    """
+    trialDivisionPrimeTo :: Integer -> Integer -> Bool
+    -- trialDivisionPrimeTo(bound, n) is whether no prime up to the bound divides n, other than n
+    """
+    type(bound: int, n: int) -> bool
+    case(bound, n if n < 0) = trialDivisionPrimeTo(bound, -n)
+    case(_, n if n < 2) = False
+    case(bound, n) = (
+        primes_from(2) |> takewhile$(. <= min(bound, _isqrt(n))) |> map$(n%.) |> all
+    )
+
+
+__all__ = [
+    "isPrime",
+    "isCertifiedPrime",
+    "isFermatPP",
+    "isStrongFermatPP",
+    "bailliePSW",
+    "millerRabinV",
+    "trialDivisionPrimeTo",
+]

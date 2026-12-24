@@ -13,6 +13,8 @@ from fractions import Fraction as _Fraction
 from numbers import Rational as _Rational
 from math import pi  # NOQA (re-exported)
 
+from prelude.base.instances import defines, method
+
 
 # Python's round, before we shadow it
 from prelude.util import or_builtin
@@ -123,7 +125,7 @@ case def signum[N <: Num]:
     """
     type(x: N) -> N
     case(x `isinstance` complex) = x / _abs(x) if x else x  # type: ignore
-    case(x `isinstance` FloatingNumber) = x.__signum__()  # type: ignore[attr-defined]
+    case(x if x `defines` "__signum__") = method(x, "__signum__")()
     case(x if isNaN(x)) = x
     case(x) = type(x)((x > 0) - (x < 0))
 

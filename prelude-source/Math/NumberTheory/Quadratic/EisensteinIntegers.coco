@@ -1,0 +1,140 @@
+"""
+Math.NumberTheory.Quadratic.EisensteinIntegers (from arithmoi): a + b*ω for ints a and b, where ω
+is a cube root of 1 (so ω**2 + ω + 1 == 0). They're the points of a triangular grid:
+
+    from prelude.Math.NumberTheory.Primes import factorise
+    from prelude.Math.NumberTheory.Quadratic.EisensteinIntegers import ω
+
+    ω**3                                # 1
+    factorise(7 + 0*ω)                  # [(Prime 3+2*ω,1),(Prime 3+ω,1)]
+
+An int can be used as one, beside another. Haskell's a :+ b is EisensteinInteger(a, b).
+"""
+
+import typing as T
+
+from prelude.Data.Euclidean import \gcd
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.Math.NumberTheory.Quadratic.Internal import primes_of, QuadraticInteger
+
+
+@deriving(Ord)
+data EisensteinInteger(a: int, b: int) from QuadraticInteger:
+    """
+    data EisensteinInteger = !Integer :+ !Integer
+    """
+    _symbol = "ω"
+    _ramified = 3
+
+    def __eq__(self, other: T.Any) -> bool = self._equals(other)
+
+    def __hash__(self) -> int = self._hash()
+
+    def _times(self, other: EisensteinInteger) -> EisensteinInteger =
+        a, b = self
+        c, d = other
+        EisensteinInteger(a * c - b * d, b * (c - d) + a * d)
+
+    def conjugate(self) -> EisensteinInteger = EisensteinInteger(
+        self.a - self.b, -self.b
+    )
+
+    def norm(self) -> int = self.a**2 - self.a * self.b + self.b**2
+
+    def _absSignum(self) -> (EisensteinInteger; EisensteinInteger):
+        a, b = self
+        if a == 0 and b == 0:
+            return self, self
+        if a > b >= 0:
+            return self, EisensteinInteger(1, 0)
+        if b >= a > 0:
+            return EisensteinInteger(b, b - a), EisensteinInteger(1, 1)
+        if b > 0 >= a:
+            return EisensteinInteger(b - a, -a), EisensteinInteger(0, 1)
+        if a < b <= 0:
+            return -self, EisensteinInteger(-1, 0)
+        if b <= a < 0:
+            return EisensteinInteger(-b, a - b), EisensteinInteger(-1, -1)
+        return EisensteinInteger(a - b, a), EisensteinInteger(0, -1)
+
+    def _root(self) -> EisensteinInteger = EisensteinInteger(2, 1)
+
+    def _stays_prime(self, p: int) -> bool = p % 3 == 2
+
+    def _above(self, p: int) -> EisensteinInteger[] = (
+        first, EisensteinInteger(first.a, first.a - first.b)
+    ) where:
+        first = findPrime(Prime(p)).unPrime
+
+
+#: ω :: EisensteinInteger
+#: the cube root of 1 with a positive imaginary part
+ω: EisensteinInteger = EisensteinInteger(0, 1)
+
+#: ids :: [EisensteinInteger]
+#: the units: the powers of 1 + ω, the sixth root of 1
+ids: EisensteinInteger[] = [(1 + ω) ** k for k in range(6)]
+
+
+def associates(x: EisensteinInteger) -> EisensteinInteger[] =
+    """
+    associates :: EisensteinInteger -> [EisensteinInteger]
+    -- x times each of the units
+    """
+    [x * unit for unit in ids]
+
+
+def conjugate(x: EisensteinInteger) -> EisensteinInteger =
+    """
+    conjugate :: EisensteinInteger -> EisensteinInteger
+    """
+    x.conjugate()
+
+
+def norm(x: EisensteinInteger) -> int =
+    """
+    norm :: EisensteinInteger -> Integer
+    -- the square of its distance from zero
+    """
+    x.norm()
+
+
+def findPrime(p: Prime[int]) -> Prime[EisensteinInteger]:
+    """
+    findPrime :: Prime Integer -> U.Prime EisensteinInteger
+    -- a prime whose norm is p, which has to be one more than a multiple of 6
+    """
+    from prelude.Math.NumberTheory.Moduli.Sqrt import sqrtsModPrime
+
+    q, r = divmod(p.unPrime, 6)
+    match list(sqrtsModPrime(9 * q * q - 1, p)) if r == 1 else []:
+        case []:
+            return error("findPrime: argument must be prime p = 6k + 1")
+        case roots:
+            z = roots[0]
+            return Prime(
+                abs(
+                    \gcd(
+                        EisensteinInteger(p.unPrime, 0), EisensteinInteger(z - 3 * q, 1)
+                    )
+                )
+            )
+
+
+#: primes :: Infinite (Prime EisensteinInteger)
+#: all of them up to units, by their norms
+primes: Prime[EisensteinInteger]$[] = primes_of(ω)
+
+
+__all__ = [
+    "EisensteinInteger",
+    "ω",
+    "ids",
+    "primes",
+    "associates",
+    "conjugate",
+    "norm",
+    "findPrime",
+]

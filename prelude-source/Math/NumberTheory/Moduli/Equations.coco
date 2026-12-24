@@ -1,0 +1,90 @@
+"""
+Math.NumberTheory.Moduli.Equations (from arithmoi): linear and quadratic equations by a modulus.
+
+    solveLinear(Mod(6, 10), Mod(4, 10))         # 6x + 4 == 0: 1 and 6
+"""
+
+from math import gcd as _gcd
+
+from prelude.Data.Mod import Mod
+from prelude.Math.NumberTheory.Moduli.Singleton import SFactors
+from prelude.Math.NumberTheory.Moduli.Sqrt import sqrtsModPrime
+from prelude.Math.NumberTheory.Moduli.Chinese import chinese
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.base.types import error, Just
+
+
+def solveLinear(a: Mod, b: Mod) -> Mod[] =
+    """
+    solveLinear :: KnownNat m => Mod m -> Mod m -> [Mod m]
+    -- every x with a*x + b == 0
+    """
+    [Mod(x, a.modulus) for x in solve_linear(a.modulus, a.unMod, b.unMod)]
+
+
+def solve_linear(m: int, a: int, b: int) -> int[]:
+    common = _gcd(m, a, b)
+    rest = m // common
+    if _gcd(a // common, rest) != 1:
+        return []
+    x = -(b // common) * pow(a // common, -1, rest) % rest
+    return range(x, m, rest)
+
+
+def solveQuadratic(factors: SFactors, a: Mod, b: Mod, c: Mod) -> Mod[]:
+    """
+    solveQuadratic :: SFactors Integer m -> Mod m -> Mod m -> Mod m -> [Mod m]
+    -- every x with a*x**2 + b*x + c == 0, for the factors of the modulus
+    """
+    def both(
+        xs: (int[]; int), ys: (int[]; int)
+    ) -> (int[]; int) = (
+        [together((x, xs[1]), (y, ys[1])) for x in xs[0] for y in ys[0]],
+        xs[1] * ys[1],
+    )
+
+    def together(x: (int; int), y: (int; int)) -> int:
+        match chinese(x, y):
+            case Just((r, _)):
+                return r
+            case _:
+                error("solveQuadratic: the factors aren't distinct")
+
+    solutions = [
+        (_solve_prime_power(a.unMod, b.unMod, c.unMod, p, k), p.unPrime**k)
+        for p, k in factors.unSFactors
+    ]
+    return [Mod(x, a.modulus) for x in reduce(both, solutions, ([0], 1))[0]]
+
+
+def _solve_prime_power(a: int, b: int, c: int, prime: Prime[int], k: int) -> int[]:
+    """By the modulus prime ** k, from the solutions for one less, by Hensel's lemma."""
+    if k == 1:
+        return _solve_prime(a, b, c, prime)
+    p = prime.unPrime
+    m = p**k
+
+    def lift_root(r: int) -> int[]:
+        value = (a * r * r + b * r + c) % m
+        slope = 2 * a * r + b
+        if slope % p:
+            return [(r - value * pow(slope, -1, m)) % m]
+        return [] if value else [r + m // p * i for i in range(p)]
+
+    return [x for r in _solve_prime_power(a, b, c, prime, k - 1) for x in lift_root(r)]
+
+
+case def _solve_prime:
+    type(a: int, b: int, c: int, prime: Prime[int]) -> int[]
+    case(a, b, c, Prime(2)) = [x for x in (0, 1) if (a * x + b * x + c) % 2 == 0]
+    case(a, b, c, Prime(p) if a % p == 0) = solve_linear(p, b % p, c % p)
+    case(a, b, c, prime):
+        p = prime.unPrime
+        half = pow(2 * a, -1, p)
+        return [(r - b) * half % p for r in sqrtsModPrime(b * b - 4 * a * c, prime)]
+
+
+__all__ = [
+    "solveLinear",
+    "solveQuadratic",
+]

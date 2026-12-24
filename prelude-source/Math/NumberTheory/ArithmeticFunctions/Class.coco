@@ -1,0 +1,150 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.Class (from arithmoi): functions of a number's factors.
+"""
+
+import typing as T
+
+from prelude.Math.NumberTheory.Primes.Types import factorise, Prime
+from prelude.base.classes import mappend
+from prelude.base.num import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    FloatingNumber,
+    log,
+    signum,
+    sin,
+    sinh,
+)
+
+
+data ArithmeticFunction[N, A](
+    onFactor: (Prime[N], int) -> T.Any,
+    finish: T.Any -> A,
+    empty: T.Any,
+) from FloatingNumber:
+    """
+    data ArithmeticFunction n a where
+        ArithmeticFunction :: Monoid m => (Prime n -> Word -> m) -> (m -> a) -> ArithmeticFunction n a
+    -- a function of a number that's worked out from each prime power it's the product of. In
+    --  Haskell, m is known from the type; here, its mempty is the last argument.
+
+    Arithmetic on them (tauA + 2 * sigmaA(1)) gives a function that does it to their results, and
+    factors a number only once; so does lift, with liftA2 or liftF2.
+    """
+    def __call__(self, n: N) -> A = runFunction(self, n)
+
+    def __fmap__[B](self, func: A -> B, /) -> ArithmeticFunction[N, B] = ArithmeticFunction(
+        self.onFactor, self.finish ..> func, self.empty
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> ArithmeticFunction[T.Any, B] = ArithmeticFunction(
+        const(()), const(x), ()
+    )
+
+    def __ap__(
+        self,
+        other: ArithmeticFunction[N, T.Any],
+    ) -> ArithmeticFunction[N, T.Any] =
+        _both((f, x) => f(x), self, other)  # type: ignore
+
+    def __mappend__(self, other: ArithmeticFunction[N, A]) -> ArithmeticFunction[N, A] =
+        _both(mappend, self, other)
+
+    def __add__(self, other: T.Any) -> T.Any = _both((+), self, other)  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> T.Any = _both((+), other, self)
+
+    def __sub__(self, other: T.Any) -> T.Any = _both((-), self, other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = _both((-), other, self)
+
+    def __mul__(self, other: T.Any) -> T.Any = _both((*), self, other)  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> T.Any = _both((*), other, self)  # type: ignore[override]
+
+    def __truediv__(self, other: T.Any) -> T.Any = _both((/), self, other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = _both((/), other, self)
+
+    def __pow__(self, other: T.Any) -> T.Any = _both((**), self, other)
+
+    def __rpow__(self, other: T.Any) -> T.Any = _both((**), other, self)
+
+    def __neg__(self) -> T.Any = self.__fmap__((-))
+
+    def __abs__(self) -> T.Any = self.__fmap__(abs)  # type: ignore
+
+    def __signum__(self) -> T.Any = self.__fmap__(signum)  # type: ignore
+
+    def __exp__(self) -> T.Any = self.__fmap__(exp)  # type: ignore
+
+    def __log__(self) -> T.Any = self.__fmap__(log)  # type: ignore
+
+    def __sin__(self) -> T.Any = self.__fmap__(sin)  # type: ignore
+
+    def __cos__(self) -> T.Any = self.__fmap__(cos)  # type: ignore
+
+    def __asin__(self) -> T.Any = self.__fmap__(asin)  # type: ignore
+
+    def __acos__(self) -> T.Any = self.__fmap__(acos)  # type: ignore
+
+    def __atan__(self) -> T.Any = self.__fmap__(atan)  # type: ignore
+
+    def __sinh__(self) -> T.Any = self.__fmap__(sinh)  # type: ignore
+
+    def __cosh__(self) -> T.Any = self.__fmap__(cosh)  # type: ignore
+
+    def __asinh__(self) -> T.Any = self.__fmap__(asinh)  # type: ignore
+
+    def __acosh__(self) -> T.Any = self.__fmap__(acosh)  # type: ignore
+
+    def __atanh__(self) -> T.Any = self.__fmap__(atanh)  # type: ignore
+
+
+def _both(
+    op: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+) -> ArithmeticFunction[T.Any, T.Any] =
+    """op of two functions' results, either of which can be an ordinary value."""
+    ArithmeticFunction(
+        (p, k) => (f.onFactor(p, k), g.onFactor(p, k)),
+        (def ((a, b)) => op(f.finish(a), g.finish(b))),
+        (f.empty, g.empty),
+    ) where:
+        f, g = (
+            z if z `isinstance` ArithmeticFunction else ArithmeticFunction.__pure__(z)
+            for z in (x, y)
+        )
+
+
+def runFunction[N, A](func: ArithmeticFunction[N, A], n: N) -> A =
+    """
+    runFunction :: UniqueFactorisation n => ArithmeticFunction n a -> n -> a
+    -- (or just call it)
+    """
+    runFunctionOnFactors(func, factorise(n))
+
+
+def runFunctionOnFactors[N, A](
+    func: ArithmeticFunction[N, A], factors: (Prime[N]; int)$[]
+) -> A =
+    """
+    runFunctionOnFactors :: ArithmeticFunction n a -> [(Prime n, Word)] -> a
+    """
+    func.finish(reduce(mappend, starmap(func.onFactor, factors), func.empty))
+
+
+__all__ = [
+    "ArithmeticFunction",
+    "runFunction",
+    "runFunctionOnFactors",
+]

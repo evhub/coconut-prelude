@@ -359,6 +359,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Numeric.Units.Dimensional` (`.Prelude`, `.SIUnits`, `.NonSI`, `.Dynamic`) | Arithmetic with units (the dimensional package): `90 * kilo(meter) / hour == 25 * meter / second`, `showIn(minute, t)`; adding meters to seconds is an error, which pyright also finds |
 | `prelude.Numeric.Integration.TanhSinh`, `prelude.Math.Integrators` (`.StormerVerlet`) | Integrals (the integration package), and how a physical system moves (from the monad-bayes package) |
 | `prelude.Numeric.Log` (`.Signed`), `prelude.Data.ExactPi` | Numbers kept as their logarithms, for products of many probabilities (the log-domain package), and exact multiples of powers of pi (exact-pi) |
+| `prelude.Data.Interval`, `.IntegerInterval`, `.IntervalSet`, `.IntervalMap.Lazy`, `.IntervalRelation`, `.ExtendedReal` | Intervals, whose ends can be open, closed, or infinite (data-interval, extended-reals): `0 <=..< 10`, arithmetic, `member`, `intersection`, comparisons of all their elements (`<!`) or of some (`<?`), Allen's relations, sets of intervals, and maps from them |
+| `prelude.Data.Mod` | Integers by a modulus (the mod package): `Mod(3, 10) ** -1` |
+| `prelude.Math.NumberTheory` (`.Primes`, `.ArithmeticFunctions`, `.Moduli`, `.Quadratic.GaussianIntegers`, `.Recurrences`, `.Zeta`, `.DirichletCharacters`, `.Roots`, …) | Number theory (arithmoi, integer-roots): `factorise(2 ** 64 + 1)`, `primes$[10 ** 6]`, primality with a proof, counting primes, totients and divisors (also by a sieve, or backwards), square roots, equations, and discrete logarithms by a modulus, Gaussian and Eisenstein integers, and sequences such as `partition`, `bernoulli`, and `stirling2` |
 | `prelude.Linear` (`.V2`, `.V3`, `.V4`, `.Matrix`, `.Quaternion`, `.Affine`, `.Projection`, `.Plucker`, `.V`, …) | Vectors, matrices, and quaternions (the linear package): `V2(1, 2) + V2(3, 4)`, `dot`, `cross`, `norm`, `m !* v`, `inv33`, `luSolve`, `rotate`, `slerp`, `lookAt`, optics like `_xy`, … |
 | `prelude.Numeric.SpecFunctions`, `.RootFinding`, `.Series`, `.Sum`, `.Polynomial`, `.MathFunctions.Comparison` | The math-functions package: gamma and beta functions and their inverses, `ridders`, `newtonRaphson`, sums that keep what rounding loses, … |
 | `prelude.System.Random.MWC` (`.Distributions`, `.CondensedTable`) | A fast mutable generator with the same numbers as Haskell's (the mwc-random package), and `normal`, `gamma`, `binomial`, `poisson`, `uniformShuffle`, … |
@@ -487,6 +490,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.47.0
+
+- New: `Data.Interval`, `Data.IntegerInterval`, `Data.IntervalSet`, `Data.IntervalMap`, and `Data.IntervalRelation` (**data-interval**), and `Data.ExtendedReal` (**extended-reals**), with Haskell's operators: `5 <=..< 10`, `a <! b` for whether all of `a` is less than all of `b`, `a <? b` for whether some of it is, and `a <?? b` for an example. The comparisons have names too, for sections and pipelines. There's no `Data.RealFloatInterval`: an interval of floats can have an infinite end already.
+- New: `Math.NumberTheory` (**arithmoi**), all of it but `Primes.IntSet`, since a `frozenset` of `Prime`s does the same. `Prime`s are an `Enum`, so `enumFromTo(nextPrime(100), precPrime(200))` has only primes in it, found by a sieve. Arithmetic functions can be added and multiplied: `(tauA + 2 * sigmaA(1))(60)` factors 60 once. Where Haskell has a modulus in a type, it's a value here, so `indexToChar(45, 5)` is a Dirichlet character by the modulus 45, and `sfactors(60)` and `cyclicGroup(13)` take one.
+- New: `Data.Mod` (**mod**), whose `Mod` is also arithmoi's `SomeMod`: numbers by different moduli are combined by the modulus that they have in common. And `Math.NumberTheory.Roots` (**integer-roots**).
+- `enumFrom`, `enumFromTo`, and the others use a type's own `__enumFrom__`, `__enumFromTo__`, … if it has them, and `stimes` its `__stimes__`, with which any number of times can make sense, such as `stimes(-1, x)` in a group. `signum` works on any type with `__signum__`.
 
 ## Changes in 0.46.0
 

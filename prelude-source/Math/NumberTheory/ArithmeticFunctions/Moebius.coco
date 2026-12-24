@@ -1,0 +1,109 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.Moebius (from arithmoi): the values of the Möbius function,
+and a sieve for many of them.
+"""
+
+from math import isqrt as _isqrt
+
+from prelude.Data.Vector import Vector
+from prelude.Math.NumberTheory.Primes.Internal import primes_between
+from prelude.base.deriving import deriving, Ord, Read
+
+
+@deriving(Ord, Read)
+union Moebius:
+    """
+    data Moebius = MoebiusN | MoebiusZ | MoebiusP
+    -- -1, 0, and 1: a Monoid, which multiplies them
+    """
+    data MoebiusN()
+
+    data MoebiusZ()
+
+    data MoebiusP()
+
+    with:
+        def __mappend__(self, other: Moebius) -> Moebius =
+            _VALUES[runMoebius(self) * runMoebius(other) + 1]
+
+        @staticmethod
+        def __mempty__() -> Moebius = MoebiusP()
+
+
+_VALUES: Moebius[] = [MoebiusN(), MoebiusZ(), MoebiusP()]
+
+
+case def runMoebius:
+    """
+    runMoebius :: Num a => Moebius -> a
+    """
+    type(value: Moebius) -> int
+    case(MoebiusN()) = -1
+    case(MoebiusZ()) = 0
+    case(MoebiusP()) = 1
+
+
+def sieveBlockMoebius(low: int, n: int) -> Vector[Moebius] =
+    """
+    sieveBlockMoebius :: Word -> Word -> Vector Moebius
+    -- moebius(x) for n numbers from low, which is much faster than one at a time
+    """
+    tuple(_VALUES[b] for b in moebius_bytes(low, n))
+
+
+def moebius_bytes(low: int, n: int) -> bytes:
+    """
+    Each value plus 1. The bytes start with a high bit, which a square's multiples lose. The rest
+    counts primes (in the lowest bit) and adds up their logarithms, which are too small if there's
+    one more prime, that's larger than the square root. Slices and translate do it all in C.
+    """
+    if n <= 0:
+        return b""
+    high = low + n - 1
+    block = bytearray(b"\x80") * n
+
+    def cross_off(p: int) -> None:
+        first = -low % p
+        square = -low % (p * p)
+        block[first::p] = block[first::p].translate(_adding(p.bit_length() - 1 | 1))  # NOQA (a sieve, only used in here)
+        block[square :: p * p] = bytes(len(range(square, n, p * p)))  # NOQA (a sieve, only used in here)
+
+    (
+        primes_between(2, max(191, _isqrt(high)))
+        |> map$(cross_off)
+        |> consume
+    )
+    return b"".join(
+        block[start - low : end - low].translate(_finishing(bits))
+        for bits in range(low.bit_length(), high.bit_length() + 1)
+        for start in [max(low, 1 << bits >> 1)]
+        for end in [min(high + 1, 1 << bits)]
+    )
+
+
+@memoize()
+def _adding(k: int) -> bytes = bytes((b + k) % 256 for b in range(256))
+
+
+@memoize()
+def _finishing(bits: int) -> bytes:
+    """What each byte means for a number with that many bits."""
+    enough = bits - 6 - (2 if bits > 20 else 0) - (1 if bits > 28 else 0)
+
+    def value(b: int) -> int:
+        if b < 0x80:
+            return 1
+        odd = b & 1 if b & 0x7F < enough else 1 - (b & 1)
+        return 2 * odd
+
+    return bytes(map(value, range(256)))
+
+
+__all__ = [
+    "Moebius",
+    "MoebiusN",
+    "MoebiusZ",
+    "MoebiusP",
+    "runMoebius",
+    "sieveBlockMoebius",
+]

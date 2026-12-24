@@ -1,0 +1,47 @@
+"""
+Math.NumberTheory.Primes (from arithmoi): prime numbers, and factoring numbers into them.
+
+    factorise(2 ** 64 + 1)                          # [(Prime 274177,1),(Prime 67280421310721,1)]
+    nextPrime(10 ** 40)                             # Prime 10000000000000000000000000000000000000121
+    enumFromTo(nextPrime(101), precPrime(130))      # 101, 103, 107, 109, 113, and 127, as Primes
+    primes$[10 ** 6]                                # Prime 15485867
+    fromEnum(precPrime(10 ** 9))                    # 50847534: how many primes there are up to it
+    toEnum(10 ** 6, Prime)                          # Prime 15485863
+
+Testing, Counting, and IntSet have more about them. The same functions work on
+Math.NumberTheory.Quadratic's integers, and on any other type with __factorise__ and __isPrime__
+methods.
+"""
+
+from prelude.Math.NumberTheory.Primes.Types import (
+    factorBack,
+    factorise,
+    isPrime,
+    nextPrime,
+    precPrime,
+    Prime,
+    primes,
+    toPrimeIntegral,
+    UniqueFactorisation,
+)  # NOQA (re-exported)
+
+
+def unPrime[A](p: Prime[A]) -> A =
+    """
+    unPrime :: Prime a -> a
+    """
+    p.unPrime
+
+
+__all__ = [
+    "Prime",
+    "unPrime",
+    "toPrimeIntegral",
+    "nextPrime",
+    "precPrime",
+    "UniqueFactorisation",
+    "factorise",
+    "isPrime",
+    "factorBack",
+    "primes",
+]

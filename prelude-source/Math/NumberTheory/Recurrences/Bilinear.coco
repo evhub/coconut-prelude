@@ -1,0 +1,165 @@
+"""
+Math.NumberTheory.Recurrences.Bilinear (from arithmoi): triangles of numbers, and the sequences
+that are made from them. Each is an infinite list of rows:
+
+    binomial$[5]                                # 1, 5, 10, 10, 5, 1
+    bernoulli$[:7]                              # 1, -1/2, 1/6, 0, -1/30, 0, 1/42
+"""
+
+from prelude.Math.NumberTheory.Primes.Internal import primes_between
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.Math.NumberTheory.Recurrences.Linear import factorial, times_in_factorial
+from prelude.base.num import over, Rational
+
+
+#: binomial :: Semiring a => Infinite [a]
+#: Pascal's triangle: binomial$[n][k] is comb(n, k)
+binomial: int[]$[] = iterate(row => [*map((+), [*row, 0], [0, *row])], [1])
+
+#: binomialRotated :: Semiring a => Infinite (Infinite a)
+#: Pascal's triangle by its diagonals: binomialRotated$[n]$[k] is comb(n + k, k)
+binomialRotated: int$[]$[] = map(n => binomialDiagonal(n), count())
+
+
+def binomialLine(n: int) -> int[] =
+    """
+    binomialLine :: (Enum a, GcdDomain a) => a -> [a]
+    -- binomial$[n], without the lines before it
+    """
+    (
+        range(1, n + 1)
+        |> scan$((x, k) => x * (n + 1 - k) // k, ?, 1)
+        |> list
+    )
+
+
+def binomialDiagonal(n: int) -> int$[] =
+    """
+    binomialDiagonal :: (Enum a, GcdDomain a) => a -> Infinite a
+    -- binomialRotated$[n]: comb(n, 0), comb(n + 1, 1), comb(n + 2, 2), ...
+    """
+    count(1) |> scan$((x, k) => x * (n + k) // k, ?, 1)
+
+
+def binomialFactors(n: int, k: int) -> (Prime[int]; int)[] =
+    """
+    binomialFactors :: Word -> Word -> [(Prime Word, Word)]
+    -- the prime factors of comb(n, k)
+    """
+    [
+        (Prime(p), times)
+        for p in primes_between(2, n)
+        for times in [
+            times_in_factorial(p, n)
+            - times_in_factorial(p, n - k)
+            - times_in_factorial(p, k)
+        ]
+        if times
+    ]
+
+
+def _next_row(func: (int, int, int) -> int, first: int, row: int[]) -> int[] =
+    """A row from the one before it: func(k, x, y) from the entries x and y above the k'th."""
+    [first, *(func(k, x, y) for k, (x, y) in enumerate(zip(row, [*row[1:], 0]), 1))]
+
+
+#: stirling1 :: (Num a, Enum a) => Infinite [a]
+#: stirling1$[n][k] is how many ways there are to put n things into k cycles
+stirling1: int[]$[] = scan(
+    (row, n) => _next_row((_, x, y) => x + n * y, 0, row), count(), [1]
+)
+
+#: stirling2 :: (Num a, Enum a) => Infinite [a]
+#: stirling2$[n][k] is how many ways there are to put n things into k sets
+stirling2: int[]$[] = iterate(_next_row$((k, x, y) => x + k * y, 0), [1])
+
+#: lah :: Integral a => Infinite [a]
+#: lah$[n][k] is how many ways there are to put n + 1 things into k + 1 lists
+lah: int[]$[] = map(n => _lah(n), count(1))
+
+
+def _lah(n: int) -> int[] =
+    (
+        range(1, n)
+        |> scan$((x, k) => x * (n - k) // (k * (k + 1)), ?, factorial$[n])
+        |> list
+    )
+
+
+#: eulerian1 :: (Num a, Enum a) => Infinite [a]
+#: eulerian1$[n][k] is how many orders of n things go up k times
+eulerian1: int[]$[] = scan(
+    (row, n) => _next_row((k, x, y) => (n - k) * x + (k + 1) * y, 1, row), count(1), []
+)
+
+#: eulerian2 :: (Num a, Enum a) => Infinite [a]
+#: the Eulerian numbers of the second order
+eulerian2: int[]$[] = scan(
+    (row, n) => _next_row((k, x, y) => (2 * n - k - 1) * x + (k + 1) * y, 1, row),
+    count(1),
+    [],
+)
+
+
+def _by_stirling(start: int, func: int -> Rational) -> Rational$[] =
+    """The sums of (-1) ** k * k! * func(k) * stirling2$[n][k + start], for each n."""
+    map(
+        row => sum(
+            (-1) ** k * f * func(k) * s
+            for k, (f, s) in enumerate(zip(factorial, row[start:]))
+        ) + over(0, 1),
+        stirling2,
+    )
+
+
+#: bernoulli :: Integral a => Infinite (Ratio a)
+#: the Bernoulli numbers, the second of which is -1/2
+bernoulli: Rational$[] = _by_stirling(0, k => over(1, k + 1))
+
+
+def faulhaberPoly(p: int) -> Rational[] =
+    """
+    faulhaberPoly :: (GcdDomain a, Integral a) => Int -> [Ratio a]
+    -- the coefficients of the polynomial f for which f(n) is the sum of k ** p for each k up to n
+    """
+    numbers = bernoulli$[: p + 1] |> list
+    [
+        over(0, 1),
+        *(
+            (-1) ** (p + 1 - k) * c * numbers[p + 1 - k] / (p + 1)
+            for k, c in enumerate(binomialLine(p + 1)[1:], 1)
+        ),
+    ]
+
+
+#: euler :: Integral a => Infinite a
+#: the Euler numbers
+euler: int$[] = map(
+    (.numerator),
+    _by_stirling(
+        1,
+        k => over(0 if k % 4 == 3 else (-1) ** (k // 4), 2 ** (k // 2)),
+    )$[1:],
+)
+
+#: eulerPolyAt1 :: Integral a => Infinite (Ratio a)
+#: the values at 1 of the Euler polynomials
+eulerPolyAt1: Rational$[] = _by_stirling(1, k => over(1, 2**k))$[1:]
+
+
+__all__ = [
+    "binomial",
+    "binomialRotated",
+    "stirling1",
+    "stirling2",
+    "lah",
+    "eulerian1",
+    "eulerian2",
+    "bernoulli",
+    "euler",
+    "eulerPolyAt1",
+    "binomialLine",
+    "binomialDiagonal",
+    "binomialFactors",
+    "faulhaberPoly",
+]

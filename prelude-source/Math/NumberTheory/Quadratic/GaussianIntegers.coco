@@ -1,0 +1,133 @@
+"""
+Math.NumberTheory.Quadratic.GaussianIntegers (from arithmoi): a + b*ι for ints a and b, where ι
+is the square root of -1. They have primes and unique factors of their own:
+
+    from prelude.Math.NumberTheory.Primes import factorise
+    from prelude.Math.NumberTheory.Quadratic.GaussianIntegers import ι
+
+    (2 + 3*ι) * (1 - ι)                 # 5+ι
+    factorise(5 + 0*ι)                  # [(Prime 2+ι,1),(Prime 1+2*ι,1)]
+    primes$[:5]                         # 1+ι, 2+ι, 1+2*ι, 3, and 3+2*ι
+
+An int can be used as one, beside another. (Python has j for its complex numbers, so ι is what
+it's called here; a name in a program can have any letters.) Haskell's a :+ b is
+GaussianInteger(a, b).
+"""
+
+from math import isqrt as _isqrt
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.Math.NumberTheory.Quadratic.Internal import primes_of, QuadraticInteger
+
+
+@deriving(Ord)
+data GaussianInteger(real: int, imag: int) from QuadraticInteger:
+    """
+    data GaussianInteger = (:+) { real :: !Integer, imag :: !Integer }
+    """
+    _symbol = "ι"
+    _ramified = 2
+
+    def __eq__(self, other: T.Any) -> bool = self._equals(other)
+
+    def __hash__(self) -> int = self._hash()
+
+    def _times(self, other: GaussianInteger) -> GaussianInteger =
+        a, b = self
+        c, d = other
+        GaussianInteger(a * c - b * d, a * d + b * c)
+
+    def conjugate(self) -> GaussianInteger = GaussianInteger(self.real, -self.imag)
+
+    def norm(self) -> int = self.real**2 + self.imag**2
+
+    def _absSignum(self) -> (GaussianInteger; GaussianInteger):
+        a, b = self
+        if a == 0 and b == 0:
+            return self, self
+        if a > 0 and b >= 0:
+            return self, GaussianInteger(1, 0)
+        if a <= 0 and b > 0:
+            return GaussianInteger(b, -a), GaussianInteger(0, 1)
+        if a < 0 and b <= 0:
+            return -self, GaussianInteger(-1, 0)
+        return GaussianInteger(-b, a), GaussianInteger(0, -1)
+
+    def _root(self) -> GaussianInteger = GaussianInteger(1, 1)
+
+    def _stays_prime(self, p: int) -> bool = p % 4 == 3
+
+    def _above(self, p: int) -> GaussianInteger[] = (first, abs(first.conjugate())) where:
+        first = findPrime(Prime(p)).unPrime
+
+
+#: ι :: GaussianInteger
+#: the imaginary unit
+ι: GaussianInteger = GaussianInteger(0, 1)
+
+#: ids :: [GaussianInteger]
+#: the units
+ids: GaussianInteger[] = [GaussianInteger(1, 0), ι, GaussianInteger(-1, 0), -ι]
+
+
+def associates(x: GaussianInteger) -> GaussianInteger[] =
+    """
+    associates :: GaussianInteger -> [GaussianInteger]
+    -- x times each of the units
+    """
+    [x * unit for unit in ids]
+
+
+def conjugate(x: GaussianInteger) -> GaussianInteger =
+    """
+    conjugate :: GaussianInteger -> GaussianInteger
+    """
+    x.conjugate()
+
+
+def norm(x: GaussianInteger) -> int =
+    """
+    norm :: GaussianInteger -> Integer
+    -- the square of its distance from zero
+    """
+    x.norm()
+
+
+def findPrime(p: Prime[int]) -> Prime[GaussianInteger]:
+    """
+    findPrime :: Prime Integer -> U.Prime GaussianInteger
+    -- a prime whose norm is p, which has to be one more than a multiple of 4
+    """
+    from prelude.Math.NumberTheory.Moduli.Sqrt import sqrtsModPrime
+
+    match list(sqrtsModPrime(-1, p)):
+        case []:
+            return error("findPrime: an argument must be prime p = 4k + 1")
+        case roots:
+            z = roots[0]
+            return Prime(_descend(_isqrt(p.unPrime), p.unPrime, z))
+
+
+def _descend(root: int, g: int, h: int) -> GaussianInteger =
+    """The gcd of g and h + ι, for an h ** 2 that's -1 by the modulus g."""
+    GaussianInteger(g, h) if g <= root else _descend(root, h, g % h)
+
+
+#: primes :: Infinite (U.Prime GaussianInteger)
+#: all of them up to units, by their norms
+primes: Prime[GaussianInteger]$[] = primes_of(ι)
+
+
+__all__ = [
+    "GaussianInteger",
+    "ι",
+    "ids",
+    "primes",
+    "associates",
+    "conjugate",
+    "norm",
+    "findPrime",
+]

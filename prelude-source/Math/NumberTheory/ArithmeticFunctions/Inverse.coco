@@ -1,0 +1,239 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.Inverse (from arithmoi): which numbers have a given totient,
+or sum of divisors.
+
+    asSetOfPreimages(inverseTotient, 120)       # {143, 155, 175, ...}
+    inverseTotient(const(1), 120)               # 17: how many there are
+    inverseTotient(ident, 120)                  # 4904: their sum
+    inverseTotient(MaxNatural, 120)             # MaxNatural 462
+
+The first argument puts each number into a semiring (see Data.Semiring), with 1 as its one, and the
+answers are added up there, so its zero means that there aren't any. This is Alekseyev's algorithm, which multiplies the Dirichlet series of the
+primes that could divide an answer, keeping only the terms that can still lead to one.
+"""
+
+import typing as T
+
+from prelude.Data.Semiring import Mul, plus, times, zero
+from prelude.Math.NumberTheory.ArithmeticFunctions.Class import (
+    ArithmeticFunction,
+    runFunctionOnFactors,
+)
+from prelude.Math.NumberTheory.ArithmeticFunctions.Standard import (
+    divisorsListA,
+    jordanA,
+    sigmaA,
+)
+from prelude.Math.NumberTheory.Logarithms import integerLogBase
+from prelude.Math.NumberTheory.Primes.Internal import (
+    factor_int,
+    is_prime,
+    primes_between,
+)
+from prelude.Math.NumberTheory.Primes.Types import factorise, Prime
+from prelude.Math.NumberTheory.Roots import exactRoot, integerRoot
+from prelude.base.classes import asTypeOf
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Just
+
+
+data _Powers(prime: int, powers: int[]):
+    """A prime that might divide an answer, and how many times it could."""
+
+
+type _Series = T.Dict[int, T.Any]
+
+
+def _times(n: int, xs: _Series, ys: _Series) -> _Series =
+    """The product of two Dirichlet series, with only the terms that divide n."""
+    collectby(
+        (.[0]),
+        (
+            (x * y, times(a, b))
+            for x, a in xs.items()
+            for y, b in ys.items()
+            if n % (x * y) == 0
+        ),
+        value_func=(.[1]),
+        reduce_func=plus,
+    )
+
+
+def _invert(
+    point: int -> T.Any,
+    func: ArithmeticFunction[int, int],
+    candidates: _Powers[],
+    n: int,
+) -> T.Any:
+    one = point(1)
+
+    def value(p: int, k: int) -> int = func.finish(func.onFactor(Prime(p), k))
+
+    def series(powers: _Powers) -> _Series =
+        terms = [(1, one)] + [
+            (value(powers.prime, k), point(powers.prime**k)) for k in powers.powers
+        ]
+        collectby((.[0]), terms, value_func=(.[1]), reduce_func=plus)
+
+    def could_give(p: int, powers: _Powers) -> bool =
+        """Whether a power of the prime has a value that p divides."""
+        any(value(powers.prime, k) % p == 0 for k in powers.powers)
+
+    def step(state: (_Series; _Powers[]), factor: (int; int)) -> (_Series; _Powers[]):
+        """
+        With all of the primes that can give a p, after which a term without all of the p's that
+        n has can't lead to an answer.
+        """
+        found, left = state
+        p, k = factor
+        product = reduce(
+            _times$(n), (series(q) for q in left if could_give(p, q)), found
+        )
+        return (
+            {x: a for x, a in product.items() if x % p**k == 0},
+            [q for q in left if not could_give(p, q)],
+        )
+
+    factors = sorted(factor_int(n), reverse=True)
+    start = ({1: one}, candidates)
+    # the ones that give none of n's primes have to give 1
+    found, rest = reduce(step, factors, start)
+    total = reduce(_times$(n), map(series, rest), found)
+    return total.get(n, zero `asTypeOf` one)
+
+
+def inverseJordan(j: int, point: int -> T.Any, n: int) -> T.Any =
+    """
+    inverseJordan :: (Semiring b, Integral a, Euclidean a, UniqueFactorisation a) => Word -> (a -> b) -> a -> b
+    -- the sum (in the semiring) of the numbers x with jordan(j, x) == n
+    """
+    _invert(point, jordanA(j), candidates, n) where:
+        factors = factorise(n)
+        times_in = {p.unPrime: k for p, k in factors}
+        candidates = [
+            _Powers(p, range(1, times_in.get(p, 0) + 2))
+            for d in runFunctionOnFactors(divisorsListA, factors)
+            for root in [exactRoot(j, d + 1)]
+            if root `isinstance` Just
+            for p in root
+            if is_prime(p)
+        ]
+
+
+def inverseTotient(point: int -> T.Any, n: int) -> T.Any =
+    """
+    inverseTotient :: (Semiring b, Integral a, Euclidean a, UniqueFactorisation a) => (a -> b) -> a -> b
+    """
+    inverseJordan(1, point, n)
+
+
+def inverseSigmaK(j: int, point: int -> T.Any, n: int) -> T.Any =
+    """
+    inverseSigmaK :: (Semiring b, Euclidean a, UniqueFactorisation a, Integral a) => Word -> (a -> b) -> a -> b
+    -- the sum (in the semiring) of the numbers x with sigma(j, x) == n
+    """
+    _invert(point, sigmaA(j), _sigma_candidates(j, n), n)
+
+
+def _sigma_candidates(j: int, n: int) -> _Powers[]:
+    """
+    Every prime and power whose sum of divisors divides n: for small primes, by trying each power,
+    and for the rest, by taking a root of each divisor.
+    """
+    divs = runFunctionOnFactors(divisorsListA, factorise(n))
+    limit = max(len(divs), 2)
+    small = (
+        (p, k)
+        for p in primes_between(2, limit)
+        for k in range(1, integerLogBase(p**j, n) + 1 if p**j <= n else 1)
+        if n % ((p ** (j * (k + 1)) - 1) // (p**j - 1)) == 0
+    )
+    large = (
+        (p, k)
+        for d in divs
+        if d > limit
+        for k in range(1, integerLogBase(limit, d) // j + 1)
+        for p in [integerRoot(k * j, d - 1)]
+        if p > limit and p ** (j * (k + 1)) - 1 == d * (p**j - 1) and is_prime(p)
+    )
+    powers = collectby((.[0]), small :: large, value_func=(.[1]))
+    return [_Powers(p, sorted(ks)) for p, ks in powers.items()]
+
+
+def inverseSigma(point: int -> T.Any, n: int) -> T.Any =
+    """
+    inverseSigma :: (Semiring b, Euclidean a, UniqueFactorisation a, Integral a) => (a -> b) -> a -> b
+    """
+    inverseSigmaK(1, point, n)
+
+
+def asSetOfPreimages(inverse: (int -> T.Any, int) -> T.Any, n: int) -> T.FrozenSet[int] =
+    """
+    asSetOfPreimages :: (Ord a, Semiring a) => (forall b. Semiring b => (a -> b) -> a -> b) -> a -> Set a
+    -- the numbers themselves
+    """
+    frozenset(x.getMul for x in inverse(x => frozenset([Mul(x)]), n))
+
+
+@deriving(Ord)
+data MaxNatural(unMaxNatural: int):
+    """
+    newtype MaxNatural = MaxNatural { unMaxNatural :: Natural }
+    -- a semiring whose plus is max, so that an inverse gives the largest number, or 0
+    """
+    def __plus__(self, other: MaxNatural) -> MaxNatural = max(self, other)  # type: ignore
+
+    def __times__(self, other: MaxNatural) -> MaxNatural = MaxNatural(
+        self.unMaxNatural * other.unMaxNatural
+    )
+
+    @staticmethod
+    def __zero__() -> MaxNatural = MaxNatural(0)
+
+    @staticmethod
+    def __one__() -> MaxNatural = MaxNatural(1)
+
+
+@deriving(Ord)
+union MinNaturals:
+    """
+    data MinNatural = MinNatural { unMinNatural :: !Natural } | Infinity
+    -- a semiring whose plus is min, so that an inverse gives the smallest number, or Infinity
+    """
+    data MinNatural(unMinNatural: int)
+
+    data Infinity()
+
+    with:
+        def __plus__(self, other: MinNaturals) -> MinNaturals = min(self, other)  # type: ignore
+
+        case def __times__:
+            type(self, other: MinNaturals) -> MinNaturals
+            case(MinNatural(x), MinNatural(y)) = MinNatural(x * y)
+            case(_, _) = Infinity()
+
+        @staticmethod
+        def __zero__() -> MinNaturals = Infinity()
+
+        @staticmethod
+        def __one__() -> MinNaturals = MinNatural(1)
+
+
+#: Haskell's versions for Word, which have a limit
+MinWord = MinNatural
+MaxWord = MaxNatural
+
+
+__all__ = [
+    "MinWord",
+    "MaxWord",
+    "inverseJordan",
+    "inverseTotient",
+    "inverseSigmaK",
+    "inverseSigma",
+    "asSetOfPreimages",
+    "MaxNatural",
+    "MinNaturals",
+    "MinNatural",
+    "Infinity",
+]

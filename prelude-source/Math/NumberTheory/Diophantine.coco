@@ -1,0 +1,74 @@
+"""
+Math.NumberTheory.Diophantine (from arithmoi): equations whose answers have to be whole numbers.
+
+    cornacchia(3, 700)                          # (5, 15), (25, 5), and (20, 10)
+"""
+
+from math import gcd as _gcd, isqrt as _isqrt
+
+from prelude.Math.NumberTheory.Moduli.Sqrt import sqrtsModFactorisation
+from prelude.Math.NumberTheory.Primes.Types import factorise
+from prelude.base.types import error
+
+
+def cornacchiaPrimitive(d: int, m: int) -> (int; int)[] =
+    """
+    cornacchiaPrimitive :: Integer -> Integer -> [(Integer, Integer)]
+    -- every x and y without a factor in common for which x ** 2 + d * y ** 2 == m, by
+    --  Cornacchia's algorithm. d has to be from 1 to m - 1, with no factor in common with m.
+    """
+    found if d != 1 else [
+        pair for x, y in found for pair in ([(x, y)] if x == y else [(x, y), (y, x)])
+    ] where:
+        _check(d, m)
+        roots = [r for r in sqrtsModFactorisation(m - d, factorise(m)) if r <= m // 2]
+        found = [
+            (x, y)
+            for r in roots
+            for x in [_first_below(m, r, m)]
+            for square, rest in [divmod(m - x * x, d)]
+            for y in [_isqrt(square)]
+            if rest == 0 and y * y == square
+        ]
+
+
+def _check(d: int, m: int) -> None:
+    if not 1 <= d < m:
+        error("precondition failed: 1 <= d < m")
+    if _gcd(d, m) != 1:
+        error("precondition failed: d and m coprime")
+
+
+def _first_below(a: int, b: int, m: int) -> int =
+    """The first remainder of Euclid's algorithm whose square is less than m."""
+    a if a * a < m else _first_below(b, a % b, m)
+
+
+def cornacchia(d: int, m: int) -> (int; int)[] =
+    """
+    cornacchia :: Integer -> Integer -> [(Integer, Integer)]
+    -- every x and y for which x ** 2 + d * y ** 2 == m, also those with a factor in common
+    """
+    [
+        (x * s, y * s)
+        for s in square_factors
+        for left in [m // (s * s)]
+        if left > d
+        for x, y in cornacchiaPrimitive(d, left)
+    ] where:
+        _check(d, m)
+        square_factors = reduce(
+            (found, factor) => [
+                x * factor[0].unPrime ** i
+                for x in found
+                for i in range(factor[1] // 2 + 1)
+            ],
+            factorise(m),
+            [1],
+        )
+
+
+__all__ = [
+    "cornacchiaPrimitive",
+    "cornacchia",
+]

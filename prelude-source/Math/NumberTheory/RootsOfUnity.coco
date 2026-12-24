@@ -1,0 +1,55 @@
+"""
+Math.NumberTheory.RootsOfUnity (from arithmoi): the complex numbers with a power that's 1.
+"""
+
+import cmath as _cmath
+from fractions import Fraction as _Fraction
+
+
+data RootOfUnity(fromRootOfUnity: _Fraction):
+    """
+    newtype RootOfUnity = RootOfUnity { fromRootOfUnity :: Rational }
+    -- e ** (2 * pi * i * q), for a q from 0 up to 1. As a Monoid, they're multiplied.
+    """
+    def __mappend__(self, other: RootOfUnity) -> RootOfUnity = toRootOfUnity(
+        self.fromRootOfUnity + other.fromRootOfUnity
+    )
+
+    def __stimes__(self, n: int) -> RootOfUnity = toRootOfUnity(self.fromRootOfUnity * n)
+
+    @staticmethod
+    def __mempty__() -> RootOfUnity = RootOfUnity(_Fraction(0))
+
+    def __show__(self) -> str = (
+        "1" if n == 0
+        else "-1" if d == 1
+        else f"e^(πi/{d})" if n == 1
+        else f"e^({n}πi/{d})"
+    ) where:
+        q = 2 * self.fromRootOfUnity
+        n, d = q.numerator, q.denominator
+
+
+def toRootOfUnity(q: int | _Fraction) -> RootOfUnity =
+    """
+    toRootOfUnity :: Rational -> RootOfUnity
+    -- e ** (2 * pi * i * q)
+    """
+    RootOfUnity(_Fraction(q) % 1)
+
+
+case def toComplex:
+    """
+    toComplex :: Floating a => RootOfUnity -> Complex a
+    -- without a rounding error for the fourth roots
+    """
+    type(root: RootOfUnity) -> complex
+    case(RootOfUnity(q) if 4 * q % 1 == 0) = (1 + 0j, 1j, -1 + 0j, -1j)[int(4 * q)]
+    case(RootOfUnity(q)) = _cmath.exp(2j * _cmath.pi * float(q))
+
+
+__all__ = [
+    "RootOfUnity",
+    "toRootOfUnity",
+    "toComplex",
+]

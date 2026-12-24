@@ -187,8 +187,11 @@ case def enumFrom[A]:
     """
     enumFrom :: Enum a => a -> [a]
     enumFrom(x) == [x..]
+    -- overridden by the __enumFrom__ method, as the other three are by the
+    --  methods with their names; by default, they go through fromEnum
     """
     type(x: A) -> A$[]
+    case(x if x `defines` "__enumFrom__") = method(x, "__enumFrom__")()  # type: ignore
     case(x `_is_fractional`) = _fractional_enum_from_then(x, x + 1)  # type: ignore
     # an Integer (since the fractional case came first)
     case(x `_is_number`) = count(x)  # type: ignore
@@ -202,6 +205,7 @@ case def enumFromThen[A]:
     enumFromThen(x, x2) == [x, x2..]
     """
     type(x: A, x2: A) -> A$[]
+    case(x, x2 if x `defines` "__enumFromThen__") = method(x, "__enumFromThen__")(x2)  # type: ignore
     case(x, x2 if _is_fractional(x) or _is_fractional(x2)) = _fractional_enum_from_then(
         _like_other(x, x2), x2
     )
@@ -226,6 +230,7 @@ case def enumFromTo[A]:
     -- enumerations of Chars are Strings, as in Haskell
     """
     type(x: A, y: A) -> A$[]
+    case(x, y if x `defines` "__enumFromTo__") = method(x, "__enumFromTo__")(y)  # type: ignore
     case(x, y if _is_fractional(x) or _is_fractional(y)) =
         start = x `_like_other` y
         _fractional_enum_from_then(start, start + 1) |> takewhile$(. <= y + _Fraction(1, 2))  # type: ignore
@@ -244,6 +249,9 @@ case def enumFromThenTo[A]:
     -- enumerations of Chars are Strings, as in Haskell
     """
     type(x: A, x2: A, y: A) -> A$[]
+    case(x, x2, y if x `defines` "__enumFromThenTo__") = method(x, "__enumFromThenTo__")(  # type: ignore
+        x2, y
+    )
     case(x, x2, y if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y)) =
         mid = (x2 - x) / 2  # type: ignore
         cond = (. <= y + mid) if x2 >= x else (. >= y + mid)  # type: ignore

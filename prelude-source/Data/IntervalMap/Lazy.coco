@@ -1,0 +1,510 @@
+"""
+Data.IntervalMap.Lazy (from the data-interval package): maps from numbers, or
+whatever else has an order, that have the same value for all of an interval.
+Import it qualified:
+
+    import prelude.Data.IntervalMap.Lazy as IntervalMap
+    from prelude.Data.Interval import inf, operator <=..<
+    from prelude.Data.Map import operator !, operator !?
+
+    rates = IntervalMap.fromList([(0 <=..< 100, 0.1), (100 <=..< inf, 0.2)])
+    rates ! 50, rates !? 150                            # 0.1, Just(0.2)
+    IntervalMap.insert(50 <=..< 120, 0.15, rates)       # three intervals
+
+An interval that's inserted takes the place of what was there before, and cuts
+the intervals that it overlaps. Data.IntervalMap.Strict is the same, since values
+here always are. (Data.IntervalMap.FingerTree is another package's maps, which
+can have several values for the same place.)
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import showPrec
+from prelude.base.types import error, Just, Maybe, Nothing, maybe
+from prelude.Data.Maybe import mapMaybe
+from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+import prelude.Data.Interval as I
+import prelude.Data.IntervalSet as IntervalSet
+from prelude.Data.Interval import Interval, _low_order
+from prelude.Data.IntervalSet import _beyond, _everything, _starting_by
+
+
+data IntervalMap[K, A](entries: T.Tuple[(Interval[K]; A), ...]):
+    """
+    data IntervalMap r a
+    -- made by fromList, singleton, whole, or empty; its field is its
+    --  intervals and their values, in order. As a Functor and so on, it holds
+    --  its values.
+    """
+
+    def __contains__(self, k: T.Any) -> bool = member(k, self)
+
+    def __at__(self, k: K) -> A:
+        match lookup(k, self):
+            case Just(x):
+                return x
+            case Nothing():
+                error("IntervalMap.!: given key is not an element in the map")
+
+    def __atMaybe__(self, k: K) -> Maybe[A] = lookup(k, self)
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        shown = "fromList " + showPrec(11, [*self.entries])
+        rest => (f"({shown})" if d > 10 else shown) + rest
+
+    def __repr__(self) -> str = f"fromList({[*self.entries]!r})"
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> IntervalMap[T.Any, T.Any] = fromList(xs)
+
+    def __mappend__[B](self, other: IntervalMap[K, B]) -> IntervalMap[K, A | B] = \union(
+        self, other
+    )
+
+    @staticmethod
+    def __mempty__() -> IntervalMap[T.Any, T.Any] = empty
+
+    def __fmap__[B](self, func: A -> B) -> IntervalMap[K, B] = IntervalMap(
+        tuple((i, func(x)) for i, x in self.entries)
+    )
+
+    def __toList__(self) -> A[] = elems(self)
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        traverse(
+            entry => fmap(x => (entry[0], x), func(entry[1])), [*self.entries]
+        ) |> fmap$(tuple ..> IntervalMap)
+
+
+# Making maps:
+
+
+#: empty :: Ord k => IntervalMap k a
+empty: IntervalMap[T.Any, T.Any] = IntervalMap(())
+
+
+def whole[A](x: A) -> IntervalMap[T.Any, A] =
+    """
+    whole :: Ord k => a -> IntervalMap k a
+    -- which has x for everything
+    """
+    singleton(I.whole, x)
+
+
+def singleton[K, A](i: Interval[K], x: A) -> IntervalMap[K, A] =
+    """
+    singleton :: Ord k => Interval k -> a -> IntervalMap k a
+    """
+    IntervalMap(() if I.null(i) else ((i, x),))
+
+
+def fromList[K, A](items: (Interval[K]; A)$[]) -> IntervalMap[K, A] =
+    """
+    fromList :: Ord k => [(Interval k, a)] -> IntervalMap k a
+    -- where intervals overlap, the last one wins
+    """
+    reduce((m, entry) => insert(entry[0], entry[1], m), items, empty)
+
+
+def fromListWith[K, A](func: (A, A) -> A, items: (Interval[K]; A)$[]) -> IntervalMap[K, A] =
+    """
+    fromListWith :: Ord k => (a -> a -> a) -> [(Interval k, a)] -> IntervalMap k a
+    """
+    reduce((m, entry) => insertWith(func, entry[0], entry[1], m), items, empty)
+
+
+# Looking into them:
+
+
+def null(m: IntervalMap[T.Any, T.Any]) -> bool =
+    """
+    null :: Ord k => IntervalMap k a -> Bool
+    """
+    not m.entries
+
+
+def _entry_at[K, A](end: I.Bound[K], m: IntervalMap[K, A]) -> (Interval[K]; A)? =
+    """The last entry that starts at the latest with this lower end."""
+    found = _starting_by(end, m.entries, .[0])
+    m.entries[found - 1] if found else None
+
+
+def lookup[K, A](k: K, m: IntervalMap[K, A]) -> Maybe[A] =
+    """
+    lookup :: Ord k => k -> IntervalMap k a -> Maybe a
+    """
+    lookupInterval(I.singleton(k), m)
+
+
+def lookupInterval[K, A](i: Interval[K], m: IntervalMap[K, A]) -> Maybe[A] =
+    """
+    lookupInterval i m is the value of the interval that all of i is in, if there
+    is one (which the Haskell package keeps to itself)
+    """
+    entry = _entry_at(i.lower, m)
+    Just(entry[1]) if entry is not None and I.isSubsetOf(i, entry[0]) else Nothing()
+
+
+def findWithDefault[K, A](default: A, k: K, m: IntervalMap[K, A]) -> A =
+    """
+    findWithDefault :: Ord k => a -> k -> IntervalMap k a -> a
+    """
+    maybe(default, x => x, lookup(k, m))
+
+
+def member[K](k: K, m: IntervalMap[K, T.Any]) -> bool =
+    """
+    member :: Ord k => k -> IntervalMap k a -> Bool
+    -- (also written k in m)
+    """
+    bool(lookup(k, m) != Nothing())
+
+
+def notMember[K](k: K, m: IntervalMap[K, T.Any]) -> bool =
+    """
+    notMember :: Ord k => k -> IntervalMap k a -> Bool
+    """
+    not member(k, m)
+
+
+def span[K](m: IntervalMap[K, T.Any]) -> Interval[K] =
+    """
+    span :: Ord k => IntervalMap k a -> Interval k
+    -- the smallest interval that all of the keys are in
+    """
+    IntervalSet.span(keysSet(m))
+
+
+def elems[A](m: IntervalMap[T.Any, A]) -> T.List[A] =
+    """
+    elems :: IntervalMap k a -> [a]
+    """
+    [x for _, x in m.entries]
+
+
+def keys[K](m: IntervalMap[K, T.Any]) -> T.List[Interval[K]] =
+    """
+    keys :: IntervalMap k a -> [Interval k]
+    """
+    [i for i, _ in m.entries]
+
+
+def keysSet[K](m: IntervalMap[K, T.Any]) -> IntervalSet.IntervalSet[K] =
+    """
+    keysSet :: Ord k => IntervalMap k a -> IntervalSet k
+    """
+    IntervalSet.fromAscList(keys(m))
+
+
+def assocs[K, A](m: IntervalMap[K, A]) -> T.List[(Interval[K]; A)] =
+    """
+    assocs :: IntervalMap k a -> [(Interval k, a)]
+    """
+    [*m.entries]
+
+
+toList = assocs
+toAscList = assocs
+
+
+def toDescList[K, A](m: IntervalMap[K, A]) -> T.List[(Interval[K]; A)] =
+    """
+    toDescList :: IntervalMap k a -> [(Interval k, a)]
+    """
+    [*reversed(m.entries)]
+
+
+# Changing them:
+
+
+def split[K, A](
+    i: Interval[K],
+    m: IntervalMap[K, A],
+) -> (IntervalMap[K, A]; IntervalMap[K, A]; IntervalMap[K, A]) =
+    """
+    split :: Ord k => Interval k -> IntervalMap k a
+          -> (IntervalMap k a, IntervalMap k a, IntervalMap k a)
+    -- what's before i, in it, and after it, with the intervals that are in more
+    --  than one of these cut
+    """
+    first = max(0, _starting_by(i.lower, m.entries, .[0]) - 1)
+    last = _starting_by((i.upper[0], I.Closed()), m.entries, .[0])
+    before = I.interval(_everything[0], _beyond(i.lower))
+    after = I.interval(_beyond(i.upper), _everything[1])
+    (empty, empty, m) if I.null(i) else (
+        IntervalMap(m.entries[:first] + _within(before, m.entries[first:last])),
+        IntervalMap(_within(i, m.entries[first:last])),
+        IntervalMap(_within(after, m.entries[first:last]) + m.entries[last:]),
+    )
+
+
+def _within[K, A](
+    i: Interval[K],
+    entries: T.Tuple[(Interval[K]; A), ...],
+) -> T.Tuple[(Interval[K]; A), ...] =
+    """The parts of the entries that are in i."""
+    tuple(
+        (both, x) for j, x in entries for both in (i & j,) if not I.null(both)
+    )
+
+
+def insert[K, A](i: Interval[K], x: A, m: IntervalMap[K, A]) -> IntervalMap[K, A] =
+    """
+    insert :: Ord k => Interval k -> a -> IntervalMap k a -> IntervalMap k a
+    """
+    alter(const(Just(x)), i, delete(i, m))
+
+
+def insertWith[K, A](
+    func: (A, A) -> A,
+    i: Interval[K],
+    x: A,
+    m: IntervalMap[K, A],
+) -> IntervalMap[K, A] =
+    """
+    insertWith :: Ord k => (a -> a -> a) -> Interval k -> a -> IntervalMap k a -> IntervalMap k a
+    -- func(x, old) for the parts of i that have a value already, and x for
+    --  the rest of it
+    """
+    alter(old => Just(maybe(x, y => func(x, y), old)), i, m)
+
+
+def delete[K, A](i: Interval[K], m: IntervalMap[K, A]) -> IntervalMap[K, A] =
+    """
+    delete :: Ord k => Interval k -> IntervalMap k a -> IntervalMap k a
+    """
+    alter(const(Nothing()), i, m)
+
+
+def adjust[K, A](
+    func: A -> A,
+    i: Interval[K],
+    m: IntervalMap[K, A],
+) -> IntervalMap[K, A] =
+    """
+    adjust :: Ord k => (a -> a) -> Interval k -> IntervalMap k a -> IntervalMap k a
+    """
+    update(x => Just(func(x)), i, m)
+
+
+def update[K, A](
+    func: A -> Maybe[A],
+    i: Interval[K],
+    m: IntervalMap[K, A],
+) -> IntervalMap[K, A] =
+    """
+    update :: Ord k => (a -> Maybe a) -> Interval k -> IntervalMap k a -> IntervalMap k a
+    """
+    alter(old => maybe(Nothing(), func, old), i, m)
+
+
+def alter[K, A](
+    func: Maybe[A] -> Maybe[A],
+    i: Interval[K],
+    m: IntervalMap[K, A],
+) -> IntervalMap[K, A]:
+    """
+    alter :: Ord k => (Maybe a -> Maybe a) -> Interval k -> IntervalMap k a -> IntervalMap k a
+    -- func of the value of each interval in i, and of Nothing for the parts of
+    --  i that don't have one
+    """
+    if I.null(i):
+        return m
+    before, inside, after = split(i, m)
+    changed = [
+        (j, y)
+        for j, x in inside.entries
+        for y in mapMaybe(func, [Just(x)])
+    ]
+    gaps = IntervalSet.difference(IntervalSet.singleton(i), keysSet(inside)).intervals
+    added = [(j, y) for y in mapMaybe(func, [Nothing()] if gaps else []) for j in gaps]
+    return IntervalMap(
+        before.entries
+        + tuple(sorted(changed + added, key=entry => _low_order(entry[0].lower)))
+        + after.entries
+    )
+
+
+# Combining them:
+
+
+def \union[K, A](m1: IntervalMap[K, A], m2: IntervalMap[K, A]) -> IntervalMap[K, A] =
+    """
+    union :: Ord k => IntervalMap k a -> IntervalMap k a -> IntervalMap k a
+    -- with m1's values where both of them have one
+    """
+    reduce((m, entry) => insert(entry[0], entry[1], m), m1.entries, m2)
+
+
+def unionWith[K, A](
+    func: (A, A) -> A,
+    m1: IntervalMap[K, A],
+    m2: IntervalMap[K, A],
+) -> IntervalMap[K, A] =
+    """
+    unionWith :: Ord k => (a -> a -> a) -> IntervalMap k a -> IntervalMap k a -> IntervalMap k a
+    """
+    reduce((m, entry) => insertWith(func, entry[0], entry[1], m), m1.entries, m2)
+
+
+def unions[K, A](maps: IntervalMap[K, A]$[]) -> IntervalMap[K, A] =
+    """
+    unions :: Ord k => [IntervalMap k a] -> IntervalMap k a
+    """
+    reduce(\union, maps, empty)
+
+
+def unionsWith[K, A](
+    func: (A, A) -> A,
+    maps: IntervalMap[K, A]$[],
+) -> IntervalMap[K, A] =
+    """
+    unionsWith :: Ord k => (a -> a -> a) -> [IntervalMap k a] -> IntervalMap k a
+    """
+    reduce(unionWith$(func), maps, empty)
+
+
+def difference[K, A](
+    m1: IntervalMap[K, A],
+    m2: IntervalMap[K, T.Any],
+) -> IntervalMap[K, A] =
+    """
+    difference, (\\\\) :: Ord k => IntervalMap k a -> IntervalMap k b -> IntervalMap k a
+    """
+    reduce((m, i) => delete(i, m), IntervalSet.toList(keysSet(m2)), m1)
+
+
+def intersection[K, A](
+    m1: IntervalMap[K, A],
+    m2: IntervalMap[K, T.Any],
+) -> IntervalMap[K, A] =
+    """
+    intersection :: Ord k => IntervalMap k a -> IntervalMap k a -> IntervalMap k a
+    """
+    intersectionWith((x, _) => x, m1, m2)
+
+
+def intersectionWith[K, A, B, C](
+    func: (A, B) -> C,
+    m1: IntervalMap[K, A],
+    m2: IntervalMap[K, B],
+) -> IntervalMap[K, C] =
+    """
+    intersectionWith :: Ord k => (a -> b -> c) -> IntervalMap k a -> IntervalMap k b -> IntervalMap k c
+    """
+    IntervalMap(tuple(
+        (j, func(x, y))
+        for i, x in m1.entries
+        for j, y in split(i, m2)[1].entries
+    ))
+
+
+# Their values and intervals:
+
+
+def \map[K, A, B](func: A -> B, m: IntervalMap[K, A]) -> IntervalMap[K, B] =
+    """
+    map :: (a -> b) -> IntervalMap k a -> IntervalMap k b
+    """
+    fmap(func, m)  # type: ignore
+
+
+def mapKeysMonotonic[K, L, A](func: K -> L, m: IntervalMap[K, A]) -> IntervalMap[L, A] =
+    """
+    mapKeysMonotonic :: (Ord k1, Ord k2) => (k1 -> k2) -> IntervalMap k1 a -> IntervalMap k2 a
+    """
+    fromList((I.mapMonotonic(func, i), x) for i, x in m.entries)
+
+
+def \filter[K, A](pred: A -> bool, m: IntervalMap[K, A]) -> IntervalMap[K, A] =
+    """
+    filter :: Ord k => (a -> Bool) -> IntervalMap k a -> IntervalMap k a
+    """
+    IntervalMap(tuple((i, x) for i, x in m.entries if pred(x)))
+
+
+def isSubmapOf[K, A](m1: IntervalMap[K, A], m2: IntervalMap[K, A]) -> bool =
+    """
+    isSubmapOf :: (Ord k, Eq a) => IntervalMap k a -> IntervalMap k a -> Bool
+    -- whether each interval of m1 is in one of m2's, with the same value
+    """
+    isSubmapOfBy((==), m1, m2)
+
+
+def isSubmapOfBy[K, A, B](
+    func: (A, B) -> bool,
+    m1: IntervalMap[K, A],
+    m2: IntervalMap[K, B],
+) -> bool =
+    """
+    isSubmapOfBy :: Ord k => (a -> b -> Bool) -> IntervalMap k a -> IntervalMap k b -> Bool
+    """
+    all(maybe(False, y => func(x, y), lookupInterval(i, m2)) for i, x in m1.entries)
+
+
+def isProperSubmapOf[K, A](m1: IntervalMap[K, A], m2: IntervalMap[K, A]) -> bool =
+    """
+    isProperSubmapOf :: (Ord k, Eq a) => IntervalMap k a -> IntervalMap k a -> Bool
+    """
+    isProperSubmapOfBy((==), m1, m2)
+
+
+def isProperSubmapOfBy[K, A, B](
+    func: (A, B) -> bool,
+    m1: IntervalMap[K, A],
+    m2: IntervalMap[K, B],
+) -> bool =
+    """
+    isProperSubmapOfBy :: Ord k => (a -> b -> Bool) -> IntervalMap k a -> IntervalMap k b -> Bool
+    -- (whose intervals also have to be fewer things than m2's)
+    """
+    isSubmapOfBy(func, m1, m2) and IntervalSet.isProperSubsetOf(keysSet(m1), keysSet(m2))
+
+
+__all__ = [
+    (!).__name__,
+    (!?).__name__,
+    "IntervalMap",
+    "empty",
+    "whole",
+    "singleton",
+    "fromList",
+    "fromListWith",
+    "null",
+    "lookup",
+    "lookupInterval",
+    "findWithDefault",
+    "member",
+    "notMember",
+    "span",
+    "elems",
+    "keys",
+    "keysSet",
+    "assocs",
+    "toList",
+    "toAscList",
+    "toDescList",
+    "split",
+    "insert",
+    "insertWith",
+    "delete",
+    "adjust",
+    "update",
+    "alter",
+    "union",
+    "unionWith",
+    "unions",
+    "unionsWith",
+    "difference",
+    "intersection",
+    "intersectionWith",
+    "map",
+    "mapKeysMonotonic",
+    "filter",
+    "isSubmapOf",
+    "isSubmapOfBy",
+    "isProperSubmapOf",
+    "isProperSubmapOfBy",
+]

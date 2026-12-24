@@ -1,0 +1,6 @@
+"""
+Data.IntervalMap.Strict: the same as Data.IntervalMap.Lazy, since Python is strict.
+"""
+
+from prelude.Data.IntervalMap.Lazy import *  # NOQA (re-exported)
+from prelude.Data.IntervalMap.Lazy import __all__  # NOQA (re-exported)

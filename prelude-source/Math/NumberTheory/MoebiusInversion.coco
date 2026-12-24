@@ -1,0 +1,43 @@
+"""
+Math.NumberTheory.MoebiusInversion (from arithmoi): a function from the sums of its values.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+
+
+def generalInversion[A](func: int -> A, n: int) -> A:
+    """
+    generalInversion :: (Num t, Vector v t) => Proxy v -> (Word -> t) -> Word -> t
+    -- g(n), for the function g with func(n) == g(n) + g(n // 2) + g(n // 3) + ... + g(n // n),
+    --  in O(n ** (3/4))
+    """
+    if n < 1:
+        return error("Möbius inversion only defined on positive domain")
+
+    @memoize()
+    def g(m: int) -> T.Any:
+        # n // k is the same for a run of ks, so there are only about 2 * sqrt(m) to add
+        def run(k: int) -> int = m // (m // k) + 1
+
+        ks = takewhile((.<=m), iterate(run, 2))
+        return func(m) - sum((run(k) - k) * g(m // k) for k in ks)  # type: ignore
+
+    return g(n)
+
+
+case def totientSum:
+    """
+    totientSum :: (Integral t, Vector v t) => Proxy v -> Word -> t
+    -- the sum of totient(k), for each k up to n
+    """
+    type(n: int) -> int
+    case(0) = 0
+    case(n) = generalInversion(k => k * (k + 1) // 2, n)
+
+
+__all__ = [
+    "generalInversion",
+    "totientSum",
+]

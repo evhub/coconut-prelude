@@ -1,0 +1,62 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.NFreedom (from arithmoi): numbers that no n'th power (other
+than 1) divides, such as squarefree ones.
+
+    nFrees(2)$[:10]             # 1, 2, 3, 5, 6, 7, 10, 11, 13, 14
+"""
+
+from prelude.Data.Vector import Vector
+from prelude.Math.NumberTheory.Primes.Internal import primes_between
+from prelude.Math.NumberTheory.Roots import integerRoot
+
+
+def sieveBlockNFree(n: int, low: int, size: int) -> Vector[bool] =
+    """
+    sieveBlockNFree :: Integral a => Word -> a -> Word -> Vector Bool
+    -- whether each of so many numbers from low is n-free
+    """
+    tuple(map(bool, _sieve(n, low, size)))
+
+
+def _sieve(n: int, low: int, size: int) -> bytearray:
+    flags = bytearray(b"\x01") * size
+
+    def cross_off(p: int) -> None:
+        step = p**n
+        flags[-low % step :: step] = bytes(len(range(-low % step, size, step)))  # NOQA (a sieve, only used in here)
+
+    (
+        primes_between(2, integerRoot(n, low + size))
+        |> map$(cross_off)
+        |> consume
+    )
+    return flags
+
+
+case def nFreesBlock:
+    """
+    nFreesBlock :: Integral a => Word -> a -> Word -> [a]
+    -- the n-free ones of so many numbers from low
+    """
+    type(n: int, low: int, size: int) -> int[]
+    case(n, low, _ if n < 2) = [1] if low == 1 else []
+    case(n, low, size) = [low + i for i, free in enumerate(_sieve(n, low, size)) if free]
+
+
+def nFrees(n: int) -> int$[] =
+    """
+    nFrees :: Integral a => Word -> [a]
+    -- all of them, by sieves that get larger
+    """
+    [1] if n < 2 else (
+        count()
+        |> map$(k => nFreesBlock(n, 256 * (2**k - 1) + 1, 256 * 2**k))
+        |> flatten
+    )
+
+
+__all__ = [
+    "sieveBlockNFree",
+    "nFreesBlock",
+    "nFrees",
+]

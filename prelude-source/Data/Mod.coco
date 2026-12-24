@@ -1,0 +1,205 @@
+"""
+Data.Mod (the mod package), and the residues of arithmoi's Math.NumberTheory.Moduli.Class:
+modular arithmetic.
+
+    Mod(7, 10) + 5                       # Mod(2, 10), which is shown as (2 `modulo` 10)
+    1 / Mod(3, 10)                       # Mod(7, 10)
+    Mod(3, 10) ^% (10 ** 100)            # Mod(1, 10)
+    invertMod(Mod(4, 10))                # Nothing()
+
+In Haskell, the modulus of a Mod is in its type; here, it's in the value. So a Mod does what
+arithmoi's SomeMod does, whose modulus isn't known until it runs: a number beside a Mod is taken
+by its modulus (as InfMod is), and two Mods with different moduli are taken by the greatest common
+divisor of them, which is as much as is known about the result.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+from math import gcd as _gcd
+
+from prelude.base.types import Just, Maybe, nothing
+
+operator ^%
+
+
+def _inverse(x: int, m: int) -> int? =
+    """The inverse of x by the modulus m, if x has one."""
+    pow(x, -1, m) if _gcd(x, m) == 1 else None
+
+
+data Mod(unMod: int, modulus: int):
+    """
+    newtype Mod (m :: Nat)
+    -- an int by a modulus: Mod(n, m) is Haskell's (fromInteger n :: Mod m)
+    """
+    if T.TYPE_CHECKING:
+        def __init__(self, unMod: int, modulus: int) -> None: ...
+
+    def __new__(cls, unMod: int, modulus: int) -> T.Any:
+        if modulus < 1:
+            raise ValueError("Mod: the modulus must be positive")
+        return makedata(cls, unMod % modulus, modulus)
+
+    def _of(self, other: T.Any) -> T.Any =
+        """Another number by the modulus that it has in common with this one."""
+        match other:
+            case Mod(_, m) if m == self.modulus = other
+            case Mod(y, m) = Mod(y, _gcd(m, self.modulus))
+            case y `isinstance` int = Mod(y, self.modulus)
+            case y `isinstance` _Fraction = (
+                Mod(y.numerator, self.modulus) / Mod(y.denominator, self.modulus)
+            )
+            case _ = NotImplemented
+
+    def _with(self, func: (int, int) -> int, other: T.Any) -> T.Any =
+        """What func makes of both numbers."""
+        NotImplemented if y is NotImplemented else Mod(func(self.unMod, y.unMod), y.modulus) where:
+            y = self._of(other)
+
+    def __add__(self, other: T.Any) -> T.Self = self._with((+), other)  # type: ignore[override]
+
+    __radd__ = __add__  # type: ignore
+
+    def __sub__(self, other: T.Any) -> T.Self = self._with((-), other)
+
+    def __rsub__(self, other: T.Any) -> T.Self = self._with(flip((-)), other)
+
+    def __mul__(self, other: T.Any) -> T.Self = self._with((*), other)  # type: ignore[override]
+
+    __rmul__ = __mul__  # type: ignore
+
+    def __truediv__(self, other: T.Any) -> T.Any = (
+        NotImplemented if y is NotImplemented else self * _recip(y)
+    ) where:
+        y = self._of(other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Self = self._of(other) / self
+
+    def __pow__(self, n: int) -> T.Self:
+        if n < 0:
+            return _recip(self) ** -n  # type: ignore
+        return Mod(pow(self.unMod, n, self.modulus), self.modulus)  # type: ignore
+
+    def __neg__(self) -> T.Self = Mod(-self.unMod, self.modulus)  # type: ignore
+
+    def __pos__(self) -> T.Self = self
+
+    # (as in Haskell, where abs(x) * signum(x) == x is all that's asked of them)
+    def __abs__(self) -> T.Self = self
+
+    def __signum__(self) -> T.Self = Mod(1, self.modulus)  # type: ignore
+
+    def __int__(self) -> int = self.unMod
+
+    def __bool__(self) -> bool = self.unMod != 0
+
+    def __show__(self) -> str = f"({self.unMod} `modulo` {self.modulus})"
+
+    def __succ__(self) -> T.Self:
+        if self.unMod == self.modulus - 1:
+            raise ValueError("succ: tried to take the succ of the largest Mod")
+        return self + 1
+
+    def __pred__(self) -> T.Self:
+        if self.unMod == 0:
+            raise ValueError("pred: tried to take the pred of the smallest Mod")
+        return self - 1
+
+    def __fromEnum__(self) -> int = self.unMod
+
+    def _range(self, step: int, last: int) -> T.Self[] = (
+        range(self.unMod, last + (1 if step > 0 else -1), step)
+        |> map$(Mod$(?, self.modulus))  # type: ignore
+    )
+
+    def __enumFrom__(self) -> T.Self[] = self._range(1, self.modulus - 1)
+
+    def __enumFromTo__(self, last: T.Self) -> T.Self[] = self._range(1, last.unMod)
+
+    def __enumFromThen__(self, second: T.Self) -> T.Self[] =
+        step = second.unMod - self.unMod
+        self._range(step, self.modulus - 1 if step > 0 else 0)
+
+    def __enumFromThenTo__(self, second: T.Self, last: T.Self) -> T.Self[] =
+        self._range(second.unMod - self.unMod, last.unMod)
+
+    def __minBound__(self) -> T.Self = Mod(0, self.modulus)  # type: ignore
+
+    def __maxBound__(self) -> T.Self = Mod(-1, self.modulus)  # type: ignore
+
+    # Semiring, Ring, GcdDomain, and Euclidean:
+
+    def __plus__(self, other: T.Any) -> T.Self = self + other
+
+    def __times__(self, other: T.Any) -> T.Self = self * other
+
+    def __negate__(self) -> T.Self = -self
+
+    def __fromNatural__(self, n: int) -> T.Self = Mod(n, self.modulus)  # type: ignore
+
+    def __divide__(self, other: T.Any) -> Maybe[T.Self]:
+        """Some z with z * other == self, if there's one (even if other has no inverse)."""
+        y = self._of(other)
+        common = _gcd(y.unMod, y.modulus)
+        if self.unMod % common:
+            return nothing
+        m = y.modulus // common
+        return Just(
+            Mod(self.unMod // common * (_inverse(y.unMod // common, m) or 0), y.modulus)
+        )  # type: ignore
+
+    def __gcd__(self, other: T.Any) -> T.Self:
+        y = self._of(other)
+        return Mod(_gcd(self.unMod, y.unMod, y.modulus), y.modulus)  # type: ignore
+
+    def __quotRem__(self, other: T.Any) -> (T.Self; T.Self):
+        nil: T.Any = Mod(0, self.modulus)
+        match self.__divide__(other):
+            case Just(q):
+                return q, nil
+            case _:
+                return nil, self
+
+    def __degree__(self) -> int = _gcd(self.unMod, self.modulus) % self.modulus
+
+
+def _recip(x: Mod) -> Mod:
+    inverse = _inverse(x.unMod, x.modulus)
+    if inverse is None:
+        raise ZeroDivisionError(
+            f"recip: {x.unMod} is not coprime with the modulus {x.modulus}"
+        )
+    return Mod(inverse, x.modulus)
+
+
+def unMod(x: Mod) -> int =
+    """
+    unMod :: Mod m -> Natural
+    -- the canonical representative, from 0 to one less than the modulus
+    """
+    x.unMod
+
+
+def invertMod(x: Mod) -> Maybe[Mod] =
+    """
+    invertMod :: KnownNat m => Mod m -> Maybe (Mod m)
+    -- 1 / x, if x is coprime with the modulus
+    """
+    nothing if inverse is None else Just(Mod(inverse, x.modulus)) where:
+        inverse = _inverse(x.unMod, x.modulus)
+
+
+def (x: Mod) ^% (n: int) -> Mod =
+    """
+    (^%) :: (KnownNat m, Integral a) => Mod m -> a -> Mod m
+    -- x ** n, for any int n: a negative one inverts x first
+    """
+    x**n
+
+
+__all__ = [
+    (^%).__name__,
+    "Mod",
+    "unMod",
+    "invertMod",
+]

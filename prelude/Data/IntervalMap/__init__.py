@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x13a7312e
+# __coconut_hash__ = 0x961ff875
 
 # Compiled with Coconut version 3.4.0-post_dev39
 # This file was compiled from ../../../prelude-source/Data/IntervalMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
-"""Data.IntervalMap: maps from intervals (see Data.IntervalMap.FingerTree)."""
+"""
+Data.IntervalMap: maps from intervals, by two packages: data-interval's
+Data.IntervalMap.Lazy and Strict, where each point has at most one value, and
+fingertree's Data.IntervalMap.FingerTree, where intervals can overlap.
+"""
 
 # Coconut Header: -------------------------------------------------------------
 

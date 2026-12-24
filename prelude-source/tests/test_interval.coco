@@ -1,0 +1,570 @@
+"""Tests for Data.Interval and the rest of data-interval, and Data.ExtendedReal, whose cases are the packages' own."""
+
+import datetime
+import math
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+import prelude.Data.IntegerInterval as II
+import prelude.Data.Interval as I
+import prelude.Data.IntervalMap.Lazy as IntervalMap
+import prelude.Data.IntervalMap.Strict as Strict
+import prelude.Data.IntervalSet as IntervalSet
+from prelude import Just, Nothing, read, show
+from prelude.base.classes import \fmap
+from prelude.base.num import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    log,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.base.foldable import traverse
+from prelude.Data.ExtendedReal import (
+    extended,
+    Finite,
+    fromRealFloat,
+    inf,
+    isFinite,
+    isInfinite,
+    NegInf,
+    PosInf,
+    toRealFloat,
+)
+from prelude.Data.Map import operator !, operator !?
+from prelude.Data.Maybe import isJust
+from prelude.Data.Interval import Closed, Interval, Open, empty, whole
+from prelude.Data.Interval import (
+    operator <=..<=,
+    operator <=..<,
+    operator <..<=,
+    operator <..<,
+)
+from prelude.Data.Interval import (
+    operator <!,
+    operator <=!,
+    operator ==!,
+    operator /=!,
+    operator >=!,
+    operator >!,
+)
+from prelude.Data.Interval import (
+    operator <?,
+    operator <=?,
+    operator ==?,
+    operator /=?,
+    operator >=?,
+    operator >?,
+)
+from prelude.Data.Interval import (
+    operator <??,
+    operator <=??,
+    operator ==??,
+    operator /=??,
+    operator >=??,
+    operator >??,
+)
+from prelude.Data.IntervalRelation import invert, JustBefore, Starts, Before
+from prelude.Test.QuickCheck import quickCheckResult, isSuccess
+from prelude.base.io import unIO
+from prelude.tests.helpers import raised
+
+
+def holds(prop: T.Any) -> bool = isSuccess(unIO(quickCheckResult(prop)))
+
+
+type Q = Fraction
+q = Fraction
+
+
+# Data.ExtendedReal:
+
+
+def test_extended() -> None:
+    assert NegInf() < Finite(3) < PosInf()
+    assert Finite(3) == 3 and 3 < inf and -inf < 3 and Finite(3) != math.nan
+    assert sorted([inf, Finite(2), -inf, Finite(1)]) == [-inf, 1, 2, inf]
+    assert [inf - 5, 5 - inf, Finite(2) + 3, 2 * inf, -2 * inf, 0 * inf] == [
+        inf, -inf, 5, inf, -inf, 0
+    ]
+    assert [Finite(6) / 3, 1 / inf, inf / -2, abs(-inf), signum(-inf)] == [
+        2, 0, -inf, inf, -1
+    ]
+    assert raised(() => inf - inf) `isinstance` ArithmeticError
+    assert raised(() => inf / 0) `isinstance` ZeroDivisionError
+    assert raised(() => fromRealFloat(math.nan)) `isinstance` ValueError
+    assert fromRealFloat(-math.inf) == NegInf() and toRealFloat(inf) == math.inf
+    assert isFinite(extended(1.5)) and isInfinite(extended(math.inf))
+    assert hash(Finite(3)) == hash(3)
+    assert show([NegInf(), Finite(-1), PosInf()]) == "[NegInf,Finite (-1),PosInf]"
+    assert read("Finite 3", type I.Extended[int]) == Finite(3)
+    assert fmap((.+1), Finite(1)) == Finite(2) and fmap((.+1), inf) == inf
+
+
+# Data.Interval:
+
+
+def test_making() -> None:
+    assert (0 <=..< 0) == empty == (1 <=..<= 0) == (inf <=..<= inf)
+    assert I.null(0 <..<= 0) and not I.null(0 <=..<= 0)
+    assert I.interval((0, Closed()), (inf, Closed())) == (0 <=..< inf)
+    assert (0 <=..<= math.inf) == (0 <=..< inf)
+    assert 0 in (0 <=..< 1) and 1 not in (0 <=..< 1) and 0 not in (0 <..< 1)
+    assert 10**30 in whole and 0 not in empty
+    assert I.extractSingleton(I.singleton(3)) == Just(3)
+    assert I.extractSingleton(0 <=..<= 3) == Nothing()
+    assert [f(0 <=..< 3) for f in (I.lowerBound, I.upperBound)] == [0, 3]
+    assert I.lowerBound_(0 <..< inf) == (0, Open())
+    assert I.fromUnorderedBounds((3, Closed()), (1, Open())) == (1 <..<= 3)
+    assert I.intersections([]) == whole and I.hulls([]) == empty
+    assert I.isProperSubsetOf(0 <=..<= 1, 0 <=..<= 2)
+    assert I.width(0 <=..< 10) == 10 and I.width(empty) == 0
+    assert raised(() => I.width(0 <..< inf)) `isinstance` ValueError
+    assert I.mapMonotonic((.+1), 0 <=..< 10) == (1 <=..< 11)
+    assert I.mapAntiMonotonic((-), 0 <=..< 10) == (-10 <..<= 0)
+    assert I.pickup(empty) == Nothing() and isJust(I.pickup(whole))
+
+
+def test_dates() -> None:
+    day = def (n: int) => datetime.date(2026, 1, n)
+    trip = day(5) <=..<= day(9)
+    assert day(9) in trip and day(10) not in trip
+    assert I.width(trip) == datetime.timedelta(days=4)
+    assert trip + datetime.timedelta(days=2) == (day(7) <=..<= day(11))
+    assert I.pickup(trip) == Just(day(7))
+    assert I.relate(trip, day(10) <=..< day(12)) == Before()
+
+
+def test_show_and_read() -> None:
+    shown = {
+        "Finite 0 <=..< PosInf": 0 <=..< inf,
+        "NegInf <..<= Finite (-1)": -inf <..<= -1,
+        "Finite (1 % 2) <=..<= Finite (1 % 2)": I.singleton(q(1, 2)),
+        "empty": empty,
+    }
+    assert [show(i) for i in shown.values()] == [*shown]
+    assert [read(s, Interval) for s in shown] == [*shown.values()]
+    assert read("interval (Finite (0 % 1), Closed) (PosInf, Open)", Interval) == (
+        0 <=..< inf
+    )
+    assert show(Just(0 <=..< 1)) == "Just (Finite 0 <=..< Finite 1)"
+    assert read("Just (Finite 0 <=..< Finite 1)") == Just(0 <=..< 1)
+    assert repr([-inf <..< 3, empty]) == "[-inf <..< 3, empty]"
+
+
+def test_simplest() -> None:
+    cases = [
+        (empty, Nothing()),
+        (-0.5 <=..<= 0.5, Just(0)),
+        (2 <..< 3, Just(2.5)),
+        (-3 <..< -2, Just(-2.5)),
+        (1.4142135623730951 <..< 1.7320508075688772, Just(1.5)),
+        (3.14155 <..< 3.14165, Just(q(355, 113))),
+        (q("1.1e-20") <..< q("1.2e-20"), Just(q(1, 83333333333333333334))),
+        (3 <=..< inf, Just(3)),
+        (0 <..< inf, Just(1)),
+        (0 <=..< 1, Just(0)),
+    ]
+    assert [I.simplestRationalWithin(i) for i, _ in cases] == [x for _, x in cases]
+
+
+def test_comparing() -> None:
+    from_0, after_0, to_0, before_0 = (
+        0 <=..< inf, 0 <..< inf, -inf <..<= 0, -inf <..< 0
+    )
+    assert [
+        to_0 <! from_0, before_0 <! from_0, to_0 <! after_0, from_0 <! (1 <=..< inf),
+    ] == [False, True, True, False]
+    assert not any([from_0 <? to_0, after_0 <? to_0, from_0 <? before_0])
+    assert [from_0 <=? to_0, after_0 <=? to_0, from_0 <=? before_0] == [
+        True, False, False
+    ]
+    assert (1 <=..<= 2) <=! (2 <=..<= 3) and (2 <=..<= 3) >=! (1 <=..<= 2)
+    assert (2 <..<= 3) >! (1 <=..<= 2) and I.singleton(1) ==! 1
+    assert (1 <=..< 2) /=! (2 <=..< 3) and (1 <=..<= 2) ==? (2 <=..< 3)
+    assert (1 <=..< 2) /=? 1 and not (I.singleton(1) /=? 1)
+    assert (1 <=..<= 2) >=? 2 and not ((1 <=..<= 2) >? 2) and 2 >=? (1 <=..<= 2)
+
+
+@pytest.mark.parametrize("find, compare", [
+    ((<??), (<)),
+    ((<=??), (<=)),
+    ((==??), (==)),
+    ((/=??), (!=)),
+    ((>=??), (>=)),
+    ((>??), (>)),
+])
+def test_finding(find: T.Any, compare: T.Any) -> None:
+    # (whether there are any is found out by looking at a grid that's finer than the ends)
+    def right(i: Interval[int], j: Interval[int]) -> bool:
+        grid = [q(n, 4) for n in range(-60, 60)]
+        found = find(i, j)
+        return (
+            found.x[0] in i and found.x[1] in j and compare(*found.x)
+            if isJust(found)
+            else not any(compare(x, y) for x in grid if x in i for y in grid if y in j)
+        )
+
+    small = [
+        make(x, y)
+        for x, y in ((0, 0), (0, 1), (1, 1), (1, 2), (0, 2), (-inf, 1), (1, inf))
+        for make in ((<=..<=), (<=..<), (<..<=), (<..<))
+    ]
+    assert all(right(i, j) for i in small for j in small)
+
+
+def test_finding_in_any() -> None:
+    assert ((0 <=..<= 1) /=?? 1, 0 <?? (0 <=..<= 1)) `fmap$(isJust)` |> all
+
+
+def test_relate() -> None:
+    assert I.relate(1 <=..<= 2, 1 <=..<= 5) == Starts()
+    assert I.relate(1 <=..< 2, 2 <=..<= 5) == JustBefore()
+    assert holds(
+        def (i: Interval[int], j: Interval[int]) => I.null(i) or I.null(j) or I.relate(
+            i, j
+        ) == invert(I.relate(j, i))
+    )
+
+
+def test_arithmetic() -> None:
+    cases = [
+        ((1 <=..<= 2) * (1 <=..<= 2), 1 <=..<= 4),
+        ((1 <=..<= 2) * (1 <..< 2), 1 <..< 4),
+        ((1 <..< 2) * (1 <..< 2), 1 <..< 4),
+        ((2 <..< inf) * (3 <..< inf), 6 <..< inf),
+        ((-inf <..< -3) * (-inf <..< -2), 6 <..< inf),
+        ((2 <..< inf) * (-inf <..< -2), -inf <..< -4),
+        (I.singleton(0) * whole, I.singleton(0)),
+        ((1 <=..<= 2) * (-1 <=..<= 3) + 1, -1 <=..<= 7),
+        ((1 <=..< 2) + (1 <=..<= 2), 2 <=..< 4),
+        ((0 <=..< 1) - (0 <=..< 1), -1 <..< 1),
+        (3 - (0 <=..< inf), -inf <..<= 3),
+        (empty + 1, empty),
+        (-empty, empty),
+        (abs(-3 <..<= 2), 0 <=..< 3),
+        (signum(0 <=..<= 5), 0 <=..<= 1),
+        (signum(empty), empty),
+        (whole - whole, whole),
+    ]
+    assert [x for x, _ in cases] == [y for _, y in cases]
+
+
+def test_recip() -> None:
+    one = q(1)
+    cases = [
+        (empty, empty),
+        (one <=..< inf, 0 <..<= 1),
+        (2 <=..< inf, 0 <..<= one / 2),
+        (0 <..<= 10, one / 10 <=..< inf),
+        (-10 <=..< 0, -inf <..<= -one / 10),
+        (0 <=..<= 10, one / 10 <=..< inf),
+        (-10 <=..<= 0, -inf <..<= -one / 10),
+        (0 <=..<= 0, empty),
+        (-1 <=..<= 1, whole),
+        (-inf <..<= -1, -1 <=..< 0),
+        (0 <..< inf, 0 <..< inf),
+    ]
+    assert [one / i for i, _ in cases] == [j for _, j in cases]
+
+
+def test_powers() -> None:
+    assert (-1 <=..< 2) ** 2 == (0 <=..< 4)
+    assert (-3 <=..< 2) ** 2 == (0 <=..<= 9)
+    assert (-3 <=..< 2) ** 3 == (-27 <=..< 8)
+    assert (1 <=..<= q(2)) ** -1 == (q(1, 2) <=..<= 1)
+    assert whole**2 == (0 <=..< inf) and whole**0 == I.singleton(1)
+    assert empty**2 == empty == empty**0.5 == (0 <=..< 1) ** empty
+    assert (4 <=..<= 9) ** 0.5 |> close$(2 <=..<= 3)
+    assert 2 ** (1 <=..< 3) |> close$(2 <=..< 8)
+    assert (-2 <=..<= -1) ** (1 <=..<= 2) |> close$(-2 <=..<= 4)
+
+
+def close(i: Interval[float], j: Interval[float]) -> bool =
+    all(
+        in1 == in2 and (x == y or abs(toRealFloat(x) - toRealFloat(y)) < 1e-9)
+        for (x, in1), (y, in2) in ((i.lower, j.lower), (i.upper, j.upper))
+    )
+
+
+def test_floating() -> None:
+    pi = math.pi
+    cases = [
+        (exp(whole), 0 <..< inf),
+        (exp(0 <=..<= 5000), 1 <=..< inf),
+        (log(whole), whole),
+        (log(0 <=..< inf), whole),
+        (log(1 <=..< inf), 0 <=..< inf),
+        (log(I.singleton(0)), empty),
+        (sqrt(whole), 0 <=..< inf),
+        (sqrt(-4 <=..< 9), 0 <=..< 3),
+        (sin(whole), -1 <=..<= 1),
+        (sin(0 <=..< pi / 2), 0 <=..< 1),
+        (asin(whole), -pi / 2 <=..<= pi / 2),
+        (cos(whole), -1 <=..<= 1),
+        (cos(0 <..<= pi), -1 <=..< 1),
+        (cos(pi / 2 <=..<= 3 * pi / 2), -1 <=..<= 0),
+        (cos(0 <..< 2 * pi), -1 <=..< 1),
+        (cos(0 <=..<= 9), -1 <=..<= 1),
+        (cos(-pi / 2 <..< pi / 2), 0 <..<= 1),
+        (acos(whole), 0 <=..<= pi),
+        (tan(whole), whole),
+        (tan(-pi / 4 <=..< pi / 4), -1 <=..< 1),
+        (tan(0 <=..<= 2), whole),
+        (atan(whole), -pi / 2 <=..<= pi / 2),
+        (atan(1 <..< inf), pi / 4 <..<= pi / 2),
+        (sinh(whole), whole),
+        (asinh(whole), whole),
+        (cosh(whole), 1 <=..< inf),
+        (cosh(-5000 <=..<= 1), 1 <=..< inf),
+        (acosh(whole), 0 <=..< inf),
+        (tanh(whole), -1 <..< 1),
+        (atanh(whole), whole),
+        (atanh(I.singleton(1)), empty),
+    ] :: (
+        (f(empty), empty)
+        for f in (exp, log, sqrt, sin, asin, cos, acos, tan, atan, sinh, asinh, cosh, acosh, tanh, atanh)
+    )
+    assert [(i, j) for i, j in cases if not close(i, j)] == []
+
+
+def test_laws() -> None:
+    grid = [q(n, 2) for n in range(-12, 13)]
+    # what an operation gives has each result for things that are in what it's given
+    def sound(op: T.Any) -> bool = holds(def (i: Interval[int], j: Interval[int]) => all(
+        op(x, y) in op(i, j) for x in grid if x in i for y in grid if y in j
+    ))
+
+    assert all(sound(op) for op in ((+), (-), (*)))
+    assert holds(def (i: Interval[int], j: Interval[int]) => all(
+        ((x in (i & j)) == (x in i and x in j)) and (
+            x in (i | j) or not (x in i or x in j)
+        )
+        for x in grid
+    ))
+    assert holds(
+        def (i: Interval[int], j: Interval[int]) => I.isSubsetOf(
+            i & j, i
+        ) and I.isSubsetOf(i, i | j)
+    )
+    assert holds(def (i: Interval[int], j: Interval[int]) => (
+        I.null(i) or I.null(j) or I.isConnected(i, j) == (
+            len(IntervalSet.toList(IntervalSet.fromList([i, j]))) == 1
+        )
+    ))
+    assert holds(def (i: Interval[int]) => -(-i) == i and read(show(i), Interval) == i)
+
+
+def test_maps_and_sets() -> None:
+    m = {1: "a", 2: "b", 3: "c"}
+    assert I.restrictMapKeysToInterval(m, 1 <..<= 3) == {2: "b", 3: "c"}
+    assert I.withoutMapKeysFromInterval(1 <..<= 3, m) == {1: "a"}
+    assert I.intersectionSetAndInterval({1, 2, 3}, 1 <..<= 3) == {2, 3}
+    assert I.differenceSetAndInterval({1, 2, 3}, 1 <..<= 3) == {1}
+
+
+# Data.IntegerInterval:
+
+
+def test_integer_intervals() -> None:
+    assert II.open(0, 5) == II.closed(1, 4) == II.openClosed(0, 4) == II.closedOpen(1, 5)
+    assert II.open(1, 2) == II.empty and II.null(II.closed(1, 0))
+    assert show(II.closedOpen(0, 10)) == "Finite 0 <=..<= Finite 9"
+    assert II.width(II.closedOpen(0, 10)) == 9
+    assert [II.memberCount(i) for i in (II.empty, II.closedOpen(0, 10), II.whole)] == [
+        Just(0), Just(10), Nothing()
+    ]
+    assert II.isConnected(II.closed(1, 2), II.closed(3, 4))
+    assert not II.isConnected(II.closed(1, 2), II.closed(4, 5))
+    assert II.relate(II.closed(1, 2), II.closed(3, 4)) == JustBefore()
+    assert II.pickup(II.whole) == Just(0) and II.pickup(II.open(-inf, 3)) == Just(2)
+    assert [
+        II.simplestIntegerWithin(i)
+        for i in (II.empty, II.closed(3, 5), II.closed(-5, -3), II.whole)
+    ] == [Nothing(), Just(3), Just(-3), Just(0)]
+    assert (
+        read("interval (Finite 0, Closed) (PosInf, Open)", II.IntegerInterval)
+        == II.closed(0, inf)
+    )
+    assert II.closed(1, 2) * II.closed(-1, 3) + 1 == II.closed(-1, 7)
+    assert II.closed(1, 2) + 0.5 == (1.5 <=..<= 2.5)
+    assert q(1) / II.closed(1, 2) == (q(1, 2) <=..<= 1)
+    assert -II.closed(1, 2) == II.closed(-2, -1) and abs(II.closed(-3, 2)) == II.closed(
+        0, 3
+    )
+    assert II.intersections([]) == II.whole and II.hulls([]) == II.empty
+    assert II.closed(1, 2) <?? II.closed(1, 1) == Nothing()
+    assert II.closed(1, 2) <?? II.closed(2, 2) == Just((1, 2))
+
+
+def test_integer_conversions() -> None:
+    assert II.toInterval(II.closed(1, 3)) == (1 <=..<= 3)
+    assert II.fromInterval(1 <..< 3) == II.singleton(2)
+    assert II.fromIntervalOver(0.5 <..< 2.5) == II.closed(0, 3)
+    assert II.fromIntervalUnder(0.5 <=..<= 1.5) == II.singleton(1)
+    assert II.fromIntervalUnder(0 <..< 2) == II.singleton(1)
+    assert II.fromIntervalUnder(empty) == II.empty == II.fromIntervalOver(empty)
+    assert holds(def (i: II.IntegerInterval, j: II.IntegerInterval) => all(
+        ((n in (i & j)) == (n in i and n in j))
+        and (
+            (
+                n
+                in II.fromIntervalUnder(
+                    I.mapMonotonic((x => q(x) / 2), II.toInterval(i))
+                )
+            )
+            == (2 * n in i)
+        )
+        for n in range(-15, 15)
+    ))
+
+
+# Data.IntervalSet:
+
+
+def grid_of(xs: T.Any) -> T.List[bool] = [q(n, 2) in xs for n in range(-30, 31)]
+
+
+def test_interval_sets() -> None:
+    of = def (*intervals: T.Any) => IntervalSet.fromList(intervals)
+    assert of(-1 <..< 0, 0 <..< 1) |> show == (
+        "fromList [Finite (-1) <..< Finite 0,Finite 0 <..< Finite 1]"
+    )
+    assert of(1 <=..< 2, 0 <=..< 1) == of(0 <=..< 2)
+    assert of(1 <=..< 2, 0 <..< 1, 5 <=..<= 6, 0 <=..<= 9) == of(0 <=..<= 9)
+    assert IntervalSet.insert(1 <=..< 2, of(0 <=..< 1, 2 <=..< 3)) == of(0 <=..< 3)
+    zero = I.singleton(0)
+    assert IntervalSet.insert(zero, ~of(zero)) == IntervalSet.whole
+    assert IntervalSet.insert(zero, of(-inf <..< 0)) == of(-inf <..<= 0)
+    assert IntervalSet.delete(1 <=..< 2, of(0 <=..< 3)) == of(0 <=..< 1, 2 <=..< 3)
+    assert (
+        IntervalSet.span(~of(zero)) == whole
+        and IntervalSet.span(IntervalSet.empty) == empty
+    )
+    assert IntervalSet.span(of(0 <=..< 10, 20 <..< inf)) == (0 <=..< inf)
+    assert of(0 <=..< 1, 2 <=..< 3) + of(0 <=..<= 1) == of(0 <=..< 4)
+    assert -of(0 <=..< 1) * 2 == of(-2 <..<= 0) and 1 - of(0 <=..< 1) == of(0 <..<= 1)
+    assert q(1) / of(-1 <=..<= 1) == of(-inf <..<= -1, 1 <=..< inf)
+    assert signum(of(-3 <=..< 5)) == of(*map(I.singleton, (-1, 0, 1)))
+    assert IntervalSet.foldr((i, n) => I.width(i) + n, 0, of(0 <=..< 1, 4 <=..< 6)) == 3
+    assert IntervalSet.foldMap((i => [I.width(i)]), of(0 <=..< 1, 4 <=..< 6)) == [1, 2]
+    assert IntervalSet.toDescList(of(0 <=..< 1, 4 <=..< 6)) == [4 <=..< 6, 0 <=..< 1]
+    assert IntervalSet.isSubsetOf(of(14 <=..<= 16), of(-8 <=..< inf))
+    assert not IntervalSet.isSubsetOf(of(0 <..<= 1), of(-inf <..<= 0, 1 <=..< inf))
+
+
+def test_interval_set_laws() -> None:
+    def pointwise(op: T.Any, on_bools: T.Any) -> bool = holds(
+        def (xs: IntervalSet.IntervalSet[int], ys: IntervalSet.IntervalSet[int]) => (
+            grid_of(op(xs, ys)) == [*map(on_bools, grid_of(xs), grid_of(ys))]
+        )
+    )
+
+    assert pointwise(IntervalSet.\union, (a, b) => a or b)
+    assert pointwise(IntervalSet.intersection, (a, b) => a and b)
+    assert pointwise(IntervalSet.difference, (a, b) => a and not b)
+    assert holds(def (xs: IntervalSet.IntervalSet[int]) => (
+        ~~xs == xs
+        and xs | ~xs == IntervalSet.whole
+        and IntervalSet.fromList(reversed(IntervalSet.toList(xs))) == xs
+        and read(show(xs), IntervalSet.IntervalSet) == xs
+    ))
+    assert holds(def (xs: IntervalSet.IntervalSet[int], ys: IntervalSet.IntervalSet[int]) => (
+        IntervalSet.isSubsetOf(xs, ys) == (xs & ys == xs) == (xs | ys == ys)
+    ))
+
+
+# Data.IntervalMap:
+
+
+letters = IntervalMap.fromList([
+    (2 <..<= 10, "A"), (10 <..<= 20, "B"), (20 <..<= 30, "C"),
+])
+
+
+def test_interval_maps() -> None:
+    of = def (*entries: T.Any) => IntervalMap.fromList(entries)
+    assert of((0 <=..< 10, 1), (5 <..<= 15, 2)) == of((0 <=..<= 5, 1), (5 <..<= 15, 2))
+    assert IntervalMap.fromListWith((+), [(0 <=..< 10, 1), (5 <..<= 15, 2)]) == of(
+        (0 <=..<= 5, 1), (5 <..< 10, 3), (10 <=..<= 15, 2)
+    )
+    assert IntervalMap.\filter((.=="B"), letters) == of((10 <..<= 20, "B"))
+    assert [IntervalMap.lookup(k, letters) for k in (2, 5, 10, 11, 31)] == [
+        Nothing(), Just("A"), Just("A"), Just("B"), Nothing()
+    ]
+    assert IntervalMap.findWithDefault("?", 2, letters) == "?" and 3 in letters
+    assert letters ! 3 == "A" and letters !? 1 == Nothing() and raised(() => letters ! 1)
+    assert IntervalMap.split(5 <=..<= 9, letters) == (
+        of((2 <..< 5, "A")),
+        of((5 <=..<= 9, "A")),
+        of((9 <..<= 10, "A"), (10 <..<= 20, "B"), (20 <..<= 30, "C")),
+    )
+    assert IntervalMap.split(5 <=..< 10, letters)[2] == of(
+        (10 <=..<= 10, "A"), (10 <..<= 20, "B"), (20 <..<= 30, "C")
+    )
+    assert IntervalMap.insert(5 <=..< 15, "D", letters) == of(
+        (2 <..< 5, "A"), (5 <=..< 15, "D"), (15 <=..<= 20, "B"), (20 <..<= 30, "C")
+    )
+    assert IntervalMap.adjust(.lower(), 5 <=..< 15, letters) == of(
+        (2 <..< 5, "A"),
+        (5 <=..<= 10, "a"),
+        (10 <..< 15, "b"),
+        (15 <=..<= 20, "B"),
+        (20 <..<= 30, "C"),
+    )
+    assert IntervalMap.delete(whole, letters) == IntervalMap.empty
+    assert IntervalMap.span(letters) == (2 <..<= 30)
+    assert IntervalMap.mapKeysMonotonic((.+1), of((0 <=..< 1, 1))) == of((1 <=..< 2, 1))
+    assert fmap(.lower(), letters) |> IntervalMap.elems == ["a", "b", "c"]
+    assert traverse(x => Just(x + x), letters) == Just(fmap(x => x + x, letters))
+    assert read(show(letters), IntervalMap.IntervalMap) == letters
+    assert IntervalMap.isSubmapOf(of((3 <=..< 4, "A")), letters)
+    assert not IntervalMap.isSubmapOf(of((9 <=..< 11, "A")), letters)
+    assert not IntervalMap.isProperSubmapOf(letters, letters)
+    assert Strict.lookup(5, letters) == Just("A")
+
+
+type M = IntervalMap.IntervalMap[int, int]
+
+
+def test_interval_map_laws() -> None:
+    look = def (m: T.Any) => [IntervalMap.lookup(q(n, 2), m) for n in range(-30, 31)]
+    nothing = Nothing()
+
+    assert holds(def (m1: M, m2: M) => look(IntervalMap.\union(m1, m2)) == [
+        y if x == nothing else x for x, y in zip(look(m1), look(m2))
+    ])
+    assert holds(def (m1: M, m2: M) => look(IntervalMap.intersectionWith((,), m1, m2)) == [
+        Just((x.x, y.x)) if nothing not in (x, y) else nothing  # type: ignore
+        for x, y in zip(look(m1), look(m2))
+    ])
+    assert holds(def (m1: M, m2: M) => look(IntervalMap.unionWith((-), m1, m2)) == [
+        x if y == nothing else y if x == nothing else Just(x.x - y.x)  # type: ignore
+        for x, y in zip(look(m1), look(m2))
+    ])
+    assert holds(def (m1: M, m2: M) => look(IntervalMap.difference(m1, m2)) == [
+        x if y == nothing else nothing for x, y in zip(look(m1), look(m2))
+    ])
+
+    def splits(m: M, i: Interval[int]) -> bool:
+        before, inside, after = IntervalMap.split(i, m)
+        return I.null(i) or (
+            all(I.allLT(j, i) for j in IntervalMap.keys(before))
+            and all(I.isSubsetOf(j, i) for j in IntervalMap.keys(inside))
+            and all(I.allLT(i, j) for j in IntervalMap.keys(after))
+        )
+
+    assert holds(splits)

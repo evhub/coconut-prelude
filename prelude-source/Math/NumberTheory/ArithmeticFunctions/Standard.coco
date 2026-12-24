@@ -1,0 +1,387 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.Standard (from arithmoi): the well known ones.
+
+Each function has one with an A after its name, an ArithmeticFunction, for combining with others.
+"""
+
+import typing as T
+from math import comb as _comb, lcm as _lcm
+
+from prelude.Data.Monoid import All, Product, Sum
+from prelude.Math.NumberTheory.ArithmeticFunctions.Class import (
+    ArithmeticFunction,
+    runFunction,
+)
+from prelude.Math.NumberTheory.ArithmeticFunctions.Moebius import (
+    Moebius,
+    MoebiusN,
+    MoebiusP,
+    MoebiusZ,
+    runMoebius,
+)  # NOQA (re-exported)
+from prelude.Math.NumberTheory.ArithmeticFunctions.NFreedom import nFrees, nFreesBlock  # NOQA (re-exported)
+from prelude.Math.NumberTheory.Primes.Types import Prime
+
+
+def multiplicative[N, A](func: (Prime[N], int) -> A) -> ArithmeticFunction[N, A] =
+    """
+    multiplicative :: Num a => (Prime n -> Word -> a) -> ArithmeticFunction n a
+    -- the product of its values for each prime power
+    """
+    ArithmeticFunction(func ..> Product, (.getProduct), Product(1))
+
+
+def additive[N, A](func: (Prime[N], int) -> A) -> ArithmeticFunction[N, A] =
+    """
+    additive :: Num a => (Prime n -> Word -> a) -> ArithmeticFunction n a
+    -- the sum of its values for each prime power
+    """
+    ArithmeticFunction(func ..> Sum, (.getSum), Sum(0))
+
+
+# Divisors:
+
+
+data _Divisors(others: T.Any$[]):
+    """A number's divisors other than 1, in the order that Haskell finds them."""
+    def __mappend__(self, other: _Divisors) -> _Divisors = _Divisors(
+        [
+            *self.others,
+            *other.others,
+            *(x * y for x in self.others for y in other.others),
+        ]
+    )
+
+
+def _powers(p: T.Any, k: int) -> T.Any[] =
+    [p**i for i in range(1, k + 1)]
+
+
+def _divisors_as(collect: T.Any$[] -> T.Any) -> ArithmeticFunction[T.Any, T.Any] = ArithmeticFunction(
+    (p, k) => _Divisors(_powers(p.unPrime, k)),
+    found => collect([1, *found.others]),
+    _Divisors([]),
+)
+
+
+#: divisorsA :: (Ord n, Num n) => ArithmeticFunction n (Set n)
+divisorsA: ArithmeticFunction[T.Any, T.FrozenSet[T.Any]] = _divisors_as(frozenset)
+
+
+def divisors[N](n: N) -> T.FrozenSet[N] =
+    """
+    divisors :: (UniqueFactorisation n, Ord n) => n -> Set n
+    -- the ones that aren't negative, or other associates
+    """
+    runFunction(divisorsA, n)
+
+
+#: divisorsListA :: Num n => ArithmeticFunction n [n]
+divisorsListA: ArithmeticFunction[T.Any, T.List[T.Any]] = _divisors_as(list)
+
+
+def divisorsList[N](n: N) -> T.List[N] =
+    """
+    divisorsList :: UniqueFactorisation n => n -> [n]
+    -- in no particular order
+    """
+    runFunction(divisorsListA, n)
+
+
+#: divisorsSmall :: Int -> IntSet
+divisorsSmall = divisors
+
+#: divisorsSmallA :: ArithmeticFunction Int IntSet
+divisorsSmallA = divisorsA
+
+
+data _DivisorsTo(limit: T.Any, others: T.Any$[]):
+    def __mappend__(self, other: _DivisorsTo) -> _DivisorsTo = _DivisorsTo(
+        self.limit,
+        [
+            *self.others,
+            *other.others,
+            *(x * y for x in self.others for y in other.others if x * y <= self.limit),
+        ],
+    )
+
+
+def divisorsToA(limit: int) -> ArithmeticFunction[int, T.FrozenSet[int]] =
+    """
+    divisorsToA :: (UniqueFactorisation n, Integral n) => n -> ArithmeticFunction n (Set n)
+    """
+    ArithmeticFunction(
+        (p, k) => _DivisorsTo(limit, [x for x in _powers(p.unPrime, k) if x <= limit]),
+        found => frozenset([1, *found.others] if limit >= 1 else []),
+        _DivisorsTo(limit, []),
+    )
+
+
+def divisorsTo(limit: int, n: int) -> T.FrozenSet[int] =
+    """
+    divisorsTo :: (UniqueFactorisation n, Integral n) => n -> n -> Set n
+    -- the divisors of n that are no more than the limit
+    """
+    runFunction(divisorsToA(limit), n)
+
+
+#: tauA :: Num a => ArithmeticFunction n a
+tauA: ArithmeticFunction[T.Any, int] = multiplicative((_, k) => k + 1)
+
+
+def tau(n: T.Any) -> int =
+    """
+    tau :: (UniqueFactorisation n, Num a) => n -> a
+    divisorCount = tau
+    -- how many divisors n has
+    """
+    runFunction(tauA, n)
+
+
+#: divisorCount :: (UniqueFactorisation n, Num a) => n -> a
+divisorCount = tau
+
+
+def _sum_of_powers(q: int, k: int) -> int =
+    """1 + q + ... + q ** k"""
+    (q ** (k + 1) - 1) // (q - 1)
+
+
+def sigmaA(j: int) -> ArithmeticFunction[int, int] =
+    """
+    sigmaA :: (Integral n, Num a, GcdDomain a) => Word -> ArithmeticFunction n a
+    """
+    multiplicative((p, k) => _sum_of_powers(p.unPrime**j, k)) if j else tauA
+
+
+def sigma(j: int, n: int) -> int =
+    """
+    sigma :: (UniqueFactorisation n, Integral n, Num a, GcdDomain a) => Word -> n -> a
+    -- the sum of the j'th powers of n's divisors
+    """
+    runFunction(sigmaA(j), n)
+
+
+# Counting what has no factor in common:
+
+
+def jordanA(j: int) -> ArithmeticFunction[T.Any, T.Any] =
+    """
+    jordanA :: Num n => Word -> ArithmeticFunction n n
+    """
+    multiplicative((p, k) => _jordan(p.unPrime**j, k) if j else 0)
+
+
+def _jordan(q: T.Any, k: int) -> T.Any = (q - 1) * q ** (k - 1)
+
+
+def jordan[N](j: int, n: N) -> N =
+    """
+    jordan :: UniqueFactorisation n => Word -> n -> n
+    -- how many tuples of j numbers up to n have no factor in common with each other and n
+    """
+    runFunction(jordanA(j), n)
+
+
+#: totientA :: Num n => ArithmeticFunction n n
+totientA = jordanA(1)
+
+
+def totient[N](n: N) -> N =
+    """
+    totient :: UniqueFactorisation n => n -> n
+    -- how many numbers up to n have no factor in common with it
+    """
+    runFunction(totientA, n)
+
+
+def _carmichael(p: Prime[int], k: int) -> int =
+    _jordan(p.unPrime, k) // (2 if p.unPrime == 2 and k > 2 else 1)
+
+
+data _LCM(getLCM: int):
+    def __mappend__(self, other: _LCM) -> _LCM = _LCM(_lcm(self.getLCM, other.getLCM))
+
+
+#: carmichaelA :: Integral n => ArithmeticFunction n n
+carmichaelA: ArithmeticFunction[int, int] = ArithmeticFunction(
+    _carmichael ..> _LCM, (.getLCM), _LCM(1)
+)
+
+
+def carmichael(n: int) -> int =
+    """
+    carmichael :: (UniqueFactorisation n, Integral n) => n -> n
+    -- the least k such that x ** k is 1 by the modulus n, for every x without a factor in common
+    """
+    runFunction(carmichaelA, n)
+
+
+# Ramanujan's tau:
+
+
+def _ramanujan(p: int, k: int) -> int:
+    if k == 0:
+        return 1
+    if k > 1:
+        tp = _ramanujan(p, 1)
+        return sum(
+            (-(p**11)) ** j * _comb(k - j, j) * tp ** (k - 2 * j)
+            for j in range(k // 2 + 1)
+        )
+    if p == 2:
+        return -24
+    halves = sum(sigma(5, j) * sigma(5, p - j) for j in range(1, p // 2 + 1))
+    return (65 * (p**11 + 1) + 691 * (p**5 + 1) - 691 * 252 * 2 * halves) // 756
+
+
+#: ramanujanA :: ArithmeticFunction Integer Integer
+ramanujanA: ArithmeticFunction[int, int] = multiplicative(
+    (p, k) => _ramanujan(p.unPrime, k)
+)
+
+
+def ramanujan(n: int) -> int =
+    """
+    ramanujan :: Integer -> Integer
+    -- the n'th coefficient of the modular discriminant: 1, -24, 252, -1472, 4830, ...
+    """
+    runFunction(ramanujanA, n)
+
+
+# About how many prime factors there are:
+
+
+#: moebiusA :: ArithmeticFunction n Moebius
+moebiusA: ArithmeticFunction[T.Any, Moebius] = ArithmeticFunction(
+    (_, k) => MoebiusN() if k == 1 else MoebiusP() if k == 0 else MoebiusZ(),
+    ident,
+    MoebiusP(),
+)
+
+
+def moebius(n: T.Any) -> Moebius =
+    """
+    moebius :: UniqueFactorisation n => n -> Moebius
+    -- MoebiusZ if a square divides n, or else MoebiusP if it has an even number of prime factors
+    """
+    runFunction(moebiusA, n)
+
+
+#: liouvilleA :: Num a => ArithmeticFunction n a
+liouvilleA: ArithmeticFunction[T.Any, int] = multiplicative((_, k) => (-1) ** k)
+
+
+def liouville(n: T.Any) -> int =
+    """
+    liouville :: (UniqueFactorisation n, Num a) => n -> a
+    -- 1 if n has an even number of prime factors, counting each as often as it divides n, or -1
+    """
+    runFunction(liouvilleA, n)
+
+
+#: smallOmegaA :: Num a => ArithmeticFunction n a
+smallOmegaA: ArithmeticFunction[T.Any, int] = additive(const(1))
+
+
+def smallOmega(n: T.Any) -> int =
+    """
+    smallOmega :: (UniqueFactorisation n, Num a) => n -> a
+    -- the number of distinct prime factors
+    """
+    runFunction(smallOmegaA, n)
+
+
+#: bigOmegaA :: ArithmeticFunction n Word
+bigOmegaA: ArithmeticFunction[T.Any, int] = additive((_, k) => k)
+
+
+def bigOmega(n: T.Any) -> int =
+    """
+    bigOmega :: UniqueFactorisation n => n -> Word
+    -- the number of prime factors, counting each as often as it divides n
+    """
+    runFunction(bigOmegaA, n)
+
+
+data _Primes(found: T.Any$[]):
+    def __mappend__(self, other: _Primes) -> _Primes = _Primes(
+        [*self.found, *other.found]
+    )
+
+
+#: expMangoldtA :: Num n => ArithmeticFunction n n
+expMangoldtA: ArithmeticFunction[T.Any, T.Any] = ArithmeticFunction(
+    (p, _) => _Primes([p.unPrime]),
+    seen => seen.found[0] if len(seen.found) == 1 else 1,  # type: ignore
+    _Primes([]),
+)
+
+
+def expMangoldt[N](n: N) -> N =
+    """
+    expMangoldt :: UniqueFactorisation n => n -> n
+    -- p if n is a power of the prime p, or 1: exp of the von Mangoldt function
+    """
+    runFunction(expMangoldtA, n)
+
+
+def isNFreeA(j: int) -> ArithmeticFunction[T.Any, bool] =
+    """
+    isNFreeA :: Word -> ArithmeticFunction n Bool
+    """
+    ArithmeticFunction((_, k) => All(k < j), (.getAll), All(True))
+
+
+def isNFree(j: int, n: T.Any) -> bool =
+    """
+    isNFree :: UniqueFactorisation n => Word -> n -> Bool
+    -- whether no j'th power divides n
+    """
+    runFunction(isNFreeA(j), n)
+
+
+__all__ = [
+    "Moebius",
+    "MoebiusN",
+    "MoebiusZ",
+    "MoebiusP",
+    "runMoebius",
+    "nFrees",
+    "nFreesBlock",
+    "divisorsA",
+    "divisorsListA",
+    "divisorsSmall",
+    "divisorsSmallA",
+    "tauA",
+    "divisorCount",
+    "totientA",
+    "carmichaelA",
+    "ramanujanA",
+    "moebiusA",
+    "liouvilleA",
+    "smallOmegaA",
+    "bigOmegaA",
+    "expMangoldtA",
+    "multiplicative",
+    "additive",
+    "divisors",
+    "divisorsList",
+    "divisorsToA",
+    "divisorsTo",
+    "tau",
+    "sigmaA",
+    "sigma",
+    "jordanA",
+    "jordan",
+    "totient",
+    "carmichael",
+    "ramanujan",
+    "moebius",
+    "liouville",
+    "smallOmega",
+    "bigOmega",
+    "expMangoldt",
+    "isNFreeA",
+    "isNFree",
+]

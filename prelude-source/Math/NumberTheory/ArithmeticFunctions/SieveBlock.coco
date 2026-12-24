@@ -1,0 +1,106 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.SieveBlock (from arithmoi): an arithmetic function's values
+for many numbers in a row, by a sieve, so without factoring each of them.
+
+    runFunctionOverBlock(carmichaelA, 1, 10)            # (1, 1, 2, 2, 4, 2, 6, 2, 6, 4)
+"""
+
+from math import isqrt as _isqrt, prod as _prod
+
+from prelude.Data.Vector import Vector
+from prelude.Math.NumberTheory.ArithmeticFunctions.Class import ArithmeticFunction
+from prelude.Math.NumberTheory.ArithmeticFunctions.Moebius import sieveBlockMoebius  # NOQA (re-exported)
+from prelude.Math.NumberTheory.Primes.Internal import primes_between, split_off
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.base.classes import mappend
+
+
+data SieveBlockConfig[A](
+    sbcEmpty: A,
+    sbcFunctionOnPrimePower: (Prime[int], int) -> A,
+    sbcAppend: (A, A) -> A,
+):
+    """
+    data SieveBlockConfig a = SieveBlockConfig
+        { sbcEmpty :: a, sbcFunctionOnPrimePower :: Prime Word -> Word -> a, sbcAppend :: a -> a -> a }
+    """
+
+
+def multiplicativeSieveBlockConfig[A](
+    func: (Prime[int], int) -> A,
+) -> SieveBlockConfig[A] =
+    """
+    multiplicativeSieveBlockConfig :: Num a => (Prime Word -> Word -> a) -> SieveBlockConfig a
+    """
+    SieveBlockConfig(1, func, (*))  # type: ignore
+
+
+def additiveSieveBlockConfig[A](func: (Prime[int], int) -> A) -> SieveBlockConfig[A] =
+    """
+    additiveSieveBlockConfig :: Num a => (Prime Word -> Word -> a) -> SieveBlockConfig a
+    """
+    SieveBlockConfig(0, func, (+))  # type: ignore
+
+
+def sieveBlock[A](config: SieveBlockConfig[A], low: int, size: int) -> Vector[A]:
+    """
+    sieveBlock :: Vector v a => SieveBlockConfig a -> Word -> Word -> v a
+    sieveBlockUnboxed = sieveBlock
+    -- the function's values for so many numbers from low, which should be at least 1
+    """
+    small = primes_between(2, _isqrt(max(low + size - 1, 0)))
+    # the small primes that divide each number, by its index
+    dividing = collectby(
+        (.[0]),
+        ((i, p) for p in small for i in range(-low % p, size, p)),
+        value_func=(.[1]),
+    )
+
+    def powers_of(n: int, primes: int[]) -> (int; int)$[]:
+        """Its small primes' powers, and the large prime that's left, if there is one."""
+        found = [(p, split_off(p, n)[0]) for p in primes] if n else []
+        rest = n // _prod(p**k for p, k in found)
+        return found if rest <= 1 else [*found, (rest, 1)]
+
+    empty, func, append = config
+    on_power = memoize()((p, k) => func(Prime(p), k))
+    return tuple(
+        reduce(
+            append,
+            (on_power(p, k) for p, k in powers_of(low + i, dividing.get(i, []))),
+            empty,
+        )
+        for i in range(size)
+    )
+
+
+#: sieveBlockUnboxed :: Unbox a => SieveBlockConfig a -> Word -> Word -> Vector a
+sieveBlockUnboxed = sieveBlock
+
+
+def runFunctionOverBlock[A](
+    func: ArithmeticFunction[int, A],
+    low: int,
+    size: int,
+) -> Vector[A] =
+    """
+    runFunctionOverBlock :: ArithmeticFunction Word a -> Word -> Word -> Vector a
+    -- func(n) for so many numbers from low, which should be at least 1
+    """
+    tuple(
+        map(
+            func.finish,
+            sieveBlock(SieveBlockConfig(func.empty, func.onFactor, mappend), low, size),
+        )
+    )
+
+
+__all__ = [
+    "sieveBlockUnboxed",
+    "sieveBlockMoebius",
+    "SieveBlockConfig",
+    "multiplicativeSieveBlockConfig",
+    "additiveSieveBlockConfig",
+    "sieveBlock",
+    "runFunctionOverBlock",
+]

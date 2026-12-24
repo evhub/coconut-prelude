@@ -1,0 +1,62 @@
+"""
+Math.NumberTheory.Recurrences (from arithmoi): numbers that are defined by the ones before them, from
+Linear, Bilinear, and Pentagonal. The names without arguments are infinite lists:
+
+    partition$[1000]
+    fibonacci(1000)
+"""
+
+from prelude.Math.NumberTheory.Recurrences.Linear import (
+    factorial,
+    factorialFactors,
+    fibonacci,
+    fibonacciPair,
+    lucas,
+    lucasPair,
+    generalLucas,
+)  # NOQA (re-exported)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import (
+    binomial,
+    binomialRotated,
+    stirling1,
+    stirling2,
+    lah,
+    eulerian1,
+    eulerian2,
+    bernoulli,
+    euler,
+    eulerPolyAt1,
+    binomialLine,
+    binomialDiagonal,
+    binomialFactors,
+    faulhaberPoly,
+)  # NOQA (re-exported)
+from prelude.Math.NumberTheory.Recurrences.Pentagonal import (
+    partition,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "factorial",
+    "factorialFactors",
+    "fibonacci",
+    "fibonacciPair",
+    "lucas",
+    "lucasPair",
+    "generalLucas",
+    "binomial",
+    "binomialRotated",
+    "stirling1",
+    "stirling2",
+    "lah",
+    "eulerian1",
+    "eulerian2",
+    "bernoulli",
+    "euler",
+    "eulerPolyAt1",
+    "binomialLine",
+    "binomialDiagonal",
+    "binomialFactors",
+    "faulhaberPoly",
+    "partition",
+]

@@ -14,6 +14,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.classes import \fmap, liftA2
 from prelude.base.foldable import toList
 from prelude.base.instances import instance
+from prelude.base.types import Just, Maybe, maybe, Nothing
 from prelude.Data.Array import Array, listArray
 from prelude.Data.CaseInsensitive import CI, mk
 from prelude.Data.DList import DList
@@ -47,6 +48,10 @@ from prelude.Test.QuickCheck import (
 )
 import prelude.Data.Bimap as _Bimap
 import prelude.Data.Heap as _Heap
+import prelude.Data.IntegerInterval as _IntegerInterval
+import prelude.Data.Interval as _I
+import prelude.Data.IntervalMap.Lazy as _IntervalMap
+import prelude.Data.IntervalSet as _IntervalSet
 import prelude.Data.MultiSet as _MultiSet
 import prelude.Data.OrdPSQ as _OrdPSQ
 
@@ -160,6 +165,55 @@ _via(
     (a=int) => T.Tuple[int, T.List[a]],
     (def ((lo, xs)) => listArray((lo, lo + len(xs) - 1), xs)),
     xs => (xs.arrBounds[0], toList(xs)),
+)
+
+
+# Intervals:
+
+
+type _Ends[A] = (Maybe[A]; bool; Maybe[A]; bool)
+
+
+def _boundary(is_closed: bool) -> T.Any = _I.Closed() if is_closed else _I.Open()
+
+
+def _between(ends: _Ends[T.Any]) -> _I.Interval[T.Any] =
+    """An interval between two ends in either order, where Nothing is an infinite one."""
+    x, in1, y, in2 = ends
+    _I.fromUnorderedBounds(
+        (maybe(_I.NegInf(), _I.extended, x), _boundary(in1)),
+        (maybe(_I.PosInf(), _I.extended, y), _boundary(in2)),
+    )
+
+
+def _ends_of(i: T.Any) -> _Ends[T.Any] =
+    (x, in1), (y, in2) = i.lower, i.upper
+    (
+        Just(x.x) if _I.isFinite(x) else Nothing(),
+        in1 == _I.Closed(),
+        Just(y.x) if _I.isFinite(y) else Nothing(),
+        in2 == _I.Closed(),
+    )
+
+
+_via(_I.Interval, (a=int) => _Ends[a], _between, _ends_of)
+_via(
+    _IntegerInterval.IntegerInterval,
+    () => _Ends[int],
+    _between ..> _IntegerInterval.fromInterval,
+    _ends_of,
+)
+_via(
+    _IntervalSet.IntervalSet,
+    (a=int) => T.List[_I.Interval[a]],
+    _IntervalSet.fromList,
+    _IntervalSet.toList,
+)
+_via(
+    _IntervalMap.IntervalMap,
+    (k=int, a=int) => T.List[T.Tuple[_I.Interval[k], a]],
+    _IntervalMap.fromList,
+    _IntervalMap.toList,
 )
 
 

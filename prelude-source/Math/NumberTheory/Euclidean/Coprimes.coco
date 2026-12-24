@@ -1,0 +1,135 @@
+"""
+Math.NumberTheory.Euclidean.Coprimes (from arithmoi): numbers as products of powers that have
+no factor in common, which are found with gcd, so without factoring anything.
+
+    splitIntoCoprimes([(360, 1), (210, 1)])     # 7 * 5**2 * 3**3 * 2**4
+"""
+
+import typing as T
+
+from prelude.Data.Euclidean import divide, \gcd
+from prelude.Data.Semiring import isZero, one, zero
+from prelude.base.classes import asTypeOf
+from prelude.base.types import error, Just
+
+
+data Coprimes[A](unCoprimes: (A; int)[]):
+    """
+    newtype Coprimes a b = Coprimes { unCoprimes :: [(a, b)] }
+    -- factors, none of which has a factor in common with another, and their exponents. As a
+    --  Monoid, they're multiplied.
+    """
+
+    def __mappend__(self, other: Coprimes[A]) -> Coprimes[A]:
+        def step(
+            state: ((A; int)[]; (A; int)[]), factor: (A; int)
+        ) -> ((A; int)[]; (A; int)[]):
+            old, new = state
+            left, found = _insert(*factor, old)
+            return left, [*new, *found]
+
+        old, new = reduce(step, self.unCoprimes, (other.unCoprimes, []))
+        return Coprimes([*old, *new])
+
+    @staticmethod
+    def __mempty__() -> T.Any = Coprimes([])
+
+
+def _is_unit(x: T.Any) -> bool =
+    not isZero(x) and divide(one `asTypeOf` x, x) `isinstance` Just
+
+
+def _exactly(x: T.Any, y: T.Any) -> T.Any:
+    match divide(x, y):
+        case Just(z):
+            return z
+        case _:
+            error("Coprimes: gcd doesn't divide its arguments")
+
+
+def _split_pair(
+    x: T.Any, k: int, y: T.Any, n: int
+) -> (T.Any; T.Any; (T.Any; int)[]):
+    """x ** k * y ** n as what's left of x and y to the same powers, and coprime factors."""
+    common = \gcd(x, y)
+    if _is_unit(common):
+        return x, y, []
+    x_left, common_left, x_found = _split_pair(_exactly(x, common), k, common, k + n)
+    found = x_found if _is_unit(common_left) else [(common_left, k + n), *x_found]
+
+    def step(
+        state: (T.Any; (T.Any; int)[]), factor: (T.Any; int)
+    ) -> (T.Any; (T.Any; int)[]):
+        w, done = state
+        z, m = factor
+        w_left, z_left, more = _split_pair(w, n, z, m)
+        kept = [] if _is_unit(z_left) or m == 0 else [(z_left, m)]
+        return w_left, [*done, *kept, *more]
+
+    y_left, rest = reduce(step, found, (_exactly(y, common), []))
+    return x_left, y_left, rest
+
+
+def _insert(
+    x: T.Any, k: int, factors: (T.Any; int)[]
+) -> ((T.Any; int)[]; (T.Any; int)[]):
+    """What's left of the factors when x ** k is multiplied with them, and the new ones."""
+    if isZero(x):
+        return (factors, []) if k == 0 else ([(x, 1)], [])
+    return _insert_nonzero(x, k, factors, [], [])
+
+
+def _insert_nonzero(
+    x: T.Any,
+    k: int,
+    factors: (T.Any; int)[],
+    old: (T.Any; int)[],
+    new: (T.Any; int)[],
+) -> ((T.Any; int)[]; (T.Any; int)[]):
+    if _is_unit(x):
+        return [*factors, *old], new
+    if not factors:
+        return old, [(x, k), *new]
+    y, n = factors[0]
+    if isZero(y):
+        return [(zero `asTypeOf` y, 1)], []
+    x_left, y_left, found = _split_pair(x, k, y, n)
+    return _insert_nonzero(
+        x_left,
+        k,
+        factors[1:],
+        old if _is_unit(y_left) else [(y_left, n), *old],
+        [*found, *new],
+    )
+
+
+def singleton[A](x: A, k: int) -> Coprimes[A] =
+    """
+    singleton :: (Eq a, GcdDomain a, Eq b, Num b) => a -> b -> Coprimes a b
+    -- x ** k
+    """
+    Coprimes([] if isZero(x) and k == 0 or _is_unit(x) else [(x, k)])
+
+
+def insert[A](x: A, k: int, factors: Coprimes[A]) -> Coprimes[A] =
+    """
+    insert :: (Eq a, GcdDomain a, Eq b, Num b) => a -> b -> Coprimes a b -> Coprimes a b
+    -- multiplies by x ** k
+    """
+    Coprimes([*old, *new]) where:
+        old, new = _insert(x, k, factors.unCoprimes)
+
+
+def splitIntoCoprimes[A](factors: (A; int)$[]) -> Coprimes[A] =
+    """
+    splitIntoCoprimes :: (Eq a, GcdDomain a, Eq b, Num b) => [(a, b)] -> Coprimes a b
+    """
+    reduce((acc, factor) => insert(*factor, acc), factors, Coprimes([]))
+
+
+__all__ = [
+    "Coprimes",
+    "singleton",
+    "insert",
+    "splitIntoCoprimes",
+]

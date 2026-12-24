@@ -1,0 +1,34 @@
+"""
+Math.NumberTheory.Recurrences.Pentagonal (from arithmoi): the partition function, by Euler's
+pentagonal number theorem.
+"""
+
+#: 1, 2, 5, 7, 12, 15, ..., for each of which the sign changes after two
+_PENTAGONAL: (int; int)$[] = (
+    count(1)
+    |> map$(k => (((-1) ** (k + 1), k * (3 * k - 1) // 2), ((-1) ** (k + 1), k * (3 * k + 1) // 2)))
+    |> flatten
+)
+
+
+@memoize()
+def _partition(n: int) -> int:
+    if n == 0:
+        return 1
+    # smaller ones first, so that this doesn't recurse for too long
+    (
+        range(0, n - 100, 100)
+        |> map$(_partition)
+        |> consume
+    )
+    terms = _PENTAGONAL |> takewhile$(def ((_, k)) => k <= n)
+    return sum(sign * _partition(n - k) for sign, k in terms)
+
+
+#: partition :: Num a => Infinite a
+#: partition$[n] is how many ways there are to write n as a sum of positive numbers, without
+#: counting their order
+partition: int$[] = map(_partition, count())
+
+
+__all__ = ["partition"]

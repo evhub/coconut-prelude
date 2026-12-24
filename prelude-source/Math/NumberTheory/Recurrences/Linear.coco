@@ -1,0 +1,103 @@
+"""
+Math.NumberTheory.Recurrences.Linear (from arithmoi): factorials, and Fibonacci and Lucas numbers.
+"""
+
+from prelude.Math.NumberTheory.Primes.Internal import primes_between
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.base.types import error
+
+
+#: factorial :: (Num a, Enum a) => Infinite a
+#: all of them: factorial$[5] is 120
+factorial: int$[] = scan((*), count(1), 1)
+
+
+def times_in_factorial(p: int, n: int) -> int =
+    """How many times a prime divides n's factorial."""
+    (
+        iterate((.//p), n // p)
+        |> takewhile$((.>0))
+        |> sum
+    )
+
+
+def factorialFactors(n: int) -> (Prime[int]; int)[] =
+    """
+    factorialFactors :: Word -> [(Prime Word, Word)]
+    -- the prime factors of n's factorial
+    """
+    [(Prime(p), times_in_factorial(p, n)) for p in primes_between(2, n)]
+
+
+def fibonacci(n: int) -> int =
+    """
+    fibonacci :: Num a => Int -> a
+    -- the n'th, in O(log n) steps, also for a negative n; the 0th is 0, and the 1st is 1
+    """
+    fibonacciPair(n)[0]
+
+
+def fibonacciPair(n: int) -> (int; int) =
+    """
+    fibonacciPair :: Num a => Int -> (a, a)
+    -- the n'th and the next one
+    """
+    u, u1, _, _ = _lucas(1, -1, abs(n))
+    (u, u1) if n >= 0 else (_sign(-n + 1) * u, _sign(-n) * (u1 - u))
+
+
+def lucas(n: int) -> int =
+    """
+    lucas :: Num a => Int -> a
+    -- the n'th; the 0th is 2, and the 1st is 1
+    """
+    lucasPair(n)[0]
+
+
+def lucasPair(n: int) -> (int; int) =
+    """
+    lucasPair :: Num a => Int -> (a, a)
+    -- the n'th and the next one
+    """
+    _, _, v, v1 = _lucas(1, -1, abs(n))
+    (v, v1) if n >= 0 else (_sign(-n) * v, _sign(-n + 1) * (v1 - v))
+
+
+def _sign(n: int) -> int = -1 if n % 2 else 1
+
+
+def generalLucas(p: int, q: int, n: int) -> (int; int; int; int) =
+    """
+    generalLucas :: Num a => a -> a -> Int -> (a, a, a, a)
+    -- generalLucas(p, q, n) is (u(n), u(n + 1), v(n), v(n + 1)), where both u and v follow
+    --  x(n + 1) == p * x(n) - q * x(n - 1), from u(0) == 0, u(1) == 1, v(0) == 2, and v(1) == p
+    """
+    _lucas(p, q, n) if n >= 0 else error("generalLucas: negative index")
+
+
+def _lucas(p: int, q: int, n: int) -> (int; int; int; int):
+    """By doubling the index for each bit of n, and adding 1 for the ones."""
+
+    def step(state: int[], bit: str) -> int[] =
+        u, u1, v, power = state
+        double, after = (u * v, u1 * v - power)
+        (double, after, v * v - 2 * power, power * power) if bit == "0" else (
+            after,
+            p * after - q * double,
+            p * after - 2 * q * double,
+            power * power * q,
+        )
+
+    u, u1, v, _ = reduce(step, f"{n:b}", (0, 1, 2, 1))
+    return u, u1, v, p * u1 - 2 * q * u
+
+
+__all__ = [
+    "factorial",
+    "factorialFactors",
+    "fibonacci",
+    "fibonacciPair",
+    "lucas",
+    "lucasPair",
+    "generalLucas",
+]

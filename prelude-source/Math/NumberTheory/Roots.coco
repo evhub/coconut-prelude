@@ -1,0 +1,142 @@
+"""
+Math.NumberTheory.Roots (the integer-roots package): the whole parts of the roots of
+ints of any size, and whether they're exact:
+
+    integerSquareRoot(10 ** 40 + 1) == 10 ** 20
+    exactRoot(5, 7 ** 500) == Just(7 ** 100)
+    highestPower(46656) == (6, 6)
+"""
+
+from math import isqrt as _isqrt
+
+from prelude.base.types import error, Just, Maybe, nothing
+
+
+def integerSquareRoot(n: int) -> int =
+    """
+    integerSquareRoot :: Integral a => a -> a
+    -- the largest int whose square isn't more than n
+    """
+    _isqrt(n) if n >= 0 else error("integerSquareRoot: negative argument")
+
+
+def isSquare(n: int) -> bool =
+    """
+    isSquare :: Integral a => a -> Bool
+    """
+    # (most ints that aren't squares are told apart by their last bits)
+    n >= 0 and 0x202021202030213 >> (n & 63) & 1 == 1 and _isqrt(n) ** 2 == n
+
+
+def exactSquareRoot(n: int) -> Maybe[int] =
+    """
+    exactSquareRoot :: Integral a => a -> Maybe a
+    """
+    Just(_isqrt(n)) if isSquare(n) else nothing
+
+
+def _root(k: int, n: int, x: int) -> int:
+    """The k'th root of a positive n, by Newton's method, from an x that isn't less than it."""
+    y = ((k - 1) * x + n // x ** (k - 1)) // k
+    return x if y >= x else _root(k, n, y)
+
+
+case def integerRoot:
+    """
+    integerRoot :: (Integral a, Integral b) => b -> a -> a
+    -- the largest int whose k'th power isn't more than n; n can be negative if k is odd
+    """
+    type(k: int, n: int) -> int
+    case(k, _ if k < 1) = error("integerRoot: exponent must be positive")
+    case(1, n) = n
+    case(k, n if n < 0 and k % 2 == 0) = error(
+        "integerRoot: negative radicand for even exponent"
+    )
+    case(k, n if n < 0):
+        root = -integerRoot(k, -n)
+        return root if root**k == n else root - 1
+    case(2, n) = _isqrt(n)
+    case(k, n if n < 1 << k) = min(n, 1)
+    case(k, n) = _root(k, n, 1 << -(-n.bit_length() // k))
+
+
+def exactRoot(k: int, n: int) -> Maybe[int]:
+    """
+    exactRoot :: (Integral a, Integral b) => b -> a -> Maybe a
+    -- the k'th root of n, if it's an int
+    """
+    if k < 1 or n < 0 and k % 2 == 0:
+        return nothing
+    root = integerRoot(k, n)
+    return Just(root) if root**k == n else nothing
+
+
+def isKthPower(k: int, n: int) -> bool =
+    """
+    isKthPower :: (Integral a, Integral b) => b -> a -> Bool
+    """
+    exactRoot(k, n) `isinstance` Just
+
+
+#: integerCubeRoot :: Integral a => a -> a
+integerCubeRoot: int -> int = integerRoot$(3)
+
+#: exactCubeRoot :: Integral a => a -> Maybe a
+exactCubeRoot: int -> Maybe[int] = exactRoot$(3)
+
+#: isCube :: Integral a => a -> Bool
+isCube: int -> bool = isKthPower$(3)
+
+#: integerFourthRoot :: Integral a => a -> a
+integerFourthRoot: int -> int = integerRoot$(4)
+
+#: exactFourthRoot :: Integral a => a -> Maybe a
+exactFourthRoot: int -> Maybe[int] = exactRoot$(4)
+
+#: isFourthPower :: Integral a => a -> Bool
+isFourthPower: int -> bool = isKthPower$(4)
+
+
+def highestPower(n: int) -> (int; int):
+    """
+    highestPower :: Integral a => a -> (a, Word)
+    -- (b, k) with b ** k == n, for the largest possible k (which is 3 for 0, 1, and -1, as in
+    --  Haskell, since any power would do)
+    """
+    if abs(n) < 2:
+        return n, 3
+    return _highest(n, 1, 3 if n < 0 else 2)
+
+
+def _highest(n: int, power: int, k: int) -> (int; int):
+    """The highest power, trying roots from the k'th on; a k that isn't prime never has one left."""
+    if 1 << k > abs(n):
+        return n, power
+    root = integerRoot(k, n)
+    return _highest(root, power * k, k) if root**k == n else _highest(n, power, k + 1)
+
+
+def isPerfectPower(n: int) -> bool =
+    """
+    isPerfectPower :: Integral a => a -> Bool
+    -- whether n is some int to a power of at least 2
+    """
+    highestPower(n)[1] > 1
+
+
+__all__ = [
+    "integerCubeRoot",
+    "exactCubeRoot",
+    "isCube",
+    "integerFourthRoot",
+    "exactFourthRoot",
+    "isFourthPower",
+    "integerSquareRoot",
+    "isSquare",
+    "exactSquareRoot",
+    "integerRoot",
+    "exactRoot",
+    "isKthPower",
+    "highestPower",
+    "isPerfectPower",
+]

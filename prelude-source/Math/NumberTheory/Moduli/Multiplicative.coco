@@ -1,0 +1,197 @@
+"""
+Math.NumberTheory.Moduli.Multiplicative (from arithmoi): the residues that have an inverse, which
+are a group, and the numbers whose powers are all of it.
+"""
+
+from math import gcd as _gcd, isqrt as _isqrt
+
+from prelude.Data.Mod import Mod
+from prelude.Math.NumberTheory.Moduli.Singleton import (
+    CG2,
+    CG4,
+    CGDoubleOddPrimePower,
+    CGOddPrimePower,
+    CyclicGroup,
+)
+from prelude.Math.NumberTheory.Primes.Internal import factor_int
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error, Just, Maybe, nothing
+
+
+@deriving(Ord)
+data MultMod(multElement: Mod):
+    """
+    newtype MultMod m = MultMod { multElement :: Mod m }
+    -- a residue that has an inverse: a Monoid, which multiplies them, and a Group
+    """
+    def __mappend__(self, other: MultMod) -> MultMod = MultMod(
+        self.multElement * other.multElement
+    )
+
+    def __mempty__(self) -> MultMod = MultMod(Mod(1, self.multElement.modulus))
+
+    def __stimes__(self, n: int) -> MultMod = MultMod(self.multElement**n)
+
+    def __invert__(self) -> MultMod = invertGroup(self)
+
+    def __minBound__(self) -> MultMod = MultMod(Mod(1, self.multElement.modulus))
+
+    def __maxBound__(self) -> MultMod = MultMod(Mod(-1, self.multElement.modulus))
+
+
+def isMultElement(x: Mod) -> Maybe[MultMod] =
+    """
+    isMultElement :: KnownNat m => Mod m -> Maybe (MultMod m)
+    -- if it has an inverse
+    """
+    Just(MultMod(x)) if _gcd(x.unMod, x.modulus) == 1 else nothing
+
+
+def invertGroup(x: MultMod) -> MultMod =
+    """
+    invertGroup :: KnownNat m => MultMod m -> MultMod m
+    """
+    MultMod(1 / x.multElement)
+
+
+@deriving(Ord)
+data PrimitiveRoot(unPrimitiveRoot: MultMod):
+    """
+    newtype PrimitiveRoot m = PrimitiveRoot { unPrimitiveRoot :: MultMod m }
+    -- a residue whose powers are all of the ones that have an inverse
+    """
+
+
+def generates(p: int, k: int, g: int) -> bool =
+    """Whether the powers of g are all of the residues that p doesn't divide, by the modulus p ** k."""
+    (
+        g % p != 0
+        and all(pow(g, (p - 1) // q, p) != 1 for q, _ in factor_int(p - 1))
+        and (k == 1 or pow(g, p - 1, p * p) != 1)
+    )
+
+
+case def is_generator:
+    type(group: CyclicGroup, r: int) -> bool
+    case(CG2(), r) = r % 2 == 1
+    case(CG4(), r) = r % 4 == 3
+    case(CGOddPrimePower(Prime(p), k), r) = generates(p, k, r)
+    case(CGDoubleOddPrimePower(Prime(p), k), r) = r % 2 == 1 and generates(p, k, r)
+
+
+def isPrimitiveRoot(group: CyclicGroup, x: Mod) -> Maybe[PrimitiveRoot] =
+    """
+    isPrimitiveRoot :: (Integral a, UniqueFactorisation a) => CyclicGroup a m -> Mod m -> Maybe (PrimitiveRoot m)
+    -- for the cyclic group of x's modulus (from Moduli.Singleton)
+    """
+    Just(PrimitiveRoot(MultMod(x))) if is_generator(group, x.unMod) else nothing
+
+
+case def discreteLogarithm:
+    """
+    discreteLogarithm :: CyclicGroup Integer m -> PrimitiveRoot m -> MultMod m -> Natural
+    -- the n with root ** n == x, in about O(sqrt(p)) for the largest prime p whose power is the
+    --  modulus
+    """
+    type(group: CyclicGroup, root: PrimitiveRoot, x: MultMod) -> int
+    case(CG2(), _, _) = 0
+    case(CG4(), _, x) = x.multElement.unMod // 2
+    case(CGOddPrimePower(Prime(p), k), root, x) = _logarithm(p, k, root, x)
+    case(CGDoubleOddPrimePower(Prime(p), k), root, x) = _logarithm(p, k, root, x)
+
+
+def _logarithm(p: int, k: int, root: PrimitiveRoot, x: MultMod) -> int = discrete_logarithm(
+    p, k, root.unPrimitiveRoot.multElement.unMod, x.multElement.unMod
+)
+
+
+def discrete_logarithm(p: int, k: int, a: int, b: int) -> int:
+    """The n with a ** n == b by the modulus p ** k, by Bach's method if k > 1."""
+    from prelude.Math.NumberTheory.Moduli.Chinese import chinese
+
+    base = _discrete_logarithm(p, a % p, b % p)
+    if k == 1:
+        return base
+    m = p ** (k - 1)
+    part = _theta(p, m, b) * pow(_theta(p, m, a), -1, m) % m
+    match chinese((base, p - 1), (part, m)):
+        case Just((n, order)):
+            return n % order
+        case _:
+            error("discreteLogarithm: the logarithms don't fit together")
+
+
+def _theta(p: int, m: int, a: int) -> int =
+    (pow(a, m * (p - 1), m * m * p) - 1) // (m * p) % m
+
+
+#: up to this, a table of the baby steps is small enough
+_TABLE_LIMIT = 10**12
+
+
+def _discrete_logarithm(p: int, a: int, b: int) -> int =
+    _baby_steps(p, a, b) if p < _TABLE_LIMIT else _pollard(p, a, b)
+
+
+def _baby_steps(p: int, a: int, b: int) -> int:
+    """Shanks's baby steps and giant steps: n as i * m + j."""
+    m = _isqrt(max(p - 2, 0)) + 1
+    babies = {x: j for j, x in enumerate(iterate(x => x * a % p, 1 % p)$[:m])}
+    giant = pow(a, -m, p)
+    found = (
+        i * m + babies[x]
+        for i, x in enumerate(iterate(x => x * giant % p, b)$[:m])
+        if x in babies
+    )
+    n = next(found, None)
+    return n if n is not None else error("discreteLogarithm: not a primitive root")
+
+
+def _pollard(p: int, a: int, b: int) -> int:
+    """
+    Pollard's rho: a walk through a ** i * b ** j that looks random, until it meets itself, which
+    gives an equation for the logarithm.
+    """
+    from prelude.Math.NumberTheory.Moduli.Equations import solve_linear
+
+    n = p - 1
+
+    def step(state: int[]) -> int[]:
+        x, i, j = state
+        match x % 3:
+            case 0:
+                return (x * x % p, 2 * i % n, 2 * j % n)
+            case 1:
+                return (a * x % p, (i + 1) % n, j)
+            case _:
+                return (b * x % p, i, (j + 1) % n)
+
+    def solutions(start: int[]) -> int$[]:
+        tortoise, hare = next(
+            (t, h)
+            for t, h in iterate(
+                (def ((t, h)) => (step(t), step(step(h)))), (step(start), step(step(start)))
+            )
+            if t[0] == h[0]
+        )
+        _, i1, j1 = tortoise
+        _, i2, j2 = hare
+        return (
+            solve_linear(n, j1 - j2, i1 - i2) if _gcd(j1 - j2, n) < _isqrt(n) else []
+        )
+
+    starts = (
+        (pow(a, i, p) * pow(b, j, p) % p, i, j) for i in count() for j in range(i + 1)
+    )
+    return next(x for start in starts for x in solutions(start) if pow(a, x, p) == b)
+
+
+__all__ = [
+    "MultMod",
+    "isMultElement",
+    "invertGroup",
+    "PrimitiveRoot",
+    "isPrimitiveRoot",
+    "discreteLogarithm",
+]

@@ -1,0 +1,84 @@
+"""
+Math.NumberTheory.Primes.Counting (from arithmoi): how many primes there are.
+
+    primeCount(10 ** 9) == 50847534
+    nthPrime(10 ** 6)                       # Prime 15485863
+"""
+
+from math import log as _log
+
+from prelude.Math.NumberTheory.Primes.Internal import (
+    approximate_nth_prime,
+    nth_prime,
+    prime_count,
+)
+from prelude.Math.NumberTheory.Primes.Types import Prime
+
+
+def primeCount(n: int) -> int =
+    """
+    primeCount :: Integer -> Integer
+    -- the number of primes up to n, in O(n ** (3/4)): a second or two for 10 ** 10
+    """
+    prime_count(n)
+
+
+#: primeCountMaxArg :: Integer
+#: Haskell's primeCount refuses to go further than this; here, it would only take very long
+primeCountMaxArg: int = 8 * 10**18
+
+
+def nthPrime(n: int) -> Prime[int] =
+    """
+    nthPrime :: Int -> Prime Integer
+    -- counting from 1
+    """
+    Prime(nth_prime(n))
+
+
+def approxPrimeCount(n: int) -> int =
+    """
+    approxPrimeCount :: Integral a => a -> a
+    -- not much more than primeCount(n)
+    """
+    max(int(y - y / 300000 + 7 * ll), 0) where:
+        x = float(max(n, 3))
+        w = _log(x)
+        l = 1 / w
+        ll = _log(w)
+        h = (
+            2.5625 if x < 10000000
+            else 2.5 if x < 50000000
+            else 617 / 256 if x < 120000000
+            else 2.0625 + l * (3 + ll * l * (13.25 + ll * l * 57.75))
+        )
+        y = x * l * (1 + l * (1 + l * h))
+
+
+#: approxPrimeCountOverestimateLimit :: Integral a => a
+#: up to this (and probably much further), approxPrimeCount is never less than primeCount
+approxPrimeCountOverestimateLimit: int = 3742914359
+
+
+def nthPrimeApprox(n: int) -> int =
+    """
+    nthPrimeApprox :: Integer -> Integer
+    -- not much less than the n'th prime
+    """
+    approximate_nth_prime(n)
+
+
+#: nthPrimeApproxUnderestimateLimit :: Integer
+#: up to this, nthPrimeApprox is never more than the n'th prime
+nthPrimeApproxUnderestimateLimit: int = 1000000000000
+
+
+__all__ = [
+    "primeCount",
+    "primeCountMaxArg",
+    "nthPrime",
+    "approxPrimeCount",
+    "approxPrimeCountOverestimateLimit",
+    "nthPrimeApprox",
+    "nthPrimeApproxUnderestimateLimit",
+]

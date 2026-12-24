@@ -1,0 +1,94 @@
+"""
+Math.NumberTheory.SmoothNumbers (from arithmoi): numbers whose factors are all in some basis.
+
+    smoothOver(fromList([2, 5]))$[:10]      # 1, 2, 4, 5, 8, 10, 16, 20, 25, 32
+    isSmooth(fromList([2, 5]), 60)          # False
+"""
+
+import typing as T
+from heapq import merge as _merge
+from itertools import groupby as _groupby
+
+from prelude.Data.Euclidean import divide
+from prelude.Data.List import nub
+from prelude.Data.Semiring import isZero, one
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Just
+
+
+data SmoothBasis[A](unSmoothBasis: A[]):
+    """
+    newtype SmoothBasis a = SmoothBasis { unSmoothBasis :: [a] }
+    -- distinct numbers other than zero and one (or another unit)
+    """
+
+
+def fromList[A](xs: A$[]) -> SmoothBasis[A] =
+    """
+    fromList :: (Eq a, GcdDomain a) => [a] -> SmoothBasis a
+    -- leaving out the ones that can't be in a basis
+    """
+    SmoothBasis([x for x in nub(xs) if not isZero(x) and not _is_unit(x)])
+
+
+def _is_unit(x: T.Any) -> bool =
+    divide(one `asTypeOf` x, x) `isinstance` Just
+
+
+def _multiples[A](norm: A -> T.Any, xs: A$[], p: A) -> A$[] =
+    """The smooth numbers over one more element of the basis, which refer to themselves."""
+    result where:
+        @recursive_generator
+        def smooth():
+            yield from xs$[:1]
+            more = (abs(p * x) for x in smooth())  # type: ignore
+            yield from _distinct(_merge(xs$[1:], more, key=norm))
+
+        result = smooth()
+
+
+def _distinct[A](xs: A$[]) -> A$[] =
+    xs |> _groupby |> map$(def ((x, _)) => x)
+
+
+def smoothOver_[A](norm: A -> T.Any, basis: SmoothBasis[A]) -> A$[] =
+    """
+    smoothOver' :: (Eq a, Num a, Ord b) => (a -> b) -> SmoothBasis a -> [a]
+    -- all of the products of powers of the basis, by their norms
+    """
+    reduce(_multiples$(norm), basis.unSmoothBasis, [1])  # type: ignore
+
+
+def smoothOver(basis: SmoothBasis[int]) -> int$[] =
+    """
+    smoothOver :: Integral a => SmoothBasis a -> [a]
+    """
+    smoothOver_(\abs, basis)
+
+
+def isSmooth[A](basis: SmoothBasis[A], x: A) -> bool =
+    """
+    isSmooth :: (Eq a, GcdDomain a) => SmoothBasis a -> a -> Bool
+    -- whether x is a product of powers of the basis (which can take exponentially many steps
+    --  if its elements have factors in common)
+    """
+    not isZero(x) and _is_product(basis.unSmoothBasis, x)
+
+
+def _is_product(basis: T.Any[], x: T.Any) -> bool:
+    if not basis:
+        return _is_unit(x)
+    match divide(x, basis[0]):
+        case Just(q):
+            return _is_product(basis, q) or _is_product(basis[1:], x)
+        case _:
+            return _is_product(basis[1:], x)
+
+
+__all__ = [
+    "SmoothBasis",
+    "fromList",
+    "smoothOver_",
+    "smoothOver",
+    "isSmooth",
+]

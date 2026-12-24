@@ -1,0 +1,166 @@
+"""
+Prime, and the UniqueFactorisation class, for Math.NumberTheory.Primes.
+"""
+
+import typing as T
+from math import prod as _prod
+
+from prelude.base.deriving import deriving, Functor, Ord, Read
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import showParen, shows, showString
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Math.NumberTheory.Primes.Internal import (
+    factor_int,
+    is_prime,
+    nth_prime,
+    prime_count,
+    primes_between,
+    primes_down_from,
+    primes_from,
+)
+
+
+@deriving(Ord, Read, Functor)
+data Prime[A](unPrime: A):
+    """
+    newtype Prime a = Prime { unPrime :: a }
+    -- a prime number, or a prime of another type (such as GaussianInteger). isPrime, nextPrime,
+    --  and precPrime make one.
+
+    The primes are an Enum, so ranges of them have only primes in them, and are found with a
+    sieve; fromEnum counts the primes up to one, and toEnum(n, Prime) is the n'th.
+    """
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(d > 10, showString("Prime ") <.. shows(self.unPrime))
+
+    def __succ__(self) -> Prime[A] = nextPrime(self.unPrime + 1)  # type: ignore
+
+    def __pred__(self) -> Prime[A] = (
+        precPrime(self.unPrime - 1)  # type: ignore
+        if self.unPrime > 2  # type: ignore
+        else error("Enum.pred{Prime}: tried to take `pred' of 2")
+    )
+
+    def __fromEnum__(self) -> int = prime_count(self.unPrime)  # type: ignore
+
+    @staticmethod
+    def __toEnum__(n: int) -> T.Any = Prime(nth_prime(n))
+
+    @staticmethod
+    def __minBound__() -> T.Any = Prime(2)
+
+    def __enumFrom__(self) -> T.Any$[] = map(Prime, primes_from(self.unPrime))  # type: ignore
+
+    def __enumFromTo__(self, last: Prime[A]) -> T.Any[] =
+        map(Prime, primes_between(self.unPrime, last.unPrime))  # type: ignore
+
+    def __enumFromThen__(self, second: Prime[A]) -> T.Any$[] =
+        """The primes that are a multiple of the first step away."""
+        self._every(second, self.__enumFrom__())
+
+    def __enumFromThenTo__(self, second: Prime[A], last: Prime[A]) -> T.Any$[] =
+        final = last.unPrime
+        self._every(second, self.__enumFrom__()) |> takewhile$(
+            (p => p.unPrime <= final)
+            if second.unPrime >= self.unPrime  # type: ignore
+            else (p => p.unPrime >= final)
+        )
+
+    def _every(self, second: Prime[A], up: T.Any$[]) -> T.Any$[]:
+        start: T.Any = self.unPrime
+        step = second.unPrime - start
+        if step == 0:
+            return iterate(ident, self)
+        return (
+            up if step > 0 else map(Prime, primes_down_from(start))
+        ) |> filter$(p => (p.unPrime - start) % step == 0)
+
+
+class UniqueFactorisation(T.Protocol):
+    """
+    class Num a => UniqueFactorisation a where
+        factorise :: a -> [(Prime a, Word)]
+        isPrime   :: a -> Maybe (Prime a)
+    """
+    def __factorise__(self) -> (Prime[T.Any]; int)[]: ...
+    def __isPrime__(self) -> Maybe[Prime[T.Any]]: ...
+
+
+case def factorise[A]:
+    """
+    factorise :: UniqueFactorisation a => a -> [(Prime a, Word)]
+    -- the prime factors of a number, and how many times each divides it; their product is the
+    --  number itself, up to its sign (or another unit). For an int, they're in order.
+
+    Small factors are found by trying them, and large ones with elliptic curves: an int with two
+    prime factors of 15 digits takes a fraction of a second, and of 25, a minute or so.
+    """
+    type(n: A) -> (Prime[A]; int)[]
+    case(n `isinstance` int) = [(Prime(p), k) for p, k in factor_int(n)]  # type: ignore
+    case(x if x `defines` "__factorise__") = method(x, "__factorise__")()
+    case(x) = noInstance("UniqueFactorisation", x)
+
+
+case def isPrime[A]:
+    """
+    isPrime :: UniqueFactorisation a => a -> Maybe (Prime a)
+    -- a number as a Prime, if it's one, for which ints are given the Baillie-PSW test (which no
+    --  composite number is known to pass; isCertifiedPrime is certain)
+    """
+    type(n: A) -> Maybe[Prime[A]]
+    case(n `isinstance` int) = Just(Prime(abs(n))) if is_prime(abs(n)) else nothing  # type: ignore
+    case(x if x `defines` "__isPrime__") = method(x, "__isPrime__")()
+    case(x) = noInstance("UniqueFactorisation", x)
+
+
+def factorBack(factors: (Prime[T.Any]; int)$[]) -> T.Any =
+    """
+    factorBack :: Num a => [(Prime a, Word)] -> a
+    -- the opposite of factorise
+    """
+    _prod(p.unPrime**k for p, k in factors)
+
+
+def nextPrime(n: int) -> Prime[int] =
+    """
+    nextPrime :: (Bits a, Integral a, UniqueFactorisation a) => a -> Prime a
+    -- the smallest prime that isn't less than n
+    """
+    Prime(2) if n <= 2 else Prime(next(filter(is_prime, count(n | 1, 2))))
+
+
+def precPrime(n: int) -> Prime[int]:
+    """
+    precPrime :: (Bits a, Integral a, UniqueFactorisation a) => a -> Prime a
+    -- the largest prime that isn't more than n
+    """
+    if n < 2:
+        return error("precPrime: tried to take `precPrime` of an argument less than 2")
+    return Prime(2) if n == 2 else Prime(next(filter(is_prime, count(n - 1 | 1, -2))))
+
+
+#: primes :: Integral a => [Prime a]
+#: all of them, by a sieve that goes on for as long as it's asked for more
+primes: Prime[int]$[] = map(Prime, primes_from(2))
+
+
+def toPrimeIntegral[A](p: Prime[A]) -> Maybe[Prime[A]] =
+    """
+    toPrimeIntegral :: (Integral a, Integral b, Bits a, Bits b) => Prime a -> Maybe (Prime b)
+    -- to another type of ints, if the prime fits into it, as it always does here
+    """
+    Just(p)
+
+
+__all__ = [
+    "primes",
+    "Prime",
+    "UniqueFactorisation",
+    "factorise",
+    "isPrime",
+    "factorBack",
+    "nextPrime",
+    "precPrime",
+    "toPrimeIntegral",
+]

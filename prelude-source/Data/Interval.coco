@@ -1,0 +1,1180 @@
+"""
+Data.Interval (the data-interval package): intervals of numbers, dates, or
+whatever else has an order, whose ends can each be open, closed, or infinite.
+
+    from prelude.Data.Interval import inf, operator <=..<, operator <..<=, operator <!
+
+    office_hours = 9 <=..< 17
+    12 in office_hours                                  # True
+    office_hours `intersection` (12 <..<= inf)          # 12 <..< 17
+    (0 <=..< 1) <! (1 <=..< 2)                          # True: all are less than all
+    (1 <=..<= 2) * (-1 <=..<= 3) + 1                    # -1 <=..<= 7
+
+<=..<=, <=..<, <..<=, and <..< make them, from ends that are plain values or
+Extended ones (inf and -inf). An interval with nothing in it is always empty.
+
+Operators that end in ! compare all of an interval's points with all of
+another's, and those that end in ? find out whether there are any two points
+that compare like that (<??, ..., which find two such points, are in Haskell's
+order: Just((x, y)) with x from the interval on the left).
+
+An interval is a number too, if its ends are: what comes of a function or
+operator is an interval that everything it could give is in. | is hull, and
+& is intersection. Data.IntegerInterval has intervals of just integers, whose
+ends are always closed, Data.IntervalSet unions of intervals, and
+Data.IntervalMap.Lazy maps from them. All of the functions here that take an
+interval work on an IntegerInterval.
+"""
+
+import math as _math
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap, liftA2
+from prelude.base.deriving import (
+    deriving, Bounded, Enum, Ord, Read, readable_function, readable_infix_constructors,
+)
+from prelude.base.num import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    FloatingNumber,
+    log,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.base.read import lex, readsPrec
+from prelude.base.show import showPrec
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Data.Tuple import swap
+from prelude.Data.ExtendedReal import (
+    extended, Extended, Finite, inf, isFinite, isInfinite, NegInf, PosInf, toRealFloat,
+    fromRealFloat,
+)  # NOQA (re-exported)
+from prelude.Data.IntervalRelation import (
+    After,
+    Before,
+    Contains,
+    During,
+    Equal,
+    FinishedBy,
+    Finishes,
+    JustAfter,
+    JustBefore,
+    OverlappedBy,
+    Overlaps,
+    Relation,
+    StartedBy,
+    Starts,
+)
+
+
+operator <=..<=
+operator <=..<
+operator <..<=
+operator <..<
+operator <!
+operator <=!
+operator ==!
+operator /=!
+operator >=!
+operator >!
+operator <?
+operator <=?
+operator ==?
+operator /=?
+operator >=?
+operator >?
+operator <??
+operator <=??
+operator ==??
+operator /=??
+operator >=??
+operator >??
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union Boundary:
+    """
+    data Boundary = Open | Closed
+    -- whether an interval has its end in it
+    """
+
+    data Open()
+
+    data Closed()
+
+
+#: an end of an interval, and whether it's in it
+type Bound[A] = (Extended[A]; Boundary)
+
+
+class AnyInterval[A](FloatingNumber):
+    """
+    What Interval and IntegerInterval share, which is everything that can be
+    done with their ends and a way to make another one from its ends.
+    """
+    __slots__ = ()
+
+    if T.TYPE_CHECKING:
+        @property
+        def lower(self) -> Bound[A]: ...
+
+        @property
+        def upper(self) -> Bound[A]: ...
+
+        def __contains__(self, x: T.Any) -> bool: ...
+
+    def _with(self, lower: (T.Any; Boundary), upper: (T.Any; Boundary)) -> T.Self:
+        """An interval of the same type with these ends."""
+        raise NotImplementedError
+
+    def _point(self, x: T.Any) -> AnyInterval[T.Any] =
+        """The interval of just x, for a plain value beside this one."""
+        singleton(x)
+
+    def _real(self) -> Interval[A] = interval(self.lower, self.upper)
+
+    def _pickup(self) -> Maybe[A]:
+        raise NotImplementedError
+
+    def _touches(self, other: AnyInterval[A]) -> bool:
+        """Whether there's nothing between two intervals that have nothing in common, where one ends and the other starts."""
+        raise NotImplementedError
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        low, op, high = (
+            showPrec(6, self.lower[0]), _operator_of(self), showPrec(6, self.upper[0])
+        )
+        shown = "empty" if null(self) else f"{low} {op} {high}"
+        rest => (f"({shown})" if d > 5 and not null(self) else shown) + rest
+
+    # As a lattice:
+
+    def __or__(self, other: T.Any) -> T.Self = hull(self, other)
+
+    def __and__(self, other: T.Any) -> T.Self = intersection(self, other)
+
+    def __bottom__(self) -> T.Self = self._with(*_nothing)
+
+    def __top__(self) -> T.Self = self._with(*_everything)
+
+    # Arithmetic:
+
+    def __add__(self, other: T.Any) -> T.Any = _combined(self, other, (a, b) => (
+        _sum(a.lower, b.lower), _sum(a.upper, b.upper)
+    ))
+
+    def __radd__(self, other: T.Any) -> T.Any = self + other
+
+    def __sub__(self, other: T.Any) -> T.Any = _combined(self, other, (a, b) => (
+        _difference(a.lower, b.upper), _difference(a.upper, b.lower)
+    ))
+
+    def __rsub__(self, other: T.Any) -> T.Any = self._point(other) - self
+
+    def __mul__(self, other: T.Any) -> T.Any = _combined(
+        self,
+        other,
+        (a, b) => _extremes(
+            [_product(x, y) for x in (a.lower, a.upper) for y in (b.lower, b.upper)]
+        ),
+    )
+
+    def __rmul__(self, other: T.Any) -> T.Any = self * other
+
+    def __truediv__(self, other: T.Any) -> T.Any =
+        a, b = (x._real() for x in _alike(self, other))
+        a * _recip(_one_like(a, b), b)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = singleton(other) / self
+
+    def __neg__(self) -> T.Self =
+        (low, in1), (high, in2) = self.lower, self.upper
+        self._with((-high, in2), (-low, in1))
+
+    def __abs__(self) -> T.Self =
+        positive = self._with((0, Closed()), (inf, Open()))
+        (self & positive) | (-self & positive)
+
+    def __signum__(self) -> T.Self = _hulls_like(
+        self,
+        [
+            self._point(x)
+            for x, part in (
+                (0, 0 <=..<= 0),
+                (1, 0 <..< inf),
+                (-1, NegInf() <..< 0),
+            )
+            if not null(self._real() & part)
+        ],
+    )
+
+    case def __pow__:
+        """
+        i ** n for an int is the powers of what's in i (which is less than i * i
+        has in it, if some of it is negative), and otherwise it's Haskell's (**),
+        for floats.
+        """
+        type(self, power: T.Any) -> T.Any
+        case(self, _ if null(self)) = self
+        case(self, 0) = self._point(1)
+        case(self, n `isinstance` int if n < 0) = 1 / self**-n
+        case(self, n `isinstance` int if n % 2) = mapMonotonic(x => x**n, self)
+        case(self, n `isinstance` int) = mapMonotonic(x => x**n, abs(self))
+        case(self, power) = _power(self._real(), _alike(self, power)[1]._real())
+
+    def __rpow__(self, base: T.Any) -> T.Any = self._point(base) ** self
+
+    # Floating's functions:
+
+    def __exp__(self) -> Interval[float] = _increasing(exp, self) & (0 <..< inf)
+
+    def __log__(self) -> Interval[float] =
+        positive = self._real() & (0 <..< inf)
+        interval(*(
+            (NegInf(), Open()) if end == 0 else (fmap(log, end), closed)
+            for end, closed in (positive.lower, positive.upper)
+        )) if not null(positive) else empty
+
+    def __sqrt__(self) -> Interval[float] = mapMonotonic(
+        sqrt, self._real() & (0 <=..< inf)
+    )
+
+    def __sin__(self) -> Interval[float] = cos(_math.pi / 2 - self._real())
+
+    def __cos__(self) -> Interval[float] = _cos(self._real())
+
+    def __tan__(self) -> Interval[float] = _tan(self._real())
+
+    def __asin__(self) -> Interval[float] = mapMonotonic(
+        asin, self._real() & (-1 <=..<= 1)
+    )
+
+    def __acos__(self) -> Interval[float] = mapAntiMonotonic(
+        acos, self._real() & (-1 <=..<= 1)
+    )
+
+    def __atan__(self) -> Interval[float] =
+        low, high = fmap(atan, self.lower[0]), fmap(atan, self.upper[0])
+        interval(
+            (-_math.pi / 2, Closed()) if isInfinite(low) else (low, self.lower[1]),
+            (_math.pi / 2, Closed()) if isInfinite(high) else (high, self.upper[1]),
+        ) if not null(self) else empty
+
+    def __sinh__(self) -> Interval[float] = _increasing(sinh, self)
+
+    def __cosh__(self) -> Interval[float] = _increasing(cosh, abs(self))
+
+    def __tanh__(self) -> Interval[float] = mapMonotonic(tanh, self._real()) & (
+        -1 <..< 1
+    )
+
+    def __asinh__(self) -> Interval[float] = mapMonotonic(asinh, self._real())
+
+    def __acosh__(self) -> Interval[float] = mapMonotonic(
+        acosh, self._real() & (1 <=..< inf)
+    )
+
+    def __atanh__(self) -> Interval[float] =
+        inside = self._real() & (-1 <..< 1)
+        interval(*(
+            (end * inf, Open()) if abs(end) == 1 else (fmap(atanh, end), closed)
+            for end, closed in (inside.lower, inside.upper)
+        )) if not null(inside) else empty
+
+
+@deriving(Ord)
+data Interval[A](lower: Bound[A], upper: Bound[A]) from AnyInterval[A]:
+    """
+    An interval, made by interval, the operators, whole, empty, or singleton
+    (rather than from this, which doesn't check its ends).
+    """
+
+    # (tuple's come before a base class's)
+    def __contains__(self, x: T.Any) -> bool = member(x, self)
+
+    def __repr__(self) -> str = _python(self)
+
+    def _with(self, lower: (T.Any; Boundary), upper: (T.Any; Boundary)) -> T.Self =
+        interval(lower, upper)  # type: ignore
+
+    def _real(self) -> Interval[A] = self
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Interval[T.Any]; str)[] =
+        [(empty, rest) for token, rest in lex(s) if token == "empty"] or [
+            (i, rest) for i, rest in readsPrec(d, s) if i `isinstance` Interval
+        ]
+
+    def _pickup(self) -> Maybe[T.Any]:
+        (low, in1), (high, in2) = self.lower, self.upper
+        if null(self):
+            return Nothing()
+        match (low, high):
+            case (Finite(x), Finite(y)):
+                middle: T.Any = x if x == y else x + (y - x) / 2  # type: ignore
+                return Just(middle)
+            case (Finite(x), _):
+                return Just(x if in1 == Closed() else x + 1)  # type: ignore
+            case (_, Finite(y)):
+                return Just(y if in2 == Closed() else y - 1)  # type: ignore
+            case _:
+                return Just(0)
+
+    def _touches(self, other: AnyInterval[A]) -> bool = any(
+        x == y and Closed() in (in1, in2)
+        for (x, in1), (y, in2) in (
+            (self.lower, other.upper), (self.upper, other.lower)
+        )
+    )
+
+
+_nothing: (T.Any; T.Any) = ((PosInf(), Open()), (NegInf(), Open()))
+_everything: (T.Any; T.Any) = ((NegInf(), Open()), (PosInf(), Open()))
+
+
+# Making intervals:
+
+
+def interval[A](
+    lower: (Extended[A] | A; Boundary),
+    upper: (Extended[A] | A; Boundary),
+) -> Interval[A]:
+    """
+    interval :: Ord r
+             => (Extended r, Boundary)  -- lower bound and whether it is included
+             -> (Extended r, Boundary)  -- upper bound and whether it is included
+             -> Interval r
+    """
+    low, high = extended(lower[0]), extended(upper[0])
+    in1 = lower[1] if isFinite(low) else Open()
+    in2 = upper[1] if isFinite(high) else Open()
+    return (
+        Interval((low, in1), (high, in2))
+        if low < high or (low == high and in1 == in2 == Closed())
+        else empty
+    )
+
+
+def fromUnorderedBounds[A](
+    p: (Extended[A] | A; Boundary),
+    q: (Extended[A] | A; Boundary),
+) -> Interval[A] =
+    """
+    fromUnorderedBounds :: Ord r
+                        => (Extended r, Boundary) -> (Extended r, Boundary) -> Interval r
+    -- interval, for two ends in either order
+    """
+    interval(p, q) if extended(p[0]) <= extended(q[0]) else interval(q, p)
+
+
+def closed[A](low: Extended[A] | A, high: Extended[A] | A) -> Interval[A] =
+    """
+    closed, (<=..<=) :: Ord r => Extended r -> Extended r -> Interval r
+    -- [low, high]
+    """
+    interval((low, Closed()), (high, Closed()))
+
+
+def closedOpen[A](low: Extended[A] | A, high: Extended[A] | A) -> Interval[A] =
+    """
+    closedOpen, (<=..<) :: Ord r => Extended r -> Extended r -> Interval r
+    -- [low, high)
+    """
+    interval((low, Closed()), (high, Open()))
+
+
+def openClosed[A](low: Extended[A] | A, high: Extended[A] | A) -> Interval[A] =
+    """
+    openClosed, (<..<=) :: Ord r => Extended r -> Extended r -> Interval r
+    -- (low, high]
+    """
+    interval((low, Open()), (high, Closed()))
+
+
+def \open[A](low: Extended[A] | A, high: Extended[A] | A) -> Interval[A] =
+    """
+    open, (<..<) :: Ord r => Extended r -> Extended r -> Interval r
+    -- (low, high)
+    """
+    interval((low, Open()), (high, Open()))
+
+
+(<=..<=) = closed
+(<=..<) = closedOpen
+(<..<=) = openClosed
+(<..<) = open
+
+
+#: empty :: Ord r => Interval r
+empty: Interval[T.Any] = Interval(*_nothing)
+
+#: whole :: Ord r => Interval r
+whole: Interval[T.Any] = Interval(*_everything)
+
+
+def singleton[A](x: A) -> Interval[A] =
+    """
+    singleton :: Ord r => r -> Interval r
+    """
+    x <=..<= x
+
+
+def _operator_of(i: AnyInterval[T.Any]) -> str =
+    f"<{'=' if i.lower[1] == Closed() else ''}..<{'=' if i.upper[1] == Closed() else ''}"
+
+
+readable_function(interval, 2)
+readable_infix_constructors.update({
+    "<=..<=": (5, closed),
+    "<=..<": (5, closedOpen),
+    "<..<=": (5, openClosed),
+    "<..<": (5, open),
+})
+
+
+def _python(i: AnyInterval[T.Any]) -> str =
+    """An interval as the operator that makes it from plain values."""
+    low, high = (
+        "-inf" if x == NegInf() else "inf" if x == inf else repr(x.x)  # type: ignore
+        for x in (i.lower[0], i.upper[0])
+    )
+    "empty" if null(i) else f"{low} {_operator_of(i)} {high}"
+
+
+def _alike(a: T.Any, b: T.Any) -> (AnyInterval[T.Any]; AnyInterval[T.Any]):
+    """a and b as intervals of the same type, if either of them is one."""
+    x = a if a `isinstance` AnyInterval else b._point(a)
+    y = b if b `isinstance` AnyInterval else x._point(b)
+    return (x, y) if type(x) is type(y) else (x._real(), y._real())
+
+
+def _combined(a: T.Any, b: T.Any, ends: (T.Any, T.Any) -> (T.Any; T.Any)) -> T.Any =
+    """The interval with the ends that ends gives for a and b, unless one of them is empty."""
+    x, y = _alike(a, b)
+    x._with(*(_nothing if null(x) or null(y) else ends(x, y)))
+
+
+def _sum(p: Bound[T.Any], q: Bound[T.Any]) -> Bound[T.Any] = (
+    p[0] + q[0], min(p[1], q[1])
+)
+
+
+def _difference(p: Bound[T.Any], q: Bound[T.Any]) -> Bound[T.Any] = (
+    p[0] - q[0], min(p[1], q[1])
+)
+
+
+case def _product:
+    type(p: Bound[T.Any], q: Bound[T.Any]) -> Bound[T.Any]
+    case((x, Closed()) as p, _ if x == 0) = p
+    case(_, (y, Closed()) as q if y == 0) = q
+    case((x, in1), (y, in2)) = (x * y, min(in1, in2))
+
+
+def _one_like(*intervals: Interval[T.Any]) -> T.Any =
+    """1, as a fraction if any of the ends are, so that what it's divided by gives one too."""
+    ends = [
+        x.x for i in intervals for x, _ in (i.lower, i.upper) if x `isinstance` Finite
+    ]
+    _Fraction(1) if any(x `isinstance` _Fraction for x in ends) else 1
+
+
+case def _recip:
+    """The interval of one / x for all x in an interval."""
+    type(one: T.Any, i: Interval[T.Any]) -> Interval[T.Any]
+    case(_, i if null(i) or i == singleton(0)) = empty
+    case(_, i if i.lower[0] < 0 < i.upper[0]) = whole
+    case(one, i) = interval(*_extremes([
+        (infinity, Open()) if end[0] == 0 else (one / end[0], end[1])
+        for end, infinity in ((i.lower, inf), (i.upper, NegInf()))
+    ]))
+
+
+def _low_order(p: Bound[T.Any]) -> (Extended[T.Any]; bool) =
+    """What lower ends are ordered by: a closed one is less than an open one."""
+    (p[0], p[1] == Open())
+
+
+def _extremes(ends: Bound[T.Any][]) -> (Bound[T.Any]; Bound[T.Any]) = (
+    min(ends, key=_low_order), max(ends)
+)
+
+
+# What's in them:
+
+
+def null(i: AnyInterval[T.Any]) -> bool =
+    """
+    null :: Ord r => Interval r -> Bool
+    """
+    i.lower[0] > i.upper[0]
+
+
+def isSingleton(i: AnyInterval[T.Any]) -> bool =
+    """
+    isSingleton :: Ord r => Interval r -> Bool
+    """
+    i.lower[0] == i.upper[0]
+
+
+def extractSingleton[A](i: AnyInterval[A]) -> Maybe[A] =
+    """
+    extractSingleton :: Ord r => Interval r -> Maybe r
+    -- the only thing in it, if there's just one
+    """
+    Just(i.lower[0].x) if isSingleton(i) else Nothing()  # type: ignore
+
+
+def member[A](x: A, i: AnyInterval[A]) -> bool =
+    """
+    member :: Ord r => r -> Interval r -> Bool
+    -- (also written x in i)
+    """
+    (low, in1), (high, in2) = i.lower, i.upper
+    (
+        (low < x or (in1 == Closed() and low == x))
+        and (high > x or (in2 == Closed() and high == x))
+    )
+
+
+def notMember[A](x: A, i: AnyInterval[A]) -> bool =
+    """
+    notMember :: Ord r => r -> Interval r -> Bool
+    """
+    not member(x, i)
+
+
+def isSubsetOf[A](i: AnyInterval[A], j: AnyInterval[A]) -> bool =
+    """
+    isSubsetOf :: Ord r => Interval r -> Interval r -> Bool
+    """
+    _low_order(i.lower) >= _low_order(j.lower) and i.upper <= j.upper
+
+
+def isProperSubsetOf[A](i: AnyInterval[A], j: AnyInterval[A]) -> bool =
+    """
+    isProperSubsetOf :: Ord r => Interval r -> Interval r -> Bool
+    """
+    i != j and isSubsetOf(i, j)
+
+
+def isConnected[A](i: AnyInterval[A], j: AnyInterval[A]) -> bool =
+    """
+    isConnected :: Ord r => Interval r -> Interval r -> Bool
+    -- whether their union is an interval
+    """
+    null(i) or null(j) or someEQ(i, j) or i._touches(j)
+
+
+def lowerBound[A](i: AnyInterval[A]) -> Extended[A] =
+    """
+    lowerBound :: Interval r -> Extended r
+    -- (of an empty one, it's PosInf)
+    """
+    i.lower[0]
+
+
+def upperBound[A](i: AnyInterval[A]) -> Extended[A] =
+    """
+    upperBound :: Interval r -> Extended r
+    """
+    i.upper[0]
+
+
+def lowerBound_[A](i: AnyInterval[A]) -> Bound[A] =
+    """
+    lowerBound' :: Interval r -> (Extended r, Boundary)
+    -- the lower bound, and whether it's in the interval
+    """
+    i.lower
+
+
+def upperBound_[A](i: AnyInterval[A]) -> Bound[A] =
+    """
+    upperBound' :: Interval r -> (Extended r, Boundary)
+    """
+    i.upper
+
+
+case def width:
+    """
+    width :: (Num r, Ord r) => Interval r -> r
+    -- upper bound minus lower bound, which is an error for an unbounded one
+    """
+    type(i: AnyInterval[T.Any]) -> T.Any
+    case(i if null(i)) = 0
+    case(i):
+        match (i.lower[0], i.upper[0]):
+            case (Finite(x), Finite(y)):
+                return y - x
+            case _:
+                raise ValueError("Data.Interval.width: unbounded interval")
+
+
+def pickup[A](i: AnyInterval[A]) -> Maybe[A] =
+    """
+    pickup :: (Real r, Fractional r) => Interval r -> Maybe r
+    -- something that's in it, if anything is
+    """
+    i._pickup()
+
+
+def simplestRationalWithin(i: AnyInterval[T.Any]) -> Maybe[_Fraction] =
+    """
+    simplestRationalWithin :: RealFrac r => Interval r -> Maybe Rational
+    -- the fraction in it with the smallest denominator (and then the smallest
+    --  numerator), if there's anything in it
+    """
+    exact = mapMonotonic(_Fraction, i._real())
+    (
+        Nothing() if null(i)
+        else Just(_simplest(exact)) if i.lower[0] >= 0 and 0 not in i
+        else Just(-_simplest(-exact)) if i.upper[0] <= 0 and 0 not in i
+        else Just(_Fraction(0))
+    )
+
+
+def _simplest(i: Interval[_Fraction]) -> _Fraction =
+    """The simplest fraction in an interval of positive ones."""
+    whole_part = _Fraction(_math.floor(i.lower[0].x))  # type: ignore
+    (
+        whole_part if whole_part in i
+        else whole_part + 1 if whole_part + 1 in i
+        else whole_part + 1 / _simplest(1 / (i - whole_part))
+    )
+
+
+# Combining them:
+
+
+def intersection[I <: AnyInterval[T.Any]](i: I, j: T.Any) -> I =
+    """
+    intersection :: Ord r => Interval r -> Interval r -> Interval r
+    -- (also written i & j)
+    """
+    a, b = _alike(i, j)
+    a._with(max(a.lower, b.lower, key=_low_order), min(a.upper, b.upper))  # type: ignore
+
+
+def intersections[A](intervals: Interval[A]$[]) -> Interval[A] =
+    """
+    intersections :: Ord r => [Interval r] -> Interval r
+    """
+    reduce(intersection, intervals, whole)
+
+
+def hull[I <: AnyInterval[T.Any]](i: I, j: T.Any) -> I =
+    """
+    hull :: Ord r => Interval r -> Interval r -> Interval r
+    -- the smallest interval that both of them are in (also written i | j)
+    """
+    a, b = _alike(i, j)
+    a._with(min(a.lower, b.lower, key=_low_order), max(a.upper, b.upper))  # type: ignore
+
+
+def hulls[A](intervals: Interval[A]$[]) -> Interval[A] =
+    """
+    hulls :: Ord r => [Interval r] -> Interval r
+    """
+    reduce(hull, intervals, empty)
+
+
+def _hulls_like[I <: AnyInterval[T.Any]](i: I, intervals: T.Any$[]) -> I =
+    """The hull of any number of intervals, which is of the same type as i if there are none."""
+    reduce(hull, intervals, i._with(*_nothing))
+
+
+def pointwiseMin[I <: AnyInterval[T.Any]](i: I, j: T.Any) -> I =
+    """
+    pointwiseMin :: Ord r => Interval r -> Interval r -> Interval r
+    -- the least of each thing in i and each one in j
+    """
+    _combined(i, j, (a, b) => (
+        min(a.lower, b.lower, key=_low_order), min(a.upper, b.upper)
+    ))
+
+
+def pointwiseMax[I <: AnyInterval[T.Any]](i: I, j: T.Any) -> I =
+    """
+    pointwiseMax :: Ord r => Interval r -> Interval r -> Interval r
+    """
+    _combined(i, j, (a, b) => (
+        max(a.lower, b.lower, key=_low_order), max(a.upper, b.upper)
+    ))
+
+
+def mapMonotonic(func: T.Any -> T.Any, i: AnyInterval[T.Any]) -> T.Any =
+    """
+    mapMonotonic :: (Ord a, Ord b) => (a -> b) -> Interval a -> Interval b
+    -- for a function that's strictly increasing
+    """
+    i._with(_mapped(func, i.lower), _mapped(func, i.upper))
+
+
+def mapAntiMonotonic(func: T.Any -> T.Any, i: AnyInterval[T.Any]) -> T.Any =
+    """
+    mapAntiMonotonic :: (Ord a, Ord b) => (a -> b) -> Interval a -> Interval b
+    -- for a function that's strictly decreasing
+    """
+    i._with(*(
+        _nothing
+        if null(i)
+        else (_flipped(_mapped(func, i.upper)), _flipped(_mapped(func, i.lower)))
+    ))
+
+
+case def _mapped:
+    type(func: T.Any -> T.Any, p: Bound[T.Any]) -> Bound[T.Any]
+    case(func, (Finite(x), closed)) = (extended(func(x)), closed)
+    case(_, p) = p
+
+
+def _flipped(p: Bound[T.Any]) -> Bound[T.Any] = p if isFinite(p[0]) else (-p[0], p[1])
+
+
+# Comparing them:
+
+
+def allLT(i: T.Any, j: T.Any) -> bool =
+    """
+    allLT, (<!) :: Ord r => Interval r -> Interval r -> Bool
+    -- whether x < y for all x in i and y in j. As in all of these, a plain
+    --  value is an interval of just that.
+    """
+    a, b = _alike(i, j)
+    (high, in1), (low, in2) = a.upper, b.lower
+    high < low or (high == low and (isInfinite(high) or Open() in (in1, in2)))
+
+
+def allLE(i: T.Any, j: T.Any) -> bool =
+    """
+    allLE, (<=!) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    a, b = _alike(i, j)
+    a.upper[0] <= b.lower[0]
+
+
+def allEQ(i: T.Any, j: T.Any) -> bool =
+    """
+    allEQ, (==!) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    allLE(i, j) and allGE(i, j)
+
+
+def allNE(i: T.Any, j: T.Any) -> bool =
+    """
+    allNE, (/=!) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    null(intersection(*_alike(i, j)))
+
+
+def allGE(i: T.Any, j: T.Any) -> bool =
+    """
+    allGE, (>=!) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    allLE(j, i)
+
+
+def allGT(i: T.Any, j: T.Any) -> bool =
+    """
+    allGT, (>!) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    allLT(j, i)
+
+
+def someLT(i: T.Any, j: T.Any) -> bool =
+    """
+    someLT, (<?) :: Ord r => Interval r -> Interval r -> Bool
+    -- whether x < y for some x in i and y in j
+    """
+    a, b = _alike(i, j)
+    a.lower[0] < b.upper[0]
+
+
+def someLE(i: T.Any, j: T.Any) -> bool =
+    """
+    someLE, (<=?) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    a, b = _alike(i, j)
+    (low, in1), (high, in2) = a.lower, b.upper
+    low < high or (low == high and in1 == in2 == Closed())
+
+
+def someEQ(i: T.Any, j: T.Any) -> bool =
+    """
+    someEQ, (==?) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    not allNE(i, j)
+
+
+def someNE(i: T.Any, j: T.Any) -> bool =
+    """
+    someNE, (/=?) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    a, b = _alike(i, j)
+    not (null(a) or null(b) or (a == b and isSingleton(a)))
+
+
+def someGE(i: T.Any, j: T.Any) -> bool =
+    """
+    someGE, (>=?) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    someLE(j, i)
+
+
+def someGT(i: T.Any, j: T.Any) -> bool =
+    """
+    someGT, (>?) :: Ord r => Interval r -> Interval r -> Bool
+    """
+    someLT(j, i)
+
+
+def findLT(i: T.Any, j: T.Any) -> Maybe[(T.Any; T.Any)]:
+    """
+    findLT, (<??) :: (Real r, Fractional r) => Interval r -> Interval r -> Maybe (r, r)
+    -- an x in i and a y in j with x < y, if there are any
+    """
+    a, b = _alike(i, j)
+    if not someLT(a, b):
+        return Nothing()
+    match pickup(intersection(a, b)):
+        case Nothing():
+            return _pair(a, b)
+        case Just(z):
+            below = a & a._with((NegInf(), Open()), (z, Open()))
+            above = b & b._with((z, Open()), (inf, Open()))
+            return (
+                _pair(a._point(z), above) if null(below) else _pair(below, b._point(z))
+            )
+
+
+def findLE(i: T.Any, j: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    findLE, (<=??) :: (Real r, Fractional r) => Interval r -> Interval r -> Maybe (r, r)
+    """
+    a, b = _alike(i, j)
+    findEQ(a, b) if someEQ(a, b) else _pair(a, b) if allLE(a, b) else Nothing()
+
+
+def findEQ(i: T.Any, j: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    findEQ, (==??) :: (Real r, Fractional r) => Interval r -> Interval r -> Maybe (r, r)
+    """
+    fmap(x => (x, x), pickup(intersection(*_alike(i, j))))
+
+
+def findNE(i: T.Any, j: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    findNE, (/=??) :: (Real r, Fractional r) => Interval r -> Interval r -> Maybe (r, r)
+    """
+    findLT(i, j) if someLT(i, j) else findGT(i, j)
+
+
+def findGE(i: T.Any, j: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    findGE, (>=??) :: (Real r, Fractional r) => Interval r -> Interval r -> Maybe (r, r)
+    -- an x in i and a y in j with x >= y
+    """
+    fmap(swap, findLE(j, i))
+
+
+def findGT(i: T.Any, j: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    findGT, (>??) :: (Real r, Fractional r) => Interval r -> Interval r -> Maybe (r, r)
+    """
+    fmap(swap, findLT(j, i))
+
+
+def _pair(i: AnyInterval[T.Any], j: AnyInterval[T.Any]) -> Maybe[(T.Any; T.Any)] =
+    liftA2((x, y) => (x, y), pickup(i), pickup(j))
+
+
+(<!) = allLT
+(<=!) = allLE
+(==!) = allEQ
+(/=!) = allNE
+(>=!) = allGE
+(>!) = allGT
+(<?) = someLT
+(<=?) = someLE
+(==?) = someEQ
+(/=?) = someNE
+(>=?) = someGE
+(>?) = someGT
+(<??) = findLT
+(<=??) = findLE
+(==??) = findEQ
+(/=??) = findNE
+(>=??) = findGE
+(>??) = findGT
+
+
+def relate(i: AnyInterval[T.Any], j: AnyInterval[T.Any]) -> Relation =
+    """
+    relate :: Ord r => Interval r -> Interval r -> Relation
+    -- how two intervals that aren't empty lie to each other (see
+    --  Data.IntervalRelation)
+    """
+    match (isSubsetOf(i, j), isSubsetOf(j, i)):
+        case (True, True) = Equal()
+        case (True, False) = (
+            Starts() if i.lower == j.lower
+            else Finishes() if i.upper == j.upper
+            else During()
+        )
+        case (False, True) = (
+            StartedBy() if i.lower == j.lower
+            else FinishedBy() if i.upper == j.upper
+            else Contains()
+        )
+        case _ = (
+            (Overlaps() if i.upper <= j.upper else OverlappedBy()) if someEQ(i, j)
+            else (JustBefore() if isConnected(i, j) else Before()) if i.upper <= j.upper
+            else (JustAfter() if isConnected(i, j) else After())
+        )
+
+
+# Functions of floats:
+
+
+def _increasing(func: float -> float, i: AnyInterval[T.Any]) -> Interval[float]:
+    """mapMonotonic, for a function that gets too big for a float."""
+
+    def safely(x: T.Any) -> float:
+        try:
+            return func(x)
+        except OverflowError:
+            return _math.copysign(_math.inf, x)
+
+    return mapMonotonic(safely, i._real())
+
+
+def _power(a: Interval[T.Any], b: Interval[T.Any]) -> Interval[T.Any] =
+    """
+    a ** b: for negative numbers, only the powers that are integers are real ones.
+    """
+    negative = a & (NegInf() <..< 0)
+    hulls([
+        exp(log(a) * b),
+        _integral_powers(negative, b & (0 <..< inf)),
+        _integral_powers(1 / negative, -(b & (NegInf() <..< 0))),
+        *([singleton(1)] if 0 in b else []),
+        *([singleton(0)] if 0 in a and b.upper[0] > 0 else []),
+    ])
+
+
+def _integral_powers(a: Interval[T.Any], b: Interval[T.Any]) -> Interval[T.Any]:
+    """The powers of negative numbers by the integers in an interval of positive ones."""
+    if null(a) or null(b):
+        return empty
+    least = _math.floor(b.lower[0].x)  # type: ignore
+    low = least if least in b else least + 1
+    match b.upper[0]:
+        case Finite(x):
+            most = _math.ceil(x)
+            high = most if most in b else most - 1
+            return (
+                empty if low > high
+                else a**low if low == high
+                else (a**low) | (a ** (low + 1)) if a.lower[0] >= -1
+                else (a**high) | (a ** (high - 1))
+            )
+        case _:
+            return (a**low) | (a ** (low + 1)) if a.lower[0] >= -1 else whole
+
+
+def _cos(i: Interval[T.Any]) -> Interval[float]:
+    if null(i):
+        return empty
+    match (i.lower, i.upper):
+        case ((Finite(low), in1), (Finite(high), in2)):
+            turn = 2 * _math.pi
+            cos1, cos2 = cos(low), cos(high)
+            # whether each end is in the half of a turn where cos goes down
+            down1, down2 = (
+                ((x / turn) % 1, closed) < (1 / 2, Closed())
+                for x, closed in ((low, in1), (high, in2))
+            )
+            if high - low >= turn:
+                all_open = high - low == turn and in1 == in2 == Open()
+                return (
+                    -1 <..<= 1 if all_open and cos1 == -1
+                    else -1 <=..< 1 if all_open and cos1 == 1
+                    else -1 <=..<= 1
+                )
+            highest = max((cos1, in1), (cos2, in2))
+            lowest = min((cos1, in1), (cos2, in2), key=_low_order)
+            return (
+                (interval((cos2, in2), (cos1, in1)) if cos1 >= cos2 else -1 <=..<= 1)
+                if down1 and down2
+                else interval((-1, Closed()), highest) if down1
+                else interval(lowest, (1, Closed())) if down2
+                else -1 <=..<= 1 if cos1 > cos2
+                else interval((cos1, in1), (cos2, in2))
+            )
+        case _:
+            return -1 <=..<= 1
+
+
+def _tan(i: Interval[T.Any]) -> Interval[float]:
+    if null(i):
+        return empty
+    match (i.lower, i.upper):
+        case ((Finite(low), in1), (Finite(high), in2)):
+            return (
+                interval((tan(low), in1), (tan(high), in2))
+                if high - low < _math.pi and tan(low) <= tan(high)
+                else whole
+            )
+        case _:
+            return whole
+
+
+# Beside maps and sets:
+
+
+def restrictMapKeysToInterval[K, V](
+    m: T.Mapping[K, V],
+    i: AnyInterval[K],
+) -> T.Mapping[K, V] =
+    """
+    restrictMapKeysToInterval :: Ord k => Map k a -> Interval k -> Map k a
+    """
+    frozendict({k: v for k, v in m.items() if member(k, i)})
+
+
+def withoutMapKeysFromInterval[K, V](
+    i: AnyInterval[K],
+    m: T.Mapping[K, V],
+) -> T.Mapping[K, V] =
+    """
+    withoutMapKeysFromInterval :: Ord k => Interval k -> Map k a -> Map k a
+    """
+    frozendict({k: v for k, v in m.items() if not member(k, i)})
+
+
+def intersectionSetAndInterval[K](
+    xs: T.AbstractSet[K],
+    i: AnyInterval[K],
+) -> frozenset[K] =
+    """
+    intersectionSetAndInterval :: Ord k => Set k -> Interval k -> Set k
+    """
+    frozenset(x for x in xs if member(x, i))
+
+
+def differenceSetAndInterval[K](
+    xs: T.AbstractSet[K],
+    i: AnyInterval[K],
+) -> frozenset[K] =
+    """
+    differenceSetAndInterval :: Ord k => Set k -> Interval k -> Set k
+    """
+    frozenset(x for x in xs if not member(x, i))
+
+
+__all__ = [
+    (<=..<=).__name__,
+    (<=..<).__name__,
+    (<..<=).__name__,
+    (<..<).__name__,
+    (<!).__name__,
+    (<=!).__name__,
+    (==!).__name__,
+    (/=!).__name__,
+    (>=!).__name__,
+    (>!).__name__,
+    (<?).__name__,
+    (<=?).__name__,
+    (==?).__name__,
+    (/=?).__name__,
+    (>=?).__name__,
+    (>?).__name__,
+    (<??).__name__,
+    (<=??).__name__,
+    (==??).__name__,
+    (/=??).__name__,
+    (>=??).__name__,
+    (>??).__name__,
+    "Extended",
+    "Finite",
+    "inf",
+    "isFinite",
+    "isInfinite",
+    "NegInf",
+    "PosInf",
+    "toRealFloat",
+    "fromRealFloat",
+    "extended",
+    "Boundary",
+    "Open",
+    "Closed",
+    "Bound",
+    "AnyInterval",
+    "Interval",
+    "interval",
+    "fromUnorderedBounds",
+    "closed",
+    "closedOpen",
+    "openClosed",
+    "open",
+    "empty",
+    "whole",
+    "singleton",
+    "null",
+    "isSingleton",
+    "extractSingleton",
+    "member",
+    "notMember",
+    "isSubsetOf",
+    "isProperSubsetOf",
+    "isConnected",
+    "lowerBound",
+    "upperBound",
+    "lowerBound_",
+    "upperBound_",
+    "width",
+    "pickup",
+    "simplestRationalWithin",
+    "intersection",
+    "intersections",
+    "hull",
+    "hulls",
+    "pointwiseMin",
+    "pointwiseMax",
+    "mapMonotonic",
+    "mapAntiMonotonic",
+    "allLT",
+    "allLE",
+    "allEQ",
+    "allNE",
+    "allGE",
+    "allGT",
+    "someLT",
+    "someLE",
+    "someEQ",
+    "someNE",
+    "someGE",
+    "someGT",
+    "findLT",
+    "findLE",
+    "findEQ",
+    "findNE",
+    "findGE",
+    "findGT",
+    "relate",
+    "restrictMapKeysToInterval",
+    "withoutMapKeysFromInterval",
+    "intersectionSetAndInterval",
+    "differenceSetAndInterval",
+]

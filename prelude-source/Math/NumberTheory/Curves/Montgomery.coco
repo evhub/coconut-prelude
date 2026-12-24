@@ -1,0 +1,89 @@
+"""
+Math.NumberTheory.Curves.Montgomery (from arithmoi): points of a Montgomery curve, without their y,
+which is enough for adding a point to itself many times.
+"""
+
+from prelude.Math.NumberTheory.Primes.Internal import (
+    curve_add,
+    curve_double,
+    curve_multiply,
+    curve_point,
+)
+from prelude.base.types import Just, Maybe, nothing
+
+
+data Point(pointX: int, pointZ: int, pointA24: int, pointN: int):
+    """
+    data Point (a24 :: Nat) (n :: Nat) = Point { pointX :: !Integer, pointZ :: !Integer }
+    -- a point of the curve with this a24, by the modulus n: x and z are projective, so points are
+    --  equal if x / z is. In Haskell, the curve and modulus are in the type.
+    """
+
+    case def __eq__:
+        type(self, other: object) -> bool
+        case(Point(_, 0, _, _), Point(_, 0, _, _)) = True
+        case(Point(x1, z1, a, n), Point(x2, z2, ==a, ==n) if z1 and z2) = (
+            (x1 * z2 - x2 * z1) % n == 0
+        )
+        case(_, _) = False
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        x, z, a24, n = self
+        rest => f"({x}, {z}) (a24 {a24}, mod {n}){rest}"
+
+
+#: SomePoint :: Point a24 n -> SomePoint
+#: in Haskell, a point whose curve isn't known when the program is compiled
+SomePoint = Point
+
+
+def newPoint(s: int, n: int) -> Maybe[Point]:
+    """
+    newPoint :: Integer -> Integer -> Maybe SomePoint
+    -- a point of a curve chosen by s, by the modulus n; or Nothing if s doesn't make one
+    """
+    match curve_point(s, n):
+        case (a24, (x, z)):
+            return Just(Point(x, z, a24, n))
+        case _:
+            return nothing
+
+
+def _on_curve_of(p: Point, xz: int[]) -> Point =
+    Point(xz[0], xz[1], p.pointA24, p.pointN)
+
+
+def add(difference: Point, p: Point, q: Point) -> Point =
+    """
+    add :: KnownNat n => Point a24 n -> Point a24 n -> Point a24 n -> Point a24 n
+    -- p + q, given p - q
+    """
+    _on_curve_of(difference, curve_add(difference.pointN, difference[:2], p[:2], q[:2]))
+
+
+def double(p: Point) -> Point =
+    """
+    double :: (KnownNat a24, KnownNat n) => Point a24 n -> Point a24 n
+    -- p + p
+    """
+    _on_curve_of(p, curve_double(p.pointN, p.pointA24, p[:2]))
+
+
+def multiply(k: int, p: Point) -> Point =
+    """
+    multiply :: (KnownNat a24, KnownNat n) => Word -> Point a24 n -> Point a24 n
+    -- p added to itself, so that there are k of it
+    """
+    _on_curve_of(p, curve_multiply(p.pointN, p.pointA24, k, p[:2]))
+
+
+__all__ = [
+    "SomePoint",
+    "Point",
+    "newPoint",
+    "add",
+    "double",
+    "multiply",
+]

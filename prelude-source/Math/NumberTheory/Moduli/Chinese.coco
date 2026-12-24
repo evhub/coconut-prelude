@@ -1,0 +1,63 @@
+"""
+Math.NumberTheory.Moduli.Chinese (from arithmoi): the Chinese remainder theorem.
+
+    chineseSomeMod(Mod(3, 4), Mod(5, 6))        # Just (11 `modulo` 12)
+"""
+
+from fractions import Fraction as _Fraction
+import typing as T
+
+from prelude.Data.Euclidean import gcdExt, quot, rem
+from prelude.Data.Mod import Mod
+from prelude.Data.Semiring import isZero, one
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Just, Maybe, nothing
+
+
+def chinese[A](x: (A; A), y: (A; A)) -> Maybe[(A; A)]:
+    """
+    chinese :: (Eq a, Ring a, Euclidean a) => (a, a) -> (a, a) -> Maybe (a, a)
+    -- chinese((n1, m1), (n2, m2)) is an n and m, such that numbers are n by the modulus m just if
+    --  they're n1 by m1 and n2 by m2, or Nothing if no number is both. (n can be negative.)
+    """
+    n1: T.Any = x[0]
+    m1: T.Any = x[1]
+    n2: T.Any = y[0]
+    m2: T.Any = y[1]
+    d, u = gcdExt(m1, m2)
+    v = quot(d - m1 * u, m2)
+    if not isZero(rem(n1 - n2, d)):
+        return nothing
+    m = m1 * m2 if d == one `asTypeOf` d else quot(m1, d) * m2
+    return Just((rem(v * quot(m2, d) * n1 + u * quot(m1, d) * n2, m), m))
+
+
+def _fits(x: Mod, r: int | _Fraction) -> bool:
+    """Whether a rational number is x by its modulus."""
+    try:
+        return x * 0 + r == x
+    except ZeroDivisionError:
+        return False
+
+
+case def chineseSomeMod:
+    """
+    chineseSomeMod :: SomeMod -> SomeMod -> Maybe SomeMod
+    -- what's known about a number that's both of these; an ordinary number can be one of them
+    """
+    type(x: Mod | int | _Fraction, y: Mod | int | _Fraction) -> Maybe[T.Any]
+    case(Mod(n1, m1), Mod(n2, m2)):
+        match chinese((n1, m1), (n2, m2)):
+            case Just((n, m)):
+                return Just(Mod(n, abs(m)))
+            case _:
+                return nothing
+    case(x `isinstance` Mod, r) = Just(r) if _fits(x, r) else nothing  # type: ignore
+    case(r, y `isinstance` Mod) = Just(r) if _fits(y, r) else nothing  # type: ignore
+    case(r1, r2) = Just(r1) if r1 == r2 else nothing
+
+
+__all__ = [
+    "chinese",
+    "chineseSomeMod",
+]

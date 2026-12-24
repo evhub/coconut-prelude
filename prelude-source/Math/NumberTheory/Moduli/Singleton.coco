@@ -1,0 +1,144 @@
+"""
+Math.NumberTheory.Moduli.Singleton (from arithmoi): what the factors of a modulus say about it.
+
+In Haskell, these have the modulus in their types, so that a function can ask for the factors of
+the very modulus that a Mod has. Here, they're made from it:
+
+    sqrtsMod(sfactors(60), Mod(1, 60))
+    cyclicGroup(169)                    # Just (CGOddPrimePower (Prime 13) 2)
+    cyclicGroup(52)                     # Nothing
+"""
+
+from prelude.Math.NumberTheory.Primes.Types import factorise, isPrime, Prime
+from prelude.Math.NumberTheory.Roots import highestPower
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error, Just, Maybe, nothing
+
+
+@deriving(Ord)
+data SFactors(unSFactors: (Prime[int]; int)[]):
+    """
+    newtype SFactors a m = SFactors { unSFactors :: [(Prime a, Word)] }
+    -- the factors of a modulus
+    """
+
+
+def sfactors(m: int) -> SFactors:
+    """
+    sfactors :: (Ord a, UniqueFactorisation a, KnownNat m) => SFactors a m
+    -- of the modulus m, which take as long to find as factorise does
+    """
+    if m < 1:
+        return error("sfactors: modulo must be positive")
+    return SFactors(list(factorise(m)))
+
+
+def someSFactors(factors: (Prime[int]; int)$[]) -> SFactors =
+    """
+    someSFactors :: (Ord a, Num a) => [(Prime a, Word)] -> Some (SFactors a)
+    -- from factors that are known already
+    """
+    SFactors(
+        collectby((.[0]), factors, value_func=(.[1]), reduce_func=(+)).items() |> sorted
+    )
+
+
+@deriving(Ord)
+union CyclicGroup:
+    """
+    data CyclicGroup a m = CG2 | CG4 | CGOddPrimePower (Prime a) Word | CGDoubleOddPrimePower (Prime a) Word
+    -- a modulus whose invertible residues are the powers of one of them: 2, 4, p ** k, or
+    --  2 * p ** k, for an odd prime p
+    """
+    data CG2()
+
+    data CG4()
+
+    data CGOddPrimePower(prime: Prime[int], power: int)
+
+    data CGDoubleOddPrimePower(prime: Prime[int], power: int)
+
+
+def _odd_prime_power(n: int) -> Maybe[(Prime[int]; int)]:
+    if n < 3 or n % 2 == 0:
+        return nothing
+    base, k = highestPower(n)
+    match isPrime(base):
+        case Just(p):
+            return Just((p, k))
+        case _:
+            return nothing
+
+
+def _group_of(kind: (Prime[int], int) -> CyclicGroup, n: int) -> Maybe[CyclicGroup]:
+    match _odd_prime_power(n):
+        case Just((p, k)):
+            return Just(kind(p, k))
+        case _:
+            return nothing
+
+
+case def cyclicGroup:
+    """
+    cyclicGroup :: (Integral a, UniqueFactorisation a, KnownNat m) => Maybe (CyclicGroup a m)
+    -- of the modulus m, if it's cyclic. (This only has to find a root of m, so it doesn't take
+    --  long, unlike factoring.)
+    """
+    type(m: int) -> Maybe[CyclicGroup]
+    case(2) = Just(CG2())
+    case(4) = Just(CG4())
+    case(m if m % 2 == 0) = _group_of(CGDoubleOddPrimePower, m // 2)
+    case(m) = _group_of(CGOddPrimePower, m)
+
+
+#: cyclicGroupFromModulo :: (Integral a, UniqueFactorisation a) => a -> Maybe (Some (CyclicGroup a))
+cyclicGroupFromModulo = cyclicGroup
+
+
+case def cyclicGroupFromFactors:
+    """
+    cyclicGroupFromFactors :: (Eq a, Num a) => [(Prime a, Word)] -> Maybe (Some (CyclicGroup a))
+    """
+    type(factors: (Prime[int]; int)[]) -> Maybe[CyclicGroup]
+    case([(Prime(2), 1)]) = Just(CG2())
+    case([(Prime(2), 2)]) = Just(CG4())
+    case([(Prime(2), _)]) = nothing
+    case([(p, k)]) = Just(CGOddPrimePower(p, k))
+    case([(Prime(2), 1), (p, k)]) = Just(CGDoubleOddPrimePower(p, k))
+    case([(p, k), (Prime(2), 1)]) = Just(CGDoubleOddPrimePower(p, k))
+    case(_) = nothing
+
+
+def sfactorsToCyclicGroup(factors: SFactors) -> Maybe[CyclicGroup] =
+    """
+    sfactorsToCyclicGroup :: (Eq a, Num a) => SFactors a m -> Maybe (CyclicGroup a m)
+    """
+    cyclicGroupFromFactors(factors.unSFactors)
+
+
+case def cyclicGroupToSFactors:
+    """
+    cyclicGroupToSFactors :: Num a => CyclicGroup a m -> SFactors a m
+    """
+    type(group: CyclicGroup) -> SFactors
+    case(CG2()) = SFactors([(Prime(2), 1)])
+    case(CG4()) = SFactors([(Prime(2), 2)])
+    case(CGOddPrimePower(p, k)) = SFactors([(p, k)])
+    case(CGDoubleOddPrimePower(p, k)) = SFactors([(Prime(2), 1), (p, k)])
+
+
+__all__ = [
+    "SFactors",
+    "sfactors",
+    "someSFactors",
+    "CyclicGroup",
+    "cyclicGroup",
+    "cyclicGroupFromFactors",
+    "cyclicGroupFromModulo",
+    "CG2",
+    "CG4",
+    "CGOddPrimePower",
+    "CGDoubleOddPrimePower",
+    "sfactorsToCyclicGroup",
+    "cyclicGroupToSFactors",
+]

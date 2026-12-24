@@ -1,0 +1,444 @@
+"""
+Data.IntervalSet (from the data-interval package): sets of numbers, or
+whatever else has an order, that are made of any number of intervals. Import
+it qualified:
+
+    import prelude.Data.IntervalSet as IntervalSet
+    from prelude.Data.Interval import inf, operator <=..<, operator <=..<=
+
+    free = IntervalSet.complement(IntervalSet.fromList([9 <=..< 12, 13 <=..< 17]))
+    12.5 in free                                # True
+    free & IntervalSet.singleton(8 <=..<= 18)   # three intervals
+    IntervalSet.toList(free)
+
+The intervals of a set never overlap or touch, so sets of the same things are
+equal. | is union and & is intersection, and the arithmetic operators work on
+everything that's in the sets.
+"""
+
+import typing as T
+from bisect import bisect_right as _bisect_right
+from collections.abc import Sequence as _Sequence
+
+from prelude.base.classes import mconcat
+from prelude.base.num import FloatingNumber
+from prelude.base.show import showPrec
+import prelude.Data.Interval as I
+from prelude.Data.Interval import (
+    AnyInterval, extended, Interval, _low_order, _everything,
+)
+
+
+data IntervalSet[A](intervals: T.Tuple[Interval[A], ...]) from FloatingNumber:
+    """
+    data IntervalSet r
+    -- made by fromList, singleton, whole, or empty; its field is its
+    --  intervals, in order
+    """
+
+    def __contains__(self, x: T.Any) -> bool = member(x, self)
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        shown = "fromList " + showPrec(11, [*self.intervals])
+        rest => (f"({shown})" if d > 10 else shown) + rest
+
+    def __repr__(self) -> str = f"fromList({[*self.intervals]!r})"
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> IntervalSet[T.Any] = fromList(xs)
+
+    # As a lattice and a monoid:
+
+    def __or__(self, other: IntervalSet[A]) -> IntervalSet[A] = \union(self, other)
+
+    def __and__(
+        self,
+        other: IntervalSet[A],
+    ) -> IntervalSet[A] = intersection(self, other)
+
+    def __invert__(self) -> IntervalSet[A] = complement(self)
+
+    def __bottom__(self) -> IntervalSet[A] = empty
+
+    def __top__(self) -> IntervalSet[A] = whole
+
+    def __mappend__(self, other: IntervalSet[A]) -> IntervalSet[A] = \union(self, other)
+
+    @staticmethod
+    def __mempty__() -> IntervalSet[T.Any] = empty
+
+    # Arithmetic:
+
+    def __add__(self, other: T.Any) -> IntervalSet[T.Any] = _combined((+), self, other)
+
+    def __radd__(self, other: T.Any) -> IntervalSet[T.Any] = self + other
+
+    def __sub__(self, other: T.Any) -> IntervalSet[T.Any] = _combined((-), self, other)
+
+    def __rsub__(self, other: T.Any) -> IntervalSet[T.Any] = _asSet(other) - self
+
+    def __mul__(self, other: T.Any) -> IntervalSet[T.Any] = _combined((*), self, other)
+
+    def __rmul__(self, other: T.Any) -> IntervalSet[T.Any] = self * other
+
+    def __truediv__(self, other: T.Any) -> IntervalSet[T.Any] = _combined(
+        (/), self, delete(I.singleton(0), _asSet(other))
+    )
+
+    def __rtruediv__(self, other: T.Any) -> IntervalSet[T.Any] = _asSet(other) / self
+
+    def __neg__(self) -> IntervalSet[A] = fromList(-i for i in self.intervals)
+
+    def __abs__(self) -> IntervalSet[A] = fromList(abs(i) for i in self.intervals)
+
+    def __signum__(self) -> IntervalSet[T.Any] = fromList(
+        I.singleton(x)
+        for i in self.intervals
+        for x, part in (
+            (0, I.singleton(0)), (1, I.open(0, I.inf)), (-1, I.open(-I.inf, 0))
+        )
+        if not I.null(i & part)
+    )
+
+
+class _Lowers(_Sequence[T.Any]):
+    """What the lower ends of sorted entries' intervals are ordered by, for bisect to look through."""
+
+    def __init__(self, entries: T.Any[], interval_of: T.Any -> Interval[T.Any]) -> None:
+        self._entries = entries  # NOQA (setting up the new object)
+        self._interval_of = interval_of  # NOQA (setting up the new object)
+
+    def __len__(self) -> int = len(self._entries)
+
+    def __getitem__(self, i: T.Any) -> T.Any = _low_order(
+        self._interval_of(self._entries[i]).lower
+    )
+
+
+def _starting_by(
+    end: I.Bound[T.Any],
+    entries: T.Any[],
+    interval_of: T.Any -> Interval[T.Any] = ident,
+) -> int =
+    """How many of the entries have intervals that start at the latest with this lower end."""
+    _bisect_right(_Lowers(entries, interval_of), _low_order(end))
+
+
+# Making sets:
+
+
+def fromList[A](intervals: Interval[A]$[]) -> IntervalSet[A] =
+    """
+    fromList :: Ord r => [Interval r] -> IntervalSet r
+    """
+    fromAscList(sorted(
+        (i for i in intervals if not I.null(i)), key=i => _low_order(i.lower)
+    ))
+
+
+def fromAscList[A](intervals: Interval[A]$[]) -> IntervalSet[A]:
+    """
+    fromAscList :: Ord r => [Interval r] -> IntervalSet r
+    -- for intervals that are in order already
+    """
+    # each interval joined with those before it that it's connected with, of
+    # which the last one before a gap is one of the set's
+    joined = [*scan(
+        (i, j) => i | j if I.isConnected(i, j) else j,
+        (i for i in intervals if not I.null(i)),
+    )]
+    return IntervalSet(tuple(
+        i
+        for i, following in zip(joined, joined[1:] :: (None,))
+        if following is None or following.lower != i.lower
+    ))
+
+
+def singleton[A](i: Interval[A]) -> IntervalSet[A] =
+    """
+    singleton :: Ord r => Interval r -> IntervalSet r
+    """
+    IntervalSet(() if I.null(i) else (i,))
+
+
+#: empty :: Ord r => IntervalSet r
+empty: IntervalSet[T.Any] = IntervalSet(())
+
+#: whole :: Ord r => IntervalSet r
+whole: IntervalSet[T.Any] = singleton(I.whole)
+
+
+case def _asSet:
+    type(x: T.Any) -> IntervalSet[T.Any]
+    case(x `isinstance` IntervalSet) = x
+    case(x `isinstance` AnyInterval) = singleton(x._real())
+    case(x) = singleton(I.singleton(x))
+
+
+def _combined(
+    func: (T.Any, T.Any) -> T.Any,
+    xs: T.Any,
+    ys: T.Any,
+) -> IntervalSet[T.Any] =
+    fromList(func(i, j) for i in _asSet(xs).intervals for j in _asSet(ys).intervals)
+
+
+# Looking into them:
+
+
+def null(xs: IntervalSet[T.Any]) -> bool =
+    """
+    null :: IntervalSet r -> Bool
+    """
+    not xs.intervals
+
+
+def member[A](x: A, xs: IntervalSet[A]) -> bool =
+    """
+    member :: Ord r => r -> IntervalSet r -> Bool
+    -- (also written x in xs)
+    """
+    found = _starting_by((extended(x), I.Closed()), xs.intervals)
+    found > 0 and x in xs.intervals[found - 1]
+
+
+def notMember[A](x: A, xs: IntervalSet[A]) -> bool =
+    """
+    notMember :: Ord r => r -> IntervalSet r -> Bool
+    """
+    not member(x, xs)
+
+
+def isSubsetOf[A](xs: IntervalSet[A], ys: IntervalSet[A]) -> bool =
+    """
+    isSubsetOf :: Ord r => IntervalSet r -> IntervalSet r -> Bool
+    """
+    all(
+        found > 0 and I.isSubsetOf(i, ys.intervals[found - 1])
+        for i in xs.intervals
+        for found in (_starting_by(i.lower, ys.intervals),)
+    )
+
+
+def isProperSubsetOf[A](xs: IntervalSet[A], ys: IntervalSet[A]) -> bool =
+    """
+    isProperSubsetOf :: Ord r => IntervalSet r -> IntervalSet r -> Bool
+    """
+    xs != ys and isSubsetOf(xs, ys)
+
+
+def span[A](xs: IntervalSet[A]) -> Interval[A] =
+    """
+    span :: Ord r => IntervalSet r -> Interval r
+    -- the smallest interval that the whole set is in
+    """
+    (
+        I.interval(xs.intervals[0].lower, xs.intervals[-1].upper)
+        if xs.intervals
+        else I.empty
+    )
+
+
+def toList[A](xs: IntervalSet[A]) -> T.List[Interval[A]] =
+    """
+    toList :: Ord r => IntervalSet r -> [Interval r]
+    """
+    [*xs.intervals]
+
+
+def toAscList[A](xs: IntervalSet[A]) -> T.List[Interval[A]] =
+    """
+    toAscList :: Ord r => IntervalSet r -> [Interval r]
+    """
+    [*xs.intervals]
+
+
+def toDescList[A](xs: IntervalSet[A]) -> T.List[Interval[A]] =
+    """
+    toDescList :: Ord r => IntervalSet r -> [Interval r]
+    """
+    [*reversed(xs.intervals)]
+
+
+def foldr[A, B](func: (Interval[A], B) -> B, z: B, xs: IntervalSet[A]) -> B =
+    """
+    foldr :: Ord r => (Interval r -> b -> b) -> b -> IntervalSet r -> b
+    """
+    reduce((acc, i) => func(i, acc), reversed(xs.intervals), z)
+
+
+def foldl_[A, B](func: (B, Interval[A]) -> B, z: B, xs: IntervalSet[A]) -> B =
+    """
+    foldl' :: Ord r => (a -> Interval r -> a) -> a -> IntervalSet r -> a
+    """
+    reduce(func, xs.intervals, z)
+
+
+def foldMap(func: Interval[T.Any] -> T.Any, xs: IntervalSet[T.Any]) -> T.Any =
+    """
+    foldMap :: (Ord r, Monoid m) => (Interval r -> m) -> IntervalSet r -> m
+    """
+    mconcat([func(i) for i in xs.intervals])
+
+
+# Combining them:
+
+
+def complement[A](xs: IntervalSet[A]) -> IntervalSet[A] =
+    """
+    complement :: Ord r => IntervalSet r -> IntervalSet r
+    -- everything that isn't in it
+    """
+    IntervalSet(tuple(
+        gap
+        for low, high in zip(
+            (_everything[0],) :: (_beyond(i.upper) for i in xs.intervals),
+            (_beyond(i.lower) for i in xs.intervals) :: (_everything[1],),
+        )
+        for gap in (I.interval(low, high),)
+        if not I.null(gap)
+    ))
+
+
+def _beyond(end: I.Bound[T.Any]) -> I.Bound[T.Any] =
+    """The other side of an end, as the end of what's next to it."""
+    (end[0], I.Open() if end[1] == I.Closed() else I.Closed())
+
+
+def insert[A](i: Interval[A], xs: IntervalSet[A]) -> IntervalSet[A] =
+    """
+    insert :: Ord r => Interval r -> IntervalSet r -> IntervalSet r
+    """
+    \union(singleton(i), xs)
+
+
+def delete[A](i: Interval[A], xs: IntervalSet[A]) -> IntervalSet[A] =
+    """
+    delete :: Ord r => Interval r -> IntervalSet r -> IntervalSet r
+    """
+    difference(xs, singleton(i))
+
+
+def \union[A](xs: IntervalSet[A], ys: IntervalSet[A]) -> IntervalSet[A] =
+    """
+    union :: Ord r => IntervalSet r -> IntervalSet r -> IntervalSet r
+    -- (also written xs | ys)
+    """
+    unions((xs, ys))
+
+
+def unions[A](sets: IntervalSet[A]$[]) -> IntervalSet[A] =
+    """
+    unions :: Ord r => [IntervalSet r] -> IntervalSet r
+    """
+    fromList(i for xs in sets for i in xs.intervals)
+
+
+def intersection[A](xs: IntervalSet[A], ys: IntervalSet[A]) -> IntervalSet[A] =
+    """
+    intersection :: Ord r => IntervalSet r -> IntervalSet r -> IntervalSet r
+    -- (also written xs & ys)
+    """
+    # the ys that could have something in common with i are those from the last
+    # one that starts before it does to the last one that starts before it ends
+    IntervalSet(tuple(
+        both
+        for i in xs.intervals
+        for j in ys.intervals[
+            max(0, _starting_by(i.lower, ys.intervals) - 1)
+            : _starting_by((i.upper[0], I.Closed()), ys.intervals)
+        ]
+        for both in (i & j,)
+        if not I.null(both)
+    ))
+
+
+def intersections[A](sets: IntervalSet[A]$[]) -> IntervalSet[A] =
+    """
+    intersections :: Ord r => [IntervalSet r] -> IntervalSet r
+    """
+    reduce(intersection, sets, whole)
+
+
+def difference[A](xs: IntervalSet[A], ys: IntervalSet[A]) -> IntervalSet[A] =
+    """
+    difference :: Ord r => IntervalSet r -> IntervalSet r -> IntervalSet r
+    """
+    intersection(xs, complement(ys))
+
+
+# Beside maps and sets:
+
+
+def restrictMapKeysToIntervalSet[K, V](
+    m: T.Mapping[K, V],
+    xs: IntervalSet[K],
+) -> T.Mapping[K, V] =
+    """
+    restrictMapKeysToIntervalSet :: Ord k => Map k a -> IntervalSet k -> Map k a
+    """
+    frozendict({k: v for k, v in m.items() if member(k, xs)})
+
+
+def withoutMapKeysFromIntervalSet[K, V](
+    xs: IntervalSet[K],
+    m: T.Mapping[K, V],
+) -> T.Mapping[K, V] =
+    """
+    withoutMapKeysFromIntervalSet :: Ord k => IntervalSet k -> Map k a -> Map k a
+    """
+    frozendict({k: v for k, v in m.items() if not member(k, xs)})
+
+
+def intersectionSetAndIntervalSet[K](
+    s: T.AbstractSet[K],
+    xs: IntervalSet[K],
+) -> frozenset[K] =
+    """
+    intersectionSetAndIntervalSet :: Ord k => Set k -> IntervalSet k -> Set k
+    """
+    frozenset(x for x in s if member(x, xs))
+
+
+def differenceSetAndIntervalSet[K](
+    s: T.AbstractSet[K],
+    xs: IntervalSet[K],
+) -> frozenset[K] =
+    """
+    differenceSetAndIntervalSet :: Ord k => Set k -> IntervalSet k -> Set k
+    """
+    frozenset(x for x in s if not member(x, xs))
+
+
+__all__ = [
+    "IntervalSet",
+    "fromList",
+    "fromAscList",
+    "singleton",
+    "empty",
+    "whole",
+    "null",
+    "member",
+    "notMember",
+    "isSubsetOf",
+    "isProperSubsetOf",
+    "span",
+    "toList",
+    "toAscList",
+    "toDescList",
+    "foldr",
+    "foldl_",
+    "foldMap",
+    "complement",
+    "insert",
+    "delete",
+    "union",
+    "unions",
+    "intersection",
+    "intersections",
+    "difference",
+    "restrictMapKeysToIntervalSet",
+    "withoutMapKeysFromIntervalSet",
+    "intersectionSetAndIntervalSet",
+    "differenceSetAndIntervalSet",
+]

@@ -1,0 +1,95 @@
+"""
+Math.NumberTheory.Moduli.Class (from arithmoi): Data.Mod's residues, by any modulus.
+
+In Haskell, a Mod has its modulus in its type, and a SomeMod can have any. Here, a Mod does what
+both do (see Data.Mod), and SomeMod is another name for it.
+"""
+
+from fractions import Fraction as _Fraction
+import typing as T
+
+from prelude.Data.Mod import invertMod, Mod, operator ^%, unMod  # NOQA (re-exported)
+from prelude.Math.NumberTheory.Moduli.Multiplicative import (
+    invertGroup,
+    isMultElement,
+    MultMod,
+)  # NOQA (re-exported)
+from prelude.base.num import recip
+from prelude.base.types import Just, Maybe
+
+
+SomeMod = Mod
+
+
+def modulo(n: int, m: int) -> Mod =
+    """
+    modulo :: Integer -> Natural -> SomeMod
+    -- 3 `modulo` 10 is Mod(3, 10)
+    """
+    Mod(n, m)
+
+
+def getVal(x: Mod) -> int =
+    """
+    getVal :: Mod m -> Integer
+    getNatVal :: Mod m -> Natural
+    """
+    x.unMod
+
+
+def getMod(x: Mod) -> int =
+    """
+    getMod :: KnownNat m => Mod m -> Integer
+    getNatMod :: KnownNat m => Mod m -> Natural
+    -- the modulus
+    """
+    x.modulus
+
+
+getNatVal = getVal
+getNatMod = getMod
+
+
+def powMod(x: Mod, n: int) -> Mod =
+    """
+    powMod :: (KnownNat m, Integral a) => Mod m -> a -> Mod m
+    powMod = (^%)
+    """
+    x**n
+
+
+case def invertSomeMod:
+    """
+    invertSomeMod :: SomeMod -> Maybe SomeMod
+    -- of a Mod, or of an ordinary number
+    """
+    type(x: Mod | int | _Fraction) -> Maybe[T.Any]
+    case(x `isinstance` Mod) = invertMod(x)
+    case(r) = Just(recip(_Fraction(r)))
+
+
+def powSomeMod[A](x: A, n: int) -> A =
+    """
+    powSomeMod :: Integral a => SomeMod -> a -> SomeMod
+    """
+    x**n  # type: ignore
+
+
+__all__ = [
+    (^%).__name__,
+    "Mod",
+    "getVal",
+    "getNatVal",
+    "getMod",
+    "getNatMod",
+    "invertMod",
+    "unMod",
+    "powMod",
+    "MultMod",
+    "isMultElement",
+    "invertGroup",
+    "SomeMod",
+    "modulo",
+    "invertSomeMod",
+    "powSomeMod",
+]

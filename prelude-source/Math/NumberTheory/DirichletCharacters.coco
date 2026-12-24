@@ -1,0 +1,542 @@
+"""
+Math.NumberTheory.DirichletCharacters (from arithmoi): the functions from residues to roots of
+unity that a product goes through.
+
+    chi = indexToChar(45, 5)                    # the fifth of the 24 characters by the modulus 45
+    evalGeneral(chi, 7)                         # NonZero e^(2πi/3)
+    induced(135, chi)                           # Just(the character that agrees with it)
+
+In Haskell, a character's modulus is in its type; here, the functions that make one take it first.
+A character knows its modulus, so the others don't need it, and take an ordinary int as well as a
+Mod.
+"""
+
+from math import gcd as _gcd, lcm as _lcm, prod as _prod
+import typing as T
+
+from prelude.Data.Mod import Mod
+from prelude.Data.Semigroup import stimes
+from prelude.Data.Vector import Vector
+from prelude.Math.NumberTheory.Moduli.Chinese import chinese
+from prelude.Math.NumberTheory.Moduli.Multiplicative import (
+    discrete_logarithm,
+    generates,
+    MultMod,
+)
+from prelude.Math.NumberTheory.Primes.Internal import factor_int
+from prelude.Math.NumberTheory.RootsOfUnity import (
+    RootOfUnity,
+    toComplex,
+    toRootOfUnity,
+)  # NOQA (re-exported)
+from prelude.base.classes import \fmap, mappend
+from prelude.base.deriving import deriving, Ord
+from prelude.base.num import over
+from prelude.base.types import error, Just, Maybe, nothing
+
+
+_ONE = RootOfUnity.__mempty__()
+
+
+# Zero, or a root of unity:
+
+
+@deriving(Ord)
+union OrZero[A]:
+    """
+    type OrZero a = Ap Maybe a
+    -- as a Monoid, a product with a Zero is Zero (unlike Maybe's Nothing)
+    """
+    data Zero()
+
+    data NonZero(value: A)
+
+    with:
+        case def __mappend__:
+            type(self, other: OrZero[A]) -> OrZero[A]
+            case(NonZero(x), NonZero(y)) = NonZero(mappend(x, y))
+            case(_, _) = Zero()
+
+        case def __fmap__[B]:
+            type(self, func: A -> B, /) -> OrZero[B]
+            case(NonZero(x), func) = NonZero(func(x))
+            case(_, _) = Zero()
+
+
+case def orZeroToNum[A]:
+    """
+    orZeroToNum :: Num a => (b -> a) -> OrZero b -> a
+    """
+    type(func: A -> T.Any, x: OrZero[A]) -> T.Any
+    case(func, NonZero(x)) = func(x)
+    case(_, _) = 0
+
+
+# A character is a product of one for each prime power in its modulus, which is known by its value
+# for a generator of the residues (or, for a power of 2, for the two generators -1 and exp(4)).
+
+
+union _Factor:
+    data _OddPrime(prime: int, power: int, generator: int, value: RootOfUnity)
+
+    data _TwoPower(power: int, first: RootOfUnity, second: RootOfUnity)
+
+    data _Two()
+
+    with:
+        @property
+        case def modulus:
+            type(self) -> int
+            case(_OddPrime(p, k, _, _)) = p**k
+            case(_TwoPower(k, _, _)) = 2**k
+            case(_Two()) = 2
+
+        @property
+        case def orders:
+            """How many values each of the roots can have."""
+            type(self) -> int[]
+            case(_OddPrime(p, k, _, _)) = [p ** (k - 1) * (p - 1)]
+            case(_TwoPower(k, _, _)) = [2, 2 ** (k - 2)]
+            case(_Two()) = []
+
+        @property
+        case def roots:
+            type(self) -> RootOfUnity[]
+            case(_OddPrime(_, _, _, x)) = [x]
+            case(_TwoPower(_, x, y)) = [x, y]
+            case(_Two()) = []
+
+        case def with_roots:
+            type(self, roots: RootOfUnity$[]) -> _Factor
+            case(_OddPrime(p, k, g, _), roots) = _OddPrime(p, k, g, *roots)
+            case(_TwoPower(k, _, _), roots) = _TwoPower(k, *roots)
+            case(two, _) = two
+
+        case def at:
+            """The value for a number that has an inverse."""
+            type(self, m: int) -> RootOfUnity
+            case(_OddPrime(p, k, g, x), m) = stimes(
+                discrete_logarithm(p, k, g, m % p**k), x
+            )
+            case(_TwoPower(k, x, y), m) = mappend(
+                x if m & 2 else _ONE, stimes(_lambda(k, m), y)
+            )
+            case(_Two(), _) = _ONE
+
+        case def table:
+            """The values for every number less than the modulus."""
+            type(self) -> OrZero[RootOfUnity][]
+            case(_OddPrime(p, k, g, x)) = [
+                NonZero(values[m]) if m in values else Zero() for m in range(p**k)
+            ] where:
+                values = dict(
+                    iterate(
+                        (def ((m, y)) => (m * g % p**k, mappend(y, x))), (1, _ONE)
+                    )$[: p ** (k - 1) * (p - 1)]
+                )
+            case(factor) = [
+                NonZero(factor.at(m)) if m % 2 else Zero() for m in range(factor.modulus)
+            ]
+
+
+def _lambda(k: int, m: int) -> int =
+    """The logarithm of m or -m, whichever is 1 by the modulus 4, by the base exp(4)."""
+    (pow(x, 2 * order, 1 << (2 * k - 1)) - 1 >> (k + 1)) & (order - 1) where:
+        order = 1 << (k - 2)
+        x = -m % (1 << k) if m & 2 else m % (1 << k)
+
+
+def _exp4(k: int) -> int =
+    """exp(4), as a sum of 2-adic numbers, by the modulus 2 ** k."""
+    terms = (over(4, 1) ** j / _prod(range(1, j + 1)) for j in range(k))
+    sum(q.numerator * pow(q.denominator, -1, 1 << k) for q in terms) % (1 << k)
+
+
+@memoize()
+def _generator(p: int, k: int) -> int =
+    """The least one."""
+    next(g for g in count(2) if generates(p, k, g))
+
+
+case def _principal:
+    """The factor of a prime power that's 1 for each number with an inverse."""
+    type(p: int, k: int) -> _Factor
+    case(2, 1) = _Two()
+    case(2, k) = _TwoPower(k, _ONE, _ONE)
+    case(p, k) = _OddPrime(p, k, _generator(p, k), _ONE)
+
+
+@deriving(Ord)
+data DirichletCharacter(modulus: int, factors: _Factor[]):
+    """
+    newtype DirichletCharacter (n :: Nat) = Generated [DirichletFactor]
+    -- made by the functions here. As a Monoid, their values are multiplied; they're also an Enum
+    --  that's Bounded, in the order of their characterNumber.
+    """
+    def __call__(self, m: int | Mod) -> OrZero[RootOfUnity] = evalGeneral(self, m)
+
+    def _each(self, func: (_Factor, int) -> _Factor) -> DirichletCharacter =
+        DirichletCharacter(
+            self.modulus, [func(x, i) for i, x in enumerate(self.factors)]
+        )
+
+    def __mappend__(self, other: DirichletCharacter) -> DirichletCharacter:
+        if self.modulus != other.modulus:
+            return error("mappend{DirichletCharacter}: different moduli")
+        return self._each(
+            (x, i) => x.with_roots(map(mappend, x.roots, other.factors[i].roots))
+        )
+
+    def __stimes__(self, n: int) -> DirichletCharacter = self._each(
+        (x, _) => x.with_roots(map(stimes$(n), x.roots))
+    )
+
+    def __mempty__(self) -> DirichletCharacter = principalChar(self.modulus)
+
+    def __minBound__(self) -> DirichletCharacter = principalChar(self.modulus)
+
+    def __maxBound__(self) -> DirichletCharacter = self._number(-1)
+
+    def __fromEnum__(self) -> int = characterNumber(self)
+
+    def __succ__(self) -> DirichletCharacter = self._number(characterNumber(self) + 1)
+
+    def __pred__(self) -> DirichletCharacter = self._number(characterNumber(self) - 1)
+
+    def __enumFrom__(self) -> DirichletCharacter$[] =
+        map(self._number, count(characterNumber(self)))
+
+    def __enumFromThen__(self, second: DirichletCharacter) -> DirichletCharacter$[] =
+        start = characterNumber(self)
+        map(self._number, count(start, characterNumber(second) - start))
+
+    def __enumFromTo__(self, last: DirichletCharacter) -> DirichletCharacter$[] =
+        map(self._number, range(characterNumber(self), characterNumber(last) + 1))
+
+    def __enumFromThenTo__(
+        self,
+        second: DirichletCharacter,
+        last: DirichletCharacter,
+    ) -> DirichletCharacter$[] =
+        start = characterNumber(self)
+        step = characterNumber(second) - start
+        map(
+            self._number,
+            range(start, characterNumber(last) + (1 if step > 0 else -1), step),
+        )
+
+    def _number(self, index: int) -> DirichletCharacter:
+        """
+        Another by the same modulus. Its index is a number whose digits, from the last factor's
+        first, say which root each value is.
+        """
+
+        def digits(state: (int; _Factor[]), factor: _Factor) -> (int; _Factor[]):
+            def digit(found: (int; RootOfUnity[]), order: int) -> (int; RootOfUnity[]) =
+                left, roots = found
+                (left // order, [*roots, toRootOfUnity(over(left % order, order))])
+
+            rest, roots = reduce(digit, factor.orders, (state[0], []))
+            return rest, [*state[1], factor.with_roots(roots)]
+
+        count_ = _prod(n for x in self.factors for n in x.orders)
+        return DirichletCharacter(
+            self.modulus, reduce(digits, self.factors, (index % count_, []))[1]
+        )
+
+
+def principalChar(n: int) -> DirichletCharacter:
+    """
+    principalChar :: KnownNat n => DirichletCharacter n
+    -- the one by the modulus n that's 1 for every number without a factor in common with it
+    """
+    if n < 1:
+        return error("DirichletCharacter: the modulus must be positive")
+    return DirichletCharacter(n, list(starmap(_principal, factor_int(n))))
+
+
+def indexToChar(n: int, index: int) -> DirichletCharacter =
+    """
+    indexToChar :: KnownNat n => Natural -> DirichletCharacter n
+    -- one of the totient(n) characters by the modulus n, by its characterNumber; the principal
+    --  character's is 0
+    """
+    principalChar(n)._number(index)
+
+
+def indicesToChars[F](n: int, indices: F) -> F =
+    """
+    indicesToChars :: (KnownNat n, Functor f) => f Natural -> f (DirichletCharacter n)
+    """
+    \fmap(principalChar(n)._number, indices)  # type: ignore
+
+
+def allChars(n: int) -> DirichletCharacter[] =
+    """
+    allChars :: KnownNat n => [DirichletCharacter n]
+    -- every character by the modulus n
+    """
+    first = principalChar(n)
+    count_ = _prod(k for x in first.factors for k in x.orders)
+    [*map(first._number, range(count_))]
+
+
+def characterNumber(chi: DirichletCharacter) -> int =
+    """
+    characterNumber :: DirichletCharacter n -> Integer
+    """
+    digits = [
+        (order, int(root.fromRootOfUnity * order))
+        for x in chi.factors
+        for order, root in zip(x.orders, x.roots)
+    ]
+    reduce((total, digit) => total * digit[0] + digit[1], reversed(digits), 0)
+
+
+# Values:
+
+
+def \eval(chi: DirichletCharacter, m: int | Mod | MultMod) -> RootOfUnity =
+    """
+    eval :: DirichletCharacter n -> MultMod n -> RootOfUnity
+    -- for a number that has an inverse
+    """
+    reduce(mappend, (x.at(n) for x in chi.factors), _ONE) where:
+        n = _number_of(m)
+
+
+case def _number_of:
+    type(m: int | Mod | MultMod) -> int
+    case(m `isinstance` MultMod) = m.multElement.unMod
+    case(m `isinstance` Mod) = m.unMod
+    case(n `isinstance` int) = n
+
+
+def evalGeneral(chi: DirichletCharacter, m: int | Mod) -> OrZero[RootOfUnity] =
+    """
+    evalGeneral :: KnownNat n => DirichletCharacter n -> Mod n -> OrZero RootOfUnity
+    -- (or just call it)
+    """
+    NonZero(\eval(chi, m)) if _gcd(_number_of(m), chi.modulus) == 1 else Zero()
+
+
+def evalAll(chi: DirichletCharacter) -> Vector[OrZero[RootOfUnity]] =
+    """
+    evalAll :: KnownNat n => DirichletCharacter n -> Vector (OrZero RootOfUnity)
+    -- for each number less than the modulus, which is faster than one at a time
+    """
+    tables = [x.table() for x in chi.factors]
+    one: OrZero[RootOfUnity] = NonZero(_ONE)
+    tuple(
+        reduce(mappend, (t[m % len(t)] for t in tables), one) for m in range(chi.modulus)
+    )
+
+
+def fromTable(n: int, table: OrZero[RootOfUnity][]) -> Maybe[DirichletCharacter]:
+    """
+    fromTable :: KnownNat n => Vector (OrZero RootOfUnity) -> Maybe (DirichletCharacter n)
+    -- the character by the modulus n that has these values, if there is one: evalAll backwards
+    """
+
+    def root_at(g: int, m: int) -> OrZero[RootOfUnity]:
+        """The value for a number that's g by the modulus m, and 1 by the rest of n."""
+        match chinese((g, m), (1, n // m)):
+            case Just((x, _)):
+                return table[x % n]
+            case _:
+                return Zero()
+
+    case def generators:
+        type(factor: _Factor) -> int[]
+        case(_OddPrime(_, _, g, _)) = [g]
+        case(_TwoPower(k, _, _)) = [-1, _exp4(k)]
+        case(_Two()) = []
+
+    if len(table) != n:
+        return nothing
+    first = principalChar(n)
+    found = [[root_at(g, x.modulus) for g in generators(x)] for x in first.factors]
+    if any(r `isinstance` Zero for roots in found for r in roots):
+        return nothing
+    chi = first._each((x, i) => x.with_roots(r.value for r in found[i]))  # type: ignore
+    fits = all(
+        0 == r.fromRootOfUnity * order % 1
+        for x in chi.factors
+        for r, order in zip(x.roots, x.orders)
+    )
+    return Just(chi) if fits and evalAll(chi) == tuple(table) else nothing
+
+
+# Kinds of characters:
+
+
+def isPrincipal(chi: DirichletCharacter) -> bool =
+    """
+    isPrincipal :: DirichletCharacter n -> Bool
+    """
+    all(root == _ONE for x in chi.factors for root in x.roots)
+
+
+def orderChar(chi: DirichletCharacter) -> int =
+    """
+    orderChar :: DirichletCharacter n -> Integer
+    -- the least power of it that's the principal character
+    """
+    _lcm(*(root.fromRootOfUnity.denominator for x in chi.factors for root in x.roots))
+
+
+def induced(n: int, chi: DirichletCharacter) -> Maybe[DirichletCharacter]:
+    """
+    induced :: (KnownNat d, KnownNat n) => DirichletCharacter d -> Maybe (DirichletCharacter n)
+    -- the character by the modulus n, a multiple of chi's, that has the same values wherever it
+    --  isn't zero
+    """
+    old = {_prime_of(x): x for x in chi.factors}
+
+    def extend(factor: _Factor, _: int) -> _Factor:
+        match old.get(_prime_of(factor)):
+            case None:
+                return factor
+            case x:
+                return _by_values_of(x, factor)
+
+    return Just(principalChar(n)._each(extend)) if n % chi.modulus == 0 else nothing
+
+
+case def _prime_of:
+    type(factor: _Factor) -> int
+    case(_OddPrime(p, _, _, _)) = p
+    case(_) = 2
+
+
+case def _by_values_of:
+    """A factor for another power of the same prime, with the first one's values."""
+    type(old: _Factor, new: _Factor) -> _Factor
+    case(_OddPrime(_, _, g, x), _OddPrime(p, k, ==g, _)) = _OddPrime(p, k, g, x)
+    case(old, _OddPrime(p, k, g, _)) = _OddPrime(p, k, g, old.at(g))
+    case(_TwoPower(_, x, y), _TwoPower(k, _, _)) = _TwoPower(k, x, y)
+    case(_, new) = new
+
+
+data RealCharacter(getRealChar: DirichletCharacter):
+    """
+    newtype RealCharacter n = RealChar { getRealChar :: DirichletCharacter n }
+    -- one whose values are only 0, 1, and -1
+    """
+
+
+def isRealCharacter(chi: DirichletCharacter) -> Maybe[RealCharacter] =
+    """
+    isRealCharacter :: DirichletCharacter n -> Maybe (RealCharacter n)
+    """
+    Just(RealCharacter(chi)) if orderChar(chi) <= 2 else nothing
+
+
+def toRealFunction(chi: RealCharacter, m: int | Mod) -> int =
+    """
+    toRealFunction :: KnownNat n => RealCharacter n -> Mod n -> Int
+    """
+    orZeroToNum(
+        root => 1 if root == _ONE else -1, evalGeneral(chi.getRealChar, m)
+    )
+
+
+def jacobiCharacter(n: int) -> Maybe[RealCharacter] =
+    """
+    jacobiCharacter :: KnownNat n => Maybe (RealCharacter n)
+    -- the Jacobi symbol by the modulus n, if it's odd
+    """
+    Just(
+        RealCharacter(
+            principalChar(n)._each(
+                (x, _) => x.with_roots([toRootOfUnity(over(x.power, 2))])  # type: ignore
+            )
+        )
+    ) if n % 2 else nothing
+
+
+data PrimitiveCharacter(getPrimitiveChar: DirichletCharacter):
+    """
+    newtype PrimitiveCharacter n = PrimitiveCharacter { getPrimitiveChar :: DirichletCharacter n }
+    -- one that no character by a smaller modulus agrees with
+    """
+
+
+case def _primitive_power:
+    """The least power of the prime for which there's a character that this one agrees with."""
+    type(factor: _Factor) -> int
+    case(_Two()) = 0
+    case(_OddPrime(p, k, _, x)) = 0 if x == _ONE else next(
+        j for j in range(1, k + 1) if stimes(p ** (j - 1) * (p - 1), x) == _ONE
+    )
+    case(_TwoPower(k, x, y)) = 0 if x == y == _ONE else next(
+        j for j in range(2, k + 1) if stimes(2 ** (j - 2), y) == _ONE
+    )
+
+
+def isPrimitive(chi: DirichletCharacter) -> Maybe[PrimitiveCharacter] =
+    """
+    isPrimitive :: DirichletCharacter n -> Maybe (PrimitiveCharacter n)
+    """
+    Just(PrimitiveCharacter(chi)) if (
+        all(_prime_of(x) ** _primitive_power(x) == x.modulus for x in chi.factors)
+    ) else nothing
+
+
+def makePrimitive(chi: DirichletCharacter) -> PrimitiveCharacter =
+    """
+    makePrimitive :: DirichletCharacter n -> WithNat PrimitiveCharacter
+    -- the one by the smallest modulus that chi is induced by
+    """
+    factors = [
+        _by_values_of(x, _principal(_prime_of(x), k))
+        for x in chi.factors
+        for k in [_primitive_power(x)]
+        if k
+    ]
+    PrimitiveCharacter(DirichletCharacter(_prod(x.modulus for x in factors), factors))
+
+
+def validChar(chi: DirichletCharacter) -> bool =
+    """
+    validChar :: KnownNat n => DirichletCharacter n -> Bool
+    -- whether it really is a character: for tests
+    """
+    principal = principalChar(chi.modulus)
+    chi._each((x, i) => principal.factors[i].with_roots(x.roots)) == chi and all(
+        stimes(order, root) == _ONE
+        for x in chi.factors
+        for order, root in zip(x.orders, x.roots)
+    )
+
+
+__all__ = [
+    "RootOfUnity",
+    "toRootOfUnity",
+    "toComplex",
+    "OrZero",
+    "Zero",
+    "NonZero",
+    "orZeroToNum",
+    "DirichletCharacter",
+    "principalChar",
+    "indexToChar",
+    "indicesToChars",
+    "allChars",
+    "characterNumber",
+    "eval",
+    "evalGeneral",
+    "evalAll",
+    "fromTable",
+    "isPrincipal",
+    "orderChar",
+    "induced",
+    "RealCharacter",
+    "isRealCharacter",
+    "toRealFunction",
+    "jacobiCharacter",
+    "PrimitiveCharacter",
+    "isPrimitive",
+    "makePrimitive",
+    "validChar",
+]

@@ -1,0 +1,89 @@
+"""
+Data.IntervalRelation (from the data-interval package): Allen's thirteen ways
+that one interval can lie to another, which Data.Interval's relate finds.
+
+    relate(1 <=..<= 2, 1 <=..<= 5) == Starts()
+"""
+
+from prelude.base.deriving import deriving, Bounded, Enum, Ord, Read
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union Relation:
+    """
+    data Relation = Before | JustBefore | Overlaps | ... | After
+    -- the relations of i to j, from i being the furthest before j to it being
+    --  the furthest after it
+    """
+
+    #: i ends before j starts, with something between them
+    data Before()
+
+    #: i ends before j starts, with nothing between them
+    data JustBefore()
+
+    #: i starts before j, and ends inside of it
+    data Overlaps()
+
+    #: i and j start together, and i ends first
+    data Starts()
+
+    #: i is inside of j, and touches neither of its ends
+    data During()
+
+    #: i and j end together, and i starts last
+    data Finishes()
+
+    data Equal()
+
+    data FinishedBy()
+
+    data Contains()
+
+    data StartedBy()
+
+    data OverlappedBy()
+
+    data JustAfter()
+
+    data After()
+
+
+case def invert:
+    """
+    invert :: Relation -> Relation
+    -- how j lies to i, from how i lies to j
+    """
+    type(relation: Relation) -> Relation
+    case(Before()) = After()
+    case(JustBefore()) = JustAfter()
+    case(Overlaps()) = OverlappedBy()
+    case(Starts()) = StartedBy()
+    case(During()) = Contains()
+    case(Finishes()) = FinishedBy()
+    case(Equal()) = Equal()
+    case(FinishedBy()) = Finishes()
+    case(Contains()) = During()
+    case(StartedBy()) = Starts()
+    case(OverlappedBy()) = Overlaps()
+    case(JustAfter()) = JustBefore()
+    case(After()) = Before()
+
+
+__all__ = [
+    "Relation",
+    "Before",
+    "JustBefore",
+    "Overlaps",
+    "Starts",
+    "During",
+    "Finishes",
+    "Equal",
+    "FinishedBy",
+    "Contains",
+    "StartedBy",
+    "OverlappedBy",
+    "JustAfter",
+    "After",
+    "invert",
+]

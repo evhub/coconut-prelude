@@ -1,0 +1,40 @@
+"""
+Math.NumberTheory.ArithmeticFunctions.Mertens (from arithmoi): the sum of the Möbius function.
+"""
+
+from itertools import accumulate as _accumulate
+from math import isqrt as _isqrt
+
+from prelude.Math.NumberTheory.ArithmeticFunctions.Moebius import moebius_bytes
+from prelude.Math.NumberTheory.Roots import integerCubeRoot
+
+
+def mertens(x: int) -> int:
+    """
+    mertens :: Word -> Int
+    -- the sum of moebius(n) for each n up to x, in O(x ** (2/3)): about a second for 10 ** 9
+    """
+    if x < 2:
+        return x
+    u = max(_isqrt(x) + 1, integerCubeRoot(x) ** 2 // 2)
+    # mus[n - 1] is moebius(n) + 1, and sums[n] is the sum up to n
+    mus = moebius_bytes(1, max(u, x // u, _isqrt(x)))
+    sums = [0, *_accumulate(b - 1 for b in mus)]
+
+    def multiplied(func: int -> int, last: int) -> int =
+        sum((mus[n - 1] - 1) * func(n) for n in range(1, last + 1) if mus[n - 1] != 1)
+
+    def part(y: int) -> int =
+        nu = _isqrt(y)
+        kappa = y // (nu + 1)
+        (
+            1
+            - sum(sums[y // n] for n in range(y // u + 1, kappa + 1))
+            + kappa * sums[nu]
+            - multiplied(n => y // n, nu)
+        )
+
+    return multiplied(n => part(x // n), x // u)
+
+
+__all__ = ["mertens"]

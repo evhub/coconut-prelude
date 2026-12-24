@@ -810,7 +810,11 @@ def sconcat[A](xs: A$[]) -> A =
 def stimes[A](n: int, x: A) -> A:
     """
     stimes :: (Integral b, Semigroup a) => b -> a -> a
+    -- overridden by the __stimes__ method, for types where any n makes sense (such as groups)
+    --  or that have a faster way
     """
+    if x `defines` "__stimes__":
+        return method(x, "__stimes__")(n)
     if n <= 0:
         raise ValueError("stimes: positive multiplier expected")
     return (x,) * n |> sconcat

@@ -1,0 +1,221 @@
+"""
+What GaussianIntegers and EisensteinIntegers share: arithmetic, division with the nearest
+quotient, and factoring by way of the norm.
+"""
+
+import typing as T
+from heapq import merge as _merge
+
+from prelude.base.num import \quotRem as _quotRem, signum
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Math.NumberTheory.Primes.Internal import primes_from
+from prelude.Math.NumberTheory.Primes.Types import factorise, isPrime, Prime
+
+
+class QuadraticInteger:
+    """
+    The base class of a data type with two ints, a + b * w for some w. Its parts are what a type
+    defines: _times, conjugate, norm, abs and signum together (_absSignum), and how the primes of
+    the ordinary ints factor.
+    """
+    __slots__ = ()
+
+    if T.TYPE_CHECKING:
+        def __init__(self, a: int, b: int) -> None: ...
+
+        def __iter__(self) -> T.Iterator[int]: ...
+
+    #: how w is shown
+    _symbol: str
+
+    #: the ordinary prime that's (almost) a square, and the prime that it's the square of
+    _ramified: int
+
+    def _times(self, other: T.Any) -> T.Any = NotImplemented
+
+    def _absSignum(self) -> (T.Any; T.Any) = NotImplemented
+
+    def conjugate(self) -> T.Self = NotImplemented
+
+    def norm(self) -> int = NotImplemented
+
+    def _root(self) -> T.Any =
+        """The prime that divides _ramified."""
+        NotImplemented
+
+    def _stays_prime(self, p: int) -> bool =
+        """Whether an ordinary prime is one here too."""
+        NotImplemented
+
+    def _above(self, p: int) -> T.Any[] =
+        """The two primes whose product is an ordinary prime that isn't one here."""
+        NotImplemented
+
+    def _of(self, other: T.Any) -> T.Any = (
+        other if type(other) is type(self)
+        else type(self)(other, 0) if other `isinstance` int
+        else NotImplemented
+    )
+
+    def _with(self, func: T.Any -> T.Any, other: T.Any) -> T.Any = (
+        NotImplemented if y is NotImplemented else func(y)
+    ) where:
+        y = self._of(other)
+
+    def _each(self, func: int -> int) -> T.Self = type(self)(*map(func, self))
+
+    def _equals(self, other: T.Any) -> bool = self._with(
+        y => tuple(self) == tuple(y), other
+    )
+
+    def _hash(self) -> int =
+        # (an int is equal to itself here, so it has the same hash)
+        hash(a) if b == 0 else hash((a, b)) where:
+            a, b = self
+
+    def __add__(self, other: T.Any) -> T.Self = self._with(
+        y => type(self)(*map((+), self, y)), other
+    )
+
+    def __radd__(self, other: T.Any) -> T.Self = self + other
+
+    def __sub__(self, other: T.Any) -> T.Self = self._with(y => self + -y, other)
+
+    def __rsub__(self, other: T.Any) -> T.Self = -self + other
+
+    def __mul__(self, other: T.Any) -> T.Self = self._with(self._times, other)
+
+    def __rmul__(self, other: T.Any) -> T.Self = self * other
+
+    def __pow__(self, n: int) -> T.Self:
+        if n < 0:
+            raise ValueError("Negative exponent")
+        if n == 0:
+            return type(self)(1, 0)
+        half = self ** (n // 2)
+        return half * half * self if n % 2 else half * half
+
+    def __neg__(self) -> T.Self = self._each((-))
+
+    def __pos__(self) -> T.Self = self
+
+    def __bool__(self) -> bool = any(self)
+
+    def __abs__(self) -> T.Self = self._absSignum()[0]
+
+    def __signum__(self) -> T.Self = self._absSignum()[1]
+
+    def __mod__(self, other: T.Any) -> T.Self = self.__quotRem__(self._of(other))[1]
+
+    def __floordiv__(self, other: T.Any) -> T.Self = self.__quotRem__(self._of(other))[0]
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        # (Haskell's never has parentheses, whatever it's in)
+        rest => shown + rest where:
+            a, b = self
+            part = self._symbol if abs(b) == 1 else f"{abs(b)}*{self._symbol}"
+            shown = (
+                str(a) if b == 0
+                else ("" if b > 0 else "-") + part if a == 0
+                else str(a) + ("+" if b > 0 else "-") + part
+            )
+
+    # Semiring, Ring, GcdDomain, and Euclidean:
+
+    def __plus__(self, other: T.Any) -> T.Self = self + other
+
+    def __times__(self, other: T.Any) -> T.Self = self * other
+
+    def __negate__(self) -> T.Self = -self
+
+    def __fromNatural__(self, n: int) -> T.Self = type(self)(n, 0)
+
+    def __degree__(self) -> int = self.norm()
+
+    def __quotRem__(self, other: T.Any) -> (T.Self; T.Self):
+        """With the nearest quotient, so that the remainder's norm is less than the other's."""
+        y = self._of(other)
+        c, d = y
+        if d == 0:
+            return self._over(c)
+        q = (self * y.conjugate())._over(y.norm())[0]
+        return q, self - q * y
+
+    def _over(self, c: int) -> (T.Self; T.Self):
+        if c == 0:
+            raise ZeroDivisionError("divide by zero")
+        half = abs(c) // 2 if abs(c) > 1 else 0
+        parts = [(_quotRem(x + signum(x) * half, c), signum(x) * half) for x in self]
+        return (
+            type(self)(*[q for (q, _), _ in parts]),
+            type(self)(*[r - bump for (_, r), bump in parts]),
+        )
+
+    # UniqueFactorisation:
+
+    def __isPrime__(self) -> Maybe[Prime[T.Self]] =
+        n = self.norm()
+        inert = (
+            [abs(x) for x in abs(self)]
+            |> filter$(None)
+            |> list
+        )
+        prime = (
+            isPrime(n) `isinstance` Just
+            or not self._stays_prime(n)
+            and len(inert) == 1
+            and self._stays_prime(inert[0])
+            and isPrime(inert[0]) `isinstance` Just
+        )
+        Just(Prime(self)) if prime else nothing
+
+    def __factorise__(self) -> (Prime[T.Self]; int)[]:
+        """
+        From the factors of the norm: an ordinary prime p that stays one gives p ** 2 there, and
+        another gives one p for each of the two primes that p is the product of.
+        """
+
+        def split(factor: (Prime[int]; int)) -> (T.Any; int)[]:
+            (p,), k = factor
+            if p == self._ramified:
+                return [(self._root(), k)]
+            if self._stays_prime(p):
+                return [(type(self)(p, 0), k // 2)]
+            first, second = self._above(p)
+            times = _times_divides(first, self, k)
+            return [(first, times), (second, k - times)]
+
+        return [
+            (Prime(p), k)
+            for factor in (factorise(self.norm()) if self else [])
+            for p, k in split(factor)
+            if k > 0
+        ]
+
+
+def _times_divides(p: T.Any, x: T.Any, most: int, k: int = 0) -> int:
+    """How many times p divides x, up to the most that it can."""
+    if k == most:
+        return k
+    q, r = x.__quotRem__(p)
+    return k if r else _times_divides(p, q, most, k + 1)
+
+
+def primes_of[Q](example: Q) -> Prime[Q]$[] =
+    """All of the primes of a type, up to units, by their norms."""
+    quadratic: T.Any = example
+    kind: T.Any = type(example)
+    inert = (
+        primes_from(2) |> filter$(quadratic._stays_prime) |> map$(p => kind(p, 0))
+    )
+    split = (
+        primes_from(2)
+        |> filter$(p => p != quadratic._ramified and not quadratic._stays_prime(p))
+        |> map$(quadratic._above)
+        |> flatten
+    )
+    def by_norm(x: T.Any) -> int = x.norm()
+
+    reiterable(
+        (quadratic._root(),) :: _merge(inert, split, key=by_norm)
+    ) |> map$(Prime)

@@ -1,0 +1,166 @@
+"""
+Math.NumberTheory.Moduli.Sqrt (from arithmoi): square roots by a modulus.
+
+    sqrtsMod(sfactors(60), Mod(1, 60))      # all eight of them
+    sqrtsModPrime(-1, nextPrime(10 ** 40))
+"""
+
+
+from prelude.Data.Mod import Mod
+from prelude.Math.NumberTheory.Moduli.Chinese import chinese
+from prelude.Math.NumberTheory.Moduli.JacobiSymbol import (
+    jacobi,
+    JacobiSymbol,
+    MinusOne,
+    One,
+    symbolToNum,
+    Zero,
+)  # NOQA (re-exported)
+from prelude.Math.NumberTheory.Moduli.Singleton import SFactors
+from prelude.Math.NumberTheory.Primes.Internal import jacobi_int, split_off, twos
+from prelude.Math.NumberTheory.Primes.Types import Prime
+from prelude.base.types import error, Just
+
+
+def sqrtsMod(factors: SFactors, x: Mod) -> Mod[] =
+    """
+    sqrtsMod :: SFactors Integer m -> Mod m -> [Mod m]
+    -- every square root of x, for the factors of its modulus
+    """
+    [Mod(r, x.modulus) for r in sqrtsModFactorisation(x.unMod, factors.unSFactors)]
+
+
+def sqrtsModFactorisation(n: int, factors: (Prime[int]; int)[]) -> int[]:
+    """
+    sqrtsModFactorisation :: Integer -> [(Prime Integer, Word)] -> [Integer]
+    -- by the modulus with these factors: the roots by each of them, in every combination
+    """
+    def both(xs: (int; int)[], ys: (int; int)[]) -> (int; int)[] = [
+        together(x, y) for x in xs for y in ys
+    ]
+
+    def together(x: (int; int), y: (int; int)) -> (int; int):
+        match chinese(x, y):
+            case Just((r, m)):
+                return r % m, m
+            case _:
+                error("sqrtsModFactorisation: the factors aren't distinct")
+
+    roots = [
+        [(r, p.unPrime**k) for r in sqrtsModPrimePower(n, p, k)] for p, k in factors
+    ]
+    return [r for r, _ in reduce(both, roots)] if roots else [0]
+
+
+def sqrtsModPrimePower(n: int, prime: Prime[int], k: int) -> int[]:
+    """
+    sqrtsModPrimePower :: Integer -> Prime Integer -> Word -> [Integer]
+    -- by the modulus prime ** k
+    """
+    if k == 1:
+        return sqrtsModPrime(n, prime)
+    p = prime.unPrime
+    m = p**k
+    if n % m == 0:
+        return range(0, m, p ** ((k + 1) // 2))
+    # the power of p in n has to be a square, and so does what's left of it
+    twice, unit = split_off(p, n % m)
+    if twice % 2:
+        return []
+    half = twice // 2
+    left = k - twice
+    root = _sqrt_of_unit_2(unit, left) if p == 2 else _sqrt_of_unit(unit, p, left)
+    if root is None:
+        return []
+    r = root * p**half
+    t = max(k - half - 1 if p == 2 else k - half, (k + 1) // 2)
+
+    def every(start: int) -> int[] = [
+        *range(start, m, p**t), *range(start % p**t, start, p**t)
+    ]
+
+    return every(r) if p == 2 and half + 1 == t else [*every(r), *every(m - r)]
+
+
+case def sqrtsModPrime:
+    """
+    sqrtsModPrime :: Integer -> Prime Integer -> [Integer]
+    -- by a prime modulus, for which there are up to two
+    """
+    type(n: int, prime: Prime[int]) -> int[]
+    case(n, Prime(2)) = [n % 2]
+    case(n, Prime(p)):
+        match jacobi_int(n, p):
+            case 1:
+                r = _sqrt_mod(n % p, p)
+                return [r, p - r]
+            case 0:
+                return [0]
+            case _:
+                return []
+
+
+def _sqrt_mod(n: int, p: int) -> int:
+    """A square root of n by an odd prime, if it has one."""
+    if p % 4 == 3:
+        return pow(n, (p + 1) // 4, p)
+    if n == p - 1:
+        powers = map(b => pow(b, (p - 1) // 4, p), count(2))
+        return next(r for r in powers if r not in (1, p - 1))
+    k, q = twos(p - 1)
+    other = (
+        2 if p % 8 in (3, 5) else next(b for b in count(3, 2) if jacobi_int(b, p) == -1)
+    )
+    return _tonelli_shanks(p, pow(n, (q + 1) // 2, p), pow(n, q, p), pow(other, q, p), k)
+
+
+def _tonelli_shanks(p: int, r: int, t: int, c: int, m: int) -> int:
+    """r ** 2 == n * t all along, where the order of t is a smaller power of 2 each time."""
+    if t == 1:
+        return r
+    period = next(i for i, x in enumerate(iterate(x => x * x % p, t)) if x == 1)
+    b = pow(c, 1 << (m - 1 - period), p)
+    square = b * b % p
+    return _tonelli_shanks(p, r * b % p, t * square % p, square, period)
+
+
+def _sqrt_of_unit(n: int, p: int, k: int) -> int?:
+    """A square root of n by the modulus p ** k, which an odd p doesn't divide, by Hensel's lemma."""
+    if jacobi_int(n, p) != 1:
+        return None
+    m = p**k
+    return _lift(n, _sqrt_mod(n % p, p), p, m)
+
+
+def _lift(n: int, r: int, known: int, m: int) -> int:
+    """A root by the modulus m, from an r that's one by the modulus known."""
+    if known >= m:
+        return r
+    more = min(known * known, m)
+    return _lift(n, (r - (r * r - n) * pow(2 * r, -1, more)) % more, more, m)
+
+
+def _sqrt_of_unit_2(n: int, k: int) -> int?:
+    """A square root of an odd n by the modulus 2 ** k."""
+    if n % min(8, 1 << k) != 1:
+        return None
+
+    def improve(r: int, i: int) -> int =
+        """A root by 2 ** (i + 1), from one by 2 ** i."""
+        r + (1 << (i - 1)) if (r * r - n) >> i & 1 else r
+
+    return reduce(improve, range(3, k), 1)
+
+
+__all__ = [
+    "sqrtsMod",
+    "sqrtsModFactorisation",
+    "sqrtsModPrimePower",
+    "sqrtsModPrime",
+    "JacobiSymbol",
+    "MinusOne",
+    "Zero",
+    "One",
+    "jacobi",
+    "symbolToNum",
+]

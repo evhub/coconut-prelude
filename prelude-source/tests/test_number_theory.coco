@@ -1,0 +1,651 @@
+"""
+Tests of Math.NumberTheory, Data.Mod, and Math.NumberTheory.Roots: the examples in arithmoi's
+documentation, the values and properties in its tests, and comparisons with slow definitions.
+"""
+
+from fractions import Fraction
+import math
+import typing as T
+
+import pytest
+
+from prelude import enumFromThenTo, enumFromTo, fromEnum, show, succ, pred, toEnum
+from prelude import Just, mappend, mempty, Nothing, \read, signum
+from prelude.Data.ExactPi import Exact
+from prelude.Data.Maybe import fromJust, isJust
+from prelude.Data.Mod import operator ^%, invertMod, Mod
+from prelude.Data.Semigroup import stimes
+from prelude.Math.NumberTheory import DirichletCharacters as D
+from prelude.Math.NumberTheory.ArithmeticFunctions import (
+    bigOmega,
+    carmichael,
+    carmichaelA,
+    divisors,
+    divisorsList,
+    divisorsTo,
+    expMangoldt,
+    isNFree,
+    jordan,
+    liouville,
+    moebius,
+    ramanujan,
+    runMoebius,
+    sigma,
+    sigmaA,
+    smallOmega,
+    tau,
+    tauA,
+    totient,
+)
+from prelude.Math.NumberTheory.ArithmeticFunctions.Inverse import (
+    asSetOfPreimages,
+    inverseJordan,
+    inverseSigma,
+    inverseSigmaK,
+    inverseTotient,
+    MaxNatural,
+    MinNatural,
+)
+from prelude.Math.NumberTheory.ArithmeticFunctions.Inverse import Infinity as NoMinimum
+from prelude.Math.NumberTheory.ArithmeticFunctions.Mertens import mertens
+from prelude.Math.NumberTheory.ArithmeticFunctions.NFreedom import nFrees, nFreesBlock
+from prelude.Math.NumberTheory.ArithmeticFunctions.SieveBlock import (
+    additiveSieveBlockConfig,
+    runFunctionOverBlock,
+    sieveBlock,
+    sieveBlockMoebius,
+)
+from prelude.Math.NumberTheory.Curves import Montgomery
+from prelude.Math.NumberTheory.Diophantine import cornacchia
+from prelude.Math.NumberTheory.Euclidean import Coprimes
+from prelude.Math.NumberTheory.MoebiusInversion import totientSum
+from prelude.Math.NumberTheory.Moduli import (
+    chinese,
+    chineseSomeMod,
+    cyclicGroup,
+    CGDoubleOddPrimePower,
+    CGOddPrimePower,
+    discreteLogarithm,
+    isMultElement,
+    isPrimitiveRoot,
+    jacobi,
+    MinusOne,
+    MultMod,
+    sfactors,
+    sfactorsToCyclicGroup,
+    sqrtsMod,
+    sqrtsModFactorisation,
+    sqrtsModPrime,
+    sqrtsModPrimePower,
+    symbolToNum,
+    Zero,
+)
+from prelude.Math.NumberTheory.Moduli import Cbrt
+from prelude.Math.NumberTheory.Moduli.Equations import solveLinear, solveQuadratic
+from prelude.Math.NumberTheory.Prefactored import fromValue
+from prelude.Math.NumberTheory.Primes import (
+    factorBack,
+    factorise,
+    isPrime,
+    nextPrime,
+    precPrime,
+    Prime,
+    primes,
+)
+from prelude.Math.NumberTheory.Primes.Counting import nthPrime, primeCount
+from prelude.Math.NumberTheory.Primes import Testing
+from prelude.Math.NumberTheory.Quadratic import (
+    EisensteinIntegers as E,
+    GaussianIntegers as G,
+)
+from prelude.Math.NumberTheory.Recurrences import (
+    bernoulli,
+    binomial,
+    binomialFactors,
+    binomialLine,
+    binomialRotated,
+    euler,
+    eulerian1,
+    eulerian2,
+    eulerPolyAt1,
+    factorial,
+    factorialFactors,
+    faulhaberPoly,
+    fibonacci,
+    generalLucas,
+    lah,
+    lucas,
+    partition,
+    stirling1,
+    stirling2,
+)
+from prelude.Math.NumberTheory.Roots import (
+    exactRoot,
+    highestPower,
+    integerRoot,
+    integerSquareRoot,
+)
+from prelude.Math.NumberTheory.SmoothNumbers import fromList, isSmooth, smoothOver
+from prelude.Math.NumberTheory.Zeta import betas, betasOdd, zetaHurwitz, zetas, zetasEven
+from prelude.tests.helpers import raised
+
+ι = G.ι
+ω = E.ω
+
+
+# Roots, and residues:
+
+
+def test_roots():
+    numbers = [*range(200), 10**40, 10**40 - 1, 7**33]
+    assert all(
+        integerRoot(k, n) ** k <= n < (integerRoot(k, n) + 1) ** k
+        for n in numbers for k in range(1, 6)
+    )
+    assert integerSquareRoot(10**40 - 1) == 10**20 - 1
+    assert exactRoot(3, 343) == Just(7) and exactRoot(3, 344) == Nothing()
+    assert highestPower(7**33) == (7, 33)
+
+
+def test_mod():
+    x = Mod(3, 10)
+    assert show(x) == "(3 `modulo` 10)"
+    assert (x + 9, x * 4, 1 - x, x**-1, x ^% 4) == tuple(
+        Mod(n, 10) for n in (2, 2, 8, 7, 1)
+    )
+    assert invertMod(x) == Just(Mod(7, 10)) and invertMod(Mod(4, 10)) == Nothing()
+    assert Mod(3, 10) + Mod(4, 15) == Mod(2, 5)
+    assert raised(() => Mod(4, 10) ** -1) `isinstance` ZeroDivisionError
+
+
+# Primes:
+
+
+def test_primes_as_an_enum():
+    p = nextPrime(101)
+    assert show([p, succ(p), pred(p)]) == "[Prime 101,Prime 103,Prime 97]"
+    assert [q.unPrime for q in enumFromTo(p, precPrime(130))] == [
+        101, 103, 107, 109, 113, 127
+    ]
+    assert [q.unPrime for q in enumFromThenTo(p, nextPrime(107), precPrime(150))] == [
+        101, 107, 113, 131, 137, 149
+    ]
+    assert [
+        q.unPrime for q in enumFromThenTo(Prime(29), Prime(23), Prime(5))
+    ] == [29, 23, 17, 11, 5]
+    assert (fromEnum(precPrime(100)), toEnum(25, Prime)) == (25, Prime(97))
+    assert primes$[10**4] == Prime(104743)
+    assert \read("Prime 7", Prime[int]) == Prime(7)
+    assert raised(() => precPrime(1)) is not None
+
+
+def test_factorise():
+    assert all(factorBack(factorise(n)) == n for n in range(1, 500))
+    assert show(factorise(2**64 + 1)) == "[(Prime 274177,1),(Prime 67280421310721,1)]"
+    assert factorise(-12) == [(Prime(2), 2), (Prime(3), 1)]
+
+
+def test_primality():
+    sieved = {p.unPrime for p in enumFromTo(Prime(2), Prime(1999))}
+    assert all(
+        Testing.isPrime(n) == isJust(isPrime(n)) == Testing.isCertifiedPrime(n)
+        == Testing.bailliePSW(n) == Testing.millerRabinV(3, n)
+        == Testing.trialDivisionPrimeTo(50, n) == (n in sieved)
+        for n in range(1, 2000)
+    )
+    assert not Testing.isPrime(3317044064679887385961981)
+    assert Testing.isCertifiedPrime(2**127 - 1)
+    # a strong pseudoprime
+    assert Testing.isStrongFermatPP(2047, 2) and Testing.isFermatPP(561, 2)
+
+
+def test_counting():
+    assert [primeCount(10**k) for k in range(8)] == [
+        0, 4, 25, 168, 1229, 9592, 78498, 664579
+    ]
+    assert nthPrime(10**5) == Prime(1299709)
+
+
+# Factors without factoring:
+
+
+def test_coprimes():
+    start = Coprimes.singleton(210, 1)
+    assert Coprimes.insert(360, 1, start).unCoprimes == [(7, 1), (5, 2), (3, 3), (2, 4)]
+    assert Coprimes.splitIntoCoprimes([(140, 1), (165, 1)]).unCoprimes == [
+        (28, 1), (33, 1), (5, 2)
+    ]
+    assert mappend(start, Coprimes.singleton(360, 1)).unCoprimes == [
+        (7, 1), (5, 2), (3, 3), (2, 4)
+    ]
+
+
+def test_prefactored():
+    x = fromValue(2**89 - 1) * fromValue(2**107 - 1)
+    assert {(p.unPrime.prefValue, k) for p, k in factorise(x**2)} == {
+        (2**89 - 1, 2), (2**107 - 1, 2)
+    }
+    assert totient(x).prefValue == (2**89 - 2) * (2**107 - 2)
+
+
+def test_smooth_numbers():
+    basis = fromList([2, 5])
+    assert smoothOver(basis)$[:10] |> list == [1, 2, 4, 5, 8, 10, 16, 20, 25, 32]
+    assert smoothOver(fromList([2, 3, 5]))$[1690] == 2125764000
+    assert (isSmooth(basis, 60), isSmooth(basis, 50)) == (False, True)
+    assert isSmooth(fromList([4, 3, 6, 10, 7]), 6)
+
+
+# Moduli:
+
+
+def test_chinese():
+    assert chinese((1, 2), (2, 3)) == Just((-1, 6))
+    assert chinese((3, 4), (2, 6)) == Nothing()
+    assert chineseSomeMod(Mod(3, 4), Mod(5, 6)) == Just(Mod(11, 12))
+    assert (
+        chineseSomeMod(Mod(3, 4), 7) == Just(7)
+        and chineseSomeMod(Mod(3, 4), 6) == Nothing()
+    )
+
+
+def test_square_roots():
+    assert sqrtsModFactorisation(1, factorise(60)) == [1, 49, 41, 29, 31, 19, 11, 59]
+    assert list(sqrtsModPrimePower(9, Prime(3), 3)) == [3, 12, 21, 24, 6, 15]
+    assert [list(sqrtsModPrime(n, Prime(5))) for n in (1, 0, 2)] == [[1, 4], [0], []]
+    assert all(
+        sorted(sqrtsModFactorisation(n, factorise(m))) == [
+            r for r in range(m) if (r * r - n) % m == 0
+        ]
+        for m in range(1, 73) for n in range(m)
+    )
+    p = nextPrime(10**40)
+    root = next(iter(sqrtsMod(sfactors(p.unPrime), Mod(4, p.unPrime))))
+    assert root in (Mod(2, p.unPrime), Mod(-2, p.unPrime))
+
+
+def test_jacobi_symbol():
+    assert (jacobi(1001, 9911), jacobi(1001, 9907)) == (Zero(), MinusOne())
+    assert all(
+        symbolToNum(jacobi(a, p)) == (
+            0 if a % p == 0 else 1 if sqrtsModPrime(a, Prime(p)) else -1
+        )
+        for p in (3, 5, 7, 11, 13) for a in range(p)
+    )
+
+
+def test_equations():
+    mods = def (m, xs) => [Mod(x, m) for x in xs]
+    assert solveLinear(Mod(6, 10), Mod(4, 10)) == mods(10, [1, 6])
+    assert solveQuadratic(sfactors(32), Mod(1, 32), Mod(0, 32), Mod(-17, 32)) == mods(
+        32, [9, 25, 7, 23]
+    )
+    assert all(
+        sorted(solveQuadratic(sfactors(m), Mod(a, m), Mod(b, m), Mod(c, m)))
+        == mods(m, [x for x in range(m) if (a * x * x + b * x + c) % m == 0])
+        for m in (6, 8, 9) for a in range(m) for b in range(m) for c in range(m)
+    )
+
+
+def test_cyclic_groups():
+    assert cyclicGroup(169) == Just(CGOddPrimePower(Prime(13), 2))
+    assert sfactorsToCyclicGroup(sfactors(2 * 13**3)) == Just(
+        CGDoubleOddPrimePower(Prime(13), 3)
+    )
+    assert cyclicGroup(52) == Nothing()
+    group = fromJust(cyclicGroup(13))
+    root = fromJust(isPrimitiveRoot(group, Mod(2, 13)))
+    assert isPrimitiveRoot(group, Mod(1, 13)) == Nothing()
+    assert discreteLogarithm(group, root, fromJust(isMultElement(Mod(11, 13)))) == 7
+
+
+@pytest.mark.parametrize("m", [2, 4, 7, 27, 50, 162, 10007])
+def test_discrete_logarithms(m: int):
+    group = fromJust(cyclicGroup(m))
+    root = next(
+        r
+        for b in range(1, m)
+        for r in isPrimitiveRoot(group, Mod(b, m))
+        if r is not None
+    )
+    generator = root.unPrimitiveRoot.multElement
+    units = [x for x in range(1, min(m, 200)) if math.gcd(x, m) == 1]
+    assert all(
+        generator ** discreteLogarithm(group, root, MultMod(Mod(x, m))) == Mod(x, m)
+        for x in units
+    )
+
+
+def test_mult_mod():
+    x = MultMod(Mod(3, 10))
+    assert mappend(x, x) == MultMod(Mod(9, 10)) and mappend(x, mempty) == x
+    assert stimes(-1, x) == MultMod(Mod(7, 10)) and stimes(4, x) == MultMod(Mod(1, 10))
+
+
+def test_cubic_symbol():
+    assert show(Cbrt.cubicSymbol(45 + 23 * ω, 11 - 30 * ω)) == "0"
+    assert show(Cbrt.cubicSymbol(31 - ω, 1 + 10 * ω)) == "ω"
+    assert stimes(-1, Cbrt.Omega()) == Cbrt.OmegaSquare()
+    numbers = [x + y * ω for x in range(-2, 3) for y in range(-2, 3)]
+    # Euler's criterion
+    assert all(
+        (a ** ((q.norm() - 1) // 3) - Cbrt.symbolToNum(Cbrt.cubicSymbol(a, q))) % q == 0
+        for p in E.primes$[1:7] for q in [p.unPrime] for a in numbers
+    )
+
+
+# Quadratic integers:
+
+
+def test_quadratic_primes():
+    assert show(G.primes$[:10] |> list) == "[" + ",".join(
+        "Prime " + x
+        for x in "1+ι 2+ι 1+2*ι 3 3+2*ι 2+3*ι 4+ι 1+4*ι 5+2*ι 2+5*ι".split()
+    ) + "]"
+    assert show(E.primes$[:10] |> list) == "[" + ",".join(
+        "Prime " + x
+        for x in "2+ω 2 3+2*ω 3+ω 4+3*ω 4+ω 5+3*ω 5+2*ω 5 6+5*ω".split()
+    ) + "]"
+
+
+def test_quadratic_arithmetic():
+    assert (
+        (2 + 3 * ι) * (1 - ι) == 5 + ι and ι**2 == -1 and ω**3 == 1 and ω**2 + ω + 1 == 0
+    )
+    assert (abs(-3 - 4 * ι), signum(-3 - 4 * ι)) == (3 + 4 * ι, -1)
+    assert hash(3 + 0 * ι) == hash(3)
+    assert G.associates(2 + ι) == [2 + ι, -1 + 2 * ι, -2 - ι, 1 - 2 * ι]
+    assert show(E.ids) == "[1,1+ω,ω,-1,-1-ω,-ω]"
+
+
+@pytest.mark.parametrize("unit", [ι, ω])
+def test_quadratic_factors(unit: T.Any):
+    numbers = [a + b * unit for a in range(-7, 8) for b in range(-7, 8) if a or b]
+    assert all(abs(factorBack(factorise(z)) * (1 + 0 * unit)) == abs(z) for z in numbers)
+    assert all(abs(z) * signum(z) == z for z in numbers)
+    assert all(
+        isJust(isPrime(z)) == ([k for _, k in factorise(z)] == [1]) for z in numbers
+    )
+    assert all(
+        (x // y) * y + x % y == x and (x % y).norm() < y.norm()
+        for x in numbers[::7] for y in numbers[::5]
+    )
+    assert show(factorise(5 + 0 * ι)) == "[(Prime 2+ι,1),(Prime 1+2*ι,1)]"
+
+
+# Arithmetic functions:
+
+
+_DIVISORS = {n: {d for d in range(1, n + 1) if n % d == 0} for n in range(1, 200)}
+
+
+def test_divisors():
+    assert divisorsList(60) == [1, 2, 4, 3, 6, 12, 5, 10, 20, 15, 30, 60]
+    assert all(
+        divisors(n) == found and tau(n) == len(found)
+        and divisorsTo(20, n) == {d for d in found if d <= 20}
+        and all(sigma(j, n) == sum(d**j for d in found) for j in range(4))
+        for n, found in _DIVISORS.items()
+    )
+
+
+def test_totients():
+    assert totient(10**40) == 4 * 10**39
+    assert all(
+        totient(n) == len([k for k in range(n) if math.gcd(k, n) == 1])
+        and sum(jordan(3, d) for d in found) == n**3
+        for n, found in _DIVISORS.items()
+    )
+    assert runFunctionOverBlock(carmichaelA, 1, 10) == (1, 1, 2, 2, 4, 2, 6, 2, 6, 4)
+    assert (carmichael(561), carmichael(2**10)) == (80, 256)
+
+
+def test_other_functions():
+    assert [ramanujan(n) for n in (1, 2, 3, 4, 5, 6, 7, 1000)] == [
+        1, -24, 252, -1472, 4830, -6048, -16744, -30328412970240000
+    ]
+    numbers = range(1, 13)
+    assert [runMoebius(moebius(n)) for n in numbers] == [
+        1, -1, -1, 0, -1, 1, -1, 0, 0, 1, -1, 0
+    ]
+    assert [liouville(n) for n in numbers] == [1, -1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1]
+    assert [expMangoldt(n) for n in numbers] == [1, 2, 3, 2, 5, 1, 7, 2, 3, 1, 11, 1]
+    assert (smallOmega(60), bigOmega(60), isNFree(2, 12), isNFree(3, 12)) == (
+        3, 4, False, True
+    )
+
+
+def test_combined_functions():
+    both = tauA + 2 * sigmaA(1)
+    assert both(60) == tau(60) + 2 * sigma(1, 60) == 348
+    assert (abs(-tauA) / 2 - 1)(60) == 5
+
+
+@pytest.mark.parametrize("low", [1, 123, 2**20 - 50, 10**9])
+def test_sieves(low: int):
+    numbers = range(low, low + 100)
+    assert sieveBlockMoebius(low, 100) == tuple(map(moebius, numbers))
+    assert runFunctionOverBlock(sigmaA(2), low, 100) == tuple(
+        sigma(2, n) for n in numbers
+    )
+    assert sieveBlock(additiveSieveBlockConfig((_, k) => k), low, 100) == tuple(
+        map(bigOmega, numbers)
+    )
+    assert list(nFreesBlock(3, low, 100)) == [n for n in numbers if isNFree(3, n)]
+
+
+def test_sums():
+    assert [mertens(10**k) for k in range(8)] == [1, -1, 1, 2, -23, -48, 212, 1037]
+    assert totientSum(121) == 4496 == sum(map(totient, range(1, 122)))
+    assert nFrees(2)$[:10] |> list == [1, 2, 3, 5, 6, 7, 10, 11, 13, 14]
+    assert list(nFrees(1)) == [1]
+
+
+def test_inverses():
+    assert sorted(asSetOfPreimages(inverseTotient, 120)) == [
+        143,
+        155,
+        175,
+        183,
+        225,
+        231,
+        244,
+        248,
+        286,
+        308,
+        310,
+        350,
+        366,
+        372,
+        396,
+        450,
+        462,
+    ]
+    assert [inverseTotient(f, 120) for f in (const(1), ident, MinNatural, MaxNatural)] == [
+        17, 4904, MinNatural(143), MaxNatural(462)
+    ]
+    assert inverseTotient(MinNatural, 7) == NoMinimum() and inverseTotient(ident, 7) == 0
+    assert asSetOfPreimages(inverseSigma, 120) == {54, 56, 87, 95}
+    assert asSetOfPreimages(inverseJordan$(2), 192) == {15, 16}
+    assert asSetOfPreimages(inverseSigmaK$(2), 850) == {24, 26}
+    assert asSetOfPreimages(inverseJordan$(15), jordan(15, 19)) == {19}
+    factorials = factorial$[1:11] |> list
+    assert [inverseTotient(const(1), n) for n in factorials] == [
+        2, 3, 4, 10, 17, 49, 93, 359, 1138, 3802
+    ]
+    assert [inverseSigma(const(1), n) for n in factorials] == [
+        1, 0, 1, 3, 4, 15, 33, 111, 382, 1195
+    ]
+
+
+# Recurrences:
+
+
+def test_linear_recurrences():
+    assert factorial$[:8] |> list == [1, 1, 2, 6, 24, 120, 720, 5040]
+    assert factorBack(factorialFactors(30)) == math.factorial(30)
+    assert all(
+        f(n) + f(n + 1) == f(n + 2) for f in (fibonacci, lucas) for n in range(-10, 10)
+    )
+    assert (fibonacci(0), fibonacci(1), lucas(0), lucas(1)) == (0, 1, 2, 1)
+    assert generalLucas(1, -1, 10) == (55, 89, 123, 199)
+
+
+def test_binomials():
+    assert binomial$[5] == binomialLine(5) == [1, 5, 10, 10, 5, 1]
+    assert binomialRotated$[2]$[:6] |> list == [1, 3, 6, 10, 15, 21]
+    assert all(
+        factorBack(binomialFactors(n, k)) == math.comb(n, k)
+        for n in range(15) for k in range(n + 1)
+    )
+
+
+def test_triangles():
+    assert [t$[4] for t in (stirling1, stirling2, lah, eulerian1, eulerian2)] == [
+        [0, 6, 11, 6, 1],
+        [0, 1, 7, 6, 1],
+        [120, 240, 120, 20, 1],
+        [1, 11, 11, 1],
+        [1, 22, 58, 24],
+    ]
+
+
+def test_bernoulli():
+    assert bernoulli$[:9] |> list == [
+        1,
+        Fraction(-1, 2),
+        Fraction(1, 6),
+        0,
+        Fraction(-1, 30),
+        0,
+        Fraction(1, 42),
+        0,
+        Fraction(-1, 30),
+    ]
+    assert euler$[:9] |> list == [1, 0, -1, 0, 5, 0, -61, 0, 1385]
+    assert eulerPolyAt1$[:6] |> list == [
+        1, Fraction(1, 2), 0, Fraction(-1, 4), 0, Fraction(1, 2)
+    ]
+    assert all(
+        sum(c * n**i for i, c in enumerate(faulhaberPoly(p))) == sum(
+            k**p for k in range(1, n + 1)
+        )
+        for p in range(1, 6) for n in range(8)
+    )
+
+
+def test_partitions():
+    assert partition$[:10] |> list == [1, 1, 2, 3, 5, 7, 11, 15, 22, 30]
+    assert partition$[1000] == 24061467864032622473692149727991
+
+
+def test_zeta():
+    assert zetasEven$[:4] |> list == [
+        Exact(0, Fraction(-1, 2)),
+        Exact(2, Fraction(1, 6)),
+        Exact(4, Fraction(1, 90)),
+        Exact(6, Fraction(1, 945)),
+    ]
+    assert betasOdd$[:3] |> list == [
+        Exact(1, Fraction(1, 4)), Exact(3, Fraction(1, 32)), Exact(5, Fraction(5, 1536))
+    ]
+    assert zetas(1e-14)$[1] == math.inf
+    assert zetas(1e-14)$[2:5] |> list == pytest.approx(
+        [math.pi**2 / 6, 1.2020569031595942, math.pi**4 / 90], abs=1e-14
+    )
+    assert betas(1e-14)$[:4] |> list == pytest.approx(
+        [0.5, math.pi / 4, 0.915965594177219, math.pi**3 / 32], abs=1e-14
+    )
+    assert zetaHurwitz(1e-14, 0.25)$[0] == pytest.approx(0.25)
+
+
+# Equations and curves:
+
+
+def test_cornacchia():
+    assert cornacchia(3, 700) == [(5, 15), (25, 5), (20, 10)]
+    assert all(
+        sorted(cornacchia(d, m)) == [
+            (x, y) for x in range(1, m) for y in range(1, m) if x * x + d * y * y == m
+        ]
+        for m in range(2, 30) for d in range(1, m) if math.gcd(d, m) == 1
+    )
+
+
+def test_montgomery_curves():
+    p = fromJust(Montgomery.newPoint(6, 4 * 10**9 + 7))
+    times = Montgomery.multiply
+    assert times(1, p) == p != times(2, p)
+    assert times(5, p) == Montgomery.add(p, times(3, p), times(2, p))
+    assert Montgomery.double(times(4, p)) == times(8, p)
+    assert Montgomery.newPoint(5, 4 * 10**9 + 7) == Nothing()
+
+
+# Dirichlet characters:
+
+
+def test_roots_of_unity():
+    root = D.toRootOfUnity(Fraction(5, 6))
+    assert show(root) == "e^(5πi/3)" and show(stimes(3, root)) == "-1"
+    assert mappend(root, stimes(-1, root)) == D.toRootOfUnity(0)
+    assert D.toComplex(D.toRootOfUnity(Fraction(1, 4))) == 1j
+
+
+@pytest.mark.parametrize("n", [1, 2, 4, 8, 9, 15, 24, 45, 64])
+def test_dirichlet_characters(n: int):
+    units = [a for a in range(n) if math.gcd(a, n) == 1]
+    chars = list(D.allChars(n))
+    one = D.NonZero(D.toRootOfUnity(0))
+    assert len(chars) == totient(n)
+
+    def check(i: int, chi: D.DirichletCharacter) -> bool:
+        table = D.evalAll(chi)
+        total = sum(D.orZeroToNum(D.toComplex, x) for x in table)
+        order = D.orderChar(chi)
+        small = D.makePrimitive(chi).getPrimitiveChar
+        bigger = fromJust(D.induced(3 * n, chi))
+        primitive = all(
+            d == n or any(table[a] != one for a in units if (a - 1) % d == 0)
+            for d in divisors(n)
+        )
+        return all([
+            D.characterNumber(chi) == i,
+            D.validChar(chi),
+            table == tuple(map(chi, range(n))),
+            all(
+                mappend(table[a], table[b]) == table[a * b % n]
+                for a in units[:9]
+                for b in units[:9]
+            ),
+            table[1 % n] == one,
+            abs(total - (totient(n) if D.isPrincipal(chi) else 0)) < 1e-9,
+            isJust(D.isRealCharacter(chi)) == all(
+                mappend(table[a], table[a]) == one for a in units
+            ),
+            [j for j in range(1, order + 1) if D.isPrincipal(stimes(j, chi))] == [order],
+            D.fromTable(n, table) == Just(chi),
+            isJust(D.isPrimitive(chi)) == primitive,
+            isJust(D.isPrimitive(small)) and D.induced(n, small) == Just(chi),
+            all(
+                bigger(a) == (table[a % n] if math.gcd(a, 3 * n) == 1 else D.Zero())
+                for a in range(3 * n)
+            ),
+        ])
+
+    assert all(starmap(check, enumerate(chars)))
+
+
+def test_jacobi_character():
+    chi = fromJust(D.jacobiCharacter(45))
+    assert [D.toRealFunction(chi, a) for a in range(45)] == [
+        symbolToNum(jacobi(a, 45)) for a in range(45)
+    ]
+    assert D.jacobiCharacter(44) == Nothing()
+
+
+def test_characters_as_an_enum():
+    chi = D.indexToChar(45, 5)
+    assert show(chi(7)) == "NonZero e^(2πi/3)"
+    assert (fromEnum(chi), fromEnum(succ(chi))) == (5, 6)
+    assert [fromEnum(c) for c in enumFromTo(chi, D.indexToChar(45, 8))] == [5, 6, 7, 8]
+    assert D.principalChar(45) == D.indexToChar(45, 0) == D.indexToChar(45, 24)

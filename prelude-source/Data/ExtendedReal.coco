@@ -1,0 +1,208 @@
+"""
+Data.ExtendedReal (the extended-reals package): numbers of any type, or
+whatever else has an order, with an infinity at each end.
+
+    Finite(3) < inf
+    inf - 5 == inf
+    [x for x in (NegInf(), Finite(Rational(1, 3))) if isFinite(x)]
+
+A plain number beside one of these is turned into one, with a float's infinities
+as these, so 3 < inf and Finite(3) == 3 too. What has no answer, such as
+inf - inf, raises an ArithmeticError.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.deriving import deriving, Foldable, Read, Traversable
+from prelude.base.num import FloatingNumber, signum
+
+
+@deriving(Read, Foldable, Traversable)
+union Extended[A] from FloatingNumber:
+    """
+    data Extended r = NegInf | Finite r | PosInf
+    """
+
+    # (_order is what they're compared by, which Python does by itself)
+
+    data NegInf():
+        def _order(self) -> T.Any = (-1,)
+
+    data Finite(x: A):
+        def _order(self) -> T.Any = (0, self.x)
+
+    data PosInf():
+        def _order(self) -> T.Any = (1,)
+
+    with:
+        case def __eq__:
+            type(self, other: T.Any) -> bool
+            case(self, other `isinstance` _kinds) = self._order() == other._order()
+            # (a nan isn't equal to itself, nor to anything else)
+            case(self, other) = other == other and self == extended(other)
+
+        def __lt__(self, other: T.Any) -> bool = self._order() < extended(other)._order()
+
+        def __le__(self, other: T.Any) -> bool = (
+            self._order() <= extended(other)._order()
+        )
+
+        def __gt__(self, other: T.Any) -> bool = self._order() > extended(other)._order()
+
+        def __ge__(self, other: T.Any) -> bool = (
+            self._order() >= extended(other)._order()
+        )
+
+        case def __hash__:
+            type(self) -> int
+            case(Finite(x)) = hash(x)
+            case(self) = hash(toRealFloat(self))
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Extended[B]
+            case(NegInf(), _) = NegInf()
+            case(Finite(x), func) = Finite(func(x))
+            case(PosInf(), _) = PosInf()
+
+        case def __float__:
+            type(self) -> float
+            case(NegInf()) = -_math.inf
+            case(Finite(x)) = float(x)  # type: ignore
+            case(PosInf()) = _math.inf
+
+        case def __add__:
+            type(self, other: T.Any) -> Extended[A]
+            case(Finite(x), other if not other `isinstance` _kinds) = extended(x + other)
+            case(self, other if not other `isinstance` _kinds) = self + extended(other)
+            case(Finite(x), Finite(y)) = Finite(x + y)
+            case(PosInf(), NegInf()):
+                raise ArithmeticError("PosInf + NegInf is undefined")
+            case(NegInf(), PosInf()):
+                raise ArithmeticError("NegInf + PosInf is undefined")
+            case(Finite(_), other) = other
+            case(self, _) = self
+
+        def __radd__(self, other: T.Any) -> Extended[A] = extended(other) + self
+
+        case def __neg__:
+            type(self) -> Extended[A]
+            case(NegInf()) = PosInf()
+            case(Finite(x)) = Finite(-x)  # type: ignore
+            case(PosInf()) = NegInf()
+
+        # (not self + -other, so that it's also right for dates)
+        case def __sub__:
+            type(self, other: T.Any) -> Extended[T.Any]
+            case(self, other if not other `isinstance` _kinds) = self - extended(other)
+            case(Finite(x), Finite(y)) = Finite(x - y)
+            case(self, other) = self + -other
+
+        def __rsub__(self, other: T.Any) -> Extended[A] = extended(other) - self
+
+        case def __mul__:
+            type(self, other: T.Any) -> Extended[A]
+            case(self, other if not other `isinstance` _kinds) = self * extended(other)
+            case(Finite(x), Finite(y)) = Finite(x * y)
+            # (as in Haskell, 0 times anything is 0)
+            case(Finite(x), other) = Finite(x) if x == 0 else other if x > 0 else -other  # type: ignore
+            case(self, Finite(_) as other) = other * self
+            case(self, other) = PosInf() if self == other else NegInf()
+
+        def __rmul__(self, other: T.Any) -> Extended[A] = extended(other) * self
+
+        case def __truediv__:
+            type(self, other: T.Any) -> Extended[T.Any]
+            case(self, other if not other `isinstance` _kinds) = self / extended(other)
+            case(Finite(x), Finite(y)) = Finite(x / y)
+            case(self, Finite(y)):
+                if y == 0:
+                    raise ZeroDivisionError("division of an infinity by zero")
+                return self if y > 0 else -self
+            case(self, _) = self * 0
+
+        def __rtruediv__(self, other: T.Any) -> Extended[T.Any] = extended(other) / self
+
+        case def __abs__:
+            type(self) -> Extended[A]
+            case(Finite(x)) = Finite(abs(x))  # type: ignore
+            case(_) = PosInf()
+
+        case def __signum__:
+            type(self) -> Extended[T.Any]
+            case(NegInf()) = Finite(-1)
+            case(Finite(x)) = Finite(signum(x))  # type: ignore
+            case(PosInf()) = Finite(1)
+
+        def __isInfinite__(self) -> bool = isInfinite(self)
+
+        def __isNaN__(self) -> bool = False
+
+        @staticmethod
+        def __minBound__() -> Extended[T.Any] = NegInf()
+
+        @staticmethod
+        def __maxBound__() -> Extended[T.Any] = PosInf()
+
+
+_kinds = (NegInf, Finite, PosInf)
+
+
+case def extended[A]:
+    """
+    extended(x) is x if it's an Extended, and otherwise the Extended for it:
+    Finite(x), or an infinity for a float's. (In Haskell, number literals do this,
+    and fromRealFloat.) A nan isn't a number, so it's an error.
+    """
+    type(x: Extended[A] | A) -> Extended[A]
+    case(x `isinstance` _kinds) = x
+    case(x `isinstance` float if _math.isnan(x)):
+        raise ValueError("fromRealFloat: argument should not be NaN")
+    case(x `isinstance` float if _math.isinf(x)) = PosInf() if x > 0 else NegInf()
+    case(x) = Finite(x)
+
+
+#: inf :: Extended r
+inf: Extended[T.Any] = PosInf()
+
+
+def isFinite(x: Extended[T.Any]) -> bool =
+    """
+    isFinite :: Extended r -> Bool
+    """
+    x `isinstance` Finite
+
+
+def isInfinite(x: Extended[T.Any]) -> bool =
+    """
+    isInfinite :: Extended r -> Bool
+    """
+    not isFinite(x)
+
+
+def fromRealFloat(x: float) -> Extended[float] =
+    """
+    fromRealFloat :: RealFloat r => r -> Extended r
+    """
+    extended(x)
+
+
+def toRealFloat(x: Extended[T.Any]) -> float =
+    """
+    toRealFloat :: RealFloat r => Extended r -> r
+    """
+    float(x)
+
+
+__all__ = [
+    "Extended",
+    "NegInf",
+    "Finite",
+    "PosInf",
+    "extended",
+    "inf",
+    "isFinite",
+    "isInfinite",
+    "fromRealFloat",
+    "toRealFloat",
+]

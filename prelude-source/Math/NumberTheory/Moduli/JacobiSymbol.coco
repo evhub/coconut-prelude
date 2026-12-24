@@ -1,0 +1,67 @@
+"""
+The Jacobi symbol, for Math.NumberTheory.Moduli.Sqrt.
+"""
+
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import error
+from prelude.Math.NumberTheory.Primes.Internal import jacobi_int
+
+
+@deriving(Ord, Read)
+union JacobiSymbol:
+    """
+    data JacobiSymbol = MinusOne | Zero | One
+    -- a Semigroup, which multiplies them
+    """
+    data MinusOne()
+
+    data Zero()
+
+    data One()
+
+    with:
+        def __mappend__(self, other: JacobiSymbol) -> JacobiSymbol = _symbol(
+            symbolToNum(self) * symbolToNum(other)
+        )
+
+        def __stimes__(self, n: int) -> JacobiSymbol = _symbol(symbolToNum(self) ** n)
+
+        @staticmethod
+        def __mempty__() -> JacobiSymbol = One()
+
+
+def _symbol(n: int) -> JacobiSymbol = (Zero(), One(), MinusOne())[n]
+
+
+case def symbolToNum:
+    """
+    symbolToNum :: Num a => JacobiSymbol -> a
+    -- 0, 1, or -1
+    """
+    type(symbol: JacobiSymbol) -> int
+    case(Zero()) = 0
+    case(One()) = 1
+    case(MinusOne()) = -1
+
+
+case def jacobi:
+    """
+    jacobi :: (Integral a, Bits a) => a -> a -> JacobiSymbol
+    -- jacobi(a, b), for an odd positive b: if b is prime, whether a is a square by that modulus
+    --  (One), or isn't (MinusOne), or is a multiple of it (Zero)
+    """
+    type(a: int, b: int) -> JacobiSymbol
+    case(_, b if b < 0) = error("Math.NumberTheory.Moduli.jacobi: negative denominator")
+    case(_, b if b % 2 == 0) = error("Math.NumberTheory.Moduli.jacobi: even denominator")
+    case(a, b) = _symbol(jacobi_int(a, b))
+
+
+__all__ = [
+    "JacobiSymbol",
+    "MinusOne",
+    "Zero",
+    "One",
+    "symbolToNum",
+    "jacobi",
+]
