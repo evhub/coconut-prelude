@@ -8,12 +8,11 @@ A language is a type with a parameter for its variables' names, a constructor
 for a variable, and a Scope wherever it binds some. makeBound makes it a Monad,
 whose bind is substitution:
 
+    @makeBound
     union Exp[A] from Monadic[A]:
         data V(name: A)
         data App(function: Exp[A], argument: Exp[A])
         data Lam(body: Scope[Unit, Exp, A])
-
-    makeBound(Exp)
 
     def lam(name: str, body: Exp[str]) -> Exp[str] = Lam(abstract1(name, body))
 

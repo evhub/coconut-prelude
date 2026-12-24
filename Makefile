@@ -1,3 +1,7 @@
+# the version of Coconut that everything is compiled, formatted, and checked with; a new one
+# can format or check things differently, so raise it along with whatever that changes
+COCONUT_VERSION = 3.4.0.post0.dev38
+
 # target, --strict, and --pure come from [tool.coconut] in pyproject.toml
 COCONUT = coconut "prelude-source" prelude --jobs sys
 
@@ -10,7 +14,7 @@ all: test docs
 .PHONY: setup
 setup:
 	python -m pip install -U setuptools wheel pip
-	python -m pip install -U "coconut-develop[watch,pyright]>=3.4.0.post0.dev32" pytest
+	python -m pip install -U "coconut-develop[watch,pyright]==$(COCONUT_VERSION)" pytest
 
 # compile and type check with Pyright
 .PHONY: build

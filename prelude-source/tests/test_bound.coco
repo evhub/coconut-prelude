@@ -14,14 +14,12 @@ from prelude.Data.Bifoldable import bifoldMap
 from prelude.tests.helpers import raised
 
 
+@makeBound
 union Exp[A] from Monadic[A]:
     data V(name: A)
     data App(function: Exp[A], argument: Exp[A])
     data Lam(body: Scope[Unit, "Exp", A])
     data Let(definitions: Scope[int, "Exp", A][], body: Scope[int, "Exp", A])
-
-
-makeBound(Exp)
 
 
 def lam(names: str, body: Exp[str]) -> Exp[str]:

@@ -30,7 +30,7 @@ Match expressions write each case as `case P = value` (`case _ = ...` for the fa
 ## Common Commands
 
 ```bash
-make setup         # Install dev dependencies (coconut-develop, pyright, pytest)
+make setup         # Install dev dependencies (the exact coconut-develop in the Makefile, pyright, pytest)
 make build         # Compile .coco files to Python and type-check with pyright
 make build-fast    # Compile without type checking (much faster)
 make test          # Build, then run pytest on prelude/tests

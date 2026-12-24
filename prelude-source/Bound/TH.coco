@@ -28,47 +28,53 @@ from prelude.base.instances import defines
 from prelude.Bound.Class import boundBind
 
 
-def makeBound(tp: T.Any) -> None:
+def makeBound[C](tp: C) -> C:
     """
     makeBound :: Name -> DecsQ
-    -- makes a type of terms a Monad, whose variables are the constructor with
-    --  only a variable in it, and whose bind substitutes terms for variables
+    -- a decorator that makes a type of terms a Monad, whose variables are the
+    --  constructor with only a variable in it, and whose bind substitutes terms
+    --  for variables
 
     It also derives Functor, Foldable, and Traversable, for those that the type
     doesn't have yet. The other constructors can have terms, Scopes of them, and
     lists and tuples of either.
     """
-    constructors = constructors_of(tp)
-    shapes = {con: shapes_of(con) for con in constructors}
-    variables = [con for con in constructors if shapes[con] == (Element(),)]
-    if len(variables) != 1:
-        raise TypeError(
-            f"makeBound: {tp.__name__} needs one constructor for its variables, such as data V(name: A)"
-        )
-    variable = variables[0]
 
-    def set_methods(con: T.Any) -> None:
-        def bound(self: T.Any, func: T.Any -> T.Any) -> T.Any = (
-            func(*tuple.__iter__(self)) `asTypeOf` self if con is variable
-            else con(
-                *map(
-                    (shape, x) => _bind_in(shape, func, x),
-                    shapes[con],
-                    tuple.__iter__(self),
-                )
+    # (a union is given to a decorator before it has any constructors, so they're only looked for once they're needed)
+    @memoize(1)
+    def variable_and_shapes() -> (T.Any; T.Dict[T.Any, T.Tuple[Shape, ...]]):
+        shapes = {con: shapes_of(con) for con in constructors_of(tp)}
+        variables = [con for con, fields in shapes.items() if fields == (Element(),)]
+        if len(variables) != 1:
+            name = getattr(tp, "__name__", tp)
+            raise TypeError(
+                f"makeBound: {name} needs one constructor for its variables, such as data V(name: A)"
             )
+        return variables[0], shapes
+
+    def bound(self: T.Any, func: T.Any -> T.Any) -> T.Any:
+        variable, shapes = variable_and_shapes()
+        con = type(self)
+        fields = tuple.__iter__(self)
+        return (
+            func(*fields) `asTypeOf` self if con is variable
+            else con(*map((shape, x) => _bind_in(shape, func, x), shapes[con], fields))
         )
 
-        _set_attr(con, "__bind__", bound)
-        _set_attr(con, "__pure__", staticmethod(variable))
-
-    consume(map(set_methods, constructors))
-    if not variable `defines` "__fmap__":
-        deriving(Functor)(tp)
-    if not variable `defines` "__toList__":
-        deriving(Foldable)(tp)
-    if not variable `defines` "__traverse__":
-        deriving(Traversable)(tp)
+    _set_attr(tp, "__bind__", bound)
+    _set_attr(tp, "__pure__", staticmethod(x => variable_and_shapes()[0](x)))
+    missing = [
+        cls for cls,
+        name in (
+            (Functor, "__fmap__"),
+            (Foldable, "__toList__"),
+            (Traversable, "__traverse__"),
+        )
+        if not tp `defines` name
+    ]
+    if constructors_of(tp):
+        variable_and_shapes()  # (a type that's already there can be checked right away)
+    return deriving(*missing)(tp)
 
 
 case def _bind_in:

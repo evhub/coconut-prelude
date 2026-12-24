@@ -46,7 +46,15 @@ union Expr:
     data BoolIf(condition: Expr, yes: Expr, no: Expr)
     data NaturalLit(value: int)
     data IntegerLit(value: int)
-    data DoubleLit(value: float)
+
+    data DoubleLit(value: float):
+        # (two doubles are the same if they're written the same: -0.0 isn't 0.0, and NaN is NaN)
+        def __eq__(self, other: T.Any) -> bool = (
+            other `isinstance` DoubleLit and repr(self.value) == repr(other.value)
+        )
+        def __ne__(self, other: T.Any) -> bool = not self == other
+        def __hash__(self) -> int = hash(repr(self.value))
+
     data TextLit(chunks: T.Tuple[(str; Expr), ...], end: str = "")  # each chunk has the text before it
     data BytesLit(value: bytes)
     data DateLiteral(year: int, month: int, day: int)
@@ -68,11 +76,6 @@ union Expr:
     data Embed(value: T.Any)
     data Note(source: T.Any, expr: Expr)
 
-
-# (two doubles are the same if they're written the same: -0.0 isn't 0.0, and NaN is NaN)
-DoubleLit.__eq__ = (self, other) => other `isinstance` DoubleLit and repr(self.value) == repr(other.value)  # type: ignore  # NOQA (an instance)
-DoubleLit.__ne__ = (self, other) => not self == other  # type: ignore  # NOQA (an instance)
-DoubleLit.__hash__ = self => hash(repr(self.value))  # type: ignore  # NOQA (an instance)
 
 #: the operators, each of which binds tighter than the ones before it
 OPERATORS: T.Tuple[str, ...] = (

@@ -201,7 +201,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits (in `ContT` or any transformer over it), `label` for loops, `reset`/`shift` for delimited continuations |
 | `prelude.Control.Monad.State.Class`, `.Reader.Class`, `.Writer.Class` | mtl's `MonadState`, `MonadReader`, `MonadWriter`: `get`, `put`, `modify`, `ask`, `local`, `tell`, `listen`, `censor`, … that work in any monad stack with that effect (lifted through the other transformers automatically) |
 | `prelude.Control.Monad.Free` | Free monads (the free package): `liftF`, `foldFree`, `iterM`, `iter`, `retract`, `hoistFree`, `resume` (stack-safe); free applicatives (`prelude.Control.Applicative.Free`), `FreeT` (`prelude.Control.Monad.Trans.Free`), and the partiality monad `IterT` (`prelude.Control.Monad.Trans.Iter`); `makeFree(Union)` (`.TH`) for the functions of its instructions; `.Ap`, for batching them, and `.Church`; `prelude.Control.Alternative.Free` |
-| `prelude.Bound` (`.Name`) | Languages with variable binding (the bound package): `makeBound(Exp)` makes a type of terms a monad whose bind is substitution, and `abstract1`, `instantiate1`, and `Scope` keep a bound variable's name from ever being mixed up with another |
+| `prelude.Bound` (`.Name`) | Languages with variable binding (the bound package): `@makeBound` makes a type of terms a monad whose bind is substitution, and `abstract1`, `instantiate1`, and `Scope` keep a bound variable's name from ever being mixed up with another |
 | `prelude.Control.Monad.Bayes` (`.Enumerator`, `.Sampler`, `.Population`, `.Traced`, `.Inference.MCMC`, `.Inference.SMC`, …) | Bayesian inference (the monad-bayes package): a model is a `do` block that draws (`await normal(0, 1)`) and weighs what happened (`await condition(wet)`), and `enumerator`, `mcmc`, `smc`, … find out what it means |
 | `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe); `LogicT` over another monad (`observeT`, `observeAllT`, …) |
 | `prelude.Control.Monad.Accum`, `prelude.Control.Monad.Trans.Accum`, `.Select` | `AccumT`, a writer that can `look` at what's been written so far (with mtl's `MonadAccum`), and `SelectT`, the selection monad: `select` picks each value by how the rest of the block will score it |
@@ -502,7 +502,8 @@ make watch    # recompile on changes
 - QuickCheck's random values of recursive types with lists in them, such as `Tree`, are no longer enormous.
 - `Text.Megaparsec` has `scanned`, for tokens that a function finds.
 - A new example, `examples/fleet.coco`: a compose file, from a description of some services in Dhall.
-- Compiled with coconut-develop 3.4.0.post0.dev37.
+- `makeBound` (`Bound`) is a decorator too: `@makeBound`.
+- Compiled with coconut-develop 3.4.0.post0.dev38, which is now the exact version that `make setup` installs.
 
 ## Changes in 0.43.0
 
