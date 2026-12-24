@@ -1,0 +1,73 @@
+"""
+Hakyll.Core.File (the hakyll package): items that are files, such as images.
+"""
+
+import typing as T
+import uuid as _uuid
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import error, Unit
+from prelude.Hakyll.Core.Compiler import debugCompiler, getResourceFilePath, makeItem
+from prelude.Hakyll.Core.Compiler.Internal import Compiler, compilerAsk, compilerUnsafeIO
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Util.File import makeDirectories
+from prelude.System.Directory import copyFileWithMetadata, renameFile
+from prelude.System.FilePath import operator </>
+
+
+data CopyFile(path: str):
+    """
+    newtype CopyFile = CopyFile FilePath
+    -- an item that's a copy of a file
+    """
+
+    def __write__(self, path: str) -> IO[Unit] = copyFileWithMetadata(self.path, path)
+
+
+#: copyFileCompiler :: Compiler (Item CopyFile)
+#: -- a copy of the file with the item's name
+copyFileCompiler: Compiler[Item[CopyFile]] = getResourceFilePath.__bind__(
+    CopyFile ..> makeItem
+)
+
+
+data TmpFile(path: str):
+    """
+    newtype TmpFile = TmpFile FilePath
+    -- an item that's a file which some other program made, and which is moved
+    --  to its place in the site. It can't be loaded, since it's gone by then
+    """
+
+    def __write__(self, path: str) -> IO[Unit] = renameFile(self.path, path)
+
+    def __reduce__(self) -> T.Any = (_gone, ())
+
+
+def _gone() -> T.Any = error(
+    "Hakyll.Core.File.TmpFile: You tried to load a TmpFile, however, this is not possible since these are "
+    + "deleted as soon as possible."
+)
+
+
+@do
+async def newTmpFile(suffix: str) -> Compiler[TmpFile]:
+    """
+    newTmpFile :: String -> Compiler TmpFile
+    -- a path for a new file, whose name ends with something
+    """
+    read = await compilerAsk
+    name = await compilerUnsafeIO(IO(() => _uuid.uuid4().hex))
+    path = read.compilerConfig.tmpDirectory </> f"{name}-{suffix}"
+    await compilerUnsafeIO(makeDirectories(path))
+    await debugCompiler(f"newTmpFile {path}")
+    return pure(TmpFile(path))
+
+
+__all__ = [
+    "CopyFile",
+    "copyFileCompiler",
+    "TmpFile",
+    "newTmpFile",
+]

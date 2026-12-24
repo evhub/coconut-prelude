@@ -1,0 +1,215 @@
+"""
+Hakyll.Core.Rules (the hakyll package): what a site consists of.
+
+    match_(
+        "posts/*.md",
+        route(setExtension("html")),
+        compile_(markdownCompiler >>>= relativizeUrls),
+    )
+    create("archive.html", route(idRoute), compile_(archive()))
+
+What's inside of a rule is any number of other ones, one after another, where
+Haskell has a do block. (A do block of type Rules[Unit] works too.)
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Data.Maybe import fromMaybe
+from prelude.Control.Monad.Trans.RWS import (
+    ask,
+    censor,
+    get,
+    local,
+    modify,
+    put,
+    tell,
+)
+from prelude.Hakyll.Core.Compiler.Internal import (
+    asCompiler,
+    Compiler,
+    compilerTellDependencies,
+)
+from prelude.Hakyll.Core.Dependencies import (
+    AlwaysOutOfDate,
+    Dependency,
+    DependsOn,
+)  # NOQA (re-exported)
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, setVersion
+from prelude.Hakyll.Core.Identifier.Pattern import (
+    AnyPattern,
+    asPattern,
+    fromList,
+    Pattern,
+)
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Metadata import Metadata
+from prelude.Hakyll.Core.Routes import matchRoute, Routes
+from prelude.Hakyll.Core.Rules.Internal import (
+    emptyRulesState,
+    Rules,
+    RuleSet,
+    RulesRead,
+)
+
+
+def allOf(*rules: T.Any) -> Rules[Unit] =
+    """
+    allOf :: [Rules ()] -> Rules ()
+    -- one after another
+    """
+    Rules.resolve(reduce(seqM, rules, Rules.__pure__(())))
+
+
+def _telling(rule_set: RuleSet) -> Rules[Unit] = Rules.over(tell(rule_set))
+
+
+@do
+async def _flush() -> Rules[Unit]:
+    """What the route and the compiler that there are so far mean for the items that they're for."""
+    state = await Rules.over(get)
+    await Rules.over(put(emptyRulesState))
+    if not (state.rulesCompiler `isinstance` Just):
+        return pure(())
+    read: RulesRead = await Rules.over(ask)
+    names = [setVersion(read.rulesVersion, name) for name in read.rulesMatches]
+    routes = fromMaybe(Routes(()), state.rulesRoute)
+    return _telling(RuleSet(
+        matchRoute(fromList(names), routes),
+        tuple((name, state.rulesCompiler.x) for name in names),
+    ))
+
+
+@do
+async def _inside(
+    change: RulesRead -> RulesRead,
+    rules: T.Tuple[T.Any, ...],
+) -> Rules[Unit]:
+    await _flush()
+    inner = allOf(*rules, _flush())
+    return Rules.over(local(change, inner.unRules))
+
+
+@do
+async def _matching(
+    pattern: Pattern,
+    names: Rules[T.List[Identifier]],
+    rules: T.Tuple[T.Any, ...],
+) -> Rules[Unit]:
+    await _telling(RuleSet(rulesPattern=pattern))
+    found = await names
+    await _telling(RuleSet(rulesResources=frozenset(found)))
+    return _inside(read => read._replace(rulesMatches=found), rules)
+
+
+def match_(pattern: AnyPattern, *rules: T.Any) -> Rules[Unit] =
+    """
+    match :: Pattern -> Rules () -> Rules ()
+    -- rules for the files that match a pattern
+    """
+    _matching(asPattern(pattern), Rules.__getMatches__(asPattern(pattern)), rules)
+
+
+def matchMetadata(
+    pattern: AnyPattern,
+    check: Metadata -> bool,
+    *rules: T.Any,
+) -> Rules[Unit] =
+    """
+    matchMetadata :: Pattern -> (Metadata -> Bool) -> Rules () -> Rules ()
+    -- for those whose metadata is right, too
+    """
+    _matching(
+        asPattern(pattern),
+        Rules.__getAllMetadata__(asPattern(pattern)).__fmap__(
+            pairs => [name for name, metadata in pairs if check(metadata)]
+        ),
+        rules,
+    )
+
+
+case def _names:
+    type(names: Identifier | str | (Identifier | str)[]) -> T.List[Identifier]
+    case(name `isinstance` (Identifier, str)) = [asIdentifier(name)]
+    case(names) = [asIdentifier(name) for name in names]
+
+
+def create(
+    names: Identifier | str | (Identifier | str)[],
+    *rules: T.Any,
+) -> Rules[Unit] =
+    """
+    create :: [Identifier] -> Rules () -> Rules ()
+    -- rules for items (or just one) that there are no files for
+    """
+    _inside(read => read._replace(rulesMatches=_names(names)), rules)
+
+
+def version(name: str, *rules: T.Any) -> Rules[Unit] =
+    """
+    version :: String -> Rules () -> Rules ()
+    -- rules for another version of the items that they're for
+    """
+    _inside(read => read._replace(rulesVersion=Just(name)), rules)
+
+
+def compile_(compiler: Compiler[Item[T.Any]]) -> Rules[Unit] =
+    """
+    compile :: (Binary a, Writable a) => Compiler (Item a) -> Rules ()
+    -- how to make the items that the rules are for
+    """
+    Rules.over(modify(state => state._replace(rulesCompiler=Just(asCompiler(compiler)))))
+
+
+def route(routes: Routes) -> Rules[Unit] =
+    """
+    route :: Routes -> Rules ()
+    -- where those items go
+    """
+    Rules.over(modify(state => state._replace(rulesRoute=Just(routes))))
+
+
+def preprocess[A](io: IO[A]) -> Rules[A] =
+    """
+    preprocess :: IO a -> Rules a
+    -- an effect before anything is made
+    """
+    Rules.over(liftIO(io))
+
+
+def rulesExtraDependencies(dependencies: Dependency[], *rules: T.Any) -> Rules[Unit] =
+    """
+    rulesExtraDependencies :: [Dependency] -> Rules a -> Rules a
+    -- rules for items that also depend on something else
+    """
+    Rules.over(censor(
+        rule_set => rule_set._replace(rulesCompilers=tuple(
+            (name, needing(compiler)) for name, compiler in rule_set.rulesCompilers
+        )),
+        allOf(*rules, Rules.over(modify(
+            state => state._replace(rulesCompiler=state.rulesCompiler.__fmap__(needing))
+        ))).unRules,
+    )) where:
+        needing = def (compiler: Compiler[T.Any]) => compilerTellDependencies(
+            dependencies
+        ) `seqM` compiler
+
+
+__all__ = [
+    "Rules",
+    "Dependency",
+    "DependsOn",
+    "AlwaysOutOfDate",
+    "allOf",
+    "match_",
+    "matchMetadata",
+    "create",
+    "version",
+    "compile_",
+    "route",
+    "preprocess",
+    "rulesExtraDependencies",
+]

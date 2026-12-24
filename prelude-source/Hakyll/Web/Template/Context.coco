@@ -1,0 +1,419 @@
+"""
+Hakyll.Web.Template.Context (the hakyll package): what the names in a template
+stand for.
+
+    postContext = dateField("date", "%B %e, %Y") <> defaultContext
+
+The first of the Contexts that are put together that has a field is the one
+that it's from.
+"""
+
+import datetime as _datetime
+import typing as T
+
+from prelude.base.classes import asTypeOf, fail, pure
+from prelude.base.show import show
+from prelude.base.types import Either, either, Just, Maybe, maybe, Nothing, nothing
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Data.Time.Format import (
+    defaultTimeLocale,
+    formatTime,
+    parseTimeM,
+    TimeLocale,
+)
+from prelude.Hakyll.Core.Compiler import getRoute, loadBody, loadSnapshot, noResult
+from prelude.Hakyll.Core.Compiler.Internal import (
+    asCompiler,
+    Compiler,
+    compilerAsk,
+    Snapshot,
+)
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, toFilePath
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Metadata import getMetadata, lookupString, Metadata
+from prelude.Hakyll.Core.Provider import resourceModificationTime
+from prelude.Hakyll.Core.Util.String import needlePrefix, splitAll
+from prelude.Hakyll.Web.Html import toUrl
+from prelude.System.FilePath import dropExtension, splitDirectories, takeBaseName
+
+
+union ContextField:
+    """
+    data ContextField = EmptyField | StringField String | forall a. ListField (Context a) [Item a]
+    -- EmptyField is a boolean one that's true
+    """
+    data EmptyField()
+    data StringField(text: str)
+    data ListField(context: T.Any, items: Item[T.Any][])
+
+
+data Context[A](unContext: (str, str[], Item[A]) -> Compiler[ContextField]):
+    """
+    newtype Context a = Context {unContext :: String -> [String] -> Item a -> Compiler ContextField}
+    -- from a name, and its arguments, and an item that it's a field of
+    """
+
+    def __mappend__(self, other: Context[A]) -> Context[A] = Context(
+        (key, args, item) => asCompiler(self.unContext(key, args, item)).__alt__(
+            other.unContext(key, args, item)
+        )
+    )
+
+    @staticmethod
+    def __mempty__() -> Context[T.Any] = missingField
+
+    def __contramap__[B](self, func: B -> A) -> Context[B] = Context(
+        (key, args, item) => self.unContext(key, args, item.__fmap__(func))
+    )
+
+    @staticmethod
+    def __conquer__() -> Context[T.Any] = missingField
+
+    def __divide__[B, C](self, func: C -> (A; B), other: Context[B]) -> Context[C] =
+        self.__contramap__(def (x: C) => func(x)[0]).__mappend__(
+            other.__contramap__(def (x: C) => func(x)[1])
+        )
+
+    def __choose__[B, C](self, func: C -> Either[A, B], other: Context[B]) -> Context[C] = Context(
+        (key, args, item) => func(item.itemBody) |> either$(
+            body => self.unContext(key, args, Item(item.itemIdentifier, body)),
+            body => other.unContext(key, args, Item(item.itemIdentifier, body)),
+        )
+    )
+
+    def __repr__(self) -> str = "<Context>"
+
+
+def _field[A](key: str, value: Item[A] -> Compiler[ContextField]) -> Context[A] = Context(
+    (name, _, item) => value(item) if name == key else noResult(f"Tried field {key}")
+)
+
+
+def field[A](key: str, value: Item[A] -> Compiler[str]) -> Context[A] =
+    """
+    field :: String -> (Item a -> Compiler String) -> Context a
+    """
+    _field(key, item => asCompiler(value(item)).__fmap__(StringField))
+
+
+def boolField[A](key: str, check: Item[A] -> bool) -> Context[A] =
+    """
+    boolField :: String -> (Item a -> Bool) -> Context a
+    -- for $if(key)$
+    """
+    boolFieldM(key, check ..> Compiler.__pure__)
+
+
+def boolFieldM[A](key: str, check: Item[A] -> Compiler[bool]) -> Context[A] =
+    """
+    boolFieldM :: String -> (Item a -> Compiler Bool) -> Context a
+    """
+    _field(key, item => asCompiler(check(item)).__bind__(
+        is_true => pure(EmptyField()) if is_true else noResult(f"Field {key} is false")
+    ))
+
+
+def constField(key: str, value: str) -> Context[T.Any] =
+    """
+    constField :: String -> String -> Context a
+    """
+    field(key, _ => Compiler.__pure__(value))
+
+
+def listField[A](
+    key: str,
+    context: Context[A],
+    items: Compiler[Item[A][]],
+) -> Context[T.Any] =
+    """
+    listField :: String -> Context a -> Compiler [Item a] -> Context b
+    -- for $for(key)$, where the names inside of it are the context's
+    """
+    listFieldWith(key, context, _ => items)
+
+
+def listFieldWith[A, B](
+    key: str,
+    context: Context[A],
+    items: Item[B] -> Compiler[Item[A][]],
+) -> Context[B] =
+    """
+    listFieldWith :: String -> Context a -> (Item b -> Compiler [Item a]) -> Context b
+    """
+    _field(key, item => asCompiler(items(item)).__fmap__(ListField$(context)))
+
+
+def functionField[A](name: str, func: (str[], Item[A]) -> Compiler[str]) -> Context[A] =
+    """
+    functionField :: String -> ([String] -> Item a -> Compiler String) -> Context a
+    -- for $name("argument")$
+    """
+    Context((key, args, item) => (
+        asCompiler(func(args, item)).__fmap__(StringField) if key == name
+        else noResult(f"Tried function field {name}")
+    ))
+
+
+def mapContext[A](func: str -> str, context: Context[A]) -> Context[A] =
+    """
+    mapContext :: (String -> String) -> Context a -> Context a
+    -- with each field's text changed
+    """
+    mapContextBy(_ => True, func, context)
+
+
+def mapContextBy[A](
+    check: str -> bool,
+    func: str -> str,
+    context: Context[A],
+) -> Context[A] =
+    """
+    mapContextBy :: (String -> Bool) -> (String -> String) -> Context a -> Context a
+    -- for the names that a function says yes to
+    """
+    Context((key, args, item) => asCompiler(context.unContext(key, args, item)).__bind__(
+        _mapped$(func if check(key) else ident)
+    ))
+
+
+case def _mapped:
+    type(func: str -> str, value: ContextField) -> Compiler[ContextField]
+    case(func, StringField(text)) = Compiler.__pure__(StringField(func(text)))
+    case(_, EmptyField()) = _cannot_map("boolField")
+    case(_, ListField(_, _)) = _cannot_map("ListField")
+
+
+def _cannot_map(what: str) -> Compiler[T.Any] = Compiler.__fail__(
+    f"Hakyll.Web.Template.Context.mapContext: can't map over a {what}!"
+)
+
+
+#: missingField :: Context a
+#: -- says that there's no field with a name
+missingField: Context[T.Any] = Context(
+    (key, _, _item) => noResult(f"Missing field '{key}' in context")
+)
+
+
+case def _snippet:
+    type(paths: str[]) -> Compiler[str]
+    case([path]) = loadBody(path)
+    case([]) = Compiler.__fail__("No argument to function 'snippet()'")
+    case(_) = Compiler.__fail__("Too many arguments to function 'snippet()'")
+
+
+#: snippetField :: Context String
+#: -- $snippet("path")$ is the body of another item
+snippetField: Context[str] = functionField("snippet", (paths, _) => _snippet(paths))
+
+
+def bodyField(key: str) -> Context[str] =
+    """
+    bodyField :: String -> Context String
+    """
+    field(key, item => Compiler.__pure__(item.itemBody))
+
+
+def _metadata_field(key: str, name: Identifier) -> Compiler[ContextField] =
+    Compiler.__getMetadata__(name).__bind__(metadata => lookupString(key, metadata) |> maybe$(
+        noResult(f"No '{key}' field in metadata of item {show(name)}"),
+        StringField ..> pure,
+    ))
+
+
+#: metadataField :: Context a
+#: -- whatever is in the item's metadata
+metadataField: Context[T.Any] = Context(
+    (key, _, item) => _metadata_field(key, item.itemIdentifier)
+)
+
+
+def urlField(key: str) -> Context[T.Any] =
+    """
+    urlField :: String -> Context a
+    """
+    field(key, item => getRoute(item.itemIdentifier).__bind__(maybe$(
+        fail(f"No route url found for item {show(item.itemIdentifier)}"), toUrl ..> pure
+    )))
+
+
+def pathField(key: str) -> Context[T.Any] =
+    """
+    pathField :: String -> Context a
+    -- the path of the file that it's from
+    """
+    field(key, item => Compiler.__pure__(toFilePath(item.itemIdentifier)))
+
+
+def titleField(key: str) -> Context[T.Any] =
+    """
+    titleField :: String -> Context a
+    -- the name of that file, for an item without a title
+    """
+    mapContext(takeBaseName, pathField(key))
+
+
+#: defaultContext :: Context String
+#: -- $body$, what's in the metadata, $url$, $path$, and $title$
+defaultContext: Context[str] = reduce((x, y) => x.__mappend__(y), [
+    bodyField("body"),
+    metadataField,
+    urlField("url"),
+    pathField("path"),
+    titleField("title"),
+])
+
+
+def dateField(key: str, fmt: str) -> Context[T.Any] =
+    """
+    dateField :: String -> String -> Context a
+    -- see getItemUTC, and prelude.Data.Time.Format for the format
+    """
+    dateFieldWith(defaultTimeLocale, key, fmt)
+
+
+def dateFieldWith(locale: TimeLocale, key: str, fmt: str) -> Context[T.Any] =
+    """
+    dateFieldWith :: TimeLocale -> String -> String -> Context a
+    """
+    field(key, item => asCompiler(getItemUTC(locale, item.itemIdentifier)).__fmap__(
+        formatTime$(locale, fmt)
+    ))
+
+
+def getItemUTC(locale: TimeLocale, name: Identifier | str) -> T.Any =
+    """
+    getItemUTC :: (MonadMetadata m, MonadFail m) => TimeLocale -> Identifier -> m UTCTime
+    -- from published or date in its metadata, or from its path, such as
+    --  posts/2024-05-01-title.md or 2024/05/01/title.md
+    """
+    getMetadata(name).__bind__(metadata => _item_time(locale, asIdentifier(name), metadata) |> maybe$(
+        fail(
+            "Hakyll.Web.Template.Context.getItemUTC: could not parse time for "
+            + show(asIdentifier(name))
+        ),
+        pure,
+    ))
+
+
+_FORMATS = [
+    "%a, %d %b %Y %H:%M:%S %Z",
+    "%a, %d %b %Y %H:%M:%S",
+    "%Y-%m-%dT%H:%M:%S%Z",
+    "%Y-%m-%dT%H:%M:%S",
+    "%Y-%m-%d %H:%M:%S%Z",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d",
+    "%d.%m.%Y",
+    "%B %e, %Y %l:%M %p",
+    "%B %e, %Y",
+    "%b %d, %Y",
+]
+
+
+def _item_time(
+    locale: TimeLocale,
+    name: Identifier,
+    metadata: Metadata,
+) -> Maybe[UTCTime]:
+    fields = [lookupString(key, metadata) for key in ("published", "date")]
+    parts = splitDirectories(dropExtension(toFilePath(name)))
+    tries = (
+        (fmt, text.x) for text in fields if text `isinstance` Just for fmt in _FORMATS
+    ) :: (
+        ("%Y-%m-%d", "-".join(splitAll("-", part)[:3])) for part in reversed(parts)
+    ) :: (
+        ("%Y-%m-%d", "-".join(parts[i : i + 3])) for i in reversed(range(len(parts)))
+    )
+    return next(filter(
+        (. `isinstance` Just),
+        (_parsed(locale, fmt, text) for fmt, text in tries),
+    ), Nothing())
+
+
+def _parsed(locale: TimeLocale, fmt: str, text: str) -> Maybe[UTCTime] =
+    parseTimeM(UTCTime, True, locale, fmt, text) `asTypeOf` nothing
+
+
+def getItemModificationTime(name: Identifier | str) -> Compiler[_datetime.datetime] =
+    """
+    getItemModificationTime :: Identifier -> Compiler UTCTime
+    -- when its file was changed
+    """
+    compilerAsk.__fmap__(read => resourceModificationTime(read.compilerProvider, name))
+
+
+def modificationTimeField(key: str, fmt: str) -> Context[T.Any] =
+    """
+    modificationTimeField :: String -> String -> Context a
+    """
+    modificationTimeFieldWith(defaultTimeLocale, key, fmt)
+
+
+def modificationTimeFieldWith(locale: TimeLocale, key: str, fmt: str) -> Context[T.Any] =
+    """
+    modificationTimeFieldWith :: TimeLocale -> String -> String -> Context a
+    """
+    field(key, item => getItemModificationTime(item.itemIdentifier).__fmap__(
+        formatTime$(locale, fmt)
+    ))
+
+
+def teaserField(key: str, snapshot: Snapshot) -> Context[str] =
+    """
+    teaserField :: String -> Snapshot -> Context String
+    -- what's before <!--more--> in a snapshot of the item
+    """
+    teaserFieldWithSeparator("<!--more-->", key, snapshot)
+
+
+def teaserFieldWithSeparator(
+    separator: str,
+    key: str,
+    snapshot: Snapshot,
+) -> Context[str] =
+    """
+    teaserFieldWithSeparator :: String -> String -> Snapshot -> Context String
+    """
+    field(key, item => loadSnapshot(item.itemIdentifier, snapshot).__bind__(
+        loaded => needlePrefix(separator, loaded.itemBody) |> maybe$(
+            fail(
+                f"Hakyll.Web.Template.Context: no teaser defined for {show(item.itemIdentifier)}"
+            ),
+            pure,
+        )
+    ))
+
+
+__all__ = [
+    "ContextField",
+    "EmptyField",
+    "StringField",
+    "ListField",
+    "Context",
+    "field",
+    "boolField",
+    "boolFieldM",
+    "constField",
+    "listField",
+    "listFieldWith",
+    "functionField",
+    "mapContext",
+    "mapContextBy",
+    "missingField",
+    "snippetField",
+    "bodyField",
+    "metadataField",
+    "urlField",
+    "pathField",
+    "titleField",
+    "defaultContext",
+    "dateField",
+    "dateFieldWith",
+    "getItemUTC",
+    "getItemModificationTime",
+    "modificationTimeField",
+    "modificationTimeFieldWith",
+    "teaserField",
+    "teaserFieldWithSeparator",
+]

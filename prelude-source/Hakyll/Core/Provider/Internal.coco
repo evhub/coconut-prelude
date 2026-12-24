@@ -1,0 +1,187 @@
+"""
+Hakyll.Core.Provider.Internal (the hakyll package): the files that a site is
+made from, and which of them have changed since the last time.
+"""
+
+import datetime as _datetime
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, readFile
+from prelude.base.show import show
+from prelude.base.types import error, Just, Maybe, Nothing
+from prelude.Control.Monad import mapM
+from prelude.Data.ByteString import readFile as _read_bytes
+from prelude.Data.Set import \Set
+from prelude.Hakyll.Core.Identifier import (
+    asIdentifier,
+    fromFilePath,
+    Identifier,
+    setVersion,
+    toFilePath,
+)
+from prelude.Hakyll.Core.Store import Found, get, set_, Store
+from prelude.Hakyll.Core.Util.File import getRecursiveContents
+from prelude.System.Directory import getModificationTime
+from prelude.System.FilePath import operator </>
+
+
+data ResourceInfo(
+    resourceInfoModified: _datetime.datetime,
+    resourceInfoMetadata: Maybe[Identifier],
+):
+    """
+    data ResourceInfo = ResourceInfo {resourceInfoModified :: UTCTime, resourceInfoMetadata :: Maybe Identifier}
+    -- when a file was changed, and the .metadata file that's beside it
+    """
+
+
+#: The files that there are, by their names
+type Files = T.Mapping[Identifier, ResourceInfo]
+
+
+data Provider(
+    providerDirectory: str,
+    providerFiles: Files,
+    providerOldFiles: Files,
+    providerStore: Store,
+):
+    """
+    data Provider = Provider {
+        providerDirectory :: FilePath,
+        providerFiles :: Map Identifier ResourceInfo,
+        providerOldFiles :: Map Identifier ResourceInfo,  -- from the last run
+        providerStore :: Store
+    }
+    """
+
+    def __repr__(self) -> str = f"<Provider of {self.providerDirectory}>"
+
+
+_OLD_FILES = ["Hakyll.Core.Provider.Internal.newProvider", "oldFiles"]
+
+
+@do
+async def newProvider(
+    store: Store,
+    ignore: str -> IO[bool],
+    directory: str,
+) -> IO[Provider]:
+    """
+    newProvider :: Store -> (FilePath -> IO Bool) -> FilePath -> IO Provider
+    """
+    paths = await getRecursiveContents(ignore, directory)
+    names = sorted(map(fromFilePath, paths))
+    infos = await mapM(_resource_info$(directory, frozenset(names)), names)
+    files = dict(zip(names, infos))
+    current: Files = frozendict(
+        {name: _with_metadata_time(files, info) for name, info in files.items()}
+    )
+    old = await get(store, _OLD_FILES)
+    await set_(store, _OLD_FILES, current)
+    return pure(Provider(
+        directory, current, old.value if old `isinstance` Found else frozendict(), store
+    ))
+
+
+def _with_metadata_time(files: Files, info: ResourceInfo) -> ResourceInfo = (
+    info._replace(resourceInfoModified=max(
+        info.resourceInfoModified,
+        files[info.resourceInfoMetadata.x].resourceInfoModified,
+    )) if info.resourceInfoMetadata `isinstance` Just else info
+)
+
+
+def _resource_info(
+    directory: str,
+    universe: \Set[Identifier],
+    name: Identifier,
+) -> IO[ResourceInfo] =
+    getModificationTime(directory </> toFilePath(name)).__fmap__(time => ResourceInfo(
+        time, Just(metadata) if metadata in universe else Nothing()
+    )) where:
+        metadata = fromFilePath(toFilePath(name) + ".metadata")
+
+
+def _lookup(files: Files, name: Identifier | str) -> ResourceInfo? =
+    files.get(setVersion(Nothing(), name))
+
+
+def resourceList(provider: Provider) -> T.List[Identifier] =
+    """
+    resourceList :: Provider -> [Identifier]
+    """
+    list(provider.providerFiles)
+
+
+def resourceExists(provider: Provider, name: Identifier | str) -> bool =
+    """
+    resourceExists :: Provider -> Identifier -> Bool
+    """
+    _lookup(provider.providerFiles, name) is not None
+
+
+def resourceFilePath(provider: Provider, name: Identifier | str) -> str =
+    """
+    resourceFilePath :: Provider -> Identifier -> FilePath
+    """
+    provider.providerDirectory </> toFilePath(name)
+
+
+def resourceString(provider: Provider, name: Identifier | str) -> IO[str] =
+    """
+    resourceString :: Provider -> Identifier -> IO String
+    """
+    readFile(resourceFilePath(provider, name))
+
+
+def resourceLBS(provider: Provider, name: Identifier | str) -> IO[bytes] =
+    """
+    resourceLBS :: Provider -> Identifier -> IO ByteString
+    """
+    _read_bytes(resourceFilePath(provider, name))
+
+
+def resourceModified(provider: Provider, name: Identifier | str) -> bool:
+    """
+    resourceModified :: Provider -> Identifier -> Bool
+    -- since the last run
+    """
+    new = _lookup(provider.providerFiles, name)
+    old = _lookup(provider.providerOldFiles, name)
+    if new is None:
+        return False
+    return (
+        old is None or new.resourceInfoModified > old.resourceInfoModified
+        or new.resourceInfoMetadata != old.resourceInfoMetadata
+    )
+
+
+def resourceModificationTime(
+    provider: Provider,
+    name: Identifier | str,
+) -> _datetime.datetime:
+    """
+    resourceModificationTime :: Provider -> Identifier -> UTCTime
+    """
+    info = _lookup(provider.providerFiles, name)
+    return info.resourceInfoModified if info is not None else error(
+        f"Hakyll.Core.Provider.Internal.resourceModificationTime: resource {show(asIdentifier(name))} "
+        + "does not exist"
+    )
+
+
+__all__ = [
+    "ResourceInfo",
+    "Files",
+    "Provider",
+    "newProvider",
+    "resourceList",
+    "resourceExists",
+    "resourceFilePath",
+    "resourceString",
+    "resourceLBS",
+    "resourceModified",
+    "resourceModificationTime",
+]

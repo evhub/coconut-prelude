@@ -1,0 +1,88 @@
+"""
+Hakyll.Web.Template.List (the hakyll package): lists of items, such as those of
+an archive or a feed.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Monad import mapM
+from prelude.Data.Time.Format import defaultTimeLocale
+from prelude.Hakyll.Core.Compiler.Internal import asCompiler, Compiler
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Web.Template.Context import Context, getItemUTC
+from prelude.Hakyll.Web.Template.Internal import applyTemplate, Template
+
+
+def applyTemplateList[A](
+    tpl: Template,
+    context: Context[A],
+    items: Item[A][],
+) -> Compiler[str] =
+    """
+    applyTemplateList :: Template -> Context a -> [Item a] -> Compiler String
+    -- a template once for each item (see also listField)
+    """
+    applyJoinTemplateList("", tpl, context, items)
+
+
+def applyJoinTemplateList[A](
+    delimiter: str,
+    tpl: Template,
+    context: Context[A],
+    items: Item[A][],
+) -> Compiler[str] =
+    """
+    applyJoinTemplateList :: String -> Template -> Context a -> [Item a] -> Compiler String
+    -- with something between them
+    """
+    asCompiler(mapM(applyTemplate$(tpl, context), items)).__fmap__(
+        made => delimiter.join(item.itemBody for item in made)
+    )
+
+
+def chronological[A](items: Item[A][]) -> Compiler[T.List[Item[A]]] =
+    """
+    chronological :: (MonadMetadata m, MonadFail m) => [Item a] -> m [Item a]
+    -- from the oldest to the newest, by getItemUTC
+    """
+    _by_time(items, .itemIdentifier)
+
+
+def recentFirst[A](items: Item[A][]) -> Compiler[T.List[Item[A]]] =
+    """
+    recentFirst :: (MonadMetadata m, MonadFail m) => [Item a] -> m [Item a]
+    """
+    \fmap(.[::-1], chronological(items))
+
+
+def sortChronological(names: (Identifier | str)[]) -> T.Any =
+    """
+    sortChronological :: (MonadMetadata m, MonadFail m) => [Identifier] -> m [Identifier]
+    -- in Compiler or Rules
+    """
+    _by_time([asIdentifier(name) for name in names], ident)
+
+
+def sortRecentFirst(names: (Identifier | str)[]) -> T.Any =
+    """
+    sortRecentFirst :: (MonadMetadata m, MonadFail m) => [Identifier] -> m [Identifier]
+    """
+    \fmap(.[::-1], sortChronological(names))
+
+
+def _by_time(xs: T.Any[], name_of: T.Any -> Identifier) -> T.Any = \fmap(
+    times => [xs[i] for _, i in sorted(zip(times, count()))],
+    mapM(getItemUTC$(defaultTimeLocale) <.. name_of, xs),
+)
+
+
+__all__ = [
+    "applyTemplateList",
+    "applyJoinTemplateList",
+    "chronological",
+    "recentFirst",
+    "sortChronological",
+    "sortRecentFirst",
+]

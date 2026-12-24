@@ -1,0 +1,95 @@
+"""
+Hakyll.Core.Util.File (the hakyll package): files and directories.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Exception import catch
+from prelude.Control.Monad import filterM, mapM, when
+from prelude.System.Directory import (
+    createDirectoryIfMissing,
+    doesDirectoryExist,
+    doesPathExist,
+    listDirectory,
+    removeDirectoryRecursive,
+)
+from prelude.System.FilePath import takeDirectory
+
+
+def makeDirectories(path: str) -> IO[Unit] =
+    """
+    makeDirectories :: FilePath -> IO ()
+    -- the directories that a file goes into, if they aren't there
+    """
+    createDirectoryIfMissing(True, takeDirectory(path))
+
+
+def _below(directory: str, name: str) -> str = (
+    f"{directory}/{name}" if directory else name
+)
+
+
+@do
+async def getRecursiveContents(ignore: str -> IO[bool], top: str) -> IO[T.List[str]]:
+    """
+    getRecursiveContents :: (FilePath -> IO Bool) -> FilePath -> IO [FilePath]
+    -- the files anywhere in a directory, relative to it, without those (and
+    --  the directories) that a function of that path says to ignore, and
+    --  without any that can't be read
+    """
+
+    @do
+    async def go(directory: str) -> IO[T.List[str]]:
+        if not await doesDirectoryExist(_absolute(top, directory)):
+            return pure([])
+        names = await withPermissions(listDirectory(_absolute(top, directory)), [])
+        paths = await filterM(
+            path => ignore(path).__fmap__((not)),
+            [_below(directory, name) for name in sorted(names)],
+        )
+        return mapM(files, paths).__fmap__(
+            found => [path for some in found for path in some]
+        )
+
+    @do
+    async def files(path: str) -> IO[T.List[str]]:
+        if await doesDirectoryExist(_absolute(top, path)):
+            return go(path)
+        return doesPathExist(_absolute(top, path)).__fmap__(
+            exists => [path] if exists else []
+        )
+
+    return go("")
+
+
+def _absolute(top: str, path: str) -> str = f"{top}/{path}" if path else top
+
+
+@do
+async def removeDirectory(path: str) -> IO[Unit]:
+    """
+    removeDirectory :: FilePath -> IO ()
+    -- with everything in it, if it's there
+    """
+    exists = await doesDirectoryExist(path)
+    return when(exists, removeDirectoryRecursive(path))
+
+
+def withPermissions[A](action: IO[A], default: A) -> IO[A] =
+    """
+    withPermissions :: IO a -> a -> IO a
+    -- the default if there's no permission to do it
+    """
+    catch(action, def (_: PermissionError) => pure(default))
+
+
+__all__ = [
+    "makeDirectories",
+    "getRecursiveContents",
+    "removeDirectory",
+    "withPermissions",
+]

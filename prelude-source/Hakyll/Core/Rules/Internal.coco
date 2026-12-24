@@ -1,0 +1,144 @@
+"""
+Hakyll.Core.Rules.Internal (the hakyll package): what rules come to.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Nothing
+from prelude.Control.Monad import mapM
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Trans.RWS import asks, runRWST, RWST
+from prelude.Data.Set import \Set
+from prelude.Hakyll.Core.Compiler.Internal import Compiler
+from prelude.Hakyll.Core.Identifier import Identifier
+from prelude.Hakyll.Core.Identifier.Pattern import (
+    Everything,
+    filterMatches,
+    Pattern,
+)
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Metadata import Metadata
+from prelude.Hakyll.Core.Provider import Provider, resourceList, resourceMetadata
+from prelude.Hakyll.Core.Routes import Routes
+
+
+data RulesRead(
+    rulesProvider: Provider,
+    rulesMatches: Identifier[],
+    rulesVersion: Maybe[str],
+):
+    """
+    data RulesRead = RulesRead {
+        rulesProvider :: Provider,
+        rulesMatches :: [Identifier],  -- which items the rules are for
+        rulesVersion :: Maybe String
+    }
+    """
+
+
+#: How to make each item
+type Compilers = T.Tuple[(Identifier; Compiler[Item[T.Any]]), ...]
+
+
+data RuleSet(
+    rulesRoutes: Routes = Routes(()),
+    rulesCompilers: Compilers = (),
+    rulesResources: \Set[Identifier] = frozenset(),
+    rulesPattern: Pattern = Everything(),
+):
+    """
+    data RuleSet = RuleSet {
+        rulesRoutes :: Routes,
+        rulesCompilers :: [(Identifier, Compiler SomeItem)],
+        rulesResources :: Set Identifier,  -- the files that are used
+        rulesPattern :: Pattern  -- what the names of files that would be are like
+    }
+    """
+
+    def __mappend__(self, other: RuleSet) -> RuleSet = RuleSet(
+        self.rulesRoutes.__mappend__(other.rulesRoutes),
+        (*self.rulesCompilers, *other.rulesCompilers),
+        self.rulesResources | other.rulesResources,
+        _either(self.rulesPattern, other.rulesPattern),
+    )
+
+    @staticmethod
+    def __mempty__() -> RuleSet = RuleSet()
+
+
+def _either(x: Pattern, y: Pattern) -> Pattern = (
+    Everything() if x `isinstance` Everything or y `isinstance` Everything else x | y
+)
+
+
+data RulesState(
+    rulesRoute: Maybe[Routes] = Nothing(),
+    rulesCompiler: Maybe[Compiler[Item[T.Any]]] = Nothing(),
+):
+    """
+    data RulesState = RulesState {rulesRoute :: Maybe Routes, rulesCompiler :: Maybe (Compiler SomeItem)}
+    """
+
+
+#: emptyRulesState :: RulesState
+emptyRulesState: RulesState = RulesState()
+
+
+def _asking[A](func: RulesRead -> A) -> RWST[RulesRead, RuleSet, RulesState, IO, A] = T.cast(
+    T.Any, asks(func)
+)
+
+
+data Rules[A](unRules: RWST[RulesRead, RuleSet, RulesState, IO, A]) from MonadNewtype[A]:
+    """
+    newtype Rules a = Rules {unRules :: RWST RulesRead RuleSet RulesState IO a}
+    -- what a site consists of: match_, create, route, and compile_
+    """
+
+    @staticmethod
+    def __getMetadata__(name: Identifier) -> Rules[Metadata] = Rules.over(
+        _asking(.rulesProvider).__bind__(
+            provider => liftIO(resourceMetadata(provider, name))
+        )
+    )
+
+    @staticmethod
+    def __getMatches__(pattern: Pattern) -> Rules[T.List[Identifier]] = Rules.over(
+        _asking(read => filterMatches(pattern, resourceList(read.rulesProvider)))
+    )
+
+    @staticmethod
+    def __getAllMetadata__(pattern: Pattern) -> Rules[T.List[(Identifier; Metadata)]] =
+        Rules.__getMatches__(pattern).__bind__(names => mapM(
+            name => Rules.__getMetadata__(name).__fmap__(metadata => (name, metadata)),
+            names,
+        ))
+
+
+@do
+async def runRules(rules: Rules[T.Any], provider: Provider) -> IO[RuleSet]:
+    """
+    runRules :: Rules a -> Provider -> IO RuleSet
+    -- where the first rule for an item is the one that counts
+    """
+    _, _, rule_set = await runRWST(
+        Rules.resolve(rules).unRules, RulesRead(provider, [], Nothing()), emptyRulesState
+    )
+    compilers = dict(reversed(rule_set.rulesCompilers))
+    return pure(rule_set._replace(
+        rulesCompilers=tuple((name, compilers[name]) for name in sorted(compilers))
+    ))
+
+
+__all__ = [
+    "RulesRead",
+    "Compilers",
+    "RuleSet",
+    "RulesState",
+    "emptyRulesState",
+    "Rules",
+    "runRules",
+]

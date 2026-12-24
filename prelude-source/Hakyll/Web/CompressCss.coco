@@ -1,0 +1,82 @@
+"""
+Hakyll.Web.CompressCss (the hakyll package): CSS without comments and spaces.
+"""
+
+import re as _re
+
+from prelude.Hakyll.Core.Compiler import getResourceString
+from prelude.Hakyll.Core.Compiler.Internal import Compiler
+from prelude.Hakyll.Core.Item import Item
+
+_COMMENT_OR_STRING = _re.compile(
+    r"""/\*.*?(?:\*/|\Z)|("[^"]*(?:"|\Z)|'[^']*(?:'|\Z))""", _re.DOTALL
+)
+_STRING = _re.compile(r"""("[^"]*(?:"|\Z)|'[^']*(?:'|\Z))""")
+
+_MATH = frozenset("""
+    calc clamp min max round mod rem abs sign sin cos tan asin acos atan atan2
+    pow sqrt hypot log exp
+""".split())
+
+
+def compressCss(css: str) -> str =
+    """
+    compressCss :: String -> String
+    """
+    "".join(
+        # (every second part is a string)
+        part if i % 2 else _compressed(_re.sub(r"[ \t\n\r]+", " ", part))
+        for i, part in enumerate(_STRING.split(
+            _COMMENT_OR_STRING.sub(found => found[1] ?? "", css).strip()
+        ))
+    )
+
+
+#: compressCssCompiler :: Compiler (Item String)
+compressCssCompiler: Compiler[Item[str]] = getResourceString.__fmap__(
+    .__fmap__(compressCss)
+)
+
+
+def _without_separators(css: str) -> str = (
+    _re.sub(r": *", ":", css)
+    |> _re.sub$(r" *([{};,>+~!]) *", r"\1")
+    |> _re.sub$(r";+", ";")
+    |> _re.sub$(r"; *}", "}")
+)
+
+
+def _compressed(css: str) -> str:
+    """What's outside of any strings, where calc(1px + 2px) keeps its spaces."""
+    function = next(
+        (found for found in _re.finditer(r"([^\W_]+)\(", css) if found[1] in _MATH), None
+    )
+    if function is None:
+        return _without_separators(css)
+    end = _closing(css, function.end(), 1)
+    return (
+        _without_separators(css[: function.start()] + function[1])
+        + _compressed_expression(css[function.end() - 1 : end])
+        + _compressed(css[end:])
+    )
+
+
+def _closing(css: str, start: int, depth: int) -> int:
+    """Where the parentheses that are open end."""
+    found = _re.compile("[()]").search(css, start)
+    if found is None:
+        return len(css)
+    if found[0] == "(":
+        return _closing(css, found.end(), depth + 1)
+    return found.end() if depth == 1 else _closing(css, found.end(), depth - 1)
+
+
+def _compressed_expression(css: str) -> str =
+    # (a calc inside of another is just parentheses)
+    _re.sub(r"calc\(", "(", css) |> _re.sub$(r" *([*/]) *| *(\))|(\() *", r"\1\2\3")
+
+
+__all__ = [
+    "compressCss",
+    "compressCssCompiler",
+]

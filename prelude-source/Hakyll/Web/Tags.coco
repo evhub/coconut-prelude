@@ -1,0 +1,336 @@
+"""
+Hakyll.Web.Tags (the hakyll package): items by the tags in their metadata, or
+by the directories that they're in.
+
+    @do
+    async def site() -> Rules[Unit]:
+        tags = await buildTags("posts/*", tag => f"tags/{tag}.html")
+        await tagsRules(tags, (tag, pattern) => allOf(route(idRoute), compile_(...)))
+        return match_("posts/*", ..., tagsField("tags", tags) <> postContext)
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import \do
+from prelude.base.types import compare, Just, Maybe, Ordering, Unit
+from prelude.Control.Monad import mapM
+from prelude.Data.List import sortBy
+from prelude.Data.Maybe import fromMaybe
+from prelude.Hakyll.Core.Compiler import getRoute
+from prelude.Hakyll.Core.Compiler.Internal import asCompiler, Compiler
+from prelude.Hakyll.Core.Dependencies import (
+    Dependency,
+    metadataDependency,
+    PatternDependency,
+)
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, toFilePath
+from prelude.Hakyll.Core.Identifier.Pattern import (
+    AnyPattern,
+    asPattern,
+    fromList,
+    Pattern,
+)
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Metadata import (
+    getMatches,
+    getMetadata,
+    lookupString,
+    lookupStringList,
+)
+from prelude.Hakyll.Core.Rules import allOf, create, Rules, rulesExtraDependencies
+from prelude.Hakyll.Core.Util.String import splitAll, trim
+from prelude.Hakyll.Web.Html import escapeHtml, toUrl
+from prelude.Hakyll.Web.Template.Context import Context, field
+from prelude.System.FilePath import takeBaseName, takeDirectory
+
+#: A tag, and the items that have it
+type _Tagged = (str; T.List[Identifier])
+
+
+data Tags(
+    tagsMap: T.List[_Tagged],
+    tagsMakeId: str -> Identifier,
+    tagsDependency: Dependency,
+):
+    """
+    data Tags = Tags {
+        tagsMap :: [(String, [Identifier])],
+        tagsMakeId :: String -> Identifier,  -- the page about a tag
+        tagsDependency :: Dependency
+    }
+    """
+
+
+def getTags(name: Identifier | str) -> T.Any =
+    """
+    getTags :: MonadMetadata m => Identifier -> m [String]
+    -- from tags in its metadata, either a list or with commas between them
+    """
+    getTagsByField("tags", name)
+
+
+def getTagsByField(key: str, name: Identifier | str) -> T.Any =
+    """
+    getTagsByField :: MonadMetadata m => String -> Identifier -> m [String]
+    """
+    \fmap(
+        metadata => fromMaybe([], lookupStringList(key, metadata).__alt__(
+            lookupString(key, metadata).__fmap__(
+                text => [*map(trim, splitAll(",", text))]
+            )
+        )),
+        getMetadata(name),
+    )
+
+
+def getCategory(name: Identifier | str) -> T.List[str] =
+    """
+    getCategory :: MonadMetadata m => Identifier -> m [String]
+    -- the directory that it's in
+    """
+    [takeBaseName(takeDirectory(toFilePath(asIdentifier(name))))]
+
+
+def buildTagsWith(
+    tags_of: Identifier -> T.Any,
+    pattern: AnyPattern,
+    page: str -> Identifier | str,
+) -> T.Any =
+    """
+    buildTagsWith :: MonadMetadata m => (Identifier -> m [String]) -> Pattern -> (String -> Identifier) -> m Tags
+    -- in Compiler or Rules
+    """
+    getMatches(pattern).__bind__(names => \fmap(
+        tags => Tags(
+            _collected(names, tags),
+            page ..> asIdentifier,
+            metadataDependency(PatternDependency(asPattern(pattern), frozenset(names))),
+        ),
+        mapM(tags_of, names),
+    ))
+
+
+def _collected(names: Identifier[], tags: str[][]) -> T.List[_Tagged] = sorted(collectby(
+    .[0],
+    [(tag, name) for name, mine in zip(names, tags) for tag in dict.fromkeys(mine)],
+    .[1],
+).items())
+
+
+def buildTags(pattern: AnyPattern, page: str -> Identifier | str) -> T.Any =
+    """
+    buildTags :: MonadMetadata m => Pattern -> (String -> Identifier) -> m Tags
+    """
+    buildTagsWith(getTags, pattern, page)
+
+
+def buildCategories(pattern: AnyPattern, page: str -> Identifier | str) -> T.Any =
+    """
+    buildCategories :: MonadMetadata m => Pattern -> (String -> Identifier) -> m Tags
+    """
+    buildTagsWith(getCategory ..> pure, pattern, page)
+
+
+def tagsRules(tags: Tags, rules: (str, Pattern) -> Rules[T.Any]) -> Rules[Unit] =
+    """
+    tagsRules :: Tags -> (String -> Pattern -> Rules ()) -> Rules ()
+    -- the rules for each tag's page, given a pattern for its items
+    """
+    allOf(*(
+        rulesExtraDependencies(
+            [tags.tagsDependency],
+            create(tags.tagsMakeId(tag), rules(tag, fromList(names))),
+        )
+        for tag, names in tags.tagsMap
+    ))
+
+
+@do
+async def renderTags(
+    makeHtml: (str, str, int, int, int) -> str,
+    join: str[] -> str,
+    tags: Tags,
+) -> Compiler[str]:
+    """
+    renderTags :: (String -> String -> Int -> Int -> Int -> String) -> ([String] -> String) -> Tags -> Compiler String
+    -- from each tag's name, URL, and number of items, and the least and the
+    --  greatest of those numbers
+    """
+    routes = await asCompiler(
+        mapM(getRoute <.. tags.tagsMakeId <.. (.[0]), tags.tagsMap)
+    )
+    counts = [len(names) for _, names in tags.tagsMap]
+    return pure(join([
+        makeHtml(tag, toUrl(fromMaybe("/", path)), number, min(counts), max(counts))
+        for (tag, _), path, number in zip(tags.tagsMap, routes, counts)
+    ]))
+
+
+def renderTagCloud(minSize: float, maxSize: float, tags: Tags) -> Compiler[str] =
+    """
+    renderTagCloud :: Double -> Double -> Tags -> Compiler String
+    -- links whose sizes, in percent, are between two
+    """
+    renderTagCloudWith(_cloud_link, " ".join, minSize, maxSize, tags)
+
+
+def _cloud_link(
+    minSize: float,
+    maxSize: float,
+    tag: str,
+    url: str,
+    number: int,
+    least: int,
+    greatest: int,
+) -> str = f'<a style="font-size: {size}%" href="{escapeHtml(url)}">{escapeHtml(tag)}</a>' where:
+    size = _math.floor(
+        minSize + (number - least) / (1 + greatest - least) * (maxSize - minSize)
+    )
+
+
+def renderTagCloudWith(
+    makeLink: (float, float, str, str, int, int, int) -> str,
+    join: str[] -> str,
+    minSize: float,
+    maxSize: float,
+    tags: Tags,
+) -> Compiler[str] =
+    """
+    renderTagCloudWith :: (Double -> Double -> String -> String -> Int -> Int -> Int -> String)
+        -> ([String] -> String) -> Double -> Double -> Tags -> Compiler String
+    """
+    renderTags(makeLink$(minSize, maxSize), join, tags)
+
+
+def tagCloudField(
+    key: str,
+    minSize: float,
+    maxSize: float,
+    tags: Tags,
+) -> Context[T.Any] =
+    """
+    tagCloudField :: String -> Double -> Double -> Tags -> Context a
+    """
+    field(key, _ => renderTagCloud(minSize, maxSize, tags))
+
+
+def tagCloudFieldWith(
+    key: str,
+    makeLink: (float, float, str, str, int, int, int) -> str,
+    join: str[] -> str,
+    minSize: float,
+    maxSize: float,
+    tags: Tags,
+) -> Context[T.Any] =
+    """
+    tagCloudFieldWith :: String -> (Double -> Double -> String -> String -> Int -> Int -> Int -> String)
+        -> ([String] -> String) -> Double -> Double -> Tags -> Context a
+    """
+    field(key, _ => renderTagCloudWith(makeLink, join, minSize, maxSize, tags))
+
+
+def renderTagList(tags: Tags) -> Compiler[str] =
+    """
+    renderTagList :: Tags -> Compiler String
+    -- links with how many items each has: "haskell (4), nix (2)"
+    """
+    renderTags(
+        (tag, url, number, _least, _greatest) => (
+            f'<a href="{escapeHtml(url)}" rel="tag">{escapeHtml(tag)} ({number})</a>'
+        ),
+        ", ".join,
+        tags,
+    )
+
+
+def tagsFieldWith(
+    tags_of: Identifier -> T.Any,
+    renderLink: (str, Maybe[str]) -> Maybe[str],
+    join: str[] -> str,
+    key: str,
+    tags: Tags,
+) -> Context[T.Any] =
+    """
+    tagsFieldWith :: (Identifier -> Compiler [String]) -> (String -> Maybe FilePath -> Maybe Html)
+        -> ([Html] -> Html) -> String -> Tags -> Context a
+    """
+    field(key, item => _links_of(tags_of, renderLink, join, tags, item))
+
+
+@do
+async def _links_of(
+    tags_of: Identifier -> T.Any,
+    renderLink: (str, Maybe[str]) -> Maybe[str],
+    join: str[] -> str,
+    tags: Tags,
+    item: Item[T.Any],
+) -> Compiler[str]:
+    mine = await asCompiler(tags_of(item.itemIdentifier))
+    routes = await asCompiler(mapM(tags.tagsMakeId ..> getRoute, mine))
+    links = map(renderLink, mine, routes)
+    return pure(join([link.x for link in links if link `isinstance` Just]))
+
+
+def tagsField(key: str, tags: Tags) -> Context[T.Any] =
+    """
+    tagsField :: String -> Tags -> Context a
+    -- links to the pages of an item's tags
+    """
+    tagsFieldWith(getTags, simpleRenderLink, ", ".join, key, tags)
+
+
+def categoryField(key: str, tags: Tags) -> Context[T.Any] =
+    """
+    categoryField :: String -> Tags -> Context a
+    """
+    tagsFieldWith(getCategory ..> pure, simpleRenderLink, ", ".join, key, tags)
+
+
+def simpleRenderLink(tag: str, path: Maybe[str]) -> Maybe[str] =
+    """
+    simpleRenderLink :: String -> Maybe FilePath -> Maybe Html
+    """
+    path.__fmap__(found => (
+        '<a title="' + escapeHtml(f"All pages tagged '{tag}'.") + '" '
+        + f'href="{escapeHtml(toUrl(found))}" rel="tag">{escapeHtml(tag)}</a>'
+    ))
+
+
+def sortTagsBy(order: (_Tagged, _Tagged) -> Ordering, tags: Tags) -> Tags =
+    """
+    sortTagsBy :: ((String, [Identifier]) -> (String, [Identifier]) -> Ordering) -> Tags -> Tags
+    """
+    tags._replace(tagsMap=sortBy(order, tags.tagsMap))
+
+
+def caseInsensitiveTags(x: _Tagged, y: _Tagged) -> Ordering =
+    """
+    caseInsensitiveTags :: (String, [Identifier]) -> (String, [Identifier]) -> Ordering
+    """
+    compare(x[0].lower(), y[0].lower())
+
+
+__all__ = [
+    "Tags",
+    "getTags",
+    "getTagsByField",
+    "getCategory",
+    "buildTagsWith",
+    "buildTags",
+    "buildCategories",
+    "tagsRules",
+    "renderTags",
+    "renderTagCloud",
+    "renderTagCloudWith",
+    "tagCloudField",
+    "tagCloudFieldWith",
+    "renderTagList",
+    "tagsFieldWith",
+    "tagsField",
+    "categoryField",
+    "simpleRenderLink",
+    "sortTagsBy",
+    "caseInsensitiveTags",
+]

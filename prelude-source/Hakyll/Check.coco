@@ -1,0 +1,151 @@
+"""
+Hakyll.Check (the hakyll package): finds a site's broken links.
+"""
+
+import os as _os
+import re as _re
+import typing as T
+
+from prelude.base.classes import liftIO, pure, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, readFile
+from prelude.base.show import show
+from prelude.base.types import Left, Right, Unit
+from prelude.Control.Exception import try_
+from prelude.Control.Monad import mapM_, when
+from prelude.Control.Monad.State import get, modify, runStateT, StateT
+from prelude.Hakyll.Core.Configuration import Configuration
+from prelude.Hakyll.Core.Logger import debug, \error, flush, header, Logger
+from prelude.Hakyll.Core.Util.File import getRecursiveContents
+from prelude.Hakyll.Web.Html import getUrls, isExternal
+from prelude.Network.HTTP.Client import httpNoBody, Manager, newManager, parseRequest_
+from prelude.Network.HTTP.Client.TLS import tlsManagerSettings
+from prelude.Network.URI import unEscapeString
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess
+from prelude.System.FilePath import operator </>
+from prelude.System.FilePath import takeDirectory
+from prelude.Text.HTML.TagSoup import parseTags
+
+
+union Check:
+    """
+    data Check = All | InternalLinks
+    """
+    data All
+    data InternalLinks
+
+
+data _Checking(config: Configuration, logger: Logger, wanted: Check, manager: Manager):
+    """What every check uses."""
+
+
+#: Whether each link that has been checked works, by where it leads
+type _Checked = T.Mapping[str, bool]
+
+
+@do
+async def check(config: Configuration, logger: Logger, wanted: Check) -> IO[ExitCode]:
+    """
+    check :: Configuration -> Logger -> Check -> IO ExitCode
+    -- every link in a site's HTML files, each once, or only those inside of it
+    """
+    await flush(logger)
+    manager = await newManager(tlsManagerSettings)
+    top = config.destinationDirectory
+    files = await getRecursiveContents(_ => pure(False), top)
+    pages = [top </> file for file in sorted(files) if config.checkHtmlFile(file)]
+    _, checked = await runStateT(
+        mapM_(_check_file$(_Checking(config, logger, wanted, manager)), pages),
+        frozendict(),
+    )
+    await flush(logger)
+    return pure(ExitSuccess() if all(checked.values()) else ExitFailure(1))
+
+
+@do
+async def _check_file(checking: _Checking, path: str) -> StateT[_Checked, IO, Unit]:
+    await liftIO(header(checking.logger, f"Checking file {path}"))
+    text = await liftIO(readFile(path))
+    return mapM_(
+        url => _check_url(
+            checking, path, "http:" + url if url.startswith("//") else url
+        ),
+        getUrls(parseTags(text)),
+    )
+
+
+def _leads_to(config: Configuration, page: str, url: str) -> str:
+    """The file that a link on a page is to, or a URL as it is."""
+    if isExternal(url) or _has_protocol(url):
+        return url
+    path = _re.split("[?#]", unEscapeString(url))[0]
+    return _os.path.normpath(
+        page if not path
+        else config.destinationDirectory + path if path.startswith("/")
+        else takeDirectory(page) </> path
+    )
+
+
+def _has_protocol(url: str) -> bool = _re.match(r"[A-Za-z0-9+\-.]*:", url) is not None
+
+
+@do
+async def _check_url(
+    checking: _Checking,
+    page: str,
+    url: str,
+) -> StateT[_Checked, IO, Unit]:
+    await liftIO(debug(checking.logger, f"Checking link {url}"))
+    checked = await get
+    target = _leads_to(checking.config, page, url)
+    if target in checked:
+        return liftIO(debug(checking.logger, "Already checked, skipping"))
+    problem = await liftIO(_problem_with(checking, target, url))
+    await when(problem is not None, liftIO(\error(
+        checking.logger,
+        f"Broken link to {show(url)}" + (f" ({problem})" if problem else ""),
+    )))
+    return modify(done => frozendict({**done, target: problem is None})).generalize()
+
+
+def _problem_with(checking: _Checking, target: str, url: str) -> IO[str?]:
+    """What's wrong with a link, if anything is."""
+    if isExternal(url):
+        return (
+            _external_problem(checking.manager, url) if checking.wanted `isinstance` All
+            else pure(None)
+        )
+    if _has_protocol(url):
+        return debug(checking.logger, "Unknown protocol, skipping") `seqM` pure(None)
+    return IO(() => None if _is_page(target) else "")
+
+
+def _is_page(path: str) -> bool = _os.path.isfile(path) or _os.path.isfile(
+    path </> "index.html"
+)
+
+
+@do
+async def _external_problem(manager: Manager, url: str) -> IO[str?]:
+    result = await try_(IO(() => parseRequest_(url)).__bind__(request => httpNoBody(
+        request._replace(
+            method=b"HEAD",
+            redirectCount=10,
+            requestHeaders=[("User-Agent", b"hakyll-check"), *request.requestHeaders],
+        ),
+        manager,
+    )))
+    match result:
+        case Right(response):
+            status = response.responseStatus.statusCode
+            return pure(None if 200 <= status < 400 else f"status {status}")
+        case Left(err):
+            return pure(type(err).__name__)
+
+
+__all__ = [
+    "Check",
+    "All",
+    "InternalLinks",
+    "check",
+]

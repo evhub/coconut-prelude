@@ -1,0 +1,138 @@
+"""
+Hakyll.Core.Metadata (the hakyll package): what the YAML at the top of a file,
+or in the .metadata file beside it, says about it.
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType, fail, \fmap, noInstance, pure
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, maybe, Nothing
+from prelude.Data.Aeson import Array, Bool, Number, String, Value
+from prelude.Hakyll.Core.Dependencies import (
+    DependencyKind,
+    DependsOn,
+    PatternDependency,
+)
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier
+from prelude.Hakyll.Core.Identifier.Pattern import AnyPattern, asPattern
+
+
+#: type Metadata = Object
+type Metadata = T.Mapping[str, Value]
+
+
+case def _to_string:
+    type(value: Value) -> Maybe[str]
+    case(String(text)) = Just(text)
+    case(Bool(b)) = Just("true" if b else "false")
+    case(Number(n)) = Just(str(int(n)) if n == int(n) else str(n))
+    case(_) = Nothing()
+
+
+def lookupString(key: str, metadata: Metadata) -> Maybe[str] =
+    """
+    lookupString :: String -> Metadata -> Maybe String
+    -- a field that's a string, a number, or a boolean
+    """
+    _to_string(metadata[key]) if key in metadata else Nothing()
+
+
+def lookupStringList(key: str, metadata: Metadata) -> Maybe[T.List[str]]:
+    """
+    lookupStringList :: String -> Metadata -> Maybe [String]
+    -- a field that's a list of those
+    """
+    values = metadata.get(key)
+    if not (values `isinstance` Array):
+        return Nothing()
+    texts = [_to_string(value) for value in values.elems]
+    return Just([text.x for text in texts if text `isinstance` Just]) if all(
+        text `isinstance` Just for text in texts
+    ) else Nothing()
+
+
+case def _metadata_at:
+    """A method of MonadMetadata, for the monad of an example."""
+    type(name: str, args: T.Any, example: T.Any) -> T.Any
+    case(name, args, example if example `defines` name) = method(example, name)(*args)
+    case(name, args, example if example `defines` "__lift__") = method(example, "__lift__")(
+        _method(name, *args)
+    )
+    case(_, _, example) = noInstance("MonadMetadata", example)
+
+
+def _method(name: str, *args: T.Any) -> T.Any = ByType(
+    name.strip("_"), _metadata_at$(name, args)
+)
+
+
+def getMetadata(identifier: Identifier | str) -> T.Any =
+    """
+    getMetadata :: MonadMetadata m => Identifier -> m Metadata
+    -- in a Compiler or in Rules, or a monad with a static __getMetadata__ method
+    """
+    _method("__getMetadata__", asIdentifier(identifier))
+
+
+def getMatches(pattern: AnyPattern) -> T.Any =
+    """
+    getMatches :: MonadMetadata m => Pattern -> m [Identifier]
+    -- (with __getMatches__)
+    """
+    _method("__getMatches__", asPattern(pattern))
+
+
+def getAllMetadata(pattern: AnyPattern) -> T.Any =
+    """
+    getAllMetadata :: MonadMetadata m => Pattern -> m [(Identifier, Metadata)]
+    -- (with __getAllMetadata__)
+    """
+    _method("__getAllMetadata__", asPattern(pattern))
+
+
+def getMetadataField(identifier: Identifier | str, key: str) -> T.Any =
+    """
+    getMetadataField :: MonadMetadata m => Identifier -> String -> m (Maybe String)
+    """
+    \fmap(lookupString$(key), getMetadata(identifier))
+
+
+def getMetadataField_(identifier: Identifier | str, key: str) -> T.Any =
+    """
+    getMetadataField' :: (MonadFail m, MonadMetadata m) => Identifier -> String -> m String
+    -- which fails if there isn't one
+    """
+    getMetadataField(identifier, key).__bind__(maybe$(
+        fail(
+            f"Hakyll.Core.Metadata.getMetadataField': Item {show(asIdentifier(identifier))} "
+            + f"has no metadata field {show(key)}"
+        ),
+        pure,
+    ))
+
+
+def makePatternDependency(kind: DependencyKind, pattern: AnyPattern) -> T.Any =
+    """
+    makePatternDependency :: MonadMetadata m => DependencyKind -> Pattern -> m Dependency
+    """
+    \fmap(
+        found => DependsOn(
+            kind, PatternDependency(asPattern(pattern), frozenset(found))
+        ),
+        getMatches(pattern),
+    )
+
+
+__all__ = [
+    "Metadata",
+    "lookupString",
+    "lookupStringList",
+    "getMetadata",
+    "getMatches",
+    "getAllMetadata",
+    "getMetadataField",
+    "getMetadataField_",
+    "makePatternDependency",
+]

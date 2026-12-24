@@ -3,7 +3,7 @@
 import typing as T
 
 from prelude.base.types import Just, nothing, Left, Right, ErrorCall
-from prelude.base.classes import pure, asTypeOf
+from prelude.base.classes import ByType, pure, asTypeOf
 from prelude.base.foldable import mapM, mapM_, sequence
 from prelude.base.io import IO, unIO, ioError, userError
 from prelude.base.show import show
@@ -206,3 +206,9 @@ def test_Arrow() -> None:
     assert second(len)((1, "ab")) == (1, 2)
     assert left((.+1))(Left(1)) == Left(2)
     assert right((.+1))(Left(1)) == Left(1)
+
+
+def test_many_actions_of_a_monad_that_is_not_known_yet() -> None:
+    later = x => ByType("later", example => pure(x) `asTypeOf` example)
+    numbers = mapM(later, range(5000)).__bind__(xs => pure(sum(xs)))
+    assert unIO(numbers `asTypeOf` IO(() => 0)) == sum(range(5000))

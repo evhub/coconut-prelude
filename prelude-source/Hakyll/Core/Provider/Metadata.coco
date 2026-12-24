@@ -1,0 +1,151 @@
+"""
+Hakyll.Core.Provider.Metadata (the hakyll package): files that start with YAML,
+between lines of ---.
+"""
+
+import re as _re
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, readFile
+from prelude.base.types import Either, either, Just, Left, Maybe, Nothing, Right
+from prelude.Control.Exception import throwIO
+from prelude.Data.Aeson import Null, Object, Value
+from prelude.Data.Yaml import decodeEither_
+from prelude.Data.Yaml.Internal import AesonException, ParseException
+from prelude.Hakyll.Core.Identifier import Identifier
+from prelude.Hakyll.Core.Metadata import Metadata
+from prelude.Hakyll.Core.Provider.Internal import _lookup, Provider, resourceFilePath
+
+
+class MetadataException(Exception):
+    """
+    data MetadataException = MetadataException FilePath ParseException
+    """
+
+    def __init__(self, path: str, err: ParseException) -> None:
+        super().__init__(path, err)
+
+    def __str__(self) -> str = f"{path}: {err}{_hint(str(err))}" where:
+        path, err = self.args
+
+
+def _hint(problem: str) -> str:
+    if "mapping values are not allowed in this context" in problem:
+        return (
+            "\nHint: if the metadata value contains characters such\n"
+            + "as ':' or '-', try enclosing it in quotes."
+        )
+    if "expected an object" in problem.lower():
+        return "\nHint: in metadata, keys and values are separated by a colon *and* a space."
+    return ""
+
+
+@do
+async def loadMetadata(provider: Provider, name: Identifier) -> IO[(Metadata; Maybe[str])]:
+    """
+    loadMetadata :: Provider -> Identifier -> IO (Metadata, Maybe String)
+    -- from a file and the .metadata file beside it, and what's in the file
+    --  after its own, if it has any
+    """
+    path = resourceFilePath(provider, name)
+    has_header = await probablyHasMetadataHeader(path)
+    metadata, body = await (
+        loadMetadataHeader(path).__fmap__(def ((metadata, body)) => (metadata, Just(body)))
+        if has_header else pure((frozendict(), Nothing()))
+    )
+    info = _lookup(provider.providerFiles, name)
+    beside = await (
+        loadMetadataFile(resourceFilePath(provider, info.resourceInfoMetadata.x))
+        if info is not None and info.resourceInfoMetadata `isinstance` Just
+        else pure(frozendict())
+    )
+    return pure((frozendict({**beside, **metadata}), body))
+
+
+def _checked[A](path: str, result: Either[ParseException, A]) -> IO[A] = either(
+    err => throwIO(MetadataException(path, err)), pure, result
+)
+
+
+def loadMetadataHeader(path: str) -> IO[(Metadata; str)] =
+    """
+    loadMetadataHeader :: FilePath -> IO (Metadata, String)
+    """
+    readFile(path).__bind__(text => _checked(path, parsePage(text)))
+
+
+def loadMetadataFile(path: str) -> IO[Metadata] =
+    """
+    loadMetadataFile :: FilePath -> IO Metadata
+    """
+    readFile(path).__bind__(text => _checked(path, parseMetadata(text)))
+
+
+def probablyHasMetadataHeader(path: str) -> IO[bool] =
+    """
+    probablyHasMetadataHeader :: FilePath -> IO Bool
+    -- whether its first line is ---, without reading the rest of it
+    """
+    IO(() => _starts_with_dashes(path))
+
+
+def _starts_with_dashes(path: str) -> bool:
+    with open(path, "rb") as file:
+        return _re.match(rb"-{3,}(?=[\r\n]|\Z)", file.read(1024)) is not None
+
+
+def splitMetadata(text: str) -> (Maybe[str]; str):
+    """
+    splitMetadata :: String -> (Maybe String, String)
+    """
+    dashes = _re.match(r"(-{3,})(?=[\r\n]|\Z)", text)
+    if not dashes:
+        return Nothing(), text
+    size = dashes.end()
+    # (it ends at a line that starts with as many -s or .s)
+    end = _re.compile(rf"[\r\n][-.]{{{size}}}(?![-.])").search(text, size)
+    if not end:
+        return Nothing(), text
+    return (
+        Just("\n" + text[size : end.start()]),
+        text[end.end() :].lstrip("\t ").lstrip("\r\n"),
+    )
+
+
+def parseMetadata(text: str) -> Either[ParseException, Metadata] =
+    """
+    parseMetadata :: String -> Either ParseException Metadata
+    """
+    decodeEither_(Value, text).__bind__(_as_metadata)
+
+
+case def _as_metadata:
+    type(value: Value) -> Either[ParseException, Metadata]
+    case(Object(fields)) = Right(frozendict(fields))
+    case(Null()) = Right(frozendict())
+    case(value) = Left(AesonException(
+        f"Error in $: expected an object, but encountered {type(value).__name__}"
+    ))
+
+
+def parsePage(text: str) -> Either[ParseException, (Metadata; str)]:
+    """
+    parsePage :: String -> Either ParseException (Metadata, String)
+    """
+    metadata, body = splitMetadata(text)
+    if not (metadata `isinstance` Just):
+        return Right((frozendict(), body))
+    return parseMetadata(metadata.x).__fmap__(fields => (fields, body))
+
+
+__all__ = [
+    "MetadataException",
+    "loadMetadata",
+    "loadMetadataHeader",
+    "loadMetadataFile",
+    "probablyHasMetadataHeader",
+    "splitMetadata",
+    "parseMetadata",
+    "parsePage",
+]

@@ -1,0 +1,236 @@
+"""
+Hakyll.Web.Template.Internal.Element (the hakyll package): what templates
+consist of, and parsing them.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right
+from prelude.Hakyll.Core.Util.Parser import metadataKey
+from prelude.Text.Parsec import (
+    anyChar,
+    choice,
+    eof,
+    many,
+    many1,
+    optionMaybe,
+    parse,
+    Parsec,
+    sepBy,
+    try_,
+)
+from prelude.Text.Parsec.Char import char, noneOf, spaces, string
+
+#: type TemplateKey = String
+type TemplateKey = str
+
+
+union TemplateExpr:
+    """
+    data TemplateExpr = Ident TemplateKey | Call TemplateKey [TemplateExpr] | StringLiteral String
+    """
+    data Ident(key: TemplateKey)
+    data Call(key: TemplateKey, args: TemplateExpr[])
+    data StringLiteral(text: str)
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(Ident(key)) = key
+            case(Call(key, args)) = f"{key}({', '.join(map(show, args))})"
+            case(StringLiteral(text)) = show(text)
+
+
+union TemplateElement:
+    """
+    data TemplateElement
+        = Chunk String
+        | Expr TemplateExpr
+        | Escaped
+        | If TemplateExpr [TemplateElement] (Maybe [TemplateElement])
+        | For TemplateExpr [TemplateElement] (Maybe [TemplateElement])
+        | Partial TemplateExpr
+        | TrimL
+        | TrimR
+    """
+    data Chunk(text: str)
+    data Expr(expr: TemplateExpr)
+    data Escaped
+    data If(
+        condition: TemplateExpr,
+        then: TemplateElement[],
+        otherwise: Maybe[TemplateElement[]],
+    )
+    data For(
+        items: TemplateExpr,
+        body: TemplateElement[],
+        separator: Maybe[TemplateElement[]],
+    )
+    data Partial(path: TemplateExpr)
+    data TrimL
+    data TrimR
+
+
+type _Elements = T.List[TemplateElement]
+
+
+def parseTemplateElemsFile(path: str, text: str) -> Either[str, _Elements]:
+    """
+    parseTemplateElemsFile :: FilePath -> String -> Either String [TemplateElement]
+    """
+    match parse(_whole(), path, text):
+        case Right(elements):
+            return Right(elements)
+        case Left(err):
+            return Left(f"Cannot parse template {err}")
+
+
+@do
+async def _whole() -> Parsec[_Elements]:
+    elements = await templateElems
+    await eof
+    return pure(elements)
+
+
+def _left(trims: bool) -> _Elements = [TrimL()] if trims else []
+
+
+def _right(trims: bool) -> _Elements = [TrimR()] if trims else []
+
+
+_trim_open: Parsec[bool] = T.cast(
+    T.Any, char("$")
+).__bind__(_ => optionMaybe(try_(char("-")))).__fmap__((. `isinstance` Just))
+
+_trim_close: Parsec[bool] = T.cast(
+    T.Any, optionMaybe(char("-"))
+).__bind__(found => char("$").__fmap__(_ => found `isinstance` Just))
+
+
+@do
+async def _between(start: str, end: str, inner: () -> Parsec[T.Any]) -> Parsec[(bool; T.Any; bool)]:
+    """Something in $s, and whether the spaces before and after those are to be trimmed."""
+    before = await _trim_open
+    await string(start)
+    x = await inner()
+    await string(end)
+    after = await _trim_close
+    return pure((before, x, after))
+
+
+_nothing: () -> Parsec[T.Any] = () => T.cast(T.Any, pure(()))
+
+
+@do
+async def _expr_element() -> Parsec[_Elements]:
+    before, found, after = await _between("", "", () => _expr)
+    return pure([*_left(before), Expr(found), *_right(after)])
+
+
+@do
+async def _partial_element() -> Parsec[_Elements]:
+    before, found, after = await _between("partial(", ")", () => _expr)
+    return pure([*_left(before), Partial(found), *_right(after)])
+
+
+@do
+async def _clause(name: str) -> Parsec[(bool; _Elements; bool)]:
+    before, _, after = await _between(name, "", _nothing)
+    elements = await templateElems
+    return pure((before, elements, after))
+
+
+@do
+async def _block(
+    start: str,
+    middle: str,
+    end: str,
+    make: (TemplateExpr, TemplateElement[], Maybe[TemplateElement[]]) -> TemplateElement,
+) -> Parsec[_Elements]:
+    """An if or a for, which might have an else or a sep."""
+    before, head, after = await _between(start + "(", ")", () => _expr)
+    first = await templateElems
+    other = await optionMaybe(try_(_clause(middle)))
+    before_end, _, after_end = await _between(end, "", _nothing)
+    body, rest = _branches(first, other, before_end)
+    return pure(
+        [*_left(before), make(head, [*_right(after), *body], rest), *_right(after_end)]
+    )
+
+
+case def _branches:
+    """What's in both parts of a block, and at their ends."""
+    type(
+        first: _Elements, other: Maybe[(bool; _Elements; bool)], trims: bool
+    ) -> (_Elements; Maybe[TemplateElement[]])
+    case(first, Nothing(), trims) = ([*first, *_left(trims)], Nothing())
+    case(first, Just((before, second, after)), trims) = (
+        [*first, *_left(before)], Just([*_right(after), *second, *_left(trims)])
+    )
+
+
+@do
+async def _call() -> Parsec[TemplateExpr]:
+    key = await metadataKey
+    await char("(")
+    await spaces
+    args = await sepBy(_expr, _comma)
+    await spaces
+    await char(")")
+    return pure(Call(key, args))
+
+
+@do
+async def _comma_() -> Parsec[T.Any]:
+    await spaces
+    await char(",")
+    return spaces
+
+
+_comma: Parsec[T.Any] = try_(_comma_())
+
+
+@do
+async def _string_literal() -> Parsec[TemplateExpr]:
+    await char('"')
+    text = await many(noneOf('"').__bind__(c => anyChar if c == "\\" else pure(c)))
+    await char('"')
+    return pure(StringLiteral("".join(text)))
+
+
+_expr: Parsec[TemplateExpr] = choice([
+    _string_literal(), try_(_call()), try_(metadataKey.__fmap__(Ident))
+])
+
+#: templateElems :: Parser [TemplateElement]
+templateElems: Parsec[_Elements] = many(choice([
+    many1(noneOf("$")).__fmap__(text => [Chunk("".join(text))]),
+    try_(string("$$")).__fmap__(_ => [Escaped()]),
+    try_(_block("if", "else", "endif", If)),
+    try_(_block("for", "sep", "endfor", For)),
+    try_(_partial_element()),
+    try_(_expr_element()),
+])).__fmap__(flatten ..> list)
+
+
+__all__ = [
+    "TemplateKey",
+    "TemplateExpr",
+    "Ident",
+    "Call",
+    "StringLiteral",
+    "TemplateElement",
+    "Chunk",
+    "Expr",
+    "Escaped",
+    "If",
+    "For",
+    "Partial",
+    "TrimL",
+    "TrimR",
+    "parseTemplateElemsFile",
+    "templateElems",
+]

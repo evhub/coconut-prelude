@@ -1,0 +1,119 @@
+"""
+Hakyll.Core.Logger (the hakyll package): what a build says that it's doing.
+Import it qualified:
+
+    import prelude.Hakyll.Core.Logger as Logger
+"""
+
+import sys as _sys
+import threading as _threading
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad import when
+from prelude.Data.IORef import atomicModifyIORef, newIORef, readIORef
+
+
+@deriving(Ord)
+union Verbosity:
+    """
+    data Verbosity = Error | Message | Debug
+    """
+    data Error
+    data Message
+    data Debug
+
+
+data Logger(flushing: IO[Unit], string: (Verbosity, str) -> IO[Unit]):
+    """
+    data Logger = Logger {flush :: IO (), string :: Verbosity -> String -> IO ()}
+    """
+
+    def __repr__(self) -> str = "<Logger>"
+
+
+def new(verbosity: Verbosity) -> IO[Logger] =
+    """
+    new :: Verbosity -> IO Logger
+    -- one that prints, a whole message at a time, whatever threads they're from
+    """
+    IO(() => _printing(verbosity, _threading.Lock()))
+
+
+def _printing(verbosity: Verbosity, lock: T.Any) -> Logger:
+    def write(text: str) -> Unit:
+        with lock:
+            _sys.stdout.write(text + "\n")
+        return ()
+
+    return Logger(
+        IO(() => _sys.stdout.flush() ?? ()),
+        (level, text) => when(level <= verbosity, IO(() => write(text))),
+    )
+
+
+def flush(logger: Logger) -> IO[Unit] =
+    """
+    flush :: Logger -> IO ()
+    """
+    logger.flushing
+
+
+def \error(logger: Logger, text: str) -> IO[Unit] =
+    """
+    error :: Logger -> String -> IO ()
+    """
+    logger.string(Error(), "  [ERROR] " + _indented(text))
+
+
+def header(logger: Logger, text: str) -> IO[Unit] =
+    """
+    header :: Logger -> String -> IO ()
+    """
+    logger.string(Message(), text)
+
+
+def message(logger: Logger, text: str) -> IO[Unit] =
+    """
+    message :: Logger -> String -> IO ()
+    """
+    logger.string(Message(), "  " + _indented(text))
+
+
+def debug(logger: Logger, text: str) -> IO[Unit] =
+    """
+    debug :: Logger -> String -> IO ()
+    """
+    logger.string(Debug(), "  [DEBUG] " + _indented(text))
+
+
+def _indented(text: str) -> str = "\n    ".join(text.splitlines())
+
+
+#: newInMem :: IO (Logger, IO [(Verbosity, String)])
+#: -- one that keeps what it's told, and an action that gives that
+newInMem: IO[(Logger; IO[T.List[(Verbosity; str)]])] = T.cast(T.Any, newIORef(())).__fmap__(ref => (
+    Logger(
+        IO(() => ()),
+        (level, text) => atomicModifyIORef(ref, messages => ((*messages, (level, text)), ())),
+    ),
+    readIORef(ref).__fmap__(list),
+))
+
+
+__all__ = [
+    "Verbosity",
+    "Error",
+    "Message",
+    "Debug",
+    "Logger",
+    "new",
+    "flush",
+    "error",
+    "header",
+    "message",
+    "debug",
+    "newInMem",
+]

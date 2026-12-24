@@ -1,0 +1,214 @@
+"""
+Hakyll.Web.Html (the hakyll package): changing HTML that's text.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Hakyll.Core.Util.String import removeWinPathSeparator
+from prelude.Network.URI import escapeURIString, isUnreserved
+from prelude.System.FilePath import joinPath, splitPath, takeDirectory
+from prelude.Text.HTML.TagSoup import (
+    ParseOptions,
+    parseTagsOptions,
+    RenderOptions,
+    renderTagsOptions,
+    Tag,
+    TagClose,
+    TagOpen,
+    TagText,
+)
+
+_MINIMIZED = frozenset(
+    ["area", "br", "col", "embed", "hr", "img", "input", "meta", "link", "param"]
+)
+
+# (entities stay as they are, so that only what's meant to change does)
+_PARSING = ParseOptions(
+    optEntityData=(name, ended) => [TagText("&" + name + (";" if ended else ""))],
+    optEntityAttrib=(name, ended) => ("&" + name + (";" if ended else ""), []),
+)
+
+_RENDERING = RenderOptions(
+    optEscape=ident,
+    optMinimize=name => name.lower() in _MINIMIZED,
+    optRawTag=name => name.lower() in ("script", "style"),
+)
+
+
+def withTags(func: Tag[str] -> Tag[str], html: str) -> str =
+    """
+    withTags :: (Tag String -> Tag String) -> String -> String
+    -- HTML with each of its tags changed
+    """
+    withTagList(tags => [func(tag) for tag in tags], html)
+
+
+def withTagList(func: T.List[Tag[str]] -> Tag[str][], html: str) -> str =
+    """
+    withTagList :: ([Tag String] -> [Tag String]) -> String -> String
+    """
+    renderTagsOptions(_RENDERING, func(parseTagsOptions(_PARSING, html)))
+
+
+def withTagListM(func: T.List[Tag[str]] -> T.Any, html: str) -> T.Any =
+    """
+    withTagListM :: Monad m => ([Tag String] -> m [Tag String]) -> String -> m String
+    """
+    \fmap(renderTagsOptions$(_RENDERING), func(parseTagsOptions(_PARSING, html)))
+
+
+def demoteHeaders(html: str) -> str =
+    """
+    demoteHeaders :: String -> String
+    -- with an h2 for each h1, and so on
+    """
+    demoteHeadersBy(1, html)
+
+
+def demoteHeadersBy(amount: int, html: str) -> str =
+    """
+    demoteHeadersBy :: Int -> String -> String
+    """
+    withTags(_demoted$(amount), html) if amount >= 1 else html
+
+
+case def _demoted:
+    type(amount: int, tag: Tag[str]) -> Tag[str]
+    case(amount, TagOpen(name, attributes)) = TagOpen(
+        _demoted_name(amount, name), attributes
+    )
+    case(amount, TagClose(name)) = TagClose(_demoted_name(amount, name))
+    case(_, tag) = tag
+
+
+def _demoted_name(amount: int, name: str) -> str =
+    f"h{min(6, int(name[1]) + amount)}" if _re.fullmatch("h[0-9]", name) else name
+
+
+# The images of a srcset attribute: a URL, and what size it's for
+
+_CANDIDATE = _re.compile(
+    r"\s*([^\s,]+)(?:\s+(\d+w|-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?x))?\s*"
+)
+
+
+def _srcset(value: str) -> T.List[(str; str?)]?:
+    """The images of a srcset, or None if it isn't one."""
+    found = [_CANDIDATE.fullmatch(part) for part in value.split(",")]
+    return [(image[1], image[2]) for image in found if image] if all(found) else None
+
+
+def _with_srcset(func: str -> str, value: str) -> str:
+    images = _srcset(value)
+    return value if images is None else ", ".join(
+        " ".join([func(url), size] if size else [func(url)]) for url, size in images
+    )
+
+
+def _is_url_attribute(name: str) -> bool = name in ("src", "href", "data", "poster")
+
+
+case def _urls_of:
+    type(attribute: (str; str)) -> str[]
+    case(("srcset", value)) = [url for url, _ in _srcset(value) ?? []]
+    case((name, value)) = [value] if _is_url_attribute(name) else []
+
+
+def getUrls(tags: Tag[str]$[]) -> T.List[str] =
+    """
+    getUrls :: [Tag String] -> [String]
+    -- every link and source
+    """
+    [
+        url
+        for tag in tags if tag `isinstance` TagOpen
+        for attribute in tag.attributes
+        for url in _urls_of(attribute)
+    ]
+
+
+case def _with_attribute:
+    type(func: str -> str, attribute: (str; str)) -> (str; str)
+    case(func, ("srcset", value)) = ("srcset", _with_srcset(func, value))
+    case(func, (name, value)) = (name, func(value) if _is_url_attribute(name) else value)
+
+
+def withUrls(func: str -> str, html: str) -> str =
+    """
+    withUrls :: (String -> String) -> String -> String
+    -- HTML with each of its links and sources changed
+    """
+    withTags(
+        tag => TagOpen(tag.name, [*map(_with_attribute$(func), tag.attributes)])
+        if tag `isinstance` TagOpen else tag,
+        html,
+    )
+
+
+def _without_slash(path: str) -> str = path[1:] if path.startswith("/") else path
+
+
+def toUrl(path: str) -> str =
+    """
+    toUrl :: FilePath -> String
+    -- the URL of a file of the site: toUrl("foo/a b.html") == "/foo/a%20b.html"
+    """
+    "/" + escapeURIString(
+        c => c == "/" or isUnreserved(c), _without_slash(removeWinPathSeparator(path))
+    )
+
+
+def toSiteRoot(url: str) -> str =
+    """
+    toSiteRoot :: String -> String
+    -- the way from a page to the top of the site: toSiteRoot("foo/bar.html") == ".."
+    """
+    removeWinPathSeparator(joinPath([
+        ".." for part in splitPath(takeDirectory(url)) if part not in (".", "/", "./")
+    ])) or "."
+
+
+def isExternal(url: str) -> bool =
+    """
+    isExternal :: String -> Bool
+    -- whether it's to another site
+    """
+    url.startswith(("http://", "https://", "//"))
+
+
+def stripTags(html: str) -> str =
+    """
+    stripTags :: String -> String
+    -- without the tags
+    """
+    _re.sub(r"<[^>]*(?:>|\Z)", "", html)
+
+
+_ESCAPES = str.maketrans(
+    {"<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;"}
+)
+
+
+def escapeHtml(text: str) -> str =
+    """
+    escapeHtml :: String -> String
+    """
+    text.translate(_ESCAPES)
+
+
+__all__ = [
+    "withTags",
+    "withTagList",
+    "withTagListM",
+    "demoteHeaders",
+    "demoteHeadersBy",
+    "getUrls",
+    "withUrls",
+    "toUrl",
+    "toSiteRoot",
+    "isExternal",
+    "stripTags",
+    "escapeHtml",
+]

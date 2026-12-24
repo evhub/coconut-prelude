@@ -1,0 +1,66 @@
+"""
+Hakyll.Core.Identifier (the hakyll package): the names of a site's items,
+which are paths of files that don't have to exist, so that an item can be made
+from others.
+
+Anything here that takes an Identifier also takes a str, for its path.
+"""
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.System.FilePath import normalise
+
+
+@deriving(Ord)
+data Identifier(identifierVersion: Maybe[str], identifierPath: str):
+    """
+    data Identifier
+    -- a path, and the name of a version, for an item that's made in more
+    --  than one way from the same file
+    """
+
+    def __show__(self) -> str = self.identifierPath + (
+        f" ({self.identifierVersion.x})"
+        if self.identifierVersion `isinstance` Just
+        else ""
+    )
+
+
+def fromFilePath(path: str) -> Identifier =
+    """
+    fromFilePath :: FilePath -> Identifier
+    """
+    Identifier(Nothing(), normalise(path))
+
+
+case def asIdentifier:
+    """
+    The Identifier with a path, or an Identifier as it is, which is what
+    Haskell's IsString instance is for.
+    """
+    type(name: Identifier | str) -> Identifier
+    case(path `isinstance` str) = fromFilePath(path)
+    case(identifier) = identifier
+
+
+def toFilePath(identifier: Identifier | str) -> str =
+    """
+    toFilePath :: Identifier -> FilePath
+    """
+    asIdentifier(identifier).identifierPath
+
+
+def setVersion(version: Maybe[str], identifier: Identifier | str) -> Identifier =
+    """
+    setVersion :: Maybe String -> Identifier -> Identifier
+    """
+    Identifier(version, toFilePath(identifier))
+
+
+__all__ = [
+    "Identifier",
+    "fromFilePath",
+    "asIdentifier",
+    "toFilePath",
+    "setVersion",
+]

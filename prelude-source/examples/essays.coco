@@ -1,0 +1,154 @@
+"""
+A site of essays, made with Hakyll from a folder that has only Markdown in it:
+a page for each essay and each tag, a front page, a feed, and a stylesheet.
+The templates are ordinary ones of Hakyll's, but they're in the program, as is
+the stylesheet, which is made with Clay.
+
+    python -m prelude.examples.essays FOLDER build
+    python -m prelude.examples.essays FOLDER watch
+
+An essay is a file such as FOLDER/2024-05-01-on-tea.md, that starts with
+
+    ---
+    title: On tea
+    tags: drinks, habits
+    ---
+
+The site is made in FOLDER/_site, where only what has changed is made again. If
+an essay has a line with just "<!--more-->", the feed has what's before it.
+"""
+
+import os.path
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <>, operator >>>=
+from prelude.base.do_notation import \do
+from prelude.base.io import unsafePerformIO
+from prelude.Hakyll import *  # NOQA (everything that a site needs)
+from prelude.System.Environment import getArgs, withArgs
+from prelude.System.IO import hPutStrLn, stderr
+import prelude.Clay as C
+
+# What pages look like:
+
+PAGE = readTemplate("""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$title$</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="application/atom+xml" href="/feed.xml">
+</head>
+<body>
+<nav><a href="/index.html">Essays</a></nav>
+<h1>$title$</h1>
+$body$
+</body>
+</html>
+""")
+
+ESSAY = readTemplate("""<p class="about">$date$$if(tags)$, about $topics$$endif$</p>
+$body$
+""")
+
+LIST = readTemplate("""<ul>
+$for(essays)$<li><a href="$url$">$title$</a> <span class="about">$date$</span></li>
+$endfor$</ul>
+$if(topics)$<p>Topics: $topics$</p>
+$endif$""")
+
+
+STYLE: C.Css = (
+    C.body(
+        C.sym2(C.margin, C.em(2), C.auto),
+        C.maxWidth(C.em(38)),
+        C.fontFamily(["Georgia"], [C.serif]),
+        C.lineHeight(C.unitless(1.5)),
+    )
+    <> (C.star & ".about")(C.color("#666"), C.fontSize(C.em(0.9)))
+)
+
+
+# What they're made from:
+
+ESSAYS = fromGlob("*.md")
+
+FEED = FeedConfiguration(
+    feedTitle="Essays",
+    feedDescription="New essays",
+    feedAuthorName="The author",
+    feedAuthorEmail="",
+    feedRoot="https://example.org",
+)
+
+essay: Context[str] = dateField("date", "%B %-e, %Y") <> defaultContext
+
+
+def page(context: Context[str], item: Item[str]) -> Compiler[Item[str]] = (
+    applyTemplate(PAGE, context, item) >>>= relativizeUrls
+)
+
+
+@do
+async def listed(
+    title: str,
+    pattern: Pattern,
+    more: Context[str],
+) -> Compiler[Item[str]]:
+    """A page with a list of essays, the newest first."""
+    essays = await (loadAllSnapshots(pattern, "essay", str) >>>= recentFirst)
+    context = (
+        constField("title", title) <> more <> listField("essays", essay, pure(essays))
+    )
+    item = await (makeItem("") >>>= applyTemplate$(LIST, context))
+    return page(context <> defaultContext, item)
+
+
+@do
+async def feed() -> Compiler[Item[str]]:
+    essays = await (loadAllSnapshots(ESSAYS, "essay", str) >>>= recentFirst)
+    # (all of an essay, if it has no part that ends with <!--more-->)
+    description = teaserField("description", "essay") <> bodyField("description")
+    return renderAtom(FEED, description <> essay, essays[:10])
+
+
+@do
+async def site() -> Rules[Unit]:
+    tags = await buildTags(ESSAYS, tag => f"topics/{toUrlName(tag)}.html")
+    tagged = tagsField("topics", tags) <> essay
+    await match_(ESSAYS, route(setExtension("html")), compile_(
+        markdownCompiler
+        >>>= saveSnapshot$("essay")
+        >>>= applyTemplate$(ESSAY, tagged)
+        >>>= page$(tagged)
+    ))
+    await tagsRules(tags, (tag, pattern) => allOf(
+        route(idRoute), compile_(listed(f"Essays about {tag}", pattern, mempty))
+    ))
+    await create("index.html", route(idRoute), compile_(
+        listed("Essays", ESSAYS, field("topics", _ => renderTagList(tags)))
+    ))
+    await create("feed.xml", route(idRoute), compile_(feed()))
+    return create("style.css", route(idRoute), compile_(makeItem(C.render(STYLE))))
+
+
+def toUrlName(tag: str) -> str = "-".join(tag.lower().split())
+
+
+def configuration(folder: str) -> Configuration = defaultConfiguration._replace(
+    providerDirectory=folder,
+    destinationDirectory=os.path.join(folder, "_site"),
+    storeDirectory=os.path.join(folder, "_cache"),
+    tmpDirectory=os.path.join(folder, "_cache", "tmp"),
+)
+
+
+main: IO[T.Any] = getArgs >>>= def (args) => (
+    withArgs(args[1:], hakyllWith(configuration(args[0]), site()))
+    if args and os.path.isdir(args[0])
+    else hPutStrLn(stderr, "usage: essays FOLDER (build|watch|check|clean|...)")
+)
+
+if __name__ == "__main__":
+    unsafePerformIO(main)

@@ -1,0 +1,38 @@
+"""
+Hakyll.Web.Meta.OpenGraph (the hakyll package): what a page is, for other sites
+that show links to it.
+
+    openGraphField("opengraph", postContext)
+
+It uses the context's $title$, $url$, and $root$, and, if they're there,
+$og-description$ and $og-image$. None of those is escaped.
+"""
+
+from prelude.Hakyll.Web.Template import applyTemplate, readTemplate
+from prelude.Hakyll.Web.Template.Context import Context, functionField
+
+_TEMPLATE = readTemplate(
+    '<meta property="og:type" content="article" />'
+    + '<meta property="og:url" content="$root$$url$" />'
+    + '<meta property="og:title" content="$title$" />'
+    + "$if(og-description)$"
+    + '<meta property="og:description" content="$og-description$" />'
+    + "$endif$"
+    + "$if(og-image)$"
+    + '<meta property="og:image" content="$og-image$" />'
+    + "$endif$"
+)
+
+
+def openGraphField(key: str, context: Context[str]) -> Context[str] =
+    """
+    openGraphField :: String -> Context String -> Context String
+    """
+    functionField(
+        key, (_, item) => applyTemplate(_TEMPLATE, context, item).__fmap__(.itemBody)
+    )
+
+
+__all__ = [
+    "openGraphField",
+]

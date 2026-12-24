@@ -1,0 +1,37 @@
+"""
+Hakyll.Core.Util.Parser (the hakyll package): the names in templates.
+"""
+
+from prelude.base.classes import alt, empty, pure
+from prelude.base.do_notation import \do
+from prelude.Text.Parsec import anyChar, lookAhead, many, Parsec, try_
+from prelude.Text.Parsec.Char import alphaNum, char, letter, oneOf
+
+#: reservedKeys :: [String]
+reservedKeys = frozenset(["if", "else", "endif", "for", "sep", "endfor", "partial"])
+
+
+@do
+async def _inner_hyphen() -> Parsec[str]:
+    """A - that isn't there to trim the spaces before the $ that's after it."""
+    await char("-")
+    after = await lookAhead(anyChar)
+    return empty if after == "$" else pure("-")
+
+
+@do
+async def _metadata_key() -> Parsec[str]:
+    first = await letter
+    rest = await many(alphaNum `alt` oneOf("_.") `alt` try_(_inner_hyphen()))
+    name = first + "".join(rest)
+    return empty if name in reservedKeys else pure(name)
+
+
+#: metadataKey :: Parser String
+metadataKey: Parsec[str] = _metadata_key()
+
+
+__all__ = [
+    "reservedKeys",
+    "metadataKey",
+]

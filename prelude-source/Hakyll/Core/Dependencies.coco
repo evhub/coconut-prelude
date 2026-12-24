@@ -1,0 +1,191 @@
+"""
+Hakyll.Core.Dependencies (the hakyll package): what items were made from, and
+so which of them are out of date.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Data.Set import \Set
+from prelude.Hakyll.Core.Identifier import Identifier
+from prelude.Hakyll.Core.Identifier.Pattern import filterMatches, Pattern
+
+
+union DependencySelector:
+    """
+    data DependencySelector = PatternDependency Pattern (Set Identifier) | IdentifierDependency Identifier
+    -- a pattern, with what matched it
+    """
+    data PatternDependency(pattern: Pattern, matching: \Set[Identifier])
+    data IdentifierDependency(identifier: Identifier)
+
+
+union DependencyKind:
+    """
+    data DependencyKind = KindContent | KindMetadata
+    """
+    data KindContent
+    data KindMetadata
+
+
+union Dependency:
+    """
+    data Dependency = Dependency DependencyKind DependencySelector | AlwaysOutOfDate
+    -- DependsOn is Haskell's constructor with the name of the type
+    """
+    data DependsOn(kind: DependencyKind, selector: DependencySelector)
+    data AlwaysOutOfDate
+
+
+#: type DependencyFacts = Map Identifier [Dependency]
+type DependencyFacts = T.Mapping[Identifier, T.Tuple[Dependency, ...]]
+
+
+def contentDependency(selector: DependencySelector) -> Dependency =
+    """
+    contentDependency :: DependencySelector -> Dependency
+    """
+    DependsOn(KindContent(), selector)
+
+
+def metadataDependency(selector: DependencySelector) -> Dependency =
+    """
+    metadataDependency :: DependencySelector -> Dependency
+    -- on nothing but its metadata
+    """
+    DependsOn(KindMetadata(), selector)
+
+
+case def described:
+    """A dependency in a few words, however many things it's on."""
+    type(dependency: Dependency) -> str
+    case(AlwaysOutOfDate()) = "AlwaysOutOfDate"
+    case(
+        DependsOn(kind, IdentifierDependency(identifier)),
+    ) = f"{show(kind)} {show(identifier)}"
+    case(DependsOn(kind, PatternDependency(_, matching))) = (
+        f"{show(kind)} of a pattern that matches {len(matching)}"
+    )
+
+
+case def _selected:
+    type(selector: DependencySelector) -> Identifier$[]
+    case(IdentifierDependency(identifier)) = (identifier,)
+    case(PatternDependency(_, matching)) = matching
+
+
+case def _updated:
+    """A dependency, with what its pattern matches now, if that's changed."""
+    type(universe: Identifier[], dependency: Dependency) -> Maybe[Dependency]
+    case(universe, DependsOn(kind, PatternDependency(pattern, matching))) = (
+        Nothing() if now == matching else Just(DependsOn(kind, PatternDependency(pattern, now)))
+    ) where:
+        now = frozenset(filterMatches(pattern, universe))
+    case(_, _) = Nothing()
+
+
+data _Changed(content: \Set[Identifier], metadata: \Set[Identifier])
+
+
+case def _reason:
+    """Why something with a dependency has to be made again, or None if it doesn't."""
+    type(changed: _Changed, dependency: Dependency) -> str?
+    case(_, AlwaysOutOfDate()) = "it always is"
+    case(changed, DependsOn(kind, selector)):
+        those = changed.content if kind == KindContent() else changed.metadata
+        found = next((x for x in _selected(selector) if x in those), None)
+        return None if found is None else f"{show(found)} is out-of-date"
+
+
+def _spread(
+    changed: _Changed,
+    facts: DependencyFacts,
+    todo: Identifier[],
+    logs: T.Tuple[str, ...],
+) -> (\Set[Identifier]; T.Tuple[str, ...]):
+    """What's out of date because something that it was made from is, and so on."""
+    # (many have the same dependencies, such as all of the pages of tags)
+    why = {
+        dependency: _reason(changed, dependency)
+        for dependency in frozenset(flatten(facts.get(x, ()) for x in todo))
+    }
+    reasons = [
+        (x, next(filter((. is not None), map(why.__getitem__, facts.get(x, ()))), None))
+        for x in todo
+    ]
+    found = frozenset(x for x, reason in reasons if reason is not None)
+    if not found:
+        return changed.content, logs
+    return _spread(
+        _Changed(changed.content | found, changed.metadata),
+        facts,
+        [x for x in todo if x not in found],
+        (*logs, *(
+            f"{show(x)} is out-of-date because {reason}"
+            for x, reason in reasons if reason is not None
+        )),
+    )
+
+
+def outOfDate(
+    universe: Identifier[],
+    content: \Set[Identifier],
+    metadata: \Set[Identifier],
+    facts: DependencyFacts,
+) -> (\Set[Identifier]; DependencyFacts; T.List[str]):
+    """
+    outOfDate :: [Identifier] -> Set Identifier -> Set Identifier -> DependencyFacts -> (Set Identifier, DependencyFacts, [String])
+    -- given everything there is, those whose content and whose metadata has
+    --  changed, and what each depended on the last time: those that have to
+    --  be made again, what each depends on now, and why
+    """
+    new = [x for x in universe if x not in facts]
+    now = {
+        dependency: _updated(universe, dependency)
+        for dependency in frozenset(flatten(facts.values()))
+    }
+    updates = {
+        x: [(dependency, now[dependency]) for dependency in dependencies]
+        for x, dependencies in facts.items()
+    }
+    patterns = [
+        x
+        for x, pairs in updates.items()
+        if any(update `isinstance` Just for _, update in pairs)
+    ]
+    newFacts: DependencyFacts = frozendict({
+        x: tuple(
+            update.x if update `isinstance` Just else dependency
+            for dependency, update in pairs
+        )
+        for x, pairs in updates.items()
+    })
+    found, logs = _spread(
+        _Changed(content | frozenset(new) | frozenset(patterns), metadata),
+        newFacts,
+        [x for x in universe if x not in content],
+        (
+            *(f"{show(x)} is out-of-date because it is new" for x in new),
+            *(f"{show(x)} is out-of-date because a pattern changed" for x in patterns),
+        ),
+    )
+    return found, newFacts, list(logs)
+
+
+__all__ = [
+    "DependencySelector",
+    "PatternDependency",
+    "IdentifierDependency",
+    "DependencyKind",
+    "KindContent",
+    "KindMetadata",
+    "Dependency",
+    "DependsOn",
+    "AlwaysOutOfDate",
+    "DependencyFacts",
+    "contentDependency",
+    "metadataDependency",
+    "described",
+    "outOfDate",
+]

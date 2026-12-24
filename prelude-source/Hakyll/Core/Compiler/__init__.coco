@@ -1,0 +1,266 @@
+"""
+Hakyll.Core.Compiler (the hakyll package): how an item of a site is made.
+
+    compile_(
+        getResourceBody
+        >>>= loadAndApplyTemplate$("templates/post.html", defaultContext)
+        >>>= relativizeUrls
+    )
+
+    @do
+    async def archive() -> Compiler[Item[str]]:
+        posts = await (loadAll("posts/*") >>>= recentFirst)
+        context = listField("posts", postContext, pure(posts)) <> defaultContext
+        return makeItem("") >>>= loadAndApplyTemplate$("templates/archive.html", context)
+
+An item is made again if a file or an item that it was made from has changed.
+A Compiler that uses something else has to say so: see unsafeCompiler.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import either, Maybe, Unit
+from prelude.Control.Monad import when
+from prelude.Hakyll.Core.Compiler.Internal import (
+    asCompiler,
+    CompilationFailure,
+    CompilationNoResult,
+    Compiler,
+    compilerAsk,
+    CompilerDone,
+    CompilerError,
+    CompilerErrors,
+    compilerNoResult,
+    compilerResult,
+    CompilerSnapshot,
+    compilerTellCacheHits,
+    compilerTellDependencies,
+    compilerThrow,
+    compilerTry,
+    compilerUnsafeIO,
+    CompilerWrite,
+    Snapshot,
+)
+from prelude.Hakyll.Core.Compiler.Require import (
+    load,
+    loadAll,
+    loadAllSnapshots,
+    loadBody,
+    loadSnapshot,
+    loadSnapshotBody,
+)  # NOQA (re-exported)
+from prelude.Hakyll.Core.Compiler.Require import saveSnapshot as _save_snapshot
+from prelude.Hakyll.Core.Dependencies import (
+    AlwaysOutOfDate,
+    IdentifierDependency,
+    metadataDependency,
+)
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, toFilePath
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Logger import debug
+from prelude.Hakyll.Core.Provider import (
+    Provider,
+    resourceBody,
+    resourceExists,
+    resourceFilePath,
+    resourceLBS,
+    resourceModified,
+    resourceString,
+)
+from prelude.Hakyll.Core.Routes import runRoutes
+from prelude.Hakyll.Core.Store import Found, get, NotFound, set_, WrongType
+from prelude.System.FilePath import takeExtension
+
+#: getUnderlying :: Compiler Identifier
+#: -- the name of the item that's being made
+getUnderlying: Compiler[Identifier] = compilerAsk.__fmap__(.compilerUnderlying)
+
+#: getUnderlyingExtension :: Compiler String
+getUnderlyingExtension: Compiler[str] = getUnderlying.__fmap__(
+    name => takeExtension(toFilePath(name))
+)
+
+
+def makeItem[A](body: A) -> Compiler[Item[A]] =
+    """
+    makeItem :: a -> Compiler (Item a)
+    -- with the name of the item that's being made
+    """
+    getUnderlying.__fmap__(name => Item(name, body))
+
+
+@do
+async def getRoute(name: Identifier | str) -> Compiler[Maybe[str]]:
+    """
+    getRoute :: Identifier -> Compiler (Maybe FilePath)
+    -- which file in the site an item goes to
+    """
+    read = await compilerAsk
+    path, used_metadata = await compilerUnsafeIO(
+        runRoutes(read.compilerRoutes, read.compilerProvider, name)
+    )
+    await when(used_metadata, compilerTellDependencies(
+        [metadataDependency(IdentifierDependency(asIdentifier(name)))]
+    ))
+    return pure(path)
+
+
+@do
+async def _resource[A](reader: (Provider, Identifier) -> IO[A]) -> Compiler[Item[A]]:
+    read = await compilerAsk
+    name = read.compilerUnderlying
+    if not resourceExists(read.compilerProvider, name):
+        return compilerThrow([
+            f"Hakyll.Core.Compiler.getResourceWith: resource {show(toFilePath(name))} not found"
+        ])
+    body = await compilerUnsafeIO(reader(read.compilerProvider, name))
+    return pure(Item(name, body))
+
+
+#: getResourceBody :: Compiler (Item String)
+#: -- the file with the item's name, without its metadata
+getResourceBody: Compiler[Item[str]] = _resource(resourceBody)
+
+#: getResourceString :: Compiler (Item String)
+#: -- all of it
+getResourceString: Compiler[Item[str]] = _resource(resourceString)
+
+#: getResourceLBS :: Compiler (Item ByteString)
+getResourceLBS: Compiler[Item[bytes]] = _resource(resourceLBS)
+
+#: getResourceFilePath :: Compiler FilePath
+getResourceFilePath: Compiler[str] = compilerAsk.__fmap__(
+    read => resourceFilePath(read.compilerProvider, read.compilerUnderlying)
+)
+
+
+@do
+async def saveSnapshot[A](snapshot: Snapshot, item: Item[A]) -> Compiler[Item[A]]:
+    """
+    saveSnapshot :: Binary a => Snapshot -> Item a -> Compiler (Item a)
+    -- what the item is so far, for others to load with loadSnapshot
+    """
+    read = await compilerAsk
+    await compilerUnsafeIO(
+        debug(read.compilerLogger, f"Storing snapshot: {snapshot}")
+        `seqM` _save_snapshot(read.compilerStore, snapshot, item)
+    )
+    return compilerResult(CompilerSnapshot(snapshot, Compiler.__pure__(item)))
+
+
+@do
+async def cached[A](name: str, compiler: Compiler[A]) -> Compiler[A]:
+    """
+    cached :: Binary a => String -> Compiler a -> Compiler a
+    -- what it was the last time, if the file with the item's name hasn't
+    --  changed. That's all that it can depend on. The name has to be a
+    --  different one for each compiler
+    """
+    read = await compilerAsk
+    underlying = read.compilerUnderlying
+    if not resourceExists(read.compilerProvider, underlying):
+        return compilerThrow([
+            "Hakyll.Core.Compiler.cached: You are trying to (perhaps indirectly) use `cached` on a non-existing "
+            + f"resource: there is no file backing {show(underlying)}"
+        ])
+    key = [name, show(underlying)]
+    remade = asCompiler(compiler).__bind__(
+        x => compilerUnsafeIO(set_(read.compilerStore, key, x)).__fmap__(_ => x)
+    )
+    if resourceModified(read.compilerProvider, underlying):
+        return remade
+    result = await compilerUnsafeIO(get(read.compilerStore, key))
+    match result:
+        case Found(x):
+            return compilerTellCacheHits(1).__fmap__(_ => x)
+        case NotFound():
+            return remade
+        case WrongType(_, _):
+            return remade
+
+
+def unsafeCompiler[A](io: IO[A]) -> Compiler[A] =
+    """
+    unsafeCompiler :: IO a -> Compiler a
+    -- with an effect. If that's to read something that could change, the item
+    --  isn't made again when it does: see recompilingUnsafeCompiler
+    """
+    compilerUnsafeIO(io)
+
+
+def recompilingUnsafeCompiler[A](io: IO[A]) -> Compiler[A] =
+    """
+    recompilingUnsafeCompiler :: IO a -> Compiler a
+    -- unsafeCompiler, for an item that's made again every time
+    """
+    compilerUnsafeIO(io).__bind__(
+        x => compilerResult(CompilerDone(x, CompilerWrite((AlwaysOutOfDate(),))))
+    )
+
+
+def noResult(message: str) -> Compiler[T.Any] =
+    """
+    noResult :: String -> Compiler a
+    -- that there's nothing here, which isn't a mistake (as fail is)
+    """
+    compilerNoResult([message])
+
+
+def withErrorMessage[A](message: str, compiler: Compiler[A]) -> Compiler[A] =
+    """
+    withErrorMessage :: String -> Compiler a -> Compiler a
+    -- with another message before those of any error
+    """
+    compilerTry(compiler).__bind__(either$(
+        errors => compilerResult(CompilerError(_prepended(message, errors))),
+        Compiler.__pure__,
+    ))
+
+
+case def _prepended:
+    type(message: str, errors: CompilerErrors[str]) -> CompilerErrors[str]
+    case(message, CompilationFailure(messages)) = CompilationFailure(
+        [message, *messages]
+    )
+    case(message, CompilationNoResult(messages)) = CompilationNoResult(
+        [message, *messages]
+    )
+
+
+def debugCompiler(message: str) -> Compiler[Unit] =
+    """
+    debugCompiler :: String -> Compiler ()
+    -- says something if the program is run with --verbose
+    """
+    compilerAsk.__bind__(read => compilerUnsafeIO(debug(read.compilerLogger, message)))
+
+
+__all__ = [
+    "Compiler",
+    "Snapshot",
+    "load",
+    "loadSnapshot",
+    "loadBody",
+    "loadSnapshotBody",
+    "loadAll",
+    "loadAllSnapshots",
+    "getUnderlying",
+    "getUnderlyingExtension",
+    "makeItem",
+    "getRoute",
+    "getResourceBody",
+    "getResourceString",
+    "getResourceLBS",
+    "getResourceFilePath",
+    "saveSnapshot",
+    "cached",
+    "unsafeCompiler",
+    "recompilingUnsafeCompiler",
+    "noResult",
+    "withErrorMessage",
+    "debugCompiler",
+]

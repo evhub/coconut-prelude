@@ -1,0 +1,187 @@
+"""
+Hakyll.Core.Routes (the hakyll package): where an item is written to in the
+site.
+
+    route(setExtension("html"))
+    route(gsubRoute("posts/", _ => "articles/") `composeRoutes` setExtension("html"))
+
+One without a route isn't written, but can be loaded by others. The first of
+the Routes that are put together with <> that has somewhere for an item is
+where it goes.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Hakyll.Core.Identifier import (
+    asIdentifier,
+    fromFilePath,
+    Identifier,
+    toFilePath,
+)
+from prelude.Hakyll.Core.Identifier.Pattern import AnyPattern, asPattern, matcher
+from prelude.Hakyll.Core.Metadata import Metadata
+from prelude.Hakyll.Core.Provider import Provider, resourceMetadata
+from prelude.Hakyll.Core.Util.String import removeWinPathSeparator, replaceAll
+from prelude.System.FilePath import normalise, replaceExtension
+
+#: type UsedMetadata = Bool
+type UsedMetadata = bool
+
+
+data RoutesRead(routesProvider: Provider, routesUnderlying: Identifier):
+    """
+    data RoutesRead = RoutesRead {routesProvider :: Provider, routesUnderlying :: Identifier}
+    """
+
+
+#: Where something goes, if anywhere, and whether its metadata decided that
+type _Route = (RoutesRead, Identifier) -> IO[(Maybe[str]; UsedMetadata)]
+
+
+data Routes(alternatives: T.Tuple[(Identifier -> bool; _Route), ...]):
+    """
+    data Routes
+    -- each with a check of what it's for, so that most needn't be tried
+    """
+
+    def __mappend__(self, other: Routes) -> Routes = Routes(
+        (*self.alternatives, *other.alternatives)
+    )
+
+    @staticmethod
+    def __mempty__() -> Routes = Routes(())
+
+    def __repr__(self) -> str = "<Routes>"
+
+
+def _first(
+    routes: T.Tuple[(Identifier -> bool; _Route), ...], read: RoutesRead, name: Identifier, start: int = 0
+) -> IO[(Maybe[str]; UsedMetadata)] =
+    routes[at][1](read, name).__bind__(
+        found => (
+            IO.__pure__(found) if found[0] `isinstance` Just
+            else _first(routes, read, name, at + 1)
+        )
+    ) if at < len(routes) else IO.__pure__((Nothing(), False)) where:
+        at = next(
+            (i for i in range(start, len(routes)) if routes[i][0](name)), len(routes)
+        )
+
+
+def runRoutes(routes: Routes, provider: Provider, name: Identifier | str) -> IO[(Maybe[str]; UsedMetadata)] =
+    """
+    runRoutes :: Routes -> Provider -> Identifier -> IO (Maybe FilePath, UsedMetadata)
+    """
+    _first(
+        routes.alternatives, RoutesRead(provider, asIdentifier(name)), asIdentifier(name)
+    )
+
+
+def customRoute(func: Identifier -> str) -> Routes =
+    """
+    customRoute :: (Identifier -> FilePath) -> Routes
+    """
+    Routes((
+        (const(True), (_, name) => IO.__pure__((Just(func(name)), False))),
+    ))
+
+
+#: idRoute :: Routes
+#: -- to a file with the item's name
+idRoute: Routes = customRoute(toFilePath)
+
+
+def constRoute(path: str) -> Routes =
+    """
+    constRoute :: FilePath -> Routes
+    """
+    customRoute(_ => path)
+
+
+def setExtension(extension: str) -> Routes =
+    """
+    setExtension :: String -> Routes
+    -- to a file with the item's name, and an extension in place of its own
+    """
+    customRoute(name => replaceExtension(toFilePath(name), extension))
+
+
+def _both(x: Identifier -> bool, y: Identifier -> bool) -> (Identifier -> bool) =
+    name => x(name) and y(name)
+
+
+def matchRoute(pattern: AnyPattern, routes: Routes) -> Routes =
+    """
+    matchRoute :: Pattern -> Routes -> Routes
+    -- only for the items that match a pattern
+    """
+    Routes(tuple(
+        (_both(wanted, also), route) for also, route in routes.alternatives
+    )) where:
+        wanted = matcher(asPattern(pattern))
+
+
+def gsubRoute(pattern: str, func: str -> str) -> Routes =
+    """
+    gsubRoute :: String -> (String -> String) -> Routes
+    -- to a file with the item's name, where what matches a regular
+    --  expression is replaced
+    """
+    customRoute(
+        name => toFilePath(name)
+        |> removeWinPathSeparator
+        |> replaceAll$(pattern, func)
+        |> normalise
+    )
+
+
+def metadataRoute(func: Metadata -> Routes) -> Routes:
+    """
+    metadataRoute :: (Metadata -> Routes) -> Routes
+    """
+
+    @do
+    async def route(read: RoutesRead, name: Identifier) -> IO[(Maybe[str]; UsedMetadata)]:
+        metadata = await resourceMetadata(read.routesProvider, read.routesUnderlying)
+        path, _ = await _first(func(metadata).alternatives, read, name)
+        return pure((path, True))
+
+    return Routes(((const(True), route),))
+
+
+def composeRoutes(first: Routes, second: Routes) -> Routes:
+    """
+    composeRoutes :: Routes -> Routes -> Routes
+    -- where the second sends an item with the name of the file that the
+    --  first one sends it to
+    """
+
+    @do
+    async def route(read: RoutesRead, name: Identifier) -> IO[(Maybe[str]; UsedMetadata)]:
+        path, used = await _first(first.alternatives, read, name)
+        if not (path `isinstance` Just):
+            return pure((path, used))
+        path2, used2 = await _first(second.alternatives, read, fromFilePath(path.x))
+        return pure((path2, used or used2))
+
+    return Routes(((const(True), route),))
+
+
+__all__ = [
+    "UsedMetadata",
+    "RoutesRead",
+    "Routes",
+    "runRoutes",
+    "customRoute",
+    "idRoute",
+    "constRoute",
+    "setExtension",
+    "matchRoute",
+    "gsubRoute",
+    "metadataRoute",
+    "composeRoutes",
+]

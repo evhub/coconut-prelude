@@ -1,0 +1,187 @@
+"""
+Hakyll.Core.Store (the hakyll package): values that are kept in files, in the
+directory of the cache, from one run of a program to the next. Import it
+qualified:
+
+    import prelude.Hakyll.Core.Store as Store
+
+Values are pickled, so they can be of any type at all, but a cache should only
+be read if you trust whoever could have written to it. One that can't be read
+(for example, since a type in it was renamed) isn't found.
+"""
+
+import hashlib as _hashlib
+import os as _os
+import pickle as _pickle
+import tempfile as _tempfile
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Control.Exception import catch
+from prelude.Control.Monad import void
+from prelude.Data.Cache.LRU.IO import AtomicLRU, newAtomicLRU
+from prelude.Data.Cache.LRU.IO import (
+    delete as _forget,
+    insert as _remember,
+    lookup as _recall,
+)
+from prelude.System.Directory import createDirectoryIfMissing, doesFileExist, removeFile
+from prelude.typevars import TypeForm
+from prelude.util import type_parts, unalias
+
+
+data Store(storeDirectory: str, storeMap: Maybe[AtomicLRU[str, T.Any]]):
+    """
+    data Store
+    """
+
+    def __repr__(self) -> str = "<Store>"
+
+
+union Result[A]:
+    """
+    data Result a = Found a | NotFound | WrongType TypeRep TypeRep
+    -- WrongType has the type that was expected, and what it is
+    """
+    data Found(value: A)
+    data NotFound()
+    data WrongType(expected: T.Any, actual: T.Any)
+
+
+def toMaybe[A](result: Result[A]) -> Maybe[A] =
+    """
+    toMaybe :: Result a -> Maybe a
+    """
+    Just(result.value) if result `isinstance` Found else Nothing()
+
+
+@do
+async def new(inMemory: bool, directory: str) -> IO[Store]:
+    """
+    new :: Bool -> FilePath -> IO Store
+    -- in a directory, and in memory too if it says to
+    """
+    await createDirectoryIfMissing(True, directory)
+    if inMemory:
+        cache = await newAtomicLRU(500)
+        return pure(Store(directory, Just(cache)))
+    return pure(Store(directory, Nothing()))
+
+
+def _path(store: Store, key: str[]) -> str = _os.path.join(
+    store.storeDirectory, hash_(key)
+)
+
+
+def _written(path: str, value: T.Any) -> Unit:
+    # (into another file first, so that nobody finds half of it)
+    handle, temporary = _tempfile.mkstemp(dir=_os.path.dirname(path))
+    try:
+        with _os.fdopen(handle, "wb") as file:
+            _pickle.dump(value, file, protocol=_pickle.HIGHEST_PROTOCOL)
+        _os.replace(temporary, path)
+    except BaseException:
+        _os.unlink(temporary)
+        raise
+    return ()
+
+
+def set_(store: Store, key: str[], value: T.Any) -> IO[Unit] =
+    """
+    set :: Binary a => Store -> [String] -> a -> IO ()
+    """
+    IO(() => _written(path, value)) `seqM` remembered where:
+        path = _path(store, key)
+        remembered = _in_memory(store, pure(()), cache => _remember(path, value, cache))
+
+
+def _in_memory[A](
+    store: Store,
+    default: IO[A],
+    func: AtomicLRU[str, T.Any] -> IO[A],
+) -> IO[A] =
+    func(store.storeMap.x) if store.storeMap `isinstance` Just else default
+
+
+def _unpickled(path: str) -> Result[T.Any]:
+    try:
+        with open(path, "rb") as file:
+            return Found(_pickle.load(file))
+    except FileNotFoundError, _pickle.PickleError, EOFError, AttributeError, ImportError, IndexError, TypeError:
+        return NotFound()
+
+
+def _is_a(value: T.Any, tp: T.Any) -> bool:
+    """Whether a value is of a type, by its class alone: a list[int] is a list."""
+    origin, args = type_parts(unalias(tp))
+    if origin is T.Any or origin is object:
+        return True
+    if origin `isinstance` type:
+        return value `isinstance` origin
+    return any(_is_a(value, arg) for arg in args) if args else True
+
+
+def get[A](store: Store, key: str[], tp: TypeForm[A] = T.Any) -> IO[Result[A]] =
+    """
+    get :: Binary a => Store -> [String] -> IO (Result a)
+    -- given what type it should have, if that should be checked
+    """
+    _gotten(store, _path(store, key)).__fmap__(result => (
+        WrongType(tp, type(result.value))
+        if result `isinstance` Found and not _is_a(result.value, tp)
+        else result
+    ))
+
+
+@do
+async def _gotten(store: Store, path: str) -> IO[Result[T.Any]]:
+    remembered = await _in_memory(store, pure(Nothing()), cache => _recall(path, cache))
+    if remembered `isinstance` Just:
+        return pure(Found(remembered.x))
+    result = await IO(() => _unpickled(path))
+    if result `isinstance` Found:
+        await _in_memory(store, pure(()), cache => _remember(path, result.value, cache))
+    return pure(result)
+
+
+def isMember(store: Store, key: str[]) -> IO[bool] =
+    """
+    isMember :: Store -> [String] -> IO Bool
+    """
+    doesFileExist(_path(store, key))
+
+
+@do
+async def delete(store: Store, key: str[]) -> IO[Unit]:
+    """
+    delete :: Store -> [String] -> IO ()
+    """
+    path = _path(store, key)
+    await _in_memory(store, pure(()), cache => void(_forget(path, cache)))
+    return catch(removeFile(path), def (_: FileNotFoundError) => pure(()))
+
+
+def hash_(key: str[]) -> str =
+    """
+    hash :: [String] -> String
+    """
+    _hashlib.sha256("/".join(key).encode()).hexdigest()
+
+
+__all__ = [
+    "Store",
+    "Result",
+    "Found",
+    "NotFound",
+    "WrongType",
+    "toMaybe",
+    "new",
+    "set_",
+    "get",
+    "isMember",
+    "delete",
+    "hash_",
+]

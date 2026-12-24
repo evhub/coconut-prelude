@@ -270,8 +270,9 @@ data Deferred(inner, op) from Polymorphic:
     it resolves inner and then applies op.
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any =
-        self.op(self.inner `asTypeOf` example)
+    def resolve_as(self, example: T.Any) -> T.Any = _resolve_chain(self, example)
+
+    def resolve_with(self, inner: T.Any, example: T.Any) -> T.Any = self.op(inner)
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -288,8 +289,10 @@ data DeferredBind(inner, func) from Polymorphic:
     as inner, so it's clear by then that it's in that monad.
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any =
-        (self.inner `asTypeOf` example) `bind` (self.func ..> asTypeOf$(?, example))
+    def resolve_as(self, example: T.Any) -> T.Any = _resolve_chain(self, example)
+
+    def resolve_with(self, inner: T.Any, example: T.Any) -> T.Any =
+        inner `bind` (self.func ..> asTypeOf$(?, example))
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -298,6 +301,25 @@ data DeferredBind(inner, func) from Polymorphic:
         DeferredBind(self, func)
 
     def __repr__(self) -> str = "<deferred " + repr(self.inner) + ">"
+
+
+def _resolve_chain(x: T.Any, example: T.Any) -> T.Any:
+    """
+    Resolves what the innermost of some Deferreds is about, and then does what
+    each of them is for: mapM makes as many as there are elements, so they
+    can't resolve each other.
+    """
+    links = (
+        x
+        |> iterate$(.inner)
+        |> takewhile$(. `isinstance` (Deferred, DeferredBind))
+        |> list
+    )
+    return reduce(
+        (inner, link) => link.resolve_with(inner, example) `asTypeOf` example,
+        reversed(links),
+        links[-1].inner `asTypeOf` example,
+    )
 
 
 data ByType(name, at) from Polymorphic:

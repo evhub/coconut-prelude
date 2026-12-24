@@ -1,0 +1,491 @@
+"""
+Hakyll.Core.Runtime (the hakyll package): makes the items that are out of date,
+several at a time, each when what it needs is ready.
+
+What there is to do is a Scheduler, an immutable record, which the threads
+change with atomicModifyIORef.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit
+from prelude.Data.Maybe import fromMaybe
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, readMVar, tryPutMVar
+from prelude.Control.Exception import try_
+from prelude.Control.Monad import mapM_, replicateM_, unless, void, when
+from prelude.Data.Graph import CyclicSCC, stronglyConnComp
+from prelude.Data.IORef import atomicModifyIORef, IORef, newIORef, readIORef
+from prelude.Data.Set import \Set
+from prelude.GHC.Conc import getNumCapabilities
+from prelude.Hakyll.Core.Compiler.Internal import (
+    Compiler,
+    CompilerDone,
+    CompilerError,
+    compilerErrorMessages,
+    CompilerRead,
+    CompilerRequire,
+    CompilerResult,
+    compilerResult,
+    CompilerSnapshot,
+    CompilerWrite,
+    runCompiler,
+    Snapshot,
+)
+from prelude.Hakyll.Core.Compiler.Require import save
+from prelude.Hakyll.Core.Configuration import Configuration, shouldIgnoreFile
+from prelude.Hakyll.Core.Dependencies import Dependency, DependencyFacts, outOfDate
+from prelude.Hakyll.Core.Identifier import Identifier
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Provider import newProvider, Provider, resourceModified
+from prelude.Hakyll.Core.Routes import Routes, runRoutes
+from prelude.Hakyll.Core.Rules.Internal import Rules, RuleSet, runRules
+from prelude.Hakyll.Core.Store import Found, Store
+from prelude.Hakyll.Core.Util.File import makeDirectories, removeDirectory
+from prelude.Hakyll.Core.Writable import write
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess
+from prelude.System.FilePath import operator </>
+import prelude.Hakyll.Core.Logger as Logger
+import prelude.Hakyll.Core.Store as Stores
+
+_FACTS = ["Hakyll.Core.Runtime.run", "facts"]
+
+
+union RunMode:
+    """
+    data RunMode = RunModeNormal | RunModePrintOutOfDate
+    """
+    data RunModeNormal
+    data RunModePrintOutOfDate
+
+
+#: What there is to make, and how
+type _Todo = T.Mapping[Identifier, Compiler[Item[T.Any]]]
+
+
+data Scheduler(
+    schedulerQueue: T.Tuple[Identifier, ...] = (),
+    schedulerTodo: _Todo = frozendict(),
+    schedulerWorking: \Set[Identifier] = frozenset(),
+    schedulerDone: \Set[Identifier] = frozenset(),
+    schedulerSnapshots: \Set[(Identifier; Snapshot)] = frozenset(),
+    schedulerRoutes: T.Mapping[str, Identifier] = frozendict(),
+    schedulerBlocked: \Set[Identifier] = frozenset(),
+    schedulerTriggers: T.Mapping[Identifier, \Set[Identifier]] = frozendict(),
+    schedulerStarved: int = 0,
+    schedulerFacts: DependencyFacts = frozendict(),
+    schedulerErrors: T.Tuple[(Maybe[Identifier]; str), ...] = (),
+):
+    """
+    data Scheduler = Scheduler {
+        schedulerQueue :: Seq Identifier,  -- what to do next, maybe more than once
+        schedulerTodo :: Map Identifier (Compiler SomeItem),  -- what isn't done
+        schedulerWorking :: Set Identifier,
+        schedulerDone :: Set Identifier,
+        schedulerSnapshots :: Set (Identifier, Snapshot),
+        schedulerRoutes :: Map FilePath Identifier,  -- what was written, and by which
+        schedulerBlocked :: Set Identifier,  -- waiting for others
+        schedulerTriggers :: Map Identifier (Set Identifier),  -- what waits for each
+        schedulerStarved :: Int,  -- how many threads stopped, having nothing to do
+        schedulerFacts :: DependencyFacts,
+        schedulerErrors :: [(Maybe Identifier, String)]
+    }
+    """
+
+
+union SchedulerStep:
+    """
+    data SchedulerStep = SchedulerWork Identifier (Compiler SomeItem) Int | SchedulerStarve | SchedulerFinish | SchedulerError
+    -- what a thread does next. The Int is how many other threads can start again
+    """
+    data SchedulerWork(name: Identifier, compiler: Compiler[Item[T.Any]], resume: int)
+    data SchedulerStarve
+    data SchedulerFinish
+    data SchedulerError
+
+
+def _with_error(name: Maybe[Identifier], message: str, s: Scheduler) -> Scheduler =
+    s._replace(schedulerErrors=(*s.schedulerErrors, (name, message)))
+
+
+def _mark_out_of_date(
+    universe: _Todo,
+    content: \Set[Identifier],
+    metadata: \Set[Identifier],
+    s: Scheduler,
+) -> (Scheduler; T.List[str]):
+    old, facts, messages = outOfDate(list(universe), content, metadata, s.schedulerFacts)
+    todo = {name: compiler for name, compiler in universe.items() if name in old}
+    return s._replace(
+        schedulerQueue=(*s.schedulerQueue, *todo),
+        schedulerDone=s.schedulerDone | frozenset(
+            name for name in universe if name not in old
+        ),
+        schedulerTodo=frozendict({**s.schedulerTodo, **todo}),
+        schedulerFacts=facts,
+    ), messages
+
+
+def _pop(s: Scheduler) -> (Scheduler; SchedulerStep):
+    """The next thing to do."""
+    busy = (
+        s.schedulerDone | s.schedulerWorking | s.schedulerBlocked
+        if s.schedulerQueue
+        else frozenset()
+    )
+    position = next(
+        (i for i, name in enumerate(s.schedulerQueue) if name not in busy), None
+    )
+    if position is None:
+        return _pop_nothing(s._replace(schedulerQueue=()))
+    name = s.schedulerQueue[position]
+    rest = s._replace(schedulerQueue=s.schedulerQueue[position + 1 :])
+    if name not in s.schedulerTodo:
+        return _with_error(Just(name), "Compiler not found", rest), SchedulerError()
+    return (
+        rest._replace(schedulerWorking=s.schedulerWorking | {name}),
+        SchedulerWork(name, s.schedulerTodo[name], 0),
+    )
+
+
+def _pop_nothing(s: Scheduler) -> (Scheduler; SchedulerStep):
+    if s.schedulerWorking:
+        return s._replace(schedulerStarved=s.schedulerStarved + 1), SchedulerStarve()
+    if not s.schedulerBlocked:
+        return s, SchedulerFinish()
+    cycles = _cycles(s)
+    return _with_error(
+        Nothing(),
+        "Dependency cycles: " + "; ".join(
+            " -> ".join(map(show, names)) for names in cycles
+        )
+        if cycles
+        else "Possible dependency cycle in: " + ", ".join(
+            map(show, sorted(s.schedulerBlocked))
+        ),
+        s,
+    ), SchedulerError()
+
+
+def _cycles(s: Scheduler) -> T.List[T.List[Identifier]] =
+    [found.vertices for found in stronglyConnComp([
+        (name, name, sorted(needed)) for name, needed in edges.items()
+    ]) if found `isinstance` CyclicSCC] where:
+        edges = collectby(.[0], [
+            (name, needed)
+            for needed, names in s.schedulerTriggers.items()
+            for name in names
+        ], .[1])
+
+
+def _block(
+    name: Identifier,
+    needed: (Identifier; Snapshot)[],
+    compiler: Compiler[Item[T.Any]],
+    s: Scheduler,
+) -> (Scheduler; SchedulerStep):
+    """Waits for what something needs, if any of that isn't done."""
+    missing = [
+        needed_name for needed_name, snapshot in needed
+        if needed_name not in s.schedulerDone and (
+            needed_name, snapshot
+        ) not in s.schedulerSnapshots
+    ]
+    if not missing:
+        return s, SchedulerWork(name, compiler, 0)
+    waiting = {
+        other: s.schedulerTriggers.get(other, frozenset()) | {name} for other in missing
+    }
+    return _pop(s._replace(
+        schedulerQueue=(*missing, *s.schedulerQueue, name),
+        schedulerTodo=frozendict({
+            **s.schedulerTodo, name: compilerResult(CompilerRequire(needed, compiler))
+        }),
+        schedulerWorking=s.schedulerWorking - {name},
+        schedulerBlocked=s.schedulerBlocked | {name},
+        schedulerTriggers=frozendict({**s.schedulerTriggers, **waiting}),
+    ))
+
+
+def _unblock(name: Identifier, s: Scheduler) -> (Scheduler; int):
+    """Lets what waits for something see whether it's ready, and says how many threads can start again."""
+    waiting = s.schedulerTriggers.get(name, frozenset())
+    return s._replace(
+        schedulerQueue=(*s.schedulerQueue, *sorted(waiting)),
+        schedulerStarved=0,
+        schedulerBlocked=s.schedulerBlocked - waiting - {name},
+        schedulerTriggers=frozendict({
+            other: names for other, names in s.schedulerTriggers.items() if other != name
+        }) if waiting else s.schedulerTriggers,
+    ), s.schedulerStarved
+
+
+def _add_snapshot(
+    name: Identifier,
+    snapshot: Snapshot,
+    compiler: Compiler[Item[T.Any]],
+    s: Scheduler,
+) -> (Scheduler; SchedulerStep):
+    unblocked, resume = _unblock(
+        name, s._replace(schedulerSnapshots=s.schedulerSnapshots | {(name, snapshot)})
+    )
+    return unblocked, SchedulerWork(name, compiler, resume)
+
+
+def _finish(
+    name: Identifier, dependencies: T.Tuple[Dependency, ...], s: Scheduler
+) -> (Scheduler; SchedulerStep):
+    unblocked, resume = _unblock(name, s._replace(
+        schedulerWorking=s.schedulerWorking - {name},
+        schedulerFacts=frozendict({**s.schedulerFacts, name: dependencies}),
+        schedulerDone=s.schedulerDone | {name},
+    ))
+    popped, step = _pop(unblocked)
+    return (
+        popped,
+        step._replace(
+            resume=step.resume + resume
+        ) if step `isinstance` SchedulerWork else step,
+    )
+
+
+def _add_route(name: Identifier, path: str, s: Scheduler) -> Scheduler:
+    other = s.schedulerRoutes.get(path, name)
+    if other != name:
+        return _with_error(
+            Just(name),
+            f"multiple writes for route {path}: {show(name)} and {show(other)}",
+            s,
+        )
+    return s._replace(schedulerRoutes=frozendict({**s.schedulerRoutes, path: name}))
+
+
+data RuntimeRead(
+    runtimeConfiguration: Configuration,
+    runtimeLogger: Logger.Logger,
+    runtimeProvider: Provider,
+    runtimeModifiedMeta: \Set[Identifier],
+    runtimeStore: Store,
+    runtimeRoutes: Routes,
+    runtimeUniverse: _Todo,
+    runtimeNames: \Set[Identifier],
+    runtimeScheduler: IORef[Scheduler],
+):
+    """What every thread uses."""
+
+
+@do
+async def run(
+    mode: RunMode, config: Configuration, logger: Logger.Logger, rules: Rules[T.Any]
+) -> IO[(ExitCode; RuleSet)]:
+    """
+    run :: RunMode -> Configuration -> Logger -> Rules a -> IO (ExitCode, RuleSet)
+    -- makes a site, or just says what of it's out of date
+    """
+    await Logger.header(logger, "Initialising...")
+    await Logger.message(logger, "Creating store...")
+    store = await Stores.new(config.inMemoryCache, config.storeDirectory)
+    await Logger.message(logger, "Creating provider...")
+    provider, changed = await newProvider(
+        store, shouldIgnoreFile$(config), config.providerDirectory
+    )
+    await Logger.message(logger, "Running rules...")
+    rule_set = await runRules(rules, provider)
+    old_facts = await Stores.get(store, _FACTS)
+    scheduler = await newIORef(Scheduler(
+        schedulerFacts=old_facts.value if old_facts `isinstance` Found else frozendict()
+    ))
+    universe = dict(rule_set.rulesCompilers)
+    await _build(mode, RuntimeRead(
+        config,
+        logger,
+        provider,
+        frozenset(changed),
+        store,
+        rule_set.rulesRoutes,
+        universe,
+        frozenset(universe), scheduler,
+    ))
+    final = await readIORef(scheduler)
+    await mapM_(
+        (def ((name, message)) => Logger.error(
+            logger, f"{show(name.x)}: {message}" if name `isinstance` Just else message
+        )),
+        final.schedulerErrors,
+    )
+    await unless(bool(final.schedulerErrors), (
+        Logger.debug(logger, "Removing tmp directory...")
+        `seqM` removeDirectory(config.tmpDirectory)
+    ))
+    await Logger.flush(logger)
+    return pure((ExitFailure(1) if final.schedulerErrors else ExitSuccess(), rule_set))
+
+
+def _changing(read: RuntimeRead, func: Scheduler -> Scheduler) -> IO[Unit] =
+    atomicModifyIORef(read.runtimeScheduler, s => (func(s), ()))
+
+
+@do
+async def _build(mode: RunMode, read: RuntimeRead) -> IO[Unit]:
+    logger = read.runtimeLogger
+    await Logger.header(logger, "Checking for out-of-date items")
+    messages = await atomicModifyIORef(read.runtimeScheduler, _mark_out_of_date$(
+        read.runtimeUniverse,
+        frozenset(
+            name
+            for name in read.runtimeUniverse
+            if resourceModified(read.runtimeProvider, name)
+        ),
+        read.runtimeModifiedMeta,
+    ))
+    await mapM_(Logger.debug$(logger), messages)
+    match mode:
+        case RunModeNormal():
+            await Logger.header(logger, "Compiling")
+            await _work_together(read)
+            final = await readIORef(read.runtimeScheduler)
+            await when(not final.schedulerErrors, Logger.header(logger, "Success"))
+        case RunModePrintOutOfDate():
+            await Logger.header(logger, "Out of date items:")
+            marked = await readIORef(read.runtimeScheduler)
+            await mapM_(show ..> Logger.message$(logger), list(marked.schedulerTodo))
+    return _save_facts(read)
+
+
+@do
+async def _save_facts(read: RuntimeRead) -> IO[Unit]:
+    """Keeps what each item that's done was made from. The others are new again the next time."""
+    final = await readIORef(read.runtimeScheduler)
+    return Stores.set_(read.runtimeStore, _FACTS, frozendict({
+        name: dependencies for name, dependencies in final.schedulerFacts.items()
+        if name in final.schedulerDone
+    }))
+
+
+@do
+async def _work_together(read: RuntimeRead) -> IO[Unit]:
+    """Works in as many threads as there are processors, until everything is done or something fails."""
+    threads = await getNumCapabilities
+    await Logger.message(
+        read.runtimeLogger, f"Using async runtime with {threads} threads..."
+    )
+    signal = await newEmptyMVar
+    await _spawn(read, signal, threads)
+    return readMVar(signal)
+
+
+def _spawn(read: RuntimeRead, signal: MVar[Unit], number: int) -> IO[Unit] = replicateM_(
+    number,
+    forkIO(atomicModifyIORef(read.runtimeScheduler, _pop).__bind__(_go$(read, signal))),
+)
+
+
+case def _go:
+    type(read: RuntimeRead, signal: MVar[Unit], step: SchedulerStep) -> IO[Unit]
+    case(_, _, SchedulerStarve()) = pure(())
+    case(_, signal, SchedulerFinish()) = void(tryPutMVar(signal, ()))
+    case(_, signal, SchedulerError()) = void(tryPutMVar(signal, ()))
+    case(read, signal, SchedulerWork(name, compiler, resume)) = (
+        _spawn(read, signal, resume)
+        `seqM` _work(read, name, compiler).__bind__(_go$(read, signal))
+    )
+
+
+@do
+async def _work(
+    read: RuntimeRead,
+    name: Identifier,
+    compiler: Compiler[Item[T.Any]],
+) -> IO[SchedulerStep]:
+    """Does what can be done of an item, and says what to do then."""
+    result: CompilerResult[Item[T.Any]] = await runCompiler(compiler, CompilerRead(
+        read.runtimeConfiguration,
+        name,
+        read.runtimeProvider,
+        read.runtimeNames,
+        read.runtimeRoutes,
+        read.runtimeStore, read.runtimeLogger,
+    ))
+    match result:
+        case CompilerError(errors):
+            messages = compilerErrorMessages(errors) or [
+                "Compiler failed but no info given, try running with -v?"
+            ]
+            await mapM_(
+                message => _changing(read, _with_error$(Just(name), message)), messages
+            )
+            return pure(SchedulerError())
+        case CompilerSnapshot(snapshot, rest):
+            return atomicModifyIORef(
+                read.runtimeScheduler, _add_snapshot$(name, snapshot, rest)
+            )
+        case CompilerRequire(needed, rest):
+            return atomicModifyIORef(read.runtimeScheduler, _block$(name, needed, rest))
+        case CompilerDone(item, written):
+            return _keep(read, name, item, written)
+
+
+@do
+async def _keep(
+    read: RuntimeRead,
+    name: Identifier,
+    item: Item[T.Any],
+    written: CompilerWrite,
+) -> IO[SchedulerStep]:
+    """Writes an item that's done, and says what to do then."""
+    await Logger.message(
+        read.runtimeLogger,
+        ("cached  " if written.compilerCacheHits else "updated ") + show(name),
+    )
+    if item.itemIdentifier != name:
+        await _changing(read, _with_error$(
+            Just(name),
+            f"The compiler yielded an Item with Identifier {show(item.itemIdentifier)}, but we were expecting "
+            + f"an Item with Identifier {show(name)} (you probably want to call makeItem to solve this problem)",
+        ))
+
+    @do
+    async def persist() -> IO[Maybe[str]]:
+        path, _ = await runRoutes(read.runtimeRoutes, read.runtimeProvider, name)
+        if path `isinstance` Just:
+            full = read.runtimeConfiguration.destinationDirectory </> path.x
+            await _changing(read, _add_route$(name, path.x))
+            await makeDirectories(full)
+            await write(full, item)
+        await save(read.runtimeStore, item)
+        return pure(path)
+
+    result = await try_(persist())
+    match result:
+        case Left(err):
+            await _changing(read, _with_error$(
+                Just(name),
+                f"An exception was thrown when persisting the compiler result: {type(err).__name__}: {err}",
+            ))
+            return pure(SchedulerError())
+        case Right(path):
+            await when(path `isinstance` Just, Logger.debug(
+                read.runtimeLogger, f"Routed to {show(fromMaybe('', path))}"
+            ))
+            return atomicModifyIORef(
+                read.runtimeScheduler, _finish$(name, written.compilerDependencies)
+            )
+
+
+__all__ = [
+    "RunMode",
+    "RunModeNormal",
+    "RunModePrintOutOfDate",
+    "Scheduler",
+    "SchedulerStep",
+    "SchedulerWork",
+    "SchedulerStarve",
+    "SchedulerFinish",
+    "SchedulerError",
+    "RuntimeRead",
+    "run",
+]

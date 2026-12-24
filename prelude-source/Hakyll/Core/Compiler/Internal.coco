@@ -1,0 +1,479 @@
+"""
+Hakyll.Core.Compiler.Internal (the hakyll package): the monad that items are
+made in, which records what they're made from.
+
+A Compiler is a program that's interpreted with a stack of what's still to be
+done. If it needs an item that isn't ready, or has a snapshot that others could
+be waiting for, it stops there, and gives the rest of itself, for the runtime to
+go on with.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    asActionOf,
+    Monadic,
+    pure,
+    seqM,
+)
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Monad import mapM, mapM_
+from prelude.Data.Set import \Set
+from prelude.Hakyll.Core.Configuration import Configuration
+from prelude.Hakyll.Core.Dependencies import (
+    Dependency,
+    DependencyKind,
+    DependsOn,
+    described,
+    IdentifierDependency,
+    KindContent,
+    KindMetadata,
+    metadataDependency,
+    PatternDependency,
+)
+from prelude.Hakyll.Core.Identifier import Identifier
+from prelude.Hakyll.Core.Identifier.Pattern import filterMatches, Pattern
+from prelude.Hakyll.Core.Logger import debug, Logger
+from prelude.Hakyll.Core.Metadata import Metadata
+from prelude.Hakyll.Core.Provider import Provider, resourceMetadata
+from prelude.Hakyll.Core.Routes import Routes
+from prelude.Hakyll.Core.Store import Store
+
+#: type Snapshot = String
+#: -- the name of a stage that an item goes through
+type Snapshot = str
+
+
+data CompilerRead(
+    compilerConfig: Configuration,
+    compilerUnderlying: Identifier,
+    compilerProvider: Provider,
+    compilerUniverse: \Set[Identifier],
+    compilerRoutes: Routes,
+    compilerStore: Store,
+    compilerLogger: Logger,
+):
+    """
+    data CompilerRead = CompilerRead {
+        compilerConfig :: Configuration,
+        compilerUnderlying :: Identifier,  -- the item that's being made
+        compilerProvider :: Provider,
+        compilerUniverse :: Set Identifier,  -- every item that there is
+        compilerRoutes :: Routes,
+        compilerStore :: Store,
+        compilerLogger :: Logger
+    }
+    """
+
+
+data CompilerWrite(
+    compilerDependencies: T.Tuple[Dependency, ...] = (),
+    compilerCacheHits: int = 0,
+):
+    """
+    data CompilerWrite = CompilerWrite {compilerDependencies :: [Dependency], compilerCacheHits :: Int}
+    """
+
+    def __mappend__(self, other: CompilerWrite) -> CompilerWrite = CompilerWrite(
+        (*self.compilerDependencies, *other.compilerDependencies),
+        self.compilerCacheHits + other.compilerCacheHits,
+    )
+
+    @staticmethod
+    def __mempty__() -> CompilerWrite = CompilerWrite()
+
+
+_NOTHING_WRITTEN = CompilerWrite()
+
+
+union CompilerErrors[E]:
+    """
+    data CompilerErrors a = CompilationFailure (NonEmpty a) | CompilationNoResult [a]
+    -- a mistake, or that there's just nothing here, as for a field that an
+    --  item doesn't have, which isn't one
+    """
+    data CompilationFailure(messages: E[])
+    data CompilationNoResult(messages: E[])
+
+    with:
+        case def __fmap__[R]:
+            type(self, func: E -> R) -> CompilerErrors[R]
+            case(CompilationFailure(messages), func) = CompilationFailure(
+                [*map(func, messages)]
+            )
+            case(CompilationNoResult(messages), func) = CompilationNoResult(
+                [*map(func, messages)]
+            )
+
+
+case def compilerErrorMessages[E]:
+    """
+    compilerErrorMessages :: CompilerErrors a -> [a]
+    """
+    type(errors: CompilerErrors[E]) -> E[]
+    case(CompilationFailure(messages)) = messages
+    case(CompilationNoResult(messages)) = messages
+
+
+union CompilerResult[A]:
+    """
+    data CompilerResult a
+        = CompilerDone a CompilerWrite
+        | CompilerSnapshot Snapshot (Compiler a)
+        | CompilerRequire [(Identifier, Snapshot)] (Compiler a)
+        | CompilerError (CompilerErrors String)
+    """
+    data CompilerDone(value: A, written: CompilerWrite)
+    data CompilerSnapshot(snapshot: Snapshot, rest: T.Any)
+    data CompilerRequire(needed: (Identifier; Snapshot)[], rest: T.Any)
+    data CompilerError(errors: CompilerErrors[str])
+
+
+# What a Compiler is, other than a result:
+
+
+data _Asking():
+    """The CompilerRead."""
+
+
+data _Doing(io: IO[T.Any]):
+    """The result of an effect."""
+
+
+data _Bound(first: Compiler[T.Any], then: T.Any -> T.Any):
+    """What a function makes of the result of another."""
+
+
+data _Catching(first: Compiler[T.Any], handler: CompilerErrors[str] -> T.Any):
+    """Another one, or, if that has errors, what a function makes of them."""
+
+
+data _Going(node: T.Any, frames: _Frames, written: CompilerWrite):
+    """One that has begun already."""
+
+
+data _Handler(handler: CompilerErrors[str] -> T.Any, written: CompilerWrite):
+    """What to do about an error, and what had been written before the action that might have it."""
+
+
+#: What's left to do, first things first: functions of the last result, and _Handlers
+type _Frames = (T.Any; T.Any)?
+
+
+data Compiler[A](node: T.Any) from Monadic[A]:
+    """
+    newtype Compiler a
+    -- the way to make something for a site. What it loads and what metadata
+    --  it looks at is recorded, so that it's only made again if that changes
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Compiler[B] = Compiler(CompilerDone(x, _NOTHING_WRITTEN))
+
+    def __bind__[B](self, func: A -> Compiler[B]) -> Compiler[B] = Compiler(
+        _Bound(self, func)
+    )
+
+    def __fmap__[B](self, func: A -> B) -> Compiler[B] = Compiler(
+        _Bound(self, func ..> Compiler.__pure__)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> Compiler[T.Any] = compilerThrow([msg])
+
+    @staticmethod
+    def __empty__() -> Compiler[T.Any] = compilerNoResult([])
+
+    def __alt__[B](self, other: Compiler[B]) -> Compiler[A | B] = compilerCatch(
+        self, first => compilerCatch(other, second => _neither(first, second))
+    )
+
+    @staticmethod
+    def __throwError__(messages: str[]) -> Compiler[T.Any] = compilerThrow(messages)
+
+    def __catchError__[B](self, handler: str[] -> Compiler[B]) -> Compiler[A | B] = compilerCatch(
+        self, compilerErrorMessages ..> handler
+    )
+
+    @staticmethod
+    def __getMetadata__(name: Identifier) -> Compiler[Metadata] = compilerTellDependencies(
+        [metadataDependency(IdentifierDependency(name))]
+    ) `seqM` compilerAsk.__bind__(
+        read => compilerUnsafeIO(resourceMetadata(read.compilerProvider, name))
+    )
+
+    @staticmethod
+    def __getMatches__(pattern: Pattern) -> Compiler[T.List[Identifier]] = _matching(
+        KindContent(), pattern
+    )
+
+    @staticmethod
+    def __getAllMetadata__(pattern: Pattern) -> Compiler[T.List[(Identifier; Metadata)]] = _matching(
+        KindMetadata(), pattern
+    ).__bind__(names => asCompiler(mapM(
+        name => Compiler.__getMetadata__(name).__fmap__(metadata => (name, metadata)), names
+    )))
+
+    def __repr__(self) -> str = "<Compiler>"
+
+
+def _matching(kind: DependencyKind, pattern: Pattern) -> Compiler[T.List[Identifier]] =
+    compilerAsk.__bind__(read => _found(kind, pattern, frozenset(
+        filterMatches(pattern, read.compilerUniverse)
+    )))
+
+
+def _found(
+    kind: DependencyKind,
+    pattern: Pattern,
+    names: \Set[Identifier],
+) -> Compiler[T.List[Identifier]] =
+    compilerTellDependencies([
+        DependsOn(kind, PatternDependency(pattern, names))
+    ]) `seqM` Compiler.__pure__(sorted(names))
+
+
+case def _neither:
+    """The errors of two compilers, where a mistake counts for more than having no result."""
+    type(first: CompilerErrors[str], second: CompilerErrors[str]) -> Compiler[T.Any]
+    case(CompilationFailure(xs), CompilationFailure(ys)) = compilerThrow([*xs, *ys])
+    case(
+        CompilationFailure(xs),
+        CompilationNoResult(ys),
+    ) = _suppressed(ys) `seqM` compilerThrow(xs)
+    case(
+        CompilationNoResult(xs),
+        CompilationFailure(ys),
+    ) = _suppressed(xs) `seqM` compilerThrow(ys)
+    case(CompilationNoResult(xs), CompilationNoResult(ys)) = compilerNoResult([*xs, *ys])
+
+
+def _suppressed(messages: str[]) -> Compiler[Unit] = compilerDebugEntries(
+    "Hakyll.Core.Compiler.Internal: Alternative fail suppressed", messages
+)
+
+
+def asCompiler(m: T.Any) -> Compiler[T.Any] =
+    """The Compiler that a placeholder, such as pure(x), stands for."""
+    m if m `isinstance` Compiler else m `asActionOf` _unit
+
+
+def runCompiler[A](compiler: Compiler[A], read: CompilerRead) -> IO[CompilerResult[A]] =
+    """
+    runCompiler :: Compiler a -> CompilerRead -> IO (CompilerResult a)
+    -- where an exception is a CompilerError
+    """
+    IO(() => _run_safely(compiler, read))
+
+
+def _run_safely(compiler: Compiler[T.Any], read: CompilerRead) -> CompilerResult[T.Any]:
+    try:
+        return _run(read, asCompiler(compiler).node, None, _NOTHING_WRITTEN)
+    except Exception as err:
+        return CompilerError(CompilationFailure([_described(err)]))
+
+
+def _described(err: Exception) -> str =
+    f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
+
+
+def _run(
+    read: CompilerRead,
+    node: T.Any,
+    frames: _Frames,
+    written: CompilerWrite,
+) -> CompilerResult[T.Any]:
+    match node:
+        case _Bound(first, then):
+            return _run(read, asCompiler(first).node, (then, frames), written)
+        case CompilerDone(x, more):
+            return _next(
+                read,
+                x,
+                frames,
+                written if more is _NOTHING_WRITTEN else written.__mappend__(more),
+            )
+        case _Asking():
+            return _next(read, read, frames, written)
+        case _Doing(io):
+            return _next(read, unIO(io), frames, written)
+        case _Catching(first, handler):
+            return _run(
+                read,
+                asCompiler(first).node,
+                (_Handler(handler, written), frames),
+                written,
+            )
+        case CompilerError(errors):
+            return _failed(read, errors, frames)
+        case CompilerSnapshot(snapshot, rest):
+            return CompilerSnapshot(
+                snapshot, Compiler(_Going(asCompiler(rest).node, frames, written))
+            )
+        case CompilerRequire(needed, rest):
+            return CompilerRequire(
+                needed, Compiler(_Going(asCompiler(rest).node, frames, written))
+            )
+        case _Going(inner, inner_frames, before):
+            return _run(
+                read, inner, _joined(inner_frames, frames), written.__mappend__(before)
+            )
+        case _:
+            raise TypeError(f"not a Compiler: {node!r}")
+
+
+def _joined(frames: _Frames, others: _Frames) -> _Frames =
+    others if frames is None else frames if others is None else (
+        frames[0], _joined(frames[1], others)
+    )
+
+
+def _next(
+    read: CompilerRead,
+    x: T.Any,
+    frames: _Frames,
+    written: CompilerWrite,
+) -> CompilerResult[T.Any]:
+    if frames is None:
+        return CompilerDone(x, written)
+    frame, rest = frames
+    if frame `isinstance` _Handler:
+        return _next(read, x, rest, written)
+    return _run(read, asCompiler(frame(x)).node, rest, written)
+
+
+def _failed(
+    read: CompilerRead,
+    errors: CompilerErrors[str],
+    frames: _Frames,
+) -> CompilerResult[T.Any]:
+    if frames is None:
+        return CompilerError(errors)
+    frame, rest = frames
+    if frame `isinstance` _Handler:
+        return _run(read, asCompiler(frame.handler(errors)).node, rest, frame.written)
+    return _failed(read, errors, rest)
+
+
+_unit: Compiler[Unit] = Compiler.__pure__(())
+
+
+def compilerResult[A](result: CompilerResult[A]) -> Compiler[A] =
+    """
+    compilerResult :: CompilerResult a -> Compiler a
+    """
+    Compiler(result)
+
+
+#: compilerAsk :: Compiler CompilerRead
+compilerAsk: Compiler[CompilerRead] = Compiler(_Asking())
+
+
+def compilerTell(written: CompilerWrite) -> Compiler[Unit] =
+    """
+    compilerTell :: CompilerWrite -> Compiler ()
+    """
+    Compiler(CompilerDone((), written))
+
+
+def compilerUnsafeIO[A](io: IO[A]) -> Compiler[A] =
+    """
+    compilerUnsafeIO :: IO a -> Compiler a
+    """
+    Compiler(_Doing(io))
+
+
+def compilerThrow(messages: str[]) -> Compiler[T.Any] =
+    """
+    compilerThrow :: [String] -> Compiler a
+    """
+    compilerResult(CompilerError(
+        CompilationFailure(messages) if messages else CompilationNoResult([])
+    ))
+
+
+def compilerNoResult(messages: str[]) -> Compiler[T.Any] =
+    """
+    compilerNoResult :: [String] -> Compiler a
+    -- stops without a mistake: messages say what was tried
+    """
+    compilerResult(CompilerError(CompilationNoResult(messages)))
+
+
+def compilerTry[A](compiler: Compiler[A]) -> Compiler[Either[CompilerErrors[str], A]] =
+    """
+    compilerTry :: Compiler a -> Compiler (Either (CompilerErrors String) a)
+    """
+    compilerCatch(asCompiler(compiler).__fmap__(Right), errors => pure(Left(errors)))
+
+
+def compilerCatch[A, B](
+    compiler: Compiler[A],
+    handler: CompilerErrors[str] -> Compiler[B],
+) -> Compiler[A | B] =
+    """
+    compilerCatch :: Compiler a -> (CompilerErrors String -> Compiler a) -> Compiler a
+    """
+    Compiler(_Catching(compiler, handler))
+
+
+def _debug_log(messages: str[]) -> Compiler[Unit] = compilerAsk.__bind__(
+    read => compilerUnsafeIO(mapM_(debug$(read.compilerLogger), messages))
+)
+
+
+def compilerDebugEntries(message: str, entries: str[]) -> Compiler[Unit] =
+    """
+    compilerDebugEntries :: String -> [String] -> Compiler ()
+    """
+    _debug_log([message, *(
+        "\n".join("    " + line for line in entry.splitlines()) for entry in entries
+    )])
+
+
+def compilerTellDependencies(dependencies: Dependency[]) -> Compiler[Unit] =
+    """
+    compilerTellDependencies :: [Dependency] -> Compiler ()
+    """
+    _debug_log([
+        f"Hakyll.Core.Compiler.Internal: Adding dependency: {described(dependency)}"
+        for dependency in dependencies
+    ]) `seqM` compilerTell(CompilerWrite(tuple(dependencies)))
+
+
+def compilerTellCacheHits(hits: int) -> Compiler[Unit] =
+    """
+    compilerTellCacheHits :: Int -> Compiler ()
+    """
+    compilerTell(CompilerWrite((), hits))
+
+
+__all__ = [
+    "Snapshot",
+    "CompilerRead",
+    "CompilerWrite",
+    "CompilerErrors",
+    "CompilationFailure",
+    "CompilationNoResult",
+    "compilerErrorMessages",
+    "CompilerResult",
+    "CompilerDone",
+    "CompilerSnapshot",
+    "CompilerRequire",
+    "CompilerError",
+    "Compiler",
+    "asCompiler",
+    "runCompiler",
+    "compilerResult",
+    "compilerAsk",
+    "compilerTell",
+    "compilerUnsafeIO",
+    "compilerThrow",
+    "compilerNoResult",
+    "compilerTry",
+    "compilerCatch",
+    "compilerDebugEntries",
+    "compilerTellDependencies",
+    "compilerTellCacheHits",
+]

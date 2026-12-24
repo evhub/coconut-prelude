@@ -1,0 +1,40 @@
+"""
+Hakyll.Preview.Server (the hakyll package): shows a site at a local address.
+"""
+
+from prelude.base.classes import pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Hakyll.Core.Logger import flush, header, Logger
+from prelude.Network.Wai.Application.Static import staticApp, StaticSettings
+from prelude.Network.Wai.Handler.Warp import (
+    defaultSettings,
+    runSettings,
+    setHost,
+    setLogger,
+    setPort,
+)
+
+
+def staticServer(
+    logger: Logger,
+    settings: StaticSettings,
+    host: str,
+    port: int,
+) -> IO[Unit] =
+    """
+    staticServer :: Logger -> StaticSettings -> String -> Int -> IO ()
+    -- goes on forever
+    """
+    header(logger, f"Listening on http://{host}:{port}") `seqM` flush(logger) `seqM` runSettings(
+        defaultSettings
+        |> setPort$(port)
+        |> setHost$(host)
+        |> setLogger$((_req, _status, _size) => pure(())),
+        staticApp(settings),
+    )
+
+
+__all__ = [
+    "staticServer",
+]

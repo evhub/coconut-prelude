@@ -1,0 +1,99 @@
+"""
+Hakyll.Core.Provider.MetadataCache (the hakyll package): metadata, which is
+read once for each time that a file changes.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Data.Maybe import fromMaybe
+from prelude.Control.Monad import unless
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, toFilePath
+from prelude.Hakyll.Core.Metadata import Metadata
+from prelude.Hakyll.Core.Provider.Internal import (
+    Provider,
+    resourceExists,
+    resourceString,
+)
+from prelude.Hakyll.Core.Provider.Metadata import loadMetadata
+from prelude.Hakyll.Core.Store import delete, get, isMember, set_, toMaybe
+
+
+def _key(name: Identifier | str, what: str) -> T.List[str] = [
+    "Hakyll.Core.Resource.Provider.MetadataCache", toFilePath(name), what
+]
+
+
+@do
+async def resourceMetadata(provider: Provider, name: Identifier | str) -> IO[Metadata]:
+    """
+    resourceMetadata :: Provider -> Identifier -> IO Metadata
+    -- which is empty if there's no such file
+    """
+    if not resourceExists(provider, name):
+        return pure(frozendict())
+    await _load(provider, name)
+    metadata = await resourceLookupMetadataCache(provider, name)
+    return pure(fromMaybe(frozendict(), metadata))
+
+
+@do
+async def resourceBody(provider: Provider, name: Identifier | str) -> IO[str]:
+    """
+    resourceBody :: Provider -> Identifier -> IO String
+    -- what's in a file after its metadata
+    """
+    await _load(provider, name)
+    body = await get(provider.providerStore, _key(name, "body"))
+    match toMaybe(body):
+        case Just(Just(text)):
+            return pure(text)
+        case _:
+            return resourceString(provider, name)
+
+
+def resourceLookupMetadataCache(
+    provider: Provider,
+    name: Identifier | str,
+) -> IO[Maybe[Metadata]] =
+    """
+    resourceLookupMetadataCache :: Provider -> Identifier -> IO (Maybe Metadata)
+    """
+    get(provider.providerStore, _key(name, "metadata")).__fmap__(toMaybe)
+
+
+@do
+async def resourceInvalidateMetadataCache(
+    provider: Provider,
+    name: Identifier | str,
+) -> IO[Unit]:
+    """
+    resourceInvalidateMetadataCache :: Provider -> Identifier -> IO ()
+    """
+    await delete(provider.providerStore, _key(name, "metadata"))
+    return delete(provider.providerStore, _key(name, "body"))
+
+
+@do
+async def _load(provider: Provider, name: Identifier | str) -> IO[Unit]:
+    is_there = await isMember(provider.providerStore, _key(name, "metadata"))
+    return unless(is_there, _reload(provider, name))
+
+
+@do
+async def _reload(provider: Provider, name: Identifier | str) -> IO[Unit]:
+    metadata, body = await loadMetadata(provider, asIdentifier(name))
+    # (the metadata is last, since that it's there says that both are)
+    await set_(provider.providerStore, _key(name, "body"), body)
+    return set_(provider.providerStore, _key(name, "metadata"), metadata)
+
+
+__all__ = [
+    "resourceMetadata",
+    "resourceBody",
+    "resourceLookupMetadataCache",
+    "resourceInvalidateMetadataCache",
+]

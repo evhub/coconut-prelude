@@ -1,0 +1,63 @@
+"""
+Hakyll.Preview.Poll (the hakyll package): makes a site again when the files that
+it's from change.
+"""
+
+import os as _os
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.MVar import newEmptyMVar, takeMVar, tryPutMVar
+from prelude.Control.Exception import catch
+from prelude.Control.Monad import forever, void, when
+from prelude.Hakyll.Core.Configuration import Configuration, shouldWatchIgnore
+from prelude.Hakyll.Core.Identifier import fromFilePath
+from prelude.Hakyll.Core.Identifier.Pattern import matches, Pattern
+from prelude.System.FSNotify import Event, Removed, WatchManager, watchTree, withManager
+
+
+def watchUpdates(config: Configuration, update: IO[Pattern]) -> IO[Unit] =
+    """
+    watchUpdates :: Configuration -> IO Pattern -> IO ()
+    -- runs an action once, and then each time that a file changes that
+    --  matches the pattern that it gave, until it's interrupted
+    """
+    update.__bind__(
+        pattern => withManager(manager => _updating(config, update, pattern, manager))
+    )
+
+
+@do
+async def _updating(
+    config: Configuration,
+    update: IO[Pattern],
+    pattern: Pattern,
+    manager: WatchManager,
+) -> IO[Unit]:
+    should_build = await newEmptyMVar
+    top = await IO(() => _os.path.realpath(config.providerDirectory))
+
+    @do
+    async def is_allowed(event: Event) -> IO[bool]:
+        ignored = await shouldWatchIgnore(config, event.eventPath)
+        name = fromFilePath(_os.path.relpath(event.eventPath, top))
+        return pure(not ignored and matches(pattern, name))
+
+    await watchTree(
+        manager,
+        top,
+        event => not (event `isinstance` Removed),
+        event => is_allowed(event).__bind__(
+            allowed => when(allowed, void(tryPutMVar(should_build, event)))
+        ),
+    )
+    return forever(takeMVar(should_build).__bind__(_ => catch(
+        void(update), def (err: Exception) => putStrLn(f"{type(err).__name__}: {err}")
+    )))
+
+
+__all__ = [
+    "watchUpdates",
+]

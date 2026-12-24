@@ -1,0 +1,122 @@
+"""
+Hakyll.Commands (the hakyll package): what a site's program can do.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Exception import bracket
+from prelude.Control.Monad import forever, mapM_
+from prelude.Hakyll.Check import check
+from prelude.Hakyll.Core.Configuration import Configuration
+from prelude.Hakyll.Core.Logger import header, Logger
+from prelude.Hakyll.Core.Rules.Internal import Rules
+from prelude.Hakyll.Core.Runtime import run, RunMode, RunModeNormal
+from prelude.Hakyll.Core.Util.File import removeDirectory
+from prelude.Hakyll.Preview.Poll import watchUpdates
+from prelude.Hakyll.Preview.Server import staticServer
+from prelude.System.Exit import ExitCode
+
+
+def build(
+    mode: RunMode,
+    config: Configuration,
+    logger: Logger,
+    rules: Rules[T.Any],
+) -> IO[ExitCode] =
+    """
+    build :: RunMode -> Configuration -> Logger -> Rules a -> IO ExitCode
+    -- makes what's out of date
+    """
+    run(mode, config, logger, rules).__fmap__(.[0])
+
+
+def clean(config: Configuration, logger: Logger) -> IO[Unit] =
+    """
+    clean :: Configuration -> Logger -> IO ()
+    -- deletes the site and the cache
+    """
+    mapM_(
+        directory => header(logger, f"Removing {directory}...") `seqM` removeDirectory(
+            directory
+        ),
+        [config.destinationDirectory, config.storeDirectory, config.tmpDirectory],
+    )
+
+
+def rebuild(config: Configuration, logger: Logger, rules: Rules[T.Any]) -> IO[ExitCode] =
+    """
+    rebuild :: Configuration -> Logger -> Rules a -> IO ExitCode
+    -- makes all of it
+    """
+    clean(config, logger) `seqM` build(RunModeNormal(), config, logger, rules)
+
+
+def server(config: Configuration, logger: Logger, host: str, port: int) -> IO[Unit] =
+    """
+    server :: Configuration -> Logger -> String -> Int -> IO ()
+    -- shows the site at a local address
+    """
+    staticServer(logger, config.previewSettings(config.destinationDirectory), host, port)
+
+
+def deploy(config: Configuration) -> IO[ExitCode] =
+    """
+    deploy :: Configuration -> IO ExitCode
+    """
+    config.deploySite(config)
+
+
+@do
+async def watch(
+    config: Configuration,
+    logger: Logger,
+    host: str,
+    port: int,
+    run_server: bool,
+    rules: Rules[T.Any],
+) -> IO[Unit]:
+    """
+    watch :: Configuration -> Logger -> String -> Int -> Bool -> Rules a -> IO ()
+    -- makes the site whenever something changes, and maybe shows it
+    """
+    build_all = run(RunModeNormal(), config, logger, rules)
+    updates = watchUpdates(config, build_all.__fmap__((.[1]) ..> (.rulesPattern)))
+    waiting = (
+        server(config, logger, host, port)
+        if run_server
+        else forever(threadDelay(100000))
+    )
+    return bracket(forkIO(updates), killThread, _ => waiting)
+
+
+def preview(
+    config: Configuration,
+    logger: Logger,
+    rules: Rules[T.Any],
+    port: int,
+) -> IO[Unit] =
+    """
+    preview :: Configuration -> Logger -> Rules a -> Int -> IO ()
+    -- an old name for watch
+    """
+    putStrLn(
+        "The preview command has been deprecated.\n"
+        + "Use the watch command for recompilation and serving."
+    ) `seqM` watch(config, logger, config.previewHost, port, True, rules)
+
+
+__all__ = [
+    "check",
+    "build",
+    "clean",
+    "rebuild",
+    "server",
+    "deploy",
+    "watch",
+    "preview",
+]

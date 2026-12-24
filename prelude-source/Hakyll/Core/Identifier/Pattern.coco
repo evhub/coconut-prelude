@@ -1,0 +1,297 @@
+"""
+Hakyll.Core.Identifier.Pattern (the hakyll package): which identifiers a rule
+is for.
+
+    match_("posts/*.md", ...)
+    match_("posts/**" .&&. complement("posts/drafts/**"), ...)
+
+In a glob, * is anything but a /, and ** is anything. Anything here that takes
+a Pattern also takes a str, for a glob. Patterns also have &, |, and ~, which
+do what .&&., .||., and complement do.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import error, Just, Maybe, Nothing
+from prelude.Data.Set import \Set
+from prelude.Hakyll.Core.Identifier import (
+    asIdentifier,
+    fromFilePath,
+    Identifier,
+    toFilePath,
+)
+from prelude.Hakyll.Core.Util.String import removeWinPathSeparator
+from prelude.System.FilePath import normalise
+from prelude.Text.Regex.Base import matchOnce
+from prelude.Text.Regex.TDFA import makeRegex
+
+operator .&&.
+operator .||.
+
+
+union GlobComponent:
+    """
+    data GlobComponent = Capture | CaptureMany | Literal String
+    """
+    data Capture()
+    data CaptureMany()
+    data Literal(text: str)
+
+
+union Pattern:
+    """
+    data Pattern = Everything | Complement Pattern | And Pattern Pattern | Glob [GlobComponent] | List (Set Identifier) | Regex String | Version (Maybe String)
+    """
+    data Everything()
+    data Complement(pattern: Pattern)
+    data And(left: Pattern, right: Pattern)
+    data Glob(components: T.Tuple[GlobComponent, ...])
+    data List(identifiers: \Set[Identifier])
+    data Regex(regex: str)
+    data Version(version: Maybe[str])
+
+    with:
+        def __mappend__(self, other: Pattern | str) -> Pattern = self .&&. other
+
+        @staticmethod
+        def __mempty__() -> Pattern = Everything()
+
+        def __and__(self, other: Pattern | str) -> Pattern = self .&&. other
+
+        def __rand__(self, other: str) -> Pattern = other .&&. self
+
+        def __or__(self, other: Pattern | str) -> Pattern = self .||. other
+
+        def __ror__(self, other: str) -> Pattern = other .||. self
+
+        def __invert__(self) -> Pattern = complement(self)
+
+
+def _component(text: str) -> GlobComponent = (
+    CaptureMany() if text == "**" else Capture() if text == "*" else Literal(text)
+)
+
+
+def fromGlob(glob: str) -> Pattern =
+    """
+    fromGlob :: String -> Pattern
+    """
+    Glob(
+        tuple(
+            _component(part) for part in _re.split(r"(\*\*|\*)", normalise(glob)) if part
+        )
+    )
+
+
+#: What's made into a Pattern where one is needed: a glob, or a list of names
+type AnyPattern = Pattern | str | T.List[str] | T.List[Identifier]
+
+
+case def asPattern:
+    """
+    The Pattern of a glob, or of a list of names, or a Pattern as it is, which
+    is what Haskell's IsString instance is for.
+    """
+    type(pattern: AnyPattern) -> Pattern
+    case(glob `isinstance` str) = fromGlob(glob)
+    case(names `isinstance` list) = fromList(names)
+    case(pattern) = pattern
+
+
+def fromList(identifiers: (Identifier | str)$[]) -> Pattern =
+    """
+    fromList :: [Identifier] -> Pattern
+    """
+    List(frozenset(map(asIdentifier, identifiers)))
+
+
+def fromRegex(regex: str) -> Pattern =
+    """
+    fromRegex :: String -> Pattern
+    -- a POSIX regular expression that matches somewhere in the path
+    """
+    Regex(regex)
+
+
+def fromVersion(version: Maybe[str]) -> Pattern =
+    """
+    fromVersion :: Maybe String -> Pattern
+    """
+    Version(version)
+
+
+def hasVersion(version: str) -> Pattern =
+    """
+    hasVersion :: String -> Pattern
+    """
+    fromVersion(Just(version))
+
+
+#: hasNoVersion :: Pattern
+hasNoVersion: Pattern = fromVersion(Nothing())
+
+
+def (x: Pattern | str) .&&. (y: Pattern | str) -> Pattern =
+    """
+    (.&&.) :: Pattern -> Pattern -> Pattern
+    """
+    And(asPattern(x), asPattern(y))
+
+
+def (x: Pattern | str) .||. (y: Pattern | str) -> Pattern =
+    """
+    (.||.) :: Pattern -> Pattern -> Pattern
+    """
+    complement(complement(x) .&&. complement(y))
+
+
+def complement(pattern: AnyPattern) -> Pattern =
+    """
+    complement :: Pattern -> Pattern
+    """
+    Complement(asPattern(pattern))
+
+
+def matches(pattern: AnyPattern, identifier: Identifier | str) -> bool =
+    """
+    matches :: Pattern -> Identifier -> Bool
+    """
+    matcher(asPattern(pattern))(asIdentifier(identifier))
+
+
+case def matcher:
+    """matches, for a pattern that's compared with many identifiers."""
+    type(pattern: Pattern) -> (Identifier -> bool)
+    case(Everything()) = const(True)
+    case(Complement(pattern)) = (x => not wanted(x)) where:
+        wanted = matcher(pattern)
+    case(And(x, y)) = (z => first(z) and second(z)) where:
+        first = matcher(x)
+        second = matcher(y)
+    case(List(identifiers)) = (. in identifiers)
+    case(Version(version)) = (x => x.identifierVersion == version)
+    case(Glob(components)) = (x => found(toFilePath(x)) is not None) where:
+        found = _glob_regex(components).fullmatch
+    case(pattern) = (x => _capture(pattern, toFilePath(x)) `isinstance` Just)
+
+
+def filterMatches(
+    pattern: AnyPattern,
+    identifiers: Identifier$[],
+) -> T.List[Identifier] =
+    """
+    filterMatches :: Pattern -> [Identifier] -> [Identifier]
+    """
+    (
+        identifiers
+        |> filter$(matcher(asPattern(pattern)))
+        |> list
+    )
+
+
+case def _component_regex:
+    type(component: GlobComponent) -> str
+    case(Capture()) = "([^/]*)"
+    case(CaptureMany()) = "(.*)"
+    case(Literal(text)) = _re.escape(text)
+
+
+@memoize(1024)
+def _glob_regex(components: T.Tuple[GlobComponent, ...]) -> T.Any =
+    _re.compile("".join(map(_component_regex, components)), _re.DOTALL)
+
+
+def capture(pattern: AnyPattern, identifier: Identifier | str) -> Maybe[T.List[str]] =
+    """
+    capture :: Pattern -> Identifier -> Maybe [String]
+    -- what each * and ** of a glob, or each group of a regular expression,
+    --  stands for in a path that matches it
+    """
+    _capture(asPattern(pattern), toFilePath(identifier))
+
+
+case def _capture:
+    type(pattern: Pattern, path: str) -> Maybe[T.List[str]]
+    case(Glob(components), path):
+        found = _glob_regex(components).fullmatch(path)
+        return Just(list(found.groups())) if found else Nothing()
+    case(Regex(regex), path):
+        text = removeWinPathSeparator(path)
+        found = matchOnce(makeRegex(regex), text)
+        return found.__fmap__(places => [
+            text[start : start + size] if start >= 0 else ""
+            for start, size in places.arrElems[1:]
+        ])
+    case(_, _) = Nothing()
+
+
+def fromCapture(pattern: AnyPattern, text: str) -> Identifier =
+    """
+    fromCapture :: Pattern -> String -> Identifier
+    -- a glob with the same text for each of its *s: fromCapture("tags/*.html", "foo")
+    """
+    _filled(asPattern(pattern), _ => text)
+
+
+def fromCaptures(pattern: AnyPattern, texts: str[]) -> Identifier =
+    """
+    fromCaptures :: Pattern -> [String] -> Identifier
+    -- a glob with a text for each of its *s
+    """
+    _filled(
+        asPattern(pattern),
+        i => texts[i] if i < len(texts) else error(
+            "Hakyll.Core.Identifier.Pattern.fromCaptures: identifier list exhausted"
+        ),
+    )
+
+
+case def _filled:
+    type(pattern: Pattern, text_at: int -> str) -> Identifier
+    case(Glob(components), text_at):
+        stars = scan(
+            (+),
+            [int(not (component `isinstance` Literal)) for component in components],
+            0,
+        )
+        return fromFilePath("".join(
+            component.text if component `isinstance` Literal else text_at(i)
+            for component, i in zip(components, stars)
+        ))
+    case(_, _) = error(
+        "Hakyll.Core.Identifier.Pattern.fromCaptures: fromCaptures only works on simple globs!"
+    )
+
+
+__all__ = [
+    "AnyPattern",
+    (.&&.).__name__,
+    (.||.).__name__,
+    "GlobComponent",
+    "Capture",
+    "CaptureMany",
+    "Literal",
+    "Pattern",
+    "Everything",
+    "Complement",
+    "And",
+    "Glob",
+    "List",
+    "Regex",
+    "Version",
+    "fromGlob",
+    "asPattern",
+    "fromList",
+    "fromRegex",
+    "fromVersion",
+    "hasVersion",
+    "hasNoVersion",
+    "complement",
+    "matches",
+    "matcher",
+    "filterMatches",
+    "capture",
+    "fromCapture",
+    "fromCaptures",
+]

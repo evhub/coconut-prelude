@@ -1,0 +1,337 @@
+"""
+Hakyll.Web.Template.Internal (the hakyll package): templates, and filling them
+in.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import \do
+from prelude.base.show import show
+from prelude.base.io import IO, readFile
+from prelude.base.types import either, Left, Maybe, maybe, Right, Unit
+from prelude.Control.Monad import mapM
+from prelude.Hakyll.Core.Compiler import (
+    cached,
+    getResourceBody,
+    getResourceString,
+    loadBody,
+    unsafeCompiler,
+    withErrorMessage,
+)
+from prelude.Hakyll.Core.Compiler.Internal import (
+    asCompiler,
+    CompilationFailure,
+    CompilationNoResult,
+    Compiler,
+    compilerDebugEntries,
+    compilerTry,
+)
+from prelude.Hakyll.Core.Identifier import asIdentifier, fromFilePath, Identifier
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Web.Template.Context import (
+    Context,
+    ContextField,
+    EmptyField,
+    ListField,
+    missingField,
+    StringField,
+)
+from prelude.Hakyll.Web.Template.Internal.Element import (
+    Call,
+    Chunk,
+    Escaped,
+    Expr,
+    For,
+    Ident,
+    If,
+    parseTemplateElemsFile,
+    Partial,
+    StringLiteral,
+    TemplateElement,
+    templateElems,
+    TemplateExpr,
+    TemplateKey,
+    TrimL,
+    TrimR,
+)  # NOQA (re-exported)
+from prelude.Hakyll.Web.Template.Internal.Trim import trim
+
+
+data Template(tplElements: TemplateElement[], tplOrigin: str):
+    """
+    data Template = Template {tplElements :: [TemplateElement], tplOrigin :: FilePath}
+    -- where it's from is for error messages
+    """
+
+    def __write__(self, path: str) -> IO[Unit] = IO(() => ())
+
+
+def template(origin: str, elements: TemplateElement[]) -> Template =
+    """
+    template :: FilePath -> [TemplateElement] -> Template
+    """
+    Template(trim(elements), origin)
+
+
+def readTemplate(text: str) -> Template:
+    """
+    readTemplate :: String -> Template
+    """
+    match parseTemplateElemsFile("{literal}", text):
+        case Right(elements):
+            return template("{literal}", elements)
+        case Left(message):
+            raise ValueError(message)
+
+
+def _compiled(name: Identifier, text: str) -> Compiler[Template] =
+    parseTemplateElemsFile(show(name), text) |> either$(
+        Compiler.__fail__, template$(show(name)) ..> Compiler.__pure__
+    )
+
+
+def compileTemplateItem(item: Item[str]) -> Compiler[Template] =
+    """
+    compileTemplateItem :: Item String -> Compiler Template
+    """
+    _compiled(item.itemIdentifier, item.itemBody)
+
+
+def _compiled_item(item: Item[str]) -> Compiler[Item[Template]] =
+    compileTemplateItem(item).__fmap__(found => Item(item.itemIdentifier, found))
+
+
+#: templateBodyCompiler :: Compiler (Item Template)
+#: -- the file with the item's name, without its metadata
+templateBodyCompiler: Compiler[Item[Template]] = cached(
+    "Hakyll.Web.Template.templateBodyCompiler", getResourceBody.__bind__(_compiled_item)
+)
+
+#: templateCompiler :: Compiler (Item Template)
+templateCompiler: Compiler[Item[Template]] = cached(
+    "Hakyll.Web.Template.templateCompiler", getResourceString.__bind__(_compiled_item)
+)
+
+
+def applyTemplate[A](
+    tpl: Template,
+    context: Context[A],
+    item: Item[A],
+) -> Compiler[Item[str]] =
+    """
+    applyTemplate :: Template -> Context a -> Item a -> Compiler (Item String)
+    """
+    _filled(tpl.tplElements, context, item).__catchError__(
+        errors => Compiler.__fail__(
+            "Hakyll.Web.Template.applyTemplate: Failed to "
+            + (
+                f"interpolate template in item {name}" if tpl.tplOrigin == name
+                else f"apply template {tpl.tplOrigin} to item {name}"
+            )
+            + ":\n"
+            + ",\n".join(errors)
+        )
+    ).__fmap__(body => Item(item.itemIdentifier, body)) where:
+        name = show(item.itemIdentifier)
+
+
+def _filled(
+    elements: TemplateElement[],
+    context: Context[T.Any],
+    item: Item[T.Any],
+) -> Compiler[str] =
+    asCompiler(mapM(_element$(?, context, item), elements)).__fmap__("".join)
+
+
+def _expected(wanted: str, found: str, what: str) -> Compiler[T.Any] = Compiler.__fail__(
+    f"Hakyll.Web.Template.applyTemplate: expected {wanted} but got {found} for {what}"
+)
+
+
+case def _element:
+    type(
+        element: TemplateElement,
+        context: Context[T.Any],
+        item: Item[T.Any],
+    ) -> Compiler[str]
+    case(Chunk(text), _, _) = Compiler.__pure__(text)
+    case(Escaped(), _, _) = Compiler.__pure__("$")
+    case(Expr(expr), context, item) = withErrorMessage(
+        f"In expr '${show(expr)}$'",
+        _text_of(f"expr '${show(expr)}$'", expr, context, item),
+    )
+    case(If(condition, body, otherwise), context, item) =
+        compilerTry(_value_of(condition, context, item)).__bind__(either$(
+            errors => _tell_failure(condition, errors).__bind__(_ => otherwise |> maybe$(
+                Compiler.__pure__(""), _filled$(?, context, item)
+            )),
+            _ => _filled(body, context, item),
+        ))
+    case(For(items, body, separator), context, item) = withErrorMessage(
+        f"In expr '$for({show(items)})$'", _value_of(items, context, item)
+    ).__bind__(_each$(show(items), body, separator, context, item))
+    case(Partial(path), context, item) = withErrorMessage(
+        f"In expr '$partial({show(path)})$'",
+        _text_of(f"partial expr '{show(path)}'", path, context, item).__bind__(
+            found => withErrorMessage(
+                f"In inclusion of '$partial({show(path)})$'",
+                loadBody(fromFilePath(found)).__bind__(
+                    tpl => applyTemplate(tpl, context, item).__fmap__(.itemBody)
+                ),
+            )
+        ),
+    )
+    case(_, _, _) = Compiler.__fail__(
+        "Hakyll.Web.Template.applyTemplate: template not fully trimmed."
+    )
+
+
+case def _tell_failure:
+    """Why an if's condition isn't true, unless that's only that there's no such field."""
+    type(condition: TemplateExpr, errors: T.Any) -> Compiler[Unit]
+    case(_, CompilationNoResult(_)) = Compiler.__pure__(())
+    case(condition, CompilationFailure(messages)) = compilerDebugEntries(
+        "Hakyll.Web.Template.applyTemplate: [ERROR] in 'if' condition on expr "
+        + f"'{show(condition)}':",
+        messages,
+    )
+
+
+case def _each:
+    type(
+        name: str,
+        body: TemplateElement[],
+        separator: Maybe[TemplateElement[]],
+        context: Context[T.Any],
+        item: Item[T.Any],
+        value: ContextField,
+    ) -> Compiler[str]
+    case(name, _, _, _, _, EmptyField()) = _expected(
+        "list", "boolean", f"loop expr '{name}'"
+    )
+    case(name, _, _, _, _, StringField(_)) = _expected(
+        "list", "string", f"loop expr '{name}'"
+    )
+    case(name, body, separator, context, item, ListField(inner, items)) = withErrorMessage(
+        f"In loop context of '$for({name})$'",
+        (separator |> maybe$(Compiler.__pure__(""), _filled$(?, context, item))).__bind__(
+            between => asCompiler(mapM(_filled$(body, inner), items)).__fmap__(
+                between.join
+            )
+        ),
+    )
+
+
+case def _value_of:
+    type(
+        expr: TemplateExpr,
+        context: Context[T.Any],
+        item: Item[T.Any],
+    ) -> Compiler[ContextField]
+    case(StringLiteral(text), _, _) = Compiler.__pure__(StringField(text))
+    case(Ident(key), context, item) = _field_of(key, [], context, item)
+    case(Call(key, args), context, item) = asCompiler(mapM(
+        arg => _text_of(f"argument '{show(arg)}'", arg, context, item), args
+    )).__bind__(texts => _field_of(key, list(texts), context, item))
+
+
+def _field_of(
+    key: TemplateKey,
+    args: str[],
+    context: Context[T.Any],
+    item: Item[T.Any],
+) -> Compiler[ContextField] = asCompiler(
+    context.__mappend__(missingField).unContext(key, args, item)
+)
+
+
+def _text_of(
+    what: str,
+    expr: TemplateExpr,
+    context: Context[T.Any],
+    item: Item[T.Any],
+) -> Compiler[str] =
+    _value_of(expr, context, item).__bind__(_as_text$(what))
+
+
+case def _as_text:
+    type(what: str, value: ContextField) -> Compiler[str]
+    case(_, StringField(text)) = Compiler.__pure__(text)
+    case(what, EmptyField()) = _expected("string", "boolean", what)
+    case(what, ListField(_, _)) = _expected("string", "list", what)
+
+
+@do
+async def loadAndApplyTemplate[A](
+    name: Identifier | str,
+    context: Context[A],
+    item: Item[A],
+) -> Compiler[Item[str]]:
+    """
+    loadAndApplyTemplate :: Identifier -> Context a -> Item a -> Compiler (Item String)
+    -- with a template that's an item, which templateBodyCompiler makes
+    """
+    tpl = await loadBody(asIdentifier(name), Template)
+    return applyTemplate(tpl, context, item)
+
+
+def applyAsTemplate(context: Context[str], item: Item[str]) -> Compiler[Item[str]] =
+    """
+    applyAsTemplate :: Context String -> Item String -> Compiler (Item String)
+    -- fills in an item that's a template itself
+    """
+    compileTemplateItem(item).__bind__(tpl => applyTemplate(tpl, context, item))
+
+
+def unsafeReadTemplateFile(path: str) -> Compiler[Template] =
+    """
+    unsafeReadTemplateFile :: FilePath -> Compiler Template
+    -- from anywhere, without noticing if it changes
+    """
+    unsafeCompiler(readFile(path)).__bind__(_compiled$(fromFilePath(path)))
+
+
+def embedTemplate(path: str) -> Template:
+    """
+    embedTemplate :: FilePath -> Q Exp
+    -- a template from a file, which is read when this is called
+    """
+    with open(path, encoding="utf-8") as file:
+        text = file.read()
+    match parseTemplateElemsFile(path, text):
+        case Right(elements):
+            return template(path, elements)
+        case Left(message):
+            raise ValueError(message)
+
+
+__all__ = [
+    "Call",
+    "Chunk",
+    "Escaped",
+    "Expr",
+    "For",
+    "Ident",
+    "If",
+    "Partial",
+    "StringLiteral",
+    "TemplateElement",
+    "TemplateExpr",
+    "TemplateKey",
+    "TrimL",
+    "TrimR",
+    "parseTemplateElemsFile",
+    "templateElems",
+    "trim",
+    "Template",
+    "template",
+    "readTemplate",
+    "compileTemplateItem",
+    "templateBodyCompiler",
+    "templateCompiler",
+    "applyTemplate",
+    "loadAndApplyTemplate",
+    "applyAsTemplate",
+    "unsafeReadTemplateFile",
+    "embedTemplate",
+]

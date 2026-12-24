@@ -1,0 +1,166 @@
+"""
+Hakyll.Web.Markdown: items that are written in Markdown, with Commonmark, in
+place of the hakyll package's Hakyll.Web.Pandoc.
+
+    match_("posts/*.md", route(setExtension("html")), compile_(markdownCompiler))
+
+There are tables, footnotes, definition lists, math, and attributes, among
+others: see hakyllSyntaxSpec. HTML files are left as they are.
+"""
+
+from prelude.base.show import show
+from prelude.base.types import either
+from prelude.Commonmark import (
+    commonmarkWith,
+    defaultSyntaxSpec,
+    Html,
+    renderHtml,
+    SyntaxSpec,
+)
+from prelude.Commonmark.Extensions import (
+    attributesSpec,
+    autoIdentifiersSpec,
+    bracketedSpanSpec,
+    definitionListSpec,
+    fancyListSpec,
+    fencedDivSpec,
+    footnoteSpec,
+    implicitHeadingReferencesSpec,
+    mathSpec,
+    pipeTableSpec,
+    rawAttributeSpec,
+    smartPunctuationSpec,
+    strikethroughSpec,
+    subscriptSpec,
+    superscriptSpec,
+    taskListSpec,
+)
+from prelude.Hakyll.Core.Compiler import cached, getResourceBody
+from prelude.Hakyll.Core.Compiler.Internal import asCompiler, Compiler
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Web.FileType import itemFileType, Markdown, PlainText
+from prelude.Hakyll.Web.FileType import Html as _HtmlFile
+
+#: hakyllSyntaxSpec :: SyntaxSpec
+#: -- what's allowed: about what Pandoc's Markdown has, with quotes and dashes
+#: --  that are made into the right ones
+hakyllSyntaxSpec: SyntaxSpec = reduce((x, y) => x.__mappend__(y), [
+    smartPunctuationSpec,
+    attributesSpec,
+    rawAttributeSpec,
+    fencedDivSpec,
+    bracketedSpanSpec,
+    strikethroughSpec,
+    superscriptSpec,
+    subscriptSpec,
+    mathSpec,
+    pipeTableSpec,
+    footnoteSpec,
+    definitionListSpec,
+    fancyListSpec,
+    taskListSpec,
+    autoIdentifiersSpec,
+    implicitHeadingReferencesSpec,
+    defaultSyntaxSpec,
+])
+
+
+def renderMarkdown(item: Item[str]) -> Compiler[Item[str]] =
+    """
+    renderMarkdown :: Item String -> Compiler (Item String)
+    """
+    renderMarkdownWith(hakyllSyntaxSpec, item)
+
+
+def renderMarkdownWith(spec: SyntaxSpec, item: Item[str]) -> Compiler[Item[str]] =
+    """
+    renderMarkdownWith :: SyntaxSpec -> Item String -> Compiler (Item String)
+    """
+    renderMarkdownWithTransformM(spec, Compiler.__pure__, item)
+
+
+def renderMarkdownWithTransform(
+    spec: SyntaxSpec,
+    func: Html -> Html,
+    item: Item[str],
+) -> Compiler[Item[str]] =
+    """
+    renderMarkdownWithTransform :: SyntaxSpec -> (Html -> Html) -> Item String -> Compiler (Item String)
+    """
+    renderMarkdownWithTransformM(spec, func ..> Compiler.__pure__, item)
+
+
+def renderMarkdownWithTransformM(
+    spec: SyntaxSpec,
+    func: Html -> Compiler[Html],
+    item: Item[str],
+) -> Compiler[Item[str]]:
+    """
+    renderMarkdownWithTransformM :: SyntaxSpec -> (Html -> Compiler Html) -> Item String -> Compiler (Item String)
+    """
+    match itemFileType(item):
+        case Markdown() or PlainText():
+            return _parsed(spec, item).__bind__(html => asCompiler(func(html))).__fmap__(
+                html => item.__fmap__(_ => renderHtml(html))
+            )
+        case _HtmlFile():
+            return Compiler.__pure__(item)
+        case other:
+            return Compiler.__fail__(
+                f"Hakyll.Web.Markdown: I don't know how to read a file of the type {show(other)} "
+                + f"for: {show(item.itemIdentifier)}"
+            )
+
+
+def _parsed(spec: SyntaxSpec, item: Item[str]) -> Compiler[Html] =
+    commonmarkWith(Html, spec, show(item.itemIdentifier), item.itemBody) |> either$(
+        err => Compiler.__fail__(f"Hakyll.Web.Markdown: parse failed: {err}"),
+        Compiler.__pure__,
+    )
+
+
+def markdownCompilerWith(spec: SyntaxSpec) -> Compiler[Item[str]] =
+    """
+    markdownCompilerWith :: SyntaxSpec -> Compiler (Item String)
+    """
+    getResourceBody.__bind__(renderMarkdownWith$(spec))
+
+
+def markdownCompilerWithTransform(
+    spec: SyntaxSpec,
+    func: Html -> Html,
+) -> Compiler[Item[str]] =
+    """
+    markdownCompilerWithTransform :: SyntaxSpec -> (Html -> Html) -> Compiler (Item String)
+    """
+    getResourceBody.__bind__(renderMarkdownWithTransform$(spec, func))
+
+
+def markdownCompilerWithTransformM(
+    spec: SyntaxSpec,
+    func: Html -> Compiler[Html],
+) -> Compiler[Item[str]] =
+    """
+    markdownCompilerWithTransformM :: SyntaxSpec -> (Html -> Compiler Html) -> Compiler (Item String)
+    """
+    getResourceBody.__bind__(renderMarkdownWithTransformM$(spec, func))
+
+
+#: markdownCompiler :: Compiler (Item String)
+#: -- HTML from the file with the item's name
+markdownCompiler: Compiler[Item[str]] = cached(
+    "Hakyll.Web.Markdown.markdownCompiler", markdownCompilerWith(hakyllSyntaxSpec)
+)
+
+
+__all__ = [
+    "hakyllSyntaxSpec",
+    "renderMarkdown",
+    "renderMarkdownWith",
+    "renderMarkdownWithTransform",
+    "renderMarkdownWithTransformM",
+    "markdownCompilerWith",
+    "markdownCompilerWithTransform",
+    "markdownCompilerWithTransformM",
+    "markdownCompiler",
+]

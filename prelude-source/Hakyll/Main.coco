@@ -1,0 +1,278 @@
+"""
+Hakyll.Main (the hakyll package): a site's program.
+
+    if __name__ == "__main__":
+        unIO(hakyll(
+            match_("images/*", route(idRoute), compile_(copyFileCompiler)),
+            match_("templates/*", compile_(templateBodyCompiler)),
+            ...
+        ))
+
+    python site.py build    makes the site, in _site
+    python site.py watch    does so whenever something changes, and shows it
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, mappend, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Hakyll.Check import All, InternalLinks
+from prelude.Hakyll.Core.Configuration import Configuration, defaultConfiguration
+from prelude.Hakyll.Core.Rules import allOf, Rules
+from prelude.Hakyll.Core.Runtime import RunMode, RunModeNormal, RunModePrintOutOfDate
+from prelude.Options.Applicative import (
+    auto,
+    command,
+    customExecParser,
+    execParserPure,
+    flag,
+    fullDesc,
+    \help,
+    helper,
+    info,
+    long,
+    option,
+    Parser,
+    ParserInfo,
+    ParserPrefs,
+    ParserResult,
+    prefs,
+    progDesc,
+    short,
+    showHelpOnError,
+    strOption,
+    subparser,
+    switch,
+    value,
+)
+from prelude.System.Environment import getProgName
+from prelude.System.Exit import ExitCode, ExitSuccess, exitWith
+import prelude.Hakyll.Commands as Commands
+import prelude.Hakyll.Core.Logger as Logger
+
+
+union Command:
+    """
+    data Command
+        = Build RunMode
+        | Check {internal_links :: Bool}
+        | Clean
+        | Deploy
+        | Preview {port :: Int}
+        | Rebuild
+        | Server {host :: String, port :: Int}
+        | Watch {host :: String, port :: Int, no_server :: Bool}
+    """
+    data Build(mode: RunMode)
+    data Check(internal_links: bool)
+    data Clean
+    data Deploy
+    data Preview(port: int)
+    data Rebuild
+    data Server(host: str, port: int)
+    data Watch(host: str, port: int, no_server: bool)
+
+
+data Options(verbosity: bool, optCommand: Command):
+    """
+    data Options = Options {verbosity :: Bool, optCommand :: Command}
+    """
+
+
+def hakyll(*rules: T.Any) -> IO[Unit] =
+    """
+    hakyll :: Rules a -> IO ()
+    -- does what the command line says, and exits
+    """
+    hakyllWith(defaultConfiguration, *rules)
+
+
+def hakyllWith(config: Configuration, *rules: T.Any) -> IO[Unit] =
+    """
+    hakyllWith :: Configuration -> Rules a -> IO ()
+    """
+    hakyllWithExitCode(config, *rules).__bind__(exitWith)
+
+
+def hakyllWithArgs(config: Configuration, options: Options, *rules: T.Any) -> IO[Unit] =
+    """
+    hakyllWithArgs :: Configuration -> Options -> Rules a -> IO ()
+    -- does what the options say
+    """
+    hakyllWithExitCodeAndArgs(config, options, *rules).__bind__(exitWith)
+
+
+def hakyllWithExitCode(config: Configuration, *rules: T.Any) -> IO[ExitCode] =
+    """
+    hakyllWithExitCode :: Configuration -> Rules a -> IO ExitCode
+    """
+    defaultParser(config).__bind__(
+        options => hakyllWithExitCodeAndArgs(config, options, *rules)
+    )
+
+
+@do
+async def hakyllWithExitCodeAndArgs(
+    config: Configuration,
+    options: Options,
+    *rules: T.Any,
+) -> IO[ExitCode]:
+    """
+    hakyllWithExitCodeAndArgs :: Configuration -> Options -> Rules a -> IO ExitCode
+    """
+    logger = await Logger.new(Logger.Debug() if options.verbosity else Logger.Message())
+    return _invoke(options.optCommand, config, logger, allOf(*rules))
+
+
+case def _invoke:
+    type(
+        wanted: Command,
+        config: Configuration,
+        logger: Logger.Logger,
+        rules: Rules[Unit],
+    ) -> IO[ExitCode]
+    case(Build(mode), config, logger, rules) = Commands.build(
+        mode, config, logger, rules
+    )
+    case(Check(internal), config, logger, _) = Commands.check(
+        config, logger, InternalLinks() if internal else All()
+    )
+    case(Clean(), config, logger, _) = _well(Commands.clean(config, logger))
+    case(Deploy(), config, _, _) = Commands.deploy(config)
+    case(Preview(port), config, logger, rules) = _well(
+        Commands.preview(config, logger, rules, port)
+    )
+    case(Rebuild(), config, logger, rules) = Commands.rebuild(config, logger, rules)
+    case(Server(host, port), config, logger, _) = _well(
+        Commands.server(config, logger, host, port)
+    )
+    case(Watch(host, port, no_server), config, logger, rules) = _well(
+        Commands.watch(config, logger, host, port, not no_server, rules)
+    )
+
+
+def _well(io: IO[T.Any]) -> IO[ExitCode] = io `seqM` IO(() => ExitSuccess())
+
+
+def defaultParser(config: Configuration) -> IO[Options] =
+    """
+    defaultParser :: Configuration -> IO Options
+    -- from the command line
+    """
+    getProgName.__bind__(
+        name => customExecParser(defaultParserPrefs, defaultParserInfo(config, name))
+    )
+
+
+def defaultParserPure(config: Configuration, args: str[]) -> ParserResult[Options] =
+    """
+    defaultParserPure :: Configuration -> [String] -> ParserResult Options
+    """
+    execParserPure(defaultParserPrefs, defaultParserInfo(config), args)
+
+
+#: defaultParserPrefs :: ParserPrefs
+defaultParserPrefs: ParserPrefs = prefs(showHelpOnError)
+
+
+def defaultParserInfo(config: Configuration, name: str = "site") -> ParserInfo[Options] =
+    """
+    defaultParserInfo :: Configuration -> ParserInfo Options
+    -- where the name is the program's, for its help
+    """
+    info(helper.__ap__(optionParser(config)), fullDesc `mappend` progDesc(
+        f"{name} - Static site compiler created with Hakyll"
+    ))
+
+
+def optionParser(config: Configuration) -> Parser[Options] =
+    """
+    optionParser :: Configuration -> Parser Options
+    """
+    liftA2(
+        Options,
+        switch(_all(long("verbose"), short("v"), \help("Run in verbose mode"))),
+        commandParser(config),
+    )
+
+
+def commandParser(config: Configuration) -> Parser[Command] =
+    """
+    commandParser :: Configuration -> Parser Command
+    """
+    subparser(_all(*(
+        command(name, info(helper.__ap__(parser), mod))
+        for name, parser, mod in defaultCommands(config)
+    )))
+
+
+def _all(*mods: T.Any) -> T.Any = reduce(mappend, mods)
+
+
+def defaultCommands(config: Configuration) -> T.List[(str; Parser[Command]; T.Any)] =
+    """
+    defaultCommands :: Configuration -> [(String, Parser Command, InfoMod a)]
+    """
+    [
+        ("build", flag(RunModeNormal(), RunModePrintOutOfDate(), _all(
+            long("dry-run"), \help("Don't build, only print out-of-date items")
+        )).__fmap__(Build), _described("Generate the site")),
+        ("check", switch(_all(
+            long("internal-links"), \help("Check internal links only")
+        )).__fmap__(Check), _described("Validate the site output")),
+        ("clean", _only(Clean()), _described("Clean up and remove cache")),
+        ("deploy", _only(Deploy()), _described("Upload/deploy your site")),
+        ("preview", port.__fmap__(Preview), _described("[DEPRECATED] Please use the watch command")),
+        ("rebuild", _only(Rebuild()), _described("Clean and build again")),
+        ("server", liftA2(Server, host, port), _described("Start a preview server")),
+        (
+            "watch",
+            liftA2((a, b) => Watch$(a, b), host, port).__ap__(switch(_all(
+                long("no-server"), \help("Disable the built-in web server")
+            ))),
+            _described(
+                "Autocompile on changes and start a preview server.  "
+                + "You can watch and recompile without running a server with --no-server."
+            ),
+        ),
+    ] where:
+        port = option(auto, _all(
+            long("port"), \help("Port to listen on"), value(config.previewPort)
+        ))
+        host = strOption(_all(
+            long("host"), \help("Host to bind on"), value(config.previewHost)
+        ))
+
+
+def _only(wanted: Command) -> Parser[Command] = T.cast(T.Any, Parser).__pure__(wanted)
+
+
+def _described(text: str) -> T.Any = fullDesc `mappend` progDesc(text)
+
+
+__all__ = [
+    "Command",
+    "Build",
+    "Check",
+    "Clean",
+    "Deploy",
+    "Preview",
+    "Rebuild",
+    "Server",
+    "Watch",
+    "Options",
+    "hakyll",
+    "hakyllWith",
+    "hakyllWithArgs",
+    "hakyllWithExitCode",
+    "hakyllWithExitCodeAndArgs",
+    "defaultParser",
+    "defaultParserPure",
+    "defaultParserPrefs",
+    "defaultParserInfo",
+    "optionParser",
+    "commandParser",
+    "defaultCommands",
+]

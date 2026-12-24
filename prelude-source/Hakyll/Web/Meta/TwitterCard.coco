@@ -1,0 +1,35 @@
+"""
+Hakyll.Web.Meta.TwitterCard (the hakyll package): who a page is from, for
+Twitter, along with what's in Hakyll.Web.Meta.OpenGraph.
+
+    twitterCardField("twitter", postContext)
+
+It uses the context's $twitter-creator$ and $twitter-site$, if they're there.
+"""
+
+from prelude.Hakyll.Web.Template import applyTemplate, readTemplate
+from prelude.Hakyll.Web.Template.Context import Context, functionField
+
+_TEMPLATE = readTemplate(
+    '<meta name="twitter:card" content="summary" />'
+    + "$if(twitter-creator)$"
+    + '<meta name="twitter:creator" content="$twitter-creator$" />'
+    + "$endif$"
+    + "$if(twitter-site)$"
+    + '<meta name="twitter:site" content="$twitter-site$" />'
+    + "$endif$"
+)
+
+
+def twitterCardField(key: str, context: Context[str]) -> Context[str] =
+    """
+    twitterCardField :: String -> Context String -> Context String
+    """
+    functionField(
+        key, (_, item) => applyTemplate(_TEMPLATE, context, item).__fmap__(.itemBody)
+    )
+
+
+__all__ = [
+    "twitterCardField",
+]

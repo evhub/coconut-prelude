@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a queue of tasks in PostgreSQL, a build program that makes a website out of notes in Markdown, a board of tasks for the terminal, drawings of trees and snowflakes, and balls that bounce in an animated GIF.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a queue of tasks in PostgreSQL, a build program that makes a website out of notes in Markdown, a site of essays with topics and a feed, a board of tasks for the terminal, drawings of trees and snowflakes, and balls that bounce in an animated GIF.
 
 ## Modules
 
@@ -292,6 +292,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
+| `prelude.Hakyll` (`.Core.*`, `.Web.*`, …) | Static sites (hakyll): rules, compilers, routes, templates, Markdown, tags, feeds, and pagination; only what has changed is made again. `watch` serves the site as it changes, and `check` finds broken links |
 | `prelude.Network.Wai.Application.Static`, `prelude.WaiAppStatic` (`.Types`, `.Listing`, `.Storage.Filesystem`, `.Storage.Embedded`, `.CmdLine`) | Serving a folder of files, or files from memory (wai-app-static): index files, lists of what's in a folder, ETags and dates, and `python -m prelude.WaiAppStatic.CmdLine` |
 | `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
 | `prelude.Servant.Docs` | Documentation for a Servant API, in Markdown, with examples of what's sent and what comes back (servant-docs) |
@@ -513,6 +514,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.52.0
+
+- New: `Hakyll` (**hakyll**), the static site generator, with its compilers, templates, tags, feeds, pagination, dependencies, `watch`, and `check`. A site is `hakyll(...)` of its rules, and a rule's own are its arguments: `match_("posts/*", route(setExtension("html")), compile_(markdownCompiler >>>= relativizeUrls))`. Pages are read as Markdown by `Commonmark`, with tables, footnotes, definition lists, and the other things that Pandoc's Markdown has, or as HTML; there's no Pandoc, so no other formats or bibliographies. `load(name, str)` checks what type an item is, if it's given one. An item that couldn't be made is tried again by the next `build`, also when its file hasn't changed since. `<` is escaped in JSON-LD, and `check --internal-links` really checks the links between pages. Its tests are the package's own, but for the ones about Pandoc.
+- `mapM` over a very long list of actions whose monad isn't known yet (such as `ask`s, or `getMetadata`s) no longer overflows the stack.
+- A new example, `examples/essays.coco`: a site of essays, with topics and a feed, from a folder of Markdown.
 
 ## Changes in 0.51.0
 

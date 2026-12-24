@@ -1,0 +1,58 @@
+"""
+Hakyll.Web.Template.Internal.Trim (the hakyll package): what $- and -$ mean,
+which is that there are no spaces before or after them.
+"""
+
+import typing as T
+
+from prelude.Hakyll.Web.Template.Internal.Element import (
+    Chunk,
+    For,
+    If,
+    TemplateElement,
+    TrimL,
+    TrimR,
+)
+
+
+case def _follows:
+    """Whether the text after an element has to be trimmed, given that for the text before it."""
+    type(wanted: type, trims: bool, element: TemplateElement) -> bool
+    case(
+        wanted,
+        trims,
+        element `isinstance` (TrimL, TrimR),
+    ) = trims or element `isinstance` wanted
+    case(_, _, _) = False
+
+
+def trim(elements: TemplateElement[]) -> T.List[TemplateElement]:
+    """
+    trim :: [TemplateElement] -> [TemplateElement]
+    """
+    after = list(scan(_follows$(TrimR), elements, False))
+    before = list(scan(_follows$(TrimL), reversed(elements), False))[::-1]
+    return [
+        _trimmed(element, after[i], before[i + 1])
+        for i, element in enumerate(elements)
+        if not (element `isinstance` (TrimL, TrimR))
+    ] |> filter$(element => element != Chunk("")) |> list
+
+
+case def _trimmed:
+    type(element: TemplateElement, start: bool, end: bool) -> TemplateElement
+    case(Chunk(text), start, end) = Chunk(without_end) where:
+        without_start = text.lstrip() if start else text
+        without_end = without_start.rstrip() if end else without_start
+    case(If(condition, body, otherwise), _, _) = If(
+        condition, trim(body), otherwise.__fmap__(trim)
+    )
+    case(For(items, body, separator), _, _) = For(
+        items, trim(body), separator.__fmap__(trim)
+    )
+    case(element, _, _) = element
+
+
+__all__ = [
+    "trim",
+]

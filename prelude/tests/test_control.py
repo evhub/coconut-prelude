@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3633d4a
+# __coconut_hash__ = 0x1402b1a6
 
 # Compiled with Coconut version 3.4.0-post_dev39
 # This file was compiled from ../../prelude-source/tests/test_control.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,6 +95,7 @@ from prelude.base.types import nothing  #5 (line in Coconut source)
 from prelude.base.types import Left  #5 (line in Coconut source)
 from prelude.base.types import Right  #5 (line in Coconut source)
 from prelude.base.types import ErrorCall  #5 (line in Coconut source)
+from prelude.base.classes import ByType  #6 (line in Coconut source)
 from prelude.base.classes import pure  #6 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #6 (line in Coconut source)
 from prelude.base.foldable import mapM  #7 (line in Coconut source)
@@ -349,4 +350,13 @@ def test_Arrow() -> None:  #199 (line in Coconut source)
     assert left((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(Left(1)) == Left(2)  #207 (line in Coconut source)
     assert right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(Left(1)) == Left(1)  #208 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Arrow)  #199 (line in Coconut source)
+
+
+def test_many_actions_of_a_monad_that_is_not_known_yet() -> None:  #211 (line in Coconut source)
+    later = lambda x: ByType("later", lambda example: (asTypeOf)(pure(x), example))  #212 (line in Coconut source)
+    numbers = mapM(later, range(5000)).__bind__(lambda xs: pure(sum(xs)))  #213 (line in Coconut source)
+    assert unIO((asTypeOf)(numbers, IO(lambda: 0))) == sum(range(5000))  #214 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_many_actions_of_a_monad_that_is_not_known_yet)  #211 (line in Coconut source)

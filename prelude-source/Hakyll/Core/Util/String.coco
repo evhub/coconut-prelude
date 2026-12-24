@@ -1,0 +1,95 @@
+"""
+Hakyll.Core.Util.String (the hakyll package): functions of strs, with POSIX
+regular expressions.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Text.Regex.Base import matchOnce
+from prelude.Text.Regex.TDFA import makeRegex, Regex
+
+
+@memoize(256)
+def _regex(pattern: str) -> Regex = makeRegex(pattern)
+
+
+def _found(pattern: str, source: str) -> (str; str; str)?:
+    """What's before, in, and after the first match, unless there's nothing in it."""
+    result = matchOnce(_regex(pattern), source)
+    if not (result `isinstance` Just):
+        return None
+    start, size = result.x.arrElems[0]
+    if not size:
+        return None
+    return source[:start], source[start : start + size], source[start + size :]
+
+
+def trim(text: str) -> str =
+    """
+    trim :: String -> String
+    -- without the spaces around it
+    """
+    text.strip()
+
+
+def _replaced(
+    pattern: str,
+    func: str -> str,
+    source: str,
+    done: T.Tuple[str, ...],
+) -> str:
+    match _found(pattern, source):
+        case (before, matched, after):
+            return _replaced(pattern, func, after, (*done, before, func(matched)))
+        case _:
+            return "".join((*done, source))
+
+
+def replaceAll(pattern: str, func: str -> str, source: str) -> str =
+    """
+    replaceAll :: String -> (String -> String) -> String -> String
+    -- every match of a regular expression replaced by what a function makes of it
+    """
+    _replaced(pattern, func, source, ())
+
+
+def _pieces(pattern: str, source: str, done: T.Tuple[str, ...]) -> T.Tuple[str, ...]:
+    match _found(pattern, source):
+        case (before, _, after):
+            return _pieces(pattern, after, (*done, before))
+        case _:
+            return (*done, source)
+
+
+def splitAll(pattern: str, source: str) -> T.List[str] =
+    """
+    splitAll :: String -> String -> [String]
+    -- what's between the matches of a regular expression, without what's empty
+    """
+    [piece for piece in _pieces(pattern, source, ()) if piece]
+
+
+def needlePrefix(needle: str, haystack: str) -> Maybe[str] =
+    """
+    needlePrefix :: String -> String -> Maybe String
+    -- what's before the first of the needles in the haystack
+    """
+    Just(haystack.partition(needle)[0]) if haystack and needle in haystack else Nothing()
+
+
+def removeWinPathSeparator(path: str) -> str =
+    """
+    removeWinPathSeparator :: String -> String
+    -- with /s for the \\s
+    """
+    path.replace("\\", "/")
+
+
+__all__ = [
+    "trim",
+    "replaceAll",
+    "splitAll",
+    "needlePrefix",
+    "removeWinPathSeparator",
+]

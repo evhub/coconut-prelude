@@ -1,0 +1,376 @@
+"""
+Hakyll.Web.Feed (the hakyll package): RSS, Atom, and JSON feeds.
+
+    create("rss.xml", route(idRoute), compile_(
+        loadAllSnapshots("posts/*", "content")
+        >>>= recentFirst
+        >>>= renderRss$(FeedConfiguration(...), bodyField("description") <> defaultContext)
+    ))
+
+Each item needs $title$, $url$, $description$, and a date (see getItemUTC).
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.types import Left, Right
+from prelude.Hakyll.Core.Compiler import makeItem
+from prelude.Hakyll.Core.Compiler.Internal import asCompiler, Compiler, compilerThrow
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Web.Template import applyTemplate, readTemplate, Template
+from prelude.Hakyll.Web.Template.Context import (
+    bodyField,
+    constField,
+    Context,
+    dateField,
+    field,
+    mapContextBy,
+    missingField,
+    StringField,
+    urlField,
+)
+from prelude.Hakyll.Web.Template.List import applyJoinTemplateList
+from prelude.Text.XML import parseText, ParseSettings
+
+_RSS = readTemplate("""\
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"
+    xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>$title$</title>
+        <link>$root$</link>
+        <description><![CDATA[$description$]]></description>
+        <atom:link href="$root$$url$" rel="self"
+                   type="application/rss+xml" />
+        <lastBuildDate>$updated$</lastBuildDate>
+        $body$
+    </channel>
+</rss>
+""")
+
+_RSS_ITEM = readTemplate("""\
+<item>
+    <title>$title$</title>
+    <link>$root$$url$</link>
+    <description><![CDATA[$description$]]></description>
+    <pubDate>$published$</pubDate>
+    <guid>$root$$url$</guid>
+    <dc:creator>$authorName$</dc:creator>
+</item>
+""")
+
+_ATOM = readTemplate("""\
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <title>$title$</title>
+    <subtitle><![CDATA[$description$]]></subtitle>
+    <link href="$root$$url$" rel="self" />
+    <link href="$root$" />
+    <id>$root$$url$</id>
+    <author>
+        <name>$authorName$</name>
+        $if(authorEmail)$
+        <email>$authorEmail$</email>
+        $endif$
+    </author>
+    <updated>$updated$</updated>
+    $body$
+</feed>
+""")
+
+_ATOM_ITEM = readTemplate("""\
+<entry>
+    <title>$title$</title>
+    <link href="$root$$url$" />
+    <id>$root$$url$</id>
+    <published>$published$</published>
+    <updated>$updated$</updated>
+    <summary type="html"><![CDATA[$description$]]></summary>
+</entry>
+""")
+
+_JSON = readTemplate("""\
+{
+    "version": "https://www.jsonfeed.org/version/1.1",
+    "title": "$title$",
+    "description": "$description$",
+    "home_page_url": "$root$",
+    "feed_url": "$root$$url$",
+    $if(authorName)$
+    "authors": [
+        {
+            "name": "$authorName$"
+            $if(authorEmail)$
+            , "url": "mailto:$authorEmail$"
+            $endif$
+        }
+    ],
+    $endif$
+    "items": [ $body$ ]
+}
+""")
+
+_JSON_ITEM = readTemplate("""\
+{
+    "id": "$root$$url$",
+    "url": "$root$$url$",
+    "content_html": "$description$",
+    "title": "$title$",
+    "date_published": "$published$",
+    "date_modified": "$updated$"
+}
+""")
+
+
+data FeedConfiguration(
+    feedTitle: str,
+    feedDescription: str,
+    feedAuthorName: str,
+    feedAuthorEmail: str,
+    feedRoot: str,
+):
+    """
+    data FeedConfiguration = FeedConfiguration {
+        feedTitle :: String,
+        feedDescription :: String,
+        feedAuthorName :: String,
+        feedAuthorEmail :: String,  -- "" to leave it out
+        feedRoot :: String  -- the site's URL, such as "https://example.com"
+    }
+    """
+
+
+def _joined(contexts: Context[T.Any][]) -> Context[T.Any] = reduce(
+    (x, y) => x.__mappend__(y), contexts
+)
+
+
+def _with_dates(fmt: str, context: Context[str]) -> Context[str] = _joined([
+    context, dateField("published", fmt), dateField("updated", fmt)
+])
+
+
+@do
+async def _render_feed(
+    delimiter: str,
+    feed_template: Template,
+    item_template: Template,
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]]:
+    author = [
+        constField("authorName", config.feedAuthorName),
+        constField("authorEmail", config.feedAuthorEmail) if config.feedAuthorEmail
+        else missingField,
+    ]
+    item_context = _joined([context, constField("root", config.feedRoot), *author])
+
+    @do
+    async def updated() -> Compiler[str]:
+        if not items:
+            return pure("Unknown")
+        found = await asCompiler(item_context.unContext("updated", [], items[0]))
+        return (
+            pure(found.text) if found `isinstance` StringField
+            else Compiler.__fail__("Hakyll.Web.Feed.renderFeed: Internal error")
+        )
+
+    text = await applyJoinTemplateList(delimiter, item_template, item_context, items)
+    body = await makeItem(text)
+    return applyTemplate(feed_template, _joined([
+        bodyField("body"),
+        constField("title", config.feedTitle),
+        constField("description", config.feedDescription),
+        *author,
+        constField("root", config.feedRoot),
+        urlField("url"),
+        field("updated", _ => updated()),
+        missingField,
+    ]), body)
+
+
+def _protected(items: Item[str][]) -> T.List[Item[str]] = [
+    item.__fmap__(.replace("]]>", "]]&gt;")) for item in items
+]
+
+
+def validateXMLFeed(item: Item[str]) -> Compiler[Item[str]]:
+    """
+    validateXMLFeed :: Item String -> Compiler (Item String)
+    -- fails if it isn't XML
+    """
+    match parseText(ParseSettings(), item.itemBody):
+        case Right(_):
+            return Compiler.__pure__(item)
+        case Left(err):
+            return compilerThrow([
+                "Generated feed contains invalid XML (perhaps you did not escape a metadata field?)",
+                str(err),
+            ])
+
+
+def renderRssWithTemplatesNoValidate(
+    feed_template: Template,
+    item_template: Template,
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderRssWithTemplatesNoValidate :: Template -> Template -> FeedConfiguration
+        -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    _render_feed(
+        "", feed_template, item_template, config,
+        _with_dates("%a, %d %b %Y %H:%M:%S UT", context), _protected(items),
+    )
+
+
+def renderRssWithTemplates(
+    feed_template: Template,
+    item_template: Template,
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderRssWithTemplates :: Template -> Template -> FeedConfiguration
+        -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    renderRssWithTemplatesNoValidate(
+        feed_template, item_template, config, context, items
+    ).__bind__(validateXMLFeed)
+
+
+def renderAtomWithTemplatesNoValidate(
+    feed_template: Template,
+    item_template: Template,
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderAtomWithTemplatesNoValidate :: Template -> Template -> FeedConfiguration
+        -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    _render_feed(
+        "", feed_template, item_template, config,
+        _with_dates("%Y-%m-%dT%H:%M:%SZ", context), _protected(items),
+    )
+
+
+def renderAtomWithTemplates(
+    feed_template: Template,
+    item_template: Template,
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderAtomWithTemplates :: Template -> Template -> FeedConfiguration
+        -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    renderAtomWithTemplatesNoValidate(
+        feed_template, item_template, config, context, items
+    ).__bind__(validateXMLFeed)
+
+
+def renderJsonWithTemplates(
+    feed_template: Template,
+    item_template: Template,
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderJsonWithTemplates :: Template -> Template -> FeedConfiguration
+        -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    _render_feed(
+        ", ", feed_template, item_template, config,
+        mapContextBy(
+            (.=="description"), _escaped, _with_dates("%Y-%m-%dT%H:%M:%SZ", context)
+        ),
+        items,
+    )
+
+
+def _escaped(text: str) -> str = _re.sub(
+    r"[\x00-\x1f]", found => "\\u%04X" % ord(found[0]),
+    text.replace("\\", "\\\\").replace('"', '\\"'),
+)
+
+
+def renderRss(
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderRss :: FeedConfiguration -> Context String -> [Item String] -> Compiler (Item String)
+    -- which has to be XML in the end, so escape what isn't meant as such
+    """
+    renderRssWithTemplates(_RSS, _RSS_ITEM, config, context, items)
+
+
+def renderRssNoValidate(
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderRssNoValidate :: FeedConfiguration -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    renderRssWithTemplatesNoValidate(_RSS, _RSS_ITEM, config, context, items)
+
+
+def renderAtom(
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderAtom :: FeedConfiguration -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    renderAtomWithTemplates(_ATOM, _ATOM_ITEM, config, context, items)
+
+
+def renderAtomNoValidate(
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderAtomNoValidate :: FeedConfiguration -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    renderAtomWithTemplatesNoValidate(_ATOM, _ATOM_ITEM, config, context, items)
+
+
+def renderJson(
+    config: FeedConfiguration,
+    context: Context[str],
+    items: Item[str][],
+) -> Compiler[Item[str]] =
+    """
+    renderJson :: FeedConfiguration -> Context String -> [Item String] -> Compiler (Item String)
+    """
+    renderJsonWithTemplates(_JSON, _JSON_ITEM, config, context, items)
+
+
+__all__ = [
+    "FeedConfiguration",
+    "validateXMLFeed",
+    "renderRssWithTemplatesNoValidate",
+    "renderRssWithTemplates",
+    "renderAtomWithTemplatesNoValidate",
+    "renderAtomWithTemplates",
+    "renderJsonWithTemplates",
+    "renderRss",
+    "renderRssNoValidate",
+    "renderAtom",
+    "renderAtomNoValidate",
+    "renderJson",
+]

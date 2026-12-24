@@ -222,9 +222,11 @@ def test_large_objects(conn: PQ.Connection) -> None:
 def test_notifications(server: T.Any, conn: PQ.Connection) -> None:
     run(conn, "LISTEN foo")
     other = unIO(PQ.connectdb(server.connstr))
-    threading.Timer(0.1, () => run(other, "NOTIFY foo, 'bar'")).start()
+    sending = threading.Timer(0.1, () => run(other, "NOTIFY foo, 'bar'"))
+    sending.start()
     unIO(PQ.waitForInput(conn))
     unIO(PQ.consumeInput(conn))
+    sending.join()
     assert unIO(PQ.notifies(conn)) == Just(
         PQ.Notify(b"foo", unIO(PQ.backendPID(other)), b"bar")
     )

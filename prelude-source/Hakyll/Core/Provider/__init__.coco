@@ -1,0 +1,71 @@
+"""
+Hakyll.Core.Provider (the hakyll package): the files that a site is made from.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Just
+from prelude.Control.Monad import filterM
+from prelude.Hakyll.Core.Identifier import Identifier
+from prelude.Hakyll.Core.Provider.Internal import (
+    Provider,
+    resourceExists,
+    resourceFilePath,
+    resourceLBS,
+    resourceList,
+    resourceModificationTime,
+    resourceModified,
+    resourceString,
+)  # NOQA (re-exported)
+from prelude.Hakyll.Core.Provider.Internal import newProvider as _new_provider
+from prelude.Hakyll.Core.Provider.MetadataCache import (
+    resourceBody,
+    resourceInvalidateMetadataCache,
+    resourceLookupMetadataCache,
+    resourceMetadata,
+)  # NOQA (re-exported)
+from prelude.Hakyll.Core.Store import Store
+
+
+@do
+async def newProvider(
+    store: Store, ignore: str -> IO[bool], directory: str
+) -> IO[(Provider; T.List[Identifier])]:
+    """
+    newProvider :: Store -> (FilePath -> IO Bool) -> FilePath -> IO (Provider, [Identifier])
+    -- and the files whose metadata has changed
+    """
+    provider = await _new_provider(store, ignore, directory)
+
+    @do
+    async def has_new_metadata(name: Identifier) -> IO[bool]:
+        old = await resourceLookupMetadataCache(provider, name)
+        if not (old `isinstance` Just):
+            return pure(False)
+        await resourceInvalidateMetadataCache(provider, name)
+        new = await resourceMetadata(provider, name)
+        return pure(new != old.x)
+
+    changed = await filterM(
+        has_new_metadata,
+        [name for name in resourceList(provider) if resourceModified(provider, name)],
+    )
+    return pure((provider, changed))
+
+
+__all__ = [
+    "Provider",
+    "resourceList",
+    "resourceExists",
+    "resourceFilePath",
+    "resourceModified",
+    "resourceModificationTime",
+    "resourceString",
+    "resourceLBS",
+    "resourceMetadata",
+    "resourceBody",
+    "newProvider",
+]

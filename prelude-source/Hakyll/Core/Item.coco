@@ -1,0 +1,51 @@
+"""
+Hakyll.Core.Item (the hakyll package): something that a site is made of, which
+is a body of any type, and the name that it's known by.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Hakyll.Core.Identifier import Identifier
+
+if T.TYPE_CHECKING:
+    # (a compiler makes an Item, so its module needs this one)
+    from prelude.Hakyll.Core.Compiler.Internal import Compiler
+
+
+data Item[A](itemIdentifier: Identifier, itemBody: A):
+    """
+    data Item a = Item {itemIdentifier :: Identifier, itemBody :: a}
+    """
+    __record_syntax__ = True
+
+    def __fmap__[B](self, func: A -> B) -> Item[B] = Item(
+        self.itemIdentifier, func(self.itemBody)
+    )
+
+    def __toList__(self) -> T.List[A] = [self.itemBody]
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any = \fmap(
+        body => Item(self.itemIdentifier, body), func(self.itemBody)
+    )
+
+
+def itemSetBody[A](body: A, item: Item[T.Any]) -> Item[A] =
+    """
+    itemSetBody :: a -> Item b -> Item a
+    """
+    Item(item.itemIdentifier, body)
+
+
+def withItemBody[A, B](func: A -> Compiler[B], item: Item[A]) -> Compiler[Item[B]] =
+    """
+    withItemBody :: (a -> Compiler b) -> Item a -> Compiler (Item b)
+    """
+    item.__traverse__(func)
+
+
+__all__ = [
+    "Item",
+    "itemSetBody",
+    "withItemBody",
+]

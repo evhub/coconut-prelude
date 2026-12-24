@@ -1,0 +1,95 @@
+"""
+Hakyll.Web.Meta.JSONLD (the hakyll package): what an article is, for search
+engines.
+
+    jsonldField("jsonld", postContext)
+
+$jsonld("embed")$ is a script element, and $jsonld("raw")$ just what's in it.
+"""
+
+import typing as T
+
+from prelude.base.classes import fail, pure
+from prelude.base.do_notation import \do
+from prelude.base.types import either
+from prelude.Data.Aeson import encode
+from prelude.Hakyll.Core.Compiler import makeItem
+from prelude.Hakyll.Core.Compiler.Internal import (
+    asCompiler,
+    CompilationNoResult,
+    Compiler,
+    CompilerError,
+    CompilerErrors,
+    compilerResult,
+    compilerThrow,
+    compilerTry,
+)
+from prelude.Hakyll.Web.Template.Context import (
+    Context,
+    dateField,
+    functionField,
+    StringField,
+)
+
+
+@do
+async def _found(context: Context[str], key: str) -> Compiler[str]:
+    dummy = await makeItem("dummy")
+    value = await asCompiler(context.unContext(key, [], dummy))
+    return (
+        pure(value.text) if value `isinstance` StringField
+        else fail(f"Error: '{key}' is not a StringField")
+    )
+
+
+case def _missing:
+    type(key: str, errors: CompilerErrors[str]) -> Compiler[T.Any]
+    case(key, CompilationNoResult(_)) = compilerThrow(
+        [f"missing required field '{key}'"]
+    )
+    case(_, errors) = compilerResult(CompilerError(errors))
+
+
+def _required(context: Context[str], key: str) -> Compiler[str] =
+    compilerTry(_found(context, key)).__bind__(
+        either$(_missing$(key), Compiler.__pure__)
+    )
+
+
+@do
+async def _json(context: Context[str]) -> Compiler[str]:
+    date = await _required(dateField("", "%Y-%m-%dT%H:%M:%S"), "")
+    title = await _required(context, "title")
+    return pure(encode({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": title,
+        "datePublished": date,
+    }).decode().replace("<", "\\u003c"))
+
+
+def jsonldField(key: str, context: Context[str]) -> Context[str] =
+    """
+    jsonldField :: String -> Context String -> Context String
+    """
+    functionField(key, (args, _) => _field(key, context, args))
+
+
+case def _field:
+    type(key: str, context: Context[str], args: str[]) -> Compiler[str]
+    case(key, _, []) = Compiler.__pure__(
+        f'<!-- Whoops! Try this instead: $if({key})$${key}("embed")$$endif$ -->'
+    )
+    case(_, context, ["raw"]) = _json(context)
+    case(_, context, ["embed"]) = _json(context).__fmap__(
+        json => f'<script type="application/ld+json">{json}</script>'
+    )
+    case(key, _, [_]) = Compiler.__fail__(
+        f"invalid argument to jsonldField '{key}'. use \"raw\" or \"embed\""
+    )
+    case(key, _, _) = Compiler.__fail__(f"too many arguments to jsonldField '{key}'")
+
+
+__all__ = [
+    "jsonldField",
+]

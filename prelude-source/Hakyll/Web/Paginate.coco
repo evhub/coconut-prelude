@@ -1,0 +1,186 @@
+"""
+Hakyll.Web.Paginate (the hakyll package): lists of items on several pages.
+
+    pages = await buildPaginateWith(
+        paginateEvery$(10) ..> pure, "posts/*", page => f"blog/{page}.html"
+    )
+    await paginateRules(pages, (page, pattern) => allOf(...))
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import \do
+from prelude.base.show import show
+from prelude.base.types import maybe, Unit
+from prelude.Control.Monad import mapM
+from prelude.Hakyll.Core.Compiler import getRoute, makeItem, noResult
+from prelude.Hakyll.Core.Compiler.Internal import asCompiler, Compiler
+from prelude.Hakyll.Core.Dependencies import (
+    contentDependency,
+    Dependency,
+    PatternDependency,
+)
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier
+from prelude.Hakyll.Core.Identifier.Pattern import (
+    AnyPattern,
+    asPattern,
+    fromList,
+    Pattern,
+)
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Core.Metadata import getMatches
+from prelude.Hakyll.Core.Rules import allOf, create, Rules, rulesExtraDependencies
+from prelude.Hakyll.Web.Html import toUrl
+from prelude.Hakyll.Web.Template.Context import (
+    boolField,
+    constField,
+    Context,
+    ContextField,
+    field,
+    ListField,
+)
+
+#: type PageNumber = Int
+#: -- from 1
+type PageNumber = int
+
+#: A page, and its item
+type _Page = (int; Identifier)
+
+
+data Paginate(
+    paginateMap: T.Mapping[PageNumber, Identifier[]],
+    paginateMakeId: PageNumber -> Identifier,
+    paginateDependency: Dependency,
+):
+    """
+    data Paginate = Paginate {
+        paginateMap :: Map PageNumber [Identifier],
+        paginateMakeId :: PageNumber -> Identifier,
+        paginateDependency :: Dependency
+    }
+    """
+
+
+def paginateEvery[A](size: int, xs: A[]) -> T.List[A[]] =
+    """
+    paginateEvery :: Int -> [a] -> [[a]]
+    -- so many on each
+    """
+    [xs[i : i + size] for i in range(0, len(xs), size)]
+
+
+def buildPaginateWith(
+    grouper: Identifier[] -> T.Any,
+    pattern: AnyPattern,
+    page: PageNumber -> Identifier | str,
+) -> T.Any =
+    """
+    buildPaginateWith :: MonadMetadata m => ([Identifier] -> m [[Identifier]]) -> Pattern -> (PageNumber -> Identifier) -> m Paginate
+    -- where sortRecentFirst can be the first part of the function that says
+    --  what goes on each page
+    """
+    getMatches(pattern).__bind__(names => \fmap(
+        groups => Paginate(
+            frozendict(enumerate(groups, 1)),
+            page ..> asIdentifier,
+            contentDependency(PatternDependency(asPattern(pattern), frozenset(names))),
+        ),
+        grouper(names),
+    ))
+
+
+def paginateRules(
+    pages: Paginate,
+    rules: (PageNumber, Pattern) -> Rules[T.Any],
+) -> Rules[Unit] =
+    """
+    paginateRules :: Paginate -> (PageNumber -> Pattern -> Rules ()) -> Rules ()
+    -- the rules for each page, given a pattern for its items
+    """
+    allOf(*(
+        rulesExtraDependencies(
+            [pages.paginateDependency],
+            create(pages.paginateMakeId(page), rules(page, fromList(names))),
+        )
+        for page, names in sorted(pages.paginateMap.items())
+    ))
+
+
+def paginateContext(pages: Paginate, current: PageNumber) -> Context[T.Any] =
+    """
+    paginateContext :: Paginate -> PageNumber -> Context a
+    -- firstPageNum, firstPageUrl, previousPageNum, previousPageUrl,
+    --  nextPageNum, nextPageUrl, lastPageNum, lastPageUrl, currentPageNum,
+    --  currentPageUrl, numPages, and allPages, a list with isCurrent, num, and
+    --  url in it. There's no first page on the first one, and so on
+    """
+    reduce((x, y) => x.__mappend__(y), [
+        *_page_fields("firstPage", _ => _other(pages, current, 1)),
+        *_page_fields("previousPage", _ => _other(pages, current, current - 1)),
+        *_page_fields("nextPage", _ => _other(pages, current, current + 1)),
+        *_page_fields("lastPage", _ => _other(pages, current, last)),
+        *_page_fields("currentPage", _this$(current)),
+        constField("numPages", str(last)),
+        Context((key, _, item) => (
+            _all_pages(pages, current, item) if key == "allPages"
+            else noResult("Tried field allPages")
+        )),
+    ]) where:
+        last = len(pages.paginateMap)
+
+
+def _page_fields(name: str, page: Item[T.Any] -> Compiler[_Page]) -> Context[T.Any][] = [
+    field(name + "Num", item => page(item).__fmap__((.[0]) ..> str)),
+    field(name + "Url", item => page(item).__bind__(_url)),
+]
+
+
+def _this(current: PageNumber, item: Item[T.Any]) -> Compiler[_Page] =
+    Compiler.__pure__((current, item.itemIdentifier))
+
+
+def _other(pages: Paginate, current: PageNumber, page: PageNumber) -> Compiler[_Page] = (
+    Compiler.__fail__(f"This is the current page: {page}") if page == current
+    else Compiler.__pure__((page, pages.paginateMakeId(page)))
+    if 1 <= page <= len(pages.paginateMap)
+    else Compiler.__fail__(f"No such page: {page}")
+)
+
+
+def _url(page: _Page) -> Compiler[str] = getRoute(page[1]).__bind__(maybe$(
+    Compiler.__fail__(f"No URL for page: {show(page[0])}"), toUrl ..> Compiler.__pure__
+))
+
+
+@do
+async def _all_pages(
+    pages: Paginate,
+    current: PageNumber,
+    item: Item[T.Any],
+) -> Compiler[ContextField]:
+    every = await asCompiler(mapM(
+        page => _this(current, item) if page == current else _other(
+            pages, current, page
+        ),
+        range(1, len(pages.paginateMap) + 1),
+    ))
+    items = await asCompiler(mapM(makeItem, every))
+    page_of: Item[_Page] -> _Page = .itemBody
+    return pure(ListField(
+        boolField("isCurrent", page_of ..> (page => page[0] == current))
+        .__mappend__(field("num", page_of ..> (page => Compiler.__pure__(str(page[0])))))
+        .__mappend__(field("url", page_of ..> _url)),
+        items,
+    ))
+
+
+__all__ = [
+    "PageNumber",
+    "Paginate",
+    "paginateEvery",
+    "buildPaginateWith",
+    "paginateRules",
+    "paginateContext",
+]

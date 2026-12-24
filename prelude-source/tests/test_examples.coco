@@ -30,6 +30,7 @@ from prelude.examples import (
     chat,
     checks,
     drawing,
+    essays,
     fleet,
     jobs,
     language,
@@ -574,3 +575,37 @@ def test_drawing(tmp_path: T.Any) -> None:
     )
     # 3 sides, whose lines are divided into 4, 4 times
     assert len(re.findall(" [lhv] ", drawn("snowflake"))) + 1 == 3 * 4**4
+
+
+def test_essays(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "2024-05-01-on-tea.md").write_text(
+        "---\ntitle: On tea\ntags: drinks, good habits\n---\nIt's *hot*.\n\n<!--more-->\n\nVery.\n"
+    )
+    (tmp_path / "2024-06-02-on-rain.md").write_text(
+        "---\ntitle: On rain\n---\nIt's wet. See [tea](/2024-05-01-on-tea.html).\n"
+    )
+
+    def said(*args: str) -> str:
+        ended = raised(() => unIO(withArgs([str(tmp_path), *args], essays.main)))
+        out = capsys.readouterr().out
+        assert ended `isinstance` SystemExit and ended.code in (0, None), out
+        return out
+
+    made = name => (tmp_path / "_site" / name).read_text()
+    said("build")
+    assert "<p>It’s <em>hot</em>.</p>" in made("2024-05-01-on-tea.html")
+    assert 'May 1, 2024, about <a title="' in made("2024-05-01-on-tea.html")
+    assert '<p class="about">June 2, 2024</p>' in made("2024-06-02-on-rain.html")
+    index = made("index.html")
+    assert (
+        index.index("On rain") < index.index("On tea") < index.index("good habits (1)")
+    )
+    topic = made("topics/good-habits.html")
+    assert (
+        '<a href="../2024-05-01-on-tea.html">On tea</a>' in topic
+        and "On rain" not in topic
+    )
+    assert "hot" in made("feed.xml") and "Very" not in made("feed.xml")
+    assert "max-width" in made("style.css")
+    said("check", "--internal-links")
+    assert "updated" not in said("build")

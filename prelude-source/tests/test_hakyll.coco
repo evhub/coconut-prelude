@@ -1,0 +1,1413 @@
+"""
+Tests of Hakyll, mostly the hakyll package's own.
+"""
+
+import contextlib as _contextlib
+import datetime as _datetime
+import io as _io
+import os
+import pathlib
+import socket as _socket
+import threading as _threading
+import time as _time
+import typing as T
+import urllib.request as _request
+from http.client import HTTPException as _HTTPException
+
+import pytest
+
+from prelude import *
+from prelude import operator <>, operator <|>, operator >>>=
+from prelude.base.do_notation import \do
+from prelude.base.io import unIO
+from prelude.base.types import nothing
+from prelude.Commonmark import addAttribute
+from prelude.Control.Concurrent import forkIO, killThread
+from prelude.Control.Exception import throw
+from prelude.Data.Aeson import decode
+from prelude.Data.Either import isLeft
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import fromJust, fromMaybe
+from prelude.Hakyll import *
+from prelude.Hakyll import operator .&&., operator .||.
+from prelude.Hakyll.Core.Compiler.Internal import (
+    CompilerDone,
+    CompilerError,
+    compilerErrorMessages,
+    CompilerRead,
+    compilerTry,
+    runCompiler,
+)
+from prelude.Hakyll.Core.Dependencies import outOfDate
+from prelude.Hakyll.Core.Provider import newProvider, resourceExists, resourceMetadata
+from prelude.Hakyll.Core.Provider.Metadata import parsePage
+from prelude.Hakyll.Core.Rules.Internal import runRules
+from prelude.Hakyll.Core.Runtime import (
+    run,
+    RunMode,
+    RunModeNormal,
+    RunModePrintOutOfDate,
+)
+from prelude.Hakyll.Core.Store import Found, get, isMember, NotFound, set_, WrongType
+from prelude.Hakyll.Web.Template.Internal.Element import (
+    Call,
+    Chunk,
+    Expr,
+    For,
+    Ident,
+    If,
+    parseTemplateElemsFile,
+    Partial,
+    StringLiteral,
+    TrimL,
+    TrimR,
+)
+from prelude.tests.helpers import raised
+from prelude.System.Exit import ExitFailure, ExitSuccess
+from prelude.Text.HTML.TagSoup import TagOpen
+import prelude.Hakyll.Commands as Commands
+import prelude.Hakyll.Core.Logger as Logger
+import prelude.Hakyll.Core.Runtime as Runtime
+import prelude.Hakyll.Core.Store as Stores
+
+
+_FILES = {
+    "example.md": """\
+---
+title: An example
+---
+
+This is an example.
+""",
+    "example.md.metadata": """\
+external: External data
+date: 2012-10-22 14:35:24
+subblog: food
+intfield: 42
+numfield: 3.14
+""",
+    "russian.md": """\
+Статья 18
+
+Каждый человек имеет право на свободу мысли, совести и религии; это
+право включает свободу менять свою религию или убеждения и свободу
+исповедовать свою религию или убеждения как единолично, так и сообща с
+другими, публичным или частным порядком в учении, богослужении и
+выполнении религиозных и ритуальных обрядов.
+
+Статья 19
+
+Каждый человек имеет право на свободу убеждений и на свободное выражение
+их; это право включает свободу беспрепятственно придерживаться своих
+убеждений и свободу искать, получать и распространять информацию и идеи
+любыми средствами и независимо от государственных границ.
+""",
+    "posts/2010-08-26-birthday.md": """\
+It's my birthday today.
+""",
+    "posts/2018-09-26.md": """\
+Something happened today.
+""",
+    "posts/2019/05/10/tomorrow.md": """\
+This day hasn't happened yet (as of writing this).
+""",
+    "template.html": """\
+<div>
+    I'm so rich I have $$3.
+
+    $rev("foo")$
+    $rev(rev("foo"))$
+
+    $if(body)$
+    I have body
+    $else$
+    or no
+    $endif$
+
+    $if(unbound)$
+    should not be printed
+    $endif$
+
+    $if(body)$
+    should be printed
+    $endif$
+
+    <ul>
+    $for(authors)$
+        <li>$name$</li>
+    $endfor$
+    </ul>
+
+    $for(authors)$$name$$sep$, $endfor$
+
+    $body$
+</div>
+""",
+    "template.html.out": """\
+<div>
+    I'm so rich I have $3.
+
+    oof
+    foo
+
+    
+    I have body
+    
+
+    
+
+    
+    should be printed
+    
+
+    <ul>
+    
+        <li>Jan</li>
+    
+        <li>Piet</li>
+    
+    </ul>
+
+    Jan, Piet
+
+    <p>This is an example.</p>
+</div>
+""",
+    "strip.html": """\
+<div>
+    I'm so rich I have $$3.
+
+    $rev("foo")$
+    $-rev(rev("foo"))$
+
+    $if(body)-$
+    I have body
+    $else-$
+    or no
+    $-endif-$
+
+    $if(unbound)$
+    should not be printed
+    $endif$
+
+    $-if(body)-$
+    should be printed
+    $-endif$
+
+    <ul>
+    $for(authors)-$
+        <li>$name$</li>
+    $endfor-$
+    </ul>
+
+    $for(authors)-$
+        $name-$
+        $sep$,
+    $-endfor$
+
+    $body$
+</div>
+
+""",
+    "strip.html.out": """\
+<div>
+    I'm so rich I have $3.
+
+    ooffoo
+
+    I have body
+    should be printed
+
+    <ul>
+    <li>Jan</li>
+    <li>Piet</li>
+    </ul>
+
+    Jan,Piet
+
+    <p>This is an example.</p>
+</div>
+
+""",
+    "just-meta.html": """\
+<pre>
+external: {$external$}
+date: {$date$}
+subblog: {$subblog$}
+intfield: {$intfield$}
+numfield: {$numfield$}
+</pre>
+""",
+    "just-meta.html.out": """\
+<pre>
+external: {External data}
+date: {2012-10-22 14:35:24}
+subblog: {food}
+intfield: {42}
+numfield: {3.14}
+</pre>
+""",
+    "partial.html": """\
+<p>This is a file that includes a partial.</p>
+
+$partial("partial-helper.html")$
+""",
+    "partial.html.out": """\
+<p>This is a file that includes a partial.</p>
+
+<p>This is an included partial.</p>
+
+This is an example.
+
+
+""",
+    "partial-helper.html": """\
+<p>This is an included partial.</p>
+
+$body$
+""",
+    "embed.html": """\
+<p>$body$</p>
+""",
+    "template-empty.html": """\
+""",
+}
+
+_CSS = [
+    ("something something", " something  \n\t\r  something "),
+    ("abc \"  \t\n\r  \" xyz", "abc \"  \t\n\r  \" xyz"),
+    ("abc '  \t\n\r  ' xyz", "abc '  \t\n\r  ' xyz"),
+    ("before after", "before /* abc { } ;; \n\t\r */ after"),
+    (
+        "before \"/* abc { } ;; \n\t\r */\" after",
+        "before \"/* abc { } ;; \n\t\r */\" after",
+    ),
+    ("}", ";   }"),
+    (";{};", " ;  {  }  ;  "),
+    ("text,", "text  ,  "),
+    ("a>b", "a > b"),
+    ("a+b", "a + b"),
+    ("a!b", "a ! b"),
+    (
+        "calc(1px + 100%/(5 + 3) - (3px + 2px)*5)",
+        "calc( 1px + 100% / ( 5 +  3) - calc( 3px + 2px ) * 5 )",
+    ),
+    (
+        "clamp(2.25rem, 2vw + 1.5rem, 3.25rem)",
+        "clamp(2.25rem,  2vw  +     1.5rem, 3.25rem)",
+    ),
+    ("max(1px, 2px + 3px)", "max( 1px,  2px  +  3px )"),
+    ("min(1px, 2px + 3px)", "min(1px, 2px + 3px)"),
+    ("round(up, 1px + 2px, 1px)", "round(up, 1px + 2px, 1px)"),
+    ("max(1px, (2px + 3px))", "max(1px, calc(2px + 3px))"),
+    ("minmax(1px,2fr)", "minmax(1px, 2fr)"),
+    ("-webkit-calc(1px + 2px)", "-webkit-calc(1px + 2px)"),
+    ("}", ";   }  "),
+    ("\"  { } ; , \"", "\"  { } ; , \""),
+    ("\" }\"", "\" }\""),
+    ("\"{ \"", "\"{ \""),
+    ("\"   '   \"", "\"   '   \""),
+    ("'   \"   '", "'   \"   '"),
+    ("abc '{ '", "abc '{ '"),
+    ("abc \"{ \"", "abc \"{ \""),
+    ("abc :xyz", "abc : xyz"),
+    (";", ";;;;;;;"),
+]
+
+_CAPTURES = [
+    (Just(["bar"]), "foo/**", "foo/bar"),
+    (Just(["foo/bar"]), "**", "foo/bar"),
+    (nothing, "*", "foo/bar"),
+    (Just([]), "foo", "foo"),
+    (Just(["foo"]), "*/bar", "foo/bar"),
+    (Just(["foo/bar"]), "**/qux", "foo/bar/qux"),
+    (Just(["foo/bar", "qux"]), "**/*", "foo/bar/qux"),
+    (Just(["foo", "bar/qux"]), "*/**", "foo/bar/qux"),
+    (Just(["foo"]), "*.html", "foo.html"),
+    (nothing, "*.html", "foo/bar.html"),
+    (Just(["foo/bar"]), "**.html", "foo/bar.html"),
+    (Just(["foo/bar", "wut"]), "**/qux/*", "foo/bar/qux/wut"),
+    (Just(["lol", "fun/large"]), "*cat/**.jpg", "lolcat/fun/large.jpg"),
+    (nothing, "\\*.jpg", "foo.jpg"),
+    (
+        Just(["xyz", "42"]),
+        fromRegex("cat-([a-z]+)/foo([0-9]+).jpg"),
+        "cat-xyz/foo42.jpg",
+    ),
+]
+
+
+@pytest.fixture(autouse=True)
+def _in_a_directory(tmp_path: pathlib.Path, monkeypatch: T.Any) -> None:
+    monkeypatch.chdir(tmp_path)
+    consume(starmap(_write_file, _FILES.items()))
+    _write_file("images/favicon.ico", "not really an icon")
+
+
+def _write_file(name: str, text: str) -> None:
+    path = pathlib.Path("data", name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _site(name: str) -> str = pathlib.Path("_testsite", name).read_text(encoding="utf-8")
+
+
+_CONFIG = defaultConfiguration._replace(
+    destinationDirectory="_testsite",
+    storeDirectory="_teststore",
+    tmpDirectory="_testtmp",
+    providerDirectory="data",
+)
+
+
+def _new_store() -> T.Any = unIO(Stores.new(True, "_teststore"))
+
+
+def _provider() -> T.Any = unIO(newProvider(_new_store(), _ => pure(False), "data"))[0]
+
+
+def _compile(name: str, compiler: Compiler[T.Any]) -> T.Any = unIO(runCompiler(compiler, CompilerRead(
+    _CONFIG, fromFilePath(name), _provider(), frozenset(), mempty, _new_store(),
+    unIO(Logger.new(Logger.Error())),
+)))
+
+
+def _done(name: str, compiler: Compiler[T.Any]) -> T.Any:
+    result = _compile(name, compiler)
+    assert result `isinstance` CompilerDone, result
+    return result.value
+
+
+def _errors(name: str, compiler: Compiler[T.Any]) -> str[]:
+    result = _compile(name, compiler)
+    assert result `isinstance` CompilerError
+    return compilerErrorMessages(result.errors)
+
+
+def _run(rules: Rules[T.Any], mode: RunMode = RunModeNormal()) -> (T.Any; T.List[(T.Any; str)]):
+    logger, messages = unIO(Logger.newInMem)
+    code, _ = unIO(run(mode, _CONFIG, logger, rules))
+    return code, unIO(messages)
+
+
+def _failures(messages: T.List[(T.Any; str)]) -> T.List[str] = [
+    text for level, text in messages if level == Logger.Error()
+]
+
+
+def _made(messages: T.List[(T.Any; str)]) -> T.List[str] = sorted(
+    text.split()[-1] for _, text in messages if text.startswith(("  updated ", "  cached "))
+)
+
+
+def _paragraphs(item: Item[str]) -> Compiler[Item[str]] = withItemBody(
+    text => pure("\n".join(f"<p>{line}</p>" for line in text.splitlines())), item
+)
+
+
+def _version(name: str, path: str) -> Identifier = setVersion(
+    Just(name), fromFilePath(path)
+)
+
+
+# Identifiers and patterns
+
+
+@pytest.mark.parametrize("expected, pattern, path", _CAPTURES)
+def test_capture(expected: T.Any, pattern: T.Any, path: str) -> None:
+    assert capture(pattern, path) == expected
+
+
+def test_matches() -> None:
+    foo = fromFilePath("foo")
+    assert matches(fromList(["foo.markdown"]), "foo.markdown")
+    assert not matches(fromList(["foo"]), setVersion(Just("x"), foo))
+    assert matches(fromVersion(Just("xz")), _version("xz", "bar"))
+    assert matches(fromRegex("^foo/[^x]*$"), "foo/bar")
+    assert not matches(fromRegex("^foo/[^x]*$"), "foo/barx")
+    assert matches(complement("foo.markdown"), "bar.markdown")
+    assert not matches(complement("foo.markdown"), "foo.markdown")
+    assert matches(fromGlob("foo") .||. fromGlob("bar"), "bar")
+    assert not matches(fromGlob("bar") .&&. hasNoVersion, _version("xz", "bar"))
+    assert matches(fromGlob("*.md") & ~fromGlob("draft*"), "post.md")
+    assert not matches(fromGlob("*.md") & ~fromGlob("draft*"), "draft.md")
+
+
+def test_identifiers() -> None:
+    assert toFilePath(fromFilePath("foo/bar.md")) == "foo/bar.md"
+    assert show(_version("raw", "foo")) == "foo (raw)"
+    assert sorted([_version("a", "a"), fromFilePath("b")]) == [
+        fromFilePath("b"), _version("a", "a")
+    ]
+
+
+# Dependencies
+
+_POSTS = frozenset(map(fromFilePath, ["posts/01.md", "posts/02.md"]))
+_FACTS: T.Any = {
+    fromFilePath("posts/01.md"): (),
+    fromFilePath("posts/02.md"): (),
+    fromFilePath("index.md"): (
+        contentDependency(PatternDependency(fromGlob("posts/*"), _POSTS)),
+        contentDependency(IdentifierDependency(fromFilePath("posts/01.md"))),
+        contentDependency(IdentifierDependency(fromFilePath("posts/02.md"))),
+    ),
+    fromFilePath("sidebar"): (
+        metadataDependency(PatternDependency(fromGlob("posts/*"), _POSTS)),
+    ),
+}
+
+
+@pytest.mark.parametrize("more, less, content, metadata, expected", [
+    ([], [], ["posts/02.md"], [], ["index.md", "posts/02.md"]),
+    (["about.md"], [], [], [], ["about.md"]),
+    ([], ["posts/01.md"], [], [], ["index.md", "sidebar"]),
+    ([], [], [], ["posts/01.md"], ["sidebar"]),
+    ([], [], ["posts/01.md"], [], ["index.md", "posts/01.md"]),
+])
+def test_out_of_date(
+    more: str[],
+    less: str[],
+    content: str[],
+    metadata: str[],
+    expected: str[],
+) -> None:
+    names = [name for name in _FACTS if toFilePath(name) not in less]
+    old, _, _ = outOfDate(
+        [*map(fromFilePath, more), *names],
+        frozenset(map(fromFilePath, content)),
+        frozenset(map(fromFilePath, metadata)),
+        _FACTS,
+    )
+    assert sorted(map(toFilePath, old)) == expected
+
+
+# Files, metadata, and what's kept
+
+
+def test_provider() -> None:
+    provider = _provider()
+    assert resourceExists(provider, fromFilePath("example.md"))
+    metadata = unIO(resourceMetadata(provider, fromFilePath("example.md")))
+    assert lookupString("title", metadata) == Just("An example")
+    assert lookupString("external", metadata) == Just("External data")
+    assert unIO(resourceMetadata(provider, fromFilePath("doesntexist.md"))) == {}
+
+
+def _parsed_page(text: str) -> (Metadata; str) = parsePage(text) |> either$(throw, ident)
+
+
+def test_parse_page() -> None:
+    metadata, body = _parsed_page("---\nfoo: bar\n---\nqux\n")
+    assert (lookupString("foo", metadata), body) == (Just("bar"), "qux\n")
+    long_metadata, long_body = _parsed_page(
+        "---\ndescription: A long description that would look better if it\n"
+        + "             spanned multiple lines and was indented\n---\nHello I am dog\n"
+    )
+    assert long_body == "Hello I am dog\n"
+    assert lookupString("description", long_metadata) == Just(
+        "A long description that would look better if it spanned multiple lines and was indented"
+    )
+
+
+@pytest.mark.parametrize("expected, routes, name", [
+    ("foo.html", setExtension("html"), "foo"),
+    ("foo.html", setExtension(".html"), "foo"),
+    ("foo.html", setExtension("html"), "foo.markdown"),
+    ("foo.html", setExtension(".html"), "foo.markdown"),
+    ("neve ro ddo reven", customRoute(toFilePath ..> (.[::-1])), "never odd or even"),
+    ("foo", constRoute("foo"), "bar"),
+    ("tags/bar.xml", gsubRoute("rss/", _ => ""), "tags/rss/bar.xml"),
+    (
+        "tags/bar.xml",
+        gsubRoute("rss/", _ => "") `composeRoutes` setExtension("xml"),
+        "tags/rss/bar",
+    ),
+    (
+        "food/example.md",
+        metadataRoute(metadata => customRoute(
+            name => fromMaybe("", lookupString("subblog", metadata)) + "/" + toFilePath(
+                name
+            )
+        )),
+        "example.md",
+    ),
+])
+def test_routes(expected: str, routes: T.Any, name: str) -> None:
+    assert unIO(runRoutes(routes, _provider(), fromFilePath(name)))[0] == Just(expected)
+
+
+def test_store() -> None:
+    store = _new_store()
+    unIO(set_(store, ["foo", "bar"], "qux"))
+    assert unIO(get(store, ["foo", "bar"])) == Found("qux")
+    assert unIO(get(_new_store(), ["foo", "bar"], str)) == Found("qux")
+    assert unIO(get(store, ["foo", "baz"])) == NotFound()
+    assert unIO(get(store, ["foo", "bar"], int)) == WrongType(int, str)
+    assert unIO(isMember(store, ["foo", "bar"]))
+    assert not unIO(isMember(store, ["foo", "baz"]))
+
+
+def test_unix_filter() -> None:
+    filtered = def (program: str, *args: str) => (
+        getResourceString >>>= withItemBody$(unixFilter$(program, list(args)))
+    )
+    text = _done("russian.md", getResourceString).itemBody
+    reversed_text = _done("russian.md", filtered("rev")).itemBody
+    assert reversed_text.splitlines() == [line[::-1] for line in text.splitlines()]
+    assert any(
+        "exit code" in message for message in _errors("russian.md", filtered("false"))
+    )
+    assert _errors("russian.md", filtered("head", "-#"))
+
+
+# Strings, HTML, and CSS
+
+
+def test_strings() -> None:
+    assert trim(" foo\n\t ") == "foo"
+    to_foo = _ => "foo"
+    assert [replaceAll(pattern, to_foo, text) for pattern, text in [
+        ("begin", "begin-end"),
+        ("end", "begin-end"),
+        ("abc", "no match"),
+        (".*", "full match"),
+        ("", "empty pattern"), ("empty input", ""),
+    ]] == ["foo-end", "begin-foo", "no match", "foo", "empty pattern", ""]
+    assert (
+        replaceAll("0x[0-9]+", found => str(int(found, 16)), "0x20 & 0x83") == "32 & 131"
+    )
+    assert [splitAll(pattern, text) for pattern, text in [
+        (",", "a,,b,,,c,,"),
+        ("[0-9]+", "abc123def456"),
+        (",", "no match"),
+        (".*", "full match"),
+        ("", "empty pattern"), ("empty input", ""), (", *", "λ, ∀x.x,  hi"),
+    ]] == [
+        ["a", "b", "c"], ["abc", "def"], ["no match"], [], ["empty pattern"], [],
+        ["λ", "∀x.x", "hi"],
+    ]
+    assert [needlePrefix(needle, text) for needle, text in [
+        ("cd", "abcde"),
+        ("ab", "xxab"),
+        ("a", "xx"),
+        ("ab", "xabxab"),
+        ("ab", "abc"),
+        ("ab", "abab"),
+        ("", ""),
+    ]] == [Just("ab"), Just("xx"), nothing, Just("x"), Just(""), Just(""), nothing]
+
+
+@pytest.mark.parametrize("expected, css", _CSS)
+def test_compress_css(expected: str, css: str) -> None:
+    assert compressCss(css) == expected
+
+
+def test_html() -> None:
+    assert demoteHeaders("<h1>A h1 title</h1>") == "<h2>A h1 title</h2>"
+    assert demoteHeaders("<h6>A h6 title</h6>") == "<h6>A h6 title</h6>"
+    assert demoteHeadersBy(2, "<h1>A h1 title</h1>") == "<h3>A h1 title</h3>"
+    assert demoteHeadersBy(2, "<h5>A h5 title</h5>") == "<h6>A h5 title</h6>"
+    assert demoteHeadersBy(0, "<h4>A h4 title</h4>") == "<h4>A h4 title</h4>"
+    assert getUrls([
+        TagOpen("img", [("src", "/image1.png")]),
+        TagOpen("a", [("href", "https://example.com")]),
+        TagOpen("object", [("data", "/game.swf")]),
+        TagOpen("video", [("poster", "/poster.jpeg")]),
+    ]) == ["/image1.png", "https://example.com", "/game.swf", "/poster.jpeg"]
+    assert getUrls([
+        TagOpen("img", [("srcset", "/image1.png 10w, /image2.jpeg, /image3.bmp 1.3x")])
+    ]) == ["/image1.png", "/image2.jpeg", "/image3.bmp"]
+    assert getUrls([
+        TagOpen(
+            "img", [("srcset", "/image1.png 10wide, /image2.jpeg, /image3.bmp 1.3px")]
+        )
+    ]) == []
+    assert stripTags("<p>foo</p>") == "foo" == stripTags("<p>foo</p")
+    assert stripTags("<p>foo</p> bar") == "foo bar"
+    assert escapeHtml("Me & Dean") == "Me &amp; Dean"
+    assert escapeHtml("<img>") == "&lt;img&gt;"
+
+
+@pytest.mark.parametrize("func, html, expected", [
+    (.upper(), '<a href="foo">bar</a>', '<a href="FOO">bar</a>'),
+    (.upper(), '<img src="oh bar" />', '<img src="OH BAR" />'),
+    (
+        _ => "foo",
+        '<img srcset="/path/to/image.png 200w" />',
+        '<img srcset="foo 200w" />',
+    ),
+    (
+        _ => "bar",
+        '<img srcset="/small.jpeg 200w, /img/large.jpeg 400w" />',
+        '<img srcset="bar 200w, bar 400w" />',
+    ),
+])
+def test_with_urls(func: str -> str, html: str, expected: str) -> None:
+    assert withUrls(func, html) == expected
+
+
+@pytest.mark.parametrize("html", [
+    '<script>"sup"</script>',
+    "<code>&lt;stdio&gt;</code>",
+    "<style>body > p { line-height: 1.3 }</style>",
+    '<meta bar="foo" />',
+    '<img srcset="/image1.png 200px" />',
+    "a &amp b &copy; <!-- c > d --> <br />",
+])
+def test_with_urls_changes_nothing_else(html: str) -> None:
+    assert withUrls(ident, html) == html
+
+
+def test_urls() -> None:
+    assert [*map(toUrl, [
+        "foo/bar.html",
+        "foo\\bar.html",
+        "/",
+        "/funny-pics.html",
+        "funny pics.html",
+        "/!*'();:@&.html",
+        "=+$,/?#[].html", "\u3042\U0001d407\u2200",
+    ])] == [
+        "/foo/bar.html", "/foo/bar.html", "/", "/funny-pics.html", "/funny%20pics.html",
+        "/%21%2A%27%28%29%3B%3A%40%26.html", "/%3D%2B%24%2C/%3F%23%5B%5D.html",
+        "/%E3%81%82%F0%9D%90%87%E2%88%80",
+    ]
+    assert [*map(toSiteRoot, [
+        "/foo/bar.html",
+        "index.html",
+        "/index.html",
+        "foo/bar/qux",
+        "./foo/bar.html",
+        "/foo/./bar.html",
+    ])] == ["..", ".", ".", "../..", "..", ".."]
+    assert [*map(isExternal, [
+        "http://reddit.com",
+        "https://mail.google.com",
+        "//ajax.googleapis.com",
+        "../header.png",
+        "/foo/index.html",
+    ])] == [True, True, True, False, False]
+
+
+@pytest.mark.parametrize("root, html, expected", [
+    ("..", '<a href="/foo">bar</a>', '<a href="../foo">bar</a>'),
+    ("../..", '<img src="/a.png" />', '<img src="../../a.png" />'),
+    ("../..", '<video poster="/a.png"></video>', '<video poster="../../a.png"></video>'),
+    (
+        "../..",
+        '<a href="http://haskell.org">H</a>',
+        '<a href="http://haskell.org">H</a>',
+    ),
+    (
+        "../..",
+        '<script src="//a.com/b.js"></script>',
+        '<script src="//a.com/b.js"></script>',
+    ),
+    (
+        ".",
+        '<img srcset="/a.png 200w, /b.png 400w" />',
+        '<img srcset="./a.png 200w, ./b.png 400w" />',
+    ),
+])
+def test_relativize_urls(root: str, html: str, expected: str) -> None:
+    assert relativizeUrlsWith(root, html) == expected
+
+
+# Templates
+
+
+@pytest.mark.parametrize("name", ["template.html", "strip.html", "just-meta.html"])
+def test_templates(name: str) -> None:
+    two = Compiler.__pure__([Item(fromFilePath("x"), who) for who in ("Jan", "Piet")])
+    context = (
+        defaultContext
+        <> listField("authors", bodyField("name"), two)
+        <> functionField("rev", (args, _) => pure(" ".join(arg[::-1] for arg in args)))
+    )
+    filled = _done("example.md", (
+        getResourceBody
+        >>>= _paragraphs
+        >>>= applyTemplate$(_done(name, templateBodyCompiler).itemBody, context)
+    ))
+    assert filled.itemBody == _FILES[name + ".out"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Hello $guest()$", [Chunk("Hello "), Expr(Call("guest", []))]),
+    (
+        '$if(a("bar"))$foo$endif$',
+        [If(Call("a", [StringLiteral("bar")]), [Chunk("foo")], nothing)],
+    ),
+    (
+        "$-if(body)-$\n$body$\n$-else-$\n$body$\n$-endif-$",
+        [
+            TrimL(),
+            If(
+                Ident("body"),
+                [TrimR(), Chunk("\n"), Expr(Ident("body")), Chunk("\n"), TrimL()],
+                Just([TrimR(), Chunk("\n"), Expr(Ident("body")), Chunk("\n"), TrimL()]),
+            ),
+            TrimR(),
+        ],
+    ),
+    (
+        "$-for(authors)-$\n   body   \n$-endfor-$",
+        [
+            TrimL(),
+            For(Ident("authors"), [TrimR(), Chunk("\n   body   \n"), TrimL()], nothing),
+            TrimR(),
+        ],
+    ),
+    ('$-partial("path")-$', [TrimL(), Partial(StringLiteral("path")), TrimR()]),
+    ("$-foo-$", [TrimL(), Expr(Ident("foo")), TrimR()]),
+])
+def test_parse_template(text: str, expected: T.Any) -> None:
+    assert parseTemplateElemsFile("", text) == Right(expected)
+
+
+def test_parse_template_errors() -> None:
+    assert isLeft(parseTemplateElemsFile("", "a$b"))
+    assert isLeft(parseTemplateElemsFile("", "$for(xs)$\n  <p>foo</p>\n$endif$"))
+    assert raised(() => readTemplate("$if(a)$")) `isinstance` ValueError
+
+
+def test_template_lists() -> None:
+    items = [Item(fromFilePath("item1"), "Hello"), Item(fromFilePath("item2"), "World")]
+    assert _done("item3", applyJoinTemplateList(
+        ", ", readTemplate("<b>$body$</b>"), defaultContext, items
+    )) == "<b>Hello</b>, <b>World</b>"
+    assert _done(
+        "item3",
+        applyTemplate(embedTemplate("data/embed.html"), defaultContext, items[0]),
+    ).itemBody == "<p>Hello</p>\n"
+
+
+def _filled(text: str, context: Context[str] = defaultContext) -> Compiler[str] = applyTemplate(
+    readTemplate(text), context, Item(fromFilePath("example.md"), "body")
+).__fmap__(.itemBody)
+
+
+def test_template_errors() -> None:
+    message = _errors("example.md", _filled("$nope$"))[0]
+    assert message.startswith(
+        "Hakyll.Web.Template.applyTemplate: Failed to apply template {literal} to item example.md:\n"
+        + "In expr '$nope$',\n"
+    )
+    assert message.endswith("Missing field 'nope' in context")
+    assert (
+        "expected list but got string"
+        in _errors("example.md", _filled("$for(title)$$endfor$"))[0]
+    )
+    truth = boolField("yes", _ => True) <> boolField("no", _ => False)
+    assert _done("a", _filled("$if(yes)$1$endif$$if(no)$2$else$3$endif$", truth)) == "13"
+    assert "expected string but got boolean" in _errors("a", _filled("$yes$", truth))[0]
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("example.md", "October 22, 2012"),
+    ("posts/2010-08-26-birthday.md", "August 26, 2010"),
+    ("posts/2018-09-26.md", "September 26, 2018"),
+    ("posts/2019/05/10/tomorrow.md", "May 10, 2019"),
+])
+def test_date_field(name: str, expected: str) -> None:
+    assert _done(name, getResourceBody.__bind__(
+        item => dateField("date", "%B %e, %Y").unContext("date", [], item)
+    )) == StringField(expected)
+
+
+def test_context_functions() -> None:
+    context = (
+        mapContext(.upper(), constField("a", "x"))
+        <> snippetField
+        <> teaserField("t", "s")
+    )
+    assert _done("a", _filled("$a$", context)) == "X"
+    assert "No argument to function" in _errors("a", _filled("$snippet()$", context))[0]
+    loud = mapContextBy((.=="a"), .upper(), constField("a", "x") <> constField("b", "y"))
+    assert _done("a", _filled("$a$$b$", loud)) == "Xy"
+    assert "can't map over a boolField" in _errors(
+        "a", _filled("$b$", mapContext(ident, boolField("b", _ => True)))
+    )[0]
+    assert _done("example.md", _filled('$modified$', modificationTimeField("modified", "%Y"))) == str(
+        _datetime.datetime.now(_datetime.timezone.utc).year
+    )
+
+
+# Tags, feeds, and metadata for others
+
+
+def test_categories() -> None:
+    assert [*map(getCategory, [
+        "example.md", "posts/2010-08-26-birthday.md", "posts/2019/05/10/tomorrow.md"
+    ])] == [[""], ["posts"], ["10"]]
+
+
+_FEED = FeedConfiguration("test", "test", "test", "", "example.org")
+
+
+def _feed(render: T.Any, title: str) -> Compiler[Item[str]] = render(
+    _FEED,
+    constField("title", title) <> constField("description", "") <> defaultContext,
+    [Item(fromFilePath("example.md"), "text")],
+)
+
+
+def _with_url(compiler: Compiler[T.Any]) -> T.Any = unIO(runCompiler(compiler, CompilerRead(
+    _CONFIG, fromFilePath("feed.xml"), _provider(), frozenset(), idRoute, _new_store(),
+    unIO(Logger.new(Logger.Error())),
+)))
+
+
+def test_feeds() -> None:
+    bad = _with_url(_feed(renderRss, "invalid & not xml"))
+    assert bad `isinstance` CompilerError
+    assert "Generated feed contains invalid XML" in compilerErrorMessages(bad.errors)[0]
+    rss = _with_url(_feed(renderRss, "valid xml")).value.itemBody
+    assert "<pubDate>Mon, 22 Oct 2012 14:35:24 UT</pubDate>" in rss
+    assert "<guid>example.org/example.md</guid>" in rss
+    atom = _with_url(_feed(renderAtom, "valid xml")).value.itemBody
+    assert "<published>2012-10-22T14:35:24Z</published>" in atom
+    json = _with_url(renderJson(
+        _FEED._replace(feedAuthorEmail="a@example.org"),
+        constField("description", 'a "b"\n') <> defaultContext,
+        [Item(fromFilePath("example.md"), "text")] * 2,
+    )).value.itemBody
+    parsed = fromJust(decode(type T.Any, json))
+    assert [item["content_html"] for item in parsed["items"]] == ['a "b"\n'] * 2
+    assert parsed["authors"] == [{"name": "test", "url": "mailto:a@example.org"}]
+
+
+def test_meta_fields() -> None:
+    context = (
+        constField("root", "https://a.org") <> constField("url", "/b") <> defaultContext
+    )
+    graph = _done("example.md", _filled("$og$", openGraphField("og", context)))
+    assert graph == (
+        '<meta property="og:type" content="article" />'
+        + '<meta property="og:url" content="https://a.org/b" />'
+        + '<meta property="og:title" content="An example" />'
+    )
+    card = twitterCardField("card", constField("twitter-site", "@a"))
+    assert _done("example.md", _filled("$card$", card)) == (
+        '<meta name="twitter:card" content="summary" /><meta name="twitter:site" content="@a" />'
+    )
+    jsonld = jsonldField("jsonld", constField("title", "</script>") <> defaultContext)
+    raw = _done("example.md", _filled('$jsonld("raw")$', jsonld))
+    assert fromJust(decode(type T.Any, raw)) == {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "</script>",
+        "datePublished": "2012-10-22T14:35:24",
+    }
+    embedded = _done("example.md", _filled('$jsonld("embed")$', jsonld))
+    assert embedded == f'<script type="application/ld+json">{raw}</script>'
+    assert "</script>" not in raw
+    assert "invalid argument" in _errors("example.md", _filled('$jsonld("x")$', jsonld))[
+        0
+    ]
+
+
+def test_file_types() -> None:
+    assert [*map(fileType, [
+        "index.ipynb",
+        "index.md",
+        "about/foo.rst",
+        "posts/bananas.lhs",
+        "posts/bananas.tex.lhs",
+        "a",
+    ])] == [
+        Jupyter(),
+        Markdown(),
+        Rst(),
+        LiterateHaskell(Markdown()),
+        LiterateHaskell(LaTeX()),
+        Binary(),
+    ]
+
+
+# Compilers
+
+
+def test_alternatives() -> None:
+    no, bad = noResult("nothing here"), Compiler.__fail__("a mistake")
+    assert _done("a", (no <|> pure(1)) >>>= (x => pure(x + 1))) == 2
+    assert _errors("a", no <|> bad) == ["a mistake"]
+    assert _errors("a", bad <|> no) == ["a mistake"]
+    assert _errors("a", no <|> no) == ["nothing here", "nothing here"]
+    assert _errors("a", bad <|> bad) == ["a mistake", "a mistake"]
+    assert _done("a", compilerTry(withErrorMessage("while testing", bad))).x.messages == [
+        "while testing", "a mistake"
+    ]
+    assert _errors("a", unsafeCompiler(IO(() => 1 // 0)))[0].startswith(
+        "ZeroDivisionError"
+    )
+
+
+def test_long_compilers() -> None:
+    assert (
+        _done(
+            "a",
+            reduce(
+                (m, _) => m >>>= (x => pure(x + 1)),
+                range(5000),
+                pure(0) `asTypeOf` _UNIT,
+            ),
+        )
+        == 5000
+    )
+    assert len(_done("a", mapM(makeItem, range(3000)))) == 3000
+
+
+_UNIT: Compiler[T.Any] = Compiler.__pure__(0)
+
+
+def test_markdown() -> None:
+    _write_file(
+        "a.md",
+        "# A *title*\n\n\"Quoted\" -- ~~gone~~ H~2~O^[note]^\n\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+    )
+    html = _done("a.md", markdownCompiler).itemBody
+    assert '<h1 id="a-title">A <em>title</em></h1>' in html
+    assert "“Quoted” – <del>gone</del>" in html
+    assert "<td>1</td>" in html
+    _write_file("a.html", "<p>as it is")
+    assert _done("a.html", markdownCompiler).itemBody == "<p>as it is"
+    assert "I don't know how to read" in _errors("images/favicon.ico", markdownCompiler)[
+        0
+    ]
+    assert _done("example.md", markdownCompilerWithTransform(
+        hakyllSyntaxSpec, addAttribute$(("class", "new"))
+    )).itemBody == '<p class="new">This is an example.</p>\n'
+
+
+# Rules
+
+
+def test_rules() -> None:
+    ref = unIO(newIORef(False))
+    rules = allOf(
+        match_("*.md", route(setExtension("html")), compile_(copyFileCompiler)),
+        preprocess(writeIORef(ref, True)),
+        match_("*.md", version("raw", route(idRoute), compile_(getResourceString))),
+        version("metadataMatch", matchMetadata(
+            "*.md",
+            metadata => lookupString("subblog", metadata) == Just("food"),
+            route(customRoute(name => "food/" + toFilePath(name))),
+            compile_(getResourceString),
+        )),
+        version("nav", match_(
+            fromList(["example.md"]), route(idRoute), compile_(copyFileCompiler)
+        )),
+        match_(
+            "*.md",
+            version("mv1", route(setExtension("mv1")), compile_(getResourceString)),
+            version("mv2", route(setExtension("mv2")), compile_(getResourceString)),
+        ),
+    )
+    provider = _provider()
+    rule_set = unIO(runRules(rules, provider))
+    route_of = name => unIO(runRoutes(rule_set.rulesRoutes, provider, name))[0]
+    assert frozenset(name for name, _ in rule_set.rulesCompilers) == frozenset([
+        fromFilePath("example.md"),
+        *[
+            _version(v, "example.md")
+            for v in ("raw", "metadataMatch", "nav", "mv1", "mv2")
+        ],
+        fromFilePath("russian.md"),
+        *[_version(v, "russian.md") for v in ("raw", "mv1", "mv2")],
+    ])
+    assert [route_of(_version(v, "example.md")) for v in ("raw", "nav", "mv1", "mv2", "metadataMatch")] == [
+        Just("example.md"), Just("example.md"), Just("example.mv1"), Just("example.mv2"),
+        Just("food/example.md"),
+    ]
+    assert route_of(fromFilePath("example.md")) == Just("example.html")
+    assert unIO(readIORef(ref))
+
+
+# Whole sites
+
+
+def test_run() -> None:
+    @do
+    async def partial() -> Compiler[Item[str]]:
+        example = await loadSnapshotBody("example.md", "raw")
+        return makeItem(example) >>>= loadAndApplyTemplate$(
+            "partial.html", defaultContext
+        )
+
+    @do
+    async def bodies() -> Compiler[Item[str]]:
+        items = await loadAllSnapshots("*.md", "raw", str)
+        return makeItem("".join(item.itemBody for item in items))
+
+    rules = allOf(
+        match_("images/*", route(idRoute), compile_(copyFileCompiler)),
+        match_("*.md", route(setExtension("html")), compile_(
+            getResourceBody >>>= saveSnapshot$("raw") >>>= _paragraphs
+        )),
+        match_(
+            fromList(["partial.html", "partial-helper.html"]), compile_(templateCompiler)
+        ),
+        create("partial.html.out", route(idRoute), compile_(partial())),
+        create(["bodies.txt"], route(idRoute), compile_(bodies())),
+    )
+    code, messages = _run(rules)
+    assert _failures(messages) == []
+    assert code == ExitSuccess()
+    assert _site("images/favicon.ico") == "not really an icon"
+    assert _site("example.html") == "<p>This is an example.</p>"
+    assert _site("bodies.txt").splitlines()[0] == "This is an example."
+    assert _site("partial.html.out") == _FILES["partial.html.out"]
+    # nothing has changed
+    assert _made(_run(rules)[1]) == []
+    # only what depends on a file is made again
+    _write_file("partial-helper.html", "changed $body$")
+    assert _made(_run(rules)[1]) == ["partial-helper.html", "partial.html.out"]
+    assert "changed This is an example." in _site("partial.html.out")
+    _write_file("russian.md", "Another.")
+    _, dry = _run(rules, RunModePrintOutOfDate())
+    assert [text for _, text in dry if text.endswith((".txt", ".md"))] == [
+        "  bodies.txt", "  russian.md"
+    ]
+    assert _made(_run(rules)[1]) == ["bodies.txt", "russian.md"]
+
+
+def test_many_rules(monkeypatch: T.Any) -> None:
+    """In several threads, which need items that others are still making."""
+    monkeypatch.setattr(Runtime, "getNumCapabilities", pure(4) `asTypeOf` IO(() => 1))
+    slow = i => unsafeCompiler(IO(() => _time.sleep(0.001) or str(i))) >>>= makeItem
+    both = i => loadAll([f"s{i}", f"s{(i * 7 + 3) % 400}"], str).__bind__(
+        items => makeItem(",".join(item.itemBody for item in items))
+    )
+    code, messages = _run(allOf(
+        *[create(f"a{i:03}", route(idRoute), compile_(both(i))) for i in range(400)],
+        *[create(f"s{i}", route(idRoute), compile_(slow(i))) for i in range(400)],
+    ))
+    assert (code, _failures(messages), len(_made(messages))) == (ExitSuccess(), [], 800)
+    assert _site("a005") == "38,5"
+
+
+def test_many_tags() -> None:
+    consume(
+        _write_file(f"p/{i}.md", f"---\ntags: t{i}, all\n---\n") for i in range(1200)
+    )
+
+    @do
+    async def site() -> Rules[Unit]:
+        await match_("p/*", compile_(getResourceBody))
+        tags = await buildTags("p/*", tag => f"{tag}.txt")
+        await tagsRules(tags, (_, pattern) => allOf(
+            route(idRoute),
+            compile_(getMatches(pattern).__bind__(len ..> str ..> makeItem)),
+        ))
+        return create(
+            "tag.txt", route(idRoute), compile_(makeItem(str(len(tags.tagsMap))))
+        )
+
+    assert _failures(_run(site())[1]) == []
+    assert (_site("tag.txt"), _site("all.txt"), _site("t9.txt")) == ("1201", "1200", "1")
+
+
+def test_first_rule_counts() -> None:
+    _run(allOf(
+        match_(
+            "images/favicon.ico",
+            route(gsubRoute("images/", _ => "")),
+            compile_(makeItem("Test")),
+        ),
+        match_("images/**", route(idRoute), compile_(copyFileCompiler)),
+    ))
+    assert _site("favicon.ico") == "Test"
+
+
+@pytest.mark.parametrize("snapshot", ["_final", "raw"])
+def test_cycles(snapshot: str) -> None:
+    other = name => loadSnapshotBody(name, snapshot) >>>= makeItem
+    code, messages = _run(allOf(
+        create("1", route(idRoute), compile_(other("2"))),
+        create("2", route(idRoute), compile_(other("1"))),
+    ))
+    assert code == ExitFailure(1)
+    assert (
+        len([text for text in _failures(messages) if "Dependency cycles:" in text]) == 1
+    )
+
+
+def test_snapshots_in_a_cycle() -> None:
+    @do
+    async def post() -> Compiler[Item[str]]:
+        item = await (markdownCompiler >>>= saveSnapshot$("content"))
+        footer = await loadBody("footer.html")
+        return loadAndApplyTemplate(
+            "template-empty.html", constField("footer", footer) <> defaultContext, item
+        ) >>>= relativizeUrls
+
+    @do
+    async def footer() -> Compiler[Item[str]]:
+        posts = await (loadAllSnapshots("posts/*", "content") >>>= recentFirst)
+        context = listField("posts", defaultContext, pure(posts[:5])) <> defaultContext
+        return makeItem("") >>>= loadAndApplyTemplate$("template-empty.html", context)
+
+    assert _run(allOf(
+        match_("posts/*", route(setExtension("html")), compile_(post())),
+        create("footer.html", compile_(footer())),
+        create("template-empty.html", compile_(templateCompiler)),
+    ))[0] == ExitSuccess()
+
+
+def test_snapshots_of_each_other() -> None:
+    save = (text, name) => makeItem(text) >>>= saveSnapshot$(name)
+
+    @do
+    async def one() -> Compiler[Item[str]]:
+        await save("one-one", "one")
+        await loadSnapshotBody("two.html", "two")
+        await save("one-three", "three")
+        return save("one-two", "two")
+
+    @do
+    async def two() -> Compiler[Item[str]]:
+        await loadSnapshotBody("one.html", "one")
+        await save("two-two", "two")
+        text = await loadSnapshotBody("one.html", "two")
+        return makeItem(text)
+
+    assert _run(allOf(
+        create("one.html", route(idRoute), compile_(one())),
+        create("two.html", route(idRoute), compile_(two())),
+    ))[0] == ExitSuccess()
+    assert _site("two.html") == "one-two"
+
+
+def test_multiple_writes() -> None:
+    code, messages = _run(allOf(
+        match_("*.md", route(setExtension("html")), compile_(getResourceBody)),
+        match_(
+            "*.md",
+            version("nav", route(setExtension("html")), compile_(getResourceBody)),
+        ),
+    ))
+    assert code == ExitFailure(1)
+    assert any("multiple writes" in text for text in _failures(messages))
+
+
+data _Unwritable():
+    def __write__(self, path: str) -> IO[T.Any] = IO(() => 1 // 0)
+
+
+def test_failures_are_not_forgotten() -> None:
+    fragile = def (text: Item[str]) => fail("bad") if "bad" in text.itemBody else pure(
+        text
+    )
+    rules = match_("*.md", route(idRoute), compile_(getResourceBody >>>= fragile))
+    assert _run(rules)[0] == ExitSuccess()
+    _write_file("example.md", "bad news")
+    assert _run(rules)[0] == ExitFailure(1)
+    assert _run(rules)[0] == ExitFailure(1)
+
+
+def test_errors_while_writing() -> None:
+    code, messages = _run(
+        match_("*.md", route(idRoute), compile_(makeItem(_Unwritable())))
+    )
+    assert code == ExitFailure(1)
+    assert any("ZeroDivisionError" in text for text in _failures(messages))
+    assert "Success" not in [text for _, text in messages]
+
+
+def test_other_errors() -> None:
+    errors = rules => "\n".join(_failures(_run(rules)[1]))
+    assert "was not found in the cache" in errors(create("a", compile_(load("b"))))
+    wrong = allOf(
+        create("a", compile_(makeItem("text"))),
+        create("b", compile_(loadBody("a", int) >>>= makeItem)),
+    )
+    assert "expected int but got str" in errors(wrong)
+    assert "you probably want to call makeItem" in errors(
+        create("c", compile_(pure(Item(fromFilePath("d"), ""))))
+    )
+
+
+def test_always_out_of_date() -> None:
+    rules = allOf(
+        create("a", compile_(recompilingUnsafeCompiler(IO(() => 1)) >>>= makeItem)),
+        create("b", compile_(makeItem(1))),
+        rulesExtraDependencies(
+            [contentDependency(IdentifierDependency(fromFilePath("a")))],
+            create("c", compile_(makeItem(1))),
+        ),
+    )
+    assert _made(_run(rules)[1]) == ["a", "b", "c"]
+    assert _made(_run(rules)[1]) == ["a", "c"]
+
+
+def test_tags() -> None:
+    consume(starmap(_write_file, [
+        ("notes/a.md", "---\ntags: x, w\n---\nA"),
+        ("notes/b.md", "---\ntags: [w, Z]\n---\nB"),
+    ]))
+
+    @do
+    async def site() -> Rules[Unit]:
+        tags = await buildTags("notes/*", tag => f"tags/{tag}.html")
+        await tagsRules(tags, (tag, pattern) => allOf(
+            route(idRoute),
+            compile_(loadAll(pattern) >>>= (items => makeItem(
+                tag + ":" + "".join(item.itemBody for item in items)
+            ))),
+        ))
+        await match_("notes/*", route(setExtension("html")), compile_(
+            getResourceBody
+            >>>= applyTemplate$(readTemplate("$tags$"), tagsField("tags", tags))
+        ))
+        return create("tags.html", route(idRoute), compile_(
+            renderTagList(sortTagsBy(caseInsensitiveTags, tags)) >>>= makeItem
+        ))
+
+    assert _failures(_run(site())[1]) == []
+    link = tag => (
+        f'<a title="All pages tagged &#39;{tag}&#39;." href="/tags/{tag}.html" rel="tag">{tag}</a>'
+    )
+    assert _site("notes/a.html") == ", ".join([link("x"), link("w")])
+    assert _site("tags/x.html") == "x:" + _site("notes/a.html")
+    assert _site("tags.html") == (
+        '<a href="/tags/w.html" rel="tag">w (2)</a>, <a href="/tags/x.html" rel="tag">x (1)</a>, '
+        + '<a href="/tags/Z.html" rel="tag">Z (1)</a>'
+    )
+    _write_file("notes/c.md", "---\ntags: x\n---\nC")
+    assert "tags/x.html" in _made(_run(site())[1])
+
+
+def test_paginate() -> None:
+    names = [f"notes/{i}.md" for i in range(5)]
+    consume(map(_write_file$(?, "note"), names))
+    page = readTemplate(
+        "$currentPageNum$/$numPages$$if(previousPageUrl)$ <$previousPageUrl$$endif$$if(nextPageUrl)$"
+        + " >$nextPageUrl$$endif$ $for(allPages)$$if(isCurrent)$[$num$]$else$$num$$endif$$sep$,$endfor$"
+    )
+
+    @do
+    async def site() -> Rules[Unit]:
+        pages = await buildPaginateWith(
+            paginateEvery$(2) ..> pure, "notes/*", number => f"blog/{number}.html"
+        )
+        return paginateRules(pages, (number, _) => allOf(route(idRoute), compile_(
+            makeItem("") >>>= applyTemplate$(page, paginateContext(pages, number))
+        )))
+
+    assert _failures(_run(site())[1]) == []
+    assert [_site(f"blog/{i}.html") for i in (1, 2, 3)] == [
+        "1/3 >/blog/2.html [1],2,3",
+        "2/3 </blog/1.html >/blog/3.html 1,[2],3",
+        "3/3 </blog/2.html 1,2,[3]",
+    ]
+
+
+def test_redirects() -> None:
+    assert _run(createRedirects([("old.html", "/new.html")]))[0] == ExitSuccess()
+    assert '<meta http-equiv="refresh" content="0; url=/new.html">' in _site("old.html")
+    assert raised(() => _run(createRedirects([("a", "/b"), ("a", "/c")]))) is not None
+    assert raised(() => _run(createRedirects([("a", "a")]))) is not None
+
+
+def test_tmp_files() -> None:
+    @do
+    async def made() -> Compiler[Item[T.Any]]:
+        file = await newTmpFile("a.txt")
+        await unsafeCompiler(IO(() => pathlib.Path(file.path).write_text("made")))
+        return makeItem(file)
+
+    assert _run(create("a.txt", route(idRoute), compile_(made())))[0] == ExitSuccess()
+    assert _site("a.txt") == "made"
+    assert not os.path.exists("_testtmp")
+
+
+# The program
+
+def _command(*args: str) -> Options = T.cast(
+    T.Any, defaultParserPure(_CONFIG, args)
+).value
+
+
+def test_command_line() -> None:
+    assert _command("build") == Options(False, Build(RunModeNormal()))
+    assert _command("-v", "build", "--dry-run") == Options(
+        True, Build(RunModePrintOutOfDate())
+    )
+    assert _command("check", "--internal-links") == Options(False, Check(True))
+    assert _command("watch", "--port", "8001", "--no-server").optCommand == Watch(
+        "127.0.0.1", 8001, True
+    )
+    assert _command("server", "--host", "0.0.0.0").optCommand == Server("0.0.0.0", 8000)
+
+
+def _main(*args: str, rules: T.Any = pure(())) -> (T.Any; str):
+    with _contextlib.redirect_stdout(_io.StringIO()) as out:
+        code = unIO(hakyllWithExitCodeAndArgs(_CONFIG, _command(*args), rules))
+    return code, out.getvalue()
+
+
+def test_check_and_clean() -> None:
+    page = text => create("sub/a.html", route(idRoute), compile_(makeItem(text)))
+    good = '<a href="">1</a> <a href="a.html#x">2</a> <a href="/sub/a%2Ehtml?q">3</a> <a href="mailto:x">4</a>'
+    assert _main("build", rules=page(good))[0] == ExitSuccess()
+    assert _main("check", "--internal-links") == (
+        ExitSuccess(), "Checking file _testsite/sub/a.html\n"
+    )
+    assert (
+        _main("rebuild", rules=page('<a href="/a.html">1</a><a href="b.html">2</a>'))[0]
+        == ExitSuccess()
+    )
+    code, out = _main("check", "--internal-links")
+    assert code == ExitFailure(1)
+    assert out.splitlines()[1:] == [
+        '  [ERROR] Broken link to "/a.html"', '  [ERROR] Broken link to "b.html"'
+    ]
+    assert _main("clean")[0] == ExitSuccess()
+    assert not os.path.exists("_testsite") and not os.path.exists("_teststore")
+
+
+def _free_port() -> int:
+    with _socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _until(ready: () -> bool, tries: int = 400) -> None:
+    assert tries, "it took too long"
+    if not ready():
+        _time.sleep(0.05)
+        _until(ready, tries - 1)
+
+
+def _fetched(url: str) -> str:
+    try:
+        with _request.build_opener(_request.ProxyHandler({})).open(
+            url, timeout=5
+        ) as response:
+            return response.read().decode()
+    except OSError, _HTTPException:
+        # (it isn't ready yet, or the page is just being written)
+        return ""
+
+
+def test_watch() -> None:
+    port = _free_port()
+    rules = match_("*.md", route(setExtension("html")), compile_(getResourceBody))
+    logger, _ = unIO(Logger.newInMem)
+    before = frozenset(_threading.enumerate())
+    watching = unIO(forkIO(
+        Commands.watch(_CONFIG, logger, "127.0.0.1", port, True, rules)
+    ))
+    url = f"http://127.0.0.1:{port}/example.html"
+    try:
+        _until(() => "This is an example." in _fetched(url))
+        _time.sleep(0.3)
+        _write_file("example.md", "Something new.")
+        _until(() => "Something new." in _fetched(url))
+    finally:
+        unIO(killThread(watching))
+    # everything that it started has stopped
+    _until(() => frozenset(_threading.enumerate()) <= before)

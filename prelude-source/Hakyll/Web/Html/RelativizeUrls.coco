@@ -1,0 +1,38 @@
+"""
+Hakyll.Web.Html.RelativizeUrls (the hakyll package): links that work wherever
+the site is, even without a server.
+"""
+
+from prelude.base.types import Just
+from prelude.Hakyll.Core.Compiler import getRoute
+from prelude.Hakyll.Core.Compiler.Internal import Compiler
+from prelude.Hakyll.Core.Item import Item
+from prelude.Hakyll.Web.Html import toSiteRoot, withUrls
+
+
+def relativizeUrls(item: Item[str]) -> Compiler[Item[str]] =
+    """
+    relativizeUrls :: Item String -> Compiler (Item String)
+    -- with each /foo made relative to the page that it's on
+    """
+    getRoute(item.itemIdentifier).__fmap__(
+        path => item.__fmap__(relativizeUrlsWith$(toSiteRoot(path.x)))
+        if path `isinstance` Just else item
+    )
+
+
+def relativizeUrlsWith(root: str, html: str) -> str =
+    """
+    relativizeUrlsWith :: String -> String -> String
+    -- given the way to the top of the site
+    """
+    withUrls(
+        url => root + url if url.startswith("/") and not url.startswith("//") else url,
+        html,
+    )
+
+
+__all__ = [
+    "relativizeUrls",
+    "relativizeUrlsWith",
+]

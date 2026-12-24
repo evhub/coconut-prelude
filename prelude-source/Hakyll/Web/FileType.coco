@@ -1,0 +1,107 @@
+"""
+Hakyll.Web.FileType (Hakyll.Web.Pandoc.FileType in the hakyll package): what
+kind of text a file is, by its name.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.Hakyll.Core.Identifier import toFilePath
+from prelude.Hakyll.Core.Item import Item
+from prelude.System.FilePath import splitExtension
+
+
+@deriving(Ord, Read)
+union FileType:
+    """
+    data FileType = Binary | Css | DocBook | Html | Jupyter | LaTeX | LiterateHaskell FileType
+        | Markdown | MediaWiki | OrgMode | PlainText | Rst | Textile | AsciiDoc | Djot | Typst
+    """
+    data Binary
+    data Css
+    data DocBook
+    data Html
+    data Jupyter
+    data LaTeX
+    data LiterateHaskell(inner: FileType)
+    data Markdown
+    data MediaWiki
+    data OrgMode
+    data PlainText
+    data Rst
+    data Textile
+    data AsciiDoc
+    data Djot
+    data Typst
+
+
+_TYPES: T.Mapping[str, FileType] = {
+    ".css": Css(),
+    ".dbk": DocBook(),
+    ".ipynb": Jupyter(),
+    ".htm": Html(),
+    ".html": Html(),
+    ".markdown": Markdown(),
+    ".mediawiki": MediaWiki(),
+    ".md": Markdown(),
+    ".mdn": Markdown(),
+    ".mdown": Markdown(),
+    ".mdwn": Markdown(),
+    ".mkd": Markdown(),
+    ".mkdwn": Markdown(),
+    ".org": OrgMode(),
+    ".page": Markdown(),
+    ".rst": Rst(),
+    ".tex": LaTeX(),
+    ".text": PlainText(),
+    ".textile": Textile(),
+    ".txt": PlainText(),
+    ".asciidoc": AsciiDoc(),
+    ".adoc": AsciiDoc(),
+    ".dj": Djot(),
+    ".djot": Djot(),
+    ".typ": Typst(),
+    ".wiki": MediaWiki(),
+}
+
+
+def fileType(path: str) -> FileType:
+    """
+    fileType :: FilePath -> FileType
+    -- Binary() for one that it doesn't know
+    """
+    name, extension = splitExtension(path)
+    if extension != ".lhs":
+        return _TYPES.get(extension, Binary())
+    inner = fileType(name)
+    return LiterateHaskell(Markdown() if inner `isinstance` Binary else inner)
+
+
+def itemFileType(item: Item[T.Any]) -> FileType =
+    """
+    itemFileType :: Item a -> FileType
+    """
+    fileType(toFilePath(item.itemIdentifier))
+
+
+__all__ = [
+    "FileType",
+    "Binary",
+    "Css",
+    "DocBook",
+    "Html",
+    "Jupyter",
+    "LaTeX",
+    "LiterateHaskell",
+    "Markdown",
+    "MediaWiki",
+    "OrgMode",
+    "PlainText",
+    "Rst",
+    "Textile",
+    "AsciiDoc",
+    "Djot",
+    "Typst",
+    "fileType",
+    "itemFileType",
+]

@@ -1,0 +1,39 @@
+"""
+Hakyll.Core.Writable (the hakyll package): what can be a file of a site.
+"""
+
+import typing as T
+
+from prelude.base.classes import noInstance, pure
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, writeFile
+from prelude.base.types import Unit
+from prelude.Commonmark.Html import Html, renderHtml
+from prelude.Data.ByteString import writeFile as _write_bytes
+from prelude.Hakyll.Core.Item import Item
+from prelude.Lucid.Base import HtmlT, renderText
+
+
+def write(path: str, item: Item[T.Any]) -> IO[Unit] =
+    """
+    write :: Writable a => FilePath -> Item a -> IO ()
+    -- a str, bytes, HTML (Lucid's or Commonmark's), (), which isn't written,
+    --  or a type with a __write__ method that takes the path
+    """
+    _write(path, item.itemBody)
+
+
+case def _write:
+    type(path: str, body: T.Any) -> IO[Unit]
+    case(path, body if body `defines` "__write__") = method(body, "__write__")(path)
+    case(path, body `isinstance` str) = writeFile(path, body)
+    case(path, body `isinstance` (bytes, bytearray)) = _write_bytes(path, bytes(body))
+    case(_, ()) = pure(())
+    case(path, body `isinstance` Html) = writeFile(path, renderHtml(body))
+    case(path, body `isinstance` HtmlT) = writeFile(path, renderText(body))
+    case(_, body) = noInstance("Writable", body)
+
+
+__all__ = [
+    "write",
+]

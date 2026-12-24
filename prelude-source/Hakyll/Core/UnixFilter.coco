@@ -1,0 +1,49 @@
+"""
+Hakyll.Core.UnixFilter (the hakyll package): other programs, which read what
+they're given from their input, and write what they make of it to their output.
+
+    getResourceString >>>= withItemBody$(unixFilter$("sass", ["--stdin"]))
+"""
+
+import subprocess as _subprocess
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.Control.Monad import mapM_
+from prelude.Hakyll.Core.Compiler import debugCompiler, unsafeCompiler
+from prelude.Hakyll.Core.Compiler.Internal import Compiler, compilerThrow
+
+
+def unixFilter(program: str, args: str[], text: str) -> Compiler[str] =
+    """
+    unixFilter :: String -> [String] -> String -> Compiler String
+    """
+    unixFilterLBS(program, args, text.encode()).__fmap__(.decode())
+
+
+@do
+async def unixFilterLBS(program: str, args: str[], given: bytes) -> Compiler[bytes]:
+    """
+    unixFilterLBS :: String -> [String] -> ByteString -> Compiler ByteString
+    """
+    await debugCompiler(f"Executing external program {program}")
+    result = await unsafeCompiler(IO(
+        () => _subprocess.run(
+            [program, *args], input=given, capture_output=True, check=False
+        )
+    ))
+    errors = result.stderr.decode(errors="replace")
+    await mapM_(debugCompiler, errors.splitlines())
+    if result.returncode:
+        return compilerThrow([
+            f"Hakyll.Core.UnixFilter.unixFilterWith: {' '.join([program, *args])} "
+            + f"gave exit code {result.returncode}. (Error: {errors})"
+        ])
+    return pure(result.stdout)
+
+
+__all__ = [
+    "unixFilter",
+    "unixFilterLBS",
+]

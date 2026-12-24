@@ -1,0 +1,106 @@
+"""
+Hakyll.Core.Configuration (the hakyll package): where the files of a site are,
+and other settings.
+"""
+
+import os as _os
+
+from prelude.base.io import IO
+from prelude.Hakyll.Core.Util.String import removeWinPathSeparator
+from prelude.Network.Wai.Application.Static import (
+    defaultFileServerSettings,
+    StaticSettings,
+)
+from prelude.System.Exit import ExitCode
+from prelude.System.FilePath import takeExtension, takeFileName
+from prelude.System.Process import system
+
+
+def _is_ignored(path: str) -> bool = (
+    name.startswith((".", "#")) or name.endswith(("~", ".swp"))
+    or name in ("__pycache__", "__coconut_cache__")
+) where:
+    name = takeFileName(path)
+
+
+data Configuration(
+    destinationDirectory: str = "_site",
+    storeDirectory: str = "_cache",
+    tmpDirectory: str = "_cache/tmp",
+    providerDirectory: str = ".",
+    ignoreFile: str -> bool = _is_ignored,
+    checkHtmlFile: str -> bool = path => takeExtension(path) in (".html", ".xhtml"),
+    watchIgnore: str -> bool = _ => False,
+    deployCommand: str = "echo 'No deploy command specified' && exit 1",
+    deploySite: Configuration -> IO[ExitCode] = config => system(config.deployCommand),
+    inMemoryCache: bool = True,
+    previewHost: str = "127.0.0.1",
+    previewPort: int = 8000,
+    previewSettings: str -> StaticSettings = defaultFileServerSettings,
+):
+    """
+    data Configuration = Configuration {
+        destinationDirectory :: FilePath,  -- where the site goes
+        storeDirectory :: FilePath,  -- where the cache is
+        tmpDirectory :: FilePath,
+        providerDirectory :: FilePath,  -- where the files that it's made from are
+        ignoreFile :: FilePath -> Bool,  -- which of those aren't part of it
+        checkHtmlFile :: FilePath -> Bool,  -- which files to check the links of
+        watchIgnore :: FilePath -> Bool,  -- which files' changes don't matter to watch
+        deployCommand :: String,  -- a command that uploads the site
+        deploySite :: Configuration -> IO ExitCode,  -- what does it, which runs the command
+        inMemoryCache :: Bool,
+        previewHost :: String,
+        previewPort :: Int,
+        previewSettings :: FilePath -> StaticSettings
+    }
+    -- with defaults for all of them: Configuration(destinationDirectory="public")
+    """
+
+    @staticmethod
+    def __def__() -> Configuration = defaultConfiguration
+
+
+#: defaultConfiguration :: Configuration
+defaultConfiguration: Configuration = Configuration()
+
+
+def _is_in(directory: str, path: str) -> bool =
+    path == directory or path.startswith(directory.rstrip(_os.sep) + _os.sep)
+
+
+def shouldIgnoreFile(config: Configuration, path: str) -> IO[bool] =
+    """
+    shouldIgnoreFile :: Configuration -> FilePath -> IO Bool
+    -- whether a file, or everything in a directory, isn't part of what the
+    --  site is made from, given its path in the providerDirectory or an
+    --  absolute one
+    """
+    IO(() => (
+        config.ignoreFile(removeWinPathSeparator(path)) or any(
+            _is_in(_os.path.realpath(directory), full) for directory in (
+                config.destinationDirectory, config.storeDirectory, config.tmpDirectory
+            )
+        )
+    )) where:
+        full = _os.path.realpath(_os.path.join(config.providerDirectory, path))
+
+
+def shouldWatchIgnore(config: Configuration, path: str) -> IO[bool] =
+    """
+    shouldWatchIgnore :: Configuration -> FilePath -> IO Bool
+    -- whether watch does nothing if a file changes
+    """
+    shouldIgnoreFile(config, path).__fmap__(
+        ignored => ignored or config.watchIgnore(
+            _os.path.relpath(path, _os.path.realpath(config.providerDirectory))
+        )
+    )
+
+
+__all__ = [
+    "Configuration",
+    "defaultConfiguration",
+    "shouldIgnoreFile",
+    "shouldWatchIgnore",
+]

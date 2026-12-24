@@ -1,0 +1,41 @@
+"""
+Hakyll.Web.Template (the hakyll package): text with places to fill in.
+
+    $title$                                 a field of the Context
+    $$                                      a $
+    $if(author)$by $author$$else$$endif$    if there's such a field
+    $for(posts)$$title$$sep$, $endfor$      for each item of a listField
+    $partial("templates/nav.html")$         another template
+    $snippet("notes/copyright.txt")$        a functionField
+
+With -$ in place of the last $, the spaces after something aren't there, and
+with $- in place of the first, nor are those before it.
+"""
+
+from prelude.Hakyll.Web.Template.Internal import (
+    applyAsTemplate,
+    applyTemplate,
+    compileTemplateItem,
+    embedTemplate,
+    loadAndApplyTemplate,
+    readTemplate,
+    Template,
+    template,
+    templateBodyCompiler,
+    templateCompiler,
+    unsafeReadTemplateFile,
+)  # NOQA (re-exported)
+
+__all__ = [
+    "Template",
+    "template",
+    "templateBodyCompiler",
+    "templateCompiler",
+    "applyTemplate",
+    "loadAndApplyTemplate",
+    "applyAsTemplate",
+    "readTemplate",
+    "compileTemplateItem",
+    "unsafeReadTemplateFile",
+    "embedTemplate",
+]

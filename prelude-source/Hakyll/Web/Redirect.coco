@@ -1,0 +1,65 @@
+"""
+Hakyll.Web.Redirect (the hakyll package): pages that send a browser to another
+one.
+
+    createRedirects([("old.html", "/new.html")])
+"""
+
+from collections import Counter as _Counter
+
+from prelude.base.classes import fail
+from prelude.base.io import IO, writeFile
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Hakyll.Core.Compiler import makeItem
+from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, toFilePath
+from prelude.Hakyll.Core.Routes import idRoute
+from prelude.Hakyll.Core.Rules import allOf, compile_, create, route, Rules
+
+
+data Redirect(redirectTo: str):
+    """
+    data Redirect = Redirect {redirectTo :: String}
+    -- an item that's such a page
+    """
+
+    def __write__(self, path: str) -> IO[Unit] = writeFile(path, _html(self.redirectTo))
+
+
+def createRedirects(redirects: (Identifier | str; str)[]) -> Rules[Unit]:
+    """
+    createRedirects :: [(Identifier, String)] -> Rules ()
+    -- from each item to a URL
+    """
+    names = [asIdentifier(name) for name, _ in redirects]
+    twice = [name for name, times in _Counter(names).items() if times > 1]
+    if twice:
+        return Rules.resolve(
+            fail(f"Duplicate 301 redirects; {show(twice[0])} is ambiguous.")
+        )
+    selves = [
+        name for name, (_, url) in zip(names, redirects) if toFilePath(name) == url
+    ]
+    if selves:
+        return Rules.resolve(fail(
+            f"Self-redirect detected: {show(selves[0])} points to itself."
+        ))
+    return allOf(*(
+        create(name, route(idRoute), compile_(makeItem(Redirect(url))))
+        for name, (_, url) in zip(names, redirects)
+    ))
+
+
+def _html(url: str) -> str = (
+    '<!DOCTYPE html><html><head><meta charset="utf-8"/><meta name="generator" content="hakyll"/>'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    + f'<meta http-equiv="refresh" content="0; url={url}"><link rel="canonical" href="{url}">'
+    + "<title>Permanent Redirect</title></head><body><p>The page has moved to: "
+    + f'<a href="{url}">this page</a></p></body></html>'
+)
+
+
+__all__ = [
+    "Redirect",
+    "createRedirects",
+]
